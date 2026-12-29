@@ -13,11 +13,15 @@ from pathlib import Path
 
 import pytest
 
+from basstler.bash import LocatedProgram
 from basstler.environment import GitHubCredentialVariable
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit import GitCommit
 from basstler.git.environment import GitVariable
 from basstler.git.revision import UnresolvedRevision
+from basstler.git_vocabulary.configuration import GitConfigurationKey
+from basstler.git_vocabulary.option import GitOption
+from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteAction
 from basstler.locations import PathEnumeration, WorkspaceLocation
 from basstler.repository_address import NetworkScheme
 from basstler_testing.constants.environment import (
@@ -28,6 +32,7 @@ from basstler_testing.constants.environment import (
     SearchPathVariable,
 )
 from basstler_testing.constants.paths import DatasetLocation, RepositoryLocation
+from basstler_testing.constants.stack import RemoteName
 from basstler_testing.executable_stubs import ExecutableStubDirectory
 from basstler_testing.scratch_repository import ScratchRepository
 from basstler_testing.script_runner import BashScriptRunner
@@ -165,12 +170,12 @@ class InstalledTriage:
         """
         return subprocess.run(
             [
-                "git",
-                "-C",
+                LocatedProgram.GIT,
+                GitOption.DIRECTORY,
                 str(self.clone(repository=repository)),
-                "remote",
-                "get-url",
-                "origin",
+                GitSubcommand.REMOTE,
+                RemoteAction.GET_URL,
+                RemoteName.ORIGIN,
             ],
             capture_output=True,
             encoding="utf-8",
@@ -312,9 +317,26 @@ def test_a_clone_with_another_origin_is_pointed_at_the_repository(
     """
     clone = installed_triage.clone(repository=TriagedPullRequest.REPOSITORY)
     clone.mkdir(parents=True)
-    subprocess.run(["git", "-C", str(clone), "init", "--quiet"], check=True)
     subprocess.run(
-        ["git", "-C", str(clone), "remote", "add", "origin", "https://example.com/x"],
+        [
+            LocatedProgram.GIT,
+            GitOption.DIRECTORY,
+            str(clone),
+            GitSubcommand.INITIALIZE,
+            GitOption.QUIET,
+        ],
+        check=True,
+    )
+    subprocess.run(
+        [
+            LocatedProgram.GIT,
+            GitOption.DIRECTORY,
+            str(clone),
+            GitSubcommand.REMOTE,
+            RemoteAction.ADD,
+            RemoteName.ORIGIN,
+            "https://example.com/x",
+        ],
         check=True,
     )
 
@@ -383,10 +405,10 @@ def test_git_answers_github_with_the_token_of_the_api_calls(
     )
     user_configuration = tmp_path / "user.gitconfig"
     git.run(
-        "config",
-        "--file",
+        GitSubcommand.CONFIGURATION,
+        GitOption.FILE,
         user_configuration.as_posix(),
-        "credential.helper",
+        GitConfigurationKey.CREDENTIAL_HELPER,
         "!echo username=someone; echo password=of-another-helper; :",
     )
 

@@ -14,6 +14,7 @@ import pytest
 
 from basstler.git.commands import GitCommandFailed, TransientGitSetting
 from basstler.git.revision import UnresolvedRevision
+from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteAction
 from basstler.github.client import GitHubRestClient
 from basstler.github.exceptions import GitHubCredentialUnavailableError
 from basstler.github.repository import Repository
@@ -254,7 +255,10 @@ def test_the_access_check_does_not_say_there_is_no_plan_site_when_the_notes_are_
     Notes that cannot be read may record a plan site, so git's error is the answer.
     """
     fork_checkout.run_git(
-        "remote", "set-url", RemoteName.ORIGIN, (tmp_path / "unreachable").as_uri()
+        GitSubcommand.REMOTE,
+        RemoteAction.SET_URL,
+        RemoteName.ORIGIN,
+        (tmp_path / "unreachable").as_uri(),
     )
 
     with pytest.raises(GitCommandFailed):

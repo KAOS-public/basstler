@@ -13,6 +13,8 @@ import pytest
 
 from basstler.git.commit import GitCommit
 from basstler.git.revision import UnresolvedRevision
+from basstler.git_vocabulary.option import GitOption
+from basstler.git_vocabulary.subcommand import GitSubcommand
 from basstler.github.client import GitHubWriter
 from basstler.github.pull_request_changes import (
     PullRequestChangesReader,
@@ -277,9 +279,18 @@ def test_a_file_viewed_at_a_commit_the_head_does_not_contain_is_judged_whole(
     """
     repository = viewed_history.repository
     repository.run_git(
-        "checkout", "--quiet", "--detach", viewed_history.viewed_commit.object_hash
+        GitSubcommand.CHECKOUT,
+        GitOption.QUIET,
+        GitOption.DETACH,
+        viewed_history.viewed_commit.object_hash,
     )
-    repository.run_git("commit", "--quiet", "--allow-empty", "-m", "pushed over")
+    repository.run_git(
+        GitSubcommand.COMMIT,
+        GitOption.QUIET,
+        GitOption.ALLOW_EMPTY,
+        GitOption.MESSAGE,
+        "pushed over",
+    )
     viewed_history.record_reviewed_file(
         commit=repository.git.commit_at(revision=UnresolvedRevision.head)
     )

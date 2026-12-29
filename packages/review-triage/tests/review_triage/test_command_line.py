@@ -9,6 +9,8 @@ from cyclopts import CycloptsError
 
 from basstler.git.commands import GitCommandRunner
 from basstler.git.revision import UnresolvedRevision
+from basstler.git_vocabulary.option import GitOption
+from basstler.git_vocabulary.subcommand import GitSubcommand
 from basstler.github.pull_request_changes import (
     CommitStart,
     LastCommitsStart,
@@ -173,7 +175,7 @@ def test_a_publication_leaves_samples_as_told(tmp_path, leaves_samples, sampling
     The triager picks samples only for a publication leaving them.
     """
     git = GitCommandRunner(working_directory=tmp_path)
-    git.run("init", "--quiet")
+    git.run(GitSubcommand.INITIALIZE, GitOption.QUIET)
     publication = TriagePublication.from_arguments(
         pull_request=7,
         repository=None,

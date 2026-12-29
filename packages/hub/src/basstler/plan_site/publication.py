@@ -25,6 +25,8 @@ from basstler.git.branch import Branch
 from basstler.exit_codes import CommandFailure, StackExitCode
 from basstler.git.commands import GitCommandResult, GitCommandRunner
 from basstler.git.commit import GitCommit
+from basstler.git_vocabulary.reference import ReferenceNamespace, SymbolicReference
+from basstler.git_vocabulary.subcommand import RemoteSubcommand
 from basstler.github.login_lending import GitHubLoginLendingRunner
 from basstler.github.actions_settings import ActionsSecretRead, StoredSecretMetadata
 from basstler.github.remote import GitHubRemote
@@ -80,7 +82,7 @@ from basstler.regular_expression import (
 from basstler.setup.steps import resolve_repository
 from basstler.standard_streams import StandardStreamHandler
 from basstler.upstream_reviews.action.branch import BasstlerSource
-from basstler.git.command_options import GitOption
+from basstler.git_vocabulary.option import GitOption
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
@@ -103,11 +105,6 @@ class SymbolicReferenceListing(StrEnum):
     The text of the line ``git ls-remote --symref`` lists a symbolic reference on.
     """
 
-    HEAD = "HEAD"
-    """
-    The reference naming a repository's default branch.
-    """
-
     BRANCH_GROUP = "branch"
     """
     The name the default branch is read back under.
@@ -125,12 +122,12 @@ class SymbolicReferenceListing(StrEnum):
         """
         return RegularExpression.sequence(
             Anchor.LINE_START,
-            f"ref: {Branch.namespace}/",
+            f"ref: {ReferenceNamespace.BRANCHES}/",
             CharacterClass.NON_WHITESPACE.one_or_more().captured_as(
                 group=SymbolicReferenceListing.BRANCH_GROUP
             ),
             Separator.WHITESPACE.one_or_more(),
-            SymbolicReferenceListing.HEAD,
+            SymbolicReference.HEAD,
             Anchor.LINE_END,
         ).compiled()
 
@@ -361,11 +358,11 @@ class PlanSitePublication:
         :raises GitCommandFailed: If git cannot reach it.
         """
         listed = self.git.run(
-            "ls-remote",
+            RemoteSubcommand.LIST_REMOTE,
             GitOption.SYMBOLIC_REFERENCES,
             GitOption.END_OF_OPTIONS,
             remote,
-            SymbolicReferenceListing.HEAD,
+            SymbolicReference.HEAD,
         )
         match = SymbolicReferenceListing.default_branch_line().search(listed)
         return RemoteBranch(

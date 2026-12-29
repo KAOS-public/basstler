@@ -27,6 +27,7 @@ from basstler.git.remote_branch import RemoteBranch
 from basstler.bash import Bash
 from basstler.class_property import classproperty
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
+from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteAction
 from basstler.github.remote import GitHubRemote
 from basstler.github.repository import HasRepository, Repository
 from basstler.github.stack_configuration import StackSetting
@@ -139,7 +140,9 @@ def resolve_repository(project_root: Path, notes_remote: str) -> Repository | No
     :return: The repository, or ``None`` when no remote resolves to a GitHub URL, so
         nothing is guessed from another host's path.
     """
-    remote_url = git_value(project_root, "remote", "get-url", notes_remote)
+    remote_url = git_value(
+        project_root, GitSubcommand.REMOTE, RemoteAction.GET_URL, notes_remote
+    )
     for candidate in (remote_url, notes_remote):
         if candidate is None:
             continue

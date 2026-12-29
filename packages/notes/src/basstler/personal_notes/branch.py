@@ -23,6 +23,13 @@ from basstler.directory_tree import DirectoryTree
 from basstler.environment import EnvironmentFlag
 from basstler.git.commit import GitCommit
 from basstler.git.revision import Revision, UnresolvedRevision
+from basstler.git_vocabulary.configuration import GitCommandSetting
+from basstler.git_vocabulary.reference import ReferenceNamespace, SymbolicReference
+from basstler.git_vocabulary.subcommand import (
+    GitSubcommand,
+    RemoteSubcommand,
+    WorktreeAction,
+)
 from basstler.personal_notes.environment import NotesBasstlerVariable
 from basstler.personal_notes.exceptions import (
     NotesNotStoredError,
@@ -47,12 +54,7 @@ from basstler.shell_configuration import (
     PersonalNotesSettingSource,
 )
 from basstler.text_file import TextFile
-from basstler.git.command_options import GitOption
-
-NO_HOOKS = "core.hooksPath=/dev/null"
-"""
-The git setting naming a hooks directory that holds no hooks, so git runs none.
-"""
+from basstler.git_vocabulary.option import GitOption
 
 NOTES_TO_SAVE_REFERENCES = "refs/basstler/notes-to-save"
 """
@@ -211,9 +213,11 @@ class NotesToSave:
         own_reference = UnresolvedRevision(
             expression=f"{NOTES_TO_SAVE_REFERENCES}/{os.getpid()}"
         )
-        branch_reference = f"refs/heads/{self.branch.location.branch}"
+        branch_reference = (
+            f"{ReferenceNamespace.BRANCHES}/{self.branch.location.branch}"
+        )
         if not self.branch.git.attempt(
-            "fetch",
+            RemoteSubcommand.FETCH,
             GitOption.QUIET,
             GitOption.NO_WRITE_FETCH_HEAD,
             GitOption.END_OF_OPTIONS,
@@ -223,7 +227,9 @@ class NotesToSave:
             return self.explain_failed_fetch(remote=remote)
         commit = self.branch.git.commit_at(revision=own_reference)
         self.branch.git.attempt(
-            "update-ref", GitOption.DELETE_REFERENCE, str(own_reference)
+            GitSubcommand.UPDATE_REFERENCE,
+            GitOption.DELETE_REFERENCE,
+            str(own_reference),
         )
         fetched = FetchedNotes(remote=remote, commit=commit)
         self.keep(fetched=fetched)
@@ -240,10 +246,10 @@ class NotesToSave:
         :return: Why it did not, empty where it has no such branch.
         """
         found = self.branch.git.attempt(
-            "ls-remote",
+            RemoteSubcommand.LIST_REMOTE,
             GitOption.END_OF_OPTIONS,
             remote,
-            f"refs/heads/{self.branch.location.branch}",
+            f"{ReferenceNamespace.BRANCHES}/{self.branch.location.branch}",
         )
         if not found.succeeded:
             return NotesToSaveFetch(
@@ -268,7 +274,9 @@ class NotesToSave:
             self.branch.source_reference(remote=fetched.remote),
             self.branch.address_reference(remote=fetched.remote),
         ):
-            self.branch.git.attempt("update-ref", reference, str(fetched.commit))
+            self.branch.git.attempt(
+                GitSubcommand.UPDATE_REFERENCE, reference, str(fetched.commit)
+            )
 
     def pointer_refusal(
         self, *, fetched: FetchedNotes
@@ -338,9 +346,9 @@ class ScratchWorktree:
             removal_unless_added.push(self)
             self.git.run(
                 GitOption.CONFIGURATION,
-                NO_HOOKS,
-                "worktree",
-                "add",
+                GitCommandSetting.NO_HOOKS,
+                GitSubcommand.WORKTREE,
+                WorktreeAction.ADD,
                 GitOption.DETACH,
                 GitOption.QUIET,
                 str(self.directory),
@@ -358,7 +366,12 @@ class ScratchWorktree:
         """
         Remove the worktree, whether or not the write succeeded.
         """
-        self.git.attempt("worktree", "remove", GitOption.FORCE, str(self.directory))
+        self.git.attempt(
+            GitSubcommand.WORKTREE,
+            WorktreeAction.REMOVE,
+            GitOption.FORCE,
+            str(self.directory),
+        )
         DirectoryTree(root=self.directory).remove()
 
 
@@ -474,15 +487,15 @@ class NotesBranchWriter:
                 git=self.branch.git, revision=fetched.commit
             ) as worktree:
                 edit.apply(root=worktree.working_directory)
-                worktree.run("add", GitOption.ALL_CHANGES, GitOption.FORCE)
+                worktree.run(GitSubcommand.ADD, GitOption.ALL_CHANGES, GitOption.FORCE)
                 if worktree.attempt(
-                    "diff", GitOption.STAGED, GitOption.QUIET
+                    GitSubcommand.DIFF, GitOption.STAGED, GitOption.QUIET
                 ).succeeded:
                     return NotesWriteOutcome.UNCHANGED
                 worktree.run(
                     GitOption.CONFIGURATION,
-                    NO_HOOKS,
-                    "commit",
+                    GitCommandSetting.NO_HOOKS,
+                    GitSubcommand.COMMIT,
                     GitOption.QUIET,
                     GitOption.MESSAGE,
                     message,
@@ -528,12 +541,16 @@ class NotesBranchWriter:
         """
         is_started_by_a_push = NotesBasstlerVariable.PUSHING_NOTES.is_true()
         return worktree.attempt(
-            *((GitOption.CONFIGURATION, NO_HOOKS) if is_started_by_a_push else ()),
-            "push",
+            *(
+                (GitOption.CONFIGURATION, GitCommandSetting.NO_HOOKS)
+                if is_started_by_a_push
+                else ()
+            ),
+            RemoteSubcommand.PUSH,
             GitOption.QUIET,
             GitOption.END_OF_OPTIONS,
             remote,
-            f"HEAD:{self.branch.location.branch}",
+            f"{SymbolicReference.HEAD}:{self.branch.location.branch}",
             environment={NotesBasstlerVariable.PUSHING_NOTES: EnvironmentFlag.TRUE},
         )
 
@@ -547,10 +564,13 @@ class NotesBranchWriter:
         """
         edited, held = (
             set(
-                worktree.run("diff-tree", GitOption.RECURSIVE, "HEAD~1", changed).split(
-                    "\n"
-                )
+                worktree.run(
+                    GitSubcommand.DIFF_TREE,
+                    GitOption.RECURSIVE,
+                    f"{SymbolicReference.HEAD}~1",
+                    changed,
+                ).split("\n")
             )
-            for changed in ("HEAD", str(commit))
+            for changed in (SymbolicReference.HEAD, str(commit))
         )
         return edited <= held

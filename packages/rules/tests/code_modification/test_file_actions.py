@@ -24,6 +24,9 @@ from basstler.git.commands import GitCommandRunner
 from basstler.git.commit_tree import CommitTree
 
 from basstler.git.revision import UnresolvedRevision
+from basstler.git_vocabulary.configuration import GitConfigurationKey
+from basstler.git_vocabulary.option import GitOption
+from basstler.git_vocabulary.subcommand import GitSubcommand
 from basstler_testing.constants.paths import RelocationTree
 from basstler_testing.executable_stubs import NEEDS_EXECUTABLE_BIT
 
@@ -187,17 +190,17 @@ def test_a_tree_read_from_a_commit_is_the_tree_committed(before, tmp_path):
     committed = before.change_files(added={script: b"echo run\n"}, executable=(script,))
     committed.write(root=tmp_path, previous=SourceTree(files={}))
     git = GitCommandRunner(working_directory=tmp_path)
-    git.run("init", "--quiet")
-    git.run("add", "--all")
-    git.run("update-index", "--chmod=+x", script.as_posix())
+    git.run(GitSubcommand.INITIALIZE, GitOption.QUIET)
+    git.run(GitSubcommand.ADD, GitOption.ALL_CHANGES)
+    git.run(GitSubcommand.UPDATE_INDEX, GitOption.MAKE_EXECUTABLE, script.as_posix())
     git.run(
-        "-c",
-        "user.name=Test Author",
-        "-c",
-        "user.email=author@example.com",
-        "commit",
-        "--quiet",
-        "-m",
+        GitOption.CONFIGURATION,
+        f"{GitConfigurationKey.USER_NAME}=Test Author",
+        GitOption.CONFIGURATION,
+        f"{GitConfigurationKey.USER_EMAIL}=author@example.com",
+        GitSubcommand.COMMIT,
+        GitOption.QUIET,
+        GitOption.MESSAGE,
         "Commit the tree",
     )
 

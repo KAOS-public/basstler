@@ -16,6 +16,8 @@ import pytest
 
 from basstler.git.commit import GitCommit
 from basstler.git.revision import UnresolvedRevision
+from basstler.git_vocabulary.option import GitOption
+from basstler.git_vocabulary.subcommand import GitSubcommand
 from basstler.github.client import (
     GitHubAttemptClient,
     GitHubFullReader,
@@ -311,7 +313,9 @@ def commit_trees(
         scratch_repository.write(relative_path=path, content=text)
     scratch_repository.commit_everything(message="base")
     base_commit = scratch_repository.git.commit_at(revision=UnresolvedRevision.head)
-    scratch_repository.run_git("rm", "-r", "--quiet", ".")
+    scratch_repository.run_git(
+        GitSubcommand.REMOVE, GitOption.RECURSIVE, GitOption.QUIET, "."
+    )
     for path, text in head_files.items():
         scratch_repository.write(relative_path=path, content=text)
     scratch_repository.commit_everything(message=head_message)

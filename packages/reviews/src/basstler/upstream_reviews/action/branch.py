@@ -15,10 +15,11 @@ from typing import Any
 from basstler.git.commit import GitCommit
 from basstler.git.remote import Remote
 from basstler.class_property import classproperty
-from basstler.git.branch import Branch
 from basstler.git.commands import CommitTrailer, GitCommandResult, GitCommandRunner
 from basstler.git.remote_branch import RemoteBranch
 from basstler.git.revision import UnresolvedRevision
+from basstler.git_vocabulary.reference import ReferenceNamespace
+from basstler.git_vocabulary.subcommand import GitSubcommand
 from basstler.regular_expression import (
     Anchor,
     CharacterClass,
@@ -30,7 +31,7 @@ from basstler.upstream_reviews.environment import UpstreamReviewsVariable
 from basstler.github.basstler_project import BasstlerProject, BasstlerWorkflowInput
 from basstler.github.release_version import ReleaseVersion
 from basstler.github.repository import PullRequestReference
-from basstler.git.command_options import GitOption
+from basstler.git_vocabulary.option import GitOption
 
 # %% the Action branch's names
 
@@ -399,7 +400,7 @@ class AbandonedRequests:
         """
         local = f"{RemoteBranch.local_reference_prefix}/{ActionBranch.REQUESTS}"
         self.git.fetch(
-            f"+{Branch.namespace}/{ActionBranch.REQUESTS}/*:{local}/*",
+            f"+{ReferenceNamespace.BRANCHES}/{ActionBranch.REQUESTS}/*:{local}/*",
             remote=self.remote,
             options=(
                 GitOption.NO_TAGS,
@@ -408,7 +409,9 @@ class AbandonedRequests:
             ),
         )
         listed = self.git.run(
-            "for-each-ref", GitOption.COMMIT_TIME_AND_REFERENCE_FORMAT, local
+            GitSubcommand.FOR_EACH_REFERENCE,
+            GitOption.COMMIT_TIME_AND_REFERENCE_FORMAT,
+            local,
         )
         oldest_waited_for = time.time() - self.abandoned_after.total_seconds()
         old = [

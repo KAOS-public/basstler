@@ -12,12 +12,13 @@ from basstler.class_property import classproperty
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit_range import CommitRange, FileChange
 from basstler.git.revision import UnresolvedRevision
+from basstler.git_vocabulary.subcommand import GitSubcommand
 from basstler.github.pull_request_record import (
     PullRequestField,
 )
 from basstler.github.repository_access import PullRequestReader
 from basstler.stack.model import Stack, StackBranch
-from basstler.git.command_options import GitOption
+from basstler.git_vocabulary.option import GitOption
 
 # %% how much a branch changes
 
@@ -190,7 +191,7 @@ class PromotionContextReader:
         compared_with = self.compared_with(branch=branch)
         tip = self.stack.configuration.reference_on_fork(name=branch.name)
         subjects = self.git.run(
-            "log",
+            GitSubcommand.LOG,
             GitOption.NO_SHOW_SIGNATURE,
             GitOption.NO_MERGES,
             GitOption.REVERSE,

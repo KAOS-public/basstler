@@ -10,12 +10,13 @@ from dataclasses import dataclass, field
 from basstler.class_property import classproperty
 from basstler.code_modification.actions import PlanBuilder
 from krrood.patterns.dataclass_instance_enumeration import DataclassInstanceEnum
-from basstler.git.command_options import GitOption
+from basstler.git_vocabulary.option import GitOption
 from basstler.code_modification.source_tree import SourceTree
-from basstler.git.commands import GitSubcommand, CommitTrailer
+from basstler.git.commands import CommitTrailer
 from basstler.git.commit import GitCommit
 from basstler.git.commit_range import CommitRange
 from basstler.git.revision import Revision, UnresolvedRevision
+from basstler.git_vocabulary.subcommand import GitSubcommand
 from basstler.package_map import Distribution
 from basstler.review_triage.exceptions import UnknownRecordedPlanError
 from basstler.review_triage.workspace_packages import WorkspacePackagesPlan

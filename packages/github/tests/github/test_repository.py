@@ -13,6 +13,8 @@ import pytest
 from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandRunner
 from basstler.git.revision import UnresolvedRevision
+from basstler.git_vocabulary.option import GitOption
+from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteAction
 from basstler.github.repository import (
     NewTokenPage,
     GitHubAddress,
@@ -154,8 +156,8 @@ def test_without_a_name_the_remote_s_repository_is_meant(tmp_path: Path):
     Without a name the remote s repository is meant.
     """
     git = GitCommandRunner(working_directory=tmp_path)
-    git.run("init", "--quiet")
-    git.run("remote", "add", "a-remote", REPOSITORY.clone_url)
+    git.run(GitSubcommand.INITIALIZE, GitOption.QUIET)
+    git.run(GitSubcommand.REMOTE, RemoteAction.ADD, "a-remote", REPOSITORY.clone_url)
     assert (
         Repository.from_name_or_remote(name=None, git=git, remote="a-remote")
         == REPOSITORY

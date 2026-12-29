@@ -9,10 +9,11 @@ from enum import Enum
 from functools import cached_property
 from pathlib import PurePosixPath
 
+from basstler.git_vocabulary.subcommand import GitSubcommand
 from basstler.regular_expression import CharacterRange, CharacterSet
 from basstler.exit_codes import ExitCode
-from basstler.git.commands import GitCommandRunner, GitSubcommand
-from basstler.git.command_options import GitOption
+from basstler.git.commands import GitCommandRunner
+from basstler.git_vocabulary.option import GitOption
 from basstler.git.commit import GitCommit
 
 # %% the files
@@ -125,7 +126,7 @@ class CommitTree:
         if word in self.path_names:
             return True
         search = self.git.attempt(
-            "grep",
+            GitSubcommand.GREP,
             GitOption.QUIET,
             GitOption.WHOLE_WORDS,
             GitOption.FIXED_STRINGS,

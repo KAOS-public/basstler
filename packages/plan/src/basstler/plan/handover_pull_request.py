@@ -20,6 +20,7 @@ from basstler.git.commit import GitCommit
 from basstler.git.remote import Remote
 from basstler.git.remote_branch import RemoteBranch
 from basstler.git.revision import UnresolvedRevision
+from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteSubcommand
 from basstler.github.client import GitHubClient, GitHubReader
 from basstler.github.issue import Issue, IssueClosing, IssueComment
 from basstler.github.pull_request import NewPullRequest, PullRequestDescription
@@ -37,7 +38,7 @@ from basstler.plan.handover_continuation import (
 )
 from basstler.plan.model import HandoverRecord, ItemStatus
 from basstler.render_common import TemplatePage
-from basstler.git.command_options import GitOption
+from basstler.git_vocabulary.option import GitOption
 
 # %% the description
 
@@ -211,7 +212,7 @@ class HandoverOffer:
         """
         handover_branch = self.handover_branch
         self.git.run(
-            "push",
+            RemoteSubcommand.PUSH,
             GitOption.QUIET,
             GitOption.FORCE,
             GitOption.END_OF_OPTIONS,
@@ -274,7 +275,7 @@ class HandoverPullRequest(PullRequestReference):
         :return: The handover its head commit holds.
         """
         git.run(
-            "fetch",
+            RemoteSubcommand.FETCH,
             GitOption.QUIET,
             GitOption.NO_WRITE_FETCH_HEAD,
             GitOption.END_OF_OPTIONS,
@@ -285,7 +286,7 @@ class HandoverPullRequest(PullRequestReference):
         return PlanHandover.from_files(
             files={
                 path.relative_to(directory): git.run(
-                    "show", f"{self.fetched_head_reference}:{path}"
+                    GitSubcommand.SHOW, f"{self.fetched_head_reference}:{path}"
                 )
                 + "\n"
                 for path in git.paths_at(

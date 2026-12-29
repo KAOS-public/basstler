@@ -25,6 +25,8 @@ from basstler.code_rules.package_boundaries import (
 from basstler.git.commands import GitCommandFailed
 from basstler.git.commit import GitCommit
 from basstler.git.revision import UnresolvedRevision
+from basstler.git_vocabulary.reference import SymbolicReference
+from basstler.git_vocabulary.subcommand import GitSubcommand
 from basstler.locations import PackageLocation
 from basstler.python_module import PythonModule
 from basstler.python_source_file import PythonSourceFile
@@ -261,7 +263,9 @@ def moved_package(scratch_repository) -> tuple[PackageBoundaryChecker, str]:
     low = workspace / PackageBoundarySnippet.UNLISTED_IMPORT.relative_to(
         PackageBoundarySnippet.DIRECTORY
     )
-    scratch_repository.run_git("mv", str(low), str(low.with_name("moved.py")))
+    scratch_repository.run_git(
+        GitSubcommand.MOVE, str(low), str(low.with_name("moved.py"))
+    )
     scratch_repository.commit_everything(message="move the importing module")
     return PackageBoundaryChecker(workspace=Workspace(root=workspace)), base_commit
 
@@ -356,7 +360,7 @@ def test_a_commit_holding_no_distributions_has_no_checker(scratch_repository):
 
     with PackageAtCommit(
         git=scratch_repository.git,
-        commit=GitCommit(object_hash="HEAD"),
+        commit=GitCommit(object_hash=SymbolicReference.HEAD),
         workspace_root=scratch_repository.project_root,
     ) as base_checker:
         assert base_checker is None

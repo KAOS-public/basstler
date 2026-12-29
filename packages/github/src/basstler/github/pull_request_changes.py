@@ -17,6 +17,7 @@ from basstler.git.commands import GitCommandRunner
 from basstler.git.commit import GitCommit
 from basstler.git.commit_range import CommitRange, FileVersions
 from basstler.git.revision import Revision, UnresolvedRevision
+from basstler.git_vocabulary.reference import ReferenceNamespace
 from basstler.github.client import GitHubFullReader
 from basstler.github.repository import Repository
 from basstler.github.repository_access import GitHubPath
@@ -104,7 +105,7 @@ class RestPullRequest(ValidatedJSONModel):
         """
         The ref the base repository keeps the pull request's head commit under.
         """
-        return f"refs/pull/{self.number}/head"
+        return f"{ReferenceNamespace.PULL_REQUESTS}/{self.number}/head"
 
 
 # %% where the changes are read from

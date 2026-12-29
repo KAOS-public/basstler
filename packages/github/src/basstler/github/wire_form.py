@@ -15,6 +15,7 @@ from pydantic_core import core_schema
 
 from basstler.git.branch import Branch
 from basstler.git.commit import GitCommit
+from basstler.git_vocabulary.reference import ReferenceNamespace
 from basstler.github.exceptions import RepositoryUnknown
 from basstler.github.repository import HasRepository, PullRequestReference, Repository
 from basstler.json_model import ObjectReader
@@ -124,7 +125,7 @@ class BranchFullReference(ReadRepositoryBranchForm):
     """
 
     def name_in(self, *, text: str) -> str:
-        return text.removeprefix(f"{Branch.namespace}/")
+        return text.removeprefix(f"{ReferenceNamespace.BRANCHES}/")
 
     def write(self, *, owned: Branch[Repository]) -> str:
         return owned.reference

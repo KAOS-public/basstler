@@ -19,6 +19,7 @@ from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandResult, GitCommandRunner
 from basstler.git.commit import GitCommit
 from basstler.git.revision import UnresolvedRevision
+from basstler.git_vocabulary.subcommand import GitSubcommand
 from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
 from basstler.plan.locations import PlanPluginLocation
@@ -156,7 +157,8 @@ class ProjectCheckout:
             manifest.parent.mkdir(parents=True)
             TextFile(path=manifest).write(
                 text=self.run_git(
-                    "show", FetchedBranchReference.PERSONAL_NOTES.file_at(path=path)
+                    GitSubcommand.SHOW,
+                    FetchedBranchReference.PERSONAL_NOTES.file_at(path=path),
                 )
                 + "\n"
             )
@@ -270,7 +272,8 @@ class PlanDocuments:
         for document in PlanDocument:
             path = document.path_within_notes_branch(plan_identifier=plan_identifier)
             shown = checkout.attempt_git(
-                "show", FetchedBranchReference.PERSONAL_NOTES.file_at(path=path)
+                GitSubcommand.SHOW,
+                FetchedBranchReference.PERSONAL_NOTES.file_at(path=path),
             )
             if not shown.succeeded:
                 raise UnknownPlanError(
@@ -283,7 +286,7 @@ class PlanDocuments:
             roadmap_text=contents[PlanDocument.ROADMAP],
             read_at=GitCommit(
                 object_hash=checkout.run_git(
-                    "rev-parse", FetchedBranchReference.PERSONAL_NOTES
+                    GitSubcommand.REVISION_PARSE, FetchedBranchReference.PERSONAL_NOTES
                 )
             ),
         )

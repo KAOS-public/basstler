@@ -16,13 +16,14 @@ from typing import Annotated
 from pydantic import TypeAdapter
 
 from basstler.exit_codes import StackExitCode
-from basstler.git.command_options import GitOption
+from basstler.git_vocabulary.option import GitOption
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit import GitCommit
 from basstler.git.revision import UnresolvedRevision
 from basstler.git.trial_merge import TrialMerge
+from basstler.git_vocabulary.reference import ReferenceNamespace
+from basstler.git_vocabulary.subcommand import RemoteSubcommand
 from basstler.github.wire_form import CommitObjectHash
-from basstler.stack.checkout import GitArgument
 from basstler.stack.exceptions import SharedHistoryIncomplete
 from basstler.stack.report import MergeVerdict
 from basstler.standard_streams import StandardStreamHandler
@@ -201,11 +202,11 @@ class MergeProbe:
             (self.head_location, self.head, ProbedReference.HEAD),
         ):
             git.run(
-                GitArgument.FETCH,
+                RemoteSubcommand.FETCH,
                 GitOption.QUIET,
                 GitOption.NO_WRITE_FETCH_HEAD,
                 *options,
                 GitOption.END_OF_OPTIONS,
                 location,
-                f"+refs/heads/{branch}:{reference}",
+                f"+{ReferenceNamespace.BRANCHES}/{branch}:{reference}",
             )

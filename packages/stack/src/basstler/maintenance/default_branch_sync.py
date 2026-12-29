@@ -14,11 +14,14 @@ from enum import StrEnum
 from itertools import groupby
 from pathlib import Path
 
+from basstler.bash import LocatedProgram
 from basstler.credential_redaction import CredentialRedaction
 from basstler.exit_codes import CommandFailure
-from basstler.git.commands import GitCommandResult, GitCommandRunner, RemoteSubcommand
+from basstler.git.commands import GitCommandResult, GitCommandRunner
 from basstler.git.commit import GitCommit
 from basstler.git.revision import UnresolvedRevision
+from basstler.git_vocabulary.reference import ReferenceNamespace, SymbolicReference
+from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteSubcommand
 from basstler.github.client import GitHubAttemptReader
 from basstler.github.repository import MalformedRepositoryError, Repository
 from basstler.maintenance.fast_forward import (
@@ -29,7 +32,7 @@ from basstler.maintenance.fast_forward import (
 from basstler.github.repository_visibility import ReaderWithoutCredential
 from basstler.maintenance.push_visibility import PushVisibilityGuard
 from basstler.stack.settings import Configuration
-from basstler.git.command_options import GitOption
+from basstler.git_vocabulary.option import GitOption
 
 FOLLOW_UP_ROW_INDENT = "    "
 """
@@ -136,7 +139,12 @@ class BranchMove(ABC):
             directory.
         """
         return shlex.join(
-            ["git", "-C", self.worktree.as_posix(), *self.arguments_by_hand]
+            [
+                LocatedProgram.GIT,
+                GitOption.DIRECTORY,
+                self.worktree.as_posix(),
+                *self.arguments_by_hand,
+            ]
         )
 
     @property
@@ -569,7 +577,7 @@ class DefaultBranchSync:
         it from, whether or not this clone has added the upstream as a remote.
         """
         return UnresolvedRevision(
-            expression=f"refs/remotes/{self.source.remote_name}/{self.base_branch}"
+            expression=f"{ReferenceNamespace.REMOTE_BRANCHES}/{self.source.remote_name}/{self.base_branch}"
         )
 
     @property
@@ -577,7 +585,9 @@ class DefaultBranchSync:
         """
         :return: This clone's own copy of the base.
         """
-        return UnresolvedRevision(expression=f"refs/heads/{self.base_branch}")
+        return UnresolvedRevision(
+            expression=f"{ReferenceNamespace.BRANCHES}/{self.base_branch}"
+        )
 
     def report(self, *, outcome: BaseOutcome, **details: object) -> DefaultBranchReport:
         """
@@ -608,7 +618,9 @@ class DefaultBranchSync:
                 return self.report(outcome=BaseOutcome.DIVERGED)
             commits_behind = int(
                 self.git.run(
-                    "rev-list", GitOption.COUNT, f"{local_tip}..{upstream_tip}"
+                    GitSubcommand.REVISION_LIST,
+                    GitOption.COUNT,
+                    f"{local_tip}..{upstream_tip}",
                 )
             )
         if local_tip != upstream_tip:
@@ -636,8 +648,14 @@ class DefaultBranchSync:
         :param base_tip: The commit the base now points at.
         :return: The report's checked-out-branch fields.
         """
-        branch = self.git.attempt("branch", GitOption.SHOW_CURRENT).output
-        behind = int(self.git.run("rev-list", GitOption.COUNT, f"HEAD..{base_tip}"))
+        branch = self.git.attempt(GitSubcommand.BRANCH, GitOption.SHOW_CURRENT).output
+        behind = int(
+            self.git.run(
+                GitSubcommand.REVISION_LIST,
+                GitOption.COUNT,
+                f"{SymbolicReference.HEAD}..{base_tip}",
+            )
+        )
         if not branch or branch == self.base_branch or not behind:
             return {"checked_out_branch_behind": behind}
         head = self.git.commit_at(revision=UnresolvedRevision.head)
@@ -672,24 +690,24 @@ class DefaultBranchSync:
         :return: The deleted ref, empty when it was kept.
         """
         tracking_reference = UnresolvedRevision(
-            expression=f"refs/remotes/{self.source.fork_remote}/{branch}"
+            expression=f"{ReferenceNamespace.REMOTE_BRANCHES}/{self.source.fork_remote}/{branch}"
         )
         if self.git.commit_or_none(revision=tracking_reference) != previous_tip:
             return ""
         if not self.git.contains(candidate=previous_tip, descendant=base_tip):
             return ""
         listed = self.git.attempt(
-            "ls-remote",
+            RemoteSubcommand.LIST_REMOTE,
             GitOption.EXIT_CODE,
             GitOption.HEADS,
             GitOption.END_OF_OPTIONS,
             self.source.fork_remote,
-            f"refs/heads/{branch}",
+            f"{ReferenceNamespace.BRANCHES}/{branch}",
         )
         if listed.exit_status != NO_MATCHING_REFERENCES_STATUS:
             return ""
         deleted = self.git.attempt(
-            "update-ref",
+            GitSubcommand.UPDATE_REFERENCE,
             GitOption.DELETE_REFERENCE,
             str(tracking_reference),
             str(previous_tip),
@@ -717,7 +735,7 @@ class DefaultBranchSync:
                 tip=upstream_tip,
                 worktree=self.git.working_directory,
                 command=self.git.attempt(
-                    "update-ref",
+                    GitSubcommand.UPDATE_REFERENCE,
                     str(self.local_reference),
                     str(upstream_tip),
                     str(local_tip or ""),
@@ -742,7 +760,7 @@ class DefaultBranchSync:
         return CheckedOutBranchMove(
             worktree=git.working_directory,
             command=git.attempt(
-                "merge",
+                GitSubcommand.MERGE,
                 GitOption.FAST_FORWARD_ONLY,
                 GitOption.NO_AUTOSTASH,
                 GitOption.NO_OVERWRITE_IGNORED,

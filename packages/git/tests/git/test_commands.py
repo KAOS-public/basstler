@@ -17,6 +17,7 @@ from pathlib import Path, PurePosixPath
 
 import pytest
 
+from basstler.bash import LocatedProgram
 from basstler.git.commands import (
     GitFileMode,
     GitCommandFailed,
@@ -25,12 +26,21 @@ from basstler.git.commands import (
     GitCommandTimedOut,
     TimedOutStatus,
 )
-from basstler.git.command_options import GitOption
+from basstler.git_vocabulary.configuration import GitConfigurationKey
+from basstler.git_vocabulary.option import GitOption
 from basstler.environment import EnvironmentFlag
 from basstler.git.commit import GitCommit
 from basstler.git.commit_tree import CommitTree
 from basstler.git.environment import GitBasstlerVariable, GitVariable
 from basstler.git.revision import UnresolvedRevision
+from basstler.git_vocabulary.reference import ReferenceNamespace, SymbolicReference
+from basstler.git_vocabulary.subcommand import (
+    BisectAction,
+    GitLogicalVariable,
+    GitSubcommand,
+    RemoteSubcommand,
+    WorktreeAction,
+)
 from basstler.locations import RepositoryStateLocation
 from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.text_file import TextFile
@@ -38,6 +48,7 @@ from basstler.text_file import TextFile
 import basstler_testing.interrupted_process
 import basstler_testing.leaving_process
 from basstler_testing.checkout_state import CheckoutState
+from basstler_testing.constants.stack import RemoteName
 from basstler_testing.started_by_git import GitStart, add_linked_worktree
 from basstler_testing.constants.environment import (
     LingeringRemoteStubVariable,
@@ -66,9 +77,13 @@ def test_file_round_trips_non_ascii_text(tmp_path: Path) -> None:
     Text committed as a file reads back unchanged, characters beyond ASCII included.
     """
     git = GitCommandRunner(working_directory=tmp_path)
-    git.run("init", "--quiet")
-    git.run("config", "user.name", "Test Author")
-    git.run("config", "user.email", "author@example.com")
+    git.run(GitSubcommand.INITIALIZE, GitOption.QUIET)
+    git.run(GitSubcommand.CONFIGURATION, GitConfigurationKey.USER_NAME, "Test Author")
+    git.run(
+        GitSubcommand.CONFIGURATION,
+        GitConfigurationKey.USER_EMAIL,
+        "author@example.com",
+    )
     text = TextFile(path=DatasetLocation.NON_ASCII_TEXT).read().rstrip("\n")
 
     commit = git.commit_files(
@@ -87,9 +102,13 @@ def committing_repository(tmp_path: Path) -> GitCommandRunner:
     :return: A repository there with an author configured.
     """
     git = GitCommandRunner(working_directory=tmp_path)
-    git.run("init", "--quiet")
-    git.run("config", "user.name", "Test Author")
-    git.run("config", "user.email", "author@example.com")
+    git.run(GitSubcommand.INITIALIZE, GitOption.QUIET)
+    git.run(GitSubcommand.CONFIGURATION, GitConfigurationKey.USER_NAME, "Test Author")
+    git.run(
+        GitSubcommand.CONFIGURATION,
+        GitConfigurationKey.USER_EMAIL,
+        "author@example.com",
+    )
     return git
 
 
@@ -100,9 +119,9 @@ def test_a_copied_file_keeps_its_bytes_and_mode(tmp_path: Path) -> None:
     git = committing_repository(tmp_path)
     (tmp_path / "empty.py").write_bytes(b"")
     (tmp_path / "run.sh").write_bytes(b"echo")
-    git.run("add", "empty.py", "run.sh")
-    git.run("update-index", "--chmod=+x", "run.sh")
-    git.run("commit", "--quiet", "-m", "Add")
+    git.run(GitSubcommand.ADD, "empty.py", "run.sh")
+    git.run(GitSubcommand.UPDATE_INDEX, GitOption.MAKE_EXECUTABLE, "run.sh")
+    git.run(GitSubcommand.COMMIT, GitOption.QUIET, GitOption.MESSAGE, "Add")
     source = git.commit_at(revision=UnresolvedRevision.head)
 
     copied = git.commit_files(
@@ -129,7 +148,11 @@ def test_a_dated_commit_is_the_same_whenever_it_is_made(tmp_path: Path) -> None:
 
     commit = git.commit_tree(tree_hash=tree, parents=(), message="Dated", date=date)
 
-    recorded = git.run("log", "--format=%aI %cI", commit.object_hash).split()
+    recorded = git.run(
+        GitSubcommand.LOG,
+        GitOption.FORMAT.join_value(value="%aI %cI"),
+        commit.object_hash,
+    ).split()
     assert [datetime.fromisoformat(each) for each in recorded] == [date, date]
 
 
@@ -162,7 +185,7 @@ def test_object_texts_read_as_each_file_alone_would(tmp_path: Path) -> None:
     )
 
     assert git.object_texts(names=names) == {
-        name: git.run("show", name) for name in names
+        name: git.run(GitSubcommand.SHOW, name) for name in names
     }
 
 
@@ -189,7 +212,7 @@ def test_existing_object_texts_leave_out_a_missing_object(tmp_path: Path) -> Non
         names=(present[0], f"{commit}:absent.txt", present[1])
     )
 
-    assert texts == {name: git.run("show", name) for name in present}
+    assert texts == {name: git.run(GitSubcommand.SHOW, name) for name in present}
 
 
 def test_a_runner_that_read_objects_reads_them_in_another_process_too(
@@ -219,9 +242,13 @@ def test_a_command_reads_the_standard_input_it_is_given(tmp_path: Path) -> None:
     text = TextFile(path=DatasetLocation.NON_ASCII_TEXT).read()
     git, commit = committed_repository(tmp_path, {"notes.txt": text})
 
-    hashed = git.attempt("hash-object", "--stdin", standard_input=f"{text}\n")
+    hashed = git.attempt(
+        GitSubcommand.HASH_OBJECT,
+        GitOption.READ_STANDARD_INPUT,
+        standard_input=f"{text}\n",
+    )
 
-    assert hashed.output == git.run("rev-parse", f"{commit}:notes.txt")
+    assert hashed.output == git.run(GitSubcommand.REVISION_PARSE, f"{commit}:notes.txt")
 
 
 # %% searching a commit for words
@@ -272,9 +299,13 @@ def test_a_file_reads_back_with_the_whitespace_around_its_text(
     Only the final newline is left out, the one committing the text adds.
     """
     git = GitCommandRunner(working_directory=tmp_path)
-    git.run("init", "--quiet")
-    git.run("config", "user.name", "Test Author")
-    git.run("config", "user.email", "author@example.com")
+    git.run(GitSubcommand.INITIALIZE, GitOption.QUIET)
+    git.run(GitSubcommand.CONFIGURATION, GitConfigurationKey.USER_NAME, "Test Author")
+    git.run(
+        GitSubcommand.CONFIGURATION,
+        GitConfigurationKey.USER_EMAIL,
+        "author@example.com",
+    )
 
     commit = git.commit_files(
         parent=None, files={"notes.txt": text}, message="Add notes"
@@ -292,16 +323,22 @@ def test_a_rewritten_file_stays_executable(tmp_path: Path) -> None:
     Writing an executable file's text again leaves it one; a new file is none.
     """
     git = GitCommandRunner(working_directory=tmp_path)
-    git.run("init", "--quiet")
-    git.run("config", "user.name", "Test Author")
-    git.run("config", "user.email", "author@example.com")
+    git.run(GitSubcommand.INITIALIZE, GitOption.QUIET)
+    git.run(GitSubcommand.CONFIGURATION, GitConfigurationKey.USER_NAME, "Test Author")
+    git.run(
+        GitSubcommand.CONFIGURATION,
+        GitConfigurationKey.USER_EMAIL,
+        "author@example.com",
+    )
     created = git.commit_files(
         parent=None, files={"run it.sh": "first", "notes.txt": "first"}, message="Start"
     )
-    git.run("reset", "--quiet", "--hard", str(created))
-    git.run("update-index", "--chmod=+x", "run it.sh")
+    git.run(GitSubcommand.RESET, GitOption.QUIET, GitOption.HARD, str(created))
+    git.run(GitSubcommand.UPDATE_INDEX, GitOption.MAKE_EXECUTABLE, "run it.sh")
     start = git.commit_tree(
-        tree_hash=git.run("write-tree"), parents=(), message="Make it executable"
+        tree_hash=git.run(GitSubcommand.WRITE_TREE),
+        parents=(),
+        message="Make it executable",
     )
 
     commit = git.commit_files(
@@ -311,7 +348,9 @@ def test_a_rewritten_file_stays_executable(tmp_path: Path) -> None:
     )
 
     modes = {
-        path: git.run("ls-tree", str(commit), "--", path).split()[0]
+        path: git.run(
+            GitSubcommand.LIST_TREE, str(commit), GitOption.END_OF_OPTIONS, path
+        ).split()[0]
         for path in ("run it.sh", "notes.txt", "new.txt")
     }
     assert modes == {
@@ -331,9 +370,13 @@ def test_a_file_the_commit_lacks_is_told_from_one_that_cannot_be_read(
     Only the first is no file; a lost object and an unknown commit are errors.
     """
     git = GitCommandRunner(working_directory=tmp_path)
-    git.run("init", "--quiet")
-    git.run("config", "user.name", "Test Author")
-    git.run("config", "user.email", "author@example.com")
+    git.run(GitSubcommand.INITIALIZE, GitOption.QUIET)
+    git.run(GitSubcommand.CONFIGURATION, GitConfigurationKey.USER_NAME, "Test Author")
+    git.run(
+        GitSubcommand.CONFIGURATION,
+        GitConfigurationKey.USER_EMAIL,
+        "author@example.com",
+    )
     notes = PurePosixPath("notes.txt")
     commit = git.commit_files(
         parent=None, files={notes.as_posix(): "a note"}, message="Add notes"
@@ -357,9 +400,13 @@ def test_a_file_is_found_from_a_subdirectory_of_the_checkout(tmp_path: Path) -> 
     A path is from the commit's root, wherever git runs.
     """
     git = GitCommandRunner(working_directory=tmp_path)
-    git.run("init", "--quiet")
-    git.run("config", "user.name", "Test Author")
-    git.run("config", "user.email", "author@example.com")
+    git.run(GitSubcommand.INITIALIZE, GitOption.QUIET)
+    git.run(GitSubcommand.CONFIGURATION, GitConfigurationKey.USER_NAME, "Test Author")
+    git.run(
+        GitSubcommand.CONFIGURATION,
+        GitConfigurationKey.USER_EMAIL,
+        "author@example.com",
+    )
     commit = git.commit_files(
         parent=None,
         files={"notes.txt": "a note", "subdirectory/other.txt": "another"},
@@ -391,8 +438,8 @@ def test_only_a_file_of_the_repository_itself_is_tracked(tmp_path: Path) -> None
     ]:
         TextFile(path=directory / name).write(text="text")
     for repository in (git, inner):
-        repository.run("init", "--quiet")
-        repository.run("add", "added.txt")
+        repository.run(GitSubcommand.INITIALIZE, GitOption.QUIET)
+        repository.run(GitSubcommand.ADD, "added.txt")
 
     assert [name for name in names if git.tracks(file=tmp_path / name)] == ["added.txt"]
     assert not git.tracks(file=inner.working_directory / "added.txt")
@@ -406,7 +453,7 @@ def test_files_holding_every_text_are_found_wherever_the_command_runs(tmp_path):
     """
     git = GitCommandRunner(working_directory=tmp_path / "nested")
     git.working_directory.mkdir()
-    git.run("init", "--quiet", tmp_path.as_posix())
+    git.run(GitSubcommand.INITIALIZE, GitOption.QUIET, tmp_path.as_posix())
     texts = {
         "both.py": "first second",
         "nested/both.py": "second\nfirst",
@@ -433,17 +480,27 @@ def test_the_paths_left_conflicted_are_named_as_they_are(tmp_path: Path) -> None
     starting with a space keeps it.
     """
     git = GitCommandRunner(working_directory=tmp_path)
-    git.run("init", "--quiet", "--initial-branch=main")
-    git.run("config", "user.name", "Test Author")
-    git.run("config", "user.email", "author@example.com")
+    git.run(
+        GitSubcommand.INITIALIZE,
+        GitOption.QUIET,
+        GitOption.INITIAL_BRANCH.join_value(value="main"),
+    )
+    git.run(GitSubcommand.CONFIGURATION, GitConfigurationKey.USER_NAME, "Test Author")
+    git.run(
+        GitSubcommand.CONFIGURATION,
+        GitConfigurationKey.USER_EMAIL,
+        "author@example.com",
+    )
     names = (" after a space.txt", "a spaced name.txt", "plain.txt", "überblick.txt")
     first, second = (
         git.commit_files(parent=None, files=dict.fromkeys(names, text), message=text)
         for text in ("first", "second")
     )
-    git.run("reset", "--quiet", "--hard", str(first))
+    git.run(GitSubcommand.RESET, GitOption.QUIET, GitOption.HARD, str(first))
 
-    merge = git.attempt("merge", "--allow-unrelated-histories", str(second))
+    merge = git.attempt(
+        GitSubcommand.MERGE, GitOption.ALLOW_UNRELATED_HISTORIES, str(second)
+    )
 
     assert not merge.succeeded
     assert git.unmerged_paths() == names
@@ -454,9 +511,13 @@ def test_a_merge_commit_names_the_two_commits_it_merges(tmp_path: Path) -> None:
     The merge commit records both merged commits, in order, as its parents.
     """
     git = GitCommandRunner(working_directory=tmp_path)
-    git.run("init", "--quiet")
-    git.run("config", "user.name", "Test Author")
-    git.run("config", "user.email", "author@example.com")
+    git.run(GitSubcommand.INITIALIZE, GitOption.QUIET)
+    git.run(GitSubcommand.CONFIGURATION, GitConfigurationKey.USER_NAME, "Test Author")
+    git.run(
+        GitSubcommand.CONFIGURATION,
+        GitConfigurationKey.USER_EMAIL,
+        "author@example.com",
+    )
     start = git.commit_files(parent=None, files={"start.txt": "start"}, message="Start")
     first = git.commit_files(
         parent=start, files={"first.txt": "first"}, message="First"
@@ -468,9 +529,12 @@ def test_a_merge_commit_names_the_two_commits_it_merges(tmp_path: Path) -> None:
     merge = git.merge_commit(first=first, second=second, message="Merge")
 
     assert (merge.first_parent, merge.second_parent) == (first, second)
-    assert git.run("rev-list", "--parents", "--max-count=1", merge.object_hash) == (
-        f"{merge.object_hash} {first.object_hash} {second.object_hash}"
-    )
+    assert git.run(
+        GitSubcommand.REVISION_LIST,
+        GitOption.PARENTS,
+        GitOption.ONE_COMMIT,
+        merge.object_hash,
+    ) == (f"{merge.object_hash} {first.object_hash} {second.object_hash}")
 
 
 def test_a_merge_commit_needs_no_git_identity(
@@ -486,7 +550,7 @@ def test_a_merge_commit_needs_no_git_identity(
         for name in ("first", "second")
     )
     scratch_repository.clear_local_git_identity()
-    git.run("config", "user.useConfigOnly", "true")
+    git.run(GitSubcommand.CONFIGURATION, GitConfigurationKey.USER_EXPLICIT, "true")
     monkeypatch.setenv(GitVariable.GLOBAL_CONFIGURATION, os.devnull)
     for variable in tuple(os.environ):
         if variable.startswith(
@@ -496,7 +560,9 @@ def test_a_merge_commit_needs_no_git_identity(
             )
         ):
             monkeypatch.delenv(variable)
-    assert not git.attempt("var", "GIT_AUTHOR_IDENT").succeeded
+    assert not git.attempt(
+        GitSubcommand.VARIABLE, GitLogicalVariable.AUTHOR_IDENTITY
+    ).succeeded
 
     merge = git.merge_commit(first=first, second=second, message="Merge")
 
@@ -516,9 +582,17 @@ def an_empty_repository(directory: Path) -> GitCommandRunner:
     """
     directory.mkdir()
     git = GitCommandRunner(working_directory=directory)
-    git.run("init", "--quiet", "--initial-branch=main")
-    git.run("config", "user.name", "Test Author")
-    git.run("config", "user.email", "author@example.com")
+    git.run(
+        GitSubcommand.INITIALIZE,
+        GitOption.QUIET,
+        GitOption.INITIAL_BRANCH.join_value(value="main"),
+    )
+    git.run(GitSubcommand.CONFIGURATION, GitConfigurationKey.USER_NAME, "Test Author")
+    git.run(
+        GitSubcommand.CONFIGURATION,
+        GitConfigurationKey.USER_EMAIL,
+        "author@example.com",
+    )
     return git
 
 
@@ -533,14 +607,18 @@ def a_clone_of(
     :return: The runner in the clone, which stands beside the repository.
     """
     for branch, commit in (("main", first), ("other", second)):
-        complete.run("update-ref", f"refs/heads/{branch}", str(commit))
+        complete.run(
+            GitSubcommand.UPDATE_REFERENCE,
+            f"{ReferenceNamespace.BRANCHES}/{branch}",
+            str(commit),
+        )
     shallow = replace(
         complete, working_directory=complete.working_directory.parent / "shallow"
     )
     complete.run(
-        "clone",
-        "--quiet",
-        "--no-single-branch",
+        RemoteSubcommand.CLONE,
+        GitOption.QUIET,
+        GitOption.EVERY_REMOTE_BRANCH,
         f"--depth={depth}",
         complete.working_directory.as_uri(),
         shallow.working_directory.as_posix(),
@@ -627,7 +705,11 @@ def test_a_shallow_clone_misses_nothing_where_only_an_unrelated_branch_is_cut_of
     )
     cut_off = complete.commit_files(parent=unrelated, files={}, message="cut off")
     latest = complete.commit_files(parent=cut_off, files={}, message="latest")
-    complete.run("update-ref", "refs/heads/unrelated", str(latest))
+    complete.run(
+        GitSubcommand.UPDATE_REFERENCE,
+        f"{ReferenceNamespace.BRANCHES}/unrelated",
+        str(latest),
+    )
 
     shallow = a_clone_of(complete, first, second, depth=2)
 
@@ -648,7 +730,14 @@ def test_a_repository_s_state_is_kept_in_one_place_with_an_old_git(
     """
     git = fork_checkout.git
     worktree = tmp_path / "topic"
-    git.run("worktree", "add", "--quiet", "-b", "topic", worktree.as_posix())
+    git.run(
+        GitSubcommand.WORKTREE,
+        WorktreeAction.ADD,
+        GitOption.QUIET,
+        GitOption.NEW_BRANCH,
+        "topic",
+        worktree.as_posix(),
+    )
     location = RepositoryStateLocation.DIRECTORY
 
     assert [
@@ -669,7 +758,12 @@ def test_the_worktree_holding_a_branch_is_found_with_an_old_git(
     """
     worktree = tmp_path / "topic"
     fork_checkout.git.run(
-        "worktree", "add", "--quiet", "-b", "topic", worktree.as_posix()
+        GitSubcommand.WORKTREE,
+        WorktreeAction.ADD,
+        GitOption.QUIET,
+        GitOption.NEW_BRANCH,
+        "topic",
+        worktree.as_posix(),
     )
 
     assert fork_checkout.git.worktree_holding(branch="topic") == worktree.resolve()
@@ -715,11 +809,19 @@ def checkout(tmp_path: Path) -> GitCommandRunner:
     """
     git = GitCommandRunner(working_directory=tmp_path / "checkout")
     git.working_directory.mkdir()
-    git.run("init", "--quiet", "--initial-branch=main")
-    git.run("config", "user.name", "Test Author")
-    git.run("config", "user.email", "author@example.com")
+    git.run(
+        GitSubcommand.INITIALIZE,
+        GitOption.QUIET,
+        GitOption.INITIAL_BRANCH.join_value(value="main"),
+    )
+    git.run(GitSubcommand.CONFIGURATION, GitConfigurationKey.USER_NAME, "Test Author")
+    git.run(
+        GitSubcommand.CONFIGURATION,
+        GitConfigurationKey.USER_EMAIL,
+        "author@example.com",
+    )
     commit = git.commit_files(parent=None, files={}, message="Start")
-    git.run("reset", "--quiet", "--hard", str(commit))
+    git.run(GitSubcommand.RESET, GitOption.QUIET, GitOption.HARD, str(commit))
     return git
 
 
@@ -742,10 +844,16 @@ def a_worktree_whose_rebase_conflicts(
     idle = checkout.commit_files(
         parent=commits[0], files={"shared": "other\n"}, message="Other"
     )
-    checkout.run("branch", "idle", str(idle))
-    checkout.run("branch", "beneath-topic", str(commits[1]))
+    checkout.run(GitSubcommand.BRANCH, "idle", str(idle))
+    checkout.run(GitSubcommand.BRANCH, "beneath-topic", str(commits[1]))
     checkout.run(
-        "worktree", "add", "--quiet", "-b", "topic", path.as_posix(), str(commits[2])
+        GitSubcommand.WORKTREE,
+        WorktreeAction.ADD,
+        GitOption.QUIET,
+        GitOption.NEW_BRANCH,
+        "topic",
+        path.as_posix(),
+        str(commits[2]),
     )
     return GitCommandRunner(working_directory=path)
 
@@ -756,9 +864,16 @@ def test_the_worktree_holding_a_branch_is_found_from_any_other(
     """
     A branch no worktree has checked out, and one that is not there, are held by none.
     """
-    checkout.run("branch", "idle")
+    checkout.run(GitSubcommand.BRANCH, "idle")
     other = tmp_path / "a wörktree"
-    checkout.run("worktree", "add", "--quiet", "-b", "topic", other.as_posix())
+    checkout.run(
+        GitSubcommand.WORKTREE,
+        WorktreeAction.ADD,
+        GitOption.QUIET,
+        GitOption.NEW_BRANCH,
+        "topic",
+        other.as_posix(),
+    )
     in_other = GitCommandRunner(working_directory=other)
 
     assert (
@@ -781,12 +896,21 @@ def test_a_directory_that_is_no_worktree_anymore_holds_no_branch(
     place.
     """
     inside = checkout.working_directory / "inside"
-    checkout.run("worktree", "add", "--quiet", "-b", "topic", inside.as_posix())
+    checkout.run(
+        GitSubcommand.WORKTREE,
+        WorktreeAction.ADD,
+        GitOption.QUIET,
+        GitOption.NEW_BRANCH,
+        "topic",
+        inside.as_posix(),
+    )
     if locked:
-        checkout.run("worktree", "lock", inside.as_posix())
+        checkout.run(GitSubcommand.WORKTREE, WorktreeAction.LOCK, inside.as_posix())
     (inside / ".git").unlink()
     if replaced:
-        GitCommandRunner(working_directory=inside).run("init", "--quiet")
+        GitCommandRunner(working_directory=inside).run(
+            GitSubcommand.INITIALIZE, GitOption.QUIET
+        )
 
     assert checkout.worktree_holding(branch="topic") is None
 
@@ -803,9 +927,14 @@ def test_a_branch_moves_only_while_no_worktree_has_it_checked_out(
     """
     start = checkout.commit_at(revision=UnresolvedRevision(expression="main"))
     target = checkout.commit_files(parent=start, files={}, message="Go on")
-    checkout.run("branch", "idle")
+    checkout.run(GitSubcommand.BRANCH, "idle")
     checkout.run(
-        "worktree", "add", "--quiet", "-b", "topic", (tmp_path / "other").as_posix()
+        GitSubcommand.WORKTREE,
+        WorktreeAction.ADD,
+        GitOption.QUIET,
+        GitOption.NEW_BRANCH,
+        "topic",
+        (tmp_path / "other").as_posix(),
     )
 
     moved = checkout.move_branch(branch=branch, commit=target)
@@ -819,11 +948,19 @@ def test_a_branch_moves_only_while_no_worktree_has_it_checked_out(
 @pytest.mark.parametrize(
     ("command", "used"),
     [
-        (("status",), ("topic",)),
-        (("checkout", "--quiet", "--detach"), ()),
-        (("rebase", "--merge", "idle"), ("topic",)),
-        (("rebase", "--apply", "idle"), ("topic",)),
-        (("bisect", "start", "HEAD", "HEAD~2"), ("topic",)),
+        ((GitSubcommand.STATUS,), ("topic",)),
+        ((GitSubcommand.CHECKOUT, GitOption.QUIET, GitOption.DETACH), ()),
+        ((GitSubcommand.REBASE, GitOption.REPLAY_AS_MERGES, "idle"), ("topic",)),
+        ((GitSubcommand.REBASE, GitOption.APPLY_AS_PATCHES, "idle"), ("topic",)),
+        (
+            (
+                GitSubcommand.BISECT,
+                BisectAction.START,
+                SymbolicReference.HEAD,
+                f"{SymbolicReference.HEAD}~2",
+            ),
+            ("topic",),
+        ),
     ],
     ids=["checked out", "detached", "rebase", "rebase from patches", "bisect"],
 )
@@ -860,7 +997,10 @@ def test_a_worktree_uses_the_branches_its_rebase_moves_along(
     """
     other = a_worktree_whose_rebase_conflicts(checkout, path=tmp_path / "other")
 
-    if other.attempt("rebase", "--update-refs", "idle").exit_status == 129:
+    if (
+        other.attempt(GitSubcommand.REBASE, GitOption.MOVE_BRANCHES, "idle").exit_status
+        == 129
+    ):
         pytest.skip("this git moves no branch along")
 
     assert checkout.worktrees_using(branch="beneath-topic") == (
@@ -871,7 +1011,16 @@ def test_a_worktree_uses_the_branches_its_rebase_moves_along(
 @pytest.mark.parametrize("locked", [False, True])
 @pytest.mark.parametrize(
     "command",
-    [("status",), ("rebase", "idle"), ("bisect", "start", "HEAD", "HEAD~2")],
+    [
+        (GitSubcommand.STATUS,),
+        (GitSubcommand.REBASE, "idle"),
+        (
+            GitSubcommand.BISECT,
+            BisectAction.START,
+            SymbolicReference.HEAD,
+            f"{SymbolicReference.HEAD}~2",
+        ),
+    ],
     ids=["checked out", "rebase", "bisect"],
 )
 def test_a_worktree_out_of_reach_still_uses_its_branch(
@@ -883,7 +1032,11 @@ def test_a_worktree_out_of_reach_still_uses_its_branch(
     other = a_worktree_whose_rebase_conflicts(checkout, path=tmp_path / "other")
     other.attempt(*command)
     if locked:
-        checkout.run("worktree", "lock", other.working_directory.as_posix())
+        checkout.run(
+            GitSubcommand.WORKTREE,
+            WorktreeAction.LOCK,
+            other.working_directory.as_posix(),
+        )
     listed = other.working_directory.resolve()
     other.working_directory.rename(tmp_path / "out of reach")
 
@@ -900,7 +1053,14 @@ def test_a_worktree_uses_a_branch_whose_name_holds_a_line_separator(
     """
     branch = f"to{separator}pic"
     other = tmp_path / f"ot{separator}her"
-    checkout.run("worktree", "add", "--quiet", "-b", branch, other.as_posix())
+    checkout.run(
+        GitSubcommand.WORKTREE,
+        WorktreeAction.ADD,
+        GitOption.QUIET,
+        GitOption.NEW_BRANCH,
+        branch,
+        other.as_posix(),
+    )
 
     assert checkout.worktrees_using(branch=branch) == (other.resolve(),)
     assert checkout.worktree_holding(branch=branch) == other.resolve()
@@ -917,7 +1077,11 @@ def test_a_reference_has_been_at_its_former_commits_but_not_beneath_them(
     current = checkout.commit_files(parent=start, files={}, message="Current")
     on_former = checkout.commit_files(parent=former, files={}, message="On former")
     for commit in (former, current):
-        checkout.run("update-ref", "refs/remotes/origin/topic", str(commit))
+        checkout.run(
+            GitSubcommand.UPDATE_REFERENCE,
+            f"{ReferenceNamespace.REMOTE_BRANCHES}/origin/topic",
+            str(commit),
+        )
 
     assert {
         commit: checkout.has_been_at(
@@ -937,10 +1101,12 @@ def test_a_network_command_that_hangs_ends_at_the_timeout(tmp_path: Path) -> Non
     git = GitCommandRunner(
         working_directory=tmp_path, silence_limit=timedelta(seconds=0.5)
     )
-    git.run("init", "--quiet")
+    git.run(GitSubcommand.INITIALIZE, GitOption.QUIET)
 
     with silent_server() as port:
-        result = git.attempt("ls-remote", f"git://127.0.0.1:{port}/repository")
+        result = git.attempt(
+            RemoteSubcommand.LIST_REMOTE, f"git://127.0.0.1:{port}/repository"
+        )
 
     assert result.timed_out
     with pytest.raises(GitCommandTimedOut):
@@ -954,7 +1120,7 @@ def test_a_command_stopped_at_the_timeout_does_not_blame_the_credential() -> Non
     timed_out = GitCommandTimedOut(
         status=TimedOutStatus.TIMED_OUT,
         detail="no answer within 10 s",
-        arguments=("fetch", "origin"),
+        arguments=(RemoteSubcommand.FETCH, RemoteName.ORIGIN),
     )
 
     correction = timed_out.suggest_correction()
@@ -972,7 +1138,7 @@ def test_a_fetch_behind_a_configuration_option_ends_at_the_timeout(
     git = GitCommandRunner(
         working_directory=tmp_path, silence_limit=timedelta(seconds=0.5)
     )
-    git.run("init", "--quiet")
+    git.run(GitSubcommand.INITIALIZE, GitOption.QUIET)
 
     with silent_server() as port:
         result = git.attempt(
@@ -991,10 +1157,10 @@ def test_a_local_command_is_not_given_the_network_timeout(tmp_path: Path) -> Non
     """
     git = GitCommandRunner(working_directory=tmp_path, silence_limit=timedelta(0))
 
-    assert git.attempt("init", "--quiet").succeeded
+    assert git.attempt(GitSubcommand.INITIALIZE, GitOption.QUIET).succeeded
 
 
-@pytest.mark.parametrize("scheme", ["git", "http"])
+@pytest.mark.parametrize("scheme", [LocatedProgram.GIT, "http"])
 def test_a_remote_that_never_answers_ends_at_the_timeout_over_each_protocol(
     tmp_path: Path, scheme: str
 ) -> None:
@@ -1004,10 +1170,12 @@ def test_a_remote_that_never_answers_ends_at_the_timeout_over_each_protocol(
     git = GitCommandRunner(
         working_directory=tmp_path, silence_limit=timedelta(seconds=0.5)
     )
-    git.run("init", "--quiet")
+    git.run(GitSubcommand.INITIALIZE, GitOption.QUIET)
 
     with silent_server() as port:
-        result = git.attempt("fetch", f"{scheme}://127.0.0.1:{port}/repository")
+        result = git.attempt(
+            RemoteSubcommand.FETCH, f"{scheme}://127.0.0.1:{port}/repository"
+        )
 
     assert result.timed_out
 
@@ -1026,7 +1194,7 @@ def test_a_command_ends_with_git_though_a_process_git_started_goes_on(
     process_ended = tmp_path / "ended"
 
     result = git.attempt(
-        "ls-remote",
+        RemoteSubcommand.LIST_REMOTE,
         "lingering::host.invalid",
         environment={
             SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_directory.ahead_of_inherited_path(),
@@ -1070,14 +1238,22 @@ def slow_repository(tmp_path: Path) -> Path:
     repository = tmp_path / "remote"
     repository.mkdir()
     git = GitCommandRunner(working_directory=repository)
-    git.run("init", "--quiet")
-    git.run("config", "user.name", "Test Author")
-    git.run("config", "user.email", "author@example.com")
+    git.run(GitSubcommand.INITIALIZE, GitOption.QUIET)
+    git.run(GitSubcommand.CONFIGURATION, GitConfigurationKey.USER_NAME, "Test Author")
+    git.run(
+        GitSubcommand.CONFIGURATION,
+        GitConfigurationKey.USER_EMAIL,
+        "author@example.com",
+    )
     incompressible = random.Random(0).randbytes(800_000).hex()
     commit = git.commit_files(
         parent=None, files={"notes.txt": incompressible}, message="Add notes"
     )
-    git.run("update-ref", "refs/heads/notes", str(commit))
+    git.run(
+        GitSubcommand.UPDATE_REFERENCE,
+        f"{ReferenceNamespace.BRANCHES}/notes",
+        str(commit),
+    )
     return repository
 
 
@@ -1090,7 +1266,7 @@ def impatient_reader(tmp_path: Path) -> GitCommandRunner:
     clone = tmp_path / "clone"
     clone.mkdir()
     git = GitCommandRunner(working_directory=clone, silence_limit=timedelta(seconds=4))
-    git.run("init", "--quiet")
+    git.run(GitSubcommand.INITIALIZE, GitOption.QUIET)
     return git
 
 
@@ -1156,7 +1332,7 @@ def test_a_slow_remote_is_waited_for_where_the_caller_switches_git_s_notes_off(
         upload_pack=upload_pack, reader=impatient_reader
     ) as address:
         result = impatient_reader.attempt(
-            "fetch",
+            RemoteSubcommand.FETCH,
             address,
             "notes",
             environment={
@@ -1177,7 +1353,9 @@ def test_a_remote_that_keeps_listing_its_references_is_waited_for(
     commit = GitCommandRunner(working_directory=slow_repository).commit_at(
         revision=UnresolvedRevision(expression="notes")
     )
-    names = [f"refs/heads/branch-{number:05}" for number in range(14_000)]
+    names = [
+        f"{ReferenceNamespace.BRANCHES}/branch-{number:05}" for number in range(14_000)
+    ]
     TextFile(path=slow_repository / ".git" / "packed-refs").write(
         text="".join(f"{commit} {name}\n" for name in names)
     )
@@ -1189,7 +1367,11 @@ def test_a_remote_that_keeps_listing_its_references_is_waited_for(
         upload_pack=upload_pack, reader=impatient_reader
     ) as address:
         started = time.monotonic()
-        result = impatient_reader.attempt("ls-remote", address, "refs/heads/branch-*")
+        result = impatient_reader.attempt(
+            RemoteSubcommand.LIST_REMOTE,
+            address,
+            f"{ReferenceNamespace.BRANCHES}/branch-*",
+        )
         elapsed = timedelta(seconds=time.monotonic() - started)
 
     assert result.output.splitlines() == [f"{commit}\t{name}" for name in names]
@@ -1228,10 +1410,12 @@ def test_a_total_limit_alone_stops_a_command(tmp_path: Path) -> None:
     git = GitCommandRunner(
         working_directory=tmp_path, network_time_limit=timedelta(seconds=0.5)
     )
-    git.run("init", "--quiet")
+    git.run(GitSubcommand.INITIALIZE, GitOption.QUIET)
 
     with silent_server() as port:
-        result = git.attempt("ls-remote", f"git://127.0.0.1:{port}/repository")
+        result = git.attempt(
+            RemoteSubcommand.LIST_REMOTE, f"git://127.0.0.1:{port}/repository"
+        )
 
     assert result.timed_out
     assert result.error_output == "not finished within 0.5 s"
@@ -1295,7 +1479,9 @@ def test_a_process_that_ends_in_the_middle_of_a_fetch_leaves_no_file_behind(
         wait_until(
             lambda: (
                 impatient_reader.commit_or_none(
-                    revision=UnresolvedRevision(expression="refs/remotes/slow/notes")
+                    revision=UnresolvedRevision(
+                        expression=f"{ReferenceNamespace.REMOTE_BRANCHES}/slow/notes"
+                    )
                 )
                 is not None
             )
@@ -1320,7 +1506,9 @@ def test_a_fetch_stops_when_the_process_waiting_for_it_is_interrupted(
     temporary_directory = tmp_path / "temporary"
     temporary_directory.mkdir()
     # Git otherwise unpacks so few objects one by one, without a pack.
-    impatient_reader.run("config", "fetch.unpackLimit", "1")
+    impatient_reader.run(
+        GitSubcommand.CONFIGURATION, GitConfigurationKey.FETCH_UNPACK_LIMIT, "1"
+    )
     git_directory = impatient_reader.working_directory / ".git"
     upload_pack = SlowUploadPack(
         repository=slow_repository, bytes_before_silence=sys.maxsize
@@ -1347,7 +1535,9 @@ def test_a_fetch_stops_when_the_process_waiting_for_it_is_interrupted(
     assert interrupted.exit_status == -signal.SIGINT
     assert (
         impatient_reader.commit_or_none(
-            revision=UnresolvedRevision(expression="refs/remotes/slow/notes")
+            revision=UnresolvedRevision(
+                expression=f"{ReferenceNamespace.REMOTE_BRANCHES}/slow/notes"
+            )
         )
         is None
     )
@@ -1371,7 +1561,7 @@ def test_a_new_repository_is_made_in_the_directory_the_runner_works_in(
     another.working_directory.mkdir()
 
     with start.start_this_process(checkout=checkout):
-        another.run("init", GitOption.QUIET)
+        another.run(GitSubcommand.INITIALIZE, GitOption.QUIET)
         directory = another.common_directory()
 
     assert directory == (another.working_directory / ".git").resolve()
@@ -1389,6 +1579,6 @@ def test_a_runner_in_the_directory_git_started_reads_the_index_git_names(
     monkeypatch.chdir(fork_checkout.project_root)
     monkeypatch.setenv(GitVariable.INDEX_FILE, index.as_posix())
 
-    fork_checkout.git.run("add", "staged-file")
+    fork_checkout.git.run(GitSubcommand.ADD, "staged-file")
 
-    assert fork_checkout.git.run("ls-files") == "staged-file"
+    assert fork_checkout.git.run(GitSubcommand.LIST_FILES) == "staged-file"

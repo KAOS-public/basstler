@@ -17,9 +17,10 @@ from basstler.git.commands import CommitLease, GitCommandResult, ProposedPush
 from basstler.git.commit import GitCommit
 from basstler.git.remote import Remote
 from basstler.git.revision import UnresolvedRevision
+from basstler.git_vocabulary.subcommand import RemoteSubcommand
 from basstler.json_model import JSONSerializable
 from basstler.standard_streams import StandardStreamHandler
-from basstler.git.command_options import GitOption
+from basstler.git_vocabulary.option import GitOption
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
@@ -88,7 +89,7 @@ class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
             the remote cannot be read.
         """
         return self.repository.git.attempt(
-            "ls-remote",
+            RemoteSubcommand.LIST_REMOTE,
             GitOption.HEADS,
             GitOption.END_OF_OPTIONS,
             self.repository.location,
@@ -166,7 +167,7 @@ class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
             succeeded.
         """
         return self.repository.git.attempt(
-            "fetch",
+            RemoteSubcommand.FETCH,
             GitOption.QUIET,
             GitOption.NO_TAGS,
             GitOption.NO_WRITE_FETCH_HEAD,

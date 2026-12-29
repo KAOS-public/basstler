@@ -42,12 +42,17 @@ from basstler.affected_tests import (
     print_whether_one_shard_fits,
     run_suites,
 )
+from basstler.bash import LocatedProgram
 from basstler.environment import (
     EnvironmentFlag,
     GitCheckoutVariable,
     GitHubActionsVariable,
     PythonVariable,
 )
+from basstler.git_vocabulary.configuration import GitConfigurationKey
+from basstler.git_vocabulary.option import GitOption
+from basstler.git_vocabulary.reference import SymbolicReference
+from basstler.git_vocabulary.subcommand import GitSubcommand
 from basstler.text_file import TextFile
 from basstler.locations import WorkspaceLocation
 from basstler.package_map import Distribution, Workspace
@@ -632,7 +637,15 @@ def scratch_suite_run(
         (root / directory.relative_to(source) / WorkspaceLocation.PACKAGE_SOURCE).mkdir(
             parents=True
         )
-    subprocess.run(["git", "init", "--quiet", root.as_posix()], check=True)
+    subprocess.run(
+        [
+            LocatedProgram.GIT,
+            GitSubcommand.INITIALIZE,
+            GitOption.QUIET,
+            root.as_posix(),
+        ],
+        check=True,
+    )
     return replace(suite_run, workspace=Workspace(root=root))
 
 
@@ -1175,7 +1188,15 @@ def test_a_package_whose_bytecode_is_cached_is_recorded_as_read(
     """
     repository = tmp_path / "repository"
     (repository / "package").mkdir(parents=True)
-    subprocess.run(["git", "init", "--quiet", str(repository)], check=True)
+    subprocess.run(
+        [
+            LocatedProgram.GIT,
+            GitSubcommand.INITIALIZE,
+            GitOption.QUIET,
+            str(repository),
+        ],
+        check=True,
+    )
     source = repository / "package" / "__init__.py"
     TextFile(path=source).write(text="VALUE = 1\n")
     py_compile.compile(str(source), doraise=True)
@@ -1527,7 +1548,9 @@ def test_a_run_choosing_from_the_changes_by_default_runs_every_suite_for_an_unre
     )
     calls = stub_calls(monkeypatch, failing=())
 
-    run_suites(root=command_run.workspace.root, changed_since="HEAD^1")
+    run_suites(
+        root=command_run.workspace.root, changed_since=f"{SymbolicReference.HEAD}^1"
+    )
 
     assert [words for words in calls.made if PytestWord.MODULE in words] == [
         command_run.pytest_call(suite=suite).words for suite in command_run.suites
@@ -1551,7 +1574,9 @@ def test_a_run_choosing_from_the_changes_runs_only_the_chosen_suites_and_reports
     calls = stub_calls(monkeypatch, failing=())
     selection = SuiteSelection(run=command_run, changed_files=changed)
 
-    run_suites(root=command_run.workspace.root, changed_since="HEAD^1")
+    run_suites(
+        root=command_run.workspace.root, changed_since=f"{SymbolicReference.HEAD}^1"
+    )
 
     rows = [
         line
@@ -1631,7 +1656,9 @@ def test_the_command_prints_whether_one_shard_is_enough(
         staticmethod(lambda revision, root: (PurePosixPath(changed_file),)),
     )
 
-    print_whether_one_shard_fits(changed_since="HEAD^1", root=suite_run.workspace.root)
+    print_whether_one_shard_fits(
+        changed_since=f"{SymbolicReference.HEAD}^1", root=suite_run.workspace.root
+    )
 
     assert capsys.readouterr().out.strip() == printed
 
@@ -1648,28 +1675,37 @@ def test_the_files_changed_since_a_revision_are_listed_by_git(tmp_path: Path):
         Run git with *words* in the test's directory, under a throwaway identity.
         """
         subprocess.run(
-            ["git", "-c", "user.name=a", "-c", "user.email=a@b", *words],
+            [
+                LocatedProgram.GIT,
+                GitOption.CONFIGURATION,
+                f"{GitConfigurationKey.USER_NAME}=a",
+                GitOption.CONFIGURATION,
+                f"{GitConfigurationKey.USER_EMAIL}=a@b",
+                *words,
+            ],
             cwd=tmp_path,
             check=True,
             capture_output=True,
         )
 
-    git("init", "--quiet")
+    git(GitSubcommand.INITIALIZE, GitOption.QUIET)
     TextFile(path=tmp_path / "old.md").write(
         text="a text long enough to be found renamed\n"
     )
     TextFile(path=tmp_path / "gone.md").write(text="removed\n")
-    git("add", ".")
-    git("commit", "--quiet", "-m", "first")
-    git("mv", "old.md", "new.md")
-    git("rm", "--quiet", "gone.md")
+    git(GitSubcommand.ADD, ".")
+    git(GitSubcommand.COMMIT, GitOption.QUIET, GitOption.MESSAGE, "first")
+    git(GitSubcommand.MOVE, "old.md", "new.md")
+    git(GitSubcommand.REMOVE, GitOption.QUIET, "gone.md")
     (tmp_path / "docs").mkdir()
     TextFile(path=tmp_path / "docs" / "a.md").write(text="a\n")
     TextFile(path=tmp_path / "two words.md").write(text="b\n")
-    git("add", ".")
-    git("commit", "--quiet", "-m", "second")
+    git(GitSubcommand.ADD, ".")
+    git(GitSubcommand.COMMIT, GitOption.QUIET, GitOption.MESSAGE, "second")
 
-    assert SuiteSelection.changed_files_since(revision="HEAD^1", root=tmp_path) == (
+    assert SuiteSelection.changed_files_since(
+        revision=f"{SymbolicReference.HEAD}^1", root=tmp_path
+    ) == (
         PurePosixPath("docs/a.md"),
         PurePosixPath("gone.md"),
         PurePosixPath("new.md"),
@@ -1682,7 +1718,12 @@ def test_a_revision_git_cannot_read_lists_no_files(tmp_path: Path):
     """
     Outside a repository, the selection cannot tell what changed.
     """
-    assert SuiteSelection.changed_files_since(revision="HEAD^1", root=tmp_path) is None
+    assert (
+        SuiteSelection.changed_files_since(
+            revision=f"{SymbolicReference.HEAD}^1", root=tmp_path
+        )
+        is None
+    )
 
 
 def test_the_files_changed_are_the_named_repository_s(
@@ -1691,12 +1732,29 @@ def test_the_files_changed_are_the_named_repository_s(
     """
     Another repository named by git's environment is not asked.
     """
-    identity = ("-c", "user.name=a", "-c", "user.email=a@b")
+    identity = (
+        GitOption.CONFIGURATION,
+        f"{GitConfigurationKey.USER_NAME}=a",
+        GitOption.CONFIGURATION,
+        f"{GitConfigurationKey.USER_EMAIL}=a@b",
+    )
     for words in (
-        ("init", "--quiet"),
-        (*identity, "commit", "--quiet", "--allow-empty", "-m", "first"),
+        (GitSubcommand.INITIALIZE, GitOption.QUIET),
+        (
+            *identity,
+            GitSubcommand.COMMIT,
+            GitOption.QUIET,
+            GitOption.ALLOW_EMPTY,
+            GitOption.MESSAGE,
+            "first",
+        ),
     ):
-        subprocess.run(["git", *words], cwd=tmp_path, check=True)
+        subprocess.run([LocatedProgram.GIT, *words], cwd=tmp_path, check=True)
     monkeypatch.setenv(GitCheckoutVariable.DIRECTORY, str(tmp_path / "another"))
 
-    assert SuiteSelection.changed_files_since(revision="HEAD", root=tmp_path) == ()
+    assert (
+        SuiteSelection.changed_files_since(
+            revision=SymbolicReference.HEAD, root=tmp_path
+        )
+        == ()
+    )

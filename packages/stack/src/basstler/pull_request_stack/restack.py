@@ -13,6 +13,7 @@ from pathlib import PurePosixPath
 
 from krrood.patterns.interface import Interface
 
+from basstler.bash import LocatedProgram
 from basstler.git.branch import Branch
 from basstler.git.commands import CommitLease, GitCommandFailed, GitCommandRunner
 from basstler.git.commit import GitCommit
@@ -20,11 +21,13 @@ from basstler.git.remote import Remote
 from basstler.git.remote_branch import RemoteBranch
 from basstler.git.revision import UnresolvedRevision
 from basstler.git.worktree import BranchInUse, ScratchWorktree
+from basstler.git_vocabulary.configuration import GitCommandSetting
+from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteSubcommand
 from basstler.github.client import GitHubWriter
 from basstler.github.pull_request import PullRequestBase
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.pull_request_stack.model import PullRequestStack, StackedPullRequest
-from basstler.git.command_options import GitCommandSetting, GitOption
+from basstler.git_vocabulary.option import GitOption
 
 # %% what became of each branch
 
@@ -129,7 +132,7 @@ class UnmovedLocalCopy:
         """
         :return: Why the copy was left, and the command that moves it.
         """
-        command = shlex.join(["git", *self.moving_command])
+        command = shlex.join([LocatedProgram.GIT, *self.moving_command])
         return f"{self.reason}; to put it on what was published, run: {command}"
 
 
@@ -428,7 +431,9 @@ class StackRestack:
         local = git.local_commit(branch=branch.name)
         if local is None:
             return None
-        write = git.attempt("update-ref", branch.reference, str(local), str(local))
+        write = git.attempt(
+            GitSubcommand.UPDATE_REFERENCE, branch.reference, str(local), str(local)
+        )
         if not write.succeeded:
             return RefusalToMove(
                 outcome=BranchRestackOutcome.LOCAL_COPY_NOT_WRITABLE,
@@ -477,7 +482,7 @@ class StackRestack:
         finished = worktree.attempt(
             GitOption.CONFIGURATION,
             GitCommandSetting.REBASE_MOVES_NO_OTHER_BRANCH,
-            "rebase",
+            GitSubcommand.REBASE,
             GitOption.DROP_EMPTY_COMMITS,
             GitOption.ONTO,
             rebase.onto.object_hash,
@@ -487,7 +492,7 @@ class StackRestack:
         if finished.succeeded:
             return None
         paths = tuple(PurePosixPath(path) for path in worktree.unmerged_paths())
-        worktree.attempt("rebase", GitOption.ABORT)
+        worktree.attempt(GitSubcommand.REBASE, GitOption.ABORT)
         if paths:
             return RebaseConflict(paths=paths)
         raise GitCommandFailed(
@@ -554,7 +559,7 @@ class StackRestack:
         if not moved:
             return
         push = self.remote.git.attempt(
-            "push",
+            RemoteSubcommand.PUSH,
             GitOption.QUIET,
             GitOption.ATOMIC,
             *(
@@ -595,7 +600,7 @@ class StackRestack:
                 unmoved_local_copy=UnmovedLocalCopy(
                     reason=refusal,
                     moving_command=(
-                        "rebase",
+                        GitSubcommand.REBASE,
                         GitOption.ONTO,
                         self.rebased_tips[branch].object_hash,
                         self.published[branch].object_hash,
@@ -619,13 +624,17 @@ class StackRestack:
         before, tip = self.local_before[branch], self.rebased_tips[branch]
         guard = str(before or "")
         if git.checked_out_branch() != branch.name:
-            move = git.attempt("update-ref", branch.reference, str(tip), guard)
+            move = git.attempt(
+                GitSubcommand.UPDATE_REFERENCE, branch.reference, str(tip), guard
+            )
             return "" if move.succeeded else move.error_output
-        unmoved = git.attempt("update-ref", branch.reference, guard, guard)
+        unmoved = git.attempt(
+            GitSubcommand.UPDATE_REFERENCE, branch.reference, guard, guard
+        )
         if not unmoved.succeeded:
             return unmoved.error_output
         checkout = git.attempt(
-            "checkout",
+            GitSubcommand.CHECKOUT,
             GitOption.QUIET,
             GitOption.NO_OVERWRITE_IGNORED,
             GitOption.MOVE_AND_CHECK_OUT,

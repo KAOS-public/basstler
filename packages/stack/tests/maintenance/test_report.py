@@ -17,6 +17,9 @@ from basstler.exceptions import UnresolvableReferenceError
 from basstler.exit_codes import StackExitCode
 from basstler.git.commit import GitCommit
 from basstler.git.revision import UnresolvedRevision
+from basstler.git_vocabulary.option import GitOption
+from basstler.git_vocabulary.reference import ReferenceNamespace
+from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteAction
 from basstler.github.repository import Repository
 from basstler.stack.locations import StackStateLocation
 from basstler.maintenance.board import BoardExport
@@ -146,7 +149,9 @@ def test_a_refused_push_is_printed_with_the_address_git_named_alone(
         fork_checkout.fork_path / "hooks" / "pre-receive",
     )
     GitCommandRunner(working_directory=fork_checkout.fork_path).run(
-        "config", "refusal.message", f"refused by 'https://{token}@github.com'"
+        GitSubcommand.CONFIGURATION,
+        "refusal.message",
+        f"refused by 'https://{token}@github.com'",
     )
     stack = a_stack(fork_checkout, the_board())
 
@@ -218,8 +223,8 @@ def test_loading_the_stack_still_refreshes_the_fork_s_own_branches(
         content="moved\n",
     )
     fork_checkout.run_git(
-        "update-ref",
-        f"refs/remotes/{RemoteName.ORIGIN}/{StackBranch.PARENT}",
+        GitSubcommand.UPDATE_REFERENCE,
+        f"{ReferenceNamespace.REMOTE_BRANCHES}/{RemoteName.ORIGIN}/{StackBranch.PARENT}",
         str(stale),
     )
     board = BoardExport(
@@ -284,9 +289,9 @@ def test_loading_the_stack_fetches_a_base_no_open_pull_request_has_as_its_head(
         name=StackBranch.PARENT, start_point=StackBranch.LONG_LIVED_BASE
     )
     fork_checkout.run_git(
-        "update-ref",
-        "-d",
-        f"refs/remotes/{RemoteName.ORIGIN}/{StackBranch.LONG_LIVED_BASE}",
+        GitSubcommand.UPDATE_REFERENCE,
+        GitOption.DELETE_REFERENCE,
+        f"{ReferenceNamespace.REMOTE_BRANCHES}/{RemoteName.ORIGIN}/{StackBranch.LONG_LIVED_BASE}",
     )
     board = BoardExport(
         pull_requests=(
@@ -575,7 +580,9 @@ def test_a_printed_restack_tells_of_a_local_copy_it_left(
     """
     report = a_report()
     (pushed,) = report.restacked
-    copy = UnmovedLocalCopy(reason="a reason", moving_command=("rebase", pushed.branch))
+    copy = UnmovedLocalCopy(
+        reason="a reason", moving_command=(GitSubcommand.REBASE, pushed.branch)
+    )
 
     replace(
         report, restacked=(replace(pushed, unmoved_local_copy=copy),)
@@ -622,7 +629,9 @@ def test_a_non_zero_status_says_what_it_means_on_the_way_out(
     """
     A caller reading a bare number has to look it up; the executor already knows.
     """
-    fork_checkout.run_git("remote", "remove", RemoteName.UPSTREAM)
+    fork_checkout.run_git(
+        GitSubcommand.REMOTE, RemoteAction.REMOVE, RemoteName.UPSTREAM
+    )
 
     result = run_maintenance(fork_checkout, RestackCommand())
 

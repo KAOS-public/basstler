@@ -10,16 +10,17 @@ from datetime import datetime
 from pathlib import PurePosixPath
 
 from basstler.class_property import classproperty
-from basstler.git.command_options import GitOption
+from basstler.git_vocabulary.option import GitOption
 from basstler.git.commands import (
     CommitLease,
     GitCommandRunner,
-    GitSubcommand,
     HasGitCommandRunner,
     ProposedPush,
 )
 from basstler.git.commit import GitCommit
 from basstler.git.commit_range import CommitRange, FileVersions
+from basstler.git_vocabulary.reference import ReferenceNamespace
+from basstler.git_vocabulary.subcommand import GitSubcommand
 from basstler.github.constants import MaintenanceText
 from basstler.github.pull_request_changes import PullRequestChanges, RestPullRequest
 from basstler.github.pull_request_description import PullRequestDescription
@@ -323,7 +324,7 @@ class MechanicalSplit:
             pull request was read.
         """
         head = self.pull_request.head
-        reference = f"refs/heads/{head.branch}"
+        reference = f"{ReferenceNamespace.BRANCHES}/{head.branch}"
         git.push(
             proposed=ProposedPush(
                 remote=location,

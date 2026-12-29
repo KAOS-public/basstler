@@ -13,10 +13,12 @@ from typing import Any
 
 import pytest
 
+from basstler.bash import LocatedProgram
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.git.remote import Remote
 from basstler.git.remote_branch import RemoteBranch
 from basstler.git.revision import UnresolvedRevision
+from basstler.git_vocabulary.subcommand import GitSubcommand
 from basstler.json_model import JSONSerializable, ValidatedJSONModel
 
 from basstler_testing.fork_checkout import ForkCheckout
@@ -43,7 +45,7 @@ def file_on_remote(checkout: ForkCheckout, branch: str, path: str) -> str:
     :return: The file's text on the fork's bare repository, stripped.
     """
     return subprocess.run(
-        ["git", "show", f"{branch}:{path}"],
+        [LocatedProgram.GIT, GitSubcommand.SHOW, f"{branch}:{path}"],
         cwd=checkout.fork_path,
         check=True,
         capture_output=True,

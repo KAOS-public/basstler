@@ -17,12 +17,16 @@ import pytest
 import basstler.upstream_reviews.action.__main__
 import basstler.upstream_reviews.action.read
 import basstler.upstream_reviews.mirror.__main__
+from basstler.bash import LocatedProgram
 from basstler.git.commit import GitCommit
 from basstler.git.remote_branch import RemoteBranch
 from basstler.git.environment import GitVariable
-from basstler.git.commands import (
-    GitCommandFailed,
-    GitCommandRunner,
+from basstler.git.commands import GitCommandFailed, GitCommandRunner
+from basstler.git_vocabulary.option import GitOption
+from basstler.git_vocabulary.reference import ReferenceNamespace
+from basstler.git_vocabulary.subcommand import (
+    GitSubcommand,
+    RemoteAction,
     RemoteSubcommand,
 )
 from basstler.github.remote import GitHubRemote
@@ -63,6 +67,7 @@ from basstler.upstream_reviews.exceptions import (
     ActionRunNotStarted,
 )
 
+from basstler_testing.constants.stack import RemoteName
 from basstler_testing.plugin_manifest import PluginSource
 from basstler_testing.release_workflow import plugin_release_branch, release_branch
 from .test_command_line import (
@@ -271,10 +276,14 @@ class Fork:
         """:return: Every file on the remote's Action branch, by path, without its
         final newline as the branch is written."""
         names = git(
-            self.remote, "ls-tree", "-r", "--name-only", ActionBranch.NAME
+            self.remote,
+            GitSubcommand.LIST_TREE,
+            GitOption.RECURSIVE,
+            GitOption.NAME_ONLY,
+            ActionBranch.NAME,
         ).split()
         return {
-            name: git(self.remote, "show", f"{ActionBranch.NAME}:{name}")
+            name: git(self.remote, GitSubcommand.SHOW, f"{ActionBranch.NAME}:{name}")
             for name in names
         }
 
@@ -292,13 +301,25 @@ class Fork:
     def request_files(self, *, identifier: str = REQUEST_IDENTIFIER) -> dict[str, str]:
         """:return: Every file on the request's branch, by path."""
         branch = ActionBranch.name_request_branch(identifier=identifier)
-        names = git(self.remote, "ls-tree", "-r", "--name-only", branch).split()
-        return {name: git(self.remote, "show", f"{branch}:{name}") for name in names}
+        names = git(
+            self.remote,
+            GitSubcommand.LIST_TREE,
+            GitOption.RECURSIVE,
+            GitOption.NAME_ONLY,
+            branch,
+        ).split()
+        return {
+            name: git(self.remote, GitSubcommand.SHOW, f"{branch}:{name}")
+            for name in names
+        }
 
     def branches(self) -> list[str]:
         """:return: Every branch on the remote."""
         return git(
-            self.remote, "for-each-ref", "--format=%(refname:short)", "refs/heads"
+            self.remote,
+            GitSubcommand.FOR_EACH_REFERENCE,
+            GitOption.FORMAT.join_value(value="%(refname:short)"),
+            ReferenceNamespace.BRANCHES,
         ).split()
 
     def answer(self, *, result: ActionAnswer) -> None:
@@ -316,7 +337,7 @@ class Fork:
 def git(directory: Path, *arguments: str) -> str:
     """:return: What git printed in *directory*, stripped."""
     return subprocess.run(
-        ["git", *arguments],
+        [LocatedProgram.GIT, *arguments],
         cwd=directory,
         check=True,
         capture_output=True,
@@ -333,8 +354,16 @@ def test_installing_writes_only_the_workflows_and_readme_on_their_own_branch(for
     assert installation.install(branch=fork.branch)
 
     assert fork.files() == installation.files
-    assert git(fork.remote, "ls-tree", "--name-only", "main") == "project.txt"
-    assert git(fork.remote, "rev-list", "--count", ActionBranch.NAME) == "1"
+    assert (
+        git(fork.remote, GitSubcommand.LIST_TREE, GitOption.NAME_ONLY, "main")
+        == "project.txt"
+    )
+    assert (
+        git(
+            fork.remote, GitSubcommand.REVISION_LIST, GitOption.COUNT, ActionBranch.NAME
+        )
+        == "1"
+    )
 
 
 def test_installing_again_pushes_nothing(fork):
@@ -342,12 +371,12 @@ def test_installing_again_pushes_nothing(fork):
     Installing again pushes nothing.
     """
     ActionInstallation(branch_or_tag=BRANCH_OR_TAG).install(branch=fork.branch)
-    tip = git(fork.remote, "rev-parse", ActionBranch.NAME)
+    tip = git(fork.remote, GitSubcommand.REVISION_PARSE, ActionBranch.NAME)
 
     assert not ActionInstallation(branch_or_tag=BRANCH_OR_TAG).install(
         branch=fork.branch
     )
-    assert git(fork.remote, "rev-parse", ActionBranch.NAME) == tip
+    assert git(fork.remote, GitSubcommand.REVISION_PARSE, ActionBranch.NAME) == tip
 
 
 def test_the_state_is_missing_then_current_then_stale(fork):
@@ -437,11 +466,13 @@ def test_a_request_leaves_the_action_branch_as_installed(fork):
     A request leaves the action branch as installed.
     """
     ActionInstallation(branch_or_tag=BRANCH_OR_TAG).install(branch=fork.branch)
-    installed = git(fork.remote, "rev-parse", ActionBranch.NAME)
+    installed = git(fork.remote, GitSubcommand.REVISION_PARSE, ActionBranch.NAME)
 
     ActionRead(branch=fork.branch, request=a_request()).send()
 
-    assert git(fork.remote, "rev-parse", ActionBranch.NAME) == installed
+    assert (
+        git(fork.remote, GitSubcommand.REVISION_PARSE, ActionBranch.NAME) == installed
+    )
 
 
 def test_a_request_is_pushed_on_its_own_branch_beside_the_workflow(fork):
@@ -473,7 +504,13 @@ def test_a_fork_that_cannot_be_reached_is_not_said_to_lack_the_action(fork):
     """
     A fork that cannot be reached is not said to lack the action.
     """
-    git(fork.clone, "remote", "set-url", "origin", str(fork.clone / "unreachable"))
+    git(
+        fork.clone,
+        GitSubcommand.REMOTE,
+        RemoteAction.SET_URL,
+        RemoteName.ORIGIN,
+        str(fork.clone / "unreachable"),
+    )
 
     with pytest.raises(GitCommandFailed) as failure:
         ActionRead(branch=fork.branch, request=a_request()).send()
@@ -867,9 +904,9 @@ def test_status_fails_where_the_fork_cannot_be_read(fork):
     """
     git(
         fork.clone,
-        "remote",
-        "set-url",
-        "origin",
+        GitSubcommand.REMOTE,
+        RemoteAction.SET_URL,
+        RemoteName.ORIGIN,
         (fork.remote.parent / "gone").as_uri(),
     )
 

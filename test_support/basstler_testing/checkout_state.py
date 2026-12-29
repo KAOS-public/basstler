@@ -9,6 +9,9 @@ from pathlib import Path
 
 from basstler.git.commit import GitCommit
 
+from basstler.git_vocabulary.option import GitOption
+from basstler.git_vocabulary.reference import SymbolicReference
+from basstler.git_vocabulary.subcommand import GitSubcommand
 from basstler_testing.started_by_git import read_from_git
 
 # %% the state
@@ -53,14 +56,30 @@ class CheckoutState:
         """
         return cls(
             branch=read_from_git(
-                *("rev-parse", "--symbolic-full-name", "HEAD"), checkout=checkout
+                *(
+                    GitSubcommand.REVISION_PARSE,
+                    GitOption.FULL_REFERENCE_NAME,
+                    SymbolicReference.HEAD,
+                ),
+                checkout=checkout,
             ),
             commit=GitCommit(
-                object_hash=read_from_git("rev-parse", "HEAD", checkout=checkout)
+                object_hash=read_from_git(
+                    GitSubcommand.REVISION_PARSE,
+                    SymbolicReference.HEAD,
+                    checkout=checkout,
+                )
             ),
-            index=read_from_git("ls-files", "--stage", checkout=checkout),
-            changes=read_from_git("status", "--porcelain", checkout=checkout),
+            index=read_from_git(
+                GitSubcommand.LIST_FILES, GitOption.SHOW_STAGED, checkout=checkout
+            ),
+            changes=read_from_git(
+                GitSubcommand.STATUS, GitOption.PORCELAIN, checkout=checkout
+            ),
             configuration=read_from_git(
-                "config", "--local", "--list", checkout=checkout
+                GitSubcommand.CONFIGURATION,
+                GitOption.LOCAL,
+                GitOption.LIST,
+                checkout=checkout,
             ),
         )

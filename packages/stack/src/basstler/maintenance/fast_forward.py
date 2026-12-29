@@ -15,6 +15,7 @@ from typing import Annotated
 from basstler.git.commands import GitCommandRunner, ProposedPush
 from basstler.git.commit import GitCommit
 from basstler.git.revision import UnresolvedRevision
+from basstler.git_vocabulary.reference import ReferenceNamespace
 from basstler.github.client import GitHubAttemptReader
 from basstler.github.wire_form import CommitObjectHash
 from basstler.maintenance.push_visibility import PushVisibilityGuard
@@ -188,7 +189,7 @@ class ForkBaseFastForward:
         pushed = self.git.push(
             proposed=ProposedPush(
                 remote=self.fork_remote,
-                refspec=f"{upstream_commit}:refs/heads/{self.base_branch}",
+                refspec=f"{upstream_commit}:{ReferenceNamespace.BRANCHES}/{self.base_branch}",
             )
         )
         if self.refused_push is RefusedPushHandling.RAISED:

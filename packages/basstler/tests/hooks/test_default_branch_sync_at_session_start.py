@@ -8,6 +8,7 @@ environment, so it lives with the tests of the distribution that installs every 
 from __future__ import annotations
 
 from basstler.git.revision import UnresolvedRevision
+from basstler.git_vocabulary.reference import ReferenceNamespace
 from basstler.locations import PluginLocation
 from basstler.maintenance.default_branch_sync import BaseOutcome, DefaultBranchReport
 
@@ -57,7 +58,7 @@ def test_session_start_reports_the_catching_up_and_still_starts(
         str(
             forked.commit_at(
                 revision=UnresolvedRevision(
-                    expression=f"refs/heads/{ScratchBranch.PERSONAL_NOTES}"
+                    expression=f"{ReferenceNamespace.BRANCHES}/{ScratchBranch.PERSONAL_NOTES}"
                 )
             )
         )

@@ -18,8 +18,11 @@ from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit import GitCommit
 from basstler.git.repository import GitRepository
-from basstler.git.command_options import GitOption
+from basstler.git_vocabulary.configuration import NamedConfigurationKey
+from basstler.git_vocabulary.option import GitOption
 from basstler.git.revision import Revision
+from basstler.git_vocabulary.reference import ReferenceNamespace
+from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteAction
 from basstler.github.account import GitHubAccount
 
 MAXIMUM_ANNOTATIONS_PER_PAGE = 50
@@ -186,7 +189,9 @@ class Repository(GitRepository):
         """
         if name:
             return cls.parse(text=name)
-        return cls.from_remote_url(url=git.run("remote", "get-url", remote))
+        return cls.from_remote_url(
+            url=git.run(GitSubcommand.REMOTE, RemoteAction.GET_URL, remote)
+        )
 
     @classmethod
     def from_configured_remote(
@@ -199,7 +204,11 @@ class Repository(GitRepository):
             git's rewrite of that URL.
         """
         return cls.from_remote_url(
-            url=git.run("config", GitOption.GET, f"remote.{remote}.url")
+            url=git.run(
+                GitSubcommand.CONFIGURATION,
+                GitOption.GET,
+                NamedConfigurationKey.REMOTE_URL.key(name=remote),
+            )
         )
 
     @staticmethod
@@ -644,4 +653,4 @@ class PullRequestReference(IssueReference):
         The ref the repository keeps the pull request's head commit under, whichever
         repository its branch is on.
         """
-        return f"refs/pull/{self.number}/head"
+        return f"{ReferenceNamespace.PULL_REQUESTS}/{self.number}/head"

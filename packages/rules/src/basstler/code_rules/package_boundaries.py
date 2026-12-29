@@ -23,6 +23,8 @@ from basstler.code_rules.checker import CodeRuleChecker, CodeRuleViolation
 from basstler.directory_tree import DirectoryTree
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit import GitCommit
+from basstler.git_vocabulary.reference import SymbolicReference
+from basstler.git_vocabulary.subcommand import GitSubcommand, WorktreeAction
 from basstler.locations import PackageLocation, WorkspaceLocation
 from basstler.python_module import PythonModule
 from basstler.python_source_file import PythonSourceFile
@@ -33,7 +35,7 @@ from basstler.regular_expression import (
     RegularExpression,
     Separator,
 )
-from basstler.git.command_options import GitOption
+from basstler.git_vocabulary.option import GitOption
 
 # %% imports
 
@@ -495,13 +497,13 @@ class PackageBoundaryChecker(CodeRuleChecker):
             *base_commit*.
         """
         listing = git.run(
-            "diff",
+            GitSubcommand.DIFF,
             GitOption.NAME_STATUS,
             GitOption.FIND_RENAMES,
             GitOption.RENAMES_ONLY,
             GitOption.RELATIVE,
             str(base_commit),
-            "HEAD",
+            SymbolicReference.HEAD,
             GitOption.END_OF_OPTIONS,
             str(self.workspace.root / WorkspaceLocation.PACKAGES),
         )
@@ -662,8 +664,8 @@ class PackageAtCommit:
         with ExitStack() as removal_unless_added:
             removal_unless_added.push(self)
             self.git.run(
-                "worktree",
-                "add",
+                GitSubcommand.WORKTREE,
+                WorktreeAction.ADD,
                 GitOption.DETACH,
                 GitOption.QUIET,
                 self.directory.as_posix(),
@@ -689,5 +691,10 @@ class PackageAtCommit:
         """
         Remove the worktree, whether or not the workspace was read.
         """
-        self.git.attempt("worktree", "remove", GitOption.FORCE, str(self.directory))
+        self.git.attempt(
+            GitSubcommand.WORKTREE,
+            WorktreeAction.REMOVE,
+            GitOption.FORCE,
+            str(self.directory),
+        )
         DirectoryTree(root=self.directory).remove()

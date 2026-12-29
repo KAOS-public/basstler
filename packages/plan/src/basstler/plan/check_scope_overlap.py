@@ -22,12 +22,14 @@ from typing import Annotated, Any
 
 from cyclopts import App, Parameter
 
+from basstler.bash import LocatedProgram
 from basstler.class_property import classproperty
 from basstler.exit_codes import CommandFailure, ExitCode, ScopeOverlapExitCode
 from basstler.git.commands import GitCommandRunner, GitOutputMarker
 from basstler.git.revision import UnresolvedRevision
+from basstler.git_vocabulary.subcommand import GitSubcommand
 from basstler.standard_streams import StandardStreamHandler
-from basstler.git.command_options import GitOption
+from basstler.git_vocabulary.option import GitOption
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
@@ -287,7 +289,7 @@ def paths_present_on(
     commit = git.commit_or_none(revision=UnresolvedRevision(expression=branch))
     if commit is None:
         raise UnknownBranchError(
-            git_command=f"git rev-parse --verify {branch}",
+            git_command=f"{LocatedProgram.GIT} {GitSubcommand.REVISION_PARSE} {GitOption.VERIFY} {branch}",
             result_stderr=f"{branch!r} names no commit",
         )
     found = [file.as_posix() for file in git.paths_at(*paths, revision=commit)]
@@ -313,10 +315,10 @@ def changed_paths_since_base(
     :raises UnknownBranchError: If either branch doesn't resolve.
     :return: The changed paths, in git's own order; a renamed file is both its paths.
     """
-    merge_base = run_git(repository_path, "merge-base", base_branch, branch)
+    merge_base = run_git(repository_path, GitSubcommand.MERGE_BASE, base_branch, branch)
     listing = run_git(
         repository_path,
-        "diff",
+        GitSubcommand.DIFF,
         GitOption.NAME_ONLY,
         GitOption.NO_RENAMES,
         GitOption.NUL_TERMINATED,

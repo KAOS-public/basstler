@@ -12,10 +12,12 @@ from pathlib import Path, PurePath
 
 from basstler.class_property import classproperty
 from basstler.credential_redaction import CredentialRedaction
-from basstler.git.command_options import GitOption
+from basstler.git_vocabulary.option import GitOption
 from basstler.git.commands import GitCommandResult, GitCommandRunner
 from basstler.git.exceptions import NotesBranchMissingError
 from basstler.git.revision import UnresolvedRevision
+from basstler.git_vocabulary.reference import ReferenceNamespace, RevisionSuffix
+from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteSubcommand
 from basstler.shell_configuration import (
     FetchedBranchReference,
     NotesSourceReference,
@@ -146,10 +148,10 @@ class PersonalNotesBranch:
         """
         remotes = [self.location.remote]
         upstream = self.git.attempt(
-            "rev-parse",
+            GitSubcommand.REVISION_PARSE,
             GitOption.ABBREVIATED_REFERENCE,
             GitOption.FULL_REFERENCE_NAME,
-            "@{upstream}",
+            RevisionSuffix.UPSTREAM_BRANCH,
         )
         upstream_remote = upstream.output.split("/", 1)[0] if upstream.succeeded else ""
         if upstream_remote and upstream_remote not in remotes:
@@ -215,10 +217,10 @@ class PersonalNotesBranch:
             if failure.timed_out:
                 return failure
             listing = self.git.attempt(
-                "ls-remote",
+                RemoteSubcommand.LIST_REMOTE,
                 GitOption.END_OF_OPTIONS,
                 remote,
-                f"refs/heads/{self.location.branch}",
+                f"{ReferenceNamespace.BRANCHES}/{self.location.branch}",
             )
             if not listing.succeeded:
                 return listing
@@ -234,12 +236,12 @@ class PersonalNotesBranch:
         """
         before = self.git.commit_or_none(revision=self.fetched_revision)
         fetched = self.git.attempt(
-            "fetch",
+            RemoteSubcommand.FETCH,
             GitOption.QUIET,
             GitOption.NO_WRITE_FETCH_HEAD,
             GitOption.END_OF_OPTIONS,
             remote,
-            f"+refs/heads/{self.location.branch}:"
+            f"+{ReferenceNamespace.BRANCHES}/{self.location.branch}:"
             f"{FetchedBranchReference.PERSONAL_NOTES}",
         )
         # Git refuses to move a reference another session of the clone moved meanwhile.
@@ -260,7 +262,11 @@ class PersonalNotesBranch:
         :param reference: Where that copy is kept.
         :param remote: The candidate it was fetched from.
         """
-        self.git.run("update-ref", FetchedBranchReference.PERSONAL_NOTES, reference)
+        self.git.run(
+            GitSubcommand.UPDATE_REFERENCE,
+            FetchedBranchReference.PERSONAL_NOTES,
+            reference,
+        )
         self._keep_source(remote=remote)
 
     def _keep_source(self, *, remote: str) -> None:
@@ -274,7 +280,9 @@ class PersonalNotesBranch:
             self.address_reference(remote=remote),
         ):
             self.git.attempt(
-                "update-ref", reference, FetchedBranchReference.PERSONAL_NOTES
+                GitSubcommand.UPDATE_REFERENCE,
+                reference,
+                FetchedBranchReference.PERSONAL_NOTES,
             )
 
     def fetch(self) -> str:
@@ -334,7 +342,7 @@ class PersonalNotesBranch:
             Where none counts, the configured one is named until the next fetch.
         """
         sources = self.git.attempt(
-            "for-each-ref",
+            GitSubcommand.FOR_EACH_REFERENCE,
             GitOption.REFERENCE_NAME_FORMAT,
             f"{GitOption.POINTS_AT}={FetchedBranchReference.PERSONAL_NOTES}",
             NotesSourceReference.CONFIGURED_REMOTE,

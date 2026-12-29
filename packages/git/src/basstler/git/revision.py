@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from krrood.patterns.interface import Interface
 
 from basstler.class_property import classproperty
+from basstler.git_vocabulary.reference import SymbolicReference
 
 # %% any revision
 
@@ -50,4 +51,4 @@ class UnresolvedRevision(Revision):
         """
         What is checked out.
         """
-        return cls(expression="HEAD")
+        return cls(expression=SymbolicReference.HEAD)

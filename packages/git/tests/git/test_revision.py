@@ -9,6 +9,8 @@ import pytest
 from basstler.git.commit import GitCommit
 from basstler.git.revision import Revision, UnresolvedRevision
 
+from basstler.git_vocabulary.option import GitOption
+from basstler.git_vocabulary.subcommand import GitSubcommand
 from basstler_testing.constants.stack import StackBranch
 from basstler_testing.fork_checkout import ForkCheckout
 
@@ -81,7 +83,9 @@ def test_an_annotated_tag_resolves_to_the_commit_it_marks(
     An annotated tag is an object of its own, whose hash is not the commit's.
     """
     commit = fork_checkout.git.commit_at(revision=UnresolvedRevision.head)
-    fork_checkout.run_git("tag", "--annotate", "--message", "a release", "a-tag")
+    fork_checkout.run_git(
+        GitSubcommand.TAG, GitOption.ANNOTATE, GitOption.MESSAGE, "a release", "a-tag"
+    )
 
     assert (
         fork_checkout.git.commit_at(revision=UnresolvedRevision(expression="a-tag"))

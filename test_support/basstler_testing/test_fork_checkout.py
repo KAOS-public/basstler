@@ -11,6 +11,11 @@ from pathlib import Path
 import pytest
 
 from basstler.git.environment import GitVariable
+from basstler.git_vocabulary.subcommand import (
+    GitSubcommand,
+    RemoteAction,
+    RemoteSubcommand,
+)
 from basstler.text_file import TextFile
 from basstler_testing.constants.stack import RemoteName
 from basstler_testing.fork_checkout import (
@@ -49,7 +54,7 @@ def test_a_copys_remotes_are_its_own_repositories(copy: ForkCheckout):
     The copy addresses the two bare repositories copied with it.
     """
     assert [
-        copy.run_git("remote", "get-url", remote)
+        copy.run_git(GitSubcommand.REMOTE, RemoteAction.GET_URL, remote)
         for remote in (RemoteName.ORIGIN, RemoteName.UPSTREAM)
     ] == [copy.fork_path.as_uri(), copy.upstream_path.as_uri()]
 
@@ -80,9 +85,11 @@ def test_publishing_from_a_copy_leaves_the_original_as_it_was(
     """
     Every test may push and commit in its own copy.
     """
-    published = original.run_git("ls-remote", RemoteName.ORIGIN)
+    published = original.run_git(RemoteSubcommand.LIST_REMOTE, RemoteName.ORIGIN)
 
     commit = copy.branch_from(name="a-branch", start_point=UPSTREAM_BASE)
 
-    assert str(commit) in copy.run_git("ls-remote", RemoteName.ORIGIN)
-    assert original.run_git("ls-remote", RemoteName.ORIGIN) == published
+    assert str(commit) in copy.run_git(RemoteSubcommand.LIST_REMOTE, RemoteName.ORIGIN)
+    assert (
+        original.run_git(RemoteSubcommand.LIST_REMOTE, RemoteName.ORIGIN) == published
+    )

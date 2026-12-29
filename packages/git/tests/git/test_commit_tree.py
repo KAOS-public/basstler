@@ -14,6 +14,9 @@ from basstler.git.commit_tree import CommitTree, CommittedFile
 
 from .test_commands import committed_repository
 from basstler.git.revision import UnresolvedRevision
+from basstler.git_vocabulary.configuration import GitConfigurationKey
+from basstler.git_vocabulary.option import GitOption
+from basstler.git_vocabulary.subcommand import GitSubcommand
 
 # %% a commit's files
 
@@ -44,18 +47,26 @@ def committed_tree(
     :return: A commit of *files_to_commit* in a new repository.
     """
     git = GitCommandRunner(working_directory=tmp_path)
-    git.run("init", "--quiet")
-    git.run("config", "user.name", "Test Author")
-    git.run("config", "user.email", "author@example.com")
+    git.run(GitSubcommand.INITIALIZE, GitOption.QUIET)
+    git.run(GitSubcommand.CONFIGURATION, GitConfigurationKey.USER_NAME, "Test Author")
+    git.run(
+        GitSubcommand.CONFIGURATION,
+        GitConfigurationKey.USER_EMAIL,
+        "author@example.com",
+    )
     for path, file in files_to_commit.items():
         written = tmp_path / path
         written.parent.mkdir(parents=True, exist_ok=True)
         written.write_bytes(file.content)
-    git.run("add", "--all")
+    git.run(GitSubcommand.ADD, GitOption.ALL_CHANGES)
     for path, file in files_to_commit.items():
         if file.is_executable:
-            git.run("update-index", "--chmod=+x", path.as_posix())
-    git.run("commit", "--quiet", "-m", "Commit the files")
+            git.run(
+                GitSubcommand.UPDATE_INDEX, GitOption.MAKE_EXECUTABLE, path.as_posix()
+            )
+    git.run(
+        GitSubcommand.COMMIT, GitOption.QUIET, GitOption.MESSAGE, "Commit the files"
+    )
     return CommitTree(git=git, commit=git.commit_at(revision=UnresolvedRevision.head))
 
 

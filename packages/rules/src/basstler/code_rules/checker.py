@@ -14,9 +14,11 @@ from pathlib import Path
 from typing import override
 
 from basstler.class_property import classproperty
-from basstler.git.command_options import GitOption
+from basstler.git_vocabulary.configuration import GitCommandSetting
+from basstler.git_vocabulary.option import GitOption
 from basstler.git.commands import GitCommandRunner
 from basstler.git.revision import Revision
+from basstler.git_vocabulary.subcommand import GitSubcommand
 from basstler.locations import WorkspaceLocation
 from basstler.python_source_file import PythonSourceFile
 from basstler.regular_expression import (
@@ -253,8 +255,8 @@ class ChangedLines(ABC):
         """
         diff = self.git.run(
             GitOption.CONFIGURATION,
-            "core.quotePath=false",
-            "diff",
+            GitCommandSetting.UNQUOTED_PATHS,
+            GitSubcommand.DIFF,
             GitOption.FIND_RENAMES,
             GitOption.NO_CONTEXT,
             GitOption.NO_JOINED_HUNKS,

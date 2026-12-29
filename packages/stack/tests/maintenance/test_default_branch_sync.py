@@ -14,10 +14,18 @@ from pathlib import Path
 
 import pytest
 
+from basstler.bash import LocatedProgram
 from basstler.directory_tree import DirectoryTree
-from basstler.git.command_options import GitOption
+from basstler.git_vocabulary.configuration import GitConfigurationKey
+from basstler.git_vocabulary.option import GitOption
 from basstler.git.commands import GitCommandResult, GitCommandRunner
 from basstler.git.revision import UnresolvedRevision
+from basstler.git_vocabulary.reference import ReferenceNamespace, SymbolicReference
+from basstler.git_vocabulary.subcommand import (
+    GitSubcommand,
+    RemoteSubcommand,
+    WorktreeAction,
+)
 from basstler.github.client import GitHubAttemptReader
 from basstler.github.repository import Repository
 from basstler.maintenance.default_branch_sync import (
@@ -118,7 +126,9 @@ def test_fast_forwards_a_session_branch_with_no_commits_of_its_own(
 
     assert (
         forked.commit_at(
-            revision=UnresolvedRevision(expression=f"refs/heads/{SESSION_BRANCH}")
+            revision=UnresolvedRevision(
+                expression=f"{ReferenceNamespace.BRANCHES}/{SESSION_BRANCH}"
+            )
         )
         == upstream_tip
     )
@@ -261,7 +271,9 @@ def test_uncommitted_changes_on_a_session_branch_stay_where_git_stashes_for_a_me
     """
     forked.advance_upstream(commit_count=1)
     forked.start_a_session_branch()
-    forked.repository.run_git("config", "merge.autostash", "true")
+    forked.repository.run_git(
+        GitSubcommand.CONFIGURATION, GitConfigurationKey.MERGE_STASHES, "true"
+    )
     edited = TextFile(path=forked.repository.project_root / SHARED_FILE)
     edited.write(text="an uncommitted edit\n")
 
@@ -284,9 +296,14 @@ def test_a_file_a_session_branch_ignores_is_not_overwritten_once_the_upstream_tr
     repository.write(relative_path="settings.txt", content="the upstream's\n")
     repository.commit_everything(message="track the settings")
     repository.run_git(
-        "push", "--quiet", forked.upstream.url, f"HEAD:refs/heads/{DEFAULT_BRANCH}"
+        RemoteSubcommand.PUSH,
+        GitOption.QUIET,
+        forked.upstream.url,
+        f"{SymbolicReference.HEAD}:{ReferenceNamespace.BRANCHES}/{DEFAULT_BRANCH}",
     )
-    repository.run_git("reset", "--quiet", "--hard", str(starting_point))
+    repository.run_git(
+        GitSubcommand.RESET, GitOption.QUIET, GitOption.HARD, str(starting_point)
+    )
     repository.write(relative_path=".git/info/exclude", content="settings.txt\n")
     ignored = TextFile(path=repository.project_root / "settings.txt")
     ignored.write(text="only here\n")
@@ -309,7 +326,11 @@ def test_a_refused_move_of_the_base_names_the_file_in_the_way(
     forked.advance_upstream(commit_count=1)
     other_worktree = tmp_path / "other worktree"
     forked.repository.run_git(
-        "worktree", "add", "--quiet", other_worktree.as_posix(), DEFAULT_BRANCH
+        GitSubcommand.WORKTREE,
+        WorktreeAction.ADD,
+        GitOption.QUIET,
+        other_worktree.as_posix(),
+        DEFAULT_BRANCH,
     )
     TextFile(path=other_worktree / SHARED_FILE).write(text="an uncommitted edit\n")
 
@@ -354,13 +375,19 @@ def ignored_file_in_the_way(
     repository.write(relative_path="local settings.txt", content="the upstream's\n")
     repository.commit_everything(message="track the settings")
     forked.publish_default_branch_to(destination=forked.upstream.url)
-    repository.run_git("checkout", "--quiet", ScratchBranch.WORK)
+    repository.run_git(GitSubcommand.CHECKOUT, GitOption.QUIET, ScratchBranch.WORK)
     forked.set_local_default_branch_to(commit=starting_point)
     worktree = tmp_path / "other worktree"
     repository.run_git(
-        "worktree", "add", "--quiet", worktree.as_posix(), DEFAULT_BRANCH
+        GitSubcommand.WORKTREE,
+        WorktreeAction.ADD,
+        GitOption.QUIET,
+        worktree.as_posix(),
+        DEFAULT_BRANCH,
     )
-    ignored_names = repository.run_git("rev-parse", "--git-path", "info/exclude")
+    ignored_names = repository.run_git(
+        GitSubcommand.REVISION_PARSE, GitOption.GIT_PATH, "info/exclude"
+    )
     repository.write(
         relative_path=ignored_names.stdout.strip(), content="local settings.txt\n"
     )
@@ -381,7 +408,7 @@ def test_a_refusal_names_the_worktree_and_quotes_each_file_in_the_way(
     assert f"'{ignored_file_in_the_way.ignored.path.name}'" in line
 
 
-@pytest.mark.parametrize("obstacle", ["index.lock", "MERGE_HEAD"])
+@pytest.mark.parametrize("obstacle", ["index.lock", SymbolicReference.MERGE_HEAD])
 def test_the_command_of_a_refusal_writes_over_no_ignored_file(
     obstacle: str,
     forked: ForkedScratchRepository,
@@ -392,7 +419,10 @@ def test_the_command_of_a_refusal_writes_over_no_ignored_file(
     """
     git = GitCommandRunner(working_directory=ignored_file_in_the_way.worktree)
     in_the_way = TextFile(
-        path=Path(git.run("rev-parse", "--absolute-git-dir")) / obstacle
+        path=Path(
+            git.run(GitSubcommand.REVISION_PARSE, GitOption.ABSOLUTE_GIT_DIRECTORY)
+        )
+        / obstacle
     )
     in_the_way.write(text=f"{forked.local_default_branch_tip()}\n")
     report = sync(forked)
@@ -401,7 +431,7 @@ def test_the_command_of_a_refusal_writes_over_no_ignored_file(
     program, *arguments = shlex.split(report.refused_move.command_line)
     refused = forked.repository.run_git_allowing_failure(*arguments)
 
-    assert (program, refused.returncode != 0) == ("git", True)
+    assert (program, refused.returncode != 0) == (LocatedProgram.GIT, True)
     assert ignored_file_in_the_way.ignored.read() == ignored_file_in_the_way.text
     assert report.refused_move.command_line in report.outcome_line
 
@@ -429,7 +459,7 @@ def refused_move(tmp_path: Path) -> CheckedOutBranchMove:
     return CheckedOutBranchMove(
         worktree=tmp_path,
         command=GitCommandResult(
-            arguments=("merge", "a-commit"),
+            arguments=(GitSubcommand.MERGE, "a-commit"),
             exit_status=1,
             output="",
             error_output="error: edited:\n\tone\n\ttwo\n\tthree\n"
@@ -558,7 +588,7 @@ def test_leaves_the_personal_notes_reference_where_the_notes_fetch_put_it(
         revision=UnresolvedRevision(expression=FetchedBranchReference.PERSONAL_NOTES)
     ) == forked.commit_at(
         revision=UnresolvedRevision(
-            expression=f"refs/heads/{ScratchBranch.PERSONAL_NOTES}"
+            expression=f"{ReferenceNamespace.BRANCHES}/{ScratchBranch.PERSONAL_NOTES}"
         )
     )
 
@@ -575,8 +605,10 @@ def refused_reference_move(forked: ForkedScratchRepository) -> ReferenceMove:
     forked.advance_upstream(commit_count=1)
     git = forked.repository.git
     lock = TextFile(
-        path=Path(git.run("rev-parse", "--absolute-git-dir"))
-        / f"refs/heads/{DEFAULT_BRANCH}.lock"
+        path=Path(
+            git.run(GitSubcommand.REVISION_PARSE, GitOption.ABSOLUTE_GIT_DIRECTORY)
+        )
+        / f"{ReferenceNamespace.BRANCHES}/{DEFAULT_BRANCH}.lock"
     )
     lock.write(text="")
     report = sync(forked)
@@ -634,14 +666,23 @@ def test_the_command_of_a_refused_reference_move_leaves_a_base_checked_out_since
     starting_point = forked.local_default_branch_tip()
     worktree = tmp_path / "other worktree"
     forked.repository.run_git(
-        "worktree", "add", "--quiet", worktree.as_posix(), DEFAULT_BRANCH
+        GitSubcommand.WORKTREE,
+        WorktreeAction.ADD,
+        GitOption.QUIET,
+        worktree.as_posix(),
+        DEFAULT_BRANCH,
     )
 
     status = run_by_hand(move=refused_reference_move, forked=forked)
 
     assert status != 0
     assert forked.local_default_branch_tip() == starting_point
-    assert GitCommandRunner(working_directory=worktree).run("status", "--short") == ""
+    assert (
+        GitCommandRunner(working_directory=worktree).run(
+            GitSubcommand.STATUS, GitOption.SHORT
+        )
+        == ""
+    )
 
 
 def test_the_command_of_a_refused_reference_move_writes_over_no_ignored_file(
@@ -651,12 +692,20 @@ def test_the_command_of_a_refused_reference_move_writes_over_no_ignored_file(
     A person may have set git to move a branch checked out since with its files, which
     writes over a file git ignores.
     """
-    upstream_reference = f"refs/remotes/{UPSTREAM_REMOTE}/{DEFAULT_BRANCH}"
-    forked.repository.run_git("config", "receive.denyCurrentBranch", "updateInstead")
+    upstream_reference = (
+        f"{ReferenceNamespace.REMOTE_BRANCHES}/{UPSTREAM_REMOTE}/{DEFAULT_BRANCH}"
+    )
+    forked.repository.run_git(
+        GitSubcommand.CONFIGURATION,
+        GitConfigurationKey.RECEIVE_CHECKED_OUT_BRANCH,
+        "updateInstead",
+    )
     move = ReferenceMove(
         worktree=forked.repository.project_root,
         command=sync(forked).refused_move.command,
-        reference=UnresolvedRevision(expression=f"refs/heads/{DEFAULT_BRANCH}"),
+        reference=UnresolvedRevision(
+            expression=f"{ReferenceNamespace.BRANCHES}/{DEFAULT_BRANCH}"
+        ),
         tip=forked.commit_at(
             revision=UnresolvedRevision(expression=upstream_reference)
         ),
@@ -717,7 +766,11 @@ def test_a_base_checked_out_in_another_worktree_moves_with_its_files(
     upstream_tip = forked.advance_upstream(commit_count=2)
     other_worktree = tmp_path / "other worktree"
     forked.repository.run_git(
-        "worktree", "add", "--quiet", str(other_worktree), DEFAULT_BRANCH
+        GitSubcommand.WORKTREE,
+        WorktreeAction.ADD,
+        GitOption.QUIET,
+        str(other_worktree),
+        DEFAULT_BRANCH,
     )
 
     report = sync(forked)
@@ -725,7 +778,7 @@ def test_a_base_checked_out_in_another_worktree_moves_with_its_files(
     other = GitCommandRunner(working_directory=other_worktree)
     assert report.outcome is BaseOutcome.FAST_FORWARDED
     assert forked.local_default_branch_tip() == upstream_tip
-    assert other.run("status", GitOption.PORCELAIN) == ""
+    assert other.run(GitSubcommand.STATUS, GitOption.PORCELAIN) == ""
 
 
 def test_a_base_with_uncommitted_changes_in_another_worktree_is_left_alone(
@@ -738,7 +791,11 @@ def test_a_base_with_uncommitted_changes_in_another_worktree_is_left_alone(
     starting_point = forked.local_default_branch_tip()
     other_worktree = tmp_path / "other worktree"
     forked.repository.run_git(
-        "worktree", "add", "--quiet", str(other_worktree), DEFAULT_BRANCH
+        GitSubcommand.WORKTREE,
+        WorktreeAction.ADD,
+        GitOption.QUIET,
+        str(other_worktree),
+        DEFAULT_BRANCH,
     )
     edited = TextFile(path=other_worktree / SHARED_FILE)
     edited.write(text="an uncommitted edit\n")
@@ -758,10 +815,16 @@ def test_uncommitted_changes_in_another_worktree_stay_where_git_stashes_for_a_me
     """
     forked.advance_upstream(commit_count=1)
     starting_point = forked.local_default_branch_tip()
-    forked.repository.run_git("config", "merge.autostash", "true")
+    forked.repository.run_git(
+        GitSubcommand.CONFIGURATION, GitConfigurationKey.MERGE_STASHES, "true"
+    )
     other_worktree = tmp_path / "other worktree"
     forked.repository.run_git(
-        "worktree", "add", "--quiet", str(other_worktree), DEFAULT_BRANCH
+        GitSubcommand.WORKTREE,
+        WorktreeAction.ADD,
+        GitOption.QUIET,
+        str(other_worktree),
+        DEFAULT_BRANCH,
     )
     edited = TextFile(path=other_worktree / SHARED_FILE)
     edited.write(text="an uncommitted edit\n")
@@ -782,7 +845,11 @@ def test_a_base_checked_out_in_a_deleted_worktree_is_caught_up(
     upstream_tip = forked.advance_upstream(commit_count=1)
     other_worktree = tmp_path / "other worktree"
     forked.repository.run_git(
-        "worktree", "add", "--quiet", str(other_worktree), DEFAULT_BRANCH
+        GitSubcommand.WORKTREE,
+        WorktreeAction.ADD,
+        GitOption.QUIET,
+        str(other_worktree),
+        DEFAULT_BRANCH,
     )
     DirectoryTree(root=other_worktree).remove()
 
@@ -804,13 +871,19 @@ def test_an_ignored_file_the_upstream_starts_tracking_is_not_overwritten(
     repository.write(relative_path="settings.txt", content="the upstream's\n")
     repository.commit_everything(message="track the settings")
     forked.publish_default_branch_to(destination=forked.upstream.url)
-    repository.run_git("checkout", "--quiet", ScratchBranch.WORK)
+    repository.run_git(GitSubcommand.CHECKOUT, GitOption.QUIET, ScratchBranch.WORK)
     forked.set_local_default_branch_to(commit=starting_point)
     other_worktree = tmp_path / "other worktree"
     repository.run_git(
-        "worktree", "add", "--quiet", str(other_worktree), DEFAULT_BRANCH
+        GitSubcommand.WORKTREE,
+        WorktreeAction.ADD,
+        GitOption.QUIET,
+        str(other_worktree),
+        DEFAULT_BRANCH,
     )
-    ignored_names = repository.run_git("rev-parse", "--git-path", "info/exclude")
+    ignored_names = repository.run_git(
+        GitSubcommand.REVISION_PARSE, GitOption.GIT_PATH, "info/exclude"
+    )
     repository.write(
         relative_path=ignored_names.stdout.strip(), content="settings.txt\n"
     )

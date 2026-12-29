@@ -9,10 +9,11 @@ from functools import cached_property
 from io import StringIO
 from pathlib import PurePosixPath
 
-from basstler.git.command_options import GitOption
+from basstler.git_vocabulary.option import GitOption
 from basstler.git.commands import GitCommandRunner, GitOutputMarker
 from basstler.git.commit import GitCommit
 from basstler.git.commit_tree import CommitTree
+from basstler.git_vocabulary.subcommand import GitSubcommand
 from basstler.text_file import UTF_8
 
 # %% one file's change
@@ -132,7 +133,7 @@ class CommitRange:
         """
         listing = iter(
             self.git.run(
-                "diff",
+                GitSubcommand.DIFF,
                 GitOption.NUMSTAT,
                 GitOption.NUL_TERMINATED,
                 GitOption.FIND_RENAMES,
@@ -170,7 +171,7 @@ class CommitRange:
             ``-`` or ``+``, in diff order and without line numbers or context.
         """
         diff = self.git.run(
-            "diff",
+            GitSubcommand.DIFF,
             GitOption.NO_CONTEXT,
             GitOption.NO_COLOR,
             GitOption.NO_EXTERNAL_DIFF,

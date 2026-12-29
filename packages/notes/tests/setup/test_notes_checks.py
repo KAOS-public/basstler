@@ -19,9 +19,14 @@ from basstler.git.commands import (
     GitCommandResult,
     GitCommandRunner,
     GitCommandTimedOut,
-    RemoteSubcommand,
 )
 from basstler.git.revision import UnresolvedRevision
+from basstler.git_vocabulary.option import GitOption
+from basstler.git_vocabulary.subcommand import (
+    GitSubcommand,
+    RemoteAction,
+    RemoteSubcommand,
+)
 from basstler.github.repository import MalformedRepositoryError
 from basstler.github.stack_configuration import StackSetting
 from basstler.locations import ProjectLocation
@@ -74,7 +79,11 @@ def track_fork(repository: ScratchRepository) -> None:
     """
     repository.add_remote(name=RemoteName.MINE, url=str(repository.notes_remote_path))
     repository.run_git(
-        "push", "--quiet", "--set-upstream", RemoteName.MINE, ScratchBranch.WORK
+        RemoteSubcommand.PUSH,
+        GitOption.QUIET,
+        GitOption.SET_UPSTREAM,
+        RemoteName.MINE,
+        ScratchBranch.WORK,
     )
 
 
@@ -255,7 +264,9 @@ def test_a_remote_name_the_clone_lacks_has_no_branch(
     A clone without any remote is one nobody set up, not one that cannot be read.
     """
     notes_repository.run_git(
-        "config", "--unset", PersonalNotesSetting.REMOTE.git_config_key
+        GitSubcommand.CONFIGURATION,
+        GitOption.UNSET,
+        PersonalNotesSetting.REMOTE.git_config_key,
     )
 
     result = NotesBranchCheck().result(clone=clone_of(notes_repository))
@@ -273,8 +284,8 @@ def test_a_second_remote_that_cannot_be_read_leaves_the_branch_unknown(
     use_empty_notes_remote(notes_repository)
     track_fork(notes_repository)
     notes_repository.run_git(
-        "remote",
-        "set-url",
+        GitSubcommand.REMOTE,
+        RemoteAction.SET_URL,
         RemoteName.MINE,
         str(notes_repository.project_root / "gone.git"),
     )
@@ -390,7 +401,9 @@ def test_a_notes_file_the_branch_lacks_needs_setup(
     The file is the one the clone's setting names.
     """
     notes_repository.run_git(
-        "config", PersonalNotesSetting.PATH.git_config_key, "other.md"
+        GitSubcommand.CONFIGURATION,
+        PersonalNotesSetting.PATH.git_config_key,
+        "other.md",
     )
 
     result = NotesFileCheck().result(clone=clone_of(notes_repository))
@@ -554,7 +567,7 @@ def test_an_action_nobody_asked_for_is_not_looked_for(
 
     assert result.status is CheckStatus.INFORMATIONAL
     assert result.detail.startswith("not checked - no upstream named")
-    assert "ls-remote" not in {call[0] for call in git_calls}
+    assert RemoteSubcommand.LIST_REMOTE not in {call[0] for call in git_calls}
 
 
 @pytest.mark.parametrize(

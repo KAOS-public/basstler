@@ -18,12 +18,12 @@ from pathlib import Path
 
 from krrood.patterns.mixin import Mixin
 
-from basstler.git.branch import Branch
 from basstler.git.remote_branch import RemoteBranch
 from basstler.class_property import classproperty
 from basstler.command_line import Command
 from basstler.exit_codes import StackExitCode
 from basstler.git.commands import GitCommandRunner, ProposedPush
+from basstler.git_vocabulary.reference import ReferenceNamespace
 from basstler.github.remote import GitHubRemote
 from basstler.github.client import GitHubAttemptReader, GitHubRestClient
 from basstler.github.branch_pull_request import BranchPullRequest
@@ -476,7 +476,7 @@ class PushCommand(MaintenanceCommand):
         stack = maintenance.fresh_stack()
         branch = git.checked_out_branch()
         # Named in full, so a tag of the same name is not published.
-        reference = f"{Branch.namespace}/{branch}"
+        reference = f"{ReferenceNamespace.BRANCHES}/{branch}"
         fork_remote = stack.configuration.fork_remote
         checks = CommitMoveChecks.asking_git(
             stack=stack, git=git, checked_out_branch=branch

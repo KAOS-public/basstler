@@ -13,8 +13,9 @@ from typing import Annotated
 from cyclopts import App, Group, Parameter, validators
 
 from basstler.exit_codes import ExitCode
-from basstler.git.commands import GitSubcommand, GitCommandRunner
+from basstler.git.commands import GitCommandRunner
 from basstler.git.revision import UnresolvedRevision
+from basstler.git_vocabulary.subcommand import GitSubcommand
 from basstler.github.basstler_project import BasstlerProject
 from basstler.github.client import GitHubRestClient
 from basstler.github.pull_request import PullRequestDescription
@@ -63,7 +64,7 @@ from basstler.review_triage.viewed_request import (
 from basstler.review_triage.viewed_setup import MarkViewedSetup
 from basstler.review_triage.viewed_states import ViewedFilesTriage, ViewedStateStart
 from basstler.standard_streams import StandardStreamHandler
-from basstler.git.command_options import GitOption
+from basstler.git_vocabulary.option import GitOption
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
 """

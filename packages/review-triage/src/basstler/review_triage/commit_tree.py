@@ -10,12 +10,13 @@ from enum import StrEnum
 from functools import cached_property
 from pathlib import PurePosixPath
 
+from basstler.git_vocabulary.subcommand import GitSubcommand
 from basstler.regular_expression import (
     CharacterRange,
     CharacterSet,
     RegularExpression,
 )
-from basstler.git.commands import GitSubcommand, GitCommandResult, GitOutputMarker
+from basstler.git.commands import GitCommandResult, GitOutputMarker
 from basstler.locations import (
     FileSuffix,
     PythonProjectDeclaration,
@@ -24,7 +25,7 @@ from basstler.locations import (
 from basstler.git.commit_tree import CommitTree, GitGrepExitCode
 from basstler.review_triage.definitions import DefinitionSearch
 from basstler.review_triage.renames import DOTTED_NAME_SEPARATOR
-from basstler.git.command_options import GitOption
+from basstler.git_vocabulary.option import GitOption
 
 # %% the search
 

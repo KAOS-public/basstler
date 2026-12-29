@@ -22,6 +22,13 @@ from basstler.git.personal_notes import (
 from basstler.git.remote import Remote
 from basstler.git.remote_branch import RemoteBranch
 from basstler.git.revision import UnresolvedRevision
+from basstler.git_vocabulary.option import GitOption
+from basstler.git_vocabulary.reference import SymbolicReference
+from basstler.git_vocabulary.subcommand import (
+    GitSubcommand,
+    RemoteAction,
+    RemoteSubcommand,
+)
 from basstler.locations import ProjectLocation
 from basstler.shell_configuration import (
     FetchedBranchReference,
@@ -134,11 +141,19 @@ def test_fetching_falls_back_to_the_current_branchs_upstream(notes_repository):
     )
     notes_repository.resolve_notes_remote_to(remote=empty_remote)
     notes_repository.run_git(
-        "remote", "add", "fork", str(notes_repository.notes_remote_path)
+        GitSubcommand.REMOTE,
+        RemoteAction.ADD,
+        "fork",
+        str(notes_repository.notes_remote_path),
     )
-    notes_repository.run_git("push", "--quiet", "fork", ScratchBranch.WORK)
     notes_repository.run_git(
-        "branch", "--quiet", "--set-upstream-to", f"fork/{ScratchBranch.WORK}"
+        RemoteSubcommand.PUSH, GitOption.QUIET, "fork", ScratchBranch.WORK
+    )
+    notes_repository.run_git(
+        GitSubcommand.BRANCH,
+        GitOption.QUIET,
+        GitOption.TRACKED_BRANCH,
+        f"fork/{ScratchBranch.WORK}",
     )
 
     assert notes_branch(notes_repository).fetch() == "fork"
@@ -223,8 +238,8 @@ def test_a_remote_refusing_the_connection_after_the_fetch_still_served_the_branc
         notes_repository.project_root.parent / "unreachable.git"
     )
     notes_repository.run_git(
-        "remote",
-        "set-url",
+        GitSubcommand.REMOTE,
+        RemoteAction.SET_URL,
         "fork",
         str(notes_repository.project_root.parent / "unreachable.git"),
     )
@@ -323,7 +338,12 @@ def test_the_serving_remote_stays_known_on_a_branch_with_another_upstream(
     notes_repository.resolve_notes_remote_to(remote=Path("no-such-remote"))
     branch = notes_branch(notes_repository)
     served = branch.fetch()
-    notes_repository.run_git("checkout", "--quiet", "-b", "a-branch-without-upstream")
+    notes_repository.run_git(
+        GitSubcommand.CHECKOUT,
+        GitOption.QUIET,
+        GitOption.NEW_BRANCH,
+        "a-branch-without-upstream",
+    )
 
     assert branch.candidate_remotes() == ["no-such-remote"]
     assert branch.serving_remote() == served
@@ -337,7 +357,11 @@ def test_notes_fetched_before_their_remote_was_kept_are_the_configured_remotes(
     """
     notes_repository.track_notes_on_fork()
     git = GitCommandRunner(working_directory=notes_repository.project_root)
-    git.run("update-ref", FetchedBranchReference.PERSONAL_NOTES, "HEAD")
+    git.run(
+        GitSubcommand.UPDATE_REFERENCE,
+        FetchedBranchReference.PERSONAL_NOTES,
+        SymbolicReference.HEAD,
+    )
 
     assert notes_branch(notes_repository).serving_remote() == str(
         notes_repository.notes_remote_path
@@ -361,7 +385,7 @@ def test_a_fetch_cut_off_before_its_remote_is_kept_leaves_the_configured_one_nam
     advance_notes(notes_repository)
     cut_off = configured if cut_off_remote_is_configured else "fork"
     branch.git.run(
-        "fetch",
+        RemoteSubcommand.FETCH,
         cut_off,
         f"+{ScratchBranch.PERSONAL_NOTES}:{FetchedBranchReference.PERSONAL_NOTES}",
     )

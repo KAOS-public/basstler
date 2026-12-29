@@ -9,6 +9,9 @@ from pathlib import Path
 import pytest
 
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
+from basstler.git_vocabulary.configuration import GitConfigurationKey
+from basstler.git_vocabulary.option import GitOption
+from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteAction
 from basstler.locations import ProjectLocation
 from basstler.plan.model import PlanDocument
 from basstler.plan_site.__main__ import HubSite
@@ -48,8 +51,12 @@ def fetched_without_contents(tmp_path: Path, files: dict[Path, str]) -> NotesBra
     remote = GitCommandRunner(
         working_directory=Path(REGISTRY.clone_url_under(root=str(tmp_path / "remotes")))
     )
-    remote.run("config", "uploadpack.allowFilter", "true")
-    remote.run("config", "uploadpack.allowAnySHA1InWant", "true")
+    remote.run(
+        GitSubcommand.CONFIGURATION, GitConfigurationKey.UPLOAD_PACK_FILTER, "true"
+    )
+    remote.run(
+        GitSubcommand.CONFIGURATION, GitConfigurationKey.UPLOAD_PACK_ANY_COMMIT, "true"
+    )
     return NotesBranch.fetch(
         repository=REGISTRY,
         branch=PersonalNotesSetting.BRANCH.default,
@@ -64,7 +71,12 @@ def cut_off(notes: NotesBranch) -> None:
 
     :param notes: The fetched branch.
     """
-    notes.git.run("remote", "set-url", NotesBranch.remote, "file:///nowhere/at/all.git")
+    notes.git.run(
+        GitSubcommand.REMOTE,
+        RemoteAction.SET_URL,
+        NotesBranch.remote,
+        "file:///nowhere/at/all.git",
+    )
 
 
 def test_one_prefetch_downloads_every_plan_file(tmp_path: Path):
@@ -75,7 +87,10 @@ def test_one_prefetch_downloads_every_plan_file(tmp_path: Path):
         tmp_path, {MANIFEST_PATH: PLAN_MANIFEST.read_text(encoding="utf-8")}
     )
     contents = notes.git.run(
-        "ls-tree", "-r", "--format=%(objectname)", str(NotesBranch.tip)
+        GitSubcommand.LIST_TREE,
+        GitOption.RECURSIVE,
+        GitOption.OBJECT_NAME_FORMAT,
+        str(NotesBranch.tip),
     ).split()
 
     notes.prefetch(contents=contents)

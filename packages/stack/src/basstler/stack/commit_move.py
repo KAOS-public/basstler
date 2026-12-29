@@ -13,11 +13,13 @@ from basstler.exit_codes import StackExitCode
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit import GitCommit
 from basstler.git.revision import Revision, UnresolvedRevision
-from basstler.stack.checkout import CurrentCheckout, GitArgument
+from basstler.git_vocabulary.reference import ReferenceNamespace
+from basstler.git_vocabulary.subcommand import GitSubcommand
+from basstler.stack.checkout import CurrentCheckout
 from basstler.stack.exceptions import HistoryCutOff
 from basstler.stack.model import Stack
 from basstler.stack.settings import Configuration
-from basstler.git.command_options import GitOption
+from basstler.git_vocabulary.option import GitOption
 from basstler.standard_streams import StandardStreamHandler
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
@@ -67,7 +69,7 @@ class ProposedCommitMove:
         so a tag of the same name is not taken for it."""
         if self.detached_commit is None:
             return UnresolvedRevision(
-                expression=f"{GitArgument.BRANCH_REFERENCES}/{self.source}"
+                expression=f"{ReferenceNamespace.BRANCHES}/{self.source}"
             )
         return self.detached_commit
 
@@ -129,7 +131,7 @@ class CommitMoveChecks:
             stack=stack,
             git=GitCommandRunner(working_directory=Path.cwd()),
             checked_out_branch=CurrentCheckout.output(
-                GitArgument.BRANCH, GitOption.SHOW_CURRENT
+                GitSubcommand.BRANCH, GitOption.SHOW_CURRENT
             ),
         )
 
@@ -261,6 +263,6 @@ class BranchAncestry:
         if is_contained or self.git.commit_or_none(revision=descendant) is None:
             return is_contained
         if self.git.cut_off_commits(descendant):
-            named = str(descendant).removeprefix(f"{GitArgument.BRANCH_REFERENCES}/")
+            named = str(descendant).removeprefix(f"{ReferenceNamespace.BRANCHES}/")
             raise HistoryCutOff(references=(named,))
         return False

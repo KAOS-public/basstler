@@ -9,6 +9,9 @@ from pathlib import Path
 import pytest
 
 from basstler.git.commit import GitCommit
+from basstler.git_vocabulary.option import GitOption
+from basstler.git_vocabulary.reference import ReferenceNamespace, SymbolicReference
+from basstler.git_vocabulary.subcommand import RemoteSubcommand
 from basstler_testing.constants.stack import RemoteName
 from basstler_testing.fork_checkout import ForkCheckout
 
@@ -135,7 +138,10 @@ def test_a_branch_whose_name_ends_in_the_item_s_is_another(
     checkout = ProjectCheckout(project_root=fork_checkout.project_root)
     published = "someone/topic"
     checkout.run_git(
-        "push", "--quiet", RemoteName.ORIGIN, f"HEAD:refs/heads/{published}"
+        RemoteSubcommand.PUSH,
+        GitOption.QUIET,
+        RemoteName.ORIGIN,
+        f"{SymbolicReference.HEAD}:{ReferenceNamespace.BRANCHES}/{published}",
     )
 
     assert {

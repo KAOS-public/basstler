@@ -11,8 +11,10 @@ from pathlib import Path
 
 import pytest
 
+from basstler.bash import LocatedProgram
 from basstler.git.commands import GitCommandRunner
 from basstler.git.revision import UnresolvedRevision
+from basstler.git_vocabulary.subcommand import GitSubcommand
 from basstler.locations import ProjectLocation
 from basstler.plan.locations import PlanProjectLocation, PlanHandoverLocation
 from basstler.personal_notes.exceptions import NotesRepositoryNotSavedToError
@@ -439,9 +441,9 @@ def test_the_command_a_removal_prints_brings_the_plan_and_its_progress_note_back
         revision=UnresolvedRevision.head
     )
     program, *arguments = shlex.split(capsys.readouterr().out.splitlines()[-1])
-    assert program == "git"
+    assert program == LocatedProgram.GIT
     checkout.run(*arguments)
-    assert checkout.run("write-tree") == before.tree_of(
+    assert checkout.run(GitSubcommand.WRITE_TREE) == before.tree_of(
         revision=UnresolvedRevision.head
     )
 

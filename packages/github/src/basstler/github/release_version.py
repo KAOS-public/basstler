@@ -23,6 +23,12 @@ from basstler.exit_codes import CommandFailure, ExitCode
 from basstler.git.commands import GitCommandResult, GitCommandRunner
 from basstler.git.commit import GitCommit
 from basstler.git.revision import UnresolvedRevision
+from basstler.git_vocabulary.reference import ReferenceNamespace, SymbolicReference
+from basstler.git_vocabulary.subcommand import (
+    GitSubcommand,
+    RemoteSubcommand,
+    SubtreeAction,
+)
 from basstler.github.locations import ReleaseRepositoryLocation
 from basstler.github.rest_models import PullRequestNumber
 from basstler.json_model import ValidatedJSONModel
@@ -31,7 +37,7 @@ from basstler.package_map import Distribution
 from basstler.shared_read import SharedRead
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
-from basstler.git.command_options import GitOption
+from basstler.git_vocabulary.option import GitOption
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
@@ -369,7 +375,7 @@ class PublishedReleases:
         :return: The remote's listing of its tags, failed when it cannot be read.
         """
         return self.git.attempt(
-            "ls-remote",
+            RemoteSubcommand.LIST_REMOTE,
             GitOption.TAGS,
             GitOption.NO_PEELED_TAGS,
             GitOption.END_OF_OPTIONS,
@@ -400,7 +406,8 @@ class PublishedReleases:
         :return: The highest version the listed tags release.
         """
         tags = "\n".join(
-            line.rpartition("refs/tags/")[2] for line in listed.splitlines()
+            line.rpartition(f"{ReferenceNamespace.TAGS}/")[2]
+            for line in listed.splitlines()
         )
         return max(Release.released(tags=tags), default=None)
 
@@ -507,7 +514,11 @@ class Release:
             ``None`` before the first release.
         """
         tags = self.git.run(
-            "tag", GitOption.NO_COLUMNS, GitOption.MERGED, "HEAD", GitOption.LIST
+            GitSubcommand.TAG,
+            GitOption.NO_COLUMNS,
+            GitOption.MERGED,
+            SymbolicReference.HEAD,
+            GitOption.LIST,
         )
         return max(self.released(tags=tags), default=None)
 
@@ -519,10 +530,10 @@ class Release:
         return bool(
             self.released(
                 tags=self.git.run(
-                    "tag",
+                    GitSubcommand.TAG,
                     GitOption.NO_COLUMNS,
                     GitOption.CONTAINS,
-                    "HEAD",
+                    SymbolicReference.HEAD,
                     GitOption.LIST,
                 )
             )
@@ -534,7 +545,7 @@ class Release:
         :return: Whether the checked-out commit differs from that release.
         """
         return not self.git.attempt(
-            "diff", GitOption.QUIET, release.tag, "HEAD"
+            GitSubcommand.DIFF, GitOption.QUIET, release.tag, SymbolicReference.HEAD
         ).succeeded
 
     def unreleased_commits(self) -> tuple[GitCommit, ...]:
@@ -543,9 +554,16 @@ class Release:
             first: one merge commit per merged pull request, plus any direct push.
         """
         latest = self.latest_release()
-        revisions = f"{latest.tag}..HEAD" if latest else "HEAD"
+        revisions = (
+            f"{latest.tag}..{SymbolicReference.HEAD}"
+            if latest
+            else SymbolicReference.HEAD
+        )
         listed = self.git.run(
-            "rev-list", GitOption.FIRST_PARENT, GitOption.REVERSE, revisions
+            GitSubcommand.REVISION_LIST,
+            GitOption.FIRST_PARENT,
+            GitOption.REVERSE,
+            revisions,
         )
         return tuple(
             GitCommit(object_hash=object_hash) for object_hash in listed.splitlines()
@@ -605,13 +623,13 @@ class PluginRelease:
         git = self.release.git
         plugin = GitCommit(
             object_hash=git.run(
-                "subtree",
-                "split",
+                GitSubcommand.SUBTREE,
+                SubtreeAction.SPLIT,
                 GitOption.QUIET,
                 GitOption.PREFIX.join_value(
                     value=BasstlerRepositoryLocation.PLUGIN.as_posix()
                 ),
-                "HEAD",
+                SymbolicReference.HEAD,
             )
         )
         manifest_path = ReleaseRepositoryLocation.PLUGIN_MANIFEST.path_in_plugin

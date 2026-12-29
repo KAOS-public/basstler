@@ -13,6 +13,9 @@ import pytest
 from basstler.git.commands import GitCommandFailed
 from basstler.git.commit import GitCommit
 from basstler.git.revision import UnresolvedRevision
+from basstler.git_vocabulary.option import GitOption
+from basstler.git_vocabulary.reference import ReferenceNamespace
+from basstler.git_vocabulary.subcommand import GitSubcommand, RemoteSubcommand
 from basstler.github.constants import MaintenanceText
 from basstler.github.pull_request_changes import PullRequestChanges
 from basstler.github.pull_request_description import PullRequestDescription
@@ -234,7 +237,9 @@ def test_a_change_started_before_a_base_branch_merge_is_refused(
     """
     git = scratch_repository.git
     scratch_repository.run_git(
-        "checkout", "--quiet", mixed_rename.commits.base_commit.object_hash
+        GitSubcommand.CHECKOUT,
+        GitOption.QUIET,
+        mixed_rename.commits.base_commit.object_hash,
     )
     scratch_repository.write(relative_path="unrelated.txt", content="base branch work")
     scratch_repository.commit_everything(message="base branch")
@@ -311,12 +316,14 @@ def published_branch(
     :return: A bare repository whose branch of the pull request points at its head.
     """
     remote = tmp_path / "published.git"
-    scratch_repository.run_git("init", "--quiet", "--bare", remote.as_posix())
     scratch_repository.run_git(
-        "push",
-        "--quiet",
+        GitSubcommand.INITIALIZE, GitOption.QUIET, GitOption.BARE, remote.as_posix()
+    )
+    scratch_repository.run_git(
+        RemoteSubcommand.PUSH,
+        GitOption.QUIET,
         remote.as_posix(),
-        f"{edited_move.commits.head_commit.object_hash}:refs/heads/"
+        f"{edited_move.commits.head_commit.object_hash}:{ReferenceNamespace.BRANCHES}/"
         f"{edited_move.pull_request.head.branch}",
     )
     return remote
@@ -334,9 +341,9 @@ def test_publishing_replaces_the_pull_request_branch(
     edited_move_split.publish(
         git=scratch_repository.git, location=published_branch.as_posix()
     )
-    branch = f"refs/heads/{edited_move.pull_request.head.branch}"
+    branch = f"{ReferenceNamespace.BRANCHES}/{edited_move.pull_request.head.branch}"
     published = scratch_repository.git.run(
-        "ls-remote", published_branch.as_posix(), branch
+        RemoteSubcommand.LIST_REMOTE, published_branch.as_posix(), branch
     ).split()[0]
     assert published == edited_move_split.remaining_commit.object_hash
 
@@ -351,11 +358,11 @@ def test_a_branch_moved_since_it_was_read_is_not_replaced(
     A push that would drop a commit nobody has triaged is refused.
     """
     scratch_repository.run_git(
-        "push",
-        "--quiet",
-        "--force",
+        RemoteSubcommand.PUSH,
+        GitOption.QUIET,
+        GitOption.FORCE,
         published_branch.as_posix(),
-        f"{edited_move.commits.base_commit.object_hash}:refs/heads/"
+        f"{edited_move.commits.base_commit.object_hash}:{ReferenceNamespace.BRANCHES}/"
         f"{edited_move.pull_request.head.branch}",
     )
     with pytest.raises(GitCommandFailed):

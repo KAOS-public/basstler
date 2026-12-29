@@ -13,7 +13,10 @@ from pathlib import Path
 
 import pytest
 
+from basstler.bash import LocatedProgram
 from basstler.environment import GitCheckoutVariable
+from basstler.git_vocabulary.option import GitOption
+from basstler.git_vocabulary.subcommand import GitSubcommand, WorktreeAction
 
 # %% what git gives the commands it starts
 
@@ -25,7 +28,7 @@ def read_from_git(*arguments: str, checkout: Path) -> str:
     :return: Git's output, empty when it fails.
     """
     return subprocess.run(
-        ["git", *arguments],
+        [LocatedProgram.GIT, *arguments],
         cwd=checkout,
         capture_output=True,
         encoding="utf-8",
@@ -62,7 +65,11 @@ class GitStart(StrEnum):
             Path(".git")
             if is_main_checkout
             else Path(
-                read_from_git("rev-parse", "--absolute-git-dir", checkout=checkout)
+                read_from_git(
+                    GitSubcommand.REVISION_PARSE,
+                    GitOption.ABSOLUTE_GIT_DIRECTORY,
+                    checkout=checkout,
+                )
             )
         )
         named = {} if is_main_checkout else {GitCheckoutVariable.DIRECTORY: directory}
@@ -92,7 +99,14 @@ def add_linked_worktree(*, checkout: Path, branch: str) -> Path:
     """
     worktree = checkout.with_name("linked-worktree")
     read_from_git(
-        *("worktree", "add", "--quiet", "-b", branch, worktree.as_posix()),
+        *(
+            GitSubcommand.WORKTREE,
+            WorktreeAction.ADD,
+            GitOption.QUIET,
+            GitOption.NEW_BRANCH,
+            branch,
+            worktree.as_posix(),
+        ),
         checkout=checkout,
     )
     return worktree

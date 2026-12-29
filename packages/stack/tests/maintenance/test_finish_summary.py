@@ -11,7 +11,9 @@ from pathlib import Path
 
 import pytest
 
+from basstler.bash import LocatedProgram
 from basstler.git.commit import GitCommit
+from basstler.git_vocabulary.subcommand import GitSubcommand
 from basstler.github.branch_pull_request import BranchPullRequest
 from basstler.github.states import CombinedCheckState
 from basstler.github.tooling_labels import GitHubLabel
@@ -40,7 +42,7 @@ from basstler.stack.model import (
     SkipReason,
     Stack,
 )
-from basstler.git.command_options import GitOption
+from basstler.git_vocabulary.option import GitOption
 from basstler.git.commands import IntegrationStrategy
 
 from basstler_testing.constants.paths import DatasetLocation
@@ -327,7 +329,13 @@ def test_a_local_copy_left_as_it_was_is_named_with_why_and_the_command():
     """
     copy = UnmovedLocalCopy(
         reason="it is checked out in 'a-worktree'",
-        moving_command=("rebase", GitOption.ONTO, "new", "old", StackBranch.CHILD),
+        moving_command=(
+            GitSubcommand.REBASE,
+            GitOption.ONTO,
+            "new",
+            "old",
+            StackBranch.CHILD,
+        ),
     )
     report = MaintenanceReport(
         restacked=(
@@ -344,7 +352,7 @@ def test_a_local_copy_left_as_it_was_is_named_with_why_and_the_command():
     )
 
     assert entries == [f"- `{StackBranch.CHILD}`: {copy.explanation}"]
-    assert shlex.join(["git", *copy.moving_command]) in copy.explanation
+    assert shlex.join([LocatedProgram.GIT, *copy.moving_command]) in copy.explanation
 
 
 def test_each_upstream_review_refresh_names_its_pull_request():

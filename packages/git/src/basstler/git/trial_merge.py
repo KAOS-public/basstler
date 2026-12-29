@@ -7,7 +7,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 
-from basstler.git.command_options import GitOption
+from basstler.git_vocabulary.configuration import GitConfigurationKey
+from basstler.git_vocabulary.option import GitOption
 from basstler.git.commands import (
     GitMergeTreeExitCode,
     GitOutputMarker,
@@ -16,6 +17,7 @@ from basstler.git.commands import (
 )
 from basstler.git.revision import Revision
 from basstler.git.worktree import ScratchWorktree
+from basstler.git_vocabulary.subcommand import GitSubcommand
 
 # %% what a merge gives
 
@@ -64,7 +66,7 @@ class TrialMerge(HasGitCommandRunner):
             conflict.
         """
         merge = self.git.attempt(
-            "merge-tree",
+            GitSubcommand.MERGE_TREE,
             GitOption.WRITE_TREE,
             GitOption.NAME_ONLY,
             GitOption.NO_MESSAGES,
@@ -94,7 +96,7 @@ class TrialMerge(HasGitCommandRunner):
         repository = replace(self.git, settings=self._settings_of_a_worktree_merge())
         with ScratchWorktree.added_to(git=repository, revision=base) as worktree:
             merge = worktree.attempt(
-                "merge",
+                GitSubcommand.MERGE,
                 GitOption.RECURSIVE_STRATEGY,
                 GitOption.NO_COMMIT,
                 GitOption.NO_FAST_FORWARD,
@@ -114,7 +116,10 @@ class TrialMerge(HasGitCommandRunner):
             still runs, as it does where git needs no working tree.
         """
         listed = self.git.run(
-            "config", GitOption.NUL_TERMINATED, GitOption.NAME_ONLY, GitOption.LIST
+            GitSubcommand.CONFIGURATION,
+            GitOption.NUL_TERMINATED,
+            GitOption.NAME_ONLY,
+            GitOption.LIST,
         )
         filters = {
             key.rpartition(".")[0]
@@ -122,10 +127,16 @@ class TrialMerge(HasGitCommandRunner):
             if key.startswith("filter.")
         }
         return (
-            TransientGitSetting(key="core.hooksPath", value="/dev/null"),
-            TransientGitSetting(key="core.fsmonitor", value=""),
-            TransientGitSetting(key="rerere.enabled", value="false"),
-            TransientGitSetting(key="merge.verifySignatures", value="false"),
+            TransientGitSetting(
+                key=GitConfigurationKey.HOOKS_DIRECTORY, value="/dev/null"
+            ),
+            TransientGitSetting(key=GitConfigurationKey.FILE_SYSTEM_MONITOR, value=""),
+            TransientGitSetting(
+                key=GitConfigurationKey.RECORDED_RESOLUTIONS, value="false"
+            ),
+            TransientGitSetting(
+                key=GitConfigurationKey.MERGE_VERIFIES_SIGNATURES, value="false"
+            ),
             *(
                 TransientGitSetting(key=f"{name}.{command}", value="")
                 for name in sorted(filters)
