@@ -10,6 +10,7 @@ from pathlib import PurePosixPath
 from krrood.exceptions import DataclassException
 
 from basstler.class_property import classproperty
+from basstler.git.commit import GitCommit
 from basstler.github.basstler_project import BasstlerProject
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.review_triage.command_names import ReviewTriageCommand
@@ -130,20 +131,20 @@ class PullRequestHeadMoved(DataclassException):
     The pull request's number.
     """
 
-    triaged_commit: str
+    triaged_commit: GitCommit
     """
     The head commit being triaged.
     """
 
-    head_commit: str
+    head_commit: GitCommit
     """
     The pull request's head commit now.
     """
 
     def error_message(self) -> str:
         return (
-            f"Pull request {self.number} moved from {self.triaged_commit} to "
-            f"{self.head_commit} during its triage; nothing was marked viewed."
+            f"Pull request {self.number} moved from {self.triaged_commit.object_hash} "
+            f"to {self.head_commit.object_hash} during its triage; nothing was marked viewed."
         )
 
     def suggest_correction(self) -> str:
