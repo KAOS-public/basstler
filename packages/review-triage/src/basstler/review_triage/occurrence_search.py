@@ -27,6 +27,7 @@ from basstler.review_triage.renames import (
     ClassAttribute,
     ModuleMember,
     Referent,
+    UnprovenReferent,
 )
 from basstler.review_triage.source_positions import SourcePositions, TextEdit
 
@@ -339,7 +340,7 @@ class OccurrenceSearch(ast.NodeVisitor):
                 name=name, offset=offset, referent=self.name_referent(name=name)
             )
 
-    def record(self, *, name: str, offset: int, referent: Referent | None) -> None:
+    def record(self, *, name: str, offset: int, referent: Referent) -> None:
         """
         :param name: An old name of a renamed definition.
         :param offset: Where it occurs.
@@ -372,7 +373,7 @@ class OccurrenceSearch(ast.NodeVisitor):
         ):
             return None
         owner = self.expression_referent(expression=node.value)
-        return next((move for move in moves if move.attribute.owner == owner), None)
+        return next((move for move in moves if move.definition.owner == owner), None)
 
     def edits_following(
         self, *, move: AttributeMove, node: ast.Attribute
@@ -457,10 +458,10 @@ class OccurrenceSearch(ast.NodeVisitor):
             None,
         )
 
-    def name_referent(self, *, name: str) -> Referent | None:
+    def name_referent(self, *, name: str) -> Referent:
         """
         :param name: A name the current scope uses.
-        :return: What it refers to, ``None`` when it is not proven.
+        :return: What it refers to, an :class:`UnprovenReferent` when it is not proven.
         """
         searched = self.binding_scope(name=name)
         if searched is None or searched is self.scopes[0]:
@@ -470,39 +471,40 @@ class OccurrenceSearch(ast.NodeVisitor):
         bindings = searched.scope.bindings[name]
         receiver = searched.receiver
         if len(bindings) != 1:
-            return None
+            return UnprovenReferent()
         if receiver is not None and receiver.parameter_name == name:
             return ClassInstance(owner=receiver.owner)
         return bindings[0].imported_referent(names=self.names, resolver=self.resolver)
 
-    def class_body_referent(self, *, owner: ModuleMember, name: str) -> Referent | None:
+    def class_body_referent(self, *, owner: ModuleMember, name: str) -> Referent:
         """
         :param owner: A top-level class of the file.
         :param name: A name its body binds.
-        :return: The class's attribute, ``None`` when the module binds the name too,
-            so that its body may read the module's before binding its own.
+        :return: The class's attribute, an :class:`UnprovenReferent` when the module
+            binds the name too, so that its body may read the module's before binding
+            its own.
         """
         if self.names.scope.imports_everything or name in self.names.scope.bindings:
-            return None
+            return UnprovenReferent()
         return ClassAttribute(owner=owner, attribute_name=name)
 
-    def expression_referent(self, *, expression: ast.expr) -> Referent | None:
+    def expression_referent(self, *, expression: ast.expr) -> Referent:
         """
         :param expression: A name or a chain of attributes, a call looked through.
-        :return: What it refers to, ``None`` when it is not proven.
+        :return: What it refers to, an :class:`UnprovenReferent` when it is not proven.
         """
         if isinstance(expression, ast.Call):
             return self.expression_referent(expression=expression.func)
         if isinstance(expression, ast.Name):
             return self.name_referent(name=expression.id)
         if not isinstance(expression, ast.Attribute):
-            return None
+            return UnprovenReferent()
         return self.attribute_referent(node=expression)
 
-    def attribute_referent(self, *, node: ast.Attribute) -> Referent | None:
+    def attribute_referent(self, *, node: ast.Attribute) -> Referent:
         """
         :param node: An attribute.
-        :return: What it refers to, ``None`` when it is not proven.
+        :return: What it refers to, an :class:`UnprovenReferent` when it is not proven.
         """
         receiver = self.scopes[-1].receiver
         if receiver is not None and self.is_super_call(expression=node.value):
@@ -510,10 +512,8 @@ class OccurrenceSearch(ast.NodeVisitor):
                 member=receiver.owner, attribute_name=node.attr
             )
         if isinstance(node.value, ast.Call):
-            return None
+            return UnprovenReferent()
         value = self.expression_referent(expression=node.value)
-        if value is None:
-            return None
         return value.attribute_referent(
             attribute_name=node.attr, resolver=self.resolver
         )

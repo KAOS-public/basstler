@@ -24,6 +24,7 @@ from basstler.review_triage.renames import (
     ModuleObject,
     Referent,
     RenameMap,
+    UnprovenReferent,
 )
 
 # %% a class of one commit
@@ -179,30 +180,28 @@ class ClassVersion:
 
     def find_referent(
         self, *, expression: ast.expr, bound_body_names: frozenset[str]
-    ) -> Referent | None:
+    ) -> Referent:
         """
         :param expression: A name or a chain of attributes its body reads.
         :param bound_body_names: The names its body has bound by then.
-        :return: What it refers to, ``None`` when it is not proven.
+        :return: What it refers to, an :class:`UnprovenReferent` when it is not proven.
         """
         if isinstance(expression, ast.Attribute):
             value = self.find_referent(
                 expression=expression.value, bound_body_names=bound_body_names
             )
-            if value is None:
-                return None
             return value.attribute_referent(
                 attribute_name=expression.attr, resolver=self.member_resolver
             )
         if not isinstance(expression, ast.Name):
-            return None
+            return UnprovenReferent()
         if expression.id in bound_body_names:
             return ClassAttribute(
                 owner=self.module_member, attribute_name=expression.id
             )
         names = self.member_resolver.names_of(module=self.module_member.module)
         if names is None or expression.id in self.body_scope.bindings:
-            return None
+            return UnprovenReferent()
         return self.member_resolver.top_level_referent(names=names, name=expression.id)
 
 
@@ -284,7 +283,7 @@ class ReferenceWriter(ast.NodeTransformer):
         referent = self.owner_class.find_referent(
             expression=expression, bound_body_names=self.bound_body_names
         )
-        if referent is None or referent.dotted_path is None:
+        if referent.dotted_path is None:
             return None
         path = self.path_renames.renamed_identifier(identifier=referent.dotted_path)
         self.written_paths.add(path)
@@ -457,9 +456,9 @@ class AttributeReadSearch:
     What the commit's names refer to.
     """
 
-    read_sources: dict[str, frozenset[Referent] | None] = field(default_factory=dict)
+    read_sources: dict[str, frozenset[Referent]] = field(default_factory=dict)
     """
-    What each name searched so far is read from, ``None`` when that is not proven.
+    What each name searched so far is read from, empty when nothing reads it.
     """
 
     def is_read_only_outside(
@@ -476,8 +475,7 @@ class AttributeReadSearch:
             self.read_sources[attribute_name] = self.find_read_sources(
                 attribute_name=attribute_name
             )
-        found_sources = self.read_sources[attribute_name]
-        return found_sources is not None and all(
+        return all(
             isinstance(read_source, ModuleObject)
             or (
                 isinstance(read_source, ClassAttribute)
@@ -489,35 +487,35 @@ class AttributeReadSearch:
                 and self.member_resolver.class_definition(member=read_source)
                 is not None
             )
-            for read_source in found_sources
+            for read_source in self.read_sources[attribute_name]
         )
 
-    def find_read_sources(self, *, attribute_name: str) -> frozenset[Referent] | None:
+    def find_read_sources(self, *, attribute_name: str) -> frozenset[Referent]:
         """
         :param attribute_name: An attribute's name.
-        :return: What the commit reads it from, ``None`` when it uses the name in any
-            other way or something it is read from is not proven.
+        :return: What the commit reads it from, as :meth:`find_sources_in_module` finds it
+            in each module.
         """
-        found_sources = {
+        return frozenset(
             read_source
             for module_names in self.member_resolver.modules_naming(word=attribute_name)
             for read_source in self.find_sources_in_module(
                 module_names=module_names, attribute_name=attribute_name
             )
-        }
-        return None if None in found_sources else frozenset(found_sources)
+        )
 
     def find_sources_in_module(
         self, *, module_names: ModuleNames, attribute_name: str
-    ) -> Iterator[Referent | None]:
+    ) -> Iterator[Referent]:
         """
         :param module_names: A module of the commit.
         :param attribute_name: An attribute's name.
-        :return: What each use of the name in the module reads it from, ``None`` for a
-            use not proven to read it, and for a module that does not parse.
+        :return: What each use of the name in the module reads it from, an
+            :class:`UnprovenReferent` for a use not proven to read it, and for a module
+            that does not parse.
         """
         if not module_names.source.parses:
-            yield None
+            yield UnprovenReferent()
             return
         for node in ast.walk(module_names.source.tree):
             match node:
@@ -535,4 +533,4 @@ class AttributeReadSearch:
                     | ast.Constant(value=used_name)
                     | ast.keyword(arg=used_name)
                 ) if used_name == attribute_name:
-                    yield None
+                    yield UnprovenReferent()

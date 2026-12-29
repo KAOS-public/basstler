@@ -22,6 +22,7 @@ from basstler.review_triage.renames import (
     DOTTED_NAME_SEPARATOR,
     ModuleMember,
     Referent,
+    UnprovenReferent,
 )
 
 if TYPE_CHECKING:
@@ -73,8 +74,8 @@ class StandardLibraryReferent(StandardLibraryMember, Referent):
 
     def attribute_referent(
         self, *, attribute_name: str, resolver: MemberResolver
-    ) -> Referent | None:
-        return None
+    ) -> Referent:
+        return UnprovenReferent()
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -95,7 +96,7 @@ class ClassInstance(Referent):
 
     def attribute_referent(
         self, *, attribute_name: str, resolver: MemberResolver
-    ) -> Referent | None:
+    ) -> Referent:
         return resolver.attribute_owner(
             member=self.owner, attribute_name=attribute_name
         )

@@ -28,6 +28,7 @@ from basstler.review_triage.renames import (
     ModuleMember,
     ModuleObject,
     Referent,
+    UnprovenReferent,
 )
 
 # %% what is read of the commit
@@ -148,19 +149,20 @@ class MemberResolver:
         module: str,
         member_name: str,
         followed: frozenset[ModuleMember] = frozenset(),
-    ) -> Referent | None:
+    ) -> Referent:
         """
         :param module: A dotted module path.
         :param member_name: A name the module may bind at its top level.
         :param followed: The members whose imports are being followed.
-        :return: What the name refers to, ``None`` when it is not proven.
+        :return: What the name refers to, an :class:`UnprovenReferent` when it is not
+            proven.
         """
         member = ModuleMember(module=module, member_name=member_name)
         if self.is_standard_library(module=module):
             return StandardLibraryReferent(module=module, member_name=member_name)
         names = self.names_of(module=module)
         if names is None or member in followed:
-            return None
+            return UnprovenReferent()
         return self.top_level_referent(
             names=names, name=member_name, followed=followed | {member}
         )
@@ -171,14 +173,14 @@ class MemberResolver:
         names: ModuleNames,
         name: str,
         followed: frozenset[ModuleMember] = frozenset(),
-    ) -> Referent | None:
+    ) -> Referent:
         """
         :param names: A module.
         :param name: A name its top level may bind.
         :param followed: The members whose imports are being followed.
-        :return: What the name refers to, a builtin when the module binds it nowhere,
-            ``None`` when it is not proven: bound to more than one thing, possibly by a
-            star import, or also a submodule's name.
+        :return: What the name refers to, a builtin when the module binds it nowhere, an
+            :class:`UnprovenReferent` when it is not proven: bound to more than one
+            thing, possibly by a star import, or also a submodule's name.
         """
         scope = names.scope
         submodule = f"{names.module}{DOTTED_NAME_SEPARATOR}{name}"
@@ -196,7 +198,7 @@ class MemberResolver:
         if star_imports and not names.overrides_star_imports(
             name=name, star_imports=star_imports
         ):
-            return None
+            return UnprovenReferent()
         if not bindings:
             if is_submodule:
                 return ModuleObject(module=submodule)
@@ -204,16 +206,16 @@ class MemberResolver:
                 return StandardLibraryReferent(
                     module=StandardLibraryModule.BUILTINS, member_name=name
                 )
-            return None
+            return UnprovenReferent()
         if is_submodule:
-            return None
+            return UnprovenReferent()
         if len(bindings) == 1 and bindings[0].defines_own_member:
             return ModuleMember(module=names.module, member_name=name)
         referents = {
             binding.imported_referent(names=names, resolver=self, followed=followed)
             for binding in bindings
         }
-        return referents.pop() if len(referents) == 1 else None
+        return referents.pop() if len(referents) == 1 else UnprovenReferent()
 
     def star_import_may_bind(
         self, *, module: str, name: str, visited: frozenset[str]
@@ -242,12 +244,12 @@ class MemberResolver:
 
     def module_expression_referent(
         self, *, names: ModuleNames, expression: ast.expr
-    ) -> Referent | None:
+    ) -> Referent:
         """
         :param names: A module.
         :param expression: A name or a chain of attributes its top level evaluates,
             subscripts and calls looked through.
-        :return: What it refers to, ``None`` when it is not proven.
+        :return: What it refers to, an :class:`UnprovenReferent` when it is not proven.
         """
         if isinstance(expression, (ast.Subscript, ast.Call)):
             inner = (
@@ -259,21 +261,20 @@ class MemberResolver:
         if isinstance(expression, ast.Name):
             return self.top_level_referent(names=names, name=expression.id)
         if not isinstance(expression, ast.Attribute):
-            return None
+            return UnprovenReferent()
         value = self.module_expression_referent(
             names=names, expression=expression.value
         )
-        if value is None:
-            return None
         return value.attribute_referent(attribute_name=expression.attr, resolver=self)
 
     def module_attribute_referent(
         self, *, module: str, attribute_name: str
-    ) -> Referent | None:
+    ) -> Referent:
         """
         :param module: The dotted path of a module.
         :param attribute_name: The name of an attribute read from it.
-        :return: What the attribute refers to, ``None`` when it is not proven.
+        :return: What the attribute refers to, an :class:`UnprovenReferent` when it is
+            not proven.
         """
         if self.is_standard_library(module=module):
             return StandardLibraryReferent(module=module, member_name=attribute_name)
@@ -344,7 +345,9 @@ class MemberResolver:
             return frozenset()
         return ClassStatement(definition=definition).attribute_names
 
-    def base_referents(self, *, member: ModuleMember) -> tuple[Referent | None, ...]:
+    def base_referents(
+        self, *, member: ModuleMember
+    ) -> tuple[Referent | StandardLibraryMember, ...]:
         """
         :param member: A class of the commit.
         :return: What each of its bases refers to, :attr:`InheritanceBuiltin.OBJECT` for a class listing
@@ -353,7 +356,7 @@ class MemberResolver:
         definition = self.class_definition(member=member)
         names = self.names_of(module=member.module)
         if definition is None or names is None:
-            return (None,)
+            return (UnprovenReferent(),)
         if not definition.bases:
             return (InheritanceBuiltin.OBJECT,)
         return tuple(
@@ -388,7 +391,7 @@ class MemberResolver:
         member: ModuleMember,
         attribute_name: str,
         visited: frozenset[ModuleMember] = frozenset(),
-    ) -> ClassAttribute | None:
+    ) -> Referent:
         """
         :param member: A class of the commit.
         :param attribute_name: An attribute read from it or from its instances.
@@ -397,7 +400,7 @@ class MemberResolver:
             proven.
         """
         if member in visited:
-            return None
+            return UnprovenReferent()
         if attribute_name in self.attribute_names(member=member):
             return ClassAttribute(owner=member, attribute_name=attribute_name)
         return self.inherited_attribute_owner(
@@ -410,7 +413,7 @@ class MemberResolver:
         member: ModuleMember,
         attribute_name: str,
         visited: frozenset[ModuleMember] = frozenset(),
-    ) -> ClassAttribute | None:
+    ) -> Referent:
         """
         :param member: A class of the commit.
         :param attribute_name: An attribute it inherits, as ``super()`` reads it.
@@ -419,14 +422,14 @@ class MemberResolver:
             ``None`` when it is not proven.
         """
         if not self.is_plain_class(member=member):
-            return None
+            return UnprovenReferent()
         bases = [
             base
             for base in self.base_referents(member=member)
             if base != InheritanceBuiltin.OBJECT
         ]
         if len(bases) != 1 or not isinstance(bases[0], ModuleMember):
-            return None
+            return UnprovenReferent()
         return self.attribute_owner(
             member=bases[0], attribute_name=attribute_name, visited=visited | {member}
         )

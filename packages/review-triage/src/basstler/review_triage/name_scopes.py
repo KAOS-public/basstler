@@ -26,6 +26,7 @@ from basstler.review_triage.renames import (
     ModuleMember,
     ModuleObject,
     Referent,
+    UnprovenReferent,
 )
 
 if TYPE_CHECKING:
@@ -264,13 +265,13 @@ class NameBinding(Interface):
         names: ModuleNames,
         resolver: MemberResolver,
         followed: frozenset[ModuleMember] = frozenset(),
-    ) -> Referent | None:
+    ) -> Referent:
         """
         :param names: The module holding the binding.
         :param resolver: Proves what the commit's names refer to.
         :param followed: The members whose imports are being followed.
-        :return: What the binding imports the name as, ``None`` when it imports
-            nothing.
+        :return: What the binding imports the name as, an :class:`UnprovenReferent` when
+            it imports nothing.
         """
 
 
@@ -295,8 +296,8 @@ class AssignedValue(NameBinding):
         names: ModuleNames,
         resolver: MemberResolver,
         followed: frozenset[ModuleMember] = frozenset(),
-    ) -> Referent | None:
-        return None
+    ) -> Referent:
+        return UnprovenReferent()
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -320,8 +321,8 @@ class IteratedElement(NameBinding):
         names: ModuleNames,
         resolver: MemberResolver,
         followed: frozenset[ModuleMember] = frozenset(),
-    ) -> Referent | None:
-        return None
+    ) -> Referent:
+        return UnprovenReferent()
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -346,8 +347,8 @@ class DeclaredType(NameBinding):
         names: ModuleNames,
         resolver: MemberResolver,
         followed: frozenset[ModuleMember] = frozenset(),
-    ) -> Referent | None:
-        return None
+    ) -> Referent:
+        return UnprovenReferent()
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -379,8 +380,8 @@ class ImportedDefinition(DefinitionReference):
         names: ModuleNames,
         resolver: MemberResolver,
         followed: frozenset[ModuleMember] = frozenset(),
-    ) -> Referent | None:
-        return None
+    ) -> Referent:
+        return UnprovenReferent()
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -400,7 +401,7 @@ class ImportedMember(ImportedDefinition):
         names: ModuleNames,
         resolver: MemberResolver,
         followed: frozenset[ModuleMember] = frozenset(),
-    ) -> Referent | None:
+    ) -> Referent:
         """
         The member its statement imports, unlike
         :meth:`ImportedDefinition.imported_referent`.
@@ -433,7 +434,7 @@ class ImportedModule(NameBinding):
         names: ModuleNames,
         resolver: MemberResolver,
         followed: frozenset[ModuleMember] = frozenset(),
-    ) -> Referent | None:
+    ) -> Referent:
         return ModuleObject(module=self.module)
 
 
@@ -454,8 +455,8 @@ class LocalDefinition(DefinitionReference):
         names: ModuleNames,
         resolver: MemberResolver,
         followed: frozenset[ModuleMember] = frozenset(),
-    ) -> Referent | None:
-        return None
+    ) -> Referent:
+        return UnprovenReferent()
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -474,8 +475,8 @@ class UnknownValue(NameBinding):
         names: ModuleNames,
         resolver: MemberResolver,
         followed: frozenset[ModuleMember] = frozenset(),
-    ) -> Referent | None:
-        return None
+    ) -> Referent:
+        return UnprovenReferent()
 
 
 # %% scopes

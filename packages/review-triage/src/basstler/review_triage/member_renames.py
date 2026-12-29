@@ -191,7 +191,7 @@ class MemberRenamer:
         still_read = PythonSource.from_text(text=renamed_code).referenced_names(
             renames=RenameMap()
         )
-        old_owners = {move.attribute.owner for move in applied_attribute_moves}
+        old_owners = {move.definition.owner for move in applied_attribute_moves}
         unread = [
             name
             for name, bindings in names.scope.bindings.items()
