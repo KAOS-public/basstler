@@ -441,6 +441,14 @@ class PytestPathPattern(StrEnum):
             if absolute_path.is_relative_to(working_directory)
             else absolute_path.parts
         )
+        return cls.matches_any_part(parts=parts)
+
+    @classmethod
+    def matches_any_part(cls, *, parts: tuple[str, ...]) -> bool:
+        """
+        :param parts: The directory and file names of a path.
+        :return: Whether one of them matches one of the patterns.
+        """
         return any(fnmatchcase(part, pattern) for part in parts for pattern in cls)
 
 

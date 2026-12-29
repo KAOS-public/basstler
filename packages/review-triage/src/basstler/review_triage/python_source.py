@@ -895,6 +895,49 @@ class LineSpan(Bounds[int]):
         return range(self.lower, self.upper + 1)
 
 
+# %% where a docstring stands
+
+
+@dataclass(frozen=True, kw_only=True)
+class EnclosingBlock:
+    """
+    A block of statements that a statement of the block around it holds.
+    """
+
+    statement_index: int
+    """
+    The index of that statement among the code statements around it.
+    """
+
+    field_name: str
+    """
+    The field of the statement holding the block, such as ``body``.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class DocstringPlace:
+    """
+    Where a docstring stands, by the code statements around it, so that two versions
+    whose code matches agree on it.
+    """
+
+    enclosing_blocks: tuple[EnclosingBlock, ...]
+    """
+    The blocks holding the docstring, outermost first, the module's body left out.
+    """
+
+    preceding_statements: int
+    """
+    How many code statements of its block come before it.
+    """
+
+    preceding_docstrings: int
+    """
+    How many docstrings stand between the last of them and it.
+    """
+
+
 # %% the file's parts
 
 
@@ -1623,6 +1666,91 @@ class PythonSource:
         The file's lines that hold more than whitespace.
         """
         return tuple(line for line in self.text.splitlines() if line.strip())
+
+    @cached_property
+    def placed_docstrings(self) -> dict[DocstringPlace, ast.Expr]:
+        """
+        The statements holding the docstrings of the file's functions, classes and
+        fields, by where they stand; the module's own is left out.
+        """
+        return {
+            place: statement
+            for place, statement in self.docstrings_in(
+                block=self.tree.body, enclosing_blocks=()
+            )
+            if statement is not self.tree.body[0]
+        }
+
+    @classmethod
+    def docstrings_in(
+        cls, *, block: list[ast.stmt], enclosing_blocks: tuple[EnclosingBlock, ...]
+    ) -> Iterator[tuple[DocstringPlace, ast.Expr]]:
+        """
+        :param block: A block of statements.
+        :param enclosing_blocks: The blocks down to and including it.
+        :return: The docstrings in it and in the blocks its statements hold, each with
+            its place.
+        """
+        code_statements = 0
+        docstrings = 0
+        for statement in block:
+            if isinstance(statement, (ast.Import, ast.ImportFrom)):
+                continue
+            if cls.is_documentation(statement=statement):
+                place = DocstringPlace(
+                    enclosing_blocks=enclosing_blocks,
+                    preceding_statements=code_statements,
+                    preceding_docstrings=docstrings,
+                )
+                yield place, statement
+                docstrings += 1
+                continue
+            for field_name, value in ast.iter_fields(statement):
+                if isinstance(value, list) and any(
+                    isinstance(item, ast.stmt) for item in value
+                ):
+                    held = EnclosingBlock(
+                        statement_index=code_statements, field_name=field_name
+                    )
+                    yield from cls.docstrings_in(
+                        block=value, enclosing_blocks=(*enclosing_blocks, held)
+                    )
+            code_statements += 1
+            docstrings = 0
+
+    def without_docstrings_missing_from(self, *, other: PythonSource) -> PythonSource:
+        """
+        :param other: The other version of the file.
+        :return: The file, its line numbers kept, without the docstrings of functions,
+            classes and fields that *other* has none in the place of; itself when one
+            shares a line with something else or the rest does not parse.
+        """
+        missing = [
+            statement
+            for place, statement in self.placed_docstrings.items()
+            if place not in other.placed_docstrings
+        ]
+        if not missing or not all(
+            self.stands_alone(statement=statement) for statement in missing
+        ):
+            return self
+        remaining = self.empty_lines(
+            spans=tuple(
+                LineSpan(lower=statement.lineno, upper=statement.end_lineno)
+                for statement in missing
+            )
+        )
+        return remaining if remaining.parses else self
+
+    def stands_alone(self, *, statement: ast.stmt) -> bool:
+        """
+        :param statement: A statement of the file.
+        :return: Whether nothing else, such as a comment, shares its first or last line.
+        """
+        lines = self.text.splitlines()
+        before = lines[statement.lineno - 1].encode()[: statement.col_offset]
+        after = lines[statement.end_lineno - 1].encode()[statement.end_col_offset :]
+        return not before.strip() and not after.strip()
 
     def empty_lines(self, *, spans: tuple[LineSpan, ...]) -> PythonSource:
         """
