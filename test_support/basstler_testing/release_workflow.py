@@ -11,7 +11,7 @@ import yaml
 
 from basstler.text_file import TextFile
 
-from .constants.paths import RepositoryLocation
+from basstler_testing.constants.paths import RepositoryLocation
 
 # %% the release workflow file
 
@@ -72,7 +72,7 @@ def release_workflow_file() -> dict[Any, Any]:
     """
     :return: The release workflow as YAML loads it, which reads the ``on`` key as ``True``.
     """
-    return yaml.safe_load(TextFile(RepositoryLocation.RELEASE_WORKFLOW).read())
+    return yaml.safe_load(TextFile(path=RepositoryLocation.RELEASE_WORKFLOW).read())
 
 
 # %% the branches a release moves

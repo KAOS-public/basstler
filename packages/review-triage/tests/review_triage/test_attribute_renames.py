@@ -40,7 +40,7 @@ def attribute_rename_triage(attribute_rename: PullRequestChanges) -> TriageOutco
     """
     :return: The sample, triaged.
     """
-    return PullRequestTriager().triage(attribute_rename)
+    return PullRequestTriager().triage(changes=attribute_rename)
 
 
 # %% detection
@@ -51,10 +51,10 @@ def test_renamed_attributes_are_renames_of_their_qualified_paths(
 ):
     """
     A method or attribute a class defines under a new name is renamed by its class's
-    qualified path; an override left behind or inherited from the standard library
-    keeps its old name from being renamed.
+    qualified path; an override left behind or inherited from the standard library keeps
+    its old name from being renamed.
     """
-    decisions = MemberRenameDetection().decisions(attribute_rename)
+    decisions = MemberRenameDetection().decisions(changes=attribute_rename)
     assert {
         (rename.old, rename.new)
         for rename in decisions.accepted

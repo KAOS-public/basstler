@@ -1,10 +1,6 @@
 """
-What a session writes each upstream summary from, read for it in one go.
-
-A summary is a reading of the change, but not of every line of it: the fork pull
-request's own title and description, its commit subjects and which files it changes by
-how much are what an upstream reviewer's first paragraph is written from. Each is
-capped, so the context for a branch stays the same size however large its change is.
+What a session writes each upstream summary from, read for it in one go: the fork pull
+request's title and description, its commit subjects and its changed files, each capped.
 """
 
 from __future__ import annotations
@@ -15,16 +11,18 @@ from dataclasses import dataclass
 from basstler.class_property import classproperty
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit_range import CommitRange, FileChange
+from basstler.git.commit import GitCommit
 from basstler.github.pull_request_record import (
     PullRequestField,
 )
 from basstler.github.repository_access import PullRequestReader
 from basstler.stack.model import Stack, StackBranch
+from basstler.git.command_options import GitOption
 
 # %% how much a branch changes
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ChangeSize:
     """
     How much a branch changes, with only its largest files named.
@@ -52,7 +50,7 @@ class ChangeSize:
 
     @classmethod
     def from_file_changes(
-        cls, changes: Sequence[FileChange], file_limit: int
+        cls, *, changes: Sequence[FileChange], file_limit: int
     ) -> ChangeSize:
         """
         :param changes: Every file the branch changes.
@@ -71,7 +69,7 @@ class ChangeSize:
 # %% one branch's context
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PromotionContext:
     """
     Everything one upstream summary is written from.
@@ -119,7 +117,7 @@ class PromotionContext:
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PromotionContextReader:
     """
     Reads the :class:`PromotionContext` of every branch awaiting its upstream link.
@@ -168,48 +166,65 @@ class PromotionContextReader:
             order.
         """
         return [
-            self.context_of(branch) for branch in self.stack.awaiting_promotion_link()
+            self.context_of(branch=branch)
+            for branch in self.stack.awaiting_promotion_link()
         ]
 
-    def compared_with(self, branch: StackBranch) -> str:
+    def compared_with(self, *, branch: StackBranch) -> str:
         """
         :param branch: A branch to be promoted.
         :return: The reference its change is measured against.
         """
         configuration = self.stack.configuration
-        if self.stack.has_landed_upstream(branch.parent):
+        if self.stack.has_landed_upstream(branch_name=branch.parent):
             return configuration.upstream_base_reference
-        return configuration.reference_on_fork(branch.parent)
+        return configuration.reference_on_fork(name=branch.parent)
 
-    def context_of(self, branch: StackBranch) -> PromotionContext:
+    def context_of(self, *, branch: StackBranch) -> PromotionContext:
         """
         :param branch: A branch to be promoted.
         :return: What its upstream summary is written from.
         """
         number = branch.pull_request_number
-        pull_request = self.fork.pull_request(number)
-        compared_with = self.compared_with(branch)
-        tip = self.stack.configuration.reference_on_fork(branch.name)
+        pull_request = self.fork.pull_request(number=number)
+        compared_with = self.compared_with(branch=branch)
+        tip = self.stack.configuration.reference_on_fork(name=branch.name)
         subjects = self.git.run(
-            "log", "--no-merges", "--reverse", "--format=%s", f"{compared_with}..{tip}"
+            "log",
+            GitOption.NO_SHOW_SIGNATURE,
+            GitOption.NO_MERGES,
+            GitOption.REVERSE,
+            GitOption.SUBJECT_FORMAT,
+            f"{compared_with}..{tip}",
         ).splitlines()
-        commits = CommitRange(self.git, self.git.merge_base(compared_with, tip), tip)
+        commits = CommitRange(
+            git=self.git,
+            base_commit=GitCommit(
+                object_hash=self.git.merge_base(first=compared_with, second=tip)
+            ),
+            head_commit=GitCommit(object_hash=self.git.commit_at(reference=tip)),
+        )
         return PromotionContext(
             pull_request_number=number,
             branch=branch.name,
             compared_with=compared_with,
-            title=str(PullRequestField.TITLE.read(pull_request, number) or branch.name),
+            title=str(
+                PullRequestField.TITLE.read(record=pull_request, number=number)
+                or branch.name
+            ),
             description=self.shortened(
-                str(PullRequestField.BODY.read(pull_request, number) or "")
+                description=str(
+                    PullRequestField.BODY.read(record=pull_request, number=number) or ""
+                )
             ),
             commit_subjects=tuple(subjects[: self.commit_limit]),
             commits_not_listed=max(len(subjects) - self.commit_limit, 0),
             change_size=ChangeSize.from_file_changes(
-                commits.file_changes(), self.file_limit
+                changes=commits.file_changes(), file_limit=self.file_limit
             ),
         )
 
-    def shortened(self, description: str) -> str:
+    def shortened(self, *, description: str) -> str:
         """
         :param description: A pull request's description.
         :return: It, cut at the last whole word within :attr:`description_limit` and

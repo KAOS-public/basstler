@@ -1,0 +1,3 @@
+# A project stating a setting as one text instead of a list.
+[tool.basstler.code-rules]
+exclude = "^excluded/"

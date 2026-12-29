@@ -6,21 +6,41 @@ action button and model dropdown, and the track and wave sections it sits in.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import TYPE_CHECKING
 
 from basstler.class_property import classproperty
 from basstler.github.repository import Repository
-from basstler.plan.dependencies import UnresolvedDependency
-from basstler.plan.model_alias import ModelAlias
+from basstler.plan.dependencies import DependencyWithoutTarget, PlanDependency
+from basstler.plan.difficulty import HasDifficulty
+from basstler.plan.model import SetAside
+from basstler.plan_site.published_plan_pages import PublishedPlanPages
 from basstler.stack.promotability import PromotionBlocker
 
 if TYPE_CHECKING:
     from basstler.github.repository import PullRequestReference
-    from basstler.plan.dependencies import Dependency, ResolvedDependency
+    from basstler.plan.dependencies import Dependency, ItemDependency
     from basstler.plan.structure import Item, Track, Wave
+
+
+# %% experiments and verdicts
+
+
+class ExperimentLabel(StrEnum):
+    """
+    What a card or a plan's masthead reads for its part in an experiment.
+    """
+
+    EXPERIMENT = "Experiment"
+    """
+    The item or plan tests an idea that a verdict item decides on.
+    """
+
+    VERDICT = "Verdict"
+    """
+    The item decides on the experiments it depends on.
+    """
 
 
 # %% dependency chips
@@ -154,7 +174,7 @@ class RefreshSource(StrEnum):
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class DependencyChip:
     """One ready-to-render ``needs`` chip on an item's card - see
     :attr:`ItemCard.dependency_chips`."""
@@ -164,13 +184,15 @@ class DependencyChip:
 
     tooltip: str
     """The chip's hover title: the dependency's title, plus the plan holding
-    it and its live state when that plan isn't this one, or the raw entry if
-    it doesn't resolve at all."""
+    it and its live state when that plan isn't this one, the plan's title for
+    a plan depended on as a whole, or the raw entry if it doesn't resolve at
+    all."""
 
     card_url: str | None = None
-    """Where the dependency's own card is shown: an anchor on this page for an
-    item of this plan, or that card on its own plan's page - ``None`` when
-    the entry resolves to nothing, or that page has no known address."""
+    """Where the dependency is shown: an anchor on this page for an item of
+    this plan, that card on its own plan's page, or the page of a plan
+    depended on as a whole - ``None`` when the entry resolves to nothing, or
+    that page has no known address."""
 
     draft_pull_request: PullRequestReference | None = None
     """
@@ -184,38 +206,72 @@ class DependencyChip:
         return " · "
 
     @classmethod
-    def of(
-        cls, dependency: Dependency, locate_plan_page: Callable[[str], str] | None
+    def from_dependency(
+        cls, *, dependency: Dependency, published_plan_pages: PublishedPlanPages | None
     ) -> DependencyChip:
         """Build the chip for a dependency, resolved or not.
 
         :param dependency: The dependency this chip stands for.
-        :param locate_plan_page: Where another plan's page is published, given its id,
-            or ``None`` when plan pages have no known address.
+        :param published_plan_pages: Where other plans' pages are published, or
+            ``None`` when plan pages have no known address.
         """
-        if isinstance(dependency, UnresolvedDependency):
-            return cls.unresolved(dependency)
-        return cls.of_dependency(dependency, locate_plan_page)
+        if isinstance(dependency, DependencyWithoutTarget):
+            return cls.unresolved(dependency=dependency)
+        if isinstance(dependency, PlanDependency):
+            return cls.from_plan_dependency(
+                dependency=dependency, published_plan_pages=published_plan_pages
+            )
+        return cls.from_item_dependency(
+            dependency=dependency, published_plan_pages=published_plan_pages
+        )
 
     @classmethod
-    def unresolved(cls, dependency: UnresolvedDependency) -> DependencyChip:
-        """Build the chip for a ``depends_on`` entry nothing resolves.
+    def unresolved(cls, *, dependency: DependencyWithoutTarget) -> DependencyChip:
+        """Build the chip for a ``depends_on`` entry nothing resolves, or whose notes
+        were not read.
 
         :param dependency: The dependency this chip stands for.
         """
         return cls(dependency=dependency, tooltip=dependency.reference.text)
 
     @classmethod
-    def of_dependency(
+    def from_plan_dependency(
         cls,
-        dependency: ResolvedDependency,
-        locate_plan_page: Callable[[str], str] | None,
+        *,
+        dependency: PlanDependency,
+        published_plan_pages: PublishedPlanPages | None,
     ) -> DependencyChip:
-        """Build the chip for a resolved dependency.
+        """Build the chip for a dependency on every item of another plan.
 
         :param dependency: The dependency this chip stands for.
-        :param locate_plan_page: Where another plan's page is published,
-            given its id, or ``None`` when plan pages have no known address.
+        :param published_plan_pages: Where other plans' pages are published, or
+            ``None`` when plan pages have no known address.
+        """
+        return cls(
+            dependency=dependency,
+            tooltip=dependency.plan.title,
+            card_url=(
+                published_plan_pages.plan_page_url(
+                    plan_id=dependency.plan.id,
+                    notes_repository=dependency.reference.notes_repository,
+                )
+                if published_plan_pages is not None
+                else None
+            ),
+        )
+
+    @classmethod
+    def from_item_dependency(
+        cls,
+        *,
+        dependency: ItemDependency,
+        published_plan_pages: PublishedPlanPages | None,
+    ) -> DependencyChip:
+        """Build the chip for a dependency on one item.
+
+        :param dependency: The dependency this chip stands for.
+        :param published_plan_pages: Where other plans' pages are published, or
+            ``None`` when plan pages have no known address.
         """
         if not dependency.is_in_another_plan:
             return cls(
@@ -225,8 +281,12 @@ class DependencyChip:
                 draft_pull_request=dependency.draft_pull_request,
             )
         card_url = (
-            f"{locate_plan_page(dependency.plan.id)}#{dependency.item.anchor}"
-            if locate_plan_page is not None
+            published_plan_pages.plan_page_url(
+                plan_id=dependency.plan.id,
+                notes_repository=dependency.reference.notes_repository,
+            )
+            + f"#{dependency.item.anchor}"
+            if published_plan_pages is not None
             else None
         )
         return cls(
@@ -235,6 +295,11 @@ class DependencyChip:
                 [
                     dependency.item.title,
                     dependency.plan.title,
+                    *(
+                        [notes_repository.full_name]
+                        if (notes_repository := dependency.reference.notes_repository)
+                        else []
+                    ),
                     dependency.item.live_state.display_label,
                 ]
             ),
@@ -246,8 +311,8 @@ class DependencyChip:
 # %% action buttons
 
 
-@dataclass(frozen=True)
-class ItemAction(ABC):
+@dataclass(frozen=True, kw_only=True)
+class PlanItemAction(HasDifficulty, ABC):
     """One not-done item's actionable button - see
     :attr:`ItemCard.action`. The label matches what the status actually calls
     for (starting fresh work reads differently from resolving a blocker),
@@ -268,9 +333,6 @@ class ItemAction(ABC):
     item_identifier: str
     """The item this action's command targets."""
 
-    recommended_model: ModelAlias | None = None
-    """The model the button's picker preselects, or ``None`` to preselect none."""
-
     @classproperty
     @abstractmethod
     def skill_command_name(cls) -> str:
@@ -286,8 +348,8 @@ class ItemAction(ABC):
         return f"{self.skill_command_name} {self.plan_id} {self.item_identifier}"
 
 
-@dataclass(frozen=True)
-class StartNowAction(ItemAction):
+@dataclass(frozen=True, kw_only=True)
+class StartNowAction(PlanItemAction):
     """Routes a not-started item, once every dependency is ready, to
     ``plan-item-kickoff``."""
 
@@ -297,10 +359,31 @@ class StartNowAction(ItemAction):
         return "/plan-item-kickoff"
 
 
-@dataclass(frozen=True)
-class ResolveAction(ItemAction):
+class ResolveLabel(StrEnum):
+    """
+    What a :class:`ResolveAction`'s button reads, by what stalls its item.
+    """
+
+    RESOLVE = "Resolve"
+    """
+    The item is blocked, or its open pull request needs its owner.
+    """
+
+    RESUME = "Resume"
+    """
+    The item is in progress.
+    """
+
+    RECONSIDER = "Reconsider"
+    """
+    The item is set aside.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class ResolveAction(PlanItemAction):
     """Routes a blocked, in-progress, or deferred item to
-    ``plan-item-resolve`` - :attr:`ItemAction.label` is worded to match
+    ``plan-item-resolve`` - :attr:`PlanItemAction.label` is worded to match
     which of those three it actually is."""
 
     @classproperty
@@ -312,7 +395,7 @@ class ResolveAction(ItemAction):
 # %% promotion button
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PromotionButton:
     """
     The button on an item's card that opens its pull request's prefilled form on the
@@ -399,7 +482,7 @@ class PromotionButton:
 # %% item cards
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ItemCard:
     """
     What one item's card shows beyond the item itself.
@@ -415,7 +498,7 @@ class ItemCard:
     One chip per entry of the item's :attr:`Item.depends_on`.
     """
 
-    action: ItemAction | None
+    action: PlanItemAction | None
     """
     The item's action button; ``None`` for a done item, and for a not-started item
     until its dependencies are ready to build on.
@@ -430,14 +513,36 @@ class ItemCard:
     promotion: PromotionButton | None = None
     """
     The button opening the item's pull request on the upstream; ``None`` unless the pull
-    request is open in a fork.
+    request is open in a fork and the plan is its owner's.
     """
+
+    set_aside: SetAside | None = None
+    """
+    Why the item is not worked on for now, ``None`` while it is.
+    """
+
+    @classproperty
+    def set_aside_css_class(cls) -> str:
+        """
+        The CSS class the card of an item set aside carries.
+        """
+        return "set-aside"
+
+    @property
+    def deferred_dependency_chips(self) -> list[DependencyChip]:
+        """
+        The chips of the item's deferred dependencies, which never unblock it; none once
+        the item is done.
+        """
+        if self.item.is_effectively_done():
+            return []
+        return [chip for chip in self.dependency_chips if chip.dependency.is_deferred]
 
 
 # %% track and wave sections
 
 
-@dataclass
+@dataclass(kw_only=True)
 class TrackSection:
     """
     One track's rendering context: its declared info plus its items.
@@ -463,7 +568,7 @@ class TrackSection:
         return self.track.description or "No tracked items."
 
     @classmethod
-    def of_track(cls, track: Track, track_items: list[Item]) -> TrackSection:
+    def from_track(cls, *, track: Track, track_items: list[Item]) -> TrackSection:
         """
         :param track: The track.
         :param track_items: The track's items, in manifest order.
@@ -487,7 +592,7 @@ class TrackSection:
         return cls(track=track, items=ordered_items)
 
 
-@dataclass
+@dataclass(kw_only=True)
 class WaveSection:
     """One wave's rendering context: its declared info plus its tracks, in order."""
 
