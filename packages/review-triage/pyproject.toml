@@ -39,6 +39,7 @@ dependencies = [
     "basstler-core",
     "basstler-git",
     "basstler-github",
+    "basstler-notes",
     "basstler-rules",
 ]
 
@@ -66,5 +67,6 @@ dev = [
     "basstler-core",
     "basstler-git",
     "basstler-github",
+    "basstler-notes",
     "basstler-rules",
 ]
