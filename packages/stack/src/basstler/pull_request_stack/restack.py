@@ -6,10 +6,12 @@ branch under a lease, and retargeting each pull request whose base landed.
 from __future__ import annotations
 
 import shlex
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from pathlib import PurePosixPath
+
+from krrood.patterns.interface import Interface
 
 from basstler.git.branch import Branch
 from basstler.git.commands import CommitLease, GitCommandFailed, GitCommandRunner
@@ -74,7 +76,7 @@ class BranchRestackOutcome(StrEnum):
     """
 
 
-class RestackResult(ABC):
+class RestackResult(Interface):
     """
     What a restack left behind, for one branch or for a whole stack.
     """

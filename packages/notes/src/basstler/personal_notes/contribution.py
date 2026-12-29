@@ -95,6 +95,7 @@ class SetupPersonalNotesSkill(Skill):
 # %% contribution
 
 
+@dataclass(frozen=True, kw_only=True)
 class NotesContribution(PackageContribution):
     """
     The session-start hooks that load the personal notes, write the new features' tips

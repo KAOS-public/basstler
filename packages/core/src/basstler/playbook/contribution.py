@@ -33,6 +33,7 @@ class ContributionEntryPointGroup(StrEnum):
 # %% contributions
 
 
+@dataclass(frozen=True, kw_only=True)
 class PackageContribution(ABC):
     """
     The components one distribution adds to the default playbook.

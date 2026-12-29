@@ -9,6 +9,8 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from enum import StrEnum
 
+from krrood.patterns.interface import Interface
+
 from basstler.class_property import classproperty
 from basstler.playbook.component import PlaybookComponent
 
@@ -51,7 +53,7 @@ class HookStep(PlaybookComponent, ABC):
         """
 
 
-class HookStepSource(ABC):
+class HookStepSource(Interface):
     """
     What a hook reads its steps from.
     """

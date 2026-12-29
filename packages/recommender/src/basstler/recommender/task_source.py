@@ -92,6 +92,7 @@ class RepositoryWork(HasRepository):
 # %% the sources
 
 
+@dataclass(frozen=True, kw_only=True)
 class TaskSource[Task: WorkTask](TypeBinding, ABC):
     """
     Draws the tasks of one class from a repository's work.
@@ -120,6 +121,7 @@ class TaskSource[Task: WorkTask](TypeBinding, ABC):
         """
 
 
+@dataclass(frozen=True, kw_only=True)
 class StartableItemSource(TaskSource[StartableItemTask]):
     """
     The items ready to start and not set aside; waiting, those not started whose
@@ -171,6 +173,7 @@ class StartableItemSource(TaskSource[StartableItemTask]):
         ]
 
 
+@dataclass(frozen=True, kw_only=True)
 class PullRequestStageSource(TaskSource[PullRequestStageTask]):
     """
     The open pull requests of items not set aside: a task for each at the stage it needs
@@ -220,6 +223,7 @@ class PullRequestStageSource(TaskSource[PullRequestStageTask]):
         return PullRequestStage.most_applicable(record=item.pull_request_record)
 
 
+@dataclass(frozen=True, kw_only=True)
 class IssueSource(TaskSource[IssueTask]):
     """
     The open issues no plan is tracked in: a task for each that nobody else is assigned

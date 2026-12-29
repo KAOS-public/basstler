@@ -22,6 +22,7 @@ from basstler.code_rules.syntax_tree_checker import SyntaxTreeChecker
 # %% the patterns
 
 
+@dataclass(frozen=True, kw_only=True)
 class CompoundStatement(CodePattern):
     """
     A statement that holds others in a block of its own.
@@ -54,6 +55,7 @@ class CompoundStatement(CodePattern):
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class LoneCondition(CodePattern):
     """
     An ``if`` without an ``else``, whose statements are on lines of their own.
@@ -82,6 +84,7 @@ class LoneCondition(CodePattern):
         return matchers.If(body=matchers.IndentedBlock(), orelse=None)
 
 
+@dataclass(frozen=True, kw_only=True)
 class LeavingLine(CodePattern):
     """
     A line whose last statement always leaves the block.
@@ -118,6 +121,7 @@ class LeavingLine(CodePattern):
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class LateExit(CodePattern):
     """
     An ``if`` whose ``else`` holds at most two lines, the last of which leaves the
@@ -161,6 +165,7 @@ class LateExit(CodePattern):
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class IndentedStatements(CodePattern):
     """
     An indented block, whatever holds it.

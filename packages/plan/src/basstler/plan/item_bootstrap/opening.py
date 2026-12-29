@@ -4,9 +4,11 @@ Opening an item's work: its branch and its draft pull request.
 
 from __future__ import annotations
 
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from dataclasses import dataclass
 from pathlib import Path
+
+from krrood.patterns.interface import Interface
 
 from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandRunner
@@ -45,7 +47,7 @@ from basstler.git.command_options import GitOption
 # %% opening the work
 
 
-class PullRequestOpener(ABC):
+class PullRequestOpener(Interface):
     """
     Creating a pull request on a forge, so the git work around it is testable without
     network access.

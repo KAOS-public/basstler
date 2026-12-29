@@ -15,6 +15,7 @@ from basstler.playbook.skill import SessionSkill, SkillInvocation
 # %% skills
 
 
+@dataclass(frozen=True, kw_only=True)
 class BuiltInSkill(SessionSkill):
     """
     A skill Claude Code provides, as opposed to a :class:`~basstler.playbook.skill.Skill`
@@ -22,6 +23,7 @@ class BuiltInSkill(SessionSkill):
     """
 
 
+@dataclass(frozen=True, kw_only=True)
 class CodeReviewSkill(BuiltInSkill):
     """
     Claude Code's ``/code-review``, which reviews a diff or a pull request for bugs.

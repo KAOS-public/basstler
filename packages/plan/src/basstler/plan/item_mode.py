@@ -26,6 +26,7 @@ from typing import Annotated, Any
 
 from cyclopts import App, Parameter
 from krrood.exceptions import DataclassException
+from krrood.patterns.interface import Interface
 
 from basstler.bash import Bash
 from basstler.class_property import classproperty
@@ -450,7 +451,7 @@ class ReportKey(StrEnum):
     """
 
 
-class Report(ABC):
+class Report(Interface):
     """
     What an operation prints, and the status it exits with.
     """

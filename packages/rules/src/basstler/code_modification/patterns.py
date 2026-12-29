@@ -38,6 +38,7 @@ class Occurrence:
 # %% patterns
 
 
+@dataclass(frozen=True, kw_only=True)
 class CodePattern(ABC):
     """
     A shape of code, which the nodes of a syntax tree either have or lack.

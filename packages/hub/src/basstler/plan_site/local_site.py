@@ -7,7 +7,7 @@ from __future__ import annotations
 import json
 import os
 import threading
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from collections.abc import Callable
 from types import TracebackType
 from dataclasses import dataclass, field
@@ -15,6 +15,8 @@ from datetime import UTC, datetime, timedelta
 from enum import StrEnum
 from pathlib import Path
 from typing import Any
+
+from krrood.patterns.interface import Interface
 
 from basstler.directory_tree import DirectoryTree
 from basstler.json_model import JSONSerializable, ValidatedJSONModel
@@ -120,7 +122,7 @@ class LocalBuildState(JSONSerializable):
 # %% building
 
 
-class SiteBuild(ABC):
+class SiteBuild(Interface):
     """
     Writes the whole site into a directory.
     """

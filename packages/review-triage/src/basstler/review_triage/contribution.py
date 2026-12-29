@@ -52,6 +52,7 @@ class SetupReviewTriageSkill(Skill):
 # %% contribution
 
 
+@dataclass(frozen=True, kw_only=True)
 class ReviewTriageContribution(PackageContribution):
     """
     The ``basstler review-triage`` commands and their setup skill.

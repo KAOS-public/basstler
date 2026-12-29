@@ -121,7 +121,7 @@ class StepHeadingGroup(StrEnum):
 # %% skills
 
 
-class SessionSkill:
+class SessionSkill(Mixin):
     """
     A skill a Claude Code session can run, named after its class: its topic followed by
     ``Skill``.

@@ -12,6 +12,7 @@ from itertools import takewhile
 from types import ModuleType
 
 import libcst
+from krrood.patterns.interface import Interface
 from libcst.codemod import CodemodContext
 from libcst.codemod.visitors import AddImportsVisitor
 from libcst.metadata import CodeRange
@@ -23,7 +24,7 @@ from basstler.code_modification.positions import PositionedModule
 # %% actions
 
 
-class Action[Target](ABC):
+class Action[Target](Interface):
     """
     A change to a target that can be undone exactly.
     """
@@ -108,6 +109,7 @@ class NodeReplacement(Action[libcst.Module]):
 # %% imports
 
 
+@dataclass(frozen=True, kw_only=True)
 class ModuleTransformation(Action, ABC):
     """
     Changes a whole module, which the action that restores the module undoes.

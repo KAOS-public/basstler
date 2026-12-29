@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
+from dataclasses import dataclass
 from pathlib import Path
 from typing import override
 
@@ -16,6 +17,7 @@ from basstler.code_rules.checker import CodeRuleChecker, CodeRuleViolation
 # %% the check
 
 
+@dataclass(frozen=True, kw_only=True)
 class SyntaxTreeChecker(CodeRuleChecker, ABC):
     """
     Finds the code that breaks one rule in a module parsed to a concrete syntax tree.

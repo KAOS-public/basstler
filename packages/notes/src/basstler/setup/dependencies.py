@@ -260,6 +260,7 @@ class Dependency:
         return next(iter(distributions(name=self.distribution_name)), None) is None
 
 
+@dataclass(frozen=True, kw_only=True)
 class RequirementSource(ABC):
     """
     Somewhere a package's requirements are stated: the package itself, then its

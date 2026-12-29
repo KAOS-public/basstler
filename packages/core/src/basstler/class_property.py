@@ -8,9 +8,11 @@ Copied from krrood :cite:`krrood` (``krrood.patterns.classproperty``), whose rel
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import dataclass
 from typing import Any
 
 
+@dataclass(kw_only=True, init=False, eq=False)
 class classproperty:
     """
     Reads a value off the class itself, and stays abstract until one is supplied.
@@ -18,6 +20,11 @@ class classproperty:
     An abstract accessor answers with the descriptor instead of calling it, so
     :class:`abc.ABCMeta` still counts it as abstract on a subclass that supplies
     nothing.
+    """
+
+    accessor: Callable[[type], Any]
+    """
+    The function answering the value, given the owning class.
     """
 
     def __init__(self, accessor: Callable[[type], Any]) -> None:

@@ -9,11 +9,13 @@ rejected rather than defaulted.
 from __future__ import annotations
 
 import dataclasses
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from enum import Enum, StrEnum
 from typing import Any
+
+from krrood.patterns.interface import Interface
 
 from basstler.class_property import classproperty
 from basstler.exit_codes import CommandFailure, StackExitCode
@@ -400,7 +402,7 @@ class PullRequestHead:
 # %% the checks on a pull request's head
 
 
-class CommitChecks(ABC):
+class CommitChecks(Interface):
     """
     Reading the verdict over the checks reported on one commit.
     """

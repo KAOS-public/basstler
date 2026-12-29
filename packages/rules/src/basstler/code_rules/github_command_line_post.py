@@ -86,6 +86,7 @@ class RepositoryOption(StrEnum):
 # %% the pattern
 
 
+@dataclass(frozen=True, kw_only=True)
 class CommandLineSequence(CodePattern):
     """
     A list or a tuple, the shapes a command line is written in.
@@ -99,6 +100,7 @@ class CommandLineSequence(CodePattern):
         return matchers.OneOf(matchers.List(), matchers.Tuple())
 
 
+@dataclass(frozen=True, kw_only=True)
 class WrittenOutString(CodePattern):
     """
     A string or an f-string, whole where it is written in several parts.
@@ -116,6 +118,7 @@ class WrittenOutString(CodePattern):
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class CommandLineExpression(CodePattern):
     """
     An expression a command line can be written as: a list, a tuple or a string.

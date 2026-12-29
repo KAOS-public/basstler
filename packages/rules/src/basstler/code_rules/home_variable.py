@@ -25,6 +25,7 @@ from basstler.environment import OperatingSystemVariable
 # %% the patterns
 
 
+@dataclass(frozen=True, kw_only=True)
 class HomeVariableName(CodePattern):
     """
     The literal name ``HOME``, or the member of
@@ -51,6 +52,7 @@ class HomeVariableName(CodePattern):
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class HomeVariableSetting(CodePattern):
     """
     Code setting ``HOME`` in this process: a call of a method named ``setenv``, as
