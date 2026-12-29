@@ -29,9 +29,16 @@ from basstler_testing.constants.environment import (
     ConfigurationVariable,
     GitStubVariable,
     InterpreterName,
+    ScrubbedEnvironmentPrefix,
     SearchPathVariable,
 )
 from basstler_testing.executable_stubs import ExecutableStubDirectory
+
+# Removed on import, before any fixture runs: a script a test starts would otherwise work
+# on the project and the notes of the session running the suite, and push to them.
+for variable_name in list(os.environ):
+    if variable_name.startswith(ScrubbedEnvironmentPrefix.claude_code_session):
+        del os.environ[variable_name]
 
 # %% the package's environment, as CI has it
 
