@@ -12,8 +12,8 @@ authors = [{name = "Abdelrhman Bassiouny", email = "bido.bassuny@gmail.com"}]
 dynamic = ["version", "dependencies"]
 
 [project.urls]
-"Source" = "https://github.com/KAOS-repositories/basstler"
-"Bug Tracker" = "https://github.com/KAOS-repositories/basstler/issues"
+"Source" = "https://github.com/KAOS-public/basstler"
+"Bug Tracker" = "https://github.com/KAOS-public/basstler/issues"
 
 # What this distribution adds to the default playbook: `basstler.playbook.contribution`
 # loads this group.
@@ -34,6 +34,7 @@ dependencies = [
     "basstler-git",
     "basstler-github",
     "basstler-reviews",
+    "krrood-serialization>=26.11",
 ]
 
 [tool.hatch.build.targets.wheel]
@@ -45,11 +46,22 @@ packages = ["src/basstler"]
 "../../LICENSE" = "LICENSE"
 "../../NOTICE" = "NOTICE"
 
+# What this distribution's tests read in the repository besides its own areas;
+# `basstler.affected_tests join-reads` names a recorded read none of these covers.
+[tool.basstler.suite-reads]
+paths = [
+    ".claude/basstler",
+    "packages",
+    "plugin/hooks",
+    "plugin/skills",
+]
+git = true
+
 # What this distribution's tests need besides itself.
 [dependency-groups]
 dev = [
-    "pytest",
-    "pytest-xdist",
+    "pytest>=9.1",
+    "pytest-xdist>=3.5",
     "basstler-core",
     "basstler-git",
     "basstler-github",

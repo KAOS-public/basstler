@@ -9,12 +9,8 @@ from enum import StrEnum
 
 class StackBranch(StrEnum):
     """
-    The branches a stack under test is built from, named once for every suite that
-    builds one.
-
-    A suite names several of them per test, in a board entry, a git command and an
-    assertion at once, so a spelling that differs anywhere is a test quietly about a
-    branch its stack does not contain.
+    The branches a stack under test is built from, named once for every suite that builds
+    one.
     """
 
     PARENT = "a-parent"
@@ -149,10 +145,6 @@ class StackLabel(StrEnum):
     """
     The labels the workflow under test reads and writes, named once for every suite that
     puts one on a pull request.
-
-    A label is written into a board entry, handed to a command and read back in an
-    assertion, so a suite that spells it is holding the code to a name nothing else in
-    the suite has to agree with.
     """
 
     IN_REVIEW = "in-review"
@@ -221,6 +213,11 @@ class RemoteName(StrEnum):
     UNEXPECTED = "a-name-nobody-expects"
     """
     A fork remote under a name no default or setting mentions.
+    """
+
+    NOTES = "my-notes"
+    """
+    A remote pointing at a separate notes repository.
     """
 
     PERSONAL_UPSTREAM = "my-own-upstream-name"

@@ -7,12 +7,14 @@ from __future__ import annotations
 import subprocess
 from collections.abc import Callable
 from dataclasses import dataclass
-from enum import IntEnum, StrEnum
+from enum import StrEnum
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 from basstler.exceptions import UnresolvableReferenceError
+from basstler.git.command_options import GitOption
 from basstler.git.commands import GitCommandRunner
+from basstler.stack.exceptions import HistoryCutOff
 
 if TYPE_CHECKING:
     from basstler.stack.settings import Configuration
@@ -22,7 +24,7 @@ if TYPE_CHECKING:
 
 class GitArgument(StrEnum):
     """
-    The git executable, subcommands and flags the stack commands run.
+    The git executable, subcommands and reference namespaces the stack commands use.
     """
 
     GIT = "git"
@@ -45,24 +47,9 @@ class GitArgument(StrEnum):
     Lists the commits in a revision range.
     """
 
-    COUNT = "--count"
-    """
-    Makes :attr:`REVISION_LIST` print how many commits there are instead of naming them.
-    """
-
     FETCH = "fetch"
     """
     Updates references from a remote.
-    """
-
-    QUIET = "-q"
-    """
-    Silences a fetch's progress output.
-    """
-
-    NO_WRITE_FETCH_HEAD = "--no-write-fetch-head"
-    """
-    Makes :attr:`FETCH` leave ``FETCH_HEAD`` to whoever else fetches.
     """
 
     REVISION_PARSE = "rev-parse"
@@ -70,19 +57,9 @@ class GitArgument(StrEnum):
     Resolves a name to the object it stands for.
     """
 
-    VERIFY = "--verify"
-    """
-    Makes :attr:`REVISION_PARSE` fail unless the name resolves to exactly one object.
-    """
-
     MERGE_BASE = "merge-base"
     """
     Answers questions about two commits' common history.
-    """
-
-    IS_ANCESTOR = "--is-ancestor"
-    """
-    Makes :attr:`MERGE_BASE` answer whether the first commit is contained in the second.
     """
 
     MERGE_TREE = "merge-tree"
@@ -90,49 +67,14 @@ class GitArgument(StrEnum):
     Merges two commits without touching the work tree.
     """
 
-    WRITE_TREE = "--write-tree"
-    """
-    Makes :attr:`MERGE_TREE` merge for real and report conflicts in its exit status.
-    """
-
-    CAT_FILE = "cat-file"
-    """
-    Reads an object out of the repository.
-    """
-
-    EXISTS = "-e"
-    """
-    Makes :attr:`CAT_FILE` answer only whether the object exists.
-    """
-
-    SHOW = "show"
-    """
-    Prints an object's content.
-    """
-
     BRANCH = "branch"
     """
     Reports on local branches.
     """
 
-    SHOW_CURRENT = "--show-current"
-    """
-    Makes :attr:`BRANCH` print the checked-out branch.
-    """
-
     FOR_EACH_REFERENCE = "for-each-ref"
     """
     Lists references, optionally only those a commit contains.
-    """
-
-    MERGED = "--merged"
-    """
-    Makes :attr:`FOR_EACH_REFERENCE` list only the references the given commit contains.
-    """
-
-    REFERENCE_NAME_FORMAT = "--format=%(refname)"
-    """
-    Makes :attr:`FOR_EACH_REFERENCE` print each reference's full name and nothing else.
     """
 
     REMOTE_REFERENCES = "refs/remotes"
@@ -145,37 +87,16 @@ class GitArgument(StrEnum):
     Lists the references a remote has, without fetching anything.
     """
 
-    HEADS = "--heads"
-    """
-    Makes :attr:`LIST_REMOTE` list only branches.
-    """
-
     BRANCH_REFERENCES = "refs/heads"
     """
     The namespace holding every branch's reference.
     """
 
 
-class MergeTreeStatus(IntEnum):
-    """
-    The exit statuses of ``git merge-tree --write-tree`` that answer the question asked.
-    """
-
-    CLEAN = 0
-    """
-    The two commits merge without a conflict.
-    """
-
-    CONFLICTED = 1
-    """
-    Merging them conflicts.
-    """
-
-
 # %% what a refresh found
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ForkRefresh:
     """
     What refreshing the fork's references left out.
@@ -190,7 +111,7 @@ class ForkRefresh:
 # %% the checkout
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CurrentCheckout:
     """
     The git checkout the command runs in.
@@ -240,45 +161,85 @@ class CurrentCheckout:
         }
 
     @classmethod
-    def commit_count(cls, revision_range: str) -> int | None:
+    def commit_count(cls, *, revision_range: str) -> int | None:
         """
         :param revision_range: A git revision-range expression.
         :return: The number of commits in it, or ``None`` if a reference is missing.
         """
-        counted = cls.output(
-            GitArgument.REVISION_LIST, GitArgument.COUNT, revision_range
-        )
+        counted = cls.output(GitArgument.REVISION_LIST, GitOption.COUNT, revision_range)
         return int(counted) if counted.isdigit() else None
 
     @classmethod
-    def fetch(cls, configuration: Configuration, branches: list[str]) -> ForkRefresh:
+    def fetch(cls, *, configuration: Configuration, branches: list[str]) -> ForkRefresh:
         """
         Refresh the references the stack names, so drift and landed branches are current.
 
         A branch the fork does not have is left out, so it cannot stop the others being
-        fetched.
+        fetched. A shallow clone is given their whole history, without which a branch
+        contained in another may read as not contained.
 
         :param configuration: The static configuration.
         :param branches: The fork branch names to fetch.
         :return: The branches the fork does not have, in the order given.
         :raises GitCommandFailed: If a remote cannot be read or a fetch fails.
+        :raises HistoryCutOff: If a remote lacks part of the history too.
         """
         git = GitCommandRunner(working_directory=Path.cwd())
-        git.fetch_branch(
-            configuration.upstream_location,
-            configuration.upstream_base,
-            configuration.upstream_remote,
-        ).raise_if_failed()
         published = cls.published_branches(
             git=git, remote=configuration.fork_remote, branches=branches
         )
-        if published:
-            git.fetch(configuration.fork_remote, *published)
+        references = (
+            configuration.upstream_base_reference,
+            *(configuration.reference_on_fork(name=branch) for branch in published),
+        )
+        cls._fetch_branches(git=git, configuration=configuration, branches=published)
+        if git.cut_off_commits(*references):
+            cls._fetch_branches(
+                GitOption.WHOLE_HISTORY,
+                git=git,
+                configuration=configuration,
+                branches=published,
+            )
+            if git.cut_off_commits(*references):
+                raise HistoryCutOff(
+                    references=tuple(
+                        reference
+                        for reference in references
+                        if git.cut_off_commits(reference)
+                    )
+                )
         return ForkRefresh(
             missing_branches=tuple(
                 branch for branch in branches if branch not in published
             )
         )
+
+    @staticmethod
+    def _fetch_branches(
+        *options: GitOption,
+        git: GitCommandRunner,
+        configuration: Configuration,
+        branches: list[str],
+    ) -> None:
+        """
+        Fetch the upstream base and branches of the fork into their tracking references.
+
+        :param options: What else git is told about each fetch.
+        :param git: The checkout to fetch into.
+        :param configuration: The static configuration.
+        :param branches: Branches the fork has.
+        :raises GitCommandFailed: If a fetch fails.
+        """
+        git.fetch_branch(
+            location=configuration.upstream_location,
+            branch=configuration.upstream_base,
+            tracking_remote=configuration.upstream_remote,
+            options=options,
+        ).raise_if_failed()
+        if branches:
+            git.fetch_tracked_branches(
+                *branches, remote=configuration.fork_remote, options=options
+            )
 
     @classmethod
     def published_branches(
@@ -296,7 +257,8 @@ class CurrentCheckout:
         listing = (
             git.attempt(
                 GitArgument.LIST_REMOTE,
-                GitArgument.HEADS,
+                GitOption.HEADS,
+                GitOption.END_OF_OPTIONS,
                 remote,
                 *(f"{GitArgument.BRANCH_REFERENCES}/{branch}" for branch in branches),
             )
@@ -311,27 +273,8 @@ class CurrentCheckout:
         ]
 
     @classmethod
-    def ancestry_predicate(
-        cls, configuration: Configuration
-    ) -> Callable[[str, str], bool]:
-        """
-        :param configuration: The resolved configuration naming the fork remote.
-        :return: A predicate testing whether a fork branch is contained in a local branch.
-        """
-
-        def is_ancestor(candidate: str, descendant: str) -> bool:
-            return cls.succeeds(
-                GitArgument.MERGE_BASE,
-                GitArgument.IS_ANCESTOR,
-                configuration.reference_on_fork(candidate),
-                descendant,
-            )
-
-        return is_ancestor
-
-    @classmethod
     def containment_predicate(
-        cls, configuration: Configuration
+        cls, *, configuration: Configuration
     ) -> Callable[[str, str], bool]:
         """
         :param configuration: The resolved configuration naming the fork remote.
@@ -341,30 +284,46 @@ class CurrentCheckout:
         """
 
         def is_contained_by(candidate: str, container: str) -> bool:
+            """
+            :return: Whether *candidate*'s tip on the fork is an ancestor of
+            *container*'s.
+            """
             return cls.succeeds(
                 GitArgument.MERGE_BASE,
-                GitArgument.IS_ANCESTOR,
-                cls.resolved_on_fork(configuration, candidate),
-                cls.resolved_on_fork(configuration, container),
+                GitOption.IS_ANCESTOR,
+                cls.resolved_on_fork(configuration=configuration, branch=candidate),
+                cls.resolved_on_fork(configuration=configuration, branch=container),
             )
 
         return is_contained_by
 
     @classmethod
-    def resolved_on_fork(cls, configuration: Configuration, branch: str) -> str:
+    def missing_references(cls, *references: str) -> list[str]:
+        """
+        :param references: References to look up.
+        :return: The ones that name no commit here, in the order given.
+        """
+        return [
+            reference
+            for reference in references
+            if not cls.succeeds(
+                GitArgument.REVISION_PARSE,
+                GitOption.VERIFY,
+                GitOption.QUIET,
+                f"{reference}^{{commit}}",
+            )
+        ]
+
+    @classmethod
+    def resolved_on_fork(cls, *, configuration: Configuration, branch: str) -> str:
         """
         :param configuration: The resolved configuration naming the fork remote.
         :param branch: A fork branch name.
         :return: The reference to the fork's copy of it, once known to name a commit.
         :raises UnresolvableReferenceError: If it names none here.
         """
-        reference = configuration.reference_on_fork(branch)
-        if not cls.succeeds(
-            GitArgument.REVISION_PARSE,
-            GitArgument.VERIFY,
-            GitArgument.QUIET,
-            f"{reference}^{{commit}}",
-        ):
+        reference = configuration.reference_on_fork(name=branch)
+        if cls.missing_references(reference):
             raise UnresolvableReferenceError(reference=reference)
         return reference
 
@@ -372,7 +331,7 @@ class CurrentCheckout:
 # %% which fork branches have landed upstream
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class LandedBranches:
     """
     The fork branches the upstream base contained when this snapshot was taken.
@@ -389,7 +348,7 @@ class LandedBranches:
     """
 
     @classmethod
-    def from_checkout(cls, configuration: Configuration) -> LandedBranches:
+    def from_checkout(cls, *, configuration: Configuration) -> LandedBranches:
         """
         :param configuration: The resolved configuration naming the fork remote and the
             upstream base.
@@ -399,18 +358,21 @@ class LandedBranches:
         """
         listed = GitCommandRunner(working_directory=Path.cwd()).run(
             GitArgument.FOR_EACH_REFERENCE,
-            f"{GitArgument.MERGED}={configuration.upstream_remote}/{configuration.upstream_base}",
-            GitArgument.REFERENCE_NAME_FORMAT,
+            f"{GitOption.MERGED}={configuration.upstream_remote}/{configuration.upstream_base}",
+            GitOption.REFERENCE_NAME_FORMAT,
             f"{GitArgument.REMOTE_REFERENCES}/{configuration.fork_remote}/",
         )
-        return cls(configuration, frozenset(listed.splitlines()))
+        return cls(
+            configuration=configuration,
+            landed_references=frozenset(listed.splitlines()),
+        )
 
-    def contains(self, name: str) -> bool:
+    def contains(self, *, name: str) -> bool:
         """
         :param name: A fork branch name.
         :return: Whether the upstream base contained the fork's copy of it.
         """
         return (
-            f"{GitArgument.REMOTE_REFERENCES}/{self.configuration.reference_on_fork(name)}"
+            f"{GitArgument.REMOTE_REFERENCES}/{self.configuration.reference_on_fork(name=name)}"
             in self.landed_references
         )
