@@ -5,13 +5,10 @@ states GitHub lists and the heads files were seen viewed at.
 
 from __future__ import annotations
 
-import json
-import os
-from abc import ABC, abstractmethod
-from dataclasses import dataclass, field, replace
-from pathlib import Path, PurePosixPath
+from dataclasses import dataclass, replace
+from pathlib import PurePosixPath
 
-from basstler.git.commands import GitCommandRunner
+from basstler.git.commit import GitCommit
 from basstler.github.pull_request_changes import (
     CommitStart,
     ComparisonStart,
@@ -22,217 +19,81 @@ from basstler.github.pull_request_changes import (
     StartCommit,
     StartReason,
 )
-from basstler.github.repository import Repository
-from basstler.json_model import ValidatedJSONModel
-from basstler.locations import ProjectLocation, RepositoryStateLocation
-from basstler.personal_notes.branch import (
-    NotesBranchWriter,
-    NotesFileChanges,
-    PersonalNotesBranch,
-    PersonalNotesLocation,
-)
-from basstler.personal_notes.contribution import SetupPersonalNotesSkill
+from basstler.github.repository import PullRequestReference
 from basstler.review_triage.comparison import FileVerdict
-from basstler.review_triage.exceptions import PullRequestHeadMoved
 from basstler.review_triage.file_listing import (
     FileListing,
     FileListingReader,
     FileViewedState,
 )
+from basstler.review_triage.renames import RenameDecisions, RenameMap
 from basstler.review_triage.triage import PullRequestTriager, TriageOutcome
-from basstler.shell_configuration import FetchedBranchReference
+from basstler.review_triage.viewed_checkpoints import ViewedCheckpoints
 from basstler.standard_streams import StandardStreamHandler
-from basstler.text_file import TextFile
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger.
 """
 
-CHECKPOINT_SUFFIX = ".json"
-"""
-The suffix of the file keeping one pull request's checkpoints.
-"""
-
-# %% where files were seen viewed
+# %% where each file starts
 
 
-class ViewedCheckpointFile(ValidatedJSONModel):
-    """
-    The head commit each file of one pull request was last seen viewed at.
-    """
-
-    viewed_at: dict[PurePosixPath, str] = field(default_factory=dict)
-    """
-    The head commit by each file's path.
-    """
-
-    def rendered(self) -> str:
-        """
-        :return: The file's text.
-        """
-        return json.dumps(self.to_json(), indent=2)
-
-
-class ViewedCheckpoints(ABC):
-    """
-    The heads one pull request's files were last seen viewed at.
-    """
-
-    @classmethod
-    def for_pull_request(
-        cls, git: GitCommandRunner, repository: Repository, number: int
-    ) -> ViewedCheckpoints:
-        """
-        :param git: The clone the triage runs in.
-        :param repository: The repository the pull request is opened on.
-        :param number: The pull request's number.
-        :return: The pull request's checkpoints on the clone's personal-notes branch, or
-            in the clone itself where no remote has that branch.
-        """
-        file_name = PurePosixPath(
-            repository.owner, repository.name, f"{number}{CHECKPOINT_SUFFIX}"
-        )
-        notes_branch = PersonalNotesBranch(
-            PersonalNotesLocation.resolve(git.working_directory, os.environ), git
-        )
-        if notes_branch.fetch_if_present() is None:
-            logger.warning(
-                "Keeping the files seen viewed in this clone only, as no remote has the "
-                f"personal-notes branch {notes_branch.location.branch}; run "
-                f"/{SetupPersonalNotesSkill.skill_name} to keep them for every clone "
-                "and session"
-            )
-            directory = git.repository_state_path(
-                RepositoryStateLocation.VIEWED_CHECKPOINTS
-            )
-            return ClonedViewedCheckpoints(directory / file_name)
-        return NotesBranchViewedCheckpoints(
-            notes_branch, PurePosixPath(ProjectLocation.VIEWED_CHECKPOINTS) / file_name
-        )
-
-    @abstractmethod
-    def read_file(self) -> ViewedCheckpointFile:
-        """
-        :return: The checkpoints as last kept; none where none were kept yet.
-        """
-
-    @abstractmethod
-    def write_file(self, checkpoint_file: ViewedCheckpointFile) -> None:
-        """
-        :param checkpoint_file: The checkpoints to keep in place of the kept ones.
-        """
-
-    def read(self) -> dict[PurePosixPath, str]:
-        """
-        :return: The head commit each file was last seen viewed at, by its path.
-        """
-        return self.read_file().viewed_at
-
-    def record(self, head_commit: str, paths: frozenset[PurePosixPath]) -> None:
-        """
-        :param head_commit: A head commit of the pull request.
-        :param paths: Files seen viewed at it.
-        """
-        if not paths:
-            return
-        viewed_at = self.read() | dict.fromkeys(paths, head_commit)
-        self.write_file(ViewedCheckpointFile(viewed_at))
-
-
-@dataclass(frozen=True)
-class ClonedViewedCheckpoints(ViewedCheckpoints):
-    """
-    Checkpoints kept in a file of the clone the triage runs in.
-    """
-
-    path: Path
-    """
-    The file.
-    """
-
-    def read_file(self) -> ViewedCheckpointFile:
-        if not self.path.is_file():
-            return ViewedCheckpointFile()
-        return ViewedCheckpointFile.from_json(json.loads(TextFile(self.path).read()))
-
-    def write_file(self, checkpoint_file: ViewedCheckpointFile) -> None:
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        TextFile(self.path).write(checkpoint_file.rendered())
-
-
-@dataclass(frozen=True)
-class NotesBranchViewedCheckpoints(ViewedCheckpoints):
-    """
-    Checkpoints kept on the personal-notes branch, so every clone and session of the
-    viewer resumes from them.
-    """
-
-    branch: PersonalNotesBranch
-    """
-    The notes branch, fetched.
-    """
-
-    path: PurePosixPath
-    """
-    The checkpoint file, relative to the branch's root.
-    """
-
-    def read_file(self) -> ViewedCheckpointFile:
-        text = self.branch.git.file_at(FetchedBranchReference.PERSONAL_NOTES, self.path)
-        if text is None:
-            return ViewedCheckpointFile()
-        return ViewedCheckpointFile.from_json(json.loads(text))
-
-    def write_file(self, checkpoint_file: ViewedCheckpointFile) -> None:
-        """
-        :raises NotesBranchMissingError: If no remote has the notes branch any more.
-        :raises NotesPushRejectedError: If the remote rejects the push.
-        """
-        NotesBranchWriter(self.branch).write(
-            NotesFileChanges({self.path: checkpoint_file.rendered()}),
-            f"Record the files seen viewed in {self.path.as_posix()}",
-        )
-
-
-# %% triaging from the viewed states
-
-
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ViewedStateStart(ComparisonStart):
     """
-    Each file from where the viewer last viewed it, its changes read from the merge base
-    for :class:`ViewedFilesTriage` to start each file where it was viewed.
+    The merge base, from which :class:`ViewedFilesTriage` reads the whole change before
+    starting each file where the viewer last viewed it.
     """
 
-    def start_commit(self, fetched: FetchedPullRequest) -> StartCommit:
-        return StartCommit(fetched.merge_base, StartReason.VIEWED_FILES)
+    def start_commit(self, *, fetched: FetchedPullRequest) -> StartCommit:
+        return StartCommit(commit=fetched.merge_base, reason=StartReason.VIEWED_FILES)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
+class JudgedFiles:
+    """
+    The files of a pull request judged from one start.
+    """
+
+    changes: PullRequestChanges
+    """
+    The pull request's changes since that start.
+    """
+
+    paths: frozenset[PurePosixPath]
+    """
+    The files judged by them.
+    """
+
+
+# %% the triage
+
+
+@dataclass(frozen=True, kw_only=True)
 class ViewedFilesTriage:
     """
-    Triages a pull request leaving out the files the viewer viewed as they are, judging
-    one viewed before it last changed from the head it was seen viewed at, and every
-    other file from the merge base.
+    Triages a pull request without the files the viewer viewed as they are, judging a
+    file changed since from the head it was seen viewed at, and any other file from the
+    merge base.
     """
 
     triager: PullRequestTriager
     """
-    How each range of the pull request's changes is triaged.
+    Judges the files from each start.
     """
 
     reader: PullRequestChangesReader
     """
-    Reads the pull request's changes from a start.
+    Reads the pull request.
     """
 
-    repository: Repository
+    pull_request: PullRequestReference
     """
-    The repository the pull request is opened on.
+    The pull request.
     """
 
-    listing: FileListingReader
+    listing_reader: FileListingReader
     """
     Reads the files GitHub lists, with the viewer's state of each.
     """
@@ -242,70 +103,109 @@ class ViewedFilesTriage:
     The heads its files were seen viewed at.
     """
 
-    def outcome(self, number: int) -> TriageOutcome:
+    def outcome(self) -> TriageOutcome:
         """
-        :param number: The pull request's number.
-        :return: Its triage; from where :class:`LastReviewStart` starts when GitHub
-            refuses to list its files.
+        :return: Its triage, from :class:`LastReviewStart` when GitHub refuses to list
+            its files; the files seen viewed are recorded in :attr:`checkpoints`.
         :raises PullRequestHeadMoved: If GitHub lists them at another head commit.
         """
-        whole = self.reader.read(self.repository, number, ViewedStateStart())
-        listed = self.listing.read(whole.pull_request.node_identifier)
+        fetched = self.reader.fetch(
+            repository=self.pull_request.repository, number=self.pull_request.number
+        )
+        listed = self.listing_reader.read(pull_request=fetched.pull_request)
         if listed.refusals:
             logger.warning(
                 "Triaging from your last review, as GitHub did not list the files "
                 f"you viewed: {'; '.join(listed.refusals)}"
             )
             return self.triager.triage(
-                self.reader.read(self.repository, number, LastReviewStart())
+                changes=fetched.changes_since(start=LastReviewStart())
             )
         listing: FileListing = listed.result
-        head_commit = whole.pull_request.head.commit
-        if listing.head_commit != head_commit:
-            raise PullRequestHeadMoved(number, head_commit, listing.head_commit)
-        viewed = listing.paths_in(FileViewedState.VIEWED)
-        self.checkpoints.record(head_commit, viewed)
-        unviewed = replace(
-            whole,
-            files=tuple(change for change in whole.files if change.path not in viewed),
+        viewed = listing.paths_in_state(state=FileViewedState.VIEWED)
+        self.checkpoints.record(
+            viewer=listing.viewer, head_commit=fetched.head_commit, paths=viewed
         )
-        outcome = self.triager.triage(unviewed)
-        verdicts: dict[PurePosixPath, FileVerdict] = {
-            verdict.change.path: verdict for verdict in outcome.files
-        }
-        for commit, paths in self.viewed_before_changing(listing, whole).items():
-            since = self.triager.triage(
-                self.reader.read(self.repository, number, CommitStart(commit))
-            )
-            verdicts |= {
-                verdict.change.path: verdict
-                for verdict in since.files
-                if verdict.change.path in paths
-            }
-        return TriageOutcome(
-            whole.pull_request,
-            outcome.renames,
-            tuple(verdicts[change.path] for change in unviewed.files),
-            whole.start,
-            viewed,
+        whole = fetched.changes_since(start=ViewedStateStart())
+        changed_paths = frozenset(change.path for change in whole.files)
+        judged = self.judged_since_viewed(fetched=fetched, listing=listing)
+        since_viewed = frozenset().union(*(files.paths for files in judged))
+        from_merge_base = JudgedFiles(
+            changes=whole, paths=changed_paths - viewed - since_viewed
+        )
+        return self.combined_outcome(
+            whole=whole,
+            judged=(*judged, from_merge_base),
+            viewed_files=viewed & changed_paths,
         )
 
-    def viewed_before_changing(
-        self, listing: FileListing, whole: PullRequestChanges
-    ) -> dict[str, frozenset[PurePosixPath]]:
+    def judged_since_viewed(
+        self, *, fetched: FetchedPullRequest, listing: FileListing
+    ) -> tuple[JudgedFiles, ...]:
         """
-        :param listing: The files GitHub lists, with the viewer's states.
-        :param whole: The pull request's whole change.
-        :return: The files viewed before they last changed, by the head commit each was
+        :param fetched: The pull request.
+        :param listing: The files GitHub lists, with the viewer's state of each.
+        :return: The files changed since they were viewed, by the head commit each was
             seen viewed at, for each such commit the head still contains.
         """
-        recorded = self.checkpoints.read()
-        git = self.reader.git
-        groups: dict[str, set[PurePosixPath]] = {}
-        for path in listing.paths_in(FileViewedState.DISMISSED):
-            commit = recorded.get(path)
-            if commit is not None and git.contains(
-                commit, whole.pull_request.head.commit
+        viewed_commits = self.checkpoints.viewed_commits(viewer=listing.viewer)
+        paths_by_commit: dict[GitCommit, set[PurePosixPath]] = {}
+        for path in listing.paths_in_state(state=FileViewedState.DISMISSED):
+            if path in viewed_commits:
+                paths_by_commit.setdefault(viewed_commits[path], set()).add(path)
+        judged: list[JudgedFiles] = []
+        for commit, paths in paths_by_commit.items():
+            if not fetched.git.contains(
+                candidate=commit.object_hash, descendant=fetched.head_commit.object_hash
             ):
-                groups.setdefault(commit, set()).add(path)
-        return {commit: frozenset(paths) for commit, paths in groups.items()}
+                continue
+            changes = fetched.changes_since(
+                start=CommitStart(reference=commit.object_hash)
+            )
+            changed = paths & {change.path for change in changes.files}
+            judged.append(JudgedFiles(changes=changes, paths=frozenset(changed)))
+        return tuple(judged)
+
+    def combined_outcome(
+        self,
+        *,
+        whole: PullRequestChanges,
+        judged: tuple[JudgedFiles, ...],
+        viewed_files: frozenset[PurePosixPath],
+    ) -> TriageOutcome:
+        """
+        :param whole: The pull request's whole change.
+        :param judged: The files judged from each start, a later one's renames
+            outranking an earlier one's in the report.
+        :param viewed_files: The files left out.
+        :return: The verdicts from every start as one triage, its samples picked from
+            all of them together.
+        """
+        triager = replace(self.triager, sampling=None)
+        outcomes = [
+            triager.triage(changes=files.changes, judged_paths=files.paths)
+            for files in judged
+            if files.paths
+        ]
+        verdicts: dict[PurePosixPath, FileVerdict] = {
+            verdict.change.path: verdict
+            for outcome in outcomes
+            for verdict in outcome.files
+        }
+        renames = RenameMap.from_decisions(
+            decisions=[
+                RenameDecisions(accepted=outcome.renames.renames)
+                for outcome in outcomes
+            ]
+        )
+        files = tuple(
+            verdicts[change.path] for change in whole.files if change.path in verdicts
+        )
+        return TriageOutcome(
+            pull_request=whole.pull_request,
+            renames=renames,
+            files=files,
+            start=whole.start,
+            samples=self.triager.samples(renames=renames, files=files),
+            viewed_files=viewed_files,
+        )

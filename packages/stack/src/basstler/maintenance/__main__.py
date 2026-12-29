@@ -1,14 +1,8 @@
 #!/usr/bin/env python3
 """
-Deterministic executor for the stacked-PR maintenance pass.
-
-``basstler.stack`` derives what a pass should do and prints it; nothing in it moves a commit.
-Every fetch, merge, rebase and push in the workflow was therefore performed by a session
-following prose, and ``board.json`` was hand-assembled from whatever the caller happened
-to fetch - the same class of hand-assembled input that let a dropped ``merged_at`` field
-read as a legitimate value.
-
-This module is the command line onto the modules that perform those steps::
+Deterministic executor for the stacked-PR maintenance pass, carrying out the plan
+``basstler.stack`` derives. Retargeting a base, which GitHub refuses this credential, is
+reported for the caller to perform. The exit status is the result::
 
     python -m basstler.maintenance board --write     # export the fork's open pull requests
     python -m basstler.maintenance push              # publish the checked-out branch, once the move checks clear it
@@ -19,15 +13,6 @@ This module is the command line onto the modules that perform those steps::
     python -m basstler.maintenance run-report        # the whole pass, as its finish summary
     python -m basstler.maintenance run-report --summaries <file>  # with what each upstream pull request opens with
     python -m basstler.maintenance run-report --json # the whole pass as one document
-
-It executes an already-derived plan: structure still comes from ``basstler.stack`` and from
-GitHub's own stack object. Retargeting a pull request's **base branch** is the one write
-GitHub refuses to the credential this runs on - probed directly, alongside the label,
-comment and description writes it does allow - so that step alone is reported for the
-caller to perform through the GitHub MCP server.
-
-The exit status is the result. ``run-report`` prints the finish summary
-``/stacked-pr-maintenance`` relays; ``--json`` is the machine-readable form for tooling.
 """
 
 from __future__ import annotations
@@ -39,14 +24,14 @@ from pathlib import Path
 from basstler.exit_codes import CommandFailure, ExitCode, StackExitCode
 from basstler.git.commands import GitCommandRunner
 from basstler.github.exceptions import GraphQLErrorsReturned, UpstreamReadError
-from basstler.locations import RepositoryStateLocation
+from basstler.stack.locations import StackStateLocation
 from basstler.maintenance.commands import MaintenanceCommand, MaintenancePass
 from basstler.maintenance.landed_closing_follow_up import LandedClosingFollowUps
 from basstler.maintenance.upstream_read_route import UpstreamReadRoute
 from basstler.stack.settings import Configuration
 from basstler.standard_streams import StandardStreamHandler
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -61,7 +46,7 @@ def _argument_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--upstream-read",
         choices=list(UpstreamReadRoute),
-        default=UpstreamReadRoute.for_this_session(),
+        default=UpstreamReadRoute.from_this_session(),
         help=(
             "read the upstream's open pull requests with this session's own "
             "credential, or through the fork's upstream-reviews Action - the default "
@@ -71,7 +56,7 @@ def _argument_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command", required=True)
     for command in MaintenanceCommand.every_command():
         command.declare_arguments(
-            subparsers.add_parser(command.invoked_as, help=command.description)
+            parser=subparsers.add_parser(command.invoked_as, help=command.description)
         )
     return parser
 
@@ -111,11 +96,11 @@ def _dispatch() -> ExitCode:
         maintenance = MaintenancePass(
             configuration=Configuration.load(),
             git=git,
-            board=git.repository_state_path(RepositoryStateLocation.BOARD),
+            board=git.repository_state_path(location=StackStateLocation.BOARD),
             upstream_read=UpstreamReadRoute(arguments.upstream_read),
             closing_follow_ups=LandedClosingFollowUps.installed(),
         )
-        return requested.run(maintenance, arguments)
+        return requested.run(maintenance=maintenance, arguments=arguments)
     except CommandFailure as error:
         logger.error(f"{error}")
         return error.exit_code

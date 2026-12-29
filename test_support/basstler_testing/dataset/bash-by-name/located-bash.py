@@ -9,6 +9,6 @@ import subprocess
 
 from basstler.bash import Bash
 
-subprocess.run(Bash.locate(os.environ).command("-c", "true"), check=True)
+subprocess.run(Bash.locate(environment=os.environ).command("-c", "true"), check=True)
 
 MODULE_NAMES = ("bash", "git")

@@ -1,0 +1,34 @@
+query OpenPullRequestThreads(
+  $owner: String!
+  $name: String!
+  $pullRequestCursor: String
+) {
+  repository(owner: $owner, name: $name) {
+    pullRequests(states: OPEN, first: 50, after: $pullRequestCursor) {
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
+      nodes {
+        number
+        reviews(states: [APPROVED, CHANGES_REQUESTED, COMMENTED, DISMISSED]) {
+          totalCount
+        }
+        reviewThreads(first: 100) {
+          pageInfo {
+            hasNextPage
+          }
+          nodes {
+            id
+            isResolved
+            comments(first: 1) {
+              nodes {
+                state
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,23 +1,27 @@
 """
 The files GitHub lists in a pull request, with whether the account asking has viewed
-each, read through GraphQL requests sent again on a server error.
+each.
 """
 
 from __future__ import annotations
 
 import time
-from dataclasses import dataclass, field, replace
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import PurePosixPath
-from typing import Annotated, Any
+from typing import Annotated
 
 from pydantic import Field
 
-from basstler.github.client import GitHubResponse, GitHubWriter, RetryPolicy
-from basstler.github.graphql import GraphQLRequest, GraphQLResponse
-from basstler.github.review_models import PageInfo
+from basstler.github.client import GitHubWriter, RetryPolicy
+from basstler.github.graphql import GraphQLRequest
+from basstler.github.graphql_listing import AttemptedGraphQLRequest, GraphQLListing
+from basstler.github.pull_request_changes import RestPullRequest
+from basstler.github.review_models import Author, PageInfo
 from basstler.json_model import ValidatedJSONModel
-from basstler.locations import ReviewTriageLocation
+from basstler.review_triage.exceptions import PullRequestHeadMoved
+from basstler.review_triage.locations import ReviewTriageLocation
 from basstler.text_file import TextFile
 
 # %% the payloads
@@ -53,12 +57,23 @@ class PullRequestVariables(ValidatedJSONModel):
     """
 
 
+class FilesPageVariable(StrEnum):
+    """
+    The paging variables of the query reading one page of a pull request's files.
+    """
+
+    CURSOR = "after"
+    """
+    The cursor of the page before, ``None`` for the first page.
+    """
+
+
 class FilesPageRequest(PullRequestVariables):
     """
     The variables of the query reading one page of a pull request's files.
     """
 
-    cursor: Annotated[str | None, Field(alias="after")] = None
+    cursor: Annotated[str | None, Field(alias=FilesPageVariable.CURSOR)] = None
     """
     The cursor of the page before, ``None`` for the first page.
     """
@@ -66,8 +81,7 @@ class FilesPageRequest(PullRequestVariables):
 
 class FileViewedState(StrEnum):
     """
-    Whether the account asking has marked a file of a pull request viewed, as GitHub
-    tells.
+    Whether an account has viewed a file of a pull request, as GitHub keeps it.
     """
 
     VIEWED = "VIEWED"
@@ -75,14 +89,14 @@ class FileViewedState(StrEnum):
     Marked viewed, and unchanged since.
     """
 
-    UNVIEWED = "UNVIEWED"
-    """
-    Never marked viewed.
-    """
-
     DISMISSED = "DISMISSED"
     """
-    Marked viewed, then changed by a later commit, which cleared the mark.
+    Marked viewed, and changed by a later commit.
+    """
+
+    UNVIEWED = "UNVIEWED"
+    """
+    Not marked viewed.
     """
 
 
@@ -98,7 +112,7 @@ class ListedFile(ValidatedJSONModel):
 
     viewed_state: Annotated[FileViewedState, Field(alias="viewerViewedState")]
     """
-    Whether the account asking has marked it viewed.
+    Whether the account asking has viewed it.
     """
 
 
@@ -144,32 +158,20 @@ class ListedFilesAnswer(ValidatedJSONModel):
     The pull request the query names.
     """
 
-
-@dataclass(frozen=True)
-class AttemptedRequest:
+    viewer: Author
     """
-    GitHub's answer to a GraphQL request, or what it refused the request with.
-    """
-
-    result: Any = None
-    """
-    What the request returned, ``None`` when it was refused.
-    """
-
-    refusals: tuple[str, ...] = ()
-    """
-    What GitHub refused the request with, empty when it answered.
+    The account asking, whose viewed states these are.
     """
 
 
 # %% sending requests
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class GraphQLAttempts:
     """
-    Sends GraphQL requests that change nothing when sent twice, sending each again while
-    GitHub answers with a server error.
+    Sends GraphQL requests that are safe to send twice, each again while GitHub answers
+    with a server error.
     """
 
     github: GitHubWriter
@@ -182,56 +184,40 @@ class GraphQLAttempts:
     When a request answered with a server error is sent again.
     """
 
-    def attempt(self, request: GraphQLRequest) -> AttemptedRequest:
+    def attempt(self, *, request: GraphQLRequest) -> AttemptedGraphQLRequest:
         """
         :param request: The request to send.
-        :return: Its result, or what GitHub refused it with.
+        :return: Its result, or what GitHub refused it with in its last answer.
         """
-        response = self.send_retrying(request)
-        if response.failure is not None:
-            return AttemptedRequest(refusals=(response.failure.error_message(),))
-        answer = GraphQLResponse.from_json(response.body)
-        if answer.errors:
-            return AttemptedRequest(
-                refusals=tuple(error.message for error in answer.errors)
-            )
-        return AttemptedRequest(answer.data or {})
-
-    def send_retrying(self, request: GraphQLRequest) -> GitHubResponse:
-        """
-        :param request: The request to send.
-        :return: GitHub's last answer, the request sent again as :attr:`retry_policy`
-            says while GitHub answers with a server error.
-        """
-        response = self.github.attempt_send(request)
+        response = self.github.attempt_send(write=request)
         for delay in self.retry_policy.delays():
             if not response.is_server_error:
                 break
             time.sleep(delay.total_seconds())
-            response = self.github.attempt_send(request)
-        return response
+            response = self.github.attempt_send(write=request)
+        return AttemptedGraphQLRequest.from_response(response=response)
 
 
 # %% reading the listing
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class FileListing:
     """
-    The files GitHub lists in a pull request, at the head commit it lists them at.
+    The files GitHub lists in a pull request, as one account has viewed them.
     """
 
-    head_commit: str
+    viewer: Author
     """
-    The commit the pull request's head branch pointed at when listed.
-    """
-
-    viewed_states: dict[PurePosixPath, FileViewedState]
-    """
-    Whether the account asking has viewed each file, by its path.
+    The account.
     """
 
-    def paths_in(self, state: FileViewedState) -> frozenset[PurePosixPath]:
+    viewed_states: Mapping[PurePosixPath, FileViewedState]
+    """
+    Whether the account has viewed each file, by its path in the head commit.
+    """
+
+    def paths_in_state(self, *, state: FileViewedState) -> frozenset[PurePosixPath]:
         """
         :param state: A viewed state.
         :return: The files in it.
@@ -241,7 +227,7 @@ class FileListing:
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class FileListingReader:
     """
     Reads the files GitHub lists in a pull request, page by page.
@@ -252,21 +238,41 @@ class FileListingReader:
     How each page's request is sent.
     """
 
-    def read(self, pull_request_node_identifier: str) -> AttemptedRequest:
+    def read(self, *, pull_request: RestPullRequest) -> AttemptedGraphQLRequest:
         """
-        :param pull_request_node_identifier: What GraphQL identifies the pull request
-            by.
+        :param pull_request: A pull request, as read before.
         :return: Its :class:`FileListing`, or what GitHub refused a page with.
+        :raises PullRequestHeadMoved: If a page lists its files at another head commit.
         """
-        document = TextFile(ReviewTriageLocation.PULL_REQUEST_FILES).read()
-        request = FilesPageRequest(pull_request_node_identifier)
-        states: dict[PurePosixPath, FileViewedState] = {}
-        while True:
-            page = self.attempts.attempt(GraphQLRequest(document, request.to_json()))
-            if page.refusals:
-                return page
-            answer = ListedFilesAnswer.from_json(page.result).pull_request
-            states |= {file.path: file.viewed_state for file in answer.files.files}
-            if not answer.files.page_info.has_next_page:
-                return AttemptedRequest(FileListing(answer.head_commit, states))
-            request = replace(request, cursor=answer.files.page_info.end_cursor)
+        listing = GraphQLListing(
+            query=TextFile(path=ReviewTriageLocation.PULL_REQUEST_FILES).read(),
+            read_page=lambda result: ListedFilesAnswer.from_json(data=result),
+            connections={
+                FilesPageVariable.CURSOR: lambda page: page.pull_request.files.page_info
+            },
+            variables=FilesPageRequest(
+                pullRequestId=pull_request.node_identifier
+            ).to_json(),
+        )
+        attempt = listing.attempt_pages(
+            attempt=lambda request: self.attempts.attempt(request=request)
+        )
+        if attempt.refusals:
+            return AttemptedGraphQLRequest(refusals=attempt.refusals)
+        for page in attempt.pages:
+            if page.pull_request.head_commit != pull_request.head.commit:
+                raise PullRequestHeadMoved(
+                    number=pull_request.number,
+                    triaged_commit=pull_request.head.commit,
+                    head_commit=page.pull_request.head_commit,
+                )
+        return AttemptedGraphQLRequest(
+            result=FileListing(
+                viewer=attempt.pages[0].viewer,
+                viewed_states={
+                    file.path: file.viewed_state
+                    for page in attempt.pages
+                    for file in page.pull_request.files.files
+                },
+            )
+        )
