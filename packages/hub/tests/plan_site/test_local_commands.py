@@ -172,6 +172,17 @@ def test_serving_without_the_registry_names_the_option_that_gives_it(
     assert ServeOption.REGISTRY in capsys.readouterr().err
 
 
+def test_serving_without_the_registry_names_the_policy_that_ranks(
+    checkout_with_unreachable_notes: Path, capsys: pytest.CaptureFixture[str]
+):
+    """
+    The owner's own policy is in the notes that could not be read.
+    """
+    ServeSettings().add_reachable_checkout_registry()
+
+    assert "default priority policy" in capsys.readouterr().err
+
+
 # %% where builds are kept
 
 

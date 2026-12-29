@@ -1,5 +1,5 @@
 {% extends "site_layout.html" %}
-{% from "site_parts.html" import health_banner, progress_card, progress_line, live_progress_scripts with context %}
+{% from "site_parts.html" import health_banner, progress_card, progress_line, live_progress_scripts, site_logo with context %}
 {% from "site_ranking_parts.html" import ranking_strip, today, recommended with context %}
 {% block title %}Plan Hub{% endblock %}
 
@@ -16,18 +16,16 @@
 
 {% block content %}
   <header class="masthead">
-    <p class="eyebrow">Plan Hub</p>
-    <h1>{% if ranking_panel %}What to work on next{% else %}Repositories{% endif %}</h1>
-    <p class="lede">{% if ranking_panel %}Today's tasks from every repository, ranked by your priority policy. {% endif %}Each repository keeps its plans on its own notes branch. Pick one to open its plans.</p>
+    {{ site_logo() }}<p class="eyebrow">Plan Hub</p>
+    <h1>What to work on next</h1>
+    <p class="lede">Today's tasks from every repository, ranked by {% if ranking_panel.recommendations.default_policy_notice %}the default{% else %}your{% endif %} priority policy. Each repository keeps its plans on its own notes branch. Pick one to open its plans.</p>
 {{ progress_line(site) }}
-  {% if ranking_panel %}
 {{ ranking_strip(ranking_panel.recommendations) }}
-  {% endif %}
+    {% if ranking_panel.recommendations.default_policy_notice %}<p class="meta-line">{{ ranking_panel.recommendations.default_policy_notice }}</p>{% endif %}
   </header>
 
   {{ health_banner(site.skipped_pages) }}
 
-  {% if ranking_panel %}
   <div class="hub-layout">
 {{ today(ranking_panel.recommendations) }}
     <div class="hub-main">
@@ -43,17 +41,12 @@
       </div>
     </div>
   </div>
-  {% else %}
-{{ repository_cards() }}
-  {% endif %}
 {% endblock %}
 
 {% block scripts %}
 {{ live_progress_scripts() }}
-{% if ranking_panel %}
 <script>
 {% include copy_command_script_template %}
 {% include ranking_script_template %}
 </script>
-{% endif %}
 {% endblock %}

@@ -46,3 +46,23 @@ html_theme = "shibuya"
 """
 The theme, with its light and dark modes.
 """
+
+# %% logo
+
+html_static_path = ("_static",)
+"""
+The files served beside the pages.
+"""
+
+html_theme_options = {
+    "light_logo": "_static/logo/basstler.svg",
+    "dark_logo": "_static/logo/basstler-dark.svg",
+}
+"""
+The logo beside the site's title, as drawn for each of the theme's modes.
+"""
+
+html_favicon = "../packages/hub/src/basstler/templates/logo.svg"
+"""
+The icon of a page's tab: the plan site's own.
+"""

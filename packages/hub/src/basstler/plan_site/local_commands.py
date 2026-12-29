@@ -322,8 +322,9 @@ class ServeSettings:
         if not listing.succeeded:
             logger.warning(
                 "The personal notes could not be read, so the site is built without "
-                "the repositories their hub file lists and without the ranking of what "
-                "to work on next. Start this command again once the notes can be read, "
+                "the repositories their hub file lists, and the default priority policy "
+                "ranks what to work on next instead of any policy the notes hold. Start "
+                "this command again once the notes can be read, "
                 f"or name the registry with {ServeOption.REGISTRY}. Git's answer: "
                 f"{listing.error_output}"
             )

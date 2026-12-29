@@ -1,5 +1,8 @@
 {# The markup the site's pages share. #}
 
+{# basstler's logo, beside a page's name. #}
+{% macro site_logo() %}<img class="site-logo" src="{{ site_assets.logo_url }}" alt="">{% endmacro %}
+
 {% macro health_banner(skipped_pages) %}
 {% if skipped_pages %}
   <section class="health" role="alert">

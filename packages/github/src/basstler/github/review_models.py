@@ -34,7 +34,7 @@ class ThreadMarker(StrEnum):
 
 class Author(ValidatedJSONModel):
     """
-    Whoever wrote a comment or submitted a review.
+    Whoever wrote a comment, submitted a review or opened an issue.
     """
 
     login: str
@@ -45,7 +45,7 @@ class Author(ValidatedJSONModel):
     @classproperty
     def unknown_login(cls) -> str:
         """
-        Stands in for the author of a comment whose account no longer exists.
+        Stands in for an author whose account no longer exists.
         """
         return "(unknown)"
 
