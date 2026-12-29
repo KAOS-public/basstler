@@ -1,7 +1,57 @@
 {
   "number": 302,
-  "read_at": "2026-12-29T11:41:46.240454Z",
-  "threads": {},
-  "reviews": [],
+  "read_at": "2026-12-29T11:56:14.082926Z",
+  "threads": {
+    "5085437005": {
+      "id": "PRRT_kwDOVMbtZs7J_4cL",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "packages/review-triage/src/basstler/review_triage/attribute_moves.py",
+      "line": 56,
+      "comments": [
+        {
+          "databaseId": 5085437005,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "lost names?",
+          "diffHunk": "@@ -0,0 +1,344 @@\n+\"\"\"\n+Finding the class attributes a pull request moves from one class into another, under\n+their own names, as renames of their dotted paths.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+import ast\n+from collections import Counter\n+from collections.abc import Iterator\n+from dataclasses import dataclass\n+\n+from basstler.class_property import classproperty\n+from basstler.git.commit_range import FileVersions\n+from basstler.github.pull_request_changes import PullRequestChanges\n+from basstler.locations import FileSuffix\n+from basstler.review_triage.class_behaviour import (\n+    AttributeReadSearch,\n+    ClassBehaviour,\n+    ClassVersion,\n+)\n+from basstler.review_triage.commit_tree import CommitModules\n+from basstler.review_triage.definition_moves import DefinitionMoveDetection\n+from basstler.review_triage.member_resolver import MemberResolver\n+from basstler.review_triage.module_moves import ModuleMoveDetection\n+from basstler.review_triage.python_source import PythonSource\n+from basstler.review_triage.rename_sources import RenameSource\n+from basstler.review_triage.renames import (\n+    AttributeMove,\n+    ClassAttribute,\n+    ModuleMember,\n+    RenameDecisions,\n+    RenameMap,\n+)\n+\n+# %% the classes a pull request changes\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class ClassChange:\n+    \"\"\"\n+    A module's top-level class the head commit defines, with its base version.\n+    \"\"\"\n+\n+    base: ClassVersion | None\n+    \"\"\"\n+    The class the base commit defines, ``None`` where it defines none.\n+    \"\"\"\n+\n+    head: ClassVersion\n+    \"\"\"\n+    The class the head commit defines.\n+    \"\"\"\n+\n+    @property\n+    def lost(self) -> frozenset[str]:",
+          "createdAt": "2026-12-29T11:55:01Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/302#discussion_r5085437005",
+          "state": "SUBMITTED"
+        }
+      ]
+    },
+    "5085444726": {
+      "id": "PRRT_kwDOVMbtZs7J_5jH",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "packages/review-triage/src/basstler/review_triage/attribute_moves.py",
+      "line": 80,
+      "comments": [
+        {
+          "databaseId": 5085444726,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "base commit? generally be more precise here. always think about, if im reading an access from a place without seeing class change reader directly, would i still get the right intuition?",
+          "diffHunk": "@@ -0,0 +1,344 @@\n+\"\"\"\n+Finding the class attributes a pull request moves from one class into another, under\n+their own names, as renames of their dotted paths.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+import ast\n+from collections import Counter\n+from collections.abc import Iterator\n+from dataclasses import dataclass\n+\n+from basstler.class_property import classproperty\n+from basstler.git.commit_range import FileVersions\n+from basstler.github.pull_request_changes import PullRequestChanges\n+from basstler.locations import FileSuffix\n+from basstler.review_triage.class_behaviour import (\n+    AttributeReadSearch,\n+    ClassBehaviour,\n+    ClassVersion,\n+)\n+from basstler.review_triage.commit_tree import CommitModules\n+from basstler.review_triage.definition_moves import DefinitionMoveDetection\n+from basstler.review_triage.member_resolver import MemberResolver\n+from basstler.review_triage.module_moves import ModuleMoveDetection\n+from basstler.review_triage.python_source import PythonSource\n+from basstler.review_triage.rename_sources import RenameSource\n+from basstler.review_triage.renames import (\n+    AttributeMove,\n+    ClassAttribute,\n+    ModuleMember,\n+    RenameDecisions,\n+    RenameMap,\n+)\n+\n+# %% the classes a pull request changes\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class ClassChange:\n+    \"\"\"\n+    A module's top-level class the head commit defines, with its base version.\n+    \"\"\"\n+\n+    base: ClassVersion | None\n+    \"\"\"\n+    The class the base commit defines, ``None`` where it defines none.\n+    \"\"\"\n+\n+    head: ClassVersion\n+    \"\"\"\n+    The class the head commit defines.\n+    \"\"\"\n+\n+    @property\n+    def lost(self) -> frozenset[str]:\n+        \"\"\"\n+        The names its base version assigns and its head version no longer binds.\n+        \"\"\"\n+        if self.base is None:\n+            return frozenset()\n+        return frozenset(self.base.assignments.keys() - self.head.scope.bindings.keys())\n+\n+    @property\n+    def gained(self) -> frozenset[str]:\n+        \"\"\"\n+        The names its head version assigns and its base version did not bind.\n+        \"\"\"\n+        if self.base is None:\n+            return frozenset(self.head.assignments)\n+        return frozenset(self.head.assignments.keys() - self.base.scope.bindings.keys())\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class ClassChangeReader:\n+    \"\"\"\n+    Reads the classes a pull request's files define.\n+    \"\"\"\n+\n+    base: MemberResolver",
+          "createdAt": "2026-12-29T11:55:55Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/302#discussion_r5085444726",
+          "state": "SUBMITTED"
+        }
+      ]
+    }
+  },
+  "reviews": [
+    {
+      "author": {
+        "login": "tomsch420"
+      },
+      "state": "changes requested",
+      "body": "",
+      "submittedAt": "2026-12-29T11:55:59Z"
+    }
+  ],
   "comments": []
 }
