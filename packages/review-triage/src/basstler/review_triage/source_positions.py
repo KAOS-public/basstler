@@ -7,6 +7,7 @@ from __future__ import annotations
 import ast
 import io
 import re
+from collections.abc import Collection
 from dataclasses import dataclass
 from enum import StrEnum
 from functools import cached_property
@@ -86,6 +87,19 @@ class SourcePositions:
         for line in self.lines:
             starts.append(starts[-1] + len(line))
         return tuple(starts)
+
+    def edited(self, *, edits: Collection[TextEdit]) -> str:
+        """
+        :param edits: Runs of the text to replace, none overlapping another.
+        :return: The text with every run replaced, one inserted where another starts
+            standing before it.
+        """
+        text = self.text
+        for edit in sorted(
+            edits, key=lambda edit: (edit.start, edit.end), reverse=True
+        ):
+            text = text[: edit.start] + edit.replacement + text[edit.end :]
+        return text
 
     def node_offset(self, *, line: int, byte_column: int) -> int:
         """

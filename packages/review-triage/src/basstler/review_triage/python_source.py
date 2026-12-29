@@ -957,18 +957,28 @@ class PythonSource:
         if renames in self.code_trees:
             return self.code_trees[renames]
         tree = self.renamed_tree(renames=renames)
-        fixed_nodes = self.nodes_whose_place_matters(tree=tree)
+        self.strip_to_code(tree=tree)
+        self.code_trees[renames] = tree
+        return tree
+
+    @staticmethod
+    def strip_to_code(*, tree: ast.Module) -> None:
+        """
+        Remove, in place, the imports of a file other than those whose place matters,
+        and empty every documentation string.
+
+        :param tree: The file's syntax tree.
+        """
+        fixed_nodes = PythonSource.nodes_whose_place_matters(tree=tree)
         for node in list(ast.walk(tree)):
             for field_name, value in ast.iter_fields(node):
                 if isinstance(value, list) and all(
                     isinstance(item, ast.stmt) for item in value
                 ):
-                    statements = self.code_statements(
+                    statements = PythonSource.code_statements(
                         statements=value, fixed_nodes=fixed_nodes
                     )
                     setattr(node, field_name, list(statements))
-        self.code_trees[renames] = tree
-        return tree
 
     def code(self, *, renames: RenameMap) -> str:
         """
@@ -1423,6 +1433,21 @@ class PythonSource:
         """
         return token.type == tokenize.NAME and not keyword.iskeyword(token.string)
 
+    @staticmethod
+    def first_line_of(*, statement: ast.stmt) -> int:
+        """
+        :param statement: A statement.
+        :return: Its first line, its decorators included.
+        """
+        decorators = (
+            statement.decorator_list
+            if isinstance(
+                statement, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef
+            )
+            else []
+        )
+        return min([statement.lineno, *(node.lineno for node in decorators)])
+
     def definition_span(self, *, name: str) -> LineSpan:
         """
         :param name: A name a top-level statement of the file defines.
@@ -1435,14 +1460,7 @@ class PythonSource:
             for index, statement in enumerate(body)
             if name in self.names_defined_by(statement=statement)
         )
-        decorators = (
-            statement.decorator_list
-            if isinstance(
-                statement, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef
-            )
-            else []
-        )
-        first = min([statement.lineno, *(node.lineno for node in decorators)])
+        first = self.first_line_of(statement=statement)
         last = statement
         if (
             isinstance(statement, ast.Assign | ast.AnnAssign)

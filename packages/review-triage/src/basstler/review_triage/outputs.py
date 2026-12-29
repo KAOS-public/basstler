@@ -274,7 +274,7 @@ class ViewedMarking(TriageOutput):
 
     def refusals(self, *, outcome: TriageOutcome) -> tuple[str, ...]:
         """
-        Mark the mechanical files GitHub lists viewed, stopping at the first refusal.
+        Mark the files to mark viewed that GitHub lists, stopping at the first refusal.
 
         :param outcome: The triaged pull request.
         :return: What GitHub refused with, empty once every listed file is marked.
@@ -283,14 +283,14 @@ class ViewedMarking(TriageOutput):
         listing = self.listed_paths(outcome=outcome)
         if listing.refusals:
             return listing.refusals
-        mechanical = [file.change.path for file in outcome.mechanical_files]
-        unlisted = [path for path in mechanical if path not in listing.result]
+        to_mark = [file.change.path for file in outcome.files_to_mark_viewed]
+        unlisted = [path for path in to_mark if path not in listing.result]
         if unlisted:
             logger.warning(
                 "Not marked viewed, as GitHub does not list them in pull request "
                 f"{outcome.pull_request.number}: {', '.join(map(str, unlisted))}"
             )
-        paths = tuple(path for path in mechanical if path in listing.result)
+        paths = tuple(path for path in to_mark if path in listing.result)
         with ProgressStep.MARKING_VIEWED.bar(
             total=len(paths), unit=ProgressUnit.FILE
         ) as progress:

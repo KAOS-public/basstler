@@ -12,7 +12,7 @@ import subprocess
 import sys
 import time
 from dataclasses import replace
-from datetime import timedelta
+from datetime import datetime, timedelta, UTC
 from pathlib import Path, PurePosixPath
 
 import pytest
@@ -80,6 +80,61 @@ def test_file_round_trips_non_ascii_text(tmp_path: Path) -> None:
     assert git.file_at(commit=commit, path="notes.txt") == text
 
 
+# %% committing files
+
+
+def committing_repository(tmp_path: Path) -> GitCommandRunner:
+    """
+    :param tmp_path: An empty directory.
+    :return: A repository there with an author configured.
+    """
+    git = GitCommandRunner(working_directory=tmp_path)
+    git.run("init", "--quiet")
+    git.run("config", "user.name", "Test Author")
+    git.run("config", "user.email", "author@example.com")
+    return git
+
+
+def test_a_copied_file_keeps_its_bytes_and_mode(tmp_path: Path) -> None:
+    """
+    A file copied from another commit keeps its content and its executable mode.
+    """
+    git = committing_repository(tmp_path)
+    (tmp_path / "empty.py").write_bytes(b"")
+    (tmp_path / "run.sh").write_bytes(b"echo")
+    git.run("add", "empty.py", "run.sh")
+    git.run("update-index", "--chmod=+x", "run.sh")
+    git.run("commit", "--quiet", "-m", "Add")
+    source = GitCommit(object_hash=git.commit_at(reference="HEAD"))
+
+    copied = git.commit_files(
+        parent=None,
+        files={},
+        message="Copy",
+        copied_files=dict.fromkeys(
+            (PurePosixPath("empty.py"), PurePosixPath("run.sh")), source
+        ),
+    )
+
+    assert git.tree_of(commit=copied) == git.tree_of(commit=source.object_hash)
+
+
+def test_a_dated_commit_is_the_same_whenever_it_is_made(tmp_path: Path) -> None:
+    """
+    A tree committed at a given date records it as author and committer date.
+    """
+    git = committing_repository(tmp_path)
+    tree = git.tree_of(
+        commit=git.commit_files(parent=None, files={"a.txt": "a"}, message="Add")
+    )
+    date = datetime(2002, 1, 1, tzinfo=UTC)
+
+    commit = git.commit_tree(tree_hash=tree, parents=(), message="Dated", date=date)
+
+    recorded = git.run("log", "--format=%aI %cI", commit.object_hash).split()
+    assert [datetime.fromisoformat(each) for each in recorded] == [date, date]
+
+
 # %% reading many files at once
 
 
@@ -91,10 +146,7 @@ def committed_repository(
     :param files: The files of its one commit, by path.
     :return: The repository and its commit.
     """
-    git = GitCommandRunner(working_directory=tmp_path)
-    git.run("init", "--quiet")
-    git.run("config", "user.name", "Test Author")
-    git.run("config", "user.email", "author@example.com")
+    git = committing_repository(tmp_path)
     return git, git.commit_files(parent=None, files=files, message="Add files")
 
 

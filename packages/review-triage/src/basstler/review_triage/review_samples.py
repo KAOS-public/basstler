@@ -13,7 +13,7 @@ from basstler.regular_expression import RegularExpression
 from basstler.locations import FileSuffix
 from basstler.review_triage.comparison import FileVerdict, MechanicalFile
 from basstler.review_triage.python_source import PythonSource
-from basstler.review_triage.renames import Rename, RenameMap
+from basstler.review_triage.renames import DottedPath, Rename, RenameMap
 
 # %% one sample
 
@@ -81,7 +81,7 @@ class ReviewSampling:
         defining = sorted(
             file.change.path
             for file in files
-            if rename.new in self.defined_names(file=file)
+            if self.unqualified_name(path=rename.new) in self.defined_names(file=file)
         )
         if defining:
             return next((path for path in defining if path in picked), defining[0])
@@ -95,28 +95,42 @@ class ReviewSampling:
         )
 
     @staticmethod
-    def shows(*, file: FileVerdict, rename: Rename) -> bool:
+    def unqualified_name(*, path: str) -> str:
+        """
+        :param path: A name, or the dotted path of a definition.
+        :return: The name a file using or defining it holds.
+        """
+        return DottedPath.parse(text=path).names[-1]
+
+    @classmethod
+    def shows(cls, *, file: FileVerdict, rename: Rename) -> bool:
         """
         :param file: A changed file.
         :param rename: A rename.
         :return: Whether its base version uses the old name and its head version the
             new one.
         """
-        old = RenameMap.whole_word_pattern(rename=rename).compiled()
-        new = RegularExpression.whole_word(text=rename.new).compiled()
+        old = RegularExpression.whole_word(
+            text=cls.unqualified_name(path=rename.old)
+        ).compiled()
+        new = RegularExpression.whole_word(
+            text=cls.unqualified_name(path=rename.new)
+        ).compiled()
         return bool(
             old.search(file.change.base_text or "")
             and new.search(file.change.head_text or "")
         )
 
-    @staticmethod
-    def uses(*, file: FileVerdict, rename: Rename) -> int:
+    @classmethod
+    def uses(cls, *, file: FileVerdict, rename: Rename) -> int:
         """
         :param file: A changed file.
         :param rename: A rename.
         :return: How often its head version uses the new name.
         """
-        new = RegularExpression.whole_word(text=rename.new).compiled()
+        new = RegularExpression.whole_word(
+            text=cls.unqualified_name(path=rename.new)
+        ).compiled()
         return len(new.findall(file.change.head_text))
 
     @staticmethod

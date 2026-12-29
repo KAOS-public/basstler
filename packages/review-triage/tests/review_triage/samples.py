@@ -191,11 +191,13 @@ class ScopeSample(StrEnum):
 
 class SampleTreeSide(StrEnum):
     """
-    The directory of a sample pull request holding one of its two trees.
+    The directory of a sample pull request holding one of its two trees, or the tree
+    making only its mechanical changes.
     """
 
     BASE = "base"
     HEAD = "head"
+    MECHANICAL = "mechanical"
 
 
 class SampleTrees(StrEnum):
@@ -412,6 +414,65 @@ class DocumentedConstantMoveSample(SampleTrees):
     @classproperty
     def directory_name(cls) -> str:
         return "documented-constant-move"
+
+
+class DefinitionMoveEditedSample(SampleTrees):
+    """
+    A pull request moving two classes into another module, which rewords its module
+    docstring, gains a section header and rewords one moved class's docstring.
+    """
+
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
+    MECHANICAL_TREE = SampleTreeSide.MECHANICAL
+    """
+    The tree making only the mechanical changes: the classes moved, unchanged, and the
+    module documentation reworded.
+    """
+
+    @classproperty
+    def directory_name(cls) -> str:
+        """
+        The directory holding the edited-move sample.
+        """
+        return "definition-move-edited"
+
+
+class RenameMixedSample(SampleTrees):
+    """
+    A pull request renaming two methods across two modules, rewrapping the line the
+    longer name makes too long, and changing a default value.
+    """
+
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
+    MECHANICAL_TREE = SampleTreeSide.MECHANICAL
+    """
+    The tree making only the renames and the rewrap.
+    """
+
+    @classproperty
+    def directory_name(cls) -> str:
+        """
+        The directory holding the mixed-rename sample.
+        """
+        return "rename-mixed"
+
+
+class RenameSampledSample(SampleTrees):
+    """
+    A pull request only renaming two methods across two modules, both defined in one.
+    """
+
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
+
+    @classproperty
+    def directory_name(cls) -> str:
+        """
+        The directory holding the sampled-rename sample.
+        """
+        return "rename-sampled"
 
 
 class DefinitionMoveFromMovedModuleSample(SampleTrees):
