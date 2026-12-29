@@ -11,6 +11,8 @@ import pytest
 
 from basstler.environment import EnvironmentFlag, GitHubActionsVariable
 from basstler.git.commit import GitCommit
+from basstler.git.revision import UnresolvedRevision
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.client import GitHubAttemptReader
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.github.review_models import Author
@@ -57,10 +59,12 @@ def clone_with_notes(
     """
     clone.publish_notes_branch(files={ProjectLocation.PERSONAL_NOTES_DOCUMENT: "notes"})
     clone.run_git(
-        "config", PersonalNotesSetting.REMOTE.git_config_key, notes_repository.clone_url
+        GitSubcommand.CONFIGURATION,
+        PersonalNotesSetting.REMOTE.git_config_key,
+        notes_repository.clone_url,
     )
     clone.run_git(
-        "config",
+        GitSubcommand.CONFIGURATION,
         clone.url_rewriting_key(replacement=clone.notes_remote_path.as_posix()),
         notes_repository.clone_url,
     )
@@ -103,7 +107,7 @@ def head_of(clone: ScratchRepository) -> GitCommit:
     :param clone: A clone.
     :return: The commit it has checked out.
     """
-    return GitCommit(object_hash=clone.git.commit_at(reference="HEAD"))
+    return clone.git.commit_at(revision=UnresolvedRevision.head)
 
 
 def published_checkpoints(

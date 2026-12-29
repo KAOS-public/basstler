@@ -10,6 +10,9 @@ from time import monotonic
 
 import pytest
 
+from basstler.git_configuration import NamedConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.github.repository_visibility import ReaderWithoutCredential
 from basstler.maintenance.default_branch_sync import (
     FOLLOW_UP_ROW_INDENT,
@@ -20,7 +23,6 @@ from basstler.playbook.contribution import PackageContribution
 from basstler.playbook.playbook import Playbook
 from basstler.playbook.session_start import SessionStart, SummaryRow
 from basstler.shell_configuration import FetchedBranchReference
-from basstler.stack.checkout import GitArgument
 from basstler.stack.contribution import StackContribution
 from basstler_testing.github.visibility_client import visibility_client
 from basstler_testing.maintenance.forked_scratch_repository import (
@@ -92,7 +94,7 @@ def test_the_catching_up_asks_no_remote_for_the_notes(
         call
         for call in git_calls
         if any(FetchedBranchReference.PERSONAL_NOTES in argument for argument in call)
-        and call[0] == GitArgument.FETCH
+        and call[0] == RemoteSubcommand.FETCH
     ]
 
 
@@ -112,7 +114,11 @@ def make_every_write_slow(forked: ForkedScratchRepository) -> None:
     :param forked: The clone to slow down, its default branch checked out.
     """
     repository = forked.repository
-    repository.run_git("config", "filter.slow.smudge", f"sleep {FILTER_SECONDS}; cat")
+    repository.run_git(
+        GitSubcommand.CONFIGURATION,
+        NamedConfigurationKey.FILTER_SMUDGE.key(name="slow"),
+        f"sleep {FILTER_SECONDS}; cat",
+    )
     repository.write(relative_path=".git/info/attributes", content="* filter=slow\n")
 
 
@@ -133,7 +139,10 @@ def test_a_merge_that_outlasts_the_deadline_is_waited_for(
 
     assert monotonic() - started > FILTER_SECONDS
     assert forked.local_default_branch_tip() == upstream_tip
-    assert forked.repository.run_git("status", "--porcelain").stdout == ""
+    assert (
+        forked.repository.run_git(GitSubcommand.STATUS, GitOption.PORCELAIN).stdout
+        == ""
+    )
     assert "fast-forwarded 1 commit(s)" in row.line
 
 
@@ -160,7 +169,10 @@ def test_a_merge_not_begun_by_the_deadline_never_begins(
         summary_label="default branch", deadline_seconds=0.01
     )
     assert forked.local_default_branch_tip() == starting_point
-    assert forked.repository.run_git("status", "--porcelain").stdout == ""
+    assert (
+        forked.repository.run_git(GitSubcommand.STATUS, GitOption.PORCELAIN).stdout
+        == ""
+    )
 
 
 # %% the default playbook

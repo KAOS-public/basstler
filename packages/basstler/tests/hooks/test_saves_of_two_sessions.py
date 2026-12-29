@@ -14,7 +14,14 @@ from pathlib import Path, PurePosixPath
 
 import pytest
 
-from basstler.bash import Bash
+from basstler.bash import Bash, LocatedProgram
+from basstler.git_configuration import (
+    GitConfigurationKey,
+    NamedConfigurationKey,
+)
+from basstler.git_option import GitOption
+from basstler.git_reference import ReferenceNamespace, SymbolicReference
+from basstler.git_subcommand import GitSubcommand
 from basstler.locations import (
     FileSuffix,
     PluginLocation,
@@ -127,7 +134,7 @@ class SavedSection:
         :return: What the notes branch holds.
         """
         return repository.run_git(
-            "show",
+            GitSubcommand.SHOW,
             f"{ScratchBranch.PERSONAL_NOTES}:{self.saved_path.as_posix()}",
             cwd=repository.notes_remote_path,
         ).stdout
@@ -304,7 +311,9 @@ def save_while_a_session_starts(
     )
     command = Bash.locate(environment=os.environ).command(script.as_posix())
     repository.run_git(
-        "config", "alias.start-a-session", f"!{after} && {shlex.join(command)}"
+        GitSubcommand.CONFIGURATION,
+        NamedConfigurationKey.ALIAS.key(name="start-a-session"),
+        f"!{after} && {shlex.join(command)}",
     )
     return run_while(
         repository,
@@ -346,14 +355,20 @@ def test_edits_a_session_start_replaced_are_added_to_what_another_session_saved(
     The lines added from there are saved beside those the session start read.
     """
     remote = two_session_repository.notes_remote_path
-    branch = f"refs/heads/{ScratchBranch.PERSONAL_NOTES}"
+    branch = f"{ReferenceNamespace.BRANCHES}/{ScratchBranch.PERSONAL_NOTES}"
     document.save_from_another_session(two_session_repository, FIRST)
     document.start_session(two_session_repository)
     document.edit(two_session_repository, FIRST + "- Ours.\n")
-    read = two_session_repository.run_git("rev-parse", branch, cwd=remote).stdout
+    read = two_session_repository.run_git(
+        GitSubcommand.REVISION_PARSE, branch, cwd=remote
+    ).stdout
     document.save_from_another_session(two_session_repository, "- Theirs.\n" + FIRST)
-    theirs = two_session_repository.run_git("rev-parse", branch, cwd=remote).stdout
-    two_session_repository.run_git("update-ref", branch, read.strip(), cwd=remote)
+    theirs = two_session_repository.run_git(
+        GitSubcommand.REVISION_PARSE, branch, cwd=remote
+    ).stdout
+    two_session_repository.run_git(
+        GitSubcommand.UPDATE_REFERENCE, branch, read.strip(), cwd=remote
+    )
     copies = (
         two_session_repository.project_root
         / ".git"
@@ -365,9 +380,9 @@ def test_edits_a_session_start_replaced_are_added_to_what_another_session_saved(
         document,
         after=shlex.join(
             [
-                "git",
+                LocatedProgram.GIT,
                 f"--git-dir={remote.as_posix()}",
-                "update-ref",
+                GitSubcommand.UPDATE_REFERENCE,
                 branch,
                 theirs.strip(),
             ]
@@ -477,7 +492,9 @@ def test_the_two_versions_are_shown_alike_whatever_conflicts_git_is_set_to_show(
     """
     shown = []
     for style in ("merge", "diff3"):
-        two_session_repository.run_git("config", "merge.conflictStyle", style)
+        two_session_repository.run_git(
+            GitSubcommand.CONFIGURATION, GitConfigurationKey.MERGE_CONFLICT_STYLE, style
+        )
         NOTES.save_from_another_session(two_session_repository, FIRST)
         NOTES.start_session(two_session_repository)
         NOTES.save_from_another_session(two_session_repository, "- Theirs.\n")
@@ -566,11 +583,11 @@ def test_notes_that_are_no_utf_8_are_saved_and_merged(
     both = tmp_path / "both.md"
     both.write_bytes((theirs + MIDDLE + ours).encode("latin-1"))
     saved_blob = two_session_repository.run_git(
-        "rev-parse",
+        GitSubcommand.REVISION_PARSE,
         f"{ScratchBranch.PERSONAL_NOTES}:{NOTES.saved_path.as_posix()}",
         cwd=two_session_repository.notes_remote_path,
     )
-    expected_blob = two_session_repository.run_git("hash-object", str(both))
+    expected_blob = two_session_repository.run_git(GitSubcommand.HASH_OBJECT, str(both))
     assert saving.returncode == 0, saving.stderr
     assert saved_blob.stdout == expected_blob.stdout
     assert both.read_bytes() in path.read_bytes()
@@ -623,7 +640,7 @@ def test_a_session_start_after_changing_branch_loads_that_branch_s_progress(
     PROGRESS.start_session(two_session_repository)
     PROGRESS.edit(two_session_repository, FIRST)
     before = PROGRESS.save(two_session_repository)
-    two_session_repository.run_git("switch", "--create", NEXT_BRANCH)
+    two_session_repository.run_git(GitSubcommand.SWITCH, GitOption.CREATE, NEXT_BRANCH)
 
     NEXT_PROGRESS.start_session(two_session_repository)
     loaded = NEXT_PROGRESS.text(two_session_repository)
@@ -653,8 +670,8 @@ def test_the_progress_section_of_one_branch_is_never_saved_for_another(
     """
     PROGRESS.start_session(two_session_repository)
     PROGRESS.edit(two_session_repository, FIRST)
-    two_session_repository.run_git("branch", NEXT_BRANCH)
-    two_session_repository.run_git("switch", checked_out)
+    two_session_repository.run_git(GitSubcommand.BRANCH, NEXT_BRANCH)
+    two_session_repository.run_git(GitSubcommand.SWITCH, checked_out)
 
     stopped = PROGRESS.save(two_session_repository, *arguments)
 
@@ -677,7 +694,7 @@ def test_a_blank_line_below_the_comment_still_leaves_the_section_its_branch_s(
     local_instructions.write(
         text=local_instructions.read().replace(f"-->\n{section}", f"--> \n\n{section}")
     )
-    two_session_repository.run_git("switch", "--create", NEXT_BRANCH)
+    two_session_repository.run_git(GitSubcommand.SWITCH, GitOption.CREATE, NEXT_BRANCH)
 
     stopped = PROGRESS.save(two_session_repository)
 
@@ -693,7 +710,7 @@ def test_the_progress_section_is_saved_for_its_own_branch_from_another(
     """
     PROGRESS.start_session(two_session_repository)
     PROGRESS.edit(two_session_repository, FIRST)
-    two_session_repository.run_git("switch", "--create", NEXT_BRANCH)
+    two_session_repository.run_git(GitSubcommand.SWITCH, GitOption.CREATE, NEXT_BRANCH)
 
     stopped = PROGRESS.save(two_session_repository)
     offered = ("--branch", ScratchBranch.WORK)
@@ -736,7 +753,7 @@ def test_a_tag_named_like_the_branch_does_not_stop_the_save(
     While a tag has the branch's name git calls the branch ``heads/<name>``, which is
     the same branch.
     """
-    tag = ("tag", ScratchBranch.WORK)
+    tag = (GitSubcommand.TAG, ScratchBranch.WORK)
     if tagged_first:
         two_session_repository.run_git(*tag)
     PROGRESS.start_session(two_session_repository)
@@ -750,7 +767,7 @@ def test_a_tag_named_like_the_branch_does_not_stop_the_save(
     assert (saving.returncode, named.returncode) == (0, 0), saving.stderr + named.stderr
 
 
-@pytest.mark.parametrize("arguments", [(), ("--branch", "HEAD")])
+@pytest.mark.parametrize("arguments", [(), ("--branch", SymbolicReference.HEAD)])
 def test_without_a_branch_checked_out_the_save_offers_the_section_s_own(
     two_session_repository: ScratchRepository, arguments: tuple[str, ...]
 ):
@@ -760,7 +777,7 @@ def test_without_a_branch_checked_out_the_save_offers_the_section_s_own(
     """
     PROGRESS.start_session(two_session_repository)
     PROGRESS.edit(two_session_repository, FIRST)
-    two_session_repository.run_git("switch", "--detach")
+    two_session_repository.run_git(GitSubcommand.SWITCH, GitOption.DETACH)
 
     stopped = PROGRESS.save(two_session_repository, *arguments)
     offered = ("--branch", ScratchBranch.WORK)
@@ -779,7 +796,9 @@ def test_on_the_default_branch_the_save_offers_no_other_branch(
     The section there is seldom the one of the branch a person would name.
     """
     PROGRESS.start_session(two_session_repository)
-    two_session_repository.run_git("switch", "-C", ScratchBranch.INITIAL)
+    two_session_repository.run_git(
+        GitSubcommand.SWITCH, GitOption.FORCE_CREATE, ScratchBranch.INITIAL
+    )
 
     stopped = PROGRESS.save(two_session_repository)
 
@@ -796,7 +815,7 @@ def test_the_progress_of_a_renamed_branch_is_saved_under_its_new_name(
     """
     PROGRESS.start_session(two_session_repository)
     PROGRESS.edit(two_session_repository, FIRST)
-    two_session_repository.run_git("branch", "--move", NEXT_BRANCH)
+    two_session_repository.run_git(GitSubcommand.BRANCH, GitOption.MOVE, NEXT_BRANCH)
 
     saving = PROGRESS.save(two_session_repository)
 
@@ -810,10 +829,12 @@ def test_a_new_branch_given_the_old_name_keeps_its_section_its_own(
     """
     The section may be the new branch's, so it is not saved for the renamed one.
     """
-    two_session_repository.run_git("branch", "--move", NEXT_BRANCH)
-    two_session_repository.run_git("switch", "--create", ScratchBranch.WORK)
+    two_session_repository.run_git(GitSubcommand.BRANCH, GitOption.MOVE, NEXT_BRANCH)
+    two_session_repository.run_git(
+        GitSubcommand.SWITCH, GitOption.CREATE, ScratchBranch.WORK
+    )
     PROGRESS.start_session(two_session_repository)
-    two_session_repository.run_git("switch", NEXT_BRANCH)
+    two_session_repository.run_git(GitSubcommand.SWITCH, NEXT_BRANCH)
 
     stopped = PROGRESS.save(two_session_repository)
 
@@ -838,7 +859,11 @@ def test_a_second_save_from_a_file_is_no_change_of_another_session(
     """
     Another line ending makes no other text, so the file is saved and left as it is.
     """
-    two_session_repository.run_git("config", "core.autocrlf", converted_by_git)
+    two_session_repository.run_git(
+        GitSubcommand.CONFIGURATION,
+        GitConfigurationKey.AUTOMATIC_LINE_ENDINGS,
+        converted_by_git,
+    )
     source = TextFile(path=tmp_path / "progress.md")
     arguments = ("--branch", ScratchBranch.WORK, "--source", source.path.as_posix())
     source.write(text=f"- Plan.{ending}")

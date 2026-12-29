@@ -5,6 +5,13 @@ requests.
 
 from __future__ import annotations
 
+from basstler.git_option import GitOption
+from basstler.git_reference import SymbolicReference
+from basstler.git_subcommand import (
+    GitSubcommand,
+    RemoteAction,
+    RemoteSubcommand,
+)
 from basstler.locations import FileSuffix
 
 import json
@@ -26,6 +33,7 @@ from basstler.personal_notes.progress_notes import (
 
 from basstler_testing.constants.notes import ProgressBranch
 from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.constants.stack import RemoteName
 from basstler_testing.scratch_repository import (
     ScratchRepository,
     initialize_bare_repository,
@@ -151,9 +159,16 @@ def checkout_with_remote(scratch_repository: ScratchRepository) -> ScratchReposi
     )
     scratch_repository.write(relative_path="README.md", content="scratch repo\n")
     scratch_repository.commit_everything(message="initial commit")
-    scratch_repository.run_git("remote", "add", "origin", remote.as_uri())
+    scratch_repository.run_git(
+        GitSubcommand.REMOTE, RemoteAction.ADD, RemoteName.ORIGIN, remote.as_uri()
+    )
     for branch in (ProgressBranch.OPEN, ProgressBranch.MERGED, ProgressBranch.REOPENED):
-        scratch_repository.run_git("push", "--quiet", "origin", f"HEAD:{branch}")
+        scratch_repository.run_git(
+            RemoteSubcommand.PUSH,
+            GitOption.QUIET,
+            RemoteName.ORIGIN,
+            f"{SymbolicReference.HEAD}:{branch}",
+        )
     return scratch_repository
 
 
@@ -200,7 +215,12 @@ def test_pruning_against_an_unreadable_remote_removes_nothing(
     Pruning against an unreadable remote removes nothing.
     """
     monkeypatch.setenv(GitHubCredentialVariable.GH_TOKEN, "token")
-    checkout_with_remote.run_git("remote", "set-url", "origin", str(tmp_path / "gone"))
+    checkout_with_remote.run_git(
+        GitSubcommand.REMOTE,
+        RemoteAction.SET_URL,
+        RemoteName.ORIGIN,
+        str(tmp_path / "gone"),
+    )
     directory = progress_directory(tmp_path / "notes", ProgressBranch.MERGED)
     with pytest.raises(UnreadableRemoteError):
         pruning(checkout_with_remote, directory).run()

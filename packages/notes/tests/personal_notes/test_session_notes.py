@@ -8,8 +8,13 @@ from __future__ import annotations
 from datetime import timedelta
 from pathlib import Path
 
-from basstler.git.commands import GitCommandRunner, RemoteSubcommand
+from basstler.git.commands import GitCommandRunner
 from basstler.git.personal_notes import PersonalNotesBranch
+from basstler.git_subcommand import (
+    GitSubcommand,
+    RemoteAction,
+    RemoteSubcommand,
+)
 from basstler.locations import ProjectLocation
 from basstler.personal_notes.pointer import NotesRepositoryPointer, PointerState
 from basstler.personal_notes.session_notes import (
@@ -103,9 +108,9 @@ def test_notes_on_origin_are_kept_as_served_by_it(
     fetch_notes(unconfigured_clone)
 
     git = GitCommandRunner(working_directory=unconfigured_clone.project_root)
-    assert git.run("rev-parse", NotesSourceReference.CONFIGURED_REMOTE) == git.run(
-        "rev-parse", FetchedBranchReference.PERSONAL_NOTES
-    )
+    assert git.run(
+        GitSubcommand.REVISION_PARSE, NotesSourceReference.CONFIGURED_REMOTE
+    ) == git.run(GitSubcommand.REVISION_PARSE, FetchedBranchReference.PERSONAL_NOTES)
 
 
 def test_an_origin_whose_first_fetch_failed_is_asked_again(
@@ -138,7 +143,10 @@ def test_a_silent_origin_is_not_asked_again(
     unconfigured_clone.track_notes_on_fork()
     with silent_server() as port:
         unconfigured_clone.run_git(
-            "remote", "set-url", ORIGIN, f"git://127.0.0.1:{port}/notes"
+            GitSubcommand.REMOTE,
+            RemoteAction.SET_URL,
+            ORIGIN,
+            f"git://127.0.0.1:{port}/notes",
         )
 
         notes = fetch_notes(unconfigured_clone)
@@ -164,8 +172,12 @@ def test_no_silent_remote_is_asked_again(
     with silent_server() as port:
         origin_address = f"git://127.0.0.1:{port}/notes"
         notes_address = f"git://127.0.0.1:{port}/other"
-        unconfigured_clone.run_git("remote", "set-url", ORIGIN, origin_address)
-        unconfigured_clone.run_git("remote", "set-url", "fork", notes_address)
+        unconfigured_clone.run_git(
+            GitSubcommand.REMOTE, RemoteAction.SET_URL, ORIGIN, origin_address
+        )
+        unconfigured_clone.run_git(
+            GitSubcommand.REMOTE, RemoteAction.SET_URL, "fork", notes_address
+        )
         record = PersonalNotesSetting.REMOTE.pointer_record_file(
             project_root=unconfigured_clone.project_root
         )
@@ -212,7 +224,10 @@ def test_a_repository_followed_before_serves_while_origin_cannot_be_read(
     unconfigured_clone.point_origin_at(notes_repository=notes_remote)
     fetch_notes(unconfigured_clone)
     unconfigured_clone.run_git(
-        "remote", "set-url", ORIGIN, (tmp_path / "gone").as_posix()
+        GitSubcommand.REMOTE,
+        RemoteAction.SET_URL,
+        ORIGIN,
+        (tmp_path / "gone").as_posix(),
     )
 
     notes = fetch_notes(unconfigured_clone)
