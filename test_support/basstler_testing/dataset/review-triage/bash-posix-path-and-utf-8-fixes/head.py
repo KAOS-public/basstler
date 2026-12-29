@@ -17,7 +17,7 @@ def variable_names(configuration: Path) -> str:
     :return: The names of the variables *configuration* defines.
     """
     result = subprocess.run(
-        Bash.locate(os.environ).command(
+        Bash.locate(environment=os.environ).command(
             "-c",
             f'source "{configuration}" >/dev/null 2>&1; compgen -v',
         ),

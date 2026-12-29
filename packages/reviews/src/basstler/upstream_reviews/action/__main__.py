@@ -1,14 +1,7 @@
 #!/usr/bin/env python3
 """
-Read the upstream through the fork's own Actions, from a branch of its own: one pull
-request's report, or the open pull requests opened from the fork's branches.
-
-The fork carries :attr:`ActionBranch.NAME`, sharing no history with its other branches
-and holding only a workflow calling basstler's reusable one and a README. Each read
-pushes a branch of its own from it, under :attr:`ActionBranch.REQUESTS`, carrying the
-request; the push starts a run, which commits its recording onto that branch and
-deletes requests no read waits for any more. The session replays the recording through
-:class:`UpstreamPullRequestReader`.
+Install the fork's own Action branch, :attr:`ActionBranch.NAME`, and answer the
+requests stack maintenance pushes from it under :attr:`ActionBranch.REQUESTS`.
 
 Commands::
 
@@ -16,9 +9,6 @@ Commands::
     python -m basstler.upstream_reviews.action install --branch-or-tag vX.Y.Z
     # what check-setup.sh reports: missing, stale <branch or tag> or current
     python -m basstler.upstream_reviews.action status --branch-or-tag vX.Y.Z
-    # request a read, wait for the run, print the report
-    python -m basstler.upstream_reviews.action read --upstream O/N --fork-owner F \\
-        (--pull-request N | --branch B) [--failure-logs] [--include-resolved]
     # on the runner: answer the request onto its branch, then prune abandoned ones
     python -m basstler.upstream_reviews.action run
 """
@@ -33,11 +23,7 @@ from pathlib import Path
 from basstler.exit_codes import ExitCode
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.git.remote_branch import RemoteBranch
-from basstler.github.exceptions import GraphQLErrorsReturned
 from basstler.github.remote import GitHubRemote
-from basstler.github.client import GitHubRestClient
-from basstler.github.exceptions import UpstreamReadError
-from basstler.github.repository import Repository
 from basstler.standard_streams import StandardStreamHandler
 from basstler.upstream_reviews.action.branch import (
     AbandonedRequests,
@@ -45,16 +31,9 @@ from basstler.upstream_reviews.action.branch import (
     ActionFile,
     ActionInstallation,
 )
-from basstler.upstream_reviews.action.read import (
-    ActionRead,
-)
 from basstler.upstream_reviews.action.run import ActionRun
-from basstler.upstream_reviews.exceptions import ActionUnavailable
-from basstler.upstream_reviews.request import (
-    UpstreamReadRequest,
-)
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its commands print through.
 """
@@ -65,27 +44,22 @@ This module's logger, which is also what its commands print through.
 
 class ActionExitCode(ExitCode):
     """
-    What ``read``'s exit status tells the skill.
+    What a command's exit status tells the caller.
     """
 
     SUCCESS = 0
     """
-    The report was printed.
+    The command did what it was asked.
     """
 
-    READ_FAILED = 1
+    GIT_COMMAND_FAILED = 1
     """
-    The read itself failed - the branch was never promoted, say - which is the answer.
+    The fork refused a push or a fetch.
     """
 
     USAGE = 2
     """
     The wrong arguments.
-    """
-
-    UNAVAILABLE = 3
-    """
-    The fork's Action could not answer, so the skill reads the upstream another way.
     """
 
 
@@ -105,11 +79,6 @@ class ActionCommand(StrEnum):
     STATUS = "status"
     """
     Print whether the Action branch is missing, stale or current.
-    """
-
-    READ = "read"
-    """
-    Request a read, wait for its result and print the report.
     """
 
     RUN = "run"
@@ -136,17 +105,6 @@ def _parse_arguments(argv: list[str] | None) -> argparse.Namespace:
             required=True,
             help="the basstler branch or release tag the workflow runs",
         )
-    read = commands.add_parser(ActionCommand.READ)
-    target = read.add_mutually_exclusive_group(required=True)
-    target.add_argument("--pull-request", type=int)
-    target.add_argument("--branch")
-    read.add_argument("--upstream", required=True, type=Repository.parse)
-    read.add_argument("--fork-owner", required=True)
-    read.add_argument("--failure-logs", action="store_true")
-    read.add_argument("--include-resolved", action="store_true")
-    read.add_argument(
-        "--timeout", type=float, default=480, help="seconds to wait for the run"
-    )
     run = commands.add_parser(ActionCommand.RUN)
     run.add_argument("--request", type=Path, default=Path(ActionFile.REQUEST))
     return parser.parse_args(argv)
@@ -161,38 +119,38 @@ def main(argv: list[str] | None = None) -> int:
     """
     arguments = _parse_arguments(argv)
     try:
-        git = GitCommandRunner(arguments.project_root)
+        git = (
+            GitCommandRunner(working_directory=arguments.project_root)
+            if arguments.command == ActionCommand.RUN
+            else GitCommandRunner.build_with_network_timeout(
+                working_directory=arguments.project_root
+            )
+        )
         if arguments.command == ActionCommand.RUN:
-            ActionRun(arguments.request, git, arguments.remote).publish_answer()
-            AbandonedRequests(git, arguments.remote).delete()
+            ActionRun(
+                request_file=arguments.request, git=git, remote=arguments.remote
+            ).publish_answer()
+            AbandonedRequests(git=git, remote=arguments.remote).delete()
             return 0
-        branch = RemoteBranch(GitHubRemote(git, arguments.remote), ActionBranch.NAME)
+        branch = RemoteBranch(
+            repository=GitHubRemote(git=git, location=arguments.remote),
+            name=ActionBranch.NAME,
+        )
         if arguments.command == ActionCommand.INSTALL:
-            installation = ActionInstallation(arguments.branch_or_tag)
-            changed = installation.install(branch)
+            installation = ActionInstallation(branch_or_tag=arguments.branch_or_tag)
+            changed = installation.install(branch=branch)
             logger.info(
                 f"{ActionBranch.NAME} on {branch.repository.description} "
                 f"{'now runs' if changed else 'already runs'} basstler {arguments.branch_or_tag}"
             )
             return 0
-        if arguments.command == ActionCommand.STATUS:
-            state, installed = ActionInstallation(arguments.branch_or_tag).state(branch)
-            logger.info(f"{state} {installed}" if installed else state)
-            return 0
-        action_read = ActionRead(
-            branch,
-            UpstreamReadRequest.from_arguments(arguments, arguments.upstream),
-            GitHubRestClient(),
-        )
-        commit = action_read.send()
-        result = action_read.wait(arguments.timeout, commit)
-        logger.info(result.report(action_read.request, arguments.include_resolved))
-    except ActionUnavailable as failure:
+        state, installed = ActionInstallation(
+            branch_or_tag=arguments.branch_or_tag
+        ).state(branch=branch)
+        logger.info(f"{state} {installed}" if installed else state)
+    except GitCommandFailed as failure:
         logger.error(failure)
-        return ActionExitCode.UNAVAILABLE
-    except (UpstreamReadError, GraphQLErrorsReturned, GitCommandFailed) as failure:
-        logger.error(failure)
-        return ActionExitCode.READ_FAILED
+        return ActionExitCode.GIT_COMMAND_FAILED
     return ActionExitCode.SUCCESS
 
 

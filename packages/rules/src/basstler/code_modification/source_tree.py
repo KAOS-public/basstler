@@ -15,7 +15,7 @@ from basstler.git.commit_tree import CommitTree
 # %% the tree
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SourceTree:
     """
     Every file of a tree and its content, by its path relative to the tree's root.
@@ -32,7 +32,7 @@ class SourceTree:
     """
 
     @classmethod
-    def read(cls, root: Path, paths: Iterable[Path]) -> SourceTree:
+    def read(cls, *, root: Path, paths: Iterable[Path]) -> SourceTree:
         """
         :param root: The directory the tree is read from.
         :param paths: The files to read, relative to *root*.
@@ -40,14 +40,14 @@ class SourceTree:
         """
         paths = tuple(paths)
         return cls(
-            {path: (root / path).read_bytes() for path in paths},
-            frozenset(
+            files={path: (root / path).read_bytes() for path in paths},
+            executable=frozenset(
                 path for path in paths if (root / path).stat().st_mode & stat.S_IXUSR
             ),
         )
 
     @classmethod
-    def from_commit(cls, tree: CommitTree) -> SourceTree:
+    def from_commit(cls, *, tree: CommitTree) -> SourceTree:
         """
         :param tree: A commit's files.
         :return: The tree of every file the commit holds.
@@ -55,25 +55,28 @@ class SourceTree:
         """
         files = tree.committed_files
         return cls(
-            {Path(path): file.content for path, file in files.items()},
-            frozenset(Path(path) for path, file in files.items() if file.is_executable),
+            files={Path(path): file.content for path, file in files.items()},
+            executable=frozenset(
+                Path(path) for path, file in files.items() if file.is_executable
+            ),
         )
 
     @classmethod
-    def of_directory(cls, root: Path) -> SourceTree:
+    def from_directory(cls, *, root: Path) -> SourceTree:
         """
         :param root: A directory.
         :return: The tree of every file under *root*.
         """
         return cls.read(
-            root,
-            sorted(
+            root=root,
+            paths=sorted(
                 path.relative_to(root) for path in root.rglob("*") if path.is_file()
             ),
         )
 
-    def with_files(
+    def change_files(
         self,
+        *,
         added: Mapping[Path, bytes],
         removed: Iterable[Path] = (),
         executable: Iterable[Path] = (),
@@ -92,11 +95,22 @@ class SourceTree:
             if path not in removed_paths
         }
         return SourceTree(
-            {**files, **added},
-            (self.executable - removed_paths) | frozenset(executable),
+            files={**files, **added},
+            executable=(self.executable - removed_paths) | frozenset(executable),
         )
 
-    def write(self, root: Path, previous: SourceTree) -> None:
+    def changed_paths(self, *, changed: SourceTree) -> set[Path]:
+        """
+        :param changed: This tree changed.
+        :return: The files added, removed or given other content.
+        """
+        return {
+            path
+            for path in self.files.keys() | changed.files.keys()
+            if self.files.get(path) != changed.files.get(path)
+        }
+
+    def write(self, *, root: Path, previous: SourceTree) -> None:
         """
         Turn the files *previous* describes under *root* into this tree, removing every
         directory that leaves empty.

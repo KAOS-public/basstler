@@ -3,9 +3,6 @@
 Changes since {{ outcome.start.reason }}.
 
 {% include "review_triage_summary.md.jinja" %}
-{% if outcome.viewed_files %}
-{{ outcome.viewed_files | length }} files you viewed as they are now are left out.
-{% endif %}
 
 
 {% if outcome.renames.identifier_renames %}
@@ -29,13 +26,23 @@ Renames applied - check them once here instead of in every file:
 Nothing.
 {% endfor %}
 
+{% if outcome.samples %}
+### Left for review as samples
+
+Mechanical, but left unviewed so you see each new name once:
+
+{% for sample in outcome.samples %}
+- `{{ sample.path }}`: `{{ sample.rename.old }}` → `{{ sample.rename.new }}`
+{% endfor %}
+
+{% endif %}
 ### Mechanical
 
 {% if outcome.mechanical_files %}
 | File | Change |
 | --- | --- |
 {% for file in outcome.mechanical_files %}
-| `{{ file.change.path }}`{% if file.change.previous_path %} (from `{{ file.change.previous_path }}`){% endif %} | {{ file.kinds | sort | join(", ") }} |
+| `{{ file.change.path }}`{% if file.change.previous_path %} (from `{{ file.change.previous_path }}`){% endif %} | {{ file.kinds | map(attribute="description") | sort | join(", ") }} |
 {% endfor %}
 {% else %}
 Nothing.
