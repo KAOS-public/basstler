@@ -19,7 +19,7 @@ tracks:
 - id: proofs
   name: 'Proofs and reasons: #304 to #311, continued in review-triage-coverage'
   wave: stack
-landed_item_count: 5
+landed_item_count: 6
 items:
 - id: triage-integration
   title: One branch with every open triage pull request, on main
@@ -99,20 +99,6 @@ items:
   recommended_model: opus
   kind: feature
   notes: 'Draft #308 at 0db6996c on #305.'
-- id: reviewer-workflow
-  title: Mark viewed for every reviewer, on their own schedule
-  track: viewed-state
-  branch: review-triage-reviewer-workflow
-  pull_request_number: 309
-  session: https://claude.ai/code/session_01JxHGiMaBTJPWdiw5tn4mNv
-  difficulty: intricate
-  depends_on: []
-  status: in progress
-  recommended_model: opus
-  kind: feature
-  notes: 'Draft #309 at aa77c9ae on #303: per-reviewer-viewed-marking (#262) ported onto the stack. The command
-    stays public for one reviewer''s own computer; the scheduled team caller is superseded by BasstlerHub''s
-    basstlerhub-review/team-viewed-state once that lands.'
 - id: reexported-imports
   title: Prove an import respelled to the module a re-export reads from
   track: proofs
@@ -147,7 +133,6 @@ items:
   session: https://claude.ai/code/session_01JxHGiMaBTJPWdiw5tn4mNv
   difficulty: intricate
   depends_on:
-  - reviewer-workflow
   - reproducing-definitions
   status: in progress
   recommended_model: opus
