@@ -1,0 +1,10 @@
+def show():
+    print(value)
+
+
+from math import e as value
+from math import pi as value
+from math import e as value
+
+show()
+from math import e as value

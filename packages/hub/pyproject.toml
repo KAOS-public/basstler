@@ -12,8 +12,8 @@ authors = [{name = "Abdelrhman Bassiouny", email = "bido.bassuny@gmail.com"}]
 dynamic = ["version", "dependencies"]
 
 [project.urls]
-"Source" = "https://github.com/KAOS-repositories/basstler"
-"Bug Tracker" = "https://github.com/KAOS-repositories/basstler/issues"
+"Source" = "https://github.com/KAOS-public/basstler"
+"Bug Tracker" = "https://github.com/KAOS-public/basstler/issues"
 
 # What a maintenance pass runs once it has closed pull requests whose work landed upstream:
 # `basstler.maintenance.landed_closing_follow_up` loads this group, so the pass never imports
@@ -36,7 +36,7 @@ raw-options = {root = "../.."}
 family = "basstler"
 dependencies = [
     "cyclopts>=5.3",
-    "pyyaml>=6",
+    "pyyaml>=6.0.1",
     "basstler-core",
     "basstler-git",
     "basstler-github",
@@ -45,6 +45,7 @@ dependencies = [
     "basstler-stack",
     "basstler-plan",
     "basstler-notes",
+    "basstler-recommender",
 ]
 
 [tool.hatch.build.targets.wheel]
@@ -56,17 +57,29 @@ packages = ["src/basstler"]
 "../../LICENSE" = "LICENSE"
 "../../NOTICE" = "NOTICE"
 
+# What this distribution's tests read in the repository besides its own areas;
+# `basstler.affected_tests join-reads` names a recorded read none of these covers.
+[tool.basstler.suite-reads]
+paths = [
+    ".claude/basstler",
+    ".github/workflows",
+    "node_modules",
+    "plugin/hooks",
+    "plugin/skills",
+]
+
 # What this distribution's tests need besides itself.
 [dependency-groups]
 dev = [
-    "pytest",
-    "pytest-xdist",
-    "playwright",
+    "pytest>=9.1",
+    "pytest-xdist>=3.5",
+    "playwright>=1.61",
     "basstler-core",
     "basstler-git",
     "basstler-github",
     "basstler-notes",
     "basstler-plan",
+    "basstler-recommender",
     "basstler-reviews",
     "basstler-review-triage",
     "basstler-stack",

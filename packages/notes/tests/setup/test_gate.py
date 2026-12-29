@@ -20,7 +20,7 @@ def test_a_skill_is_named_as_a_session_invokes_it(skill: type[BasstlerSkill]):
     """
     _, bound, _ = gate_app.parse_args([GateOption.SKILL, skill.skill_name])
 
-    assert BasstlerSkill.named(bound.arguments["skill"]) is skill
+    assert BasstlerSkill.named(skill_name=bound.arguments["skill"]) is skill
 
 
 def test_a_name_no_skill_has_is_refused():
@@ -28,6 +28,6 @@ def test_a_name_no_skill_has_is_refused():
     Asking for a skill the gate does not know is a usage error naming it.
     """
     with pytest.raises(UnknownSkillError) as refusal:
-        BasstlerSkill.named("no-such-skill")
+        BasstlerSkill.named(skill_name="no-such-skill")
 
     assert refusal.value.skill_name == "no-such-skill"

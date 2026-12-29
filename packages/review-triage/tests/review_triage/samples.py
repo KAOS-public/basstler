@@ -12,9 +12,11 @@ from typing import Any
 from basstler.class_property import classproperty
 from basstler.git.commit_range import FileVersions
 from basstler.review_triage.definitions import DefinitionIndex, SourceDefinitions
+from basstler.text_file import TextFile
+
+from basstler.locations import FileSuffix, PathEnumeration
 
 from basstler_testing.constants.paths import DatasetLocation
-from basstler.text_file import TextFile
 
 # %% one file in two versions
 
@@ -24,21 +26,41 @@ class FileSample(StrEnum):
     A file in a base and a head version, by the directory holding both.
     """
 
+    BASH_AND_UTF_8_FIXES = "bash-and-utf-8-fixes"
+    BASH_POSIX_PATH_AND_UTF_8_FIXES = "bash-posix-path-and-utf-8-fixes"
     BEHAVIOUR_CHANGED = "behaviour-changed"
     CODE_REFORMATTED = "code-reformatted"
+    CONDITIONAL_IMPORT_MOVED = "conditional-import-moved"
     CONFLICT_MARKERS = "conflict-markers"
     DOCSTRING_REFLOWED = "docstring-reflowed"
     DOCSTRING_REWORDED = "docstring-reworded"
     DOCUMENTATION_IMPORT_MOVED = "documentation-import-moved"
-    DOCUMENTED_RECEIVER_BINDS_DIFFERENTLY = "documented-receiver-binds-differently"
     DOCUMENTATION_REFLOWED = "documentation-reflowed"
     DOCUMENTATION_RENAMED = "documentation-renamed"
+    EXPORTED_IMPORT_REMOVED = "exported-import-removed"
+    FILE_URI_AND_UTF_8_FIXES = "file-uri-and-utf-8-fixes"
+    GUARDED_IMPORT_REMOVED = "guarded-import-removed"
     IDENTIFIER_RENAMED = "identifier-renamed"
     IDENTITY_DECORATOR_ADDED = "identity-decorator-added"
     IMPORT_ADDED_FROM_OTHER_MODULE = "import-added-from-other-module"
     IMPORT_ADDED_UNDER_STAR_IMPORT = "import-added-under-star-import"
     IMPORT_ADDED_UNUSED = "import-added-unused"
-    IMPORT_REMOVED_UNUSED = "import-removed-unused"
+    IMPORT_HIDING_BUILTIN_ADDED = "import-hiding-builtin-added"
+    IMPORT_HIDING_DEFINITION_ADDED = "import-hiding-definition-added"
+    IMPORT_MOVED_ABOVE_CLASS_DOCSTRING = "import-moved-above-class-docstring"
+    IMPORT_MOVED_ABOVE_DOCSTRING = "import-moved-above-docstring"
+    IMPORT_MOVED_ABOVE_FUTURE = "import-moved-above-future"
+    IMPORT_MOVED_BELOW_CALL = "import-moved-below-call"
+    IMPORT_MOVED_BELOW_USE = "import-moved-below-use"
+    IMPORT_MOVED_BETWEEN_ASSIGNMENTS = "import-moved-between-assignments"
+    IMPORT_MOVED_BETWEEN_LOCAL_NAMES = "import-moved-between-local-names"
+    IMPORT_MOVED_INTO_CONDITION = "import-moved-into-condition"
+    IMPORT_MOVED_PAST_ASSIGNMENT = "import-moved-past-assignment"
+    IMPORT_MOVED_PAST_UNRELATED_CODE = "import-moved-past-unrelated-code"
+    IMPORT_OF_ASSIGNED_NAME_MOVED_OUT_OF_CONDITION = (
+        "import-of-assigned-name-moved-out-of-condition"
+    )
+    IMPORT_REPLACING_ASSIGNMENT_REMOVED = "import-replacing-assignment-removed"
     IMPORT_SOURCE_CHANGED = "import-source-changed"
     IMPORTS_REORDERED = "imports-reordered"
     KEYWORD_ARGUMENTS_ADDED = "keyword-arguments-added"
@@ -51,6 +73,7 @@ class FileSample(StrEnum):
     KEYWORD_ONLY_PARAMETERS = "keyword-only-parameters"
     MODULE_DOCUMENTATION_AND_CODE_CHANGED = "module-documentation-and-code-changed"
     MODULE_DOCUMENTATION_REWORDED = "module-documentation-reworded"
+    POSIX_PATH_AND_UTF_8_FIXES = "posix-path-and-utf-8-fixes"
     RECEIVER_BINDS_DIFFERENTLY = "receiver-binds-differently"
     RECEIVER_OVERRIDES_INCOMPATIBLE = "receiver-overrides-incompatible"
     RECEIVER_REBOUND_OUT_OF_ORDER = "receiver-rebound-out-of-order"
@@ -59,14 +82,31 @@ class FileSample(StrEnum):
     RECEIVER_TYPE_INFERRED = "receiver-type-inferred"
     RECEIVER_TYPE_REASSIGNED = "receiver-type-reassigned"
     RECEIVER_TYPE_UNKNOWN = "receiver-type-unknown"
+    REEXPORT_REMOVED = "reexport-removed"
     RELATIVE_IMPORT_MOVED = "relative-import-moved"
+    REPEATED_IMPORT_ADDED_ABOVE_CALL = "repeated-import-added-above-call"
+    REPEATED_IMPORT_ADDED_ABOVE_USE = "repeated-import-added-above-use"
+    REPEATED_IMPORT_MOVED_ABOVE_USE = "repeated-import-moved-above-use"
+    SAME_NAME_IMPORTS_SWAPPED = "same-name-imports-swapped"
+    STAR_AND_NAMED_IMPORT_SWAPPED = "star-and-named-import-swapped"
+    STAR_IMPORTS_SWAPPED = "star-imports-swapped"
+    STAR_IMPORT_ADDED_AFTER_DEFINITION = "star-import-added-after-definition"
+    STAR_IMPORT_ADDED_AFTER_NAMED = "star-import-added-after-named"
+    STAR_IMPORT_KEPT = "star-import-kept"
+    STAR_IMPORT_MOVED_PAST_DEFINITION = "star-import-moved-past-definition"
+    STAR_IMPORT_REPLACED_BY_NAMED = "star-import-replaced-by-named"
     STRING_LITERAL_RENAMED = "string-literal-renamed"
+    SUBMODULE_IMPORTS_REORDERED = "submodule-imports-reordered"
+    SUBMODULE_IMPORT_ALIASED = "submodule-import-aliased"
+    SUPPRESSED_IMPORT_MOVED_OUT = "suppressed-import-moved-out"
     TEMPLATE_RENAMED = "template-renamed"
+    UNREAD_IMPORT_MOVED_OUT_OF_CONDITION = "unread-import-moved-out-of-condition"
+    UNREAD_IMPORT_MOVED_OUT_OF_ELSE = "unread-import-moved-out-of-else"
+    UNREAD_IMPORT_MOVED_OUT_OF_FINALLY_TRY = "unread-import-moved-out-of-finally-try"
+    UNREAD_IMPORT_MOVED_OUT_OF_HANDLER = "unread-import-moved-out-of-handler"
+    UNUSED_IMPORT_REMOVED = "unused-import-removed"
+    USED_IMPORT_REMOVED = "used-import-removed"
     UTF_8_AND_TREE_REMOVAL_FIXES = "utf-8-and-tree-removal-fixes"
-    BASH_AND_UTF_8_FIXES = "bash-and-utf-8-fixes"
-    POSIX_PATH_AND_UTF_8_FIXES = "posix-path-and-utf-8-fixes"
-    BASH_POSIX_PATH_AND_UTF_8_FIXES = "bash-posix-path-and-utf-8-fixes"
-    FILE_URI_AND_UTF_8_FIXES = "file-uri-and-utf-8-fixes"
     UTF_8_FIX_AND_CODE_CHANGED = "utf-8-fix-and-code-changed"
     UTF_8_FIX_PARTIAL = "utf-8-fix-partial"
     UTF_8_FIX_REFORMATTED = "utf-8-fix-reformatted"
@@ -80,24 +120,18 @@ class FileSample(StrEnum):
 
     def change(self) -> FileVersions:
         """
-        :return: The change from the base to the head version, at a path with the head
-            version's suffix.
+        :return: The change from the base to the head version, at a path with their
+            suffix, ``.txt`` aside: a Python file ruff would refuse ends in ``.py.txt``.
         """
         base = next(self.directory.glob("base.*"))
         head = next(self.directory.glob("head.*"))
         return FileVersions(
-            PurePosixPath(f"sample{head.suffix}"),
-            base_text=TextFile(base).read(),
-            head_text=TextFile(head).read(),
+            path=PurePosixPath(
+                f"sample{PurePosixPath(base.name.removesuffix(FileSuffix.TEXT)).suffix}"
+            ),
+            base_text=TextFile(path=base).read(),
+            head_text=TextFile(path=head).read(),
         )
-
-    def head_line(self, code: str) -> int:
-        """
-        :param code: A line of the head version, without its indentation.
-        :return: The number of the first line of the head version reading so.
-        """
-        lines = [line.strip() for line in self.change().head_text.splitlines()]
-        return lines.index(code) + 1
 
     def base_definitions(self) -> DefinitionIndex:
         """
@@ -109,14 +143,10 @@ class FileSample(StrEnum):
             *sorted(self.directory.glob("other_*.py")),
         ]
         return DefinitionIndex(
-            SourceDefinitions(tuple(TextFile(file).read() for file in files))
+            search=SourceDefinitions(
+                texts=tuple(TextFile(path=file).read() for file in files)
+            )
         )
-
-
-SIGNATURE_DEFINITIONS = DatasetLocation.REVIEW_TRIAGE / "signatures" / "definitions.py"
-"""
-The file whose definitions the signature suite reads.
-"""
 
 
 # %% pull request descriptions
@@ -135,7 +165,7 @@ class DescriptionSample(StrEnum):
         """
         :return: The description.
         """
-        return TextFile(DatasetLocation.REVIEW_TRIAGE / self).read()
+        return TextFile(path=DatasetLocation.REVIEW_TRIAGE / self).read()
 
 
 # %% scopes
@@ -153,10 +183,21 @@ class ScopeSample(StrEnum):
         """
         :return: The module's text.
         """
-        return TextFile(DatasetLocation.REVIEW_TRIAGE / "scopes" / self).read()
+        return TextFile(path=DatasetLocation.REVIEW_TRIAGE / "scopes" / self).read()
 
 
 # %% the pull request
+
+
+class SampleTreeSide(StrEnum):
+    """
+    The directory of a sample pull request holding one of its two trees, or the tree
+    making only its mechanical changes.
+    """
+
+    BASE = "base"
+    HEAD = "head"
+    MECHANICAL = "mechanical"
 
 
 class SampleTrees(StrEnum):
@@ -171,6 +212,20 @@ class SampleTrees(StrEnum):
         """
         raise NotImplementedError
 
+    @classproperty
+    def base_tree(cls) -> SampleTrees:
+        """
+        The sample's base tree.
+        """
+        return cls(SampleTreeSide.BASE)
+
+    @classproperty
+    def head_tree(cls) -> SampleTrees:
+        """
+        The sample's head tree.
+        """
+        return cls(SampleTreeSide.HEAD)
+
     @property
     def path(self) -> Path:
         """
@@ -180,19 +235,30 @@ class SampleTrees(StrEnum):
 
     def files(self) -> dict[Path, str]:
         """
-        :return: The content of each file of this tree, by its path in the tree.
+        :return: The content of each file of this tree, by its path in the tree; a
+            Python file ruff would refuse ends in ``.py.txt``, read without ``.txt``.
         """
         return {
-            file.relative_to(self.path): TextFile(file).read()
+            self.path_in_tree(file=file): TextFile(path=file).read()
             for file in self.path.rglob("*")
             if file.is_file()
         }
+
+    def path_in_tree(self, *, file: Path) -> Path:
+        """
+        :param file: A file of this tree.
+        :return: Its path in the tree, ``.txt`` left out after ``.py``.
+        """
+        path = file.relative_to(self.path)
+        if path.name.endswith(FileSuffix.PYTHON + FileSuffix.TEXT):
+            return path.with_name(path.name.removesuffix(FileSuffix.TEXT))
+        return path
 
     def payload(self) -> Any:
         """
         :return: The part's JSON, parsed.
         """
-        return json.loads(TextFile(self.path).read())
+        return json.loads(TextFile(path=self.path).read())
 
 
 class PullRequestSample(SampleTrees):
@@ -201,14 +267,31 @@ class PullRequestSample(SampleTrees):
     report.
     """
 
-    BASE_TREE = "base"
-    HEAD_TREE = "head"
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
     PAYLOAD = "pull-request.json"
     REPORT = "report.md"
 
     @classproperty
     def directory_name(cls) -> str:
         return "pull-request"
+
+
+# %% an import respelled to another module that still exists
+
+
+class ModuleNameKeptSample(SampleTrees):
+    """
+    A pull request respelling an import to another module binding another object of the
+    same name, while the module it imported from stays.
+    """
+
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
+
+    @classproperty
+    def directory_name(cls) -> str:
+        return "module-name-kept"
 
 
 # %% the module move
@@ -219,8 +302,8 @@ class ModuleMoveSample(SampleTrees):
     A pull request moving a module into a subpackage and importing it from there.
     """
 
-    BASE_TREE = "base"
-    HEAD_TREE = "head"
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
 
     @classproperty
     def directory_name(cls) -> str:
@@ -236,8 +319,8 @@ class PackageRootMoveSample(SampleTrees):
     that is not a package, leaving its modules' dotted paths as they were.
     """
 
-    BASE_TREE = "base"
-    HEAD_TREE = "head"
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
 
     @classproperty
     def directory_name(cls) -> str:
@@ -253,8 +336,8 @@ class AmbiguousPackageInitializersSample(SampleTrees):
     ``__init__.py`` files git pairs with each other in no meaningful order.
     """
 
-    BASE_TREE = "base"
-    HEAD_TREE = "head"
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
 
     @classproperty
     def directory_name(cls) -> str:
@@ -270,8 +353,8 @@ class DefinitionMoveSample(SampleTrees):
     one it adds, and importing them from there.
     """
 
-    BASE_TREE = "base"
-    HEAD_TREE = "head"
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
 
     @classproperty
     def directory_name(cls) -> str:
@@ -284,8 +367,8 @@ class DefinitionMoveAgainstRenameSample(SampleTrees):
     old name to another module.
     """
 
-    BASE_TREE = "base"
-    HEAD_TREE = "head"
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
 
     @classproperty
     def directory_name(cls) -> str:
@@ -298,12 +381,27 @@ class DefinitionMoveAndRenameSample(SampleTrees):
     from there by that name.
     """
 
-    BASE_TREE = "base"
-    HEAD_TREE = "head"
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
+    EDITED_LABELS = "variants/edited_labels.py"
 
     @classproperty
     def directory_name(cls) -> str:
         return "definition-move-and-rename"
+
+
+class AttributeInheritedInHeadSample(SampleTrees):
+    """
+    A pull request dropping a method from a class that now inherits it, while the class
+    adds a method of another name.
+    """
+
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
+
+    @classproperty
+    def directory_name(cls) -> str:
+        return "attribute-inherited-in-head"
 
 
 class DefinitionMovePackageRootSample(SampleTrees):
@@ -312,8 +410,8 @@ class DefinitionMovePackageRootSample(SampleTrees):
     a directory that is not a package, and importing it from there relatively.
     """
 
-    BASE_TREE = "base"
-    HEAD_TREE = "head"
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
 
     @classproperty
     def directory_name(cls) -> str:
@@ -326,8 +424,8 @@ class DefinitionMoveNamespacePackageSample(SampleTrees):
     a namespace package, which has no initializer, and importing it from its new module.
     """
 
-    BASE_TREE = "base"
-    HEAD_TREE = "head"
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
 
     @classproperty
     def directory_name(cls) -> str:
@@ -337,22 +435,28 @@ class DefinitionMoveNamespacePackageSample(SampleTrees):
 class AttributeMoveSample(SampleTrees):
     """
     A pull request moving an enumeration member into a class of a module it adds, and
-    reading the member from there; its variants each change the class it moves into.
+    reading the member from there; its variants each replace or add one file.
     """
 
-    BASE_TREE = "base"
-    HEAD_TREE = "head"
-    OTHER_VALUE = "variants/other_value.py"
-    OTHER_BASE = "variants/other_base.py"
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
     ADDED_METHOD = "variants/added_method.py"
-    RE_EXPORTING_USER = "variants/re_exporting_user.py"
+    FUNCTION_RESULT_READER = "variants/function_result_reader.py"
     LOCATIONS_WITH_METHOD_BASE = "variants/locations_with_method_base.py"
     LOCATIONS_WITH_METHOD_HEAD = "variants/locations_with_method_head.py"
-    UNMOVED_FILE_NAME_READER = "variants/unmoved_file_name_reader.py"
+    LOCATIONS_WITH_ROOT_BASE = "variants/locations_with_root_base.py"
+    LOCATIONS_WITH_ROOT_HEAD = "variants/locations_with_root_head.py"
     MOVED_FILE_NAME_READER_BASE = "variants/moved_file_name_reader_base.py"
     MOVED_FILE_NAME_READER_HEAD = "variants/moved_file_name_reader_head.py"
+    MOVED_WITH_OTHER_DIRECTORY = "variants/moved_with_other_directory.py"
+    MOVED_WITH_OTHER_ROOT = "variants/moved_with_other_root.py"
+    MOVED_WITHOUT_DIRECTORY = "variants/moved_without_directory.py"
+    OTHER_BASE = "variants/other_base.py"
     OTHER_LOSER_BASE = "variants/other_loser_base.py"
     OTHER_LOSER_HEAD = "variants/other_loser_head.py"
+    OTHER_VALUE = "variants/other_value.py"
+    RE_EXPORTING_USER = "variants/re_exporting_user.py"
+    UNMOVED_FILE_NAME_READER = "variants/unmoved_file_name_reader.py"
 
     @classproperty
     def directory_name(cls) -> str:
@@ -365,8 +469,8 @@ class DefinitionMoveSameModulePathSample(SampleTrees):
     it adds in a package kept under ``packages/``.
     """
 
-    BASE_TREE = "base"
-    HEAD_TREE = "head"
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
 
     @classproperty
     def directory_name(cls) -> str:
@@ -379,12 +483,84 @@ class SubclassSubstitutionSourceLayoutSample(SampleTrees):
     ``src/``, importing both classes relatively.
     """
 
-    BASE_TREE = "base"
-    HEAD_TREE = "head"
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
 
     @classproperty
     def directory_name(cls) -> str:
         return "subclass-substitution-source-layout"
+
+
+class DocumentedConstantMoveSample(SampleTrees):
+    """
+    A pull request moving a constant and the docstring below it into a module it adds.
+    """
+
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
+
+    @classproperty
+    def directory_name(cls) -> str:
+        return "documented-constant-move"
+
+
+class DefinitionMoveEditedSample(SampleTrees):
+    """
+    A pull request moving two classes into another module, which rewords its module
+    docstring, gains a section header and rewords one moved class's docstring.
+    """
+
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
+    MECHANICAL_TREE = SampleTreeSide.MECHANICAL
+    """
+    The tree making only the mechanical changes: the classes moved, unchanged, and the
+    module documentation reworded.
+    """
+
+    @classproperty
+    def directory_name(cls) -> str:
+        """
+        The directory holding the edited-move sample.
+        """
+        return "definition-move-edited"
+
+
+class RenameMixedSample(SampleTrees):
+    """
+    A pull request renaming two methods across two modules, rewrapping the line the
+    longer name makes too long, and changing a default value.
+    """
+
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
+    MECHANICAL_TREE = SampleTreeSide.MECHANICAL
+    """
+    The tree making only the renames and the rewrap.
+    """
+
+    @classproperty
+    def directory_name(cls) -> str:
+        """
+        The directory holding the mixed-rename sample.
+        """
+        return "rename-mixed"
+
+
+class RenameSampledSample(SampleTrees):
+    """
+    A pull request only renaming two methods across two modules, both defined in one.
+    """
+
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
+
+    @classproperty
+    def directory_name(cls) -> str:
+        """
+        The directory holding the sampled-rename sample.
+        """
+        return "rename-sampled"
 
 
 class DefinitionMoveFromMovedModuleSample(SampleTrees):
@@ -392,8 +568,8 @@ class DefinitionMoveFromMovedModuleSample(SampleTrees):
     A pull request moving a module and, out of it, one class into a module it adds.
     """
 
-    BASE_TREE = "base"
-    HEAD_TREE = "head"
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
 
     @classproperty
     def directory_name(cls) -> str:
@@ -406,8 +582,8 @@ class SubclassSubstitutionSample(SampleTrees):
     switching to the subclass and another keeping the class.
     """
 
-    BASE_TREE = "base"
-    HEAD_TREE = "head"
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
 
     @classproperty
     def directory_name(cls) -> str:
@@ -421,8 +597,8 @@ class BindingRenameSample(SampleTrees):
     a string literal.
     """
 
-    BASE_TREE = "base"
-    HEAD_TREE = "head"
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
 
     @classproperty
     def directory_name(cls) -> str:
@@ -439,8 +615,8 @@ class AttributeRenameSample(SampleTrees):
     alike.
     """
 
-    BASE_TREE = "base"
-    HEAD_TREE = "head"
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
 
     @classproperty
     def directory_name(cls) -> str:
@@ -450,62 +626,90 @@ class AttributeRenameSample(SampleTrees):
         return "attribute-rename"
 
 
-# %% the base branch merged after a review
+# %% the dataset's other files
 
 
-class BaseBranchMergeSample(SampleTrees):
+class ReviewTriageDataset(PathEnumeration):
     """
-    A pull request reviewed once, then merging an update of its base branch and changing
-    one file again.
-    """
-
-    BASE_TREE = "base"
-    """
-    The files of the base branch the pull request started from.
+    The files and directories of the review triage dataset that are no sample's trees.
     """
 
-    REVIEWED_TREE = "reviewed"
+    SECTIONED_BOARD = DatasetLocation.REVIEW_TRIAGE / "definition-move-sectioned"
     """
-    The files the pull request had changed when it was reviewed.
-    """
-
-    BASE_BRANCH_UPDATE = "base-branch-update"
-    """
-    The files the base branch changed after the review.
+    Versions of the definition-move sample's board module that hold section headers.
     """
 
-    HEAD_TREE = "head"
+    TEMPLATE_REINDENTED = (
+        DatasetLocation.REVIEW_TRIAGE / "template-renamed" / "reindented.py.jinja"
+    )
     """
-    The files the pull request changed after merging the update.
-    """
-
-    REVIEWS = "reviews.json"
-    """
-    The pull request's reviews as REST lists them, each ``commit_id`` naming a
-    :class:`ReviewedHistory` commit by its field.
+    The renamed template's head version, its renamed line also indented.
     """
 
-    AUTHENTICATED_USER = "authenticated-user.json"
+    RULE_SETTINGS = DatasetLocation.REVIEW_TRIAGE / "rules"
     """
-    The account the credential belongs to, as REST describes it.
+    The checkouts, each holding a ``pyproject.toml``, the rule settings are read from.
     """
 
-    @classproperty
-    def directory_name(cls) -> str:
-        return "base-branch-merge"
+    SIGNATURE_DEFINITIONS = (
+        DatasetLocation.REVIEW_TRIAGE / "signatures" / "definitions.py"
+    )
+    """
+    The file whose definitions the signature suite reads.
+    """
 
 
-SECTIONED_BOARD = DatasetLocation.REVIEW_TRIAGE / "definition-move-sectioned"
-"""
-Versions of the definition-move sample's board module that hold section headers.
-"""
+class MarkdownSample(PathEnumeration):
+    """
+    The versions of a Markdown document with python code blocks, and the definitions
+    their code blocks call.
+    """
 
-TEMPLATE_REINDENTED = (
-    DatasetLocation.REVIEW_TRIAGE / "template-renamed" / "reindented.py.jinja"
-)
-"""
-The renamed template's head version, its renamed line also indented.
-"""
+    BASE = DatasetLocation.REVIEW_TRIAGE / "markdown-code-blocks" / "base.md"
+    """
+    The base version.
+    """
+
+    HEAD = DatasetLocation.REVIEW_TRIAGE / "markdown-code-blocks" / "head.md"
+    """
+    A head version passing the code blocks' arguments by keyword.
+    """
+
+    HEAD_SWAPPED = (
+        DatasetLocation.REVIEW_TRIAGE / "markdown-code-blocks" / "head-swapped.md"
+    )
+    """
+    A head version naming other parameters than the ones the call bound its arguments
+    to.
+    """
+
+    HEAD_PROSE_CHANGED = (
+        DatasetLocation.REVIEW_TRIAGE / "markdown-code-blocks" / "head-prose-changed.md"
+    )
+    """
+    A head version rewording the prose.
+    """
+
+    HEAD_UNPARSABLE = (
+        DatasetLocation.REVIEW_TRIAGE / "markdown-code-blocks" / "head-unparsable.md"
+    )
+    """
+    A head version whose code block does not parse.
+    """
+
+    HEAD_BLOCK_ADDED = (
+        DatasetLocation.REVIEW_TRIAGE / "markdown-code-blocks" / "head-block-added.md"
+    )
+    """
+    A head version adding a code block.
+    """
+
+    DEFINITIONS = (
+        DatasetLocation.REVIEW_TRIAGE / "markdown-code-blocks" / "definitions.py"
+    )
+    """
+    The definitions the code blocks call.
+    """
 
 
 # %% the workspace packages plan
@@ -518,33 +722,15 @@ class WorkspacePackagesSample(SampleTrees):
     """
 
     BASE_TREE = "base"
+    """
+    The single package.
+    """
+
     HEAD_TREE = "head"
+    """
+    The package split.
+    """
 
     @classproperty
     def directory_name(cls) -> str:
         return "workspace-packages"
-
-
-# %% rule settings
-
-RULE_SETTINGS = DatasetLocation.REVIEW_TRIAGE / "rules"
-"""
-The checkouts, each holding a ``pyproject.toml``, the rule settings are read from.
-"""
-
-
-class AttributeInheritedInHeadSample(SampleTrees):
-    """
-    A pull request dropping a method from a class that now inherits it, while the class
-    adds a method of another name.
-    """
-
-    BASE_TREE = "base"
-    HEAD_TREE = "head"
-
-    @classproperty
-    def directory_name(cls) -> str:
-        """
-        The directory holding the attribute-inherited-in-head sample.
-        """
-        return "attribute-inherited-in-head"

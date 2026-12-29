@@ -7,15 +7,19 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
+from pathlib import Path
 
 from basstler.exit_codes import StackExitCode
 from basstler.git.commands import GitCommandRunner
+from basstler.git.commit import GitCommit
 from basstler.stack.checkout import CurrentCheckout, GitArgument
+from basstler.stack.exceptions import HistoryCutOff
 from basstler.stack.model import Stack
 from basstler.stack.settings import Configuration
+from basstler.git.command_options import GitOption
 from basstler.standard_streams import StandardStreamHandler
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -36,7 +40,7 @@ class CommitMoveAction(StrEnum):
     """Integrate a moved parent and publish the result - a merge and a push together."""
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ProposedCommitMove:
     """Commits a caller proposes to move onto a branch, before anything is run."""
 
@@ -51,6 +55,18 @@ class ProposedCommitMove:
 
     destination_remote: str
     """The remote holding the destination branch."""
+
+    detached_commit: GitCommit | None = None
+    """The commit that would move where it is checked out on no branch, ``None`` where
+    :attr:`source` is what is checked out."""
+
+    @property
+    def moving_reference(self) -> str:
+        """:return: The reference naming the commit that would move, a branch's in full,
+        so a tag of the same name is not taken for it."""
+        if self.detached_commit is None:
+            return f"{GitArgument.BRANCH_REFERENCES}/{self.source}"
+        return self.detached_commit.object_hash
 
 
 class RefusalReason(StrEnum):
@@ -73,7 +89,7 @@ class RefusalReason(StrEnum):
     """A child would become an ancestor of its own parent, which GitHub reads as merged."""
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CommitMoveRefusal:
     """One reason a proposed move must not be made."""
 
@@ -84,7 +100,7 @@ class CommitMoveRefusal:
     """What is wrong, in terms of the branches the caller named."""
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CommitMoveChecks:
     """Checks a proposed move against the checkout it would run in.
 
@@ -99,22 +115,41 @@ class CommitMoveChecks:
     """The branch actually checked out, whose content a push would move."""
 
     is_ancestor: Callable[[str, str], bool]
-    """Maps a candidate ancestor branch and a descendant branch to whether the first is
-    contained in the second; injected so the checks are testable without git."""
+    """Maps a candidate ancestor branch and the reference of a descendant to whether the
+    first is contained in the second; injected so the checks are testable without git."""
 
     @classmethod
-    def of_checkout(cls, stack: Stack) -> CommitMoveChecks:
+    def from_checkout(cls, *, stack: Stack) -> CommitMoveChecks:
         """:param stack: The stack the branches belong to.
         :return: The checks against the branch this checkout has checked out."""
-        return cls(
+        return cls.asking_git(
             stack=stack,
+            git=GitCommandRunner(working_directory=Path.cwd()),
             checked_out_branch=CurrentCheckout.output(
-                GitArgument.BRANCH, GitArgument.SHOW_CURRENT
+                GitArgument.BRANCH, GitOption.SHOW_CURRENT
             ),
-            is_ancestor=CurrentCheckout.ancestry_predicate(stack.configuration),
         )
 
-    def refusals(self, move: ProposedCommitMove) -> list[CommitMoveRefusal]:
+    @classmethod
+    def asking_git(
+        cls, *, stack: Stack, git: GitCommandRunner, checked_out_branch: str
+    ) -> CommitMoveChecks:
+        """
+        :param stack: The stack the branches belong to.
+        :param git: The checkout asked which branch contains which.
+        :param checked_out_branch: The branch whose content a push would move.
+        :return: The checks answered by that checkout.
+        """
+        ancestry = BranchAncestry(configuration=stack.configuration, git=git)
+        return cls(
+            stack=stack,
+            checked_out_branch=checked_out_branch,
+            is_ancestor=lambda candidate, descendant: ancestry.is_ancestor(
+                candidate=candidate, descendant=descendant
+            ),
+        )
+
+    def refusals(self, *, move: ProposedCommitMove) -> list[CommitMoveRefusal]:
         """Every reason the move must not be made.
 
         All of them are reported together: fixing one and re-running to discover the next
@@ -124,34 +159,34 @@ class CommitMoveChecks:
         :return: The refusals, empty when the move is safe.
         """
         found = []
-        if move.source != self.checked_out_branch:
+        if move.detached_commit is None and move.source != self.checked_out_branch:
             found.append(
                 CommitMoveRefusal(
-                    RefusalReason.NOT_CHECKED_OUT,
-                    f"'{move.source}' is not checked out; '{self.checked_out_branch}' is, "
+                    reason=RefusalReason.NOT_CHECKED_OUT,
+                    explanation=f"'{move.source}' is not checked out; '{self.checked_out_branch}' is, "
                     f"and its content is what would move",
                 )
             )
         if move.source != move.destination:
             found.append(
                 CommitMoveRefusal(
-                    RefusalReason.MISMATCHED_BRANCH_NAMES,
-                    f"this would move '{move.source}' onto '{move.destination}'; the "
+                    reason=RefusalReason.MISMATCHED_BRANCH_NAMES,
+                    explanation=f"this would move '{move.source}' onto '{move.destination}'; the "
                     f"source and the destination must be the same branch",
                 )
             )
         if move.destination_remote != self.stack.configuration.fork_remote:
             found.append(
                 CommitMoveRefusal(
-                    RefusalReason.NOT_THE_FORK,
-                    f"'{move.destination_remote}' is not the fork remote "
+                    reason=RefusalReason.NOT_THE_FORK,
+                    explanation=f"'{move.destination_remote}' is not the fork remote "
                     f"'{self.stack.configuration.fork_remote}'",
                 )
             )
-        found.extend(self._false_merges(move))
+        found.extend(self._false_merges(move=move))
         return found
 
-    def _false_merges(self, move: ProposedCommitMove) -> list[CommitMoveRefusal]:
+    def _false_merges(self, *, move: ProposedCommitMove) -> list[CommitMoveRefusal]:
         """The children of the destination this move would make GitHub call merged.
 
         :param move: The proposed move.
@@ -159,23 +194,23 @@ class CommitMoveChecks:
         """
         return [
             CommitMoveRefusal(
-                RefusalReason.FALSE_MERGE,
-                f"'{child.name}' is already contained in '{move.source}', so this would "
+                reason=RefusalReason.FALSE_MERGE,
+                explanation=f"'{child.name}' is already contained in '{move.source}', so this would "
                 f"make it an ancestor of its own parent '{move.destination}' and GitHub "
                 f"would close pull request #{child.pull_request_number} as merged",
             )
             for child in self.stack.branches
             if child.parent == move.destination
-            and self.is_ancestor(child.name, move.source)
+            and self.is_ancestor(child.name, move.moving_reference)
         ]
 
-    def print_verdict(self, move: ProposedCommitMove) -> StackExitCode:
+    def print_verdict(self, *, move: ProposedCommitMove) -> StackExitCode:
         """Print whether a move may be made, and every reason it may not.
 
         :param move: The proposed move.
         :return: Success when the move is clear, refusal otherwise.
         """
-        refusals = self.refusals(move)
+        refusals = self.refusals(move=move)
         if not refusals:
             logger.info(
                 f"{move.action} {move.source} onto "
@@ -190,7 +225,7 @@ class CommitMoveChecks:
 # %% asking git what contains what
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class BranchAncestry:
     """
     Answers containment questions about the fork's branches.
@@ -209,10 +244,20 @@ class BranchAncestry:
     The runner to ask git through.
     """
 
-    def is_ancestor(self, candidate: str, descendant: str) -> bool:
-        """:param candidate: A fork branch that may be contained.
-        :param descendant: A local branch that may contain it.
-        :return: Whether the fork's copy of *candidate* is contained in *descendant*."""
-        return self.git.contains(
-            self.configuration.reference_on_fork(candidate), descendant
+    def is_ancestor(self, *, candidate: str, descendant: str) -> bool:
+        """
+        :param candidate: A fork branch that may be contained.
+        :param descendant: The reference of a commit here that may contain it.
+        :return: Whether the fork's copy of *candidate* is contained in *descendant*.
+        :raises HistoryCutOff: If this clone lacks the history that would tell.
+        """
+        is_contained = self.git.contains(
+            candidate=self.configuration.reference_on_fork(name=candidate),
+            descendant=descendant,
         )
+        if is_contained or self.git.commit_or_none(reference=descendant) is None:
+            return is_contained
+        if self.git.cut_off_commits(descendant):
+            named = descendant.removeprefix(f"{GitArgument.BRANCH_REFERENCES}/")
+            raise HistoryCutOff(references=(named,))
+        return False
