@@ -19,7 +19,7 @@ tracks:
 - id: proofs
   name: 'Proofs and reasons: #304 to #311, continued in review-triage-coverage'
   wave: stack
-landed_item_count: 11
+landed_item_count: 13
 items:
 - id: triage-integration
   title: One branch with every open triage pull request, on main
@@ -34,30 +34,6 @@ items:
   kind: feature
   notes: 'Draft #299 at 4208bfc0, split into #485 to #495 for review; #495 has its tree. Close it
     once #495 merges. #301 onwards still sit on it. claude/practical-hawking-nf0g3o holds #309 + #311-#314.'
-- id: property-methods
-  title: Prove a property read turned into a method call mechanical
-  track: proofs
-  branch: review-triage-property-methods
-  pull_request_number: 306
-  session: https://claude.ai/code/session_01JxHGiMaBTJPWdiw5tn4mNv
-  difficulty: routine
-  depends_on: []
-  status: in progress
-  recommended_model: opus
-  kind: feature
-  notes: 'Draft #306 at 140e2345 on #305.'
-- id: reexported-imports
-  title: Prove an import respelled to the module a re-export reads from
-  track: proofs
-  branch: review-triage-reexported-imports
-  pull_request_number: 311
-  session: https://claude.ai/code/session_01JxHGiMaBTJPWdiw5tn4mNv
-  difficulty: routine
-  depends_on: []
-  status: in progress
-  recommended_model: opus
-  kind: feature
-  notes: 'Draft #311 at a12ff21f on #307.'
 - id: pyrefly-receivers
   title: Answer the receivers basstler cannot infer with the classes Pyrefly reveals
   track: viewed-state
