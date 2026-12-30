@@ -33,9 +33,14 @@ class FileSample(StrEnum):
     CONDITIONAL_IMPORT_MOVED = "conditional-import-moved"
     COMMENT_REWORDED = "comment-reworded"
     CONFLICT_MARKERS = "conflict-markers"
+    DOCSTRING_ADDED_AND_CODE_CHANGED = "docstring-added-and-code-changed"
     DOCSTRING_ADDED_OVER_CODE = "docstring-added-over-code"
+    DOCSTRING_EXAMPLE_CHANGED = "docstring-example-changed"
+    DOCSTRING_EXAMPLE_IMPORT_CHANGED = "docstring-example-import-changed"
+    DOCSTRING_EXAMPLE_KEYWORD_ARGUMENTS = "docstring-example-keyword-arguments"
     DOCSTRING_REFLOWED = "docstring-reflowed"
     DOCSTRING_REWORDED = "docstring-reworded"
+    DOCSTRINGS_ADDED_AND_REMOVED = "docstrings-added-and-removed"
     DOCUMENTATION_IMPORT_MOVED = "documentation-import-moved"
     DOCUMENTED_RECEIVER_BINDS_DIFFERENTLY = "documented-receiver-binds-differently"
     DOCUMENTATION_REFLOWED = "documentation-reflowed"
@@ -79,6 +84,20 @@ class FileSample(StrEnum):
     )
     KEYWORD_ARGUMENTS_REORDERED = "keyword-arguments-reordered"
     KEYWORD_ARGUMENTS_SWAPPED = "keyword-arguments-swapped"
+    KEYWORD_ARGUMENTS_TO_FORWARDING_DECORATED = (
+        "keyword-arguments-to-forwarding-decorated"
+    )
+    KEYWORD_ARGUMENTS_TO_FORWARDING_DECORATED_INSPECTING = (
+        "keyword-arguments-to-forwarding-decorated-inspecting"
+    )
+    KEYWORD_ARGUMENTS_TO_FORWARDING_DECORATED_REBINDING = (
+        "keyword-arguments-to-forwarding-decorated-rebinding"
+    )
+    KEYWORD_ARGUMENTS_TO_FORWARDING_DECORATED_RENAMING = (
+        "keyword-arguments-to-forwarding-decorated-renaming"
+    )
+    KEYWORD_ARGUMENTS_TO_IDENTITY_DECORATED = "keyword-arguments-to-identity-decorated"
+    KEYWORD_ARGUMENTS_TO_WRAPPING_DECORATED = "keyword-arguments-to-wrapping-decorated"
     KEYWORD_ARGUMENTS_UNKNOWN_CALLEE = "keyword-arguments-unknown-callee"
     KEYWORD_ARGUMENTS_UNPROVEN_CALLEE = "keyword-arguments-unproven-callee"
     KEYWORD_ONLY_PARAMETERS = "keyword-only-parameters"
