@@ -12,7 +12,7 @@ from enum import Enum, StrEnum
 
 from basstler.class_property import classproperty
 from basstler.review_triage.call_targets import CallTarget, ReachableDefinition
-from basstler.review_triage.callee_resolutions import CalleeResolver
+from basstler.review_triage.callee_resolutions import CalleeResolution
 from basstler.review_triage.comparison import (
     ChangeKind,
     ChangeKinds,
@@ -27,7 +27,7 @@ from basstler.review_triage.definitions import (
     SourceDefinitions,
 )
 from basstler.review_triage.name_scopes import NameScope
-from basstler.review_triage.python_source import PythonSource
+from basstler.review_triage.python_source import NameBindings, PythonSource
 from basstler.review_triage.renames import RenameMap
 from basstler.review_triage.signatures import DecoratorPolicy, SignatureReader
 from basstler.review_triage.tree_matching import (
@@ -328,13 +328,60 @@ class AddedDecorator(Finding):
         return renames.original_identifiers(identifier=self.name)
 
 
+# %% callables that pass their arguments on
+
+
+class PytestCallForwarder(StrEnum):
+    """
+    The functions of :mod:`pytest` that call the callable they are passed with all the
+    arguments after it.
+    """
+
+    RAISES = "raises"
+    """
+    Expects the call to raise an exception.
+    """
+
+    WARNS = "warns"
+    """
+    Expects the call to issue a warning.
+    """
+
+    @classproperty
+    def module(cls) -> str:
+        """
+        The module providing them.
+        """
+        return "pytest"
+
+    @classproperty
+    def callable_position(cls) -> int:
+        """
+        The position of the argument they call.
+        """
+        return 1
+
+    @classmethod
+    def forwards_arguments_of(cls, *, call: ast.Call, imports: NameBindings) -> bool:
+        """
+        :param call: A call.
+        :param imports: The names its file imports.
+        :return: Whether it calls one of these functions with a callable to call.
+        """
+        return len(call.args) > cls.callable_position and any(
+            imports.refers_to(expression=call.func, module=cls.module, member=forwarder)
+            for forwarder in cls
+        )
+
+
 # %% rules
 
 
 class ArgumentsPassedByKeyword(DifferenceRule):
     """
     Allows a call to pass its trailing positional arguments by keyword, the argument
-    expressions kept and evaluated in the same order.
+    expressions kept and evaluated in the same order; also to a callable that a
+    :class:`PytestCallForwarder` passes them on to.
     """
 
     @classproperty
@@ -357,10 +404,16 @@ class ArgumentsPassedByKeyword(DifferenceRule):
             return False
         if not moved:
             return True
-        target = CalleeResolver().target(function=base.func, scope=matcher.scope)
+        base_callee, head_callee, first_position = base.func, head.func, kept
+        if PytestCallForwarder.forwards_arguments_of(
+            call=head, imports=matcher.head_imports
+        ):
+            callable_position = PytestCallForwarder.callable_position
+            base_callee = base.args[callable_position]
+            head_callee = head.args[callable_position]
+            first_position = kept - callable_position - 1
         if (
-            target is None
-            or any(isinstance(argument, ast.Starred) for argument in base.args)
+            any(isinstance(argument, ast.Starred) for argument in base.args)
             or any(keyword.arg is None for keyword in new_keywords)
             or not matcher.matches(
                 base=moved, head=[keyword.value for keyword in new_keywords]
@@ -369,12 +422,15 @@ class ArgumentsPassedByKeyword(DifferenceRule):
             return False
         matcher.record(
             finding=KeywordConversion(
-                target=target,
-                first_position=kept,
+                target=CalleeResolution.resolved_target(
+                    function=base_callee, scope=matcher.scope
+                ),
+                first_position=first_position,
                 keywords=tuple(keyword.arg for keyword in new_keywords),
-                callee=PythonSource.referenced_name(expression=head.func) or "",
+                callee=PythonSource.referenced_name(expression=head_callee)
+                or ast.unparse(head_callee),
                 line=head.lineno,
-                calls_method=isinstance(head.func, ast.Attribute),
+                calls_method=isinstance(head_callee, ast.Attribute),
             )
         )
         return True

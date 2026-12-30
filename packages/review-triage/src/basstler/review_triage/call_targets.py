@@ -6,18 +6,22 @@ from __future__ import annotations
 
 import ast
 from abc import abstractmethod
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from enum import Enum, auto
 
 from krrood.patterns.interface import Interface
 
 from basstler.review_triage.call_scope import CallScope
-from basstler.review_triage.definitions import ClassDefinition, Definition
+from basstler.review_triage.definitions import (
+    Callee,
+    ClassDefinition,
+    UnprovenDefinition,
+)
 from basstler.review_triage.receiver_inference import ReceiverInference
 from basstler.review_triage.renames import DOTTED_NAME_SEPARATOR, RenameMap
 from basstler.review_triage.signatures import Signature, SignatureReader
 
-# %% targets
+# %% definitions reached
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -36,10 +40,13 @@ class ReachableDefinition:
     The signature of calling it, ``None`` when it cannot be read.
     """
 
-    definition: Definition | None = None
+    definition: Callee = field(default_factory=UnprovenDefinition)
     """
-    The function, method or class reached, ``None`` when it is not read.
+    The function, method or class reached; the class for its generated initializer.
     """
+
+
+# %% targets
 
 
 class CallTarget(Interface):
@@ -90,6 +97,28 @@ class CallTarget(Interface):
         :return: Whether every definition of the callee's name may be reached, for want
             of knowing which class it belongs to.
         """
+
+
+@dataclass(frozen=True, kw_only=True)
+class UnprovenTarget(CallTarget):
+    """
+    A callee the source alone does not prove to be any definition, such as the result of
+    another expression.
+    """
+
+    def reachable_definitions(
+        self, *, reader: SignatureReader
+    ) -> list[ReachableDefinition]:
+        return []
+
+    def in_base(self, *, renames: RenameMap) -> CallTarget:
+        return self
+
+    def looked_up_names(self) -> frozenset[str]:
+        return frozenset()
+
+    def known_by_name_only(self, *, reader: SignatureReader) -> bool:
+        return True
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -193,7 +222,7 @@ class MethodTarget(CallTarget):
                 signature=reader.method_signature(
                     definition=definition, name=self.callee
                 ),
-                definition=definition.method(name=self.callee),
+                definition=definition.method(name=self.callee) or definition,
             )
             for definition in classes
             if reader.defines(definition=definition, name=self.callee)

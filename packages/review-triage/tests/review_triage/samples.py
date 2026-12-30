@@ -71,11 +71,16 @@ class FileSample(StrEnum):
     KEYWORD_ARGUMENTS_ADDED_THROUGH_IMPORT_ALIAS = (
         "keyword-arguments-added-through-import-alias"
     )
+    KEYWORD_ARGUMENTS_FORWARDED_BY_RAISES = "keyword-arguments-forwarded-by-raises"
+    KEYWORD_ARGUMENTS_FORWARDED_BY_RAISES_SWAPPED = (
+        "keyword-arguments-forwarded-by-raises-swapped"
+    )
     KEYWORD_ARGUMENTS_REORDERED = "keyword-arguments-reordered"
     KEYWORD_ARGUMENTS_SWAPPED = "keyword-arguments-swapped"
     KEYWORD_ARGUMENTS_TO_IDENTITY_DECORATED = "keyword-arguments-to-identity-decorated"
     KEYWORD_ARGUMENTS_TO_WRAPPING_DECORATED = "keyword-arguments-to-wrapping-decorated"
     KEYWORD_ARGUMENTS_UNKNOWN_CALLEE = "keyword-arguments-unknown-callee"
+    KEYWORD_ARGUMENTS_UNPROVEN_CALLEE = "keyword-arguments-unproven-callee"
     KEYWORD_ONLY_PARAMETERS = "keyword-only-parameters"
     MODULE_DOCUMENTATION_AND_CODE_CHANGED = "module-documentation-and-code-changed"
     MODULE_DOCUMENTATION_REWORDED = "module-documentation-reworded"
@@ -96,6 +101,8 @@ class FileSample(StrEnum):
     )
     RECEIVER_BINDS_DIFFERENTLY = "receiver-binds-differently"
     RECEIVER_OVERRIDES_INCOMPATIBLE = "receiver-overrides-incompatible"
+    RECEIVER_PARAMETER_REASSIGNED = "receiver-parameter-reassigned"
+    RECEIVER_PARAMETER_REBOUND_IN_LOOP = "receiver-parameter-rebound-in-loop"
     RECEIVER_REBOUND_OUT_OF_ORDER = "receiver-rebound-out-of-order"
     RECEIVER_TYPE_AMBIGUOUS = "receiver-type-ambiguous"
     RECEIVER_TYPE_FOLLOWED = "receiver-type-followed"
@@ -699,6 +706,9 @@ class PropertyBindingRenameSample(SampleTrees):
 
     @classproperty
     def directory_name(cls) -> str:
+        """
+        The directory holding the property-binding-rename sample.
+        """
         return "property-read-renamed-by-binding"
 
 
@@ -713,6 +723,9 @@ class PropertyOfTakenNameSample(SampleTrees):
 
     @classproperty
     def directory_name(cls) -> str:
+        """
+        The directory holding the taken-name sample.
+        """
         return "property-read-of-a-name-taken-by-a-rename"
 
 
@@ -747,11 +760,34 @@ class ReviewTriageDataset(PathEnumeration):
     Versions of the definition-move sample's board module that hold section headers.
     """
 
+    CALLS = DatasetLocation.REVIEW_TRIAGE / "callees" / "calls.py"
+    """
+    A module making a call of every kind of callee.
+    """
+
     TEMPLATE_REINDENTED = (
         DatasetLocation.REVIEW_TRIAGE / "template-renamed" / "reindented.py.jinja"
     )
     """
     The renamed template's head version, its renamed line also indented.
+    """
+
+    REVIEW_REQUESTED_PULL_REQUESTS = (
+        DatasetLocation.REVIEW_TRIAGE
+        / "reviewed-pull-requests"
+        / "review-requested.json"
+    )
+    """
+    The issue search's page of open pull requests asking the credential's account for a
+    review: numbers 12 and 7.
+    """
+
+    REVIEWED_PULL_REQUESTS = (
+        DatasetLocation.REVIEW_TRIAGE / "reviewed-pull-requests" / "reviewed.json"
+    )
+    """
+    The issue search's page of open pull requests the credential's account reviewed:
+    numbers 7 and 3.
     """
 
     RULE_SETTINGS = DatasetLocation.REVIEW_TRIAGE / "rules"
