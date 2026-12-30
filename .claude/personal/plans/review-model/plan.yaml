@@ -84,7 +84,6 @@ items:
   depends_on:
   - entity-changes
   - soundness-edges
-  - review-triage-coverage/rejection-reasons
   status: not started
   recommended_model: opus
   kind: feature
