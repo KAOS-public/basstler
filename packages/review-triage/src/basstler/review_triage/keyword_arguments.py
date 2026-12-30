@@ -16,10 +16,12 @@ from basstler.review_triage.callee_resolutions import CalleeResolution
 from basstler.review_triage.comparison import (
     ChangeKind,
     ChangeKinds,
+    ChangedPart,
     JudgmentContext,
     MechanicalChange,
     PythonComparison,
     ReviewReason,
+    UnprovenChange,
 )
 from basstler.review_triage.definitions import (
     DataclassName,
@@ -615,7 +617,8 @@ class KeywordArgumentComparison(PythonComparison):
     ) -> ChangeKinds | None:
         """
         :meth:`PythonComparison.code_changes`, also allowing the differences each
-        :class:`DifferenceRule` finds once every one of them holds.
+        :class:`DifferenceRule` finds once every one of them holds; code matching none
+        gives the head line where it stops matching as the reason for review.
         """
         kinds = super().code_changes(base=base, head=head, context=context)
         if kinds is not None:
@@ -634,6 +637,10 @@ class KeywordArgumentComparison(PythonComparison):
         if not matcher.matches(
             base=base_tree, head=head.code_tree(renames=RenameMap())
         ):
+            context.review_reasons.extend(
+                UnprovenChange(line=line, changed_part=ChangedPart.CODE)
+                for line in matcher.mismatched_lines[:1]
+            )
             return None
         renames = context.renames
         evidence = ProofEvidence(

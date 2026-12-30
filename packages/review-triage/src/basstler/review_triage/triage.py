@@ -31,6 +31,7 @@ from basstler.review_triage.comparison import (
     MechanicalChange,
     MechanicalFile,
     PythonComparison,
+    UnprovenChange,
 )
 from basstler.review_triage.declaration import DescriptionDeclaration
 from basstler.review_triage.detection import MemberRenameDetection, RenameDetection
@@ -142,7 +143,8 @@ class FileTriager(ChangeKindDetector):
         """
         :param change: A file the pull request changes.
         :return: Whether a reviewer has to read it, with the reasons of the judgment
-            that renamed its members when that judgment gave any.
+            that renamed its members when that judgment gave any, else of the others,
+            else its first changed line.
         """
         member_renamed_context = replace(self.context, review_reasons=[])
         context = replace(self.context, review_reasons=[])
@@ -156,7 +158,9 @@ class FileTriager(ChangeKindDetector):
         if not kinds:
             reasons = member_renamed_context.review_reasons or context.review_reasons
             return FileNeedingReview(
-                change=change, reasons=tuple(dict.fromkeys(reasons))
+                change=change,
+                reasons=tuple(dict.fromkeys(reasons))
+                or (UnprovenChange.from_file(change=change),),
             )
         return MechanicalFile(change=change, kinds=kinds)
 
