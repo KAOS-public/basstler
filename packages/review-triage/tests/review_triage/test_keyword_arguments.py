@@ -22,6 +22,7 @@ from basstler.review_triage.keyword_arguments import (
     ParametersMadeKeywordOnly,
     KeywordChange,
     UnprovenBinding,
+    UnprovenDecorator,
     UnprovenKeywordCall,
 )
 from basstler.review_triage.python_source import NameBindings, PythonSource
@@ -64,6 +65,10 @@ def triaged(sample: FileSample, renames: RenameMap) -> FileVerdict:
         ),
         (FileSample.KEYWORD_ONLY_PARAMETERS, {KeywordChange.KEYWORD_ONLY}),
         (FileSample.IDENTITY_DECORATOR_ADDED, {KeywordChange.IDENTITY_DECORATORS}),
+        (
+            FileSample.IDENTITY_DECORATOR_IMPORTED,
+            {KeywordChange.IDENTITY_DECORATORS, MechanicalChange.IMPORTS},
+        ),
         (FileSample.CODE_REFORMATTED, {MechanicalChange.FORMATTING}),
     ],
 )
@@ -72,7 +77,7 @@ def test_a_call_binding_as_before_is_mechanical(
 ):
     """
     Keywords naming the parameters the base definitions bound the arguments to, keyword-
-    only parameters and added identity decorators are mechanical.
+    only parameters and added identity decorators, imported or not, are mechanical.
     """
     assert triaged(sample, RenameMap()) == MechanicalFile(
         change=sample.change(), kinds=frozenset(kinds)
@@ -123,6 +128,38 @@ def test_a_method_of_a_receiver_whose_class_is_inferred_is_resolved(
     assert triaged(sample, RenameMap()) == MechanicalFile(
         change=sample.change(), kinds=frozenset({KeywordChange.KEYWORD_ARGUMENTS})
     )
+
+
+def test_an_imported_decorator_not_returning_what_it_decorates_needs_review():
+    """
+    An added decorator the head imports is the reason for review when its definition
+    does not return what it decorates.
+    """
+    sample = FileSample.IMPORTED_DECORATOR_NOT_IDENTITY
+    assert triaged(sample, RenameMap()) == FileNeedingReview(change=sample.change())
+    assert triaged(sample, RenameMap()).reasons == (
+        UnprovenDecorator(
+            line=sample.head_line("@called_positionally"),
+            decorator="called_positionally",
+        ),
+    )
+
+
+@pytest.mark.parametrize(
+    ("sample", "names"),
+    [
+        (FileSample.IDENTITY_DECORATOR_IMPORTED, {"called_positionally"}),
+        (FileSample.IMPORTED_DECORATOR_ALSO_READ, set()),
+    ],
+)
+def test_a_name_the_code_also_reads_elsewhere_is_no_decorator_only_name(
+    sample: FileSample, names: set[str]
+):
+    """
+    A name counts as read for a decorator only while the code reads it nowhere else.
+    """
+    head = PythonSource.from_text(text=sample.change().head_text)
+    assert head.decorator_only_names == names
 
 
 @pytest.mark.parametrize(
