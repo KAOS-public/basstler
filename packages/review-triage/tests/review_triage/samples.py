@@ -71,6 +71,7 @@ class FileSample(StrEnum):
     KEYWORD_ARGUMENTS_REORDERED = "keyword-arguments-reordered"
     KEYWORD_ARGUMENTS_SWAPPED = "keyword-arguments-swapped"
     KEYWORD_ARGUMENTS_UNKNOWN_CALLEE = "keyword-arguments-unknown-callee"
+    KEYWORD_ARGUMENTS_UNPROVEN_CALLEE = "keyword-arguments-unproven-callee"
     KEYWORD_ONLY_PARAMETERS = "keyword-only-parameters"
     MODULE_DOCUMENTATION_AND_CODE_CHANGED = "module-documentation-and-code-changed"
     MODULE_DOCUMENTATION_REWORDED = "module-documentation-reworded"
@@ -679,6 +680,9 @@ class PropertyBindingRenameSample(SampleTrees):
 
     @classproperty
     def directory_name(cls) -> str:
+        """
+        The directory holding the property-binding-rename sample.
+        """
         return "property-read-renamed-by-binding"
 
 
@@ -693,6 +697,9 @@ class PropertyOfTakenNameSample(SampleTrees):
 
     @classproperty
     def directory_name(cls) -> str:
+        """
+        The directory holding the taken-name sample.
+        """
         return "property-read-of-a-name-taken-by-a-rename"
 
 
@@ -725,6 +732,11 @@ class ReviewTriageDataset(PathEnumeration):
     SECTIONED_BOARD = DatasetLocation.REVIEW_TRIAGE / "definition-move-sectioned"
     """
     Versions of the definition-move sample's board module that hold section headers.
+    """
+
+    CALLS = DatasetLocation.REVIEW_TRIAGE / "callees" / "calls.py"
+    """
+    A module making a call of every kind of callee.
     """
 
     TEMPLATE_REINDENTED = (

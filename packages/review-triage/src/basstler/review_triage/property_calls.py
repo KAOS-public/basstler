@@ -10,8 +10,12 @@ from dataclasses import dataclass
 from enum import Enum, StrEnum
 
 from basstler.class_property import classproperty
-from basstler.review_triage.call_targets import CallTarget, ReachableDefinition
-from basstler.review_triage.callee_resolutions import CalleeResolver
+from basstler.review_triage.call_targets import (
+    CallTarget,
+    ReachableDefinition,
+    UnprovenDefinition,
+)
+from basstler.review_triage.callee_resolutions import CalleeResolution
 from basstler.review_triage.comparison import ChangeKind, ReviewReason
 from basstler.review_triage.definitions import FunctionDefinition, PropertyDecorator
 from basstler.review_triage.renames import RenameMap
@@ -182,7 +186,7 @@ class PropertyCall(Finding):
         unreadable = [
             found
             for found in (*reach.definitions, *methods)
-            if found.definition is None
+            if isinstance(found.definition, UnprovenDefinition)
         ]
         if unreadable:
             return self.reason(
@@ -322,12 +326,13 @@ class PropertyReadAsMethodCall(NodeFields):
             or not matcher.matches(base=base.value, head=method.value)
         ):
             return False
-        target = CalleeResolver().target(function=base, scope=matcher.scope)
-        if target is None:
-            return False
         matcher.record(
             finding=PropertyCall(
-                target=target, method_name=method.attr, line=head.lineno
+                target=CalleeResolution.resolved_target(
+                    function=base, scope=matcher.scope
+                ),
+                method_name=method.attr,
+                line=head.lineno,
             )
         )
         return True
