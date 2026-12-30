@@ -1,6 +1,6 @@
 ### Plan
 - Docstring examples judged as code
 ### Done
-- Draft #320 on #318, merged into claude/practical-hawking-nf0g3o at 4df961c3
+- 12ce93e45: merged main, which has #318 and #319; the test keeps both added samples.
 ### Next
-- Restack when #318 moves
+- Read CI of 12ce93e45, then wait for a review.
