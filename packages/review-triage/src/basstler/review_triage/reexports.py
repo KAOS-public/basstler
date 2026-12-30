@@ -7,26 +7,16 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 
-from basstler.review_triage.member_resolver import MemberResolver
+from basstler.review_triage.member_resolver import HasCommitResolvers
 from basstler.review_triage.python_source import NameBinding, NameBindings
 from basstler.review_triage.renames import ModuleMember
 
 
 @dataclass(frozen=True, kw_only=True)
-class ReexportResolution:
+class ReexportResolution(HasCommitResolvers):
     """
     Follows an import to the module defining what it imports, where the base and the
     head commit both show that module and the one imported from bind one object.
-    """
-
-    base_commit_resolver: MemberResolver
-    """
-    What the base commit's names refer to.
-    """
-
-    head_commit_resolver: MemberResolver
-    """
-    What the head commit's names refer to.
     """
 
     def resolved_bindings(self, *, bindings: NameBindings) -> NameBindings:
