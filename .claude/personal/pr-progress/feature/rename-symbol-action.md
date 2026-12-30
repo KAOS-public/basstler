@@ -2,9 +2,10 @@
 - Land the symbol rename and the import relocation, with their two commands, on today's main.
 
 **Done**
-- Merged main at 405c44db4 and ported the code to the rules distribution (symbol_rename.py, import_relocation.py).
-- CI passes at 405c44db4; Windows and the lowest versions are skipped while the PR is a draft.
-- Description rewritten, `release:minor` set.
+- Ported to main's packages layout (405c44db4).
+- Review of 2026-12-30 addressed at 75a5c8f4f: commands are ExecutableCommand classes, no module-level App; thread answered and resolved.
+- Every suite run locally at 75a5c8f4f; only the known laptop failure in core.
 
 **Next**
-- Review of the port; then out of draft, which runs Windows and the lowest versions.
+- CI at 75a5c8f4f was queued and not checked: no Actions run had started in the repository since 17:27 UTC.
+- Re-review by tomsch420.
