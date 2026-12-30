@@ -1882,6 +1882,12 @@ class RuleSectionsFile(PathEnumeration):
     path and the commands' invocations.
     """
 
+    EXPECTED_NESTED_TEXT = DIRECTORY / "nested-rule-sections.md"
+    """
+    The text the playbook of :attr:`PlaybookSnippet.NESTED_RULE_SECTIONS` renders, with
+    placeholders for the shared module's path and the commands' invocations.
+    """
+
 
 class GitHubCommandLinePostSnippet(PathEnumeration):
     """
@@ -2268,6 +2274,11 @@ class PlaybookSnippet(PathEnumeration):
     """
     A project whose playbook module declares only a kickoff review that may run at
     maximum effort.
+    """
+
+    NESTED_RULE_SECTIONS = DIRECTORY / "nested-rule-sections"
+    """
+    A project whose own rules module nests two levels of sections below a shared one.
     """
 
     PLUGIN = DIRECTORY / "plugin"

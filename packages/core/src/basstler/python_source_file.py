@@ -8,6 +8,7 @@ import ast
 import importlib.util
 from collections.abc import Iterator
 from dataclasses import dataclass
+from functools import cache
 from pathlib import Path
 from types import ModuleType
 
@@ -57,14 +58,22 @@ class PythonSourceFile(TextFile):
 
     def load_module(self) -> ModuleType:
         """
-        Run the file as a fresh module named after its stem, without registering it in
-        :data:`sys.modules`.
+        The module the file defines, named after its stem and left out of
+        :data:`sys.modules`. A file is run once in a process, and its module kept, so
+        each class it declares exists exactly once.
 
         :return: The module the file defined.
         """
-        specification = importlib.util.spec_from_file_location(
-            self.path.stem, self.path
-        )
+        return self._run_once(path=self.path.absolute())
+
+    @staticmethod
+    @cache
+    def _run_once(*, path: Path) -> ModuleType:
+        """
+        :param path: The absolute path of a Python source file.
+        :return: The module running it defined, the same for every later call.
+        """
+        specification = importlib.util.spec_from_file_location(path.stem, path)
         module = importlib.util.module_from_spec(specification)
         specification.loader.exec_module(module)
         return module
