@@ -1,5 +1,13 @@
 {
   "number": 299,
-  "read_at": "2026-12-19T21:40:25.551997Z",
-  "threads": {}
+  "read_at": "2026-12-30T15:04:15.761747Z",
+  "threads": {},
+  "reviews": [],
+  "comments": [
+    {
+      "body": "Closing: this branch was split into #485 to #495, which are all merged, so its content is in main. Comparing the two found no file or name here that main never had; what differs was reworked there later. The branch is kept.",
+      "author_login": "tomsch420",
+      "created_at": "2026-12-30T14:10:09Z"
+    }
+  ]
 }

@@ -1,9 +1,9 @@
 {
   "number": 313,
-  "read_at": "2026-12-30T13:13:17.448550Z",
+  "read_at": "2026-12-30T15:04:15.761747Z",
   "threads": {
     "5097701377": {
-      "id": "5097701377",
+      "id": "PRRT_kwDOVMbtZs7Kb-2P",
       "isResolved": true,
       "isOutdated": true,
       "path": "packages/review-triage/src/basstler/review_triage/tree_matching.py",
@@ -34,7 +34,7 @@
       ]
     },
     "5097706599": {
-      "id": "5097706599",
+      "id": "PRRT_kwDOVMbtZs7Kb_lZ",
       "isResolved": true,
       "isOutdated": true,
       "path": "packages/review-triage/src/basstler/review_triage/type_checker.py",
@@ -60,6 +60,17 @@
           "diffHunk": "@@ -0,0 +1,123 @@\n+\"\"\"\n+What a static type checker is asked about the expressions of a commit, and answers.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+import ast\n+from abc import abstractmethod\n+from dataclasses import dataclass\n+from pathlib import Path, PurePosixPath\n+\n+from krrood.patterns.interface import Interface\n+\n+# %% the question\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class CheckedSources:\n+    \"\"\"\n+    Python files written to a directory for a type checker to read.\n+    \"\"\"\n+\n+    root: Path\n+    \"\"\"\n+    The directory.\n+    \"\"\"\n+\n+    files: tuple[PurePosixPath, ...]\n+    \"\"\"\n+    The files whose expressions are asked about, from the root.\n+    \"\"\"\n+\n+    import_roots: tuple[PurePosixPath, ...]\n+    \"\"\"\n+    The directories modules are imported from, from the root.\n+    \"\"\"\n+\n+\n+# %% the answer\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class ExpressionSpan:\n+    \"\"\"\n+    Where an expression of a file is, as :mod:`ast` counts it: lines from one, columns\n+    in UTF-8 bytes from zero.\n+    \"\"\"\n+\n+    start_line: int",
           "createdAt": "2026-12-30T12:27:51Z",
           "url": "https://github.com/KAOS-public/basstler/pull/313#discussion_r5097981290",
+          "state": "SUBMITTED"
+        },
+        {
+          "databaseId": 5098879758,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "Changed again in ea8764a69, now that #751 removed the frozen rule: `LineSpan` and `ColumnSpan` both inherit from krrood's `Bounds`, and `SourceSpan` is gone. They are not frozen, only hashable (`unsafe_hash=True`), since an expression's place is a dictionary key.",
+          "diffHunk": "@@ -0,0 +1,123 @@\n+\"\"\"\n+What a static type checker is asked about the expressions of a commit, and answers.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+import ast\n+from abc import abstractmethod\n+from dataclasses import dataclass\n+from pathlib import Path, PurePosixPath\n+\n+from krrood.patterns.interface import Interface\n+\n+# %% the question\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class CheckedSources:\n+    \"\"\"\n+    Python files written to a directory for a type checker to read.\n+    \"\"\"\n+\n+    root: Path\n+    \"\"\"\n+    The directory.\n+    \"\"\"\n+\n+    files: tuple[PurePosixPath, ...]\n+    \"\"\"\n+    The files whose expressions are asked about, from the root.\n+    \"\"\"\n+\n+    import_roots: tuple[PurePosixPath, ...]\n+    \"\"\"\n+    The directories modules are imported from, from the root.\n+    \"\"\"\n+\n+\n+# %% the answer\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class ExpressionSpan:\n+    \"\"\"\n+    Where an expression of a file is, as :mod:`ast` counts it: lines from one, columns\n+    in UTF-8 bytes from zero.\n+    \"\"\"\n+\n+    start_line: int",
+          "createdAt": "2026-12-30T14:03:31Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/313#discussion_r5098879758",
           "state": "SUBMITTED"
         }
       ]
