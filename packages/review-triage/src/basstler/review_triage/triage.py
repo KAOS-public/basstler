@@ -19,7 +19,10 @@ from basstler.github.pull_request_changes import (
 )
 from basstler.review_triage.attribute_moves import AttributeMoveDetection
 from basstler.review_triage.base_branch_merges import BaseBranchMergeDetection
+from basstler.review_triage.checked_expressions import CheckedExpressions
 from basstler.review_triage.commit_tree import CommitModules
+from basstler.review_triage.pyrefly import Pyrefly
+from basstler.review_triage.type_checker import TypeChecker
 from basstler.review_triage.comparison import (
     ChangeKind,
     ChangeKindDetector,
@@ -324,6 +327,11 @@ class PullRequestTriager(ChangeKindDetector):
     """
     Picks the mechanical files left for review to show a rename, ``None`` to leave none.
     """
+    type_checker: TypeChecker | None = field(default_factory=Pyrefly)
+    """
+    Answers the method call receivers whose class basstler's own inference does not
+    find, ``None`` to leave them open.
+    """
 
     def triage(
         self,
@@ -425,6 +433,10 @@ class PullRequestTriager(ChangeKindDetector):
                     verdicts[change.path] = triager.triage(change=change)
                     progress.update()
                 return verdicts
+            checked_expressions = triager.context.checked_expressions
+            if checked_expressions is not None:
+                # Read before the processes start, so the checker runs once for all.
+                _ = checked_expressions.class_names
             with ProcessPoolExecutor(worker_count) as pool:
                 judging = [
                     pool.submit(triager.triage_each, changes=batch) for batch in batches
@@ -482,5 +494,12 @@ class PullRequestTriager(ChangeKindDetector):
             reexports=ReexportResolution(
                 base_commit_resolver=base_commit_resolver,
                 head_commit_resolver=MemberResolver(modules=head_modules),
+            ),
+            checked_expressions=(
+                None
+                if self.type_checker is None
+                else CheckedExpressions.from_changes(
+                    changes=changes, checker=self.type_checker
+                )
             ),
         )

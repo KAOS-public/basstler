@@ -100,6 +100,28 @@ def test_conflicting_or_empty_starts_are_refused(command, options):
         )
 
 
+# %% the type checker
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        (ReviewTriageCommand.REPORT, "7"),
+        (ReviewTriageCommand.MARK_VIEWED, "7"),
+        (ReviewTriageCommand.MARK_VIEWED_IN_REVIEWS,),
+    ],
+)
+def test_the_type_checker_can_be_turned_off(command: tuple[str, ...]):
+    """
+    Every triage command takes the option leaving receivers open.
+    """
+    _, bound, _ = review_triage_app.parse_args(
+        [*command, "--no-type-checker"], exit_on_error=False, print_error=False
+    )
+
+    assert bound.arguments["type_checker"] is False
+
+
 # %% the plans named
 
 

@@ -13,6 +13,7 @@ from enum import Enum, StrEnum
 from basstler.class_property import classproperty
 from basstler.review_triage.call_targets import CallTarget, ReachableDefinition
 from basstler.review_triage.callee_resolutions import CalleeResolution
+from basstler.review_triage.call_scope import BaseFileContext
 from basstler.review_triage.comparison import (
     ChangeKind,
     ChangeKinds,
@@ -626,13 +627,16 @@ class KeywordArgumentComparison(PythonComparison):
         base_tree = base.code_tree(renames=context.renames)
         matcher = TreeMatcher(
             head_imports=head.name_bindings_as_written,
-            imports=NameScope.from_imports(
-                tree=base.renamed_tree(renames=context.renames)
+            base_file_context=BaseFileContext(
+                imports=NameScope.from_imports(
+                    tree=base.renamed_tree(renames=context.renames)
+                ),
+                file_definitions=DefinitionIndex(
+                    search=SourceDefinitions(texts=(base.text,))
+                ),
+                module=base,
+                checked_expressions=context.checked_expressions,
             ),
-            file_definitions=DefinitionIndex(
-                search=SourceDefinitions(texts=(base.text,))
-            ),
-            module=base,
         )
         if not matcher.matches(
             base=base_tree, head=head.code_tree(renames=RenameMap())

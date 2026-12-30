@@ -6,9 +6,35 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from basstler.review_triage.checked_expressions import HasCheckedExpressions
 from basstler.review_triage.definitions import DefinitionIndex
 from basstler.review_triage.name_scopes import ImportedDefinition, NameScope
 from basstler.review_triage.python_source import PythonSource
+
+# %% the file a call is made in
+
+
+@dataclass(frozen=True, kw_only=True)
+class BaseFileContext(HasCheckedExpressions):
+    """
+    What the base version of a file tells about the names its code uses.
+    """
+
+    imports: NameScope = field(default_factory=NameScope)
+    """
+    The names its imports bind, wherever they are.
+    """
+
+    file_definitions: DefinitionIndex = field(default_factory=DefinitionIndex)
+    """
+    Its definitions.
+    """
+
+    module: PythonSource | None = None
+    """
+    The file, ``None`` when unknown.
+    """
+
 
 # %% where a call is made
 
@@ -35,19 +61,9 @@ class CallScope:
     The scopes enclosing the call, the module's first and the innermost last.
     """
 
-    imports: NameScope = field(default_factory=NameScope)
+    base_file_context: BaseFileContext = field(default_factory=BaseFileContext)
     """
-    The names the imports of the file holding the call bind, wherever they are.
-    """
-
-    file_definitions: DefinitionIndex = field(default_factory=DefinitionIndex)
-    """
-    The definitions of the base version of the file holding the call.
-    """
-
-    module: PythonSource | None = None
-    """
-    The base version of the file holding the call, ``None`` when unknown.
+    What the file holding the call tells.
     """
 
     def defined_class_name(self, *, name: str) -> str:
@@ -56,7 +72,7 @@ class CallScope:
         :return: The name the class is defined under, which differs from *name* when
             the file imports it under another name.
         """
-        bindings = self.imports.bindings.get(name, ())
+        bindings = self.base_file_context.imports.bindings.get(name, ())
         if len(bindings) == 1 and isinstance(bindings[0], ImportedDefinition):
             return bindings[0].defined_name
         return name

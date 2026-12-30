@@ -9,6 +9,8 @@ from pathlib import PurePosixPath
 
 from krrood.exceptions import DataclassException
 
+from basstler.exceptions import ExternalCallFailed
+
 from basstler.class_property import classproperty
 from basstler.git.commit import GitCommit
 from basstler.github.basstler_project import BasstlerProject
@@ -258,3 +260,32 @@ class MissingHeadRepositoryError(DataclassException, LookupError):
 
     def suggest_correction(self) -> str:
         return "review the pull request as it is; its commits cannot be replaced"
+
+
+@dataclass(kw_only=True)
+class TypeCheckerFailed(ExternalCallFailed):
+    """
+    Raised when a type checker could not check the files it was given.
+    """
+
+    command: tuple[str, ...]
+    """
+    The program and its arguments.
+    """
+
+    @property
+    def call(self) -> str:
+        """
+        The command line.
+        """
+        return f"`{' '.join(self.command)}`"
+
+    def suggest_correction(self) -> str:
+        """
+        :meth:`ExternalCallFailed.suggest_correction`, naming the option that does
+        without the checker.
+        """
+        return (
+            "fix what the output names and run it again, or pass --no-type-checker to "
+            "leave the receivers basstler cannot infer for review"
+        )

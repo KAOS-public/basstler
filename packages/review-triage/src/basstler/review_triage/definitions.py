@@ -15,6 +15,7 @@ from functools import cached_property
 
 from krrood.patterns.interface import Interface
 
+from basstler.review_triage.forwarding_wrappers import ForwardingWrapper
 from basstler.review_triage.python_source import (
     AnnotatedType,
     AnnotationName,
@@ -211,6 +212,12 @@ class FunctionDefinition(Definition):
     Whether it is an undecorated function of one parameter that only returns it.
     """
 
+    returned_wrapper: ForwardingWrapper | None = None
+    """
+    The wrapper it returns around its argument, when it is an undecorated function of
+    one parameter doing only that.
+    """
+
     return_type: AnnotatedType | None = None
     """
     What its return annotation declares, ``None`` when it allows no single class.
@@ -240,6 +247,20 @@ class FunctionDefinition(Definition):
         if self.owner is None:
             return self.name
         return f"{self.owner}{DOTTED_NAME_SEPARATOR}{self.name}"
+
+    def keeps_parameters_of(self, *, decorated: Definition) -> bool:
+        """
+        :param decorated: A definition this function decorates.
+        :return: Whether calling what it returns binds arguments as *decorated* spells.
+        """
+        if self.returns_its_argument:
+            return True
+        if self.returned_wrapper is None or not isinstance(
+            decorated, FunctionDefinition
+        ):
+            return False
+        leading = self.returned_wrapper.leading_parameters
+        return decorated.parameters[: len(leading)] == leading
 
     def undecorated_code(self, *, renames: RenameMap) -> str:
         """
@@ -408,8 +429,10 @@ class DefinitionReader:
             for statement in node.body
             if not PythonSource.is_documentation(statement=statement)
         ]
-        single_parameter = (
-            not arguments.posonlyargs
+        may_be_decorator = (
+            owner is None
+            and not node.decorator_list
+            and not arguments.posonlyargs
             and len(arguments.args) == 1
             and not arguments.kwonlyargs
             and arguments.vararg is None
@@ -428,13 +451,18 @@ class DefinitionReader:
             positional_only=len(arguments.posonlyargs),
             variadic=arguments.vararg is not None,
             returns_its_argument=(
-                owner is None
-                and not node.decorator_list
-                and single_parameter
+                may_be_decorator
                 and len(body) == 1
                 and isinstance(body[0], ast.Return)
                 and isinstance(body[0].value, ast.Name)
                 and body[0].value.id == arguments.args[0].arg
+            ),
+            returned_wrapper=(
+                ForwardingWrapper.returned_by(
+                    decorator=node, imports=self.source.name_bindings_as_written
+                )
+                if may_be_decorator
+                else None
             ),
             return_type=(
                 None
@@ -905,6 +933,20 @@ class DefinitionIndex:
             isinstance(definition, FunctionDefinition)
             and definition.returns_its_argument
             for definition in definitions
+        )
+
+    def decorator_keeps_parameters(self, *, name: str, decorated: Definition) -> bool:
+        """
+        :param name: The name a decorator is referred to by.
+        :param decorated: The definition it decorates.
+        :return: Whether every definition of it keeps the parameters of *decorated*, at
+            least one being found.
+        """
+        decorators = self.definitions_of(name=name)
+        return bool(decorators) and all(
+            isinstance(decorator, FunctionDefinition)
+            and decorator.keeps_parameters_of(decorated=decorated)
+            for decorator in decorators
         )
 
     # %%% the class hierarchy

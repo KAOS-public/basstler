@@ -13,13 +13,13 @@ from krrood.patterns.interface import Interface
 from krrood.patterns.specificity_ranking import SpecificityRule
 
 from basstler.class_property import classproperty
-from basstler.review_triage.call_scope import CallScope
+from basstler.review_triage.call_scope import BaseFileContext, CallScope
 from basstler.review_triage.call_targets import BaseCommitReach, CallTarget
 from basstler.review_triage.comparison import ChangeKind, ReviewReason
-from basstler.review_triage.definitions import DefinitionIndex, FunctionDefinition
+from basstler.review_triage.definitions import FunctionDefinition
 from basstler.review_triage.member_renames import MemberRenamer
 from basstler.review_triage.name_scopes import NameScope
-from basstler.review_triage.python_source import NameBindings, PythonSource
+from basstler.review_triage.python_source import NameBindings
 from basstler.review_triage.renames import RenameMap
 from basstler.review_triage.signatures import SignatureReader
 
@@ -322,19 +322,9 @@ class TreeMatcher:
     The scopes whose code is being compared, the module's first and the innermost last.
     """
 
-    imports: NameScope = field(default_factory=NameScope)
+    base_file_context: BaseFileContext = field(default_factory=BaseFileContext)
     """
-    The names the imports of the base version bind, wherever they are.
-    """
-
-    file_definitions: DefinitionIndex = field(default_factory=DefinitionIndex)
-    """
-    The definitions of the base version of the file being compared.
-    """
-
-    module: PythonSource | None = None
-    """
-    The base version of the file being compared, ``None`` when unknown.
+    What the base version of the file being compared tells.
     """
 
     comparison_by_type: dict[type, type[ValueComparison]] = field(default_factory=dict)
@@ -364,9 +354,7 @@ class TreeMatcher:
             ),
             parameter_types=self.parameter_types[-1] if self.parameter_types else {},
             name_scopes=tuple(self.name_scopes),
-            imports=self.imports,
-            file_definitions=self.file_definitions,
-            module=self.module,
+            base_file_context=self.base_file_context,
         )
 
     def matches(self, *, base: object, head: object) -> bool:

@@ -141,6 +141,11 @@ class TriagePublication:
     Whether one mechanical file showing each rename is left for review.
     """
 
+    has_type_checker: bool = True
+    """
+    Whether Pyrefly is asked for the receivers basstler's own inference leaves open.
+    """
+
     @classmethod
     def from_arguments(
         cls,
@@ -155,6 +160,7 @@ class TriagePublication:
         from_merge_base: bool = False,
         plans: tuple[str, ...] = (),
         leaves_samples: bool = True,
+        has_type_checker: bool = True,
         default_start: ComparisonStart | None = None,
     ) -> TriagePublication:
         """
@@ -169,6 +175,7 @@ class TriagePublication:
         :param plans: Plans commits applied, each as ``commit=plan``.
         :param leaves_samples: Whether to leave one mechanical file showing each rename
             for review.
+        :param has_type_checker: Whether to ask Pyrefly for the receivers left open.
         :param default_start: Where to triage from when no other argument says, ``None``
             for where the viewer last viewed each file.
         :return: The publication triaging from *since*, else from before the *last*
@@ -197,6 +204,7 @@ class TriagePublication:
                 PlanRecord.from_argument(argument=plan) for plan in plans
             ),
             leaves_samples=leaves_samples,
+            has_type_checker=has_type_checker,
         )
 
     def outcome(self) -> TriageOutcome:
@@ -280,6 +288,7 @@ class TriagePublication:
             ),
             plan_records=self.plan_records,
             sampling=ReviewSampling() if self.leaves_samples else None,
+            type_checker=default.type_checker if self.has_type_checker else None,
         )
 
 
@@ -332,6 +341,7 @@ def report(
     ignore_rule: tuple[TriageRule, ...] = (),
     plan: tuple[str, ...] = (),
     samples: bool = True,
+    type_checker: bool = True,
 ) -> ReviewTriageExitCode:
     """
     Print which files of a pull request need review, as Markdown; by default each file
@@ -356,6 +366,9 @@ def report(
         commit whose message does not record it; repeatable.
     :param samples: Leave one mechanical file showing each rename for review, the file
         defining the new name where it can; ``--no-samples`` leaves none.
+    :param type_checker: Ask Pyrefly for the class of each object a method is called on
+        that basstler does not find itself; ``--no-type-checker`` leaves such calls for
+        review.
     :return: :attr:`ReviewTriageExitCode.SUCCESS`; a failure raises instead.
     """
     TriagePublication.from_arguments(
@@ -371,6 +384,7 @@ def report(
         from_merge_base=from_merge_base,
         plans=plan,
         leaves_samples=samples,
+        has_type_checker=type_checker,
     ).publish(outputs=(MarkdownReport(),))
     return ReviewTriageExitCode.SUCCESS
 
@@ -397,6 +411,7 @@ def mark_viewed(
     ignore_rule: tuple[TriageRule, ...] = (),
     plan: tuple[str, ...] = (),
     samples: bool = True,
+    type_checker: bool = True,
 ) -> ReviewTriageExitCode:
     """
     Mark a pull request's mechanical files viewed for the logged-in account, or, where
@@ -427,6 +442,9 @@ def mark_viewed(
         commit whose message does not record it; repeatable.
     :param samples: Leave one mechanical file showing each rename for review, the file
         defining the new name where it can; ``--no-samples`` leaves none.
+    :param type_checker: Ask Pyrefly for the class of each object a method is called on
+        that basstler does not find itself; ``--no-type-checker`` leaves such calls for
+        review.
     :return: :attr:`ReviewTriageExitCode.SUCCESS`; a failure raises instead.
     :raises GraphQLErrorsReturned: If marking them directly, alone, fails.
     :raises FilesNotMarkedViewed: If neither way marks them.
@@ -445,6 +463,7 @@ def mark_viewed(
         from_merge_base=from_merge_base,
         plans=plan,
         leaves_samples=samples,
+        has_type_checker=type_checker,
     )
     outcome = publication.outcome()
     (TriageSummary() if summary_only else MarkdownReport()).publish(outcome=outcome)
@@ -478,6 +497,7 @@ def mark_viewed_in_reviews(
     select_rule: tuple[TriageRule, ...] = (),
     ignore_rule: tuple[TriageRule, ...] = (),
     samples: bool = True,
+    type_checker: bool = True,
 ) -> ReviewTriageExitCode:
     """
     Mark viewed, for the logged-in account, the mechanical files of every open pull
@@ -492,6 +512,9 @@ def mark_viewed_in_reviews(
         those settings; repeatable.
     :param samples: Leave one mechanical file showing each rename for review;
         ``--no-samples`` leaves none.
+    :param type_checker: Ask Pyrefly for the class of each object a method is called on
+        that basstler does not find itself; ``--no-type-checker`` leaves such calls for
+        review.
     :return: :attr:`ReviewTriageExitCode.SUCCESS`; a failure raises instead.
     :raises GraphQLErrorsReturned: Once every pull request was tried, if any was
         refused.
@@ -510,6 +533,7 @@ def mark_viewed_in_reviews(
                     select=frozenset(select_rule), ignore=frozenset(ignore_rule)
                 ),
                 leaves_samples=samples,
+                has_type_checker=type_checker,
             ).outcome()
             for reference in reviewed.references(github=github)
         )

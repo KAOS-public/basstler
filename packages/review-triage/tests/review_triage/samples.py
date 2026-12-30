@@ -84,6 +84,20 @@ class FileSample(StrEnum):
     )
     KEYWORD_ARGUMENTS_REORDERED = "keyword-arguments-reordered"
     KEYWORD_ARGUMENTS_SWAPPED = "keyword-arguments-swapped"
+    KEYWORD_ARGUMENTS_TO_FORWARDING_DECORATED = (
+        "keyword-arguments-to-forwarding-decorated"
+    )
+    KEYWORD_ARGUMENTS_TO_FORWARDING_DECORATED_INSPECTING = (
+        "keyword-arguments-to-forwarding-decorated-inspecting"
+    )
+    KEYWORD_ARGUMENTS_TO_FORWARDING_DECORATED_REBINDING = (
+        "keyword-arguments-to-forwarding-decorated-rebinding"
+    )
+    KEYWORD_ARGUMENTS_TO_FORWARDING_DECORATED_RENAMING = (
+        "keyword-arguments-to-forwarding-decorated-renaming"
+    )
+    KEYWORD_ARGUMENTS_TO_IDENTITY_DECORATED = "keyword-arguments-to-identity-decorated"
+    KEYWORD_ARGUMENTS_TO_WRAPPING_DECORATED = "keyword-arguments-to-wrapping-decorated"
     KEYWORD_ARGUMENTS_UNKNOWN_CALLEE = "keyword-arguments-unknown-callee"
     KEYWORD_ARGUMENTS_UNPROVEN_CALLEE = "keyword-arguments-unproven-callee"
     KEYWORD_ONLY_PARAMETERS = "keyword-only-parameters"
@@ -884,3 +898,57 @@ class WorkspacePackagesSample(SampleTrees):
     @classproperty
     def directory_name(cls) -> str:
         return "workspace-packages"
+
+
+# %% the receivers a type checker finds the class of
+
+
+class ReceiverTypeSample(SampleTrees):
+    """
+    Pull requests passing an argument by keyword to a method of what a factory returns.
+    """
+
+    UNANNOTATED_BASE = "base"
+    """
+    The base of the pull request whose factory does not say what it returns.
+    """
+
+    UNANNOTATED_HEAD = "head"
+    """
+    The head of :attr:`UNANNOTATED_BASE`.
+    """
+
+    ANNOTATED_BASE = "answered-base"
+    """
+    The base of the pull request whose factory is annotated.
+    """
+
+    ANNOTATED_HEAD = "answered-head"
+    """
+    The head of :attr:`ANNOTATED_BASE`.
+    """
+
+    STANDARD_CLASS_BASE = "standard-class-base"
+    """
+    The base of the pull request whose factory returns a class of the standard library
+    the repository defines a namesake of.
+    """
+
+    STANDARD_CLASS_HEAD = "standard-class-head"
+    """
+    The head of :attr:`STANDARD_CLASS_BASE`.
+    """
+
+    AMBIGUOUS_MODULE_BASE = "ambiguous-module-base"
+    """
+    The base of the pull request whose factory is in one of two modules of one name.
+    """
+
+    AMBIGUOUS_MODULE_HEAD = "ambiguous-module-head"
+    """
+    The head of :attr:`AMBIGUOUS_MODULE_BASE`.
+    """
+
+    @classproperty
+    def directory_name(cls) -> str:
+        return "receiver-type-checked"
