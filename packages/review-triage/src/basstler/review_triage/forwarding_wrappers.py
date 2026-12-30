@@ -152,7 +152,7 @@ class WrapperDefinition:
         names = {self.node.name}
         for statement in self.node.body:
             for node in ast.walk(statement):
-                names.update(name for name, _ in reader.named_bindings(node=node))
+                names.update(bound.name for bound in reader.named_bindings(node=node))
                 if isinstance(node, ast.arg):
                     names.add(node.arg)
                 if isinstance(node, ast.Name) and not isinstance(node.ctx, ast.Load):
