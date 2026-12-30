@@ -64,6 +64,10 @@ def triaged(sample: FileSample, renames: RenameMap) -> FileVerdict:
             {KeywordChange.KEYWORD_ARGUMENTS},
         ),
         (
+            FileSample.DOCSTRING_EXAMPLE_KEYWORD_ARGUMENTS,
+            {KeywordChange.KEYWORD_ARGUMENTS},
+        ),
+        (
             FileSample.KEYWORD_ARGUMENTS_FORWARDED_BY_RAISES,
             {KeywordChange.KEYWORD_ARGUMENTS},
         ),

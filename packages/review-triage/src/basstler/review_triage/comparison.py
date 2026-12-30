@@ -5,6 +5,7 @@ file does or says, otherwise in need of review.
 
 from __future__ import annotations
 
+import ast
 import os
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
@@ -20,6 +21,7 @@ from basstler.class_property import classproperty
 from basstler.code_rules.ruff_rules import PytestPathPattern
 from basstler.git.commit_range import FileVersions
 from basstler.review_triage.commit_tree import CommitModules, PythonFileName
+from basstler.review_triage.docstring_examples import SplitDocstring
 from basstler.review_triage.member_renames import MemberRenamer
 from basstler.review_triage.moved_definitions import MovedDefinition, MovedDefinitions
 from basstler.review_triage.python_source import NameBindings, PythonSource
@@ -471,6 +473,21 @@ class JudgmentContext:
             self.add_renames(added=self.substitutions), substitutions=RenameMap()
         )
 
+    def add_snippet_reasons(
+        self, *, snippet: JudgmentContext, lines_above: int
+    ) -> None:
+        """
+        Collect the reasons a part of the file being judged needs review for.
+
+        :param snippet: The context the part was judged in, its lines counted from its
+            own top.
+        :param lines_above: How many lines of the file's head version come before it.
+        """
+        self.review_reasons.extend(
+            replace(reason, line=reason.line + lines_above)
+            for reason in snippet.review_reasons
+        )
+
     def allows_docstrings_added_or_removed(self, *, path: PurePosixPath) -> bool:
         """
         :param path: The path of the file being judged.
@@ -600,6 +617,41 @@ class ProseComparison(ContentComparison):
 
 
 @dataclass(frozen=True, kw_only=True)
+class ComparedExample:
+    """
+    A python code example of a docstring in both versions.
+    """
+
+    base: PythonSource
+    """
+    The code the base version shows.
+    """
+
+    head: PythonSource
+    """
+    The code the head version shows in its place.
+    """
+
+    lines_above: int
+    """
+    How many lines of the file's head version come before the code.
+    """
+
+    def shows_same_imports(self, *, renames: RenameMap) -> bool:
+        """
+        :param renames: The renames the pull request makes.
+        :return: Whether both import the same, renames aside. An example may show an
+            import it does not read, so an unread one is no less a part of it.
+        """
+        base = self.base.name_bindings(renames=renames)
+        head = self.head.name_bindings_as_written
+        return base.bound_names == head.bound_names and all(
+            base.sources_of(bound_name=name) == head.sources_of(bound_name=name)
+            for name in base.bound_names
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
 class ComparedProse:
     """
     Prose of a Python file in both versions: one docstring, or all of its comments.
@@ -620,6 +672,44 @@ class ComparedProse:
     The reason for review when the two do not say the same.
     """
 
+    examples: tuple[ComparedExample, ...] = ()
+    """
+    The python code examples taken out of both texts, to compare as code.
+    """
+
+    @classmethod
+    def from_docstrings(cls, *, base_text: str, statement: ast.Expr) -> ComparedProse:
+        """
+        :param base_text: A docstring of the base version.
+        :param statement: The statement holding the head version's in its place.
+        :return: The two without their code examples when they show as many, else whole.
+        """
+        head_text = statement.value.value
+        base = SplitDocstring.from_text(text=base_text)
+        head = SplitDocstring.from_text(text=head_text)
+        reason = UnprovenChange(
+            line=statement.lineno, changed_part=ChangedPart.DOCSTRING
+        )
+        if len(base.examples) != len(head.examples):
+            return cls(
+                base_text=base_text, head_text=head_text, reason_when_reworded=reason
+            )
+        return cls(
+            base_text=base.prose,
+            head_text=head.prose,
+            reason_when_reworded=reason,
+            examples=tuple(
+                ComparedExample(
+                    base=base_example.source,
+                    head=head_example.source,
+                    lines_above=statement.lineno - 1 + head_example.lines_above,
+                )
+                for base_example, head_example in zip(
+                    base.examples, head.examples, strict=True
+                )
+            ),
+        )
+
     @classmethod
     def in_versions(
         cls, *, base: PythonSource, head: PythonSource
@@ -632,13 +722,7 @@ class ComparedProse:
         for base_text, statement in zip(
             base.documentation, head.documentation_statements, strict=True
         ):
-            yield cls(
-                base_text=base_text,
-                head_text=statement.value.value,
-                reason_when_reworded=UnprovenChange(
-                    line=statement.lineno, changed_part=ChangedPart.DOCSTRING
-                ),
-            )
+            yield cls.from_docstrings(base_text=base_text, statement=statement)
         yield cls(
             base_text=base.comments,
             head_text=head.comments,
@@ -797,7 +881,44 @@ class PythonComparison(ContentComparison):
                 context.review_reasons.append(prose.reason_when_reworded)
                 return None
             kinds |= prose_kinds
+            for example in prose.examples:
+                example_kinds = self.example_changes(example=example, context=context)
+                if example_kinds is None:
+                    return None
+                kinds |= example_kinds
         return frozenset(kinds)
+
+    def example_changes(
+        self, *, example: ComparedExample, context: JudgmentContext
+    ) -> ChangeKinds | None:
+        """
+        :param example: A code example of a docstring.
+        :param context: What the judgment may consult about the pull request.
+        :return: What the change of the example consists of, judged as the file's own
+            code is, ``None`` when it is not provably mechanical.
+        """
+        if example.base.text == example.head.text:
+            return ChangeKind.no_change
+        example_context = replace(
+            context,
+            review_reasons=[],
+            rules=context.rules - {TriageRule.MODULE_DOCUMENTATION},
+        )
+        kinds = (
+            self.source_changes(
+                base=example.base, head=example.head, context=example_context
+            )
+            if example.shows_same_imports(renames=context.renames)
+            else None
+        )
+        if kinds is None and not example_context.review_reasons:
+            example_context.review_reasons.append(
+                UnprovenChange(line=1, changed_part=ChangedPart.CODE)
+            )
+        context.add_snippet_reasons(
+            snippet=example_context, lines_above=example.lines_above
+        )
+        return kinds
 
     @staticmethod
     def identity_decorators_imported(

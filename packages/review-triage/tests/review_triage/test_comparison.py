@@ -171,6 +171,16 @@ def test_an_import_not_proven_to_bind_as_before_is_the_reason_for_review(
         (FileSample.BEHAVIOUR_CHANGED, "return width + height", ChangedPart.CODE),
         (FileSample.STATEMENT_APPENDED, "print(total)", ChangedPart.CODE),
         (FileSample.DOCSTRING_ADDED_OVER_CODE, '"""', ChangedPart.CODE),
+        (
+            FileSample.DOCSTRING_EXAMPLE_CHANGED,
+            "assert area(2.0, 4.0) == 8.0",
+            ChangedPart.CODE,
+        ),
+        (
+            FileSample.DOCSTRING_EXAMPLE_IMPORT_CHANGED,
+            "from solids import Cube",
+            ChangedPart.CODE,
+        ),
         (FileSample.CONFLICT_MARKERS, 'name = "earth"', ChangedPart.TEXT),
     ],
 )
