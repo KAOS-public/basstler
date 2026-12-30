@@ -124,3 +124,30 @@ class UnrewritableImportError(DataclassException, ValueError):
             f"Import it as 'from <package> import <module>' or 'import {self.module} "
             "as <name>' before relocating it."
         )
+
+
+@dataclass(kw_only=True)
+class SharedImportError(DataclassException, ValueError):
+    """
+    Raised when one import statement names the name to import from elsewhere beside
+    others, since a statement imports from a single module.
+    """
+
+    name: str
+    """
+    The name to import from elsewhere.
+    """
+
+    location: CodeRange
+    """
+    Where the statement is.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"the statement at line {self.location.start.line} imports {self.name} "
+            "beside other names, so it cannot import it from another module"
+        )
+
+    def suggest_correction(self) -> str:
+        return f"Import {self.name} in a statement of its own, then relocate it."
