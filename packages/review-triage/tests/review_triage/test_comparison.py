@@ -31,6 +31,7 @@ from basstler.review_triage.comparison import (
 from basstler.review_triage.triage import FileTriager
 from krrood.patterns.dataclass_instance_enumeration import DataclassInstanceEnum
 from basstler.review_triage.renames import Rename, RenameMap
+from basstler.review_triage.rules import TriageRule
 from basstler.text_file import TextFile
 
 from .samples import FileSample, ReviewTriageDataset
@@ -609,6 +610,98 @@ def test_the_module_documentation_rule_skips_nothing_else(sample: FileSample):
     assert FileTriager(context=JudgmentContext()).triage(
         change=change
     ) == FileNeedingReview(change=change)
+
+
+# %% docstrings added or removed
+
+
+@pytest.mark.parametrize(
+    ("path", "is_test"),
+    [
+        ("tests/shapes.py", True),
+        ("robot/test/shapes.py", True),
+        ("robot/test_shapes.py", True),
+        ("robot/shapes_test.py", True),
+        ("robot/conftest.py", True),
+        ("robot/shapes.py", False),
+        ("robot/testing/shapes.py", False),
+        ("robot/contest_shapes.py", False),
+    ],
+)
+def test_docstrings_added_or_removed_are_mechanical_by_default_only_in_tests(
+    path: str, is_test: bool
+):
+    """
+    Docstrings that a function, class or field gains or loses are mechanical by default
+    in a test file alone.
+    """
+    change = replace(
+        FileSample.DOCSTRINGS_ADDED_AND_REMOVED.change(), path=PurePosixPath(path)
+    )
+    expected = (
+        MechanicalFile(
+            change=change,
+            kinds=frozenset({MechanicalChange.DOCSTRINGS_ADDED_OR_REMOVED}),
+        )
+        if is_test
+        else FileNeedingReview(change=change)
+    )
+    assert FileTriager(context=JudgmentContext()).triage(change=change) == expected
+
+
+def test_docstrings_added_or_removed_are_mechanical_once_their_rule_is_on():
+    """
+    Under the rule for every file, docstrings gained or lost outside the tests are
+    mechanical too.
+    """
+    change = FileSample.DOCSTRINGS_ADDED_AND_REMOVED.change()
+    context = JudgmentContext(rules=frozenset({TriageRule.DOCSTRINGS_ADDED_OR_REMOVED}))
+    assert FileTriager(context=context).triage(change=change) == MechanicalFile(
+        change=change, kinds=frozenset({MechanicalChange.DOCSTRINGS_ADDED_OR_REMOVED})
+    )
+
+
+def test_docstrings_added_or_removed_in_a_test_need_review_once_its_rule_is_off():
+    """
+    With the rule for test files turned off, a test's docstrings gained or lost need
+    review.
+    """
+    change = replace(
+        FileSample.DOCSTRINGS_ADDED_AND_REMOVED.change(),
+        path=PurePosixPath("tests/test_shapes.py"),
+    )
+    context = JudgmentContext(
+        rules=TriageRule.on_by_default - {TriageRule.TEST_DOCSTRINGS_ADDED_OR_REMOVED}
+    )
+    assert FileTriager(context=context).triage(change=change) == FileNeedingReview(
+        change=change
+    )
+
+
+@pytest.mark.parametrize(
+    ("sample", "code", "changed_part"),
+    [
+        (
+            FileSample.DOCSTRING_ADDED_AND_CODE_CHANGED,
+            "return self.width * self.height * 2",
+            ChangedPart.CODE,
+        ),
+        (FileSample.DOCSTRING_REWORDED, '"""', ChangedPart.DOCSTRING),
+    ],
+    ids=["code changes too", "a docstring reworded"],
+)
+def test_the_docstrings_added_or_removed_rule_skips_nothing_else(
+    sample: FileSample, code: str, changed_part: ChangedPart
+):
+    """
+    Changed code, and a docstring both versions have but word differently, need review
+    under the rule too, on the line of the head version showing *code*.
+    """
+    context = JudgmentContext(rules=frozenset({TriageRule.DOCSTRINGS_ADDED_OR_REMOVED}))
+    verdict = FileTriager(context=context).triage(change=sample.change())
+    assert verdict.reasons == (
+        UnprovenChange(line=sample.head_line(code), changed_part=changed_part),
+    )
 
 
 # %% extending the triage

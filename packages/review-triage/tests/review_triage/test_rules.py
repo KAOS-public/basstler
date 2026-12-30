@@ -23,9 +23,17 @@ from .samples import ReviewTriageDataset
 @pytest.fixture
 def module_documentation() -> frozenset[TriageRule]:
     """
-    :return: The one rule there is, as a set.
+    :return: The module documentation rule, as a set.
     """
     return frozenset({TriageRule.MODULE_DOCUMENTATION})
+
+
+@pytest.fixture
+def docstrings_added_or_removed() -> frozenset[TriageRule]:
+    """
+    :return: A rule off by default, as a set.
+    """
+    return frozenset({TriageRule.DOCSTRINGS_ADDED_OR_REMOVED})
 
 
 def test_a_project_selects_rules_in_its_pyproject(
@@ -88,34 +96,39 @@ def test_a_project_ignores_a_default_rule():
 
 
 def test_an_option_selects_a_rule_the_project_does_not(
-    module_documentation: frozenset[TriageRule],
+    docstrings_added_or_removed: frozenset[TriageRule],
 ):
     """
     Selecting a rule on the command line enables it.
     """
-    options = RuleSelection(select=module_documentation)
-    assert options.applied_to(base=RuleSelection()) == module_documentation
+    options = RuleSelection(select=docstrings_added_or_removed)
+    assert (
+        options.applied_to(base=RuleSelection())
+        == TriageRule.on_by_default | docstrings_added_or_removed
+    )
 
 
 def test_an_option_ignores_a_rule_the_project_selects(
-    module_documentation: frozenset[TriageRule],
+    docstrings_added_or_removed: frozenset[TriageRule],
 ):
     """
     Ignoring a rule on the command line disables it, outranking the project.
     """
-    project = RuleSelection(select=module_documentation)
-    options = RuleSelection(ignore=module_documentation)
-    assert options.applied_to(base=project) == frozenset()
+    project = RuleSelection(select=docstrings_added_or_removed)
+    options = RuleSelection(ignore=docstrings_added_or_removed)
+    assert options.applied_to(base=project) == TriageRule.on_by_default
 
 
 def test_a_rule_the_project_both_selects_and_ignores_is_off(
-    module_documentation: frozenset[TriageRule],
+    docstrings_added_or_removed: frozenset[TriageRule],
 ):
     """
     A project's own ignore outranks its select.
     """
-    project = RuleSelection(select=module_documentation, ignore=module_documentation)
-    assert RuleSelection().applied_to(base=project) == frozenset()
+    project = RuleSelection(
+        select=docstrings_added_or_removed, ignore=docstrings_added_or_removed
+    )
+    assert RuleSelection().applied_to(base=project) == TriageRule.on_by_default
 
 
 # %% the options

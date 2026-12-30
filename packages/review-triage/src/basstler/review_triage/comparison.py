@@ -18,6 +18,7 @@ from krrood.patterns.interface import Interface
 from krrood.patterns.specificity_ranking import SpecificityRule
 
 from basstler.class_property import classproperty
+from basstler.code_rules.ruff_rules import PytestPathPattern
 from basstler.git.commit_range import FileVersions
 from basstler.review_triage.commit_tree import CommitModules, PythonFileName
 from basstler.review_triage.docstring_examples import SplitDocstring
@@ -132,6 +133,12 @@ class MechanicalChange(ChangeKind, Enum):
     """
     The documentation at the top of a module changed, which the module documentation
     rule counts as mechanical.
+    """
+
+    DOCSTRINGS_ADDED_OR_REMOVED = "docstrings added or removed"
+    """
+    Functions, classes or fields gained or lost docstrings, where a rule counts that as
+    mechanical.
     """
 
     BASE_BRANCH_MERGE = "base branch merge"
@@ -481,6 +488,17 @@ class JudgmentContext:
             for reason in snippet.review_reasons
         )
 
+    def allows_docstrings_added_or_removed(self, *, path: PurePosixPath) -> bool:
+        """
+        :param path: The path of the file being judged.
+        :return: Whether a rule in force counts the docstrings it gains or loses as
+            mechanical.
+        """
+        return TriageRule.DOCSTRINGS_ADDED_OR_REMOVED in self.rules or (
+            TriageRule.TEST_DOCSTRINGS_ADDED_OR_REMOVED in self.rules
+            and PytestPathPattern.matches_any_part(parts=path.parts)
+        )
+
     def add_renames(self, *, added: RenameMap) -> JudgmentContext:
         """
         :param added: Renames outranking :attr:`renames`.
@@ -731,6 +749,7 @@ class PythonComparison(ContentComparison):
         return ProseComparison.kinds | {
             MechanicalChange.IMPORTS,
             MechanicalChange.MODULE_DOCUMENTATION,
+            MechanicalChange.DOCSTRINGS_ADDED_OR_REMOVED,
         }
 
     def text_changes(
@@ -747,24 +766,35 @@ class PythonComparison(ContentComparison):
     ) -> ChangeKinds | None:
         """
         :meth:`ContentComparison.changes`, resolving each version's relative imports
-        against the package it is in.
+        against the package it is in, and leaving out the docstrings only one version
+        has where a rule counts them as mechanical.
         """
         base_path = change.previous_path or change.path
-        return self.source_changes(
-            base=PythonSource.from_text(
-                text=change.base_text,
-                package=context.package_of(
-                    modules=context.base_modules, path=base_path
-                ),
-            ),
-            head=PythonSource.from_text(
-                text=change.head_text,
-                package=context.package_of(
-                    modules=context.head_modules, path=change.path
-                ),
-            ),
+        base = PythonSource.from_text(
+            text=change.base_text,
+            package=context.package_of(modules=context.base_modules, path=base_path),
+        )
+        head = PythonSource.from_text(
+            text=change.head_text,
+            package=context.package_of(modules=context.head_modules, path=change.path),
+        )
+        if (
+            not (base.parses and head.parses)
+            or not context.allows_docstrings_added_or_removed(path=change.path)
+            or base.placed_docstrings.keys() == head.placed_docstrings.keys()
+        ):
+            return self.source_changes(base=base, head=head, context=context)
+        kinds = self.source_changes(
+            base=base.without_docstrings_missing_from(other=head),
+            head=head.without_docstrings_missing_from(other=base),
             context=context,
         )
+        if kinds is None:
+            return None
+        # The lines the docstrings leave empty read as formatting.
+        return kinds - {MechanicalChange.FORMATTING} | {
+            MechanicalChange.DOCSTRINGS_ADDED_OR_REMOVED
+        }
 
     def source_changes(
         self, *, base: PythonSource, head: PythonSource, context: JudgmentContext
