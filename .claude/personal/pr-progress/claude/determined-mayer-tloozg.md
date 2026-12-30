@@ -1,9 +1,9 @@
 Plan
-- Recommender: contribute-upstream task, and stacked tasks follow only those under them
-- Open a pull request against main (release:minor)
+- #753: contribute-upstream task, and stacked tasks follow only those under them
 
 Done
-- Code and tests committed and pushed; latest main merged in
+- Committed, affected suites run, pushed, pull request opened (unlabelled: patch)
 
 Next
-- Run affected suites on the merged branch, push, open the pull request
+- Review and merge
+- Follow-up pull request: one shared description of what a plan item offers, used by the plan card and the daily task
