@@ -1,13 +1,13 @@
 {
   "number": 313,
-  "read_at": "2026-12-30T12:18:32.434311Z",
+  "read_at": "2026-12-30T13:13:17.448550Z",
   "threads": {
     "5097701377": {
-      "id": "PRRT_kwDOVMbtZs7Kb-2P",
-      "isResolved": false,
-      "isOutdated": false,
+      "id": "5097701377",
+      "isResolved": true,
+      "isOutdated": true,
       "path": "packages/review-triage/src/basstler/review_triage/tree_matching.py",
-      "line": 281,
+      "line": null,
       "comments": [
         {
           "databaseId": 5097701377,
@@ -19,15 +19,26 @@
           "createdAt": "2026-12-30T11:54:52Z",
           "url": "https://github.com/KAOS-public/basstler/pull/313#discussion_r5097701377",
           "state": "SUBMITTED"
+        },
+        {
+          "databaseId": 5097980907,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "It is the same: done in 657cb90ec. The field is declared once, in the mixin `HasCheckedExpressions`.\n\n`TreeMatcher` is mutable, so it cannot inherit a frozen mixin. It and `CallScope` also shared three more fields on the base file (`imports`, `file_definitions`, `module`), so both now hold one frozen `BaseFileContext`, which inherits the mixin, as `JudgmentContext` does.",
+          "diffHunk": "@@ -277,6 +278,12 @@ class TreeMatcher:\n     The base version of the file being compared, ``None`` when unknown.\n     \"\"\"\n \n+    checked_expressions: CheckedExpressions | None = None",
+          "createdAt": "2026-12-30T12:27:49Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/313#discussion_r5097980907",
+          "state": "SUBMITTED"
         }
       ]
     },
     "5097706599": {
-      "id": "PRRT_kwDOVMbtZs7Kb_lZ",
-      "isResolved": false,
-      "isOutdated": false,
+      "id": "5097706599",
+      "isResolved": true,
+      "isOutdated": true,
       "path": "packages/review-triage/src/basstler/review_triage/type_checker.py",
-      "line": 49,
+      "line": null,
       "comments": [
         {
           "databaseId": 5097706599,
@@ -38,6 +49,17 @@
           "diffHunk": "@@ -0,0 +1,123 @@\n+\"\"\"\n+What a static type checker is asked about the expressions of a commit, and answers.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+import ast\n+from abc import abstractmethod\n+from dataclasses import dataclass\n+from pathlib import Path, PurePosixPath\n+\n+from krrood.patterns.interface import Interface\n+\n+# %% the question\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class CheckedSources:\n+    \"\"\"\n+    Python files written to a directory for a type checker to read.\n+    \"\"\"\n+\n+    root: Path\n+    \"\"\"\n+    The directory.\n+    \"\"\"\n+\n+    files: tuple[PurePosixPath, ...]\n+    \"\"\"\n+    The files whose expressions are asked about, from the root.\n+    \"\"\"\n+\n+    import_roots: tuple[PurePosixPath, ...]\n+    \"\"\"\n+    The directories modules are imported from, from the root.\n+    \"\"\"\n+\n+\n+# %% the answer\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class ExpressionSpan:\n+    \"\"\"\n+    Where an expression of a file is, as :mod:`ast` counts it: lines from one, columns\n+    in UTF-8 bytes from zero.\n+    \"\"\"\n+\n+    start_line: int",
           "createdAt": "2026-12-30T11:55:30Z",
           "url": "https://github.com/KAOS-public/basstler/pull/313#discussion_r5097706599",
+          "state": "SUBMITTED"
+        },
+        {
+          "databaseId": 5097981290,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "Done in 657cb90ec: `ColumnSpan` stands beside `LineSpan`, both on a common base `SourceSpan`, and `ExpressionSpan` holds one of each.\n\nSpans are dictionary keys here, so they are frozen now. A frozen dataclass cannot inherit from krrood's `Bounds`, which is not frozen, so `LineSpan` no longer does. Also, `upper` of a `ColumnSpan` can be smaller than `lower` when the expression ends on another line; its docstring says so.",
+          "diffHunk": "@@ -0,0 +1,123 @@\n+\"\"\"\n+What a static type checker is asked about the expressions of a commit, and answers.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+import ast\n+from abc import abstractmethod\n+from dataclasses import dataclass\n+from pathlib import Path, PurePosixPath\n+\n+from krrood.patterns.interface import Interface\n+\n+# %% the question\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class CheckedSources:\n+    \"\"\"\n+    Python files written to a directory for a type checker to read.\n+    \"\"\"\n+\n+    root: Path\n+    \"\"\"\n+    The directory.\n+    \"\"\"\n+\n+    files: tuple[PurePosixPath, ...]\n+    \"\"\"\n+    The files whose expressions are asked about, from the root.\n+    \"\"\"\n+\n+    import_roots: tuple[PurePosixPath, ...]\n+    \"\"\"\n+    The directories modules are imported from, from the root.\n+    \"\"\"\n+\n+\n+# %% the answer\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class ExpressionSpan:\n+    \"\"\"\n+    Where an expression of a file is, as :mod:`ast` counts it: lines from one, columns\n+    in UTF-8 bytes from zero.\n+    \"\"\"\n+\n+    start_line: int",
+          "createdAt": "2026-12-30T12:27:51Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/313#discussion_r5097981290",
           "state": "SUBMITTED"
         }
       ]
