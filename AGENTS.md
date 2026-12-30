@@ -138,8 +138,6 @@
 
 ### Mutability
 <!-- from MutabilityRules in basstler/code_rules/rules/code_quality.py -->
-- A dataclass is `frozen=True` by default: a value that is built once and then only read - a request, a parsed payload, a setting, a result, a button on a page - is frozen, so it can be hashed, used as a key, shared and cached, and no reader sees it change after reading it
-- A dataclass is mutable only when changing is what it is for over its life - a builder collecting parts, an accumulator, a record a long-running step advances. It holds only that changing state; what it was built from, such as what was read from a file or an API, is a frozen class it holds as a field
 - Never default a dataclass field to a mutable object; build one for each instance with a `default_factory` (checked by `basstler code-rules check`)
 - To change a frozen value, build a new one with `dataclasses.replace`: never remove `frozen=True` from a class to assign to its instances, and never assign to a frozen instance once it is built, not even through `object.__setattr__`
 
