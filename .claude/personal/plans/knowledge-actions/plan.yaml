@@ -35,7 +35,6 @@ items:
   difficulty: intricate
   depends_on:
   - review-model/shared-definition-catalogue
-  - code-rule-fixes/symbol-rename-actions
   status: not started
   recommended_model: opus
   kind: feature

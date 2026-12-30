@@ -66,27 +66,12 @@ items:
     Refuse on a name clash in the override''s scope, a **kwargs forward, or exported API unless
     confirmed. Build scope-aware actions next to #245''s module-wide SymbolRename. Case: cram2
     PR 1040, Gaussian log_likelihood(x) vs events.'
-- id: symbol-rename-actions
-  title: Rename a symbol and relocate an import with reversible actions
-  track: refactorings
-  branch: feature/rename-symbol-action
-  pull_request_number: 245
-  session: https://claude.ai/code/session_018wfiv9ZTuSyVJjxRueXDTi
-  difficulty: routine
-  depends_on: []
-  status: in progress
-  recommended_model: sonnet
-  kind: feature
-  notes: 'Draft #245 at 932c111c on main (#222 landed): SymbolRename, ImportRelocation and
-    basstler code-modification rename|relocate-import. Pre-workspace layout; #271 moves code_modification
-    into packages/rules, so whichever lands second restacks. CI not read.'
 - id: field-to-mixin
   size: L
   title: Move a redeclared field into its Has<Field> mixin
   track: refactorings
   difficulty: intricate
-  depends_on:
-  - symbol-rename-actions
+  depends_on: []
   status: not started
   recommended_model: opus
   kind: feature
@@ -99,8 +84,7 @@ items:
   title: Share receiver inference between the review triage and code modification
   track: refactorings
   difficulty: routine
-  depends_on:
-  - symbol-rename-actions
+  depends_on: []
   status: not started
   recommended_model: sonnet
   kind: feature
@@ -175,7 +159,7 @@ items:
     every fix''s current effect is still right. fixes.py is also changed by #491.
 
     '
-landed_item_count: 5
+landed_item_count: 6
 tracking_issue: 389
 focus:
 - tooling
