@@ -14,7 +14,7 @@ import pytest
 from basstler.code_modification.actions import NodeReplacements
 from basstler.code_modification.command_line import (
     CodeModificationExitCode,
-    rename as rename_symbol,
+    RenameCommand,
 )
 from basstler.code_modification.positions import PositionedModule
 from basstler.code_modification.source_file import EditablePythonSourceFile
@@ -162,12 +162,9 @@ def test_the_command_renames_each_file_and_reports_the_change(
         text=TextFile(path=CodeModificationSnippet.RENAMED_SYMBOL_BEFORE).read()
     )
 
-    status = rename_symbol(
-        rename.old_name,
-        rename.new_name,
-        (source.path,),
-        include_mentions=include_mentions,
-    )
+    status = RenameCommand(
+        action=replace(rename, include_mentions=include_mentions), paths=(source.path,)
+    ).run()
 
     assert (status, source.read()) == (
         CodeModificationExitCode.CHANGES_MADE,
@@ -185,7 +182,7 @@ def test_the_command_leaves_a_file_without_the_symbol_alone(
     source.write(text=TextFile(path=CodeModificationSnippet.TWO_CALLS).read())
     written_at = source.path.stat().st_mtime_ns
 
-    status = rename_symbol(rename.old_name, rename.new_name, (source.path,))
+    status = RenameCommand(action=rename, paths=(source.path,)).run()
 
     assert (status, source.path.stat().st_mtime_ns) == (
         CodeModificationExitCode.SUCCESS,

@@ -7,7 +7,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from basstler.class_property import classproperty
-from basstler.code_modification.command_line import code_modification_app
+from basstler.code_modification.command_line import (
+    RelocateImportCommand,
+    RenameCommand,
+)
 from basstler.code_rules import rules
 from basstler.code_rules.command_line import code_rules_app
 from basstler.code_rules.rule_module import RuleModule
@@ -28,6 +31,9 @@ class RulesContribution(PackageContribution):
     def playbook_components(cls) -> tuple[PlaybookComponent, ...]:
         return (
             CommandGroup(app=code_rules_app),
-            CommandGroup(app=code_modification_app),
+            CommandGroup.from_commands(
+                summary="Refactor the Python files given.",
+                commands=(RenameCommand, RelocateImportCommand),
+            ),
             CodeRuleset(rule_module=RuleModule(module=rules)),
         )

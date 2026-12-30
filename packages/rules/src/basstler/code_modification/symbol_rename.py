@@ -42,8 +42,8 @@ class SymbolRename(Action[libcst.Module]):
 
     include_mentions: bool = False
     """
-    Whether a comment or a string that mentions :attr:`old_name` as a whole word, such
-    as a docstring, names :attr:`new_name` too.
+    Whether comments and strings, docstrings included, that mention the old name as a
+    whole word name the new one too.
     """
 
     def apply(self, *, target: libcst.Module) -> AppliedAction[libcst.Module]:

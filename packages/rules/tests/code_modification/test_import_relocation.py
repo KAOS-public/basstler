@@ -12,7 +12,7 @@ import pytest
 
 from basstler.code_modification.command_line import (
     CodeModificationExitCode,
-    relocate_import,
+    RelocateImportCommand,
 )
 from basstler.code_modification.exceptions import SharedImportError
 from basstler.code_modification.import_relocation import ImportRelocation
@@ -108,12 +108,9 @@ def test_the_command_relocates_each_file_and_reports_the_change(
     A file importing the name from the old module is rewritten, and the exit status says
     something changed.
     """
-    status = relocate_import(
-        relocation.name,
-        relocation.old_module,
-        relocation.new_module,
-        (importing_file.path,),
-    )
+    status = RelocateImportCommand(
+        action=relocation, paths=(importing_file.path,)
+    ).run()
 
     assert (status, importing_file.read()) == (
         CodeModificationExitCode.CHANGES_MADE,
@@ -128,12 +125,10 @@ def test_the_command_writes_no_file_when_it_refuses_one(
     A file that could be relocated stays as it is when a later one is refused.
     """
     with pytest.raises(SharedImportError):
-        relocate_import(
-            relocation.name,
-            relocation.old_module,
-            relocation.new_module,
-            (importing_file.path, CodeModificationSnippet.SHARED_IMPORT),
-        )
+        RelocateImportCommand(
+            action=relocation,
+            paths=(importing_file.path, CodeModificationSnippet.SHARED_IMPORT),
+        ).run()
 
     assert (
         importing_file.read()

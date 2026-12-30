@@ -4,12 +4,16 @@ The ``basstler code-modification`` commands: refactoring the Python files given.
 
 from __future__ import annotations
 
+from abc import ABC
 from dataclasses import dataclass
+from typing import Annotated
 
 import libcst
-from cyclopts import App
+from cyclopts import Parameter
 from cyclopts.types import ExistingFile
 
+from basstler.basstler_command import ExecutableCommand
+from basstler.class_property import classproperty
 from basstler.code_modification.actions import Action
 from basstler.code_modification.commands import CodeModificationCommand
 from basstler.code_modification.import_relocation import ImportRelocation
@@ -40,10 +44,10 @@ class CodeModificationExitCode(ExitCode):
     """
 
 
-@dataclass(frozen=True, kw_only=True)
-class FileModification:
+@dataclass(kw_only=True)
+class FileModificationCommand(ExecutableCommand, ABC):
     """
-    An action applied to each of some Python files.
+    Applies an action to each of some Python files.
     """
 
     action: Action[libcst.Module]
@@ -51,21 +55,21 @@ class FileModification:
     The action.
     """
 
-    files: tuple[EditablePythonSourceFile, ...]
+    paths: Annotated[
+        tuple[ExistingFile, ...], Parameter(consume_multiple=True, negative=())
+    ]
     """
-    The files.
+    The Python files to change.
     """
 
-    def write(self) -> CodeModificationExitCode:
+    def run(self) -> CodeModificationExitCode:
         """
         Write each file the action changes, and say so, once it was applied to all of
         them, so that a file it refuses leaves every file as it is.
-
-        :return: Whether any file was rewritten.
         """
+        files = [EditablePythonSourceFile(path=path) for path in self.paths]
         sources = {
-            file: self.action.apply(target=file.parse()).result.code
-            for file in self.files
+            file: self.action.apply(target=file.parse()).result.code for file in files
         }
         changed = {
             file: source for file, source in sources.items() if source != file.read()
@@ -78,55 +82,36 @@ class FileModification:
         return CodeModificationExitCode.SUCCESS
 
 
-code_modification_app = App(
-    name=CodeModificationCommand.group,
-    help="Refactor the Python files given.",
-)
-"""
-The ``code-modification`` command group.
-"""
-
-
-@code_modification_app.command(name=CodeModificationCommand.RENAME)
-def rename(
-    old_name: str,
-    new_name: str,
-    paths: tuple[ExistingFile, ...],
-    *,
-    include_mentions: bool = False,
-) -> CodeModificationExitCode:
+@dataclass(kw_only=True)
+class RenameCommand(FileModificationCommand):
     """
-    Rename a symbol wherever the files in *paths* name it. Every name spelled alike is
-    renamed, whatever it refers to.
-
-    :param old_name: The identifier to replace.
-    :param new_name: The identifier that replaces it.
-    :param paths: The Python files to rename it in.
-    :param include_mentions: Also rename it in the comments and strings mentioning it.
+    Rename a symbol wherever the files name it. Every name spelled alike is renamed,
+    whatever it refers to.
     """
-    return FileModification(
-        action=SymbolRename(
-            old_name=old_name, new_name=new_name, include_mentions=include_mentions
-        ),
-        files=tuple(EditablePythonSourceFile(path=path) for path in paths),
-    ).write()
 
-
-@code_modification_app.command(name=CodeModificationCommand.RELOCATE_IMPORT)
-def relocate_import(
-    name: str, old_module: str, new_module: str, paths: tuple[ExistingFile, ...]
-) -> CodeModificationExitCode:
+    action: Annotated[SymbolRename, Parameter(name="*")]
     """
-    Import a name from the module it moved to wherever the files in *paths* import it.
-
-    :param name: The name that moved.
-    :param old_module: The dotted name of the module it moved out of.
-    :param new_module: The dotted name of the module it moved to.
-    :param paths: The Python files to change the imports of.
+    The rename, whose fields are options of the command.
     """
-    return FileModification(
-        action=ImportRelocation(
-            name=name, old_module=old_module, new_module=new_module
-        ),
-        files=tuple(EditablePythonSourceFile(path=path) for path in paths),
-    ).write()
+
+    @classproperty
+    def command_name(cls) -> CodeModificationCommand:
+        """:return: The name of the command."""
+        return CodeModificationCommand.RENAME
+
+
+@dataclass(kw_only=True)
+class RelocateImportCommand(FileModificationCommand):
+    """
+    Import a name from the module it moved to wherever the files import it.
+    """
+
+    action: Annotated[ImportRelocation, Parameter(name="*")]
+    """
+    The relocation, whose fields are options of the command.
+    """
+
+    @classproperty
+    def command_name(cls) -> CodeModificationCommand:
+        """:return: The name of the command."""
+        return CodeModificationCommand.RELOCATE_IMPORT
