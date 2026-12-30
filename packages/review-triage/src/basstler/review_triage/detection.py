@@ -17,7 +17,11 @@ from basstler.github.pull_request_changes import PullRequestChanges
 from basstler.review_triage.commit_tree import CommitModules
 from basstler.review_triage.comparison import PythonComparison
 from basstler.review_triage.python_source import PythonSource
-from basstler.review_triage.member_resolver import MemberResolver, PossibleSubclass
+from basstler.review_triage.member_resolver import (
+    HasCommitResolvers,
+    MemberResolver,
+    PossibleSubclass,
+)
 from basstler.review_triage.referents import ClassStatement
 from basstler.review_triage.rename_sources import RenameSource
 from basstler.review_triage.renames import (
@@ -292,26 +296,16 @@ class MemberRenameDetection(RenameSource):
 # %% renames consistent across a class hierarchy
 
 
-@dataclass(kw_only=True)
-class HierarchyCheck:
+@dataclass(frozen=True, kw_only=True)
+class HierarchyCheck(HasCommitResolvers):
     """
     Keeps only the renames of class attributes that every class overriding them or
     overridden by them makes alike, so that a renamed method still overrides what it
     did.
     """
 
-    base_commit_resolver: MemberResolver
-    """
-    What the base commit's names refer to.
-    """
-
-    head_commit_resolver: MemberResolver
-    """
-    What the head commit's names refer to.
-    """
-
     subclasses: dict[ModuleMember, list[PossibleSubclass] | None] = field(
-        default_factory=dict
+        default_factory=dict, compare=False, repr=False
     )
     """
     The classes that may inherit from each class looked up so far.

@@ -244,7 +244,7 @@ Bassiouny co-founded. It is licensed under
 the [Apache License 2.0](LICENSE). The few modules adapted from
 [krrood](https://github.com/cram2/cognitive_robot_abstract_machine/tree/main/krrood) keep
 krrood's licence, the LGPL-3.0; [NOTICE](NOTICE) names them. basstler-core also
-depends on krrood-core, a package of its own under that licence.
+depends on krrood-core, a package of its own under the BSD-3-Clause licence.
 
 What stays in basstler, and how it relates to the paid BasstlerHub service built on it,
 is in [STEWARDSHIP.md](STEWARDSHIP.md).

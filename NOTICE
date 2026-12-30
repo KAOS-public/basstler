@@ -13,4 +13,4 @@ copyright the krrood authors, which remains licensed under the GNU Lesser
 General Public License, version 3 only (LGPL-3.0-only).
 
 basstler-core depends on krrood-core (https://pypi.org/project/krrood-core/),
-which is installed as a package of its own under the LGPL-3.0-only.
+which is installed as a package of its own under the BSD-3-Clause licence.

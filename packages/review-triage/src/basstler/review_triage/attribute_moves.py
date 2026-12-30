@@ -21,7 +21,7 @@ from basstler.review_triage.class_behaviour import (
 )
 from basstler.review_triage.commit_tree import CommitModules
 from basstler.review_triage.definition_moves import DefinitionMoveDetection
-from basstler.review_triage.member_resolver import MemberResolver
+from basstler.review_triage.member_resolver import HasCommitResolvers, MemberResolver
 from basstler.review_triage.module_moves import ModuleMoveDetection
 from basstler.review_triage.python_source import PythonSource
 from basstler.review_triage.rename_sources import RenameSource
@@ -79,19 +79,9 @@ class ClassChange:
 
 
 @dataclass(frozen=True, kw_only=True)
-class ClassChangeReader:
+class ClassChangeReader(HasCommitResolvers):
     """
     Reads the classes a pull request's files define.
-    """
-
-    base_commit_resolver: MemberResolver
-    """
-    What the base commit's names refer to.
-    """
-
-    head_commit_resolver: MemberResolver
-    """
-    What the head commit's names refer to.
     """
 
     def read_class_changes(self, *, change: FileVersions) -> Iterator[ClassChange]:
