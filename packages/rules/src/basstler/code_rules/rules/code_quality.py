@@ -848,21 +848,6 @@ class MutabilityRules(Section):
         """
         return DesignPrinciplesRules
 
-    FROZEN_BY_DEFAULT = (
-        "A dataclass is `frozen=True` by default: a value that is built once and "
-        "then only read - a request, a parsed payload, a setting, a result, a button"
-        " on a page - is frozen, so it can be hashed, used as a key, shared and "
-        "cached, and no reader sees it change after reading it"
-    )
-
-    MUTABLE_ONLY_FOR_CHANGING_STATE = (
-        "A dataclass is mutable only when changing is what it is for over its life "
-        "- a builder collecting parts, an accumulator, a record a long-running step "
-        "advances. It holds only that changing state; what it was built from, such "
-        "as what was read from a file or an API, is a frozen class it holds as a "
-        "field"
-    )
-
     NO_MUTABLE_DATACLASS_DEFAULTS = (
         "Never default a dataclass field to a mutable object; build one for each "
         "instance with a `default_factory`",
