@@ -1882,6 +1882,12 @@ class RuleSectionsFile(PathEnumeration):
     path and the commands' invocations.
     """
 
+    EXPECTED_NESTED_TEXT = DIRECTORY / "nested-rule-sections.md"
+    """
+    The text the playbook of :attr:`PlaybookSnippet.NESTED_RULE_SECTIONS` renders, with
+    placeholders for the shared module's path and the commands' invocations.
+    """
+
 
 class GitHubCommandLinePostSnippet(PathEnumeration):
     """
@@ -2044,6 +2050,43 @@ class CodeModificationSnippet(PathEnumeration):
     """
     :attr:`IMPORTS_OF_TEXT_FILE_MODULE` with :class:`~basstler.text_file.TextFile`
     imported in the same statement.
+    """
+
+    RENAMED_SYMBOL_BEFORE = DIRECTORY / "renamed-symbol-before.py"
+    """
+    A class and every kind of place that names it, some of which are only text.
+    """
+
+    RENAMED_SYMBOL_AFTER = DIRECTORY / "renamed-symbol-after.py"
+    """
+    :attr:`RENAMED_SYMBOL_BEFORE` once the class is renamed.
+    """
+
+    RENAMED_SYMBOL_AND_MENTIONS_AFTER = (
+        DIRECTORY / "renamed-symbol-and-mentions-after.py"
+    )
+    """
+    :attr:`RENAMED_SYMBOL_BEFORE` once the class and the text mentioning it are renamed.
+    """
+
+    LONGER_NAME = DIRECTORY / "longer-name.py"
+    """
+    Code and text naming only a class whose name starts with that of the class renamed.
+    """
+
+    RELOCATED_IMPORT_BEFORE = DIRECTORY / "relocated-import-before.py"
+    """
+    Imports of a name from the module it moves out of, beside imports of other names.
+    """
+
+    RELOCATED_IMPORT_AFTER = DIRECTORY / "relocated-import-after.py"
+    """
+    :attr:`RELOCATED_IMPORT_BEFORE` once the name is imported from where it moved to.
+    """
+
+    SHARED_IMPORT = DIRECTORY / "shared-import.py"
+    """
+    One statement importing the name that moves beside another one.
     """
 
     NESTED_AND_ADJACENT_CALLS = DIRECTORY / "nested-and-adjacent-calls.py"
@@ -2268,6 +2311,11 @@ class PlaybookSnippet(PathEnumeration):
     """
     A project whose playbook module declares only a kickoff review that may run at
     maximum effort.
+    """
+
+    NESTED_RULE_SECTIONS = DIRECTORY / "nested-rule-sections"
+    """
+    A project whose own rules module nests two levels of sections below a shared one.
     """
 
     PLUGIN = DIRECTORY / "plugin"
