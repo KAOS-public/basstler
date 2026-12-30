@@ -27,9 +27,7 @@ review-triage-identity-decorated-signatures	review-triage-coverage
 review-triage-added-docstrings	review-triage-coverage
 ccr-123fbb7a-bz5oar	review-triage-coverage
 review-triage-integration	review-triage-stack
-review-triage-reason-lines	review-triage-stack
 review-triage-property-methods	review-triage-stack
 review-triage-renamed-pass-reasons	review-triage-stack
-review-triage-parameter-receivers	review-triage-stack
 review-triage-reexported-imports	review-triage-stack
 review-triage-pyrefly-receivers	review-triage-stack

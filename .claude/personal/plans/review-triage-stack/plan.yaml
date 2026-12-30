@@ -19,7 +19,7 @@ tracks:
 - id: proofs
   name: 'Proofs and reasons: #304 to #311, continued in review-triage-coverage'
   wave: stack
-landed_item_count: 8
+landed_item_count: 10
 items:
 - id: triage-integration
   title: One branch with every open triage pull request, on main
@@ -34,18 +34,6 @@ items:
   kind: feature
   notes: 'Draft #299 at 4208bfc0, split into #485 to #495 for review; #495 has its tree. Close it
     once #495 merges. #301 onwards still sit on it. claude/practical-hawking-nf0g3o holds #309 + #311-#314.'
-- id: reason-lines
-  title: Keep reason line numbers right in files whose module documentation is left out
-  track: proofs
-  branch: review-triage-reason-lines
-  pull_request_number: 305
-  session: https://claude.ai/code/session_01JxHGiMaBTJPWdiw5tn4mNv
-  difficulty: routine
-  depends_on: []
-  status: in progress
-  recommended_model: sonnet
-  kind: bug
-  notes: 'Draft #305 at d29f7486 on #304.'
 - id: property-methods
   title: Prove a property read turned into a method call mechanical
   track: proofs
@@ -53,8 +41,7 @@ items:
   pull_request_number: 306
   session: https://claude.ai/code/session_01JxHGiMaBTJPWdiw5tn4mNv
   difficulty: routine
-  depends_on:
-  - reason-lines
+  depends_on: []
   status: in progress
   recommended_model: opus
   kind: feature
@@ -73,19 +60,6 @@ items:
   kind: feature
   notes: 'Draft #307 at 49b5e83b on #306. Tests failed at e9d601e0 (basstler-github metadata had no Source URL);
     the re-run is not read.'
-- id: parameter-receivers
-  title: Give a reassigned parameter its annotated class before the reassignment
-  track: proofs
-  branch: review-triage-parameter-receivers
-  pull_request_number: 308
-  session: https://claude.ai/code/session_01JxHGiMaBTJPWdiw5tn4mNv
-  difficulty: routine
-  depends_on:
-  - reason-lines
-  status: in progress
-  recommended_model: opus
-  kind: feature
-  notes: 'Draft #308 at 0db6996c on #305.'
 - id: reexported-imports
   title: Prove an import respelled to the module a re-export reads from
   track: proofs
