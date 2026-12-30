@@ -1,13 +1,13 @@
 {
   "number": 306,
-  "read_at": "2026-12-30T08:27:23.929198Z",
+  "read_at": "2026-12-30T12:18:55.669177Z",
   "threads": {
     "5092008490": {
       "id": "PRRT_kwDOVMbtZs7KO3Bj",
-      "isResolved": false,
-      "isOutdated": false,
+      "isResolved": true,
+      "isOutdated": true,
       "path": "packages/review-triage/src/basstler/review_triage/callee_resolutions.py",
-      "line": 191,
+      "line": null,
       "comments": [
         {
           "databaseId": 5092008490,
@@ -18,6 +18,17 @@
           "diffHunk": "@@ -177,3 +177,42 @@ def target(self, *, function: ast.expr, scope: CallScope) -> CallTarget | None:\n         if isinstance(function, ast.Attribute):\n             return NamedTarget(callee=function.attr)\n         return None\n+\n+\n+# %% choosing between them\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class CalleeResolver:\n+    \"\"\"\n+    Finds what a call reaches its callee through by trying each resolution in turn.\n+    \"\"\"\n+\n+    resolutions: tuple[CalleeResolution, ...] = (",
           "createdAt": "2026-12-29T22:46:07Z",
           "url": "https://github.com/KAOS-public/basstler/pull/306#discussion_r5092008490",
+          "state": "SUBMITTED"
+        },
+        {
+          "databaseId": 5095935389,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "You had: it repeated krrood's `SpecificityRule`, which `ValueComparison` (`tree_matching.py`) and `FileJudgment` (`comparison.py`) already use to pick the one alternative that applies. `CalleeResolver` is gone in 3551d70c2. The resolutions are such a family now: each has an `applies`, and the most specific one gives the target. I found no other copy of the \"first one that answers\" loop on this branch.\n\nFor the review's other point, \"not proven\" instead of `None`, as `UnprovenReferent` does since #302:\n\n- A callee the source does not prove is an `UnprovenTarget`, so the target of a call is never `None`. A changed call such as `(chosen or fallback)(person=person)` is now named as a reason for review; before, the file needed review without one.\n- `ReachableDefinition.definition` is an `UnprovenDefinition` where it was `None`.\n\nLeft as they were: `unproven_reason` returning `None`, which means the opposite (proven), and `ReachableDefinition.signature`, which is `None` on main already.\n",
+          "diffHunk": "@@ -177,3 +177,42 @@ def target(self, *, function: ast.expr, scope: CallScope) -> CallTarget | None:\n         if isinstance(function, ast.Attribute):\n             return NamedTarget(callee=function.attr)\n         return None\n+\n+\n+# %% choosing between them\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class CalleeResolver:\n+    \"\"\"\n+    Finds what a call reaches its callee through by trying each resolution in turn.\n+    \"\"\"\n+\n+    resolutions: tuple[CalleeResolution, ...] = (",
+          "createdAt": "2026-12-30T08:35:58Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/306#discussion_r5095935389",
           "state": "SUBMITTED"
         }
       ]
