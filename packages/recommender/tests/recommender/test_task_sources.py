@@ -116,6 +116,15 @@ def plan_with_an_open_pull_request(
             ThreadsUnresolved,
         ),
         ({"is_promotable": True, "is_listed_upstream": None}, None),
+        ({"is_promotable": True, "check_state": CombinedCheckState.PENDING}, None),
+        ({"is_promotable": True, "check_state": CombinedCheckState.EXPECTED}, None),
+        (
+            {
+                "is_promotable": True,
+                "requested_reviewers": [GitHubAccount(login="a-reviewer")],
+            },
+            None,
+        ),
         ({}, None),
     ],
 )
@@ -423,6 +432,15 @@ def test_a_pull_request_under_review_upstream_waits_for_that_review(
             },
             WaitingReason.REVIEW,
             id="a reviewer is asked",
+        ),
+        pytest.param(
+            {
+                **ONLY_MERGING_LEFT,
+                "is_promotable": True,
+                "requested_reviewers": [GitHubAccount(login="a-reviewer")],
+            },
+            WaitingReason.REVIEW,
+            id="a reviewer is asked for a fork's pull request",
         ),
         pytest.param(
             {**ONLY_MERGING_LEFT, "upstream_link": UPSTREAM_PULL_REQUEST.url},

@@ -23,7 +23,7 @@ thing to do is a task, and a task source draws it:
 
 | Task source | What it draws |
 |---|---|
-| `pull-request-stage` | A plan item's open pull request that needs you. The stages are, in order: resolve its conflicts, fix its failing checks, answer its unresolved review threads, review a draft yourself and mark it ready, test it yourself and merge it when no check tested it, merge it. In a fork, a pull request the card's Contribute button can open upstream is to be contributed instead of merged. The first stage that applies is the task. |
+| `pull-request-stage` | A plan item's open pull request that needs you. The stages are, in order: resolve its conflicts, fix its failing checks, answer its unresolved review threads, review a draft yourself and mark it ready, test it yourself and merge it when no check tested it, merge it. In a fork, a pull request the card's Contribute button can open upstream is to be contributed instead of merged, once no check of it is running and no reviewer is asked for. The first stage that applies is the task. |
 | `startable-item` | A plan item that is not started, records no blocker, has no open pull request, and whose dependencies are all ready to build on. |
 | `issue` | An open issue that nobody else is assigned to: yours or someone else's, unassigned or assigned to you. An issue a plan is tracked in is left out, also once the plan is gone: its title starts with `[plan-tracking] `. It ranks as a `bug`. |
 
@@ -72,8 +72,8 @@ you, such as one waiting for review upstream, it ranks as any other.
 
 The size of a task is the bucket holding the lines its open pull request adds and deletes.
 Before there is a pull request, the size is the bucket the item's own `size` names in
-`plan.yaml`. A task counts its bucket's points; merging and a task that is not sized count
-none.
+`plan.yaml`. A task counts its bucket's points; merging, contributing upstream and a task
+that is not sized count none.
 
 The day's queue fills the entries of `daily_queue.slots` in order. Each entry takes the
 highest ranked tasks of its task source, as many as `slot_count`. The queue passes over a

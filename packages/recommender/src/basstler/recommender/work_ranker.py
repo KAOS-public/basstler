@@ -386,6 +386,7 @@ class QueueOfTheDay:
         :param slot: The source and how many slots of the day it fills.
         :param ranked_tasks: Every task, first ranked first.
         """
+        ranked_tasks = tuple(ranked_tasks)
         candidates = [
             ranked
             for ranked in ranked_tasks
@@ -393,12 +394,16 @@ class QueueOfTheDay:
             and self.choice.admits(ranked=ranked)
         ]
         while self.count_of(slot=slot) < slot.slot_count:
-            waiting_urls = {ranked.pull_request_url for ranked in candidates}
+            untaken = {
+                ranked.pull_request
+                for ranked in ranked_tasks
+                if ranked not in self.tasks
+            }
             fitting = [
                 ranked
                 for ranked in candidates
                 if self.has_room_for(ranked=ranked)
-                and not ranked.base_pull_request_urls & waiting_urls
+                and not ranked.base_pull_requests & untaken
             ]
             if not fitting:
                 return
@@ -490,7 +495,7 @@ class WorkRanker:
         )
         tasks = tuple(
             RankedTask(associated_object=task, rank=rank)
-            for rank, task in enumerate(self.bases_first(judged=judged), start=1)
+            for rank, task in enumerate(self.move_bases_first(judged=judged), start=1)
         )
         waiting = tuple(
             waiting_work
@@ -545,7 +550,7 @@ class WorkRanker:
         return queues
 
     @staticmethod
-    def bases_first(*, judged: list[JudgedTask]) -> list[JudgedTask]:
+    def move_bases_first(*, judged: list[JudgedTask]) -> list[JudgedTask]:
         """
         :param judged: Every task, as the policy orders them.
         :return: The same order, with each task on a pull request under a stacked one
@@ -562,7 +567,7 @@ class WorkRanker:
                 return
             placed.add(task)
             for base in judged:
-                if base.pull_request_url in task.base_pull_request_urls:
+                if base.pull_request in task.base_pull_requests:
                     place(base)
             ordered[task] = None
 

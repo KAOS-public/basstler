@@ -930,7 +930,7 @@ def test_a_pull_request_to_open_upstream_offers_the_cards_contribute_button(
     ]
     plan = site.built_repositories[NOTES_REPOSITORY].published_plans[SitePlan.FIRST]
     button = plan.page.cards_by_identifier[OPEN_ITEM.identifier].promotion
-    assert (task.contribution_url, task.action_label, task.command) == (
+    assert (str(task.contribution_url), task.action_label, task.command) == (
         button.url,
         button.label,
         None,

@@ -671,6 +671,17 @@ def test_the_days_queue_holds_a_stacked_pull_request_until_the_one_under_it_fits
     assert identifiers_in(queue) == ["unrelated-bug"]
 
 
+def test_a_day_that_leaves_out_the_pull_request_under_a_stacked_one_holds_neither():
+    """
+    A day of bugs does not admit the feature under the stacked bug, so the bug cannot be
+    taken before it.
+    """
+    plan = plan_with_a_stacked_bug(check_state=CombinedCheckState.FAILURE)
+    ranked = ranker().rank(repositories=[repository_work(plan)])
+    queue = day_queue_of(ranked, DayOfOneKind(kind=WorkKind.BUG))
+    assert identifiers_in(queue) == []
+
+
 def test_the_days_queue_names_the_slots_no_task_source_fills():
     """
     The policy gives ``reading`` a slot, which the ranking has no source for.

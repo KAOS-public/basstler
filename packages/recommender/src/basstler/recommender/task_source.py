@@ -187,7 +187,7 @@ class PullRequestStageSource(TaskSource[PullRequestStageTask]):
                 plan=resolver.plan,
                 item=item,
                 stage=stage,
-                base_pull_request_urls=work.dependent_items.pull_request_urls_under(
+                base_pull_requests=work.dependent_items.pull_requests_under(
                     plan=resolver.plan, item=item
                 ),
                 leverage=work.dependent_items.count_committed_items_waiting_on(

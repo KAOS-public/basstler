@@ -11,6 +11,7 @@ from itertools import permutations
 
 import rustworkx
 
+from basstler.github.repository import PullRequestReference
 from basstler.plan.dependencies import (
     Dependency,
     DependencyResolver,
@@ -87,12 +88,14 @@ class DependentItems:
         )
         return sum(self._is_committed(node_index=index) for index in waiting)
 
-    def pull_request_urls_under(self, *, plan: Plan, item: Item) -> frozenset[str]:
+    def pull_requests_under(
+        self, *, plan: Plan, item: Item
+    ) -> frozenset[PullRequestReference]:
         """
         :param plan: The plan holding the item.
         :param item: An item of a plan the graph was built from.
-        :return: The page of each open pull request the item's own is stacked on,
-            directly or through others.
+        :return: Each open pull request the item's own is stacked on, directly or
+            through others.
         """
         indices: set[int] = set()
         index = self._node_index_of(plan=plan, item=item)
@@ -101,7 +104,7 @@ class DependentItems:
         ) is not None and index not in indices:
             indices.add(index)
         return frozenset(
-            self.graph[base_index].pull_request_reference.url for base_index in indices
+            self.graph[base_index].pull_request_reference for base_index in indices
         )
 
     def count_items_freed_by(self, *, plan: Plan, item: Item) -> int:
