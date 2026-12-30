@@ -877,10 +877,19 @@ class NameBindings:
         )
 
 
-# %% a run of lines
+# %% where a part of a file is
 
 
-@dataclass(kw_only=True)
+@dataclass(kw_only=True, unsafe_hash=True)
+class ColumnSpan(Bounds[int]):
+    """
+    Columns of a file, counted from zero in UTF-8 bytes: :attr:`lower` is the first
+    column on the first line, :attr:`upper` the one after the last on the last line,
+    which may be the smaller of the two when those lines differ.
+    """
+
+
+@dataclass(kw_only=True, unsafe_hash=True)
 class LineSpan(Bounds[int]):
     """
     Consecutive lines of a file, counted from one: :attr:`lower` is the first line and

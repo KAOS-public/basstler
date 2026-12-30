@@ -28,6 +28,7 @@ from basstler.review_triage.python_source import NameBindings, PythonSource
 from basstler.review_triage.reexports import ReexportResolution
 from basstler.review_triage.renames import DottedPath, RenameDecisions, RenameMap
 from basstler.review_triage.rules import TriageRule
+from basstler.review_triage.checked_expressions import HasCheckedExpressions
 from basstler.review_triage.definitions import DefinitionIndex
 from basstler.locations import FileSuffix
 
@@ -365,7 +366,7 @@ class FileNeedingReview(FileVerdict):
 
 
 @dataclass(frozen=True, kw_only=True)
-class JudgmentContext:
+class JudgmentContext(HasCheckedExpressions):
     """
     What a judgment may consult about the pull request beyond the file it judges.
     """

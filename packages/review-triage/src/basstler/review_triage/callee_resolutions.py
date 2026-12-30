@@ -23,7 +23,7 @@ from basstler.review_triage.call_targets import (
 )
 from basstler.review_triage.definitions import ReceiverName
 from basstler.review_triage.receiver_inference import (
-    AnnotationInference,
+    FirstAnswerInference,
     ReceiverInference,
 )
 
@@ -145,7 +145,7 @@ class InferredReceiverMethod(NamedCallee):
         """
         Finds the receiver's class.
         """
-        return AnnotationInference()
+        return FirstAnswerInference()
 
     @classmethod
     def applies(cls, *, function: ast.expr, scope: CallScope) -> bool:

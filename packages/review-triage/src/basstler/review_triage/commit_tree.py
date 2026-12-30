@@ -209,6 +209,48 @@ class CommitModules(DefinitionSearch):
                 return directory
         return None
 
+    @cached_property
+    def import_roots(self) -> tuple[PurePosixPath, ...]:
+        """
+        The directories the commit's modules are imported from, as :meth:`module_path`
+        resolves them: its root, the sources directory of every project of the ``src``
+        layout, and every other directory holding a package no package encloses.
+        """
+        modules = [
+            path for path in self.tree.file_paths if path.suffix == FileSuffix.PYTHON
+        ]
+        sources = {self.sources_directory(path=path) for path in modules} - {None}
+        packages = {
+            path.parent
+            for path in modules
+            if path.name == PythonFileName.PACKAGE_INITIALIZER
+            and self.sources_directory(path=path) is None
+        }
+        top_packages = {
+            package.parent
+            for package in packages
+            if packages.isdisjoint(package.parents)
+        }
+        return tuple(sorted({PurePosixPath("."), *top_packages, *sources}))
+
+    @cached_property
+    def unambiguous_python_files(self) -> tuple[PurePosixPath, ...]:
+        """
+        Every Python file and stub of the commit, those left out whose dotted path
+        several modules are imported by, since an import does not say which it means.
+        """
+        ambiguous = {
+            self.path_of(file=file)
+            for files in self.module_files.values()
+            if len(files) > 1
+            for file in files
+        }
+        return tuple(
+            path
+            for path in sorted(self.tree.file_paths - ambiguous)
+            if any(path.match(pattern) for pattern in PythonFilePattern)
+        )
+
     def package(self, *, path: PurePosixPath) -> tuple[str, ...]:
         """
         :param path: A module's file.

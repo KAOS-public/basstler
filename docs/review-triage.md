@@ -87,6 +87,15 @@ and `--from-merge-base` choose another start.
 
 A pre-commit hook is no place for it: a triage needs a pull request on GitHub.
 
+## Classes only a type checker finds
+
+An argument now passed by keyword is mechanical once the method called is known, and so
+the class of the object it is called on. Where basstler cannot tell that class, such as
+for what an unannotated function returns, the triage asks [Pyrefly](https://pyrefly.org),
+which reads the base commit's files without running them. Its answer counts only when it
+is exactly one class, defined in the commit itself. `--no-type-checker` leaves such calls
+for review.
+
 ## Samples left for review
 
 A rename is proven to be applied consistently, not proven to be a good name. So for
