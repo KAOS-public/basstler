@@ -35,7 +35,7 @@
 {{ take_up_action(task, recommendations) }}
           <details class="ranking-why">
             <summary>Why</summary>
-            <p>Ranked {{ task.rank }} of {{ recommendations.tasks | length }} by your priority policy: a pull request that only needs merging first, then the kind order, then moving an open pull request on before starting new work, then a pull request reviewed before, then what more committed items wait on, then the smaller change.</p>
+            <p>Ranked {{ task.rank }} of {{ recommendations.tasks | length }} by your priority policy: a pull request stacked on another branch after everything else, then a pull request that only needs merging first, then the kind order, then moving an open pull request on before starting new work, then a pull request reviewed before, then what more committed items wait on, then the smaller change.</p>
 {{ findings_of(task) }}
           </details>
         </div>

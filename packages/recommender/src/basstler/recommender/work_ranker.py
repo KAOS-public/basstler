@@ -42,6 +42,12 @@ class RankingCriteria:
     one whose criteria compare smaller ranks first.
     """
 
+    is_stacked: bool
+    """
+    Whether the task's pull request merges into another branch than the default one,
+    which ranks it after every task whose work does not.
+    """
+
     takes_effort: bool
     """
     Whether the task is more than one click, which ranks it after every task that is
@@ -354,8 +360,8 @@ class QueueOfTheDay:
 
     tasks: list[RankedTask] = field(default_factory=list)
     """
-    The day's tasks, ordered by the policy's slots and, within one source, as the choice
-    took them.
+    The day's tasks, stacked pull requests last, each group ordered by the policy's
+    slots and, within one source, as the choice took them.
     """
 
     @property
@@ -447,9 +453,9 @@ class RankedWork:
 @dataclass(frozen=True, kw_only=True)
 class WorkRanker:
     """
-    Orders tasks by the policy: a task that takes no effort first, then the kind order,
-    an open pull request before new work, reviewed work before unreviewed, the higher
-    leverage, the smaller size.
+    Orders tasks by the policy, stacked pull requests last: a task that takes no effort
+    first, then the kind order, an open pull request before new work, reviewed work
+    before unreviewed, the higher leverage, the smaller size.
     """
 
     policy: PriorityPolicy
@@ -518,7 +524,7 @@ class WorkRanker:
         """
         :param tasks: Every task, first ranked first.
         :return: The day's queue of each of :attr:`day_choices`, each slot of the policy
-            filled in the policy's order.
+            filled in the policy's order, stacked pull requests after all other tasks.
         """
         daily_queue = self.policy.daily_queue
         drawn_names = {source.task_source_name for source in self.sources}
@@ -536,8 +542,14 @@ class WorkRanker:
             for choice in self.day_choices
         )
         for queue in queues:
-            for slot in daily_queue.slots:
-                queue.fill(slot=slot, ranked_tasks=tasks)
+            for is_stacked in (False, True):
+                for slot in daily_queue.slots:
+                    queue.fill(
+                        slot=slot,
+                        ranked_tasks=[
+                            task for task in tasks if task.is_stacked is is_stacked
+                        ],
+                    )
         return queues
 
     def criteria_of(self, *, judged: JudgedTask) -> RankingCriteria:
@@ -548,6 +560,7 @@ class WorkRanker:
         kind_order = self.policy.kind_order
         size_buckets = self.policy.size_buckets
         return RankingCriteria(
+            is_stacked=judged.is_stacked,
             takes_effort=not judged.takes_no_effort,
             kind_position=(
                 len(kind_order)

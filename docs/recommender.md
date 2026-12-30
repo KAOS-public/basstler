@@ -52,25 +52,30 @@ pull request where there is one, else its own card. A blocked item without an op
 dependencies are all ready is held by its blocker alone: it is listed apart, with what the
 blocker says, since that can be your own decision.
 
-Six rules order the tasks, and each rule decides only what the rules before it leave equal:
+Seven rules order the tasks, and each rule decides only what the rules before it leave
+equal:
 
-1. A pull request that only needs merging comes first, since merging takes no effort.
-2. The policy's `kind_order`. A task whose item names no kind comes after every kind.
-3. Moving an open pull request on comes before starting an item or taking an issue.
-4. An open pull request that already has a review comes before one that has none.
-5. Higher leverage first. A task's leverage is the number of items still to be done that
+1. A task whose open pull request merges into another branch than the default one comes
+   after every other task, since its work cannot land before that branch.
+2. A pull request that only needs merging comes first, since merging takes no effort.
+3. The policy's `kind_order`. A task whose item names no kind comes after every kind.
+4. Moving an open pull request on comes before starting an item or taking an issue.
+5. An open pull request that already has a review comes before one that has none.
+6. Higher leverage first. A task's leverage is the number of items still to be done that
    wait on its item, directly or through other items, in any plan of the same repository.
    An item waits on the items its `depends_on` names. If its open pull request merges into
    the branch of another item's open pull request, it waits on that item too.
    A done or deferred item does not count. Nothing is written in `plan.yaml` for it.
-6. The smaller size bucket first. A task that is not sized comes last.
+7. The smaller size bucket first. A task that is not sized comes last.
 
 The size of a task is the bucket holding the lines its open pull request adds and deletes.
 Before there is a pull request, the size is the bucket the item's own `size` names in
 `plan.yaml`. A task counts its bucket's points; merging and a task that is not sized count
 none.
 
-The day's queue fills the entries of `daily_queue.slots` in order. Each entry takes the
+The day's queue fills the entries of `daily_queue.slots` in order, first with the tasks
+that are not stacked pull requests and then, in the slots and points left, with those
+that are. Each entry takes the
 highest ranked tasks of its task source, as many as `slot_count`. The queue passes over a
 task that would take the day past `maximum_point_budget_for_the_day` and takes the next
 one that fits. A task that counts more points than the whole budget takes a day by itself

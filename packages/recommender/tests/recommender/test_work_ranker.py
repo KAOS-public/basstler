@@ -381,6 +381,42 @@ def test_an_item_nothing_sizes_is_a_finding_naming_the_policys_buckets():
 # %% a pull request that only needs merging
 
 
+def plan_with_a_stacked_bug_and_a_new_feature(**size: str):
+    """
+    :param size: The size estimate of both items, when given.
+    :return: A plan of a bug whose draft pull request merges into another branch than
+        the default one, and a feature to start.
+    """
+    plan = resolved_plan(
+        manifest_item(
+            "stacked-bug",
+            kind=WorkKind.BUG.value,
+            status=ItemStatus.IN_PROGRESS.value,
+            pull_request_number=PULL_REQUEST_NUMBER,
+            **size,
+        ),
+        manifest_item("new-feature", kind=WorkKind.FEATURE.value, **size),
+    )
+    open_pull_request_on(
+        plan.plan.items[0], draft=True, merges_into_default_branch=False
+    )
+    return plan
+
+
+def test_a_stacked_pull_request_ranks_after_all_work_that_can_land():
+    """
+    Its pull request cannot land before the branch it is stacked on, so neither its kind
+    nor being open puts it ahead of the feature to start.
+    """
+    ranked = ranker().rank(
+        repositories=[repository_work(plan_with_a_stacked_bug_and_a_new_feature())]
+    )
+    assert [entry.item.identifier for entry in ranked.tasks] == [
+        "new-feature",
+        "stacked-bug",
+    ]
+
+
 def plan_with_a_pull_request_to_merge():
     """
     :return: A plan of a bug to start and a large feature whose ready pull request has
@@ -545,6 +581,26 @@ def test_the_days_queue_passes_over_a_task_that_would_exceed_the_point_budget():
         policy.size_bucket_named(bucket_name="L").points
         + policy.size_bucket_named(bucket_name="S").points
     )
+
+
+def test_the_days_queue_lists_a_stacked_pull_request_after_work_that_can_land():
+    """
+    The policy lists the pull request stages' slots before the startable items', yet the
+    stacked pull request follows the item to start.
+    """
+    plan = plan_with_a_stacked_bug_and_a_new_feature()
+    queue = ranker().rank(repositories=[repository_work(plan)]).diverse_day
+    assert identifiers_in(queue) == ["new-feature", "stacked-bug"]
+
+
+def test_a_stacked_pull_request_takes_only_the_budget_left_by_work_that_can_land():
+    """
+    The budget holds one large task: the item to start takes it, not the stacked pull
+    request whose slots the policy lists first.
+    """
+    plan = plan_with_a_stacked_bug_and_a_new_feature(size="L")
+    queue = ranker().rank(repositories=[repository_work(plan)]).diverse_day
+    assert identifiers_in(queue) == ["new-feature"]
 
 
 def test_the_days_queue_names_the_slots_no_task_source_fills():

@@ -296,6 +296,14 @@ class WorkTask(HasRepository, HyphenatedClassName, ABC):
         return False
 
     @property
+    def is_stacked(self) -> bool:
+        """
+        Whether the task's work is in a pull request known to merge into a branch other
+        than the default one.
+        """
+        return False
+
+    @property
     def pull_request_url(self) -> str | None:
         """
         The page of the open pull request holding the task's work, ``None`` without one.
@@ -494,6 +502,14 @@ class PullRequestStageTask(PlanItemTask):
         read count as none.
         """
         return bool(self.item.pull_request_record.review_count)
+
+    @property
+    def is_stacked(self) -> bool:
+        """
+        :meth:`WorkTask.is_stacked`, read from the pull request; a base that was not
+        read counts as the default branch.
+        """
+        return self.item.pull_request_record.merges_into_default_branch is False
 
     @property
     def pull_request_url(self) -> str | None:
