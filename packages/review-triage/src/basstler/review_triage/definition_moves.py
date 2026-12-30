@@ -306,14 +306,14 @@ class DefinitionMoveComparison(KeywordArgumentComparison):
             text=change.base_text or "",
             package=context.package_of(modules=context.base_modules, path=base_path),
         )
-        head_rest = head.without(
+        head_rest = head.empty_lines(
             spans=self.spans(
                 source=head,
                 names=[definition.new_name for definition in arriving],
                 other_version=base,
             )
         )
-        base_rest = base.without(
+        base_rest = base.empty_lines(
             spans=self.spans(
                 source=base,
                 names=[
@@ -384,12 +384,16 @@ class DefinitionMoveComparison(KeywordArgumentComparison):
         for definition in arriving:
             source = context.source_left_by(definition=definition)
             old_name = definition.name_in(source_version=source)
+            head_span = head.definition_span(name=definition.new_name)
+            definition_context = replace(context, review_reasons=[])
             definition_kinds = self.text_changes(
                 base_text=source.lines_of(span=source.definition_span(name=old_name)),
-                head_text=head.lines_of(
-                    span=head.definition_span(name=definition.new_name)
-                ),
-                context=context,
+                head_text=head.lines_of(span=head_span),
+                context=definition_context,
+            )
+            context.review_reasons.extend(
+                replace(reason, line=reason.line + head_span.lower - 1)
+                for reason in definition_context.review_reasons
             )
             if definition_kinds is None:
                 return None

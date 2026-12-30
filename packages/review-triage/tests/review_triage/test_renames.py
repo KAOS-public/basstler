@@ -251,6 +251,22 @@ def test_an_original_identifier_is_found_from_its_replacement():
     )
 
 
+def test_every_name_a_renamed_member_may_have_had_is_an_original_identifier():
+    """
+    A name given to two members stands for the old name of either, or for another member
+    the base commit already gave it.
+    """
+    other = replace(
+        MEMBER, old="package.other.older_name", new="package.other.new_name"
+    )
+    renames = RenameMap(renames=(MEMBER, other))
+    assert renames.original_identifiers(identifier=MEMBER.new_name) == {
+        MEMBER.old_name,
+        other.old_name,
+        MEMBER.new_name,
+    }
+
+
 # %% file paths
 
 

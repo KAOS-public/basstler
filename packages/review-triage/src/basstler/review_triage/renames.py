@@ -629,6 +629,44 @@ class RenameMap:
             identifier,
         )
 
+    def original_identifiers(self, *, identifier: str) -> frozenset[str]:
+        """
+        :param identifier: A name the head commit uses.
+        :return: Every name the base commit may have used in its place.
+        """
+        return frozenset(
+            reading.original_identifier(identifier=identifier)
+            for reading in self.original_name_readings
+        )
+
+    @cached_property
+    def original_name_readings(self) -> tuple[RenameMap, ...]:
+        """
+        The maps under which :meth:`original_identifier` gives each name the base commit
+        may have used: this one, and those also mapping the new name of a renamed member
+        back, one for each of the members given the same name.
+        """
+        renames_by_new_name: dict[str, dict[str, Rename]] = {}
+        for rename in self.binding_renames:
+            renames_by_new_name.setdefault(rename.new_name, {})[rename.old_name] = (
+                Rename(
+                    old=rename.old_name, new=rename.new_name, found_by=rename.found_by
+                )
+            )
+        candidates = [tuple(found.values()) for found in renames_by_new_name.values()]
+        return (
+            self,
+            *(
+                RenameMap(
+                    renames=(
+                        *self.renames,
+                        *(found[min(number, len(found) - 1)] for found in candidates),
+                    )
+                )
+                for number in range(max(map(len, candidates), default=0))
+            ),
+        )
+
     @cached_property
     def prose_pattern(self) -> re.Pattern[str] | None:
         """

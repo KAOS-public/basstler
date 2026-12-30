@@ -7,11 +7,18 @@ from __future__ import annotations
 
 import io
 import tokenize
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from pathlib import PurePosixPath
 
 from basstler.git.commit_range import FileVersions
 from basstler.regular_expression import RegularExpression
 from basstler.review_triage.commit_tree import PythonFileName
+from basstler.review_triage.definitions import (
+    Definition,
+    DefinitionIndex,
+    DefinitionReader,
+    FunctionDefinition,
+)
 from basstler.review_triage.markdown_document import MarkdownCode
 from basstler.review_triage.member_resolver import MemberResolver
 from basstler.review_triage.name_scopes import ImportedMember
@@ -74,19 +81,60 @@ class MemberRenamer:
     What the base commit's names refer to.
     """
 
+    renamed_definitions: dict[str, tuple[Definition, ...]] = field(
+        default_factory=dict, compare=False, repr=False
+    )
+    """
+    The definitions of each base file asked for so far, read from its renamed version,
+    by the file's key.
+    """
+
     def renamed_base(self, *, change: FileVersions) -> RenamedBase:
         """
         :param change: A Python file the pull request changes, present in the base
             commit.
         :return: Its base version with the proven occurrences renamed.
         """
-        path = change.previous_path or change.path
+        return self.renamed_file(
+            path=change.previous_path or change.path, text=change.base_text
+        )
+
+    def renamed_file(self, *, path: PurePosixPath, text: str) -> RenamedBase:
+        """
+        :param path: The path of a Python file of the base commit.
+        :param text: Its base version.
+        :return: Its base version with the proven occurrences renamed.
+        """
         return self.renamed_code(
-            text=change.base_text,
-            code=change.base_text,
+            text=text,
+            code=text,
             module=self.resolver.modules.module_path(path=path),
             is_package=path.name == PythonFileName.PACKAGE_INITIALIZER,
         )
+
+    def renamed_definition(
+        self, *, definition: FunctionDefinition, definitions: DefinitionIndex
+    ) -> FunctionDefinition:
+        """
+        :param definition: A definition the base commit's index read.
+        :param definitions: That index.
+        :return: The same definition read from its file's base version with the proven
+            occurrences renamed; *definition* itself when that version is not read.
+        """
+        place = definitions.place_of(definition=definition)
+        if place is None:
+            return definition
+        if place.file not in self.renamed_definitions:
+            text = self.resolver.modules.texts_of(files=(place.file,))[place.file]
+            renamed = self.renamed_file(
+                path=self.resolver.modules.path_of(file=place.file), text=text
+            )
+            self.renamed_definitions[place.file] = tuple(
+                DefinitionReader(
+                    source=PythonSource.from_text(text=renamed.text)
+                ).definitions()
+            )
+        return self.renamed_definitions[place.file][place.number]
 
     def renamed_documentation(self, *, change: FileVersions) -> RenamedBase:
         """

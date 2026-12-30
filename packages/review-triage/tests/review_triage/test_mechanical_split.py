@@ -134,6 +134,33 @@ def test_the_mechanical_commit_makes_every_change_proven_mechanical(
     assert tree_files(scratch_repository, split.mechanical_commit) == mechanical.files()
 
 
+def test_a_module_edited_otherwise_keeps_no_gap_where_definitions_left_it(
+    scratch_repository: ScratchRepository,
+):
+    """
+    The lines of the definitions that left and the blank lines above them are gone from
+    a module whose other change needs review.
+    """
+    sample = DefinitionMoveEditedSample
+    board = Path("pkg/board.py")
+    commits = commit_trees(
+        scratch_repository,
+        sample.base_tree.files(),
+        {
+            **sample.head_tree.files(),
+            board: TextFile(path=sample.BOARD_SIZE_CHANGED.path).read(),
+        },
+    )
+    split = MechanicalSplitter(git=scratch_repository.git).split(
+        changes=pull_request_between(commits)
+    )
+    assert split is not None
+    assert (
+        tree_files(scratch_repository, split.mechanical_commit)[board]
+        == sample.MECHANICAL_TREE.files()[board]
+    )
+
+
 def test_the_mechanical_commit_moves_a_definition_under_its_new_name(
     scratch_repository: ScratchRepository,
 ):

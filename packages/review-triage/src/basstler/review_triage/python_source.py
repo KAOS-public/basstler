@@ -740,6 +740,25 @@ class NameBindings:
     The readings, in the order they occur in the file.
     """
 
+    @property
+    def bound_names(self) -> frozenset[str]:
+        """
+        Every name the file binds.
+        """
+        return frozenset(binding.bound_name for binding in self.bindings)
+
+    def without_readings_of(self, *, names: frozenset[str]) -> NameBindings:
+        """
+        :param names: Names the file reads.
+        :return: These bindings, as if the file read those names nowhere.
+        """
+        return replace(
+            self,
+            readings=tuple(
+                reading for reading in self.readings if reading.name not in names
+            ),
+        )
+
     def imports_of(self, *, bound_name: str) -> frozenset[NameBinding]:
         """
         :param bound_name: A name the file may bind.
@@ -805,14 +824,16 @@ class NameBindings:
             if binding.source is not None and binding.may_bind(name=reading.name)
         )
 
-    def agrees_with(self, *, other: NameBindings) -> bool:
+    def disagreeing_names(self, *, other: NameBindings) -> tuple[str, ...]:
         """
         :param other: The bindings of another version of the file, the same but for its
             imports.
-        :return: Whether every name that both may import, or that one may import and
-            other code binds, is bound by the same imports, in the same blocks and
-            order, in both, and every reading finds the same imports.
+        :return: In order, each name that both may import, or that one may import and
+            other code binds, unless the same imports bind it, in the same blocks and
+            order, in both; and each a reading finds other imports of, one imported
+            alike only when no other explains the reading.
         """
+        disagreeing: set[str] = set()
         bindings = (*self.bindings, *other.bindings)
         bound_names = {binding.bound_name for binding in bindings}
         names_bound_by_code = {
@@ -829,8 +850,19 @@ class NameBindings:
                 or self.rebindings_of(bound_name=bound_name)
                 != other.rebindings_of(bound_name=bound_name)
             ):
-                return False
-        return self.imports_read == other.imports_read
+                disagreeing.add(bound_name)
+        read_differently = (self.imports_read - other.imports_read) + (
+            other.imports_read - self.imports_read
+        )
+        read_names = {
+            binding.bound_name for found in read_differently for binding in found
+        }
+        imported_differently = {
+            name
+            for name in read_names
+            if self.imports_of(bound_name=name) != other.imports_of(bound_name=name)
+        }
+        return tuple(sorted(disagreeing | (imported_differently or read_names)))
 
     @property
     def imports_read(self) -> Counter[frozenset[NameBinding]]:
@@ -854,6 +886,13 @@ class LineSpan(Bounds[int]):
     Consecutive lines of a file, counted from one: :attr:`lower` is the first line and
     :attr:`upper` the last, both included.
     """
+
+    @property
+    def line_numbers(self) -> range:
+        """
+        The number of each line.
+        """
+        return range(self.lower, self.upper + 1)
 
 
 # %% the file's parts
@@ -1029,7 +1068,8 @@ class PythonSource:
         """
         :param statements: A block of statements.
         :param fixed_nodes: The nodes to keep even when they are imports.
-        :return: Its other statements but imports, each documentation string emptied.
+        :return: Its other statements but imports, each documentation string emptied in
+            its place.
         """
         for statement in statements:
             if statement not in fixed_nodes and isinstance(
@@ -1037,7 +1077,8 @@ class PythonSource:
             ):
                 continue
             if PythonSource.is_documentation(statement=statement):
-                yield ast.Expr(ast.Constant(""))
+                emptied = ast.copy_location(ast.Constant(""), statement.value)
+                yield ast.copy_location(ast.Expr(emptied), statement)
                 continue
             yield statement
 
@@ -1255,6 +1296,22 @@ class PythonSource:
         )
 
     @cached_property
+    def decorator_only_names(self) -> frozenset[str]:
+        """
+        The bare names the file's code refers to only as whole decorators.
+        """
+        tree = self.code_tree(renames=RenameMap())
+        decorators = {
+            decorator
+            for node in ast.walk(tree)
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+            for decorator in node.decorator_list
+        }
+        names = [node for node in ast.walk(tree) if isinstance(node, ast.Name)]
+        read_elsewhere = {node.id for node in names if node not in decorators}
+        return frozenset(node.id for node in names) - read_elsewhere
+
+    @cached_property
     def name_bindings_as_written(self) -> NameBindings:
         """
         :meth:`name_bindings` with no renames applied.
@@ -1279,7 +1336,16 @@ class PythonSource:
         The file's documentation strings, in the order they occur.
         """
         return tuple(
-            node.value.value
+            statement.value.value for statement in self.documentation_statements
+        )
+
+    @cached_property
+    def documentation_statements(self) -> tuple[ast.Expr, ...]:
+        """
+        The statements holding :attr:`documentation`, in the same order.
+        """
+        return tuple(
+            node
             for node in ast.walk(self.tree)
             if isinstance(node, ast.stmt) and self.is_documentation(statement=node)
         )
@@ -1306,7 +1372,7 @@ class PythonSource:
         )
         if shares_lines:
             return self
-        return self.without(spans=(span,))
+        return self.empty_lines(spans=(span,))
 
     @cached_property
     def comments(self) -> str:
@@ -1314,10 +1380,62 @@ class PythonSource:
         The text of the file's comments, one per line, in the order they occur.
         """
         return "\n".join(
-            token.string.removeprefix("#")
+            token.string.removeprefix("#") for token in self.comment_tokens
+        )
+
+    @cached_property
+    def comment_tokens(self) -> tuple[tokenize.TokenInfo, ...]:
+        """
+        The file's comments, in the order they occur.
+        """
+        return tuple(
+            token
             for token in tokenize.generate_tokens(io.StringIO(self.text).readline)
             if token.type == tokenize.COMMENT
         )
+
+    def changed_comment_line(self, *, earlier: PythonSource) -> int:
+        """
+        :param earlier: An earlier version of the file.
+        :return: The line of this version's first comment that reads otherwise than the
+            earlier version's comment in its place, else of its last comment, else 1.
+        """
+        unmatched = itertools.dropwhile(
+            lambda pair: pair[1] is not None and pair[0].string == pair[1].string,
+            zip(
+                self.comment_tokens,
+                itertools.chain(earlier.comment_tokens, itertools.repeat(None)),
+                strict=False,
+            ),
+        )
+        first_unmatched = next((token for token, _ in unmatched), None)
+        if first_unmatched is not None:
+            return first_unmatched.start[0]
+        return self.comment_tokens[-1].start[0] if self.comment_tokens else 1
+
+    def import_line(self, *, bound_name: str) -> int:
+        """
+        :param bound_name: A name an import of either version of the file binds.
+        :return: The line of this version's first import statement binding it, else of
+            its first import statement, else 1.
+        """
+        statements = [
+            node
+            for node in self.nodes_in_order(tree=self.tree)
+            if isinstance(node, (ast.Import, ast.ImportFrom))
+        ]
+        binding = (
+            statement
+            for statement in statements
+            if any(
+                found.bound_name == bound_name
+                for found in self.bindings_of(
+                    node=statement, written_node=statement, renames=RenameMap()
+                )
+            )
+        )
+        found = next(binding, next(iter(statements), None))
+        return 1 if found is None else found.lineno
 
     @cached_property
     def significant_tokens(self) -> tuple[tokenize.TokenInfo, ...]:
@@ -1506,12 +1624,26 @@ class PythonSource:
         """
         return tuple(line for line in self.text.splitlines() if line.strip())
 
+    def empty_lines(self, *, spans: tuple[LineSpan, ...]) -> PythonSource:
+        """
+        :param spans: Lines of the file.
+        :return: The file with those lines emptied, every other line keeping its number.
+        """
+        emptied = {line for span in spans for line in span.line_numbers}
+        lines = [
+            "" if number in emptied else text
+            for number, text in enumerate(self.text.splitlines(), start=1)
+        ]
+        return PythonSource.from_text(
+            text="\n".join(lines) + "\n", package=self.package
+        )
+
     def without(self, *, spans: tuple[LineSpan, ...]) -> PythonSource:
         """
         :param spans: Lines of the file.
         :return: The file with those lines left out.
         """
-        removed = {line for span in spans for line in range(span.lower, span.upper + 1)}
+        removed = {line for span in spans for line in span.line_numbers}
         kept = [
             text
             for number, text in enumerate(self.text.splitlines(), start=1)

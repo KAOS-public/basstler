@@ -6,7 +6,8 @@ small records holding only what deciding a call's binding needs.
 from __future__ import annotations
 
 import ast
-from abc import ABC, abstractmethod
+import copy
+from abc import ABC, ABCMeta, abstractmethod
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from enum import StrEnum
@@ -19,7 +20,7 @@ from basstler.review_triage.python_source import (
     AnnotationName,
     PythonSource,
 )
-from basstler.review_triage.renames import DOTTED_NAME_SEPARATOR
+from basstler.review_triage.renames import DOTTED_NAME_SEPARATOR, RenameMap
 
 # %% names the reading recognises
 
@@ -81,6 +82,37 @@ class PropertyDecorator(StrEnum):
     """
 
 
+class AbstractBaseClassName(StrEnum):
+    """
+    The names of the standard library's abstract base classes a definition uses.
+    """
+
+    MODULE = ABC.__module__
+    """
+    The module that provides them.
+    """
+
+    BASE_CLASS = ABC.__name__
+    """
+    The class whose subclasses make no instances while a method is abstract.
+    """
+
+    METACLASS = ABCMeta.__name__
+    """
+    The metaclass whose classes make none either.
+    """
+
+    ABSTRACT_METHOD = abstractmethod.__name__
+    """
+    The decorator making a method abstract.
+    """
+
+    METACLASS_KEYWORD = "metaclass"
+    """
+    The keyword of a class definition naming its metaclass.
+    """
+
+
 # %% the conventional receiver names
 
 
@@ -109,7 +141,21 @@ class ReceiverName(StrEnum):
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
-class Definition(ABC):
+class Callee:
+    """
+    What a call reaches, whether or not the source proves which definition it is.
+    """
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class UnprovenDefinition(Callee):
+    """
+    What a call reaches when the source alone does not prove which definition it is.
+    """
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Definition(Callee, ABC):
     """
     A function, method or class, which a call may refer to by name.
     """
@@ -176,6 +222,16 @@ class FunctionDefinition(Definition):
     of, its return annotation being the type variable ``T``.
     """
 
+    is_abstract: bool = False
+    """
+    Whether its one decorator is :func:`abc.abstractmethod`.
+    """
+
+    node: ast.FunctionDef | ast.AsyncFunctionDef = field(compare=False, repr=False)
+    """
+    The definition as the file spells it.
+    """
+
     @property
     def qualified_name(self) -> str:
         """
@@ -184,6 +240,22 @@ class FunctionDefinition(Definition):
         if self.owner is None:
             return self.name
         return f"{self.owner}{DOTTED_NAME_SEPARATOR}{self.name}"
+
+    def undecorated_code(self, *, renames: RenameMap) -> str:
+        """
+        :param renames: The renames to apply first.
+        :return: The definition without its decorators and its docstring, as
+            :meth:`PythonSource.code` gives a file's code.
+        """
+        undecorated = copy.copy(self.node)
+        undecorated.decorator_list = []
+        if len(undecorated.body) > 1 and PythonSource.is_documentation(
+            statement=undecorated.body[0]
+        ):
+            undecorated.body = undecorated.body[1:]
+        return PythonSource.from_text(text=ast.unparse(undecorated)).code(
+            renames=renames
+        )
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -258,6 +330,13 @@ class ClassDefinition(Definition):
     """
     The attributes it declares a class for: in its body, on ``self`` in its methods
     or as the return of its properties.
+    """
+
+    is_abstract_base_class: bool = False
+    """
+    Whether it derives from :class:`abc.ABC` or names :class:`abc.ABCMeta` as its
+    metaclass itself, so that neither it nor a subclass leaving a method abstract
+    makes instances.
     """
 
     def method(self, *, name: str) -> FunctionDefinition | None:
@@ -366,6 +445,13 @@ class DefinitionReader:
                 )
             ),
             class_argument_parameter=self.class_argument_parameter(node=node),
+            is_abstract=len(node.decorator_list) == 1
+            and self.source.name_bindings_as_written.refers_to(
+                expression=node.decorator_list[0],
+                module=AbstractBaseClassName.MODULE,
+                member=AbstractBaseClassName.ABSTRACT_METHOD,
+            ),
+            node=node,
         )
 
     def generic_names(
@@ -436,6 +522,30 @@ class DefinitionReader:
             ),
             is_dataclass=decorator is not None,
             attribute_types=tuple(self.attribute_types(node=node)),
+            is_abstract_base_class=self.is_abstract_base_class(node=node),
+        )
+
+    def is_abstract_base_class(self, *, node: ast.ClassDef) -> bool:
+        """
+        :param node: A class definition.
+        :return: :attr:`ClassDefinition.is_abstract_base_class` of the class.
+        """
+        bindings = self.source.name_bindings_as_written
+        return any(
+            bindings.refers_to(
+                expression=base,
+                module=AbstractBaseClassName.MODULE,
+                member=AbstractBaseClassName.BASE_CLASS,
+            )
+            for base in node.bases
+        ) or any(
+            keyword.arg == AbstractBaseClassName.METACLASS_KEYWORD
+            and bindings.refers_to(
+                expression=keyword.value,
+                module=AbstractBaseClassName.MODULE,
+                member=AbstractBaseClassName.METACLASS,
+            )
+            for keyword in node.keywords
         )
 
     def attribute_types(self, *, node: ast.ClassDef) -> Iterator[AttributeType]:
@@ -645,6 +755,24 @@ class SourceDefinitions(DefinitionSearch):
 # %% the index
 
 
+@dataclass(frozen=True, kw_only=True)
+class DefinitionPlace:
+    """
+    Where a commit defines a function, method or class.
+    """
+
+    file: str
+    """
+    The key of the file defining it.
+    """
+
+    number: int
+    """
+    How many of the file's definitions :meth:`DefinitionReader.definitions` gives
+    before it.
+    """
+
+
 @dataclass(kw_only=True)
 class DefinitionIndex:
     """
@@ -710,6 +838,22 @@ class DefinitionIndex:
             )
         for file in files:
             yield from self.by_file[file]
+
+    def place_of(self, *, definition: FunctionDefinition) -> DefinitionPlace | None:
+        """
+        :param definition: A function or method read from one of this commit's files.
+        :return: Where it is defined, ``None`` when no file read so far holds it.
+        """
+        return next(
+            (
+                DefinitionPlace(file=file, number=number)
+                for file, definitions in self.by_file.items()
+                for number, candidate in enumerate(definitions)
+                if isinstance(candidate, FunctionDefinition)
+                and candidate.node is definition.node
+            ),
+            None,
+        )
 
     def load(self, *, names: frozenset[str]) -> None:
         """
@@ -809,6 +953,46 @@ class DefinitionIndex:
         return self.unreadable_names.isdisjoint(
             names
         ) and self.classes_with_unreadable_subclasses.isdisjoint(lower_names)
+
+    def runs_on_instances(self, *, method: FunctionDefinition) -> bool:
+        """
+        :param method: A method of a class of the commit.
+        :return: Whether an instance may run it: unless it is abstract and every class
+            defining it is an abstract base class.
+        """
+        if not method.is_abstract or method.owner is None:
+            return True
+        owners = [
+            owner
+            for owner in self.classes_named(name=method.owner)
+            if method in owner.methods
+        ]
+        return not owners or not all(
+            self.is_abstract_base_class(definition=owner, visited=frozenset())
+            for owner in owners
+        )
+
+    def is_abstract_base_class(
+        self, *, definition: ClassDefinition, visited: frozenset[str]
+    ) -> bool:
+        """
+        :param definition: A class definition.
+        :param visited: The names of the classes it is reached from, not looked at again.
+        :return: Whether it is :attr:`ClassDefinition.is_abstract_base_class` or one of
+            its bases names only such classes.
+        """
+        if definition.is_abstract_base_class:
+            return True
+        reached = visited | {definition.name}
+        return any(
+            (bases := self.classes_named(name=base))
+            and all(
+                self.is_abstract_base_class(definition=found, visited=reached)
+                for found in bases
+            )
+            for base in definition.bases
+            if base and base not in reached
+        )
 
     def ancestors_of(self, *, classes: list[ClassDefinition]) -> list[ClassDefinition]:
         """
