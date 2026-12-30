@@ -11,6 +11,8 @@ from pathlib import Path, PurePosixPath
 
 from krrood.patterns.interface import Interface
 
+from basstler.review_triage.python_source import ColumnSpan, LineSpan
+
 # %% the question
 
 
@@ -42,28 +44,17 @@ class CheckedSources:
 @dataclass(frozen=True, kw_only=True)
 class ExpressionSpan:
     """
-    Where an expression of a file is, as :mod:`ast` counts it: lines from one, columns
-    in UTF-8 bytes from zero.
+    Where an expression of a file is, as :mod:`ast` counts it.
     """
 
-    start_line: int
+    lines: LineSpan
     """
-    The line it starts on.
-    """
-
-    start_column: int
-    """
-    The column it starts at.
+    The lines it stands on.
     """
 
-    end_line: int
+    columns: ColumnSpan
     """
-    The line it ends on.
-    """
-
-    end_column: int
-    """
-    The column after it.
+    The columns it stands in.
     """
 
     @classmethod
@@ -73,10 +64,10 @@ class ExpressionSpan:
         :return: Where it is.
         """
         return cls(
-            start_line=expression.lineno,
-            start_column=expression.col_offset,
-            end_line=expression.end_lineno,
-            end_column=expression.end_col_offset,
+            lines=LineSpan(lower=expression.lineno, upper=expression.end_lineno),
+            columns=ColumnSpan(
+                lower=expression.col_offset, upper=expression.end_col_offset
+            ),
         )
 
 

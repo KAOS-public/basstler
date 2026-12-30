@@ -5,6 +5,7 @@ checker finds in the base commit.
 
 from __future__ import annotations
 
+import ast
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
@@ -20,8 +21,10 @@ from basstler.review_triage.triage import PullRequestTriager
 from basstler.review_triage.type_checker import (
     CheckedSources,
     ClassifiedExpression,
+    ExpressionSpan,
     TypeChecker,
 )
+from basstler.text_file import TextFile
 
 from basstler_testing.scratch_repository import ScratchRepository
 
@@ -56,6 +59,37 @@ def unannotated_factory(scratch_repository: ScratchRepository) -> PullRequestCha
         ReceiverTypeSample.UNANNOTATED_BASE,
         ReceiverTypeSample.UNANNOTATED_HEAD,
     )
+
+
+# %% where an expression is
+
+
+def test_the_span_of_an_expression_covers_its_source():
+    """
+    The lines and columns of each expression on one line hold the source Python reads it
+    from.
+    """
+    sample = ReceiverTypeSample.UNANNOTATED_BASE.path / "scripts" / "draw.py"
+    text = TextFile(path=sample).read()
+    lines = text.encode().splitlines()
+    expressions = [
+        node
+        for node in ast.walk(ast.parse(text))
+        if isinstance(node, ast.expr) and node.lineno == node.end_lineno
+    ]
+    spans = [
+        ExpressionSpan.from_expression(expression=expression)
+        for expression in expressions
+    ]
+
+    covered = [
+        lines[span.lines.lower - 1][span.columns.lower : span.columns.upper].decode()
+        for span in spans
+    ]
+
+    assert covered == [
+        ast.get_source_segment(text, expression) for expression in expressions
+    ]
 
 
 # %% the answers

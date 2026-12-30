@@ -18,7 +18,6 @@ from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from functools import cache, cached_property
 
-from krrood.bounds import Bounds
 from krrood.class_diagrams.collection_kind import CollectionKind
 from krrood.patterns.dataclass_instance_enumeration import DataclassInstanceEnum
 
@@ -877,11 +876,37 @@ class NameBindings:
         )
 
 
-# %% a run of lines
+# %% where a part of a file is
 
 
-@dataclass(kw_only=True)
-class LineSpan(Bounds[int]):
+@dataclass(frozen=True, kw_only=True)
+class SourceSpan:
+    """
+    Where a part of a file starts and ends, by its lines or by its columns.
+    """
+
+    lower: int
+    """
+    Where it starts.
+    """
+
+    upper: int
+    """
+    Where it ends.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class ColumnSpan(SourceSpan):
+    """
+    Columns of a file, counted from zero in UTF-8 bytes: :attr:`lower` is the first
+    column on the first line, :attr:`upper` the one after the last on the last line,
+    which may be the smaller of the two when those lines differ.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class LineSpan(SourceSpan):
     """
     Consecutive lines of a file, counted from one: :attr:`lower` is the first line and
     :attr:`upper` the last, both included.

@@ -12,9 +12,11 @@ from dataclasses import dataclass, replace
 from functools import cached_property
 from pathlib import Path, PurePosixPath
 
+from krrood.patterns.mixin import Mixin
+
 from basstler.github.pull_request_changes import PullRequestChanges
 from basstler.review_triage.commit_tree import CommitModules
-from basstler.review_triage.python_source import PythonSource
+from basstler.review_triage.python_source import LineSpan, PythonSource
 from basstler.review_triage.type_checker import (
     CheckedSources,
     ExpressionSpan,
@@ -92,8 +94,10 @@ class ComparedVersion:
         span = ExpressionSpan.from_expression(expression=expression)
         return replace(
             span,
-            start_line=span.start_line + self.removed_lines,
-            end_line=span.end_line + self.removed_lines,
+            lines=LineSpan(
+                lower=span.lines.lower + self.removed_lines,
+                upper=span.lines.upper + self.removed_lines,
+            ),
         )
 
 
@@ -214,3 +218,16 @@ class CheckedExpressions:
         return self.class_names.get(
             (version.file.path, version.span_in_file(expression=expression))
         )
+
+
+@dataclass(frozen=True, kw_only=True)
+class HasCheckedExpressions(Mixin):
+    """
+    Something that may consult what a type checker finds.
+    """
+
+    checked_expressions: CheckedExpressions | None = None
+    """
+    The classes a type checker finds for the expressions of the changed files, ``None``
+    without a type checker.
+    """

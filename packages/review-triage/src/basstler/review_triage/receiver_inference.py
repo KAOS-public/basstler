@@ -187,10 +187,11 @@ class TypeCheckedInference(ReceiverInference):
         reader: SignatureReader,
         renames: RenameMap,
     ) -> str | None:
-        if scope.module is None or scope.checked_expressions is None:
+        base_file = scope.base_file_context
+        if base_file.module is None or base_file.checked_expressions is None:
             return None
-        return scope.checked_expressions.class_of(
-            expression=receiver, compared_text=scope.module.text
+        return base_file.checked_expressions.class_of(
+            expression=receiver, compared_text=base_file.module.text
         )
 
 
@@ -323,7 +324,7 @@ class ReceiverWalk:
         scopes = self.scope.name_scopes
         if not scopes:
             return None
-        imports = self.scope.imports
+        imports = self.scope.base_file_context.imports
         imported = imports.bindings.get(name, ())
         for depth, scope in enumerate(reversed(scopes)):
             if scope.class_body and depth > 0:
@@ -413,7 +414,7 @@ class ReceiverWalk:
         name = self.renames.original_identifier(identifier=binding.defined_name)
         index = self.reader.definitions
         if isinstance(binding, LocalDefinition):
-            index = self.scope.file_definitions
+            index = self.scope.base_file_context.file_definitions
         return index.definitions_of(name=name)
 
     # %%% containers

@@ -19,6 +19,7 @@ from pydantic import Field
 
 from basstler.json_model import ValidatedJSONModel
 from basstler.review_triage.exceptions import TypeCheckerFailed
+from basstler.review_triage.python_source import ColumnSpan, LineSpan
 from basstler.review_triage.type_checker import (
     CheckedSources,
     ClassifiedExpression,
@@ -265,10 +266,8 @@ class FunctionTypes(ValidatedJSONModel):
         start_line, start_column = map(int, start.split(":"))
         end_line, end_column = map(int, end.split(":"))
         return ExpressionSpan(
-            start_line=start_line,
-            start_column=start_column - 1,
-            end_line=end_line,
-            end_column=end_column - 1,
+            lines=LineSpan(lower=start_line, upper=end_line),
+            columns=ColumnSpan(lower=start_column - 1, upper=end_column - 1),
         )
 
 
