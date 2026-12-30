@@ -100,7 +100,6 @@ items:
   track: refactorings
   difficulty: routine
   depends_on:
-  - review-triage-stack/pyrefly-receivers
   - symbol-rename-actions
   status: not started
   recommended_model: sonnet

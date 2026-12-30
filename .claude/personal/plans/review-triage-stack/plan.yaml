@@ -19,7 +19,7 @@ tracks:
 - id: proofs
   name: 'Proofs and reasons: #304 to #311, continued in review-triage-coverage'
   wave: stack
-landed_item_count: 13
+landed_item_count: 14
 items:
 - id: triage-integration
   title: One branch with every open triage pull request, on main
@@ -34,22 +34,5 @@ items:
   kind: feature
   notes: 'Draft #299 at 4208bfc0, split into #485 to #495 for review; #495 has its tree. Close it
     once #495 merges. #301 onwards still sit on it. claude/practical-hawking-nf0g3o holds #309 + #311-#314.'
-- id: pyrefly-receivers
-  title: Answer the receivers basstler cannot infer with the classes Pyrefly reveals
-  track: viewed-state
-  branch: review-triage-pyrefly-receivers
-  pull_request_number: 313
-  session: https://claude.ai/code/session_01JxHGiMaBTJPWdiw5tn4mNv
-  difficulty: intricate
-  depends_on: []
-  status: in progress
-  recommended_model: opus
-  kind: feature
-  notes: >
-    Draft #313 at 40e10177: pyrefly-receiver-fallback (#240) ported onto the stack. It needs both #309
-    and #304, which now sit in different lanes, so it waits on review-triage-pyrefly-receivers-base
-    (#309's commit before the 2026-12-18 restack); restack it once both have merged. One Pyrefly test
-    fails where Pyrefly cannot run.
-
 tracking_issue: 393
 focus: [tooling, startup]
