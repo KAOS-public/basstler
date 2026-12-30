@@ -25,6 +25,9 @@ source "${CLAUDE_PLUGIN_ROOT}/hooks/resolve-personal-notes-config.sh" && ready_b
 - Keep `--from-merge-base`: without it the report leaves out what the user has viewed,
   or had marked viewed for them. When the user asks only for what is new, give
   `--since <commit>` instead, with the head they last reviewed.
+- The report's run fetched the head commit, not checked it out. Read the pull request's
+  code with `git diff $(git merge-base <base commit> <head commit>) <head commit>` and
+  `git show <head commit>:<path>`; run it only in a temporary worktree, removed after.
 - If it fails, say so with its error and review every file. Never call a file mechanical
   because of its name, its size or the description.
 
@@ -33,7 +36,9 @@ source "${CLAUDE_PLUGIN_ROOT}/hooks/resolve-personal-notes-config.sh" && ready_b
 A mechanical file is proven consistent, not right. Without reading those files whole:
 
 - **Each rename, once:** is the new name accurate, and does it follow the project's
-  rules? Open the sample file the report names for it.
+  rules? Open the sample file the report names for it. The triage pairs names it finds
+  in the diff, so also compare both definitions: where they do different things, it is no
+  rename, and you run the report again with `--rejected-rename <old name>`.
 - **Each move, once:** does the code belong where it went?
 - **Imports:** the triage misses an import that matters for what it does when it runs,
   such as registering something. In the diffs of the files the report lists with changed
@@ -45,7 +50,8 @@ Read each file under *Needs review* in full, with the code it calls and the code
 calls it: the reported lines say why the file is listed, not where its problems are.
 Look for wrong behaviour first, then missing tests, then breaks of the project's rules
 (`AGENTS.md`, else `CLAUDE.md`). Before reporting a problem, confirm it in the code or
-by running it, and drop what an open thread already says.
+by running it, on the merge base too where it may be older than the pull request. Drop
+what an open thread already says.
 
 ## 4. Report
 
