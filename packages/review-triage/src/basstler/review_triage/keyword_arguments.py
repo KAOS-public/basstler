@@ -12,16 +12,7 @@ from enum import Enum, StrEnum
 
 from basstler.class_property import classproperty
 from basstler.review_triage.call_targets import CallTarget, ReachableDefinition
-from basstler.review_triage.callee_resolutions import (
-    AttributeMethod,
-    CalleeResolution,
-    InferredReceiverMethod,
-    InstanceMethod,
-    NamedCallee,
-    OwnClass,
-    ParameterMethod,
-    ParentMethod,
-)
+from basstler.review_triage.callee_resolutions import CalleeResolution
 from basstler.review_triage.comparison import (
     ChangeKind,
     ChangeKinds,
@@ -39,7 +30,12 @@ from basstler.review_triage.name_scopes import NameScope
 from basstler.review_triage.python_source import PythonSource
 from basstler.review_triage.renames import RenameMap
 from basstler.review_triage.signatures import DecoratorPolicy, SignatureReader
-from basstler.review_triage.tree_matching import DifferenceRule, Finding, TreeMatcher
+from basstler.review_triage.tree_matching import (
+    DifferenceRule,
+    Finding,
+    ProofEvidence,
+    TreeMatcher,
+)
 
 # %% what the change consists of
 
@@ -202,27 +198,25 @@ class KeywordConversion(Finding):
     def kind(cls) -> ChangeKind:
         return KeywordChange.KEYWORD_ARGUMENTS
 
-    def unproven_reason(
-        self, *, reader: SignatureReader, renames: RenameMap
-    ) -> UnprovenKeywordCall | None:
+    def unproven_reason(self, *, evidence: ProofEvidence) -> UnprovenKeywordCall | None:
         """
         ``None`` when every definition the call may reach that takes its positional
         arguments binds each to the parameter of its keyword, and at least one takes
         them.
         """
-        target = self.target.in_base(renames=renames)
-        definitions = target.reachable_definitions(reader=reader)
-        unreadable = [found for found in definitions if found.signature is None]
+        reach = evidence.base_reach_of(target=self.target)
+        unreadable = [found for found in reach.definitions if found.signature is None]
         if unreadable:
             return self.reason(
                 cause=UnprovenBinding.UNREADABLE_SIGNATURE, unproven=unreadable
             )
         keywords = tuple(
-            renames.original_identifier(identifier=keyword) for keyword in self.keywords
+            evidence.renames.original_identifier(identifier=keyword)
+            for keyword in self.keywords
         )
         taking = [
             found
-            for found in definitions
+            for found in reach.definitions
             if found.signature.accepts(
                 argument_count=self.first_position + len(keywords)
             )
@@ -238,7 +232,7 @@ class KeywordConversion(Finding):
         ]
         if not differing:
             return None
-        if target.known_by_name_only(reader=reader):
+        if reach.known_by_name_only:
             cause = (
                 UnprovenBinding.RECEIVER_CLASS_UNKNOWN
                 if self.calls_method
@@ -268,7 +262,7 @@ class KeywordConversion(Finding):
         )
 
     def looked_up_names(self, *, renames: RenameMap) -> frozenset[str]:
-        return self.target.in_base(renames=renames).looked_up_names()
+        return self.target.names_looked_up_in_base(renames=renames)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -282,9 +276,7 @@ class KeywordOnlyDefinition(Finding):
     def kind(cls) -> ChangeKind:
         return KeywordChange.KEYWORD_ONLY
 
-    def unproven_reason(
-        self, *, reader: SignatureReader, renames: RenameMap
-    ) -> ReviewReason | None:
+    def unproven_reason(self, *, evidence: ProofEvidence) -> ReviewReason | None:
         """
         Always ``None``: a call still passing such a parameter positionally fails
         instead of binding it to another parameter.
@@ -315,21 +307,25 @@ class AddedDecorator(Finding):
     def kind(cls) -> ChangeKind:
         return KeywordChange.IDENTITY_DECORATORS
 
-    def unproven_reason(
-        self, *, reader: SignatureReader, renames: RenameMap
-    ) -> UnprovenDecorator | None:
+    def unproven_reason(self, *, evidence: ProofEvidence) -> UnprovenDecorator | None:
         """
         ``None`` when every definition of the decorator in the base commit returns what
         it decorates.
         """
-        if reader.definitions.is_identity(
-            name=renames.original_identifier(identifier=self.name)
+        definitions = evidence.base_signatures.definitions
+        defined_names = [
+            name
+            for name in evidence.renames.original_identifiers(identifier=self.name)
+            if definitions.definitions_of(name=name)
+        ]
+        if defined_names and all(
+            definitions.is_identity(name=name) for name in defined_names
         ):
             return None
         return UnprovenDecorator(line=self.line, decorator=self.name)
 
     def looked_up_names(self, *, renames: RenameMap) -> frozenset[str]:
-        return frozenset({renames.original_identifier(identifier=self.name)})
+        return renames.original_identifiers(identifier=self.name)
 
 
 # %% rules
@@ -340,21 +336,6 @@ class ArgumentsPassedByKeyword(DifferenceRule):
     Allows a call to pass its trailing positional arguments by keyword, the argument
     expressions kept and evaluated in the same order.
     """
-
-    @classproperty
-    def resolutions(cls) -> tuple[CalleeResolution, ...]:
-        """
-        The ways a call may reach its callee, the first giving it a target deciding it.
-        """
-        return (
-            OwnClass(),
-            InstanceMethod(),
-            ParentMethod(),
-            AttributeMethod(),
-            ParameterMethod(),
-            InferredReceiverMethod(),
-            NamedCallee(),
-        )
 
     @classproperty
     def node_types(cls) -> tuple[type[ast.AST], ...]:
@@ -376,19 +357,8 @@ class ArgumentsPassedByKeyword(DifferenceRule):
             return False
         if not moved:
             return True
-        scope = matcher.scope
-        target = next(
-            (
-                found
-                for resolution in cls.resolutions
-                if (found := resolution.target(function=base.func, scope=scope))
-                is not None
-            ),
-            None,
-        )
         if (
-            target is None
-            or any(isinstance(argument, ast.Starred) for argument in base.args)
+            any(isinstance(argument, ast.Starred) for argument in base.args)
             or any(keyword.arg is None for keyword in new_keywords)
             or not matcher.matches(
                 base=moved, head=[keyword.value for keyword in new_keywords]
@@ -397,10 +367,13 @@ class ArgumentsPassedByKeyword(DifferenceRule):
             return False
         matcher.record(
             finding=KeywordConversion(
-                target=target,
+                target=CalleeResolution.resolved_target(
+                    function=base.func, scope=matcher.scope
+                ),
                 first_position=kept,
                 keywords=tuple(keyword.arg for keyword in new_keywords),
-                callee=PythonSource.referenced_name(expression=head.func) or "",
+                callee=PythonSource.referenced_name(expression=head.func)
+                or ast.unparse(head.func),
                 line=head.lineno,
                 calls_method=isinstance(head.func, ast.Attribute),
             )
@@ -607,11 +580,18 @@ class KeywordArgumentComparison(PythonComparison):
             base=base_tree, head=head.code_tree(renames=RenameMap())
         ):
             return None
-        reader = SignatureReader(
-            definitions=context.base_definitions, decorators=self.decorators
-        )
         renames = context.renames
-        reader.definitions.load(
+        evidence = ProofEvidence(
+            base_signatures=SignatureReader(
+                definitions=context.base_definitions, decorators=self.decorators
+            ),
+            head_signatures=SignatureReader(
+                definitions=context.head_definitions, decorators=self.decorators
+            ),
+            renames=renames,
+            member_renamer=context.member_renamer,
+        )
+        context.base_definitions.load(
             names=frozenset().union(
                 *(
                     finding.looked_up_names(renames=renames)
@@ -622,8 +602,7 @@ class KeywordArgumentComparison(PythonComparison):
         reasons = [
             reason
             for finding in matcher.findings
-            if (reason := finding.unproven_reason(reader=reader, renames=renames))
-            is not None
+            if (reason := finding.unproven_reason(evidence=evidence)) is not None
         ]
         if reasons:
             context.review_reasons.extend(reasons)

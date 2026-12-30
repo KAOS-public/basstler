@@ -183,6 +183,22 @@ def test_the_reason_for_review_names_the_line_below_the_module_documentation():
     )
 
 
+def test_a_callee_the_source_does_not_prove_is_the_reason_for_review():
+    """
+    A call of what an expression gives reaches no definition the source proves, and is
+    named as the code spells it.
+    """
+    sample = FileSample.KEYWORD_ARGUMENTS_UNPROVEN_CALLEE
+    assert triaged(sample, RenameMap()).reasons == (
+        UnprovenKeywordCall(
+            line=sample.head_line("return (chosen or fallback)(person=person)"),
+            callee="chosen or fallback",
+            cause=UnprovenBinding.NO_DEFINITION,
+            unproven_definitions=(),
+        ),
+    )
+
+
 def test_the_explanation_names_the_definitions_binding_otherwise():
     """
     The explanation of a call not shown to bind as before lists the definitions that

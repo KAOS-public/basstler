@@ -6,18 +6,22 @@ from __future__ import annotations
 
 import ast
 from abc import abstractmethod
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from enum import Enum, auto
 
 from krrood.patterns.interface import Interface
 
 from basstler.review_triage.call_scope import CallScope
-from basstler.review_triage.definitions import ClassDefinition
+from basstler.review_triage.definitions import (
+    Callee,
+    ClassDefinition,
+    UnprovenDefinition,
+)
 from basstler.review_triage.receiver_inference import ReceiverInference
 from basstler.review_triage.renames import DOTTED_NAME_SEPARATOR, RenameMap
 from basstler.review_triage.signatures import Signature, SignatureReader
 
-# %% targets
+# %% definitions reached
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -35,6 +39,14 @@ class ReachableDefinition:
     """
     The signature of calling it, ``None`` when it cannot be read.
     """
+
+    definition: Callee = field(default_factory=UnprovenDefinition)
+    """
+    The function, method or class reached; the class for its generated initializer.
+    """
+
+
+# %% targets
 
 
 class CallTarget(Interface):
@@ -65,6 +77,19 @@ class CallTarget(Interface):
             them together with other calls' in one search.
         """
 
+    def names_looked_up_in_base(self, *, renames: RenameMap) -> frozenset[str]:
+        """
+        :param renames: The renames the pull request makes throughout.
+        :return: :meth:`looked_up_names` of this target under every reading of its names
+            in the base commit.
+        """
+        return frozenset().union(
+            *(
+                self.in_base(renames=reading).looked_up_names()
+                for reading in renames.original_name_readings
+            )
+        )
+
     @abstractmethod
     def known_by_name_only(self, *, reader: SignatureReader) -> bool:
         """
@@ -72,6 +97,28 @@ class CallTarget(Interface):
         :return: Whether every definition of the callee's name may be reached, for want
             of knowing which class it belongs to.
         """
+
+
+@dataclass(frozen=True, kw_only=True)
+class UnprovenTarget(CallTarget):
+    """
+    A callee the source alone does not prove to be any definition, such as the result of
+    another expression.
+    """
+
+    def reachable_definitions(
+        self, *, reader: SignatureReader
+    ) -> list[ReachableDefinition]:
+        return []
+
+    def in_base(self, *, renames: RenameMap) -> CallTarget:
+        return self
+
+    def looked_up_names(self) -> frozenset[str]:
+        return frozenset()
+
+    def known_by_name_only(self, *, reader: SignatureReader) -> bool:
+        return True
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -95,6 +142,7 @@ class NamedTarget(CallTarget):
             ReachableDefinition(
                 qualified_name=definition.qualified_name,
                 signature=reader.signature_of(definition=definition),
+                definition=definition,
             )
             for definition in definitions
         ]
@@ -174,6 +222,7 @@ class MethodTarget(CallTarget):
                 signature=reader.method_signature(
                     definition=definition, name=self.callee
                 ),
+                definition=definition.method(name=self.callee) or definition,
             )
             for definition in classes
             if reader.defines(definition=definition, name=self.callee)
@@ -225,6 +274,7 @@ class ClassTarget(CallTarget):
             ReachableDefinition(
                 qualified_name=definition.qualified_name,
                 signature=reader.signature_of(definition=definition),
+                definition=definition,
             )
             for definition in classes
         ]
@@ -365,3 +415,52 @@ class InferredMethodTarget(CallTarget):
 
     def known_by_name_only(self, *, reader: SignatureReader) -> bool:
         return self.receiver_class(reader=reader) is None
+
+
+# %% what a call reaches in the base commit
+
+
+@dataclass(frozen=True, kw_only=True)
+class BaseCommitReach:
+    """
+    The definitions of the base commit a call may reach, whichever of the names it uses
+    the pull request renamed.
+    """
+
+    definitions: tuple[ReachableDefinition, ...]
+    """
+    The definitions.
+    """
+
+    known_by_name_only: bool
+    """
+    :meth:`CallTarget.known_by_name_only` of what the call reaches them through.
+    """
+
+    @classmethod
+    def from_target(
+        cls, *, target: CallTarget, reader: SignatureReader, renames: RenameMap
+    ) -> BaseCommitReach:
+        """
+        :param target: What a call reaches its callee through, in the head commit's
+            names.
+        :param reader: Reads the base commit's signatures.
+        :param renames: The renames the pull request makes throughout.
+        :return: What it may reach: the definitions of a known class under any reading
+            of the names, or those of the callee's name when no reading knows one.
+        """
+        targets = [
+            target.in_base(renames=reading)
+            for reading in renames.original_name_readings
+        ]
+        of_known_class = [
+            each for each in targets if not each.known_by_name_only(reader=reader)
+        ]
+        return cls(
+            definitions=tuple(
+                definition
+                for each in of_known_class or targets
+                for definition in each.reachable_definitions(reader=reader)
+            ),
+            known_by_name_only=not of_known_class,
+        )
