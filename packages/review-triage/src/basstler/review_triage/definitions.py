@@ -141,7 +141,21 @@ class ReceiverName(StrEnum):
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
-class Definition(ABC):
+class Callee:
+    """
+    What a call reaches, whether or not the source proves which definition it is.
+    """
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class UnprovenDefinition(Callee):
+    """
+    What a call reaches when the source alone does not prove which definition it is.
+    """
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Definition(Callee, ABC):
     """
     A function, method or class, which a call may refer to by name.
     """

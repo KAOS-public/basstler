@@ -12,7 +12,7 @@ from enum import Enum, StrEnum
 
 from basstler.class_property import classproperty
 from basstler.review_triage.call_targets import CallTarget, ReachableDefinition
-from basstler.review_triage.callee_resolutions import CalleeResolver
+from basstler.review_triage.callee_resolutions import CalleeResolution
 from basstler.review_triage.comparison import (
     ChangeKind,
     ChangeKinds,
@@ -357,10 +357,8 @@ class ArgumentsPassedByKeyword(DifferenceRule):
             return False
         if not moved:
             return True
-        target = CalleeResolver().target(function=base.func, scope=matcher.scope)
         if (
-            target is None
-            or any(isinstance(argument, ast.Starred) for argument in base.args)
+            any(isinstance(argument, ast.Starred) for argument in base.args)
             or any(keyword.arg is None for keyword in new_keywords)
             or not matcher.matches(
                 base=moved, head=[keyword.value for keyword in new_keywords]
@@ -369,10 +367,13 @@ class ArgumentsPassedByKeyword(DifferenceRule):
             return False
         matcher.record(
             finding=KeywordConversion(
-                target=target,
+                target=CalleeResolution.resolved_target(
+                    function=base.func, scope=matcher.scope
+                ),
                 first_position=kept,
                 keywords=tuple(keyword.arg for keyword in new_keywords),
-                callee=PythonSource.referenced_name(expression=head.func) or "",
+                callee=PythonSource.referenced_name(expression=head.func)
+                or ast.unparse(head.func),
                 line=head.lineno,
                 calls_method=isinstance(head.func, ast.Attribute),
             )
