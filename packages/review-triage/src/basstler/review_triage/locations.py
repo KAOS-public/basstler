@@ -11,6 +11,8 @@ from basstler.locations import (
     BasstlerRepositoryFile,
     BasstlerRepositoryLocation,
     PathEnumeration,
+    ProjectFile,
+    ProjectLocation,
     RepositoryStateFile,
     RepositoryStateLocation,
     ShippedPath,
@@ -91,6 +93,18 @@ class ReviewTriageStateLocation(RepositoryStateFile):
     """
     The head commit each pull request's files were last seen viewed at, in a file per
     pull request under its repository's owner and name.
+    """
+
+
+class ReviewTriageNotesLocation(ProjectFile):
+    """
+    What the review triage keeps on the personal-notes branch.
+    """
+
+    VIEWED_CHECKPOINTS = ProjectLocation.PERSONAL_NOTES / "viewed-checkpoints"
+    """
+    The same files as :attr:`ReviewTriageStateLocation.VIEWED_CHECKPOINTS`, for every
+    clone and session of the viewer.
     """
 
 
