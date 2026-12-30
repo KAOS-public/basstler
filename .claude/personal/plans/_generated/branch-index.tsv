@@ -20,7 +20,6 @@ claude/private-plans-issue	plan-site-ui
 claude/session-links	plan-site-ui
 claude/unreadable-visibility-error	recurring-concerns
 review-triage-rejection-reasons	review-triage-coverage
-review-triage-raises-forwarding	review-triage-coverage
 review-triage-docstring-examples	review-triage-coverage
 review-triage-identity-decorated-signatures	review-triage-coverage
 review-triage-added-docstrings	review-triage-coverage
