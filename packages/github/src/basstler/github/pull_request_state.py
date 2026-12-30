@@ -192,6 +192,12 @@ class PullRequestRecord:
     branch, ``None`` for one in a fork whose upstream was not read.
     """
 
+    is_promotable: bool = False
+    """
+    Whether nothing keeps the pull request from being opened on its fork's upstream,
+    ``False`` while that was not decided.
+    """
+
     head_commit: GitCommit | None = None
     """
     The commit the pull request's head branch points at, ``None`` when the source it was

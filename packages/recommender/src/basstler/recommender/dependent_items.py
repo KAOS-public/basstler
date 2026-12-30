@@ -52,6 +52,11 @@ class DependentItems:
     node's index in :attr:`graph`.
     """
 
+    base_indices_by_node_index: dict[int, int] = field(default_factory=dict)
+    """
+    The node of the item whose open pull request each stacked item's own merges into.
+    """
+
     @classmethod
     def from_plans(cls, *, plans: Iterable[DependencyResolver]) -> DependentItems:
         """
@@ -81,6 +86,23 @@ class DependentItems:
             self.graph, self._node_index_of(plan=plan, item=item)
         )
         return sum(self._is_committed(node_index=index) for index in waiting)
+
+    def pull_request_urls_under(self, *, plan: Plan, item: Item) -> frozenset[str]:
+        """
+        :param plan: The plan holding the item.
+        :param item: An item of a plan the graph was built from.
+        :return: The page of each open pull request the item's own is stacked on,
+            directly or through others.
+        """
+        indices: set[int] = set()
+        index = self._node_index_of(plan=plan, item=item)
+        while (
+            index := self.base_indices_by_node_index.get(index)
+        ) is not None and index not in indices:
+            indices.add(index)
+        return frozenset(
+            self.graph[base_index].pull_request_reference.url for base_index in indices
+        )
 
     def count_items_freed_by(self, *, plan: Plan, item: Item) -> int:
         """
@@ -145,6 +167,7 @@ class DependentItems:
         for stacked_index, base_index in permutations(open_indices, 2):
             if self.graph[stacked_index].is_stacked_on(base=self.graph[base_index]):
                 self.graph.add_edge(stacked_index, base_index, None)
+                self.base_indices_by_node_index[stacked_index] = base_index
 
     def _node_index_of(self, *, plan: Plan, item: Item) -> int:
         """

@@ -99,6 +99,8 @@ class ItemClassifier(HasPublishedPlanPages):
                 set_aside=self.plan.set_aside_of(item=item),
             )
             card.pending_start_action = self._pending_start_action_for(card=card)
+            if card.promotion is not None:
+                item.pull_request_record.is_promotable = card.promotion.url is not None
             cards[item.identifier] = card
         return cards
 

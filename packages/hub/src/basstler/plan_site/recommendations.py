@@ -17,6 +17,7 @@ from basstler.plan.work_classification import WorkKind
 from basstler.plan_site.cards import (
     PlanItemAction,
     ItemCard,
+    PromotionButton,
     ResolveAction,
     ResolveLabel,
 )
@@ -30,6 +31,8 @@ from basstler.recommender.work_ranker import (
 from basstler.recommender.work_task import (
     LinkedWork,
     PlanItemTask,
+    PullRequestStageTask,
+    ReadyToPromote,
     WaitingReason,
     WaitingWork,
     WorkTask,
@@ -52,7 +55,12 @@ class TaskEntryPoint:
     action: PlanItemAction | None = None
     """
     What starts or resolves the task's plan item, ``None`` for a task no plan item
-    holds.
+    holds or one that only opens its pull request upstream.
+    """
+
+    contribution: PromotionButton | None = None
+    """
+    The card's button opening the task's pull request upstream, when that is the task.
     """
 
     @classmethod
@@ -66,6 +74,8 @@ class TaskEntryPoint:
         :return: The card with what it offers; a task moving a pull request on
             resolves the item, whatever status the item records.
         """
+        if isinstance(task, PullRequestStageTask) and task.stage is ReadyToPromote:
+            return cls(page_url=card_url, contribution=card.promotion)
         if task.starts_new_work or isinstance(card.action, ResolveAction):
             return cls(page_url=card_url, action=card.action)
         return cls(
@@ -172,7 +182,8 @@ class RecommendedTask(LinkedWork):
 
     action_label: str | None
     """
-    What the command does, as the item's card labels it; ``None`` without a command.
+    What the task's button does, as the item's card labels it; ``None`` without a
+    command or a :attr:`contribution_url`.
     """
 
     command: str | None
@@ -186,6 +197,11 @@ class RecommendedTask(LinkedWork):
     What the owner should fix about the task for the policy to rank it well.
     """
 
+    contribution_url: str | None = None
+    """
+    The upstream's prefilled pull request form, for a task that opens it.
+    """
+
     @classmethod
     def from_ranked_task(
         cls, *, ranked: RankedTask, entry_point: TaskEntryPoint
@@ -196,6 +212,8 @@ class RecommendedTask(LinkedWork):
         :return: The task as published.
         """
         action = entry_point.action
+        contribution = entry_point.contribution
+        button = action if contribution is None else contribution
         return cls(
             repository=ranked.repository,
             title=ranked.title,
@@ -211,8 +229,9 @@ class RecommendedTask(LinkedWork):
             size_bucket=ranked.size_bucket,
             points=ranked.points,
             pull_request_url=ranked.pull_request_url,
-            action_label=None if action is None else action.label,
+            action_label=None if button is None else button.label,
             command=None if action is None else action.command,
+            contribution_url=None if contribution is None else contribution.url,
             findings=tuple(
                 RankingFinding.from_exception(exception=finding)
                 for finding in ranked.findings

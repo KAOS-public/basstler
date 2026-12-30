@@ -171,6 +171,31 @@ class ReadyButUntested(NothingHoldsMerge):
         )
 
 
+class ReadyToPromote(PullRequestStage):
+    """
+    The pull request of a fork can be opened on the upstream, which lists none for it.
+    """
+
+    @classproperty
+    def owner_action(cls) -> str:
+        return "contribute it upstream"
+
+    @classproperty
+    def outranked_stage(cls) -> type[PullRequestStage] | None:
+        return ReadyButUntested
+
+    @classproperty
+    def takes_no_effort(cls) -> bool:
+        """
+        :attr:`PullRequestStage.takes_no_effort`: opening the prefilled form takes none.
+        """
+        return True
+
+    @classmethod
+    def is_due_on(cls, *, record: PullRequestRecord) -> bool:
+        return record.is_promotable and record.is_under_review_upstream is False
+
+
 class DraftToReview(PullRequestStage):
     """
     The pull request is a draft, which it stays until its author has reviewed it.
@@ -182,7 +207,7 @@ class DraftToReview(PullRequestStage):
 
     @classproperty
     def outranked_stage(cls) -> type[PullRequestStage] | None:
-        return ReadyButUntested
+        return ReadyToPromote
 
     @classmethod
     def is_due_on(cls, *, record: PullRequestRecord) -> bool:
@@ -267,6 +292,12 @@ class WorkTask(HasRepository, HyphenatedClassName, ABC):
     How many of them cannot start yet, and can once the task's work lands.
     """
 
+    base_pull_request_urls: frozenset[str] = field(default=frozenset(), kw_only=True)
+    """
+    The page of each open pull request the task's own is stacked on, directly or through
+    others.
+    """
+
     @classproperty
     def source_name(cls) -> str:
         """
@@ -292,14 +323,6 @@ class WorkTask(HasRepository, HyphenatedClassName, ABC):
     def was_reviewed(self) -> bool:
         """
         Whether a review was already submitted on the task's work.
-        """
-        return False
-
-    @property
-    def is_stacked(self) -> bool:
-        """
-        Whether the task's work is in a pull request known to merge into a branch other
-        than the default one.
         """
         return False
 
@@ -502,14 +525,6 @@ class PullRequestStageTask(PlanItemTask):
         read count as none.
         """
         return bool(self.item.pull_request_record.review_count)
-
-    @property
-    def is_stacked(self) -> bool:
-        """
-        :meth:`WorkTask.is_stacked`, read from the pull request; a base that was not
-        read counts as the default branch.
-        """
-        return self.item.pull_request_record.merges_into_default_branch is False
 
     @property
     def pull_request_url(self) -> str | None:

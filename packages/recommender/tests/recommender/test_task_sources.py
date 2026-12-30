@@ -34,6 +34,7 @@ from basstler.recommender.work_task import (
     PullRequestStageTask,
     ReadyButUntested,
     ReadyToMerge,
+    ReadyToPromote,
     StartableItemTask,
     ThreadsUnresolved,
     WaitingReason,
@@ -109,6 +110,12 @@ def plan_with_an_open_pull_request(
         ({**ONLY_MERGING_LEFT, "check_state": CombinedCheckState.PENDING}, None),
         ({**ONLY_MERGING_LEFT, "merges_into_default_branch": False}, None),
         ({**ONLY_MERGING_LEFT, "merges_into_default_branch": None}, None),
+        ({**ONLY_MERGING_LEFT, "is_promotable": True}, ReadyToPromote),
+        (
+            {"is_promotable": True, "unresolved_review_thread_count": 2},
+            ThreadsUnresolved,
+        ),
+        ({"is_promotable": True, "is_listed_upstream": None}, None),
         ({}, None),
     ],
 )

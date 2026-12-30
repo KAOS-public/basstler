@@ -28,7 +28,7 @@ from basstler.github.pull_request_description import (
     UpstreamPullRequestLink,
 )
 from basstler.github.pull_request_record import PullRequestField
-from basstler.github.pull_request_state import PullRequestRecord
+from basstler.github.pull_request_state import ForkLineage, PullRequestRecord
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.github.states import CombinedCheckState, RestPullRequestState
 from basstler.locations import ProjectLocation
@@ -900,6 +900,43 @@ def test_the_hub_shows_every_task_with_why_it_is_actionable_and_its_command(
         if text is not None
     ]
     assert [text for text in expected if html.escape(text) not in page] == []
+
+
+def test_a_pull_request_to_open_upstream_offers_the_cards_contribute_button(
+    tmp_path: Path, pull_request_source: RecordedPullRequestSource
+):
+    """
+    A ready pull request in a fork is taken up by the button its item's card opens the
+    upstream's form with, not by a command.
+    """
+    pull_request_source.fork_lineages[PLAN_REPOSITORY] = ForkLineage(
+        upstream_repository=Repository(owner="an-upstream-owner", name="a-project"),
+        upstream_default_branch="main",
+        fork_default_branch="main",
+    )
+    pull_request_source.upstream_listings[PLAN_REPOSITORY] = {}
+    pull_request_source.records[OPEN_PULL_REQUEST] = PullRequestRecord(
+        state=RestPullRequestState.OPEN, base="main", merges_into_default_branch=True
+    )
+    site = hub_site_over(
+        publish_registry(tmp_path / "remotes", dataset_plans()), pull_request_source
+    )
+    site.build(output=tmp_path / "site")
+
+    [task] = [
+        task
+        for task in published_recommendations(tmp_path / "site").tasks
+        if task.title == OPEN_ITEM.title
+    ]
+    plan = site.built_repositories[NOTES_REPOSITORY].published_plans[SitePlan.FIRST]
+    button = plan.page.cards_by_identifier[OPEN_ITEM.identifier].promotion
+    assert (task.contribution_url, task.action_label, task.command) == (
+        button.url,
+        button.label,
+        None,
+    )
+    page = TextFile(path=tmp_path / "site" / SiteFile.PAGE).read()
+    assert f'href="{html.escape(button.url)}"' in page
 
 
 @pytest.mark.parametrize(("freed_item_count", "is_shown"), [(1, True), (0, False)])
