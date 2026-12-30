@@ -286,6 +286,10 @@ the narrative that doesn't belong in structured data.
 - Unblock a pull request no plan tracks → `/pull-request-resolve <pull-request-number>`.
   `/plan-item-resolve` extends it: it follows the same steps and adds the item's plan to
   what it reads and records.
+- Review a pull request, reading only the files whose change is not proven mechanical →
+  `/pull-request-review <pull-request-number>`. Kickoff and both resolve skills prepare for that:
+  they end by [splitting the mechanical changes](../skills/mechanical-split.md) into a commit of
+  their own.
 - Decide where a new piece of work goes → `/add-plan-item <description>`. It runs the shared scope
   check in [`scope-decision.md`](../skills/add-plan-item/scope-decision.md) — the rule all four plan
   skills defer to for "is this new work, or a change to work already in flight?"
