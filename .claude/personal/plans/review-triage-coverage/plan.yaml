@@ -12,22 +12,8 @@ tracks:
 - id: coverage
   name: 'Proofs lane, continued: on the reexported-imports item'
   wave: coverage
+landed_item_count: 1
 items:
-- id: identity-decorator-imports
-  title: Prove an import added only for an identity decorator
-  track: coverage
-  branch: review-triage-identity-decorator-imports
-  pull_request_number: 317
-  session: https://claude.ai/code/session_01JxHGiN7cZrpnejRYWSnZZz
-  difficulty: intricate
-  depends_on:
-  - review-triage-stack/reexported-imports
-  status: in progress
-  recommended_model: sonnet
-  kind: feature
-  notes: 'Draft #317 at cf05bf3e on #311. A name only the head imports is mechanical when its code uses
-    it only as whole decorators whose source member the base commit defines as an identity function.
-    Turns 7 of CRAM 1062''s files mechanical.'
 - id: rejection-reasons
   title: Name the reason for every file that needs review
   track: coverage
@@ -35,8 +21,7 @@ items:
   pull_request_number: 318
   session: https://claude.ai/code/session_01JxHGiN7cZrpnejRYWSnZZz
   difficulty: intricate
-  depends_on:
-  - identity-decorator-imports
+  depends_on: []
   status: in progress
   recommended_model: opus
   kind: feature
@@ -52,8 +37,7 @@ items:
   pull_request_number: 319
   session: https://claude.ai/code/session_01JxHGiN7cZrpnejRYWSnZZz
   difficulty: routine
-  depends_on:
-  - identity-decorator-imports
+  depends_on: []
   status: in progress
   recommended_model: opus
   kind: feature
@@ -85,8 +69,7 @@ items:
   pull_request_number: 322
   session: https://claude.ai/code/session_01JxHGiN7cZrpnejRYWSnZZz
   difficulty: routine
-  depends_on:
-  - identity-decorator-imports
+  depends_on: []
   status: in progress
   recommended_model: sonnet
   kind: feature
