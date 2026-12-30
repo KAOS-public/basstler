@@ -101,6 +101,11 @@ class ProcedureStep(StrEnum):
     Drafting what the work will change.
     """
 
+    OPENING = "Opening the pull request"
+    """
+    Publishing the work's branch and its draft pull request before the first edit.
+    """
+
     CARRYING_OUT = "Carrying it out"
     """
     Changing, recording and publishing the work.
