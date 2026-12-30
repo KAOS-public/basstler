@@ -45,6 +45,7 @@ from basstler.review_triage.recorded_plans import PlanRecord
 from basstler.review_triage.property_calls import (
     PropertyReadAsMethodCall as PropertyReadAsMethodCall,
 )
+from basstler.review_triage.reexports import ReexportResolution
 from basstler.review_triage.rename_sources import RenameSource
 from basstler.review_triage.review_samples import ReviewSample, ReviewSampling
 from basstler.review_triage.rule_fixes import RuleFixComparison as RuleFixComparison
@@ -460,6 +461,7 @@ class PullRequestTriager(ChangeKindDetector):
             progress.update()
         base_modules = CommitModules(tree=changes.commits.base_tree)
         head_modules = CommitModules(tree=changes.commits.head_tree)
+        base_commit_resolver = MemberResolver(modules=base_modules)
         return JudgmentContext(
             renames=renames,
             base_definitions=DefinitionIndex(search=base_modules),
@@ -468,9 +470,13 @@ class PullRequestTriager(ChangeKindDetector):
             rules=self.rules,
             member_renamer=MemberRenamer(
                 renames=renames.binding_renames,
-                resolver=MemberResolver(modules=base_modules),
+                resolver=base_commit_resolver,
             ),
             base_modules=base_modules,
             head_definitions=DefinitionIndex(search=head_modules),
             head_modules=head_modules,
+            reexports=ReexportResolution(
+                base_commit_resolver=base_commit_resolver,
+                head_commit_resolver=MemberResolver(modules=head_modules),
+            ),
         )

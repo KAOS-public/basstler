@@ -12,6 +12,8 @@ from dataclasses import dataclass, field
 from functools import cached_property
 from pathlib import PurePosixPath
 
+from krrood.patterns.mixin import Mixin
+
 from basstler.review_triage.commit_tree import CommitModules, PythonFileName
 from basstler.review_triage.python_source import PythonSource
 from basstler.review_triage.referents import (
@@ -536,3 +538,23 @@ class MemberResolver:
         module = self.modules.module_path(path=file.path)
         member = ModuleMember(module=module, member_name=node.name)
         return member if self.class_definition(member=member) is not None else None
+
+
+# %% both commits of a pull request
+
+
+@dataclass(frozen=True, kw_only=True)
+class HasCommitResolvers(Mixin):
+    """
+    Something that compares what names refer to before and after a pull request.
+    """
+
+    base_commit_resolver: MemberResolver
+    """
+    What the base commit's names refer to.
+    """
+
+    head_commit_resolver: MemberResolver
+    """
+    What the head commit's names refer to.
+    """

@@ -19,8 +19,9 @@ from basstler.git.commit_range import FileVersions
 from basstler.review_triage.commit_tree import CommitModules, PythonFileName
 from basstler.review_triage.member_renames import MemberRenamer
 from basstler.review_triage.moved_definitions import MovedDefinition, MovedDefinitions
-from basstler.review_triage.python_source import PythonSource
-from basstler.review_triage.renames import RenameDecisions, RenameMap
+from basstler.review_triage.python_source import NameBindings, PythonSource
+from basstler.review_triage.reexports import ReexportResolution
+from basstler.review_triage.renames import DottedPath, RenameDecisions, RenameMap
 from basstler.review_triage.rules import TriageRule
 from basstler.review_triage.definitions import DefinitionIndex
 from basstler.locations import FileSuffix
@@ -262,6 +263,12 @@ class JudgmentContext:
     head_modules: CommitModules | None = field(default=None)
     """
     The head commit's modules, as :attr:`base_modules`.
+    """
+
+    reexports: ReexportResolution | None = None
+    """
+    Follows an import to the module defining what it imports; ``None`` when the commits'
+    modules are unknown.
     """
 
     @staticmethod
@@ -517,9 +524,22 @@ class PythonComparison(ContentComparison):
             return None
         kinds = set(code_kinds)
         imports_differ = base.import_statements != head.import_statements
-        if not base.name_bindings(
+        base_bindings = base.name_bindings(
             renames=context.renames if imports_differ else RenameMap()
-        ).agrees_with(other=head.name_bindings_as_written):
+        )
+        head_bindings = head.name_bindings_as_written
+        if imports_differ and context.reexports is not None:
+            base_bindings = context.reexports.resolved_bindings(bindings=base_bindings)
+            head_bindings = context.reexports.resolved_bindings(bindings=head_bindings)
+        head_bindings = head_bindings.without_readings_of(
+            names=self.identity_decorators_imported(
+                head=head,
+                head_bindings=head_bindings,
+                already_bound=base_bindings.bound_names,
+                context=context,
+            )
+        )
+        if not base_bindings.agrees_with(other=head_bindings):
             return None
         if imports_differ:
             kinds.add(MechanicalChange.IMPORTS)
@@ -535,6 +555,36 @@ class PythonComparison(ContentComparison):
                 return None
             kinds |= prose_kinds
         return frozenset(kinds)
+
+    @staticmethod
+    def identity_decorators_imported(
+        *,
+        head: PythonSource,
+        head_bindings: NameBindings,
+        already_bound: frozenset[str],
+        context: JudgmentContext,
+    ) -> frozenset[str]:
+        """
+        :param head: The file's head version.
+        :param head_bindings: The names it binds.
+        :param already_bound: The names its base version binds.
+        :param context: What the judgment may consult about the pull request.
+        :return: The names it newly imports and reads only as whole decorators, each a
+            function of the base commit returning what it decorates.
+        """
+        return frozenset(
+            name
+            for name in head.decorator_only_names
+            & (head_bindings.bound_names - already_bound)
+            if all(
+                binding.source is not None
+                and context.base_definitions.is_identity(
+                    name=DottedPath.parse(text=binding.source).names[-1]
+                )
+                for binding in head_bindings.bindings
+                if binding.bound_name == name
+            )
+        )
 
     def code_changes(
         self, *, base: PythonSource, head: PythonSource, context: JudgmentContext

@@ -740,6 +740,25 @@ class NameBindings:
     The readings, in the order they occur in the file.
     """
 
+    @property
+    def bound_names(self) -> frozenset[str]:
+        """
+        Every name the file binds.
+        """
+        return frozenset(binding.bound_name for binding in self.bindings)
+
+    def without_readings_of(self, *, names: frozenset[str]) -> NameBindings:
+        """
+        :param names: Names the file reads.
+        :return: These bindings, as if the file read those names nowhere.
+        """
+        return replace(
+            self,
+            readings=tuple(
+                reading for reading in self.readings if reading.name not in names
+            ),
+        )
+
     def imports_of(self, *, bound_name: str) -> frozenset[NameBinding]:
         """
         :param bound_name: A name the file may bind.
@@ -1260,6 +1279,22 @@ class PythonSource:
             for node in ast.walk(self.code_tree(renames=renames))
             if isinstance(node, ast.Name)
         )
+
+    @cached_property
+    def decorator_only_names(self) -> frozenset[str]:
+        """
+        The bare names the file's code refers to only as whole decorators.
+        """
+        tree = self.code_tree(renames=RenameMap())
+        decorators = {
+            decorator
+            for node in ast.walk(tree)
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+            for decorator in node.decorator_list
+        }
+        names = [node for node in ast.walk(tree) if isinstance(node, ast.Name)]
+        read_elsewhere = {node.id for node in names if node not in decorators}
+        return frozenset(node.id for node in names) - read_elsewhere
 
     @cached_property
     def name_bindings_as_written(self) -> NameBindings:
