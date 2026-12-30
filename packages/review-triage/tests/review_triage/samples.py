@@ -84,6 +84,20 @@ class FileSample(StrEnum):
     )
     KEYWORD_ARGUMENTS_REORDERED = "keyword-arguments-reordered"
     KEYWORD_ARGUMENTS_SWAPPED = "keyword-arguments-swapped"
+    KEYWORD_ARGUMENTS_TO_FORWARDING_DECORATED = (
+        "keyword-arguments-to-forwarding-decorated"
+    )
+    KEYWORD_ARGUMENTS_TO_FORWARDING_DECORATED_INSPECTING = (
+        "keyword-arguments-to-forwarding-decorated-inspecting"
+    )
+    KEYWORD_ARGUMENTS_TO_FORWARDING_DECORATED_REBINDING = (
+        "keyword-arguments-to-forwarding-decorated-rebinding"
+    )
+    KEYWORD_ARGUMENTS_TO_FORWARDING_DECORATED_RENAMING = (
+        "keyword-arguments-to-forwarding-decorated-renaming"
+    )
+    KEYWORD_ARGUMENTS_TO_IDENTITY_DECORATED = "keyword-arguments-to-identity-decorated"
+    KEYWORD_ARGUMENTS_TO_WRAPPING_DECORATED = "keyword-arguments-to-wrapping-decorated"
     KEYWORD_ARGUMENTS_UNKNOWN_CALLEE = "keyword-arguments-unknown-callee"
     KEYWORD_ARGUMENTS_UNPROVEN_CALLEE = "keyword-arguments-unproven-callee"
     KEYWORD_ONLY_PARAMETERS = "keyword-only-parameters"
