@@ -1,7 +1,57 @@
 {
   "number": 313,
-  "read_at": "2026-12-30T06:41:31.629003Z",
-  "threads": {},
-  "reviews": [],
+  "read_at": "2026-12-30T12:18:32.434311Z",
+  "threads": {
+    "5097701377": {
+      "id": "PRRT_kwDOVMbtZs7Kb-2P",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "packages/review-triage/src/basstler/review_triage/tree_matching.py",
+      "line": 281,
+      "comments": [
+        {
+          "databaseId": 5097701377,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "if this field is the same meaning as the other checked_expressions, make a commom base or a mixin for those",
+          "diffHunk": "@@ -277,6 +278,12 @@ class TreeMatcher:\n     The base version of the file being compared, ``None`` when unknown.\n     \"\"\"\n \n+    checked_expressions: CheckedExpressions | None = None",
+          "createdAt": "2026-12-30T11:54:52Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/313#discussion_r5097701377",
+          "state": "SUBMITTED"
+        }
+      ]
+    },
+    "5097706599": {
+      "id": "PRRT_kwDOVMbtZs7Kb_lZ",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "packages/review-triage/src/basstler/review_triage/type_checker.py",
+      "line": 49,
+      "comments": [
+        {
+          "databaseId": 5097706599,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "for line bounds we got a class, make a similar class for column bounds",
+          "diffHunk": "@@ -0,0 +1,123 @@\n+\"\"\"\n+What a static type checker is asked about the expressions of a commit, and answers.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+import ast\n+from abc import abstractmethod\n+from dataclasses import dataclass\n+from pathlib import Path, PurePosixPath\n+\n+from krrood.patterns.interface import Interface\n+\n+# %% the question\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class CheckedSources:\n+    \"\"\"\n+    Python files written to a directory for a type checker to read.\n+    \"\"\"\n+\n+    root: Path\n+    \"\"\"\n+    The directory.\n+    \"\"\"\n+\n+    files: tuple[PurePosixPath, ...]\n+    \"\"\"\n+    The files whose expressions are asked about, from the root.\n+    \"\"\"\n+\n+    import_roots: tuple[PurePosixPath, ...]\n+    \"\"\"\n+    The directories modules are imported from, from the root.\n+    \"\"\"\n+\n+\n+# %% the answer\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class ExpressionSpan:\n+    \"\"\"\n+    Where an expression of a file is, as :mod:`ast` counts it: lines from one, columns\n+    in UTF-8 bytes from zero.\n+    \"\"\"\n+\n+    start_line: int",
+          "createdAt": "2026-12-30T11:55:30Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/313#discussion_r5097706599",
+          "state": "SUBMITTED"
+        }
+      ]
+    }
+  },
+  "reviews": [
+    {
+      "author": {
+        "login": "tomsch420"
+      },
+      "state": "changes requested",
+      "body": "",
+      "submittedAt": "2026-12-30T11:55:55Z"
+    }
+  ],
   "comments": []
 }
