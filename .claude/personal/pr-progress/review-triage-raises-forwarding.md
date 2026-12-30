@@ -1,6 +1,6 @@
 ### Plan
 - pytest.raises forwarding
 ### Done
-- Draft #319 on #318, merged into claude/practical-hawking-nf0g3o at 4df961c3
+- 5fe74c7bb: merged main, which has #306 and #311; a forwarded callee is resolved through `CalleeResolution`.
 ### Next
-- Restack when #318 moves
+- Read CI of 5fe74c7bb, then wait for a review.
