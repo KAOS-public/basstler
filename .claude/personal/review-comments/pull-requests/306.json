@@ -1,7 +1,37 @@
 {
   "number": 306,
-  "read_at": "2026-12-29T20:25:02.724509Z",
-  "threads": {},
-  "reviews": [],
+  "read_at": "2026-12-30T06:41:31.629003Z",
+  "threads": {
+    "5092008490": {
+      "id": "5092008490",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "packages/review-triage/src/basstler/review_triage/callee_resolutions.py",
+      "line": 191,
+      "comments": [
+        {
+          "databaseId": 5092008490,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "i feel like i have seen a very similar class or pattern in the project. check for duplicates",
+          "diffHunk": "@@ -177,3 +177,42 @@ def target(self, *, function: ast.expr, scope: CallScope) -> CallTarget | None:\n         if isinstance(function, ast.Attribute):\n             return NamedTarget(callee=function.attr)\n         return None\n+\n+\n+# %% choosing between them\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class CalleeResolver:\n+    \"\"\"\n+    Finds what a call reaches its callee through by trying each resolution in turn.\n+    \"\"\"\n+\n+    resolutions: tuple[CalleeResolution, ...] = (",
+          "createdAt": "2026-12-29T22:46:07Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/306#discussion_r5092008490",
+          "state": "SUBMITTED"
+        }
+      ]
+    }
+  },
+  "reviews": [
+    {
+      "author": {
+        "login": "tomsch420"
+      },
+      "state": "changes requested",
+      "body": "make sure this PR uses the new Unproofable change thingy instead of None",
+      "submittedAt": "2026-12-29T22:49:45Z"
+    }
+  ],
   "comments": []
 }

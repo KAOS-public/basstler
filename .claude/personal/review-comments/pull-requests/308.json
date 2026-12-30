@@ -1,7 +1,37 @@
 {
   "number": 308,
-  "read_at": "2026-12-29T20:25:02.724509Z",
-  "threads": {},
-  "reviews": [],
+  "read_at": "2026-12-30T06:41:31.629003Z",
+  "threads": {
+    "5091988482": {
+      "id": "5091988482",
+      "isResolved": false,
+      "isOutdated": true,
+      "path": "packages/review-triage/src/basstler/review_triage/name_scopes.py",
+      "line": null,
+      "comments": [
+        {
+          "databaseId": 5091988482,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "obsessed with primitives?",
+          "diffHunk": "@@ -823,6 +826,12 @@ class StatementOrder:\n     The scope's own statements.\n     \"\"\"\n \n+    parameters: dict[str, tuple[NameBinding, ...]] = field(default_factory=dict)",
+          "createdAt": "2026-12-29T22:43:34Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/308#discussion_r5091988482",
+          "state": "SUBMITTED"
+        }
+      ]
+    }
+  },
+  "reviews": [
+    {
+      "author": {
+        "login": "tomsch420"
+      },
+      "state": "changes requested",
+      "body": "",
+      "submittedAt": "2026-12-29T22:44:33Z"
+    }
+  ],
   "comments": []
 }
