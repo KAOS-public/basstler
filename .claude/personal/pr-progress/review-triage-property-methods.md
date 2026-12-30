@@ -9,5 +9,5 @@ Done
 - Replied to and resolved the review thread; updated the description.
 
 Next
-- Tests of e523c73f9: read CI and the local affected suites.
+- Waits for a new review; CI was green at e523c73f9.
 - Merge this branch into #307 and the pull requests above it, and adapt #313's `inference` field and #319's `CalleeResolver` call.
