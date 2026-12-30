@@ -1,7 +1,37 @@
 {
   "number": 245,
-  "read_at": "2026-12-30T16:39:05.471559Z",
-  "threads": {},
-  "reviews": [],
+  "read_at": "2026-12-30T19:14:21.488529Z",
+  "threads": {
+    "5102046039": {
+      "id": "PRRT_kwDOVMbtZs7Kl2dW",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "packages/rules/src/basstler/code_modification/command_line.py",
+      "line": 81,
+      "comments": [
+        {
+          "databaseId": 5102046039,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "That's weird, what is this?",
+          "diffHunk": "@@ -0,0 +1,132 @@\n+\"\"\"\n+The ``basstler code-modification`` commands: refactoring the Python files given.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+from dataclasses import dataclass\n+\n+import libcst\n+from cyclopts import App\n+from cyclopts.types import ExistingFile\n+\n+from basstler.code_modification.actions import Action\n+from basstler.code_modification.commands import CodeModificationCommand\n+from basstler.code_modification.import_relocation import ImportRelocation\n+from basstler.code_modification.source_file import EditablePythonSourceFile\n+from basstler.code_modification.symbol_rename import SymbolRename\n+from basstler.exit_codes import ExitCode\n+from basstler.standard_streams import StandardStreamHandler\n+\n+logger = StandardStreamHandler.logger_for(module_name=__name__)\n+\"\"\"\n+This module's logger, which is also what its commands print through.\n+\"\"\"\n+\n+\n+class CodeModificationExitCode(ExitCode):\n+    \"\"\"\n+    What a ``basstler code-modification`` command's exit status tells its caller.\n+    \"\"\"\n+\n+    SUCCESS = 0\n+    \"\"\"\n+    Nothing needed changing.\n+    \"\"\"\n+\n+    CHANGES_MADE = 1\n+    \"\"\"\n+    At least one file was rewritten.\n+    \"\"\"\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class FileModification:\n+    \"\"\"\n+    An action applied to each of some Python files.\n+    \"\"\"\n+\n+    action: Action[libcst.Module]\n+    \"\"\"\n+    The action.\n+    \"\"\"\n+\n+    files: tuple[EditablePythonSourceFile, ...]\n+    \"\"\"\n+    The files.\n+    \"\"\"\n+\n+    def write(self) -> CodeModificationExitCode:\n+        \"\"\"\n+        Write each file the action changes, and say so, once it was applied to all of\n+        them, so that a file it refuses leaves every file as it is.\n+\n+        :return: Whether any file was rewritten.\n+        \"\"\"\n+        sources = {\n+            file: self.action.apply(target=file.parse()).result.code\n+            for file in self.files\n+        }\n+        changed = {\n+            file: source for file, source in sources.items() if source != file.read()\n+        }\n+        for file, source in changed.items():\n+            file.write(text=source)\n+            logger.info(\"Changed %s\", file.path.as_posix())\n+        if changed:\n+            return CodeModificationExitCode.CHANGES_MADE\n+        return CodeModificationExitCode.SUCCESS\n+\n+\n+code_modification_app = App(",
+          "createdAt": "2026-12-30T19:12:13Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/245#discussion_r5102046039",
+          "state": "SUBMITTED"
+        }
+      ]
+    }
+  },
+  "reviews": [
+    {
+      "author": {
+        "login": "tomsch420"
+      },
+      "state": "changes requested",
+      "body": "Should the decorators like @code_modification_app.command(name=CodeModificationCommand.RELOCATE_IMPORT)\nBecome an abstract class instead that handles this with normal inheritance behavior instead of decorating?",
+      "submittedAt": "2026-12-30T19:14:06Z"
+    }
+  ],
   "comments": []
 }
