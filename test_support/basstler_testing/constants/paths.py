@@ -1248,6 +1248,11 @@ class SkillDirectory(PathEnumeration):
     The instructions a resolve run follows.
     """
 
+    PULL_REQUEST_REVIEW = DIRECTORY / "pull-request-review"
+    """
+    The instructions a review of a pull request follows.
+    """
+
     UPSTREAM_REVIEWS = DIRECTORY / "upstream-reviews"
     """
     The instructions for reading a branch's upstream review threads.

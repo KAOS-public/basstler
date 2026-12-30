@@ -12,7 +12,7 @@ from basstler.playbook.component import PlaybookComponent
 from basstler.playbook.contribution import PackageContribution
 from basstler.playbook.skill import Skill
 from basstler.review_triage.command_line import review_triage_app
-from basstler.session_tool import BuiltInTool, SessionTool
+from basstler.session_tool import BuiltInTool, GitHubTool, SessionTool
 
 # %% skills
 
@@ -49,13 +49,41 @@ class SetupReviewTriageSkill(Skill):
         )
 
 
+@dataclass(frozen=True, kw_only=True)
+class PullRequestReviewSkill(Skill):
+    """
+    The ``/pull-request-review`` skill.
+    """
+
+    @classproperty
+    def description(cls) -> str:
+        return (
+            "Review a pull request by reading only what needs reading: triage out the "
+            "files whose change is proven mechanical, check each rename once, review "
+            "the rest and report the findings in the chat. Invoke as "
+            '"/pull-request-review {pull-request-number}". Use when asked to review a '
+            "pull request, above all one with many renames, moves or import changes."
+        )
+
+    @classproperty
+    def added_tools(cls) -> tuple[SessionTool, ...]:
+        return (
+            BuiltInTool.RUN_SHELL_COMMAND,
+            BuiltInTool.READ_FILE,
+            BuiltInTool.SEARCH_FILE_CONTENTS,
+            BuiltInTool.FIND_FILES,
+            GitHubTool.READ_PULL_REQUEST,
+        )
+
+
 # %% contribution
 
 
 @dataclass(frozen=True, kw_only=True)
 class ReviewTriageContribution(PackageContribution):
     """
-    The ``basstler review-triage`` commands and their setup skill.
+    The ``basstler review-triage`` commands, their setup skill and the skill reviewing
+    with them.
     """
 
     @classproperty
@@ -63,4 +91,5 @@ class ReviewTriageContribution(PackageContribution):
         return (
             CommandGroup(app=review_triage_app),
             SetupReviewTriageSkill(),
+            PullRequestReviewSkill(),
         )

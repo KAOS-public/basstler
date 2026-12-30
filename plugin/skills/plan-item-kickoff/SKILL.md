@@ -6,6 +6,8 @@ allowed-tools: Bash, Read, Grep, Glob, Edit, Write, AskUserQuestion, Skill, Ente
 
 # Plan item kickoff
 
+Also follow [`mechanical-split.md`](../mechanical-split.md)'s *Carrying it out* section at step 5.
+
 Run commands as [`running-commands.md`](../running-commands.md) says, with
 `${CLAUDE_PLUGIN_ROOT}` as the `${BASSTLER_PLUGIN_ROOT}` it and every linked document name.
 
