@@ -1,0 +1,6 @@
+# Declares the installed entry point under the same name for another class.
+[project]
+name = "basstler"
+
+[project.entry-points."basstler.example_steps"]
+first = "basstler.other_example:FirstStep"

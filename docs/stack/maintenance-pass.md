@@ -16,7 +16,13 @@ the reasoning behind them, for whoever changes the skill or the executor. The wo
   read stops the pass rather than being guessed from the label.
 - A branch whose checks failed is not promoted; the export records the verdict over each head's
   checks.
-- A branch that is an ancestor of the upstream base has landed.
+- A branch that is an ancestor of the upstream base has landed. The pass closes the open fork pull
+  request of a landed branch that has a commit its own base lacks and says why in a comment, then
+  runs each follow-up an installed distribution registers under the
+  `basstler.landed_closing_follow_ups` entry point group - the plan site's starts its build - and
+  reports what became of each under "After closing". GitHub records no merge for a pull request
+  stacked on another branch, so it would stay open, and the site reads GitHub's comparison with the
+  upstream. A landed branch with no commit of its own is left open, since nothing of it landed.
 
 ## Why the pass never touches code or reviews
 
@@ -118,10 +124,15 @@ and commented on exactly as a conflict is, and nothing is published or reparente
 named subtree leaves it to the caller instead, as it does a conflict.
 
 `unpublished-local-commits` means the checkout holds commits on the branch that the fork lacks, such as
-a resolved conflict not yet pushed. A restack starts from the fork's copy and moves the checkout's own
-copy of the branch there, which would drop them, so the branch is left as it is and nothing is
-published. Publish or discard the commits and run the pass again. A branch the pass does not publish
-is always left at the commit it was at, so the pass never leaves such commits behind itself.
+a resolved conflict not yet pushed. A restack starts from the fork's copy, so what it publishes would
+lack them, and nothing is published. Publish or discard the commits and run the pass again. A commit the
+fork's branch was at before, as far as this clone has seen, does not count: an earlier pass may have
+replaced it, or somebody may have taken it off the fork.
+
+After publishing a branch, the pass moves this repository's own copy of it there too. It leaves the copy
+as it is where a worktree has the branch checked out, where the copy holds commits the fork's branch no
+longer has, or where somebody moved it during the pass. The report then says why, and names the
+`git rebase --onto` command that puts the copy, with any commit only it holds, on what was published.
 
 A `skipped` pull request has a head the credential cannot push to (`head-on-another-fork`) or one
 whose repository is gone (`head-repository-deleted`). Its base is still on the fork, so the session still
@@ -143,6 +154,6 @@ merge made by hand - with a single new one, under a lease - see
 
 ## Reporting a conflict
 
-No session subscribes to a pull request's activity, so the `🔴 MAINTENANCE - NEEDS RESOLUTION:`
-comment sits on GitHub until the owner reads it; it has to stand alone. The `needs-resolution` label
-withholds the branch from promotion until it is cleared.
+No session subscribes to a pull request's activity, so the comment under its
+`🔴 MAINTENANCE - NEEDS RESOLUTION` heading sits on GitHub until the owner reads it; it has to
+stand alone. The `needs-resolution` label withholds the branch from promotion until it is cleared.

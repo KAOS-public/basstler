@@ -4,7 +4,7 @@ description: Create a multi-PR plan on the personal-notes branch, or migrate a r
 allowed-tools: Bash, Read, Write, Grep, Glob, AskUserQuestion, Skill, mcp__github__list_pull_requests, mcp__github__pull_request_read, mcp__github__issue_write, mcp__github__create_pull_request, mcp__claude-code-remote__subscribe_pr_activity
 ---
 
-# Plan Create
+# Plan create
 
 Run commands as [`running-commands.md`](../running-commands.md) says, with
 `${CLAUDE_PLUGIN_ROOT}` as the `${BASSTLER_PLUGIN_ROOT}` it and every linked document name.
@@ -25,11 +25,12 @@ takes a shortcut a hand-written manifest wouldn't also have to clear.
 
 ## 0. Check the setup is in place, and run it if not
 
-Everything below writes to the personal-notes branch, which the user may not
-have set up yet. Follow
-`skills/setup-personal-notes/prerequisite-check.md` before step 1:
-run the check, and if it reports anything missing, run `/setup-personal-notes`
-without asking first, rather than failing partway through drafting a plan.
+Follow [`prerequisite-check.md`](../setup-personal-notes/prerequisite-check.md) before step 1, with this
+skill's gate:
+
+```bash
+"${CLAUDE_PLUGIN_ROOT}/hooks/basstler.sh" setup.gate --skill plan-create; echo "setup gate exit status: $?"
+```
 
 ## 1. Establish the plan id and refuse to silently overwrite
 
@@ -103,8 +104,13 @@ to read it.
 For a single piece of work rather than a whole plan, `/add-plan-item` runs that
 same decision on its own and is the lighter-weight way in.
 
-Give every item its `recommended_model` by invoking the `plan-recommend-models` skill (`Skill` tool, `<plan-id>`) on the
+Give every item its `difficulty` by invoking the `plan-recommend-models` skill (`Skill` tool, `<plan-id>`) on the
 drafted `plan.yaml` before the first save.
+
+Give every item the `sources` the conversation fetched and discussed that its
+implementation should be checked against - papers, documentation, other implementations -
+each with what to compare in its `note` ([`plan-schema.md`](./plan-schema.md)'s
+"Sources"). Never add a page that was not fetched and read.
 
 Write only what a future session needs to act, whether drafting fresh or
 migrating a source doc. Structured facts (branch, PR, status, blockers)
@@ -138,40 +144,33 @@ GitHub disagree, that disagreement itself is worth a line in the item's
 `notes` — it's exactly the kind of drift this system exists to catch, and
 noting it once at creation time is cheaper than rediscovering it later.
 
-## 5. Create the tracking issue (coordination mailbox for structural changes)
+## 5. Decide on the tracking issue (coordination mailbox for structural changes)
 
 Ask whether the plan wants one (default yes for anything with more than one
 session/track likely to touch it — skip only for something so small a
-single session will obviously own it end to end). If yes:
+single session will obviously own it end to end). If yes, step 9 opens it
+once the plan is saved, and records its number as `tracking_issue` on the
+saved plan. Do not subscribe to it:
+`mcp__claude-code-remote__subscribe_pr_activity` takes pull requests only.
+Sessions read its comments instead, as `plan-item-gathering.md` describes.
 
-1. Create a GitHub **issue** titled `[plan-tracking] <plan-id>`, with a body
-   explaining its purpose (not a work item — here's how proposals/replies
-   work; see `plan-schema.md`'s "Proposing structural changes" section for
-   the convention to describe).
-2. Do not subscribe to it: `mcp__claude-code-remote__subscribe_pr_activity`
-   takes pull requests only. Sessions read its comments instead, as
-   `plan-item-gathering.md` describes.
-3. Record its number as `tracking_issue` in the manifest you're about to
-   write in step 6.
-
-**Fallback if issue creation fails with a `410`** (Issues disabled on this
+**Fallback if opening it fails with a `410`** (Issues disabled on this
 repo — check by trying, don't assume): cut a branch off `main` named
 `plan-tracking-<plan-id>`, make a single **empty commit**
 (`git commit --allow-empty` — the branch carries no file changes, ever),
-open it as a **draft** PR (base `main`, same title, a body noting *why* it's
-a PR and not an issue), subscribe to that with
-`mcp__claude-code-remote__subscribe_pr_activity`, and still record its
-number as `tracking_issue` — the field names the mailbox's role, not the
-literal GitHub object type, since which one applies is a per-repo fact
-that can change if Issues get enabled later. Whoever later builds a link
-to it should check which kind it actually is rather than assuming
-`/issues/`.
+open it as a **draft** PR (base `main`, title `[plan-tracking] <plan-id>`,
+a body noting *why* it's a PR and not an issue), subscribe to that with
+`mcp__claude-code-remote__subscribe_pr_activity`, and record its number as
+`tracking_issue` in `plan.yaml` and save the plan again — the field names
+the mailbox's role, not the literal GitHub object type, since which one
+applies is a per-repo fact that can change if Issues get enabled later.
+Whoever later builds a link to it should check which kind it actually is
+rather than assuming `/issues/`.
 
 ## 6. Write and validate `plan.yaml` + `roadmap.md`
 
 Follow the schema in `plan-schema.md` exactly: `schema_version: 1`, `id`,
-`title`, `description`, `default_repository`, `tracking_issue` (if step 5 created
-one), `waves[]`, `tracks[]` (each tagged with a `wave`), `items[]` (flat,
+`title`, `description`, `default_repository`, `waves[]`, `tracks[]` (each tagged with a `wave`), `items[]` (flat,
 each tagged with a `track`, `status` from the thin enum `not started |
 in progress | blocked | deferred | done`, `depends_on` — a *list* of item
 ids, so an item can depend on more than one prerequisite (e.g. a track that
@@ -199,7 +198,7 @@ already require.
 
 ## 7. Check the draft isn't already full
 
-Count the draft's items against `Measure.ITEM_COUNT` (`plan/size_limits.py`)
+Count the draft's items against `DocumentMeasure.ITEM_COUNT` (`plan/size_limits.py`)
 before the first save:
 
 ```bash
@@ -238,6 +237,21 @@ The save's push rebuilds the plan site, which lists the new plan on its
 repository's page and publishes its own. Its address is
 `plan_site_page_url <plan-id>`.
 
+If step 5 decided on a tracking issue, open it now:
+
+```bash
+"${CLAUDE_PLUGIN_ROOT}/hooks/basstler.sh" plan.tracking_issue_command open <plan-id>
+```
+
+It opens `[plan-tracking] <plan-id>` on the plan's `default_repository`, labelled
+`plan-tracking`, its body rendered from `PlanTrackingPost` with a link to the plan:
+its page on the plan site, or, when the site has none (a private repository's plan),
+its `plan.yaml` on the notes branch. It records the issue's number as the plan's
+`tracking_issue` on the notes branch and prints the issue's address. It opens nothing
+only when the notes remote is not on GitHub either: run `/setup-personal-notes` first,
+then this again. If the save fails, run it again: it takes the plan's open tracking
+issue instead of opening a second one.
+
 If this was a migration from an existing freeform doc, offer — don't do it
 unprompted — to replace that old doc with a short pointer stub at its
 original location, so anyone still reading the old path finds the new one
@@ -252,3 +266,6 @@ tracking issue link if one was created, and — explicitly, not buried — every
 made or flagged along the way (structural assumptions, any live-vs-source
 disagreement found in step 4) so the user can sanity-check them before
 relying on the plan.
+
+End with each item's `/plan-item-kickoff <plan-id> <item-id>` command, ready to copy,
+and start none of them: which item is worked on, and when, is the user's call.

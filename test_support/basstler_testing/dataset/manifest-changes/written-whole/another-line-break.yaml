@@ -1,0 +1,11 @@
+# Kept by hand.# Read the roadmap first.
+id: waiting-plan
+default_repository: owner/repo
+items:
+  - id: first
+    status: in_progress # waits for review
+  - id: second
+    status: not_started
+    depends_on:
+      - other-plan/first
+      - first

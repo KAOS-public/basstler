@@ -1,0 +1,75 @@
+#!/bin/bash
+set -uo pipefail
+
+# Stands in for `gh` on PATH in tests (stub_bin, stubbed_gh fixtures). One stub for every
+# suite; an unrecognized invocation exits 64 so a changed call fails loudly.
+#   api graphql --input -              prints STUB_GH_GRAPHQL_JSON
+#   api repos/<path>/logs              prints STUB_GH_JOB_LOG
+#   api --paginate .../comments?...    prints STUB_GH_ISSUE_COMMENTS_JSON
+#   api --paginate --slurp <path>      prints STUB_GH_REST_JSON
+#   api repos/<path>                   prints STUB_GH_REST_JSON, or fails with STUB_GH_EXIT_CODE
+#   auth token                         prints STUB_GH_AUTH_TOKEN, fails when it is unset
+# STUB_GH_EXIT_CODE simulates a failure; STUB_GH_CALL_LOG records each request;
+# STUB_GH_TOKEN_LOG records the GH_TOKEN each invocation was given.
+
+if [ -n "${STUB_GH_TOKEN_LOG:-}" ]; then
+  printf '%s\n' "${GH_TOKEN:-}" >> "${STUB_GH_TOKEN_LOG}"
+fi
+
+if [ "${1:-}" = "api" ] && [ "${2:-}" = "graphql" ] && [ "${3:-}" = "--input" ]; then
+  REQUEST_BODY="$(cat)"
+  if [ -n "${STUB_GH_CALL_LOG:-}" ]; then
+    printf '%s\n' "${REQUEST_BODY}" >> "${STUB_GH_CALL_LOG}"
+  fi
+  EXIT_CODE="${STUB_GH_EXIT_CODE:-0}"
+  if [ "${EXIT_CODE}" -ne 0 ]; then
+    echo "stub gh: simulated failure" >&2
+    exit "${EXIT_CODE}"
+  fi
+  printf '%s' "${STUB_GH_GRAPHQL_JSON:-{\}}"
+  exit 0
+fi
+
+if [ "${1:-}" = "auth" ] && [ "${2:-}" = "token" ]; then
+  if [ -z "${STUB_GH_AUTH_TOKEN:-}" ]; then
+    echo "stub gh: not logged in" >&2
+    exit 1
+  fi
+  printf '%s\n' "${STUB_GH_AUTH_TOKEN}"
+  exit 0
+fi
+
+if [ -n "${STUB_GH_CALL_LOG:-}" ]; then
+  printf '%s\n' "$*" >> "${STUB_GH_CALL_LOG}"
+fi
+
+if [ "${1:-}" = "api" ] && [ "${2:-}" = "--paginate" ] && [ "${3:-}" = "--slurp" ]; then
+  printf '%s' "${STUB_GH_REST_JSON:-[]}"
+  exit 0
+fi
+
+if [ "${1:-}" = "api" ] && [ "$#" -eq 2 ] && [[ "${2:-}" == repos/* ]]; then
+  EXIT_CODE="${STUB_GH_EXIT_CODE:-0}"
+  if [ "${EXIT_CODE}" -ne 0 ]; then
+    echo "stub gh: simulated failure" >&2
+    exit "${EXIT_CODE}"
+  fi
+  if [[ "${2}" == */logs ]]; then
+    printf '%s' "${STUB_GH_JOB_LOG:-}"
+  else
+    printf '%s' "${STUB_GH_REST_JSON:-{\}}"
+  fi
+  exit 0
+fi
+
+if [ "${1:-}" = "api" ] && [ "${2:-}" = "--paginate" ]; then
+  case "${3:-}" in
+    repos/*/issues/*/comments\?*)
+      printf '%s' "${STUB_GH_ISSUE_COMMENTS_JSON:-[]}"
+      exit 0
+      ;;
+  esac
+fi
+
+echo "stub gh: unexpected invocation: $*" >&2
+exit 64

@@ -1,0 +1,4 @@
+600  openat(AT_FDCWD</workspace>, ".pdbrc", O_RDONLY|O_CLOEXEC <unfinished ...>
+600  <... openat resumed>)             = -1 ENOENT (No such file or directory)
+600  chdir("/workspace/docs")          = 0
+600  stat("a.md", 0x7f)                = 0

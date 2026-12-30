@@ -1,0 +1,7 @@
+# Kept by hand.
+id: waiting-plan
+default_repository: owner/repo
+items:
+  - id: not-agreed-on
+    status:
+    depends_on: [other-plan/first] # see the roadmap

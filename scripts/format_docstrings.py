@@ -1,13 +1,6 @@
 """
-Pre-commit entry point that formats Python files with ruff, then applies docformatter
-only where its output stays stable under a second ruff pass.
-
-docformatter can miscount the blank lines it leaves after an attribute docstring that
-immediately precedes a decorated top-level class or function definition (it forgets to
-special-case the decorator), so it sometimes undoes exactly what ruff then re-adds. Re-
-running both tools forever would never converge for those files, so this script keeps
-the plain ruff-formatted content for a file whenever docformatter's result does not
-survive a subsequent ruff pass unchanged.
+Pre-commit entry point that formats Python files with ruff, then keeps docformatter's
+changes only where a second ruff pass leaves them unchanged.
 """
 
 from __future__ import annotations
@@ -28,7 +21,7 @@ CONFIGURATION_PATH = REPOSITORY_ROOT / "pyproject.toml"
 logger = logging.getLogger(__name__)
 
 
-@dataclass
+@dataclass(kw_only=True)
 class FileFormattingOutcome:
     """
     The result of formatting a single file.
@@ -67,6 +60,8 @@ def _run_ruff_format(file_path: Path) -> bool:
     """
     result = subprocess.run(
         [
+            sys.executable,
+            "-m",
             "ruff",
             "format",
             "--quiet",
@@ -89,6 +84,8 @@ def _run_docformatter(file_path: Path) -> bool:
     """
     result = subprocess.run(
         [
+            sys.executable,
+            "-m",
             "docformatter",
             "--in-place",
             "--config",
@@ -118,7 +115,10 @@ def _format_file(path: Path) -> FileFormattingOutcome:
 
         if not _run_ruff_format(scratch_path):
             return FileFormattingOutcome(
-                path, original_content, original_content, False
+                path=path,
+                original_content=original_content,
+                final_content=original_content,
+                docstrings_reformatted=False,
             )
         formatter_only_content = scratch_path.read_text(encoding="utf-8")
 

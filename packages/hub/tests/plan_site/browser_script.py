@@ -1,0 +1,20 @@
+"""
+The scripts the plan site's browser tests run in a page.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from basstler.locations import PathEnumeration
+
+
+class BrowserScript(PathEnumeration):
+    """
+    A script beside the tests that they run in a page.
+    """
+
+    CLIPBOARD_RECORDER = Path(__file__).with_name("clipboard_recorder.js")
+    """
+    Replaces the browser's clipboard with a list of what was copied.
+    """

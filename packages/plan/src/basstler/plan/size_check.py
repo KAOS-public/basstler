@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""
+Report whether a plan is already full, before ``/add-plan-item`` or ``/plan-create``
+writes into it: counted as ``save-plan.sh`` counts, against
+:attr:`basstler.plan.size_limits.DocumentMeasure.ITEM_COUNT`, refusing nothing.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from dataclasses import dataclass
+from enum import StrEnum
+from pathlib import Path
+from typing import Annotated, Any
+
+from cyclopts import App, Parameter
+
+from basstler.plan.model import PlanManifest
+from basstler.plan.size_limits import DocumentMeasure
+
+# %% output keys
+
+
+class PlanSizeCheckField(StrEnum):
+    """
+    The keys this script's JSON output carries, named once so a producer or reader never
+    spells one as a bare string.
+    """
+
+    ITEM_COUNT = "item_count"
+    """
+    How many items the measured manifest keeps once its landed items are pruned.
+    """
+
+    ITEM_LIMIT = "item_limit"
+    """
+    The most items a plan may hold.
+    """
+
+    IS_FULL = "is_full"
+    """
+    Whether the measured plan has no room for another item.
+    """
+
+
+# %% the result
+
+
+@dataclass(frozen=True, kw_only=True)
+class PlanSizeCheckResult:
+    """
+    Whether one plan is already full, as this script reports it.
+    """
+
+    item_count: int
+    """
+    How many items the measured manifest keeps once its landed items are pruned.
+    """
+
+    item_limit: int
+    """
+    The most items a plan may hold.
+    """
+
+    @property
+    def is_full(self) -> bool:
+        """
+        :return: Whether adding one more item would break the limit.
+        """
+        return not DocumentMeasure.ITEM_COUNT.has_room(measured=self.item_count)
+
+    @classmethod
+    def measure(cls, *, manifest_path: Path) -> PlanSizeCheckResult:
+        """
+        Count a plan's items and judge them against the item limit.
+
+        :param manifest_path: The manifest to measure.
+        :return: Whether that plan is already full.
+        """
+        manifest = PlanManifest.from_file(path=manifest_path).without_landed_items()
+        return cls(
+            item_count=len(manifest.items),
+            item_limit=DocumentMeasure.ITEM_COUNT.maximum,
+        )
+
+    def to_json(self) -> dict[str, Any]:
+        """
+        :return: This result as the mapping this script prints as JSON.
+        """
+        return {
+            PlanSizeCheckField.ITEM_COUNT: self.item_count,
+            PlanSizeCheckField.ITEM_LIMIT: self.item_limit,
+            PlanSizeCheckField.IS_FULL: self.is_full,
+        }
+
+    @classmethod
+    def from_json(cls, *, data: dict[str, Any]) -> PlanSizeCheckResult:
+        """
+        Build a result from this script's own parsed JSON output.
+
+        :param data: The parsed JSON mapping.
+        :return: The result it describes.
+        """
+        return cls(
+            item_count=data[PlanSizeCheckField.ITEM_COUNT],
+            item_limit=data[PlanSizeCheckField.ITEM_LIMIT],
+        )
+
+
+# %% command line
+
+
+class PlanSizeCheckOption(StrEnum):
+    """
+    The options this script's command line takes.
+    """
+
+    MANIFEST = "--manifest"
+    """
+    The manifest to measure.
+    """
+
+
+size_check_app = App(
+    name="basstler.plan.size_check",
+    help="Report whether a plan is already full.",
+)
+"""
+This module's command line.
+"""
+
+
+@size_check_app.default
+def check(
+    *, manifest: Annotated[Path, Parameter(name=PlanSizeCheckOption.MANIFEST)]
+) -> None:
+    """
+    Print whether the manifest is already full, as one line of JSON; this never refuses.
+
+    :param manifest: The manifest to measure.
+    """
+    print(json.dumps(PlanSizeCheckResult.measure(manifest_path=manifest).to_json()))
+
+
+def main() -> int:
+    """
+    Run the command line.
+
+    :return: 0, always - this reports, it never refuses.
+    """
+    size_check_app(sys.argv[1:], result_action="return_value")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

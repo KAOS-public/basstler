@@ -1,0 +1,7 @@
+[project]
+name = "basstler-core"
+dynamic = ["version"]
+
+[tool.basstler.suite-reads]
+paths = ["plugin/skills", "AGENTS.md"]
+git = true

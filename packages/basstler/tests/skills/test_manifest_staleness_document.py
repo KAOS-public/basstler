@@ -1,0 +1,205 @@
+"""
+Tests that every skill writing plan data cites the manifest-staleness document, the
+skills bound being derived from the scripts they run.
+"""
+
+from __future__ import annotations
+
+import re
+from enum import StrEnum
+from pathlib import Path
+
+import pytest
+
+from basstler.class_property import classproperty
+from basstler.locations import ProjectLocation
+from basstler.regular_expression import (
+    CharacterRange,
+    CharacterSet,
+    MarkupTag,
+    RegularExpression,
+    Separator,
+)
+from basstler.shell_configuration import ShellConfigurationFunction
+
+from basstler_testing.constants.paths import (
+    RepositoryLocation,
+    SkillDirectory,
+    SkillFile,
+)
+from basstler_testing.constants.patterns import MarkdownLinkPattern
+from basstler_testing.script_runner import configuration_value
+
+
+class PlaceholderGroup(StrEnum):
+    """
+    The part of a placeholder read back from its match.
+    """
+
+    NAME = "name"
+    """
+    What the placeholder stands for.
+    """
+
+
+# %% shell constants
+
+
+class ShellConstant(StrEnum):
+    """
+    The constants of the plugin's shell configuration the rule is reached through.
+    """
+
+    BLOCKER_OWNER = "MAINTENANCE_BLOCKER_OWNER"
+    """
+    Who stack maintenance writes its blockers under, which the writer and the clearer of
+    one have to agree on exactly.
+    """
+
+    def value_in_configuration(self) -> str:
+        """
+        :return: This constant's value, as sourcing the plugin's shell configuration sets
+            it.
+        """
+        return configuration_value(self)
+
+
+class PlanWritingScript(StrEnum):
+    """
+    The constants naming a script that writes plan data, so a skill invoking one is
+    writing plan state and is bound by the rule.
+    """
+
+    ITEM_BOOTSTRAP = "PLAN_ITEM_BOOTSTRAP_MODULE"
+    """
+    The module that records, updates, blocks and unblocks items.
+    """
+
+    SAVE_PLAN = "SAVE_PLAN_SCRIPT"
+    """
+    The hook that saves an edited manifest.
+    """
+
+
+# %% reading the documents
+
+
+def staleness_document() -> str:
+    """
+    :return: The rule document itself.
+    """
+    return (
+        RepositoryLocation.PLUGIN / SkillDirectory.MANIFEST_STALENESS_DOCUMENT
+    ).read_text(encoding="utf-8")
+
+
+class DocumentPattern:
+    """
+    The patterns that read the staleness document.
+    """
+
+    @classproperty
+    def relative_link_target(cls) -> re.Pattern[str]:
+        """
+        A Markdown link to a file, capturing its target, as ``](../rule.md)``.
+        """
+        return MarkdownLinkPattern.target("#", Separator.WHITESPACE).compiled()
+
+    @classproperty
+    def placeholder(cls) -> re.Pattern[str]:
+        """
+        A placeholder such as ``<plan-id>``, capturing its name.
+        """
+        return MarkupTag(
+            CharacterSet.any_of(CharacterRange.ASCII_LOWERCASE_LETTER, "-")
+            .one_or_more()
+            .captured_as(group=PlaceholderGroup.NAME),
+        ).compiled()
+
+    @classproperty
+    def named_plan_directory(cls) -> re.Pattern[str]:
+        """
+        A plan's directory named by an actual plan rather than a placeholder, as
+        ``plans/some-plan/``.
+        """
+        lowercase_hyphenated_words = CharacterSet.any_of(
+            CharacterRange.ASCII_LOWERCASE_LETTER, CharacterRange.ASCII_DIGIT, "-"
+        )
+        return RegularExpression.sequence(
+            f"{ProjectLocation.PLANS.name}/",
+            RegularExpression.negative_lookahead(piece="<"),
+            CharacterRange.ASCII_LOWERCASE_LETTER,
+            lowercase_hyphenated_words.zero_or_more(),
+            "/",
+        ).compiled()
+
+
+def linked_documents(skill: Path) -> set[Path]:
+    """
+    :return: Every file the skill's instructions link to with a relative Markdown link,
+        resolved against the skill's own directory.
+    """
+    return {
+        (skill.parent / target).resolve()
+        for target in DocumentPattern.relative_link_target.findall(
+            skill.read_text(encoding="utf-8")
+        )
+    }
+
+
+def skills_writing_plan_data() -> list[Path]:
+    """
+    :return: Every skill's instructions that run a script which writes plan data, in a
+        stable order.
+    """
+    return sorted(
+        instructions
+        for instructions in (RepositoryLocation.PLUGIN / SkillDirectory.DIRECTORY).glob(
+            f"*/{SkillFile.INSTRUCTIONS}"
+        )
+        if any(
+            script in instructions.read_text(encoding="utf-8")
+            for script in PlanWritingScript
+        )
+    )
+
+
+# %% the rule's reach
+
+
+@pytest.mark.parametrize(
+    "skill", skills_writing_plan_data(), ids=lambda skill: skill.parent.name
+)
+def test_a_skill_that_writes_plan_data_cites_the_staleness_rule(skill: Path):
+    """A skill that writes plan data cites the staleness rule."""
+    document = RepositoryLocation.PLUGIN / SkillDirectory.MANIFEST_STALENESS_DOCUMENT
+
+    assert document.resolve() in linked_documents(skill)
+
+
+def test_the_rule_names_the_blocker_owner_through_its_constant():
+    """
+    A blocker written under one name and cleared under another would accumulate forever,
+    so the document cites the one constant rather than spelling the name out.
+    """
+    assert ShellConstant.BLOCKER_OWNER.value_in_configuration() != ""
+    assert ShellConstant.BLOCKER_OWNER in staleness_document()
+
+
+def test_the_rule_links_the_plan_site_page_instead_of_a_republish():
+    """
+    Every manifest write is a push the plan site rebuilds from, so what the rule leaves
+    to the session is the page's address, read through the one function that builds it.
+    """
+    assert ShellConfigurationFunction.PLAN_SITE_PAGE_URL in staleness_document()
+
+
+def test_the_rule_names_no_plan_of_its_own():
+    """
+    The document is generic: it shows a plan's directory only through a placeholder.
+    """
+    document = staleness_document()
+    placeholders = set(DocumentPattern.placeholder.findall(document))
+
+    assert "plan-id" in placeholders
+    assert DocumentPattern.named_plan_directory.search(document) is None

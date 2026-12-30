@@ -1,0 +1,10 @@
+schema_version: 1
+id: plan-of-items-in-brackets
+title: "A plan with an item written in braces"
+default_repository: example-owner/example-repo
+waves:
+  - {id: 1, name: "First wave"}
+tracks:
+  - {id: a-track, name: "A track", wave: 1}
+items:
+  - {id: braced-item, title: "Braced", track: a-track, status: not started, difficulty: routine}

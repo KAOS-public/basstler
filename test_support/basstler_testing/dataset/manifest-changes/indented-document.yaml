@@ -1,0 +1,13 @@
+# Kept by hand.
+  schema_version: 1
+  id: indented-plan
+  title: Indented Plan
+  description: Each of its lines is indented.
+  default_repository: owner/repo
+  waves:
+    - {id: wave-1, name: Wave 1}
+  tracks:
+    - {id: track-1, name: Track 1, wave: wave-1}
+  items:
+    - {id: first, title: First, track: track-1, depends_on: [], status: done}
+    - {id: second, title: Second, track: track-1, depends_on: [first], status: not_started}

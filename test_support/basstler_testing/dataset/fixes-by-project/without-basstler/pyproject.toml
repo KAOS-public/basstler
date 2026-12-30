@@ -1,0 +1,4 @@
+[project]
+name = "notes-app"
+version = "0.1.0"
+dependencies = ["platformdirs>=4"]
