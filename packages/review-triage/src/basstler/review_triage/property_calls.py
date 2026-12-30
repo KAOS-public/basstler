@@ -10,14 +10,14 @@ from dataclasses import dataclass
 from enum import Enum, StrEnum
 
 from basstler.class_property import classproperty
-from basstler.review_triage.call_targets import (
-    CallTarget,
-    ReachableDefinition,
-    UnprovenDefinition,
-)
+from basstler.review_triage.call_targets import CallTarget, ReachableDefinition
 from basstler.review_triage.callee_resolutions import CalleeResolution
 from basstler.review_triage.comparison import ChangeKind, ReviewReason
-from basstler.review_triage.definitions import FunctionDefinition, PropertyDecorator
+from basstler.review_triage.definitions import (
+    FunctionDefinition,
+    PropertyDecorator,
+    UnprovenDefinition,
+)
 from basstler.review_triage.renames import RenameMap
 from basstler.review_triage.tree_matching import (
     Finding,

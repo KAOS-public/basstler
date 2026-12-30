@@ -12,19 +12,16 @@ from enum import Enum, auto
 from krrood.patterns.interface import Interface
 
 from basstler.review_triage.call_scope import CallScope
-from basstler.review_triage.definitions import ClassDefinition, Definition
+from basstler.review_triage.definitions import (
+    Callee,
+    ClassDefinition,
+    UnprovenDefinition,
+)
 from basstler.review_triage.receiver_inference import ReceiverInference
 from basstler.review_triage.renames import DOTTED_NAME_SEPARATOR, RenameMap
 from basstler.review_triage.signatures import Signature, SignatureReader
 
 # %% definitions reached
-
-
-@dataclass(frozen=True, kw_only=True)
-class UnprovenDefinition:
-    """
-    What a call reaches when the source alone does not prove which definition it is.
-    """
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -43,9 +40,7 @@ class ReachableDefinition:
     The signature of calling it, ``None`` when it cannot be read.
     """
 
-    definition: Definition | UnprovenDefinition = field(
-        default_factory=UnprovenDefinition
-    )
+    definition: Callee = field(default_factory=UnprovenDefinition)
     """
     The function, method or class reached; the class for its generated initializer.
     """
