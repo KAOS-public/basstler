@@ -1,9 +1,9 @@
 {
   "number": 306,
-  "read_at": "2026-12-30T06:41:31.629003Z",
+  "read_at": "2026-12-30T08:27:23.929198Z",
   "threads": {
     "5092008490": {
-      "id": "5092008490",
+      "id": "PRRT_kwDOVMbtZs7KO3Bj",
       "isResolved": false,
       "isOutdated": false,
       "path": "packages/review-triage/src/basstler/review_triage/callee_resolutions.py",
