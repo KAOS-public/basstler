@@ -8,5 +8,6 @@
   "homepage": "https://github.com/KAOS-public/basstler",
   "repository": "https://github.com/KAOS-public/basstler",
   "license": "Apache-2.0",
-  "icon": "./logo.png"
+  "icon": "./logo.png",
+  "version": "7.25.0"
 }
