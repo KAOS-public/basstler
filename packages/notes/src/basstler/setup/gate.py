@@ -2,7 +2,8 @@
 The setup gate a skill passes before its first step: check-setup.sh reports only the
 checks that skill needs, so a row it does not use never stops it.
 
-Usage:
+Usage::
+
     basstler.sh setup.gate --skill <skill>
 """
 

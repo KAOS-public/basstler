@@ -3,8 +3,10 @@ Follow the pointer to the notes' repository and fetch the notes, at most once fr
 remote, and print what session-start.sh says about them: one ``<label><TAB><value>`` row
 per :class:`SessionNotesRow`.
 
-Usage:
-    "${BASSTLER_PYTHON}" -m basstler.personal_notes.session_notes --retry <command>
+Usage::
+
+    "${BASSTLER_PYTHON}" -m basstler.personal_notes.session_notes \\
+        --retry <command>
 """
 
 from __future__ import annotations

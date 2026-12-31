@@ -2,11 +2,14 @@
 Which distributions' tests a change can affect, so a pull request runs only those on
 Windows, and the run of every suite in an environment of its own, as CI runs them.
 
-Usage:
+Usage::
+
     "${BASSTLER_PYTHON}" -m basstler.affected_tests --changed-since <base>
     "${BASSTLER_PYTHON}" -m basstler.affected_tests run [-- <pytest arguments>]
-    "${BASSTLER_PYTHON}" -m basstler.affected_tests fits-one-shard --changed-since <base>
-    "${BASSTLER_PYTHON}" -m basstler.affected_tests join-reads <records> --shard-count <n>
+    "${BASSTLER_PYTHON}" -m basstler.affected_tests fits-one-shard \\
+        --changed-since <base>
+    "${BASSTLER_PYTHON}" -m basstler.affected_tests join-reads <records> \\
+        --shard-count <n>
 """
 
 from __future__ import annotations

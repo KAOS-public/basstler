@@ -2,8 +2,10 @@
 Allow a session to run the plugin's entry point script without a prompt: the hook Claude
 Code runs before ``Bash``, which says nothing for any other command.
 
-Usage:
-    "${BASSTLER_PYTHON}" -m basstler.plan_site.entry_point_approval < <hook input>
+Usage::
+
+    "${BASSTLER_PYTHON}" -m basstler.plan_site.entry_point_approval \\
+        < <hook input>
 """
 
 from __future__ import annotations

@@ -3,7 +3,8 @@ Print where on the personal-notes branch this session's git identity is recorded
 owner's at :attr:`ProjectLocation.GIT_IDENTITY`, a collaborator's under
 :attr:`PersonalNotesProjectLocation.CONTRIBUTOR_GIT_IDENTITIES`, named by their login.
 
-Usage:
+Usage::
+
     "${BASSTLER_PYTHON}" -m basstler.personal_notes.git_identity
 """
 

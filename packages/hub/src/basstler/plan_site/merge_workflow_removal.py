@@ -2,7 +2,8 @@
 Propose removing the plan site merge workflow an earlier release put on the notes
 repository's default branch, and print the step left to the user.
 
-Usage:
+Usage::
+
     "${BASSTLER_PYTHON}" -m basstler.plan_site.merge_workflow_removal
 """
 
