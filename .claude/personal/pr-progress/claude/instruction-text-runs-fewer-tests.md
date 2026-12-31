@@ -2,4 +2,4 @@
 
 **Done**: rule-text comparison, suite choice through AGENTS.md, Windows choice and setup filter, tests, draft #759.
 
-**Next**: the full checks of the ready pull request; report to the orchestrator, which merges.
+**Next**: every check passes at 3d4c4d35; the orchestrator merges.
