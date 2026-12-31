@@ -194,6 +194,18 @@ class WritingTestsRules(Section):
         "read them into the test; never embed them as strings"
     )
 
+    SHOW_THE_STATE_BEFORE = (
+        "A test shows the state before the action it tests, so that it cannot "
+        "pass because the result was there all along: that the shelf is "
+        "empty, before `add` puts a book on it. Its inputs are never empty "
+        "unless emptiness is what it tests"
+    )
+
+    HOLD_BEHAVIOUR_BEFORE_RESHAPING = (
+        "Before reshaping code no test covers, write the test that holds what "
+        "it does today; that test stays unchanged through the reshaping"
+    )
+
 
 class AssertionsRules(Section):
     """
@@ -394,6 +406,13 @@ class CodeStyleRules(Section):
         " searches; narrow the search instead"
     )
 
+    FIELDS_BEFORE_METHODS = "A class declares all its fields before its first method"
+
+    EMPTY_PACKAGE_FILES = (
+        "An `__init__.py` holds at most its docstring, never an import or an "
+        "`__all__`: import a name from the module that defines it"
+    )
+
 
 class NamingRules(Section):
     """
@@ -530,6 +549,12 @@ class NamingRules(Section):
         "doing two jobs). Remove it instead of hunting for a better word"
     )
 
+    NAME_BOOLEANS_AS_STATEMENTS = (
+        "A boolean, and a method that returns one, reads as a statement that "
+        "is true or false, such as `is_open`; a count says that it counts, as "
+        "`number_of_pages` does"
+    )
+
 
 class DesignPrinciplesRules(Section):
     """
@@ -649,6 +674,28 @@ class DesignPrinciplesRules(Section):
         HandBuiltAddressChecker(),
     )
 
+    ROLES_OVER_SUBCLASSES = (
+        "What a thing can become and stop being is a role it holds, never a "
+        "subclass or a second copy of it: a person who joins a library holds "
+        "a membership, and is the same person after it ends"
+    )
+
+    DERIVE_WHAT_FOLLOWS = (
+        "Never store, pass or declare what follows from something already "
+        "held: a `Shelf` that holds its books has no field for how many there "
+        "are"
+    )
+
+    ASK_THE_NEAREST_OBJECT = (
+        "Ask an object for what you need, never reach through it to what it "
+        "holds: `order.city`, not `order.customer.address.city`"
+    )
+
+    BASES_FOR_CONCEPTS_ONLY = (
+        "A base class stands for a concept of its own, never only for a place "
+        "to put one shared method"
+    )
+
 
 class MethodsRules(Section):
     """
@@ -719,6 +766,26 @@ class MethodsRules(Section):
         "does its work and goes on",
         (),
         NestedMainWorkChecker(),
+    )
+
+    NO_BEHAVIOUR_FLAGS = (
+        "Never pass a boolean that switches a method between two behaviours: "
+        "write two methods, or two classes with one interface"
+    )
+
+    LEAVE_ARGUMENTS_UNCHANGED = (
+        "Never change an argument in place: return the new value. Never "
+        "replace another object's method while the program runs"
+    )
+
+    MATCH_ON_ONE_VALUE = (
+        "Where a chain of conditions on one value has to stay, because the "
+        "cases are no classes of ours, write it as `match` and raise for a "
+        "case it does not know"
+    )
+
+    COMPUTE_ONCE = (
+        "Compute what does not change once, before the loop, never again in each pass"
     )
 
 
@@ -1010,6 +1077,21 @@ class TypeHintsRules(Section):
         "member (`class MemberOfFamily(Family[ConcreteType])`)"
     )
 
+    EMPTY_OVER_NONE = (
+        "A collection with nothing in it is empty, never `None`. Where not "
+        "known has to differ from nothing, a type of its own says so"
+    )
+
+    COMMON_BASE_OVER_UNION = (
+        "Types of ours that stand for one another share a base, which the "
+        "hint names, never a union of them"
+    )
+
+    QUANTITIES_CARRY_THEIR_UNIT = (
+        "A quantity with a unit has a type that carries the unit, such as "
+        "`timedelta`, never a bare number"
+    )
+
 
 class DocumentationRules(Section):
     """
@@ -1113,6 +1195,41 @@ class DocumentationRules(Section):
         f"{ProseLengthChecker.comment_lines} lines",
         (),
         ProseLengthChecker(),
+    )
+
+
+class ScopeOfChangesRules(Section):
+    """
+    The rules on how a change is made and what belongs to it.
+    """
+
+    @classproperty
+    @override
+    def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`CodeQualityRules`.
+        """
+        return CodeQualityRules
+
+    ONE_SUBJECT = (
+        "A pull request has one subject. What else is found on the way is "
+        "written down, as a plan item or an issue, and not mixed in"
+    )
+
+    FIX_EVERY_SIMILAR_PLACE = (
+        "Apply a review comment to every similar place in the change, not "
+        "only to the line it stands on"
+    )
+
+    SCRIPTS_FOR_WHAT_NEEDS_NO_JUDGEMENT = (
+        "What needs no judgement is done by a script, never by the user or by "
+        "an instruction to an agent"
+    )
+
+    READ_THE_FACTS = (
+        "Read a state from the facts that decide it, never from a copy or a "
+        "marker that can be stale: whether a branch is merged from git, not "
+        "from a label"
     )
 
 
