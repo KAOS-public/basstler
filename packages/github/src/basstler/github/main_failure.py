@@ -1,10 +1,13 @@
 """
 The one issue that stays open while the tests on the default branch fail.
 
-Usage:
-    "${BASSTLER_PYTHON}" -m basstler.github.main_failure record --repository <owner/name>
-        --run <run id> --commit <sha> --conclusion <conclusion>
-    "${BASSTLER_PYTHON}" -m basstler.github.main_failure show --repository <owner/name>
+Usage::
+
+    "${BASSTLER_PYTHON}" -m basstler.github.main_failure record \\
+        --repository <owner/name> --run <run id> --commit <sha> \\
+        --conclusion <conclusion>
+    "${BASSTLER_PYTHON}" -m basstler.github.main_failure show \\
+        --repository <owner/name>
 """
 
 from __future__ import annotations

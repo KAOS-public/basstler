@@ -2,7 +2,8 @@
 Build the locally served plan site once, private repositories in full, ranking what to
 work on next.
 
-Usage:
+Usage::
+
     "${BASSTLER_PYTHON}" -m basstler.plan_site.local_build --output <directory> \\
         --site-url <url> [--registry <owner/name>] [--repository <owner/name> ...]
 """

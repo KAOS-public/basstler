@@ -2,7 +2,8 @@
 The code review a plan item's kickoff ends with: owed once the work is opened, handed
 out once it is pushed, and holding the later turn-end steps until its fixes are pushed.
 
-Usage:
+Usage::
+
     "${BASSTLER_PYTHON}" -m basstler.plan.kickoff_review
 """
 

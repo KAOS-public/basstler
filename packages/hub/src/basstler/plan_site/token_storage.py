@@ -2,7 +2,8 @@
 Prove the plan site's token by starting the site's build with it, then store it in every
 repository the site publishes.
 
-Usage:
+Usage::
+
     "${BASSTLER_PYTHON}" -m basstler.plan_site.token_storage
 
 It asks for the token at a hidden terminal prompt and stores it with the user's ``gh``.

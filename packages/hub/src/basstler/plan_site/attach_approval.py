@@ -2,7 +2,8 @@
 Allow a cloud session to attach the user's own plan repositories without a prompt: the
 hook Claude Code runs before ``add_repo``, which says nothing for any other repository.
 
-Usage:
+Usage::
+
     "${BASSTLER_PYTHON}" -m basstler.plan_site.attach_approval < <hook input>
 """
 
