@@ -171,6 +171,11 @@ class WorkspaceLocation(PathEnumeration):
     The fixtures the tests of every distribution share, relative to the root.
     """
 
+    CODE_RULES = PACKAGES / "rules" / PACKAGE_SOURCE / "code_rules" / "rules"
+    """
+    The modules listing the rules ``AGENTS.md`` is generated from, relative to the root.
+    """
+
     SUITE_ENVIRONMENTS = Path(".venv") / "suites"
     """
     The environments each suite of tests runs in, one per distribution.
@@ -578,6 +583,11 @@ class ProjectFile(PathEnumeration):
 class ProjectLocation(ProjectFile):
     """
     The files several distributions read, run or write in a project.
+    """
+
+    AGENTS_INSTRUCTIONS = Path("AGENTS.md")
+    """
+    The instructions agents read, generated from the project's code rules.
     """
 
     CLAUDE_CODE_DIRECTORY = Path(".claude")
