@@ -1,7 +1,68 @@
 {
   "number": 760,
-  "read_at": "2026-12-31T12:46:47.723062Z",
-  "threads": {},
+  "read_at": "2026-12-31T23:16:09.221286Z",
+  "threads": {
+    "5113333949": {
+      "id": "5113333949",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "packages/github/src/basstler/github/run_listing.py",
+      "line": 70,
+      "comments": [
+        {
+          "databaseId": 5113333949,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "Either call it branch_name, or type it Branch (typing it Branch is better if possible).",
+          "diffHunk": "@@ -67,21 +67,17 @@ class RunListing(ValidatedJSONModel):\n     def path(\n         *,\n         repository: Repository,\n-        branch: str,\n+        branch: str | None = None,",
+          "createdAt": "2026-12-31T22:57:21Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/760#discussion_r5113333949",
+          "state": "SUBMITTED"
+        }
+      ]
+    },
+    "5113344100": {
+      "id": "5113344100",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "packages/hub/src/basstler/plan_site/dispatch_check.py",
+      "line": 472,
+      "comments": [
+        {
+          "databaseId": 5113344100,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "Should we also open an issue in that repository?",
+          "diffHunk": "@@ -442,6 +468,16 @@ def deciding_run_description(self) -> str:\n             f\"({self.deciding_run.web_url})\"\n         )\n \n+    @property\n+    def actions_advice(self) -> str:",
+          "createdAt": "2026-12-31T22:59:45Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/760#discussion_r5113344100",
+          "state": "SUBMITTED"
+        }
+      ]
+    },
+    "5113354665": {
+      "id": "5113354665",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "packages/hub/src/basstler/plan_site/site_builds.py",
+      "line": 148,
+      "comments": [
+        {
+          "databaseId": 5113354665,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "Instead of all these enums that makes us do a lot of conditions in multiple methods used polymorphism and make classes on some classes for these States which have their own description and their own handling",
+          "diffHunk": "@@ -0,0 +1,194 @@\n+\"\"\"\n+Whether the plan site's repository still builds the site.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+from dataclasses import dataclass, field, replace\n+from datetime import UTC, datetime, timedelta\n+from enum import StrEnum\n+\n+from basstler.github.client import GitHubAttemptReader\n+from basstler.github.exceptions import GitHubCallFailed\n+from basstler.github.run_listing import ListedRun, RunListing\n+from basstler.github.states import CheckOutcome\n+from basstler.plan_site.site_repository import SiteRepository\n+from basstler.plan_site.workflows import SiteWorkflow\n+from basstler.setup.report import CheckResult, CheckStatus\n+\n+# %% where the builds stand\n+\n+\n+class SiteBuildState(StrEnum):\n+    \"\"\"\n+    Where the builds of the plan site stand.\n+    \"\"\"\n+\n+    BUILT = \"built\"\n+    \"\"\"\n+    A build succeeded lately and none has failed since.\n+    \"\"\"\n+\n+    FAILED = \"failed\"\n+    \"\"\"\n+    The latest build that ended did not succeed.\n+    \"\"\"\n+\n+    STOPPED = \"stopped\"\n+    \"\"\"\n+    No build has succeeded lately, though the site is built daily.\n+    \"\"\"\n+\n+    NEVER_BUILT = \"never built\"\n+    \"\"\"\n+    The site repository has no build.\n+    \"\"\"\n+\n+    NO_RESULT_YET = \"no result yet\"\n+    \"\"\"\n+    The only build that tells anything has not ended.\n+    \"\"\"\n+\n+    UNREADABLE = \"unreadable\"\n+    \"\"\"\n+    GitHub did not list the builds.\n+    \"\"\"\n+\n+    @property\n+    def status(self) -> CheckStatus:\n+        \"\"\"\n+        :return: The status a site in this state gives its check.\n+        \"\"\"\n+        match self:\n+            case SiteBuildState.BUILT:\n+                return CheckStatus.OK\n+            case SiteBuildState.NO_RESULT_YET:\n+                return CheckStatus.UNVERIFIED\n+            case SiteBuildState.UNREADABLE:\n+                return CheckStatus.INFORMATIONAL\n+            case _:\n+                return CheckStatus.NEEDS_SETUP\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class SiteBuilds:\n+    \"\"\"\n+    The latest builds of one plan site.\n+    \"\"\"\n+\n+    site: SiteRepository\n+    \"\"\"\n+    The repository that builds it.\n+    \"\"\"\n+\n+    runs: RunListing\n+    \"\"\"\n+    Its latest builds, newest first.\n+    \"\"\"\n+\n+    failure: GitHubCallFailed | None = None\n+    \"\"\"\n+    Why the builds could not be listed, ``None`` when they were.\n+    \"\"\"\n+\n+    checked_at: datetime = field(default_factory=lambda: datetime.now(UTC))\n+    \"\"\"\n+    The time the builds' age is measured at.\n+    \"\"\"\n+\n+    success_allowance: timedelta = timedelta(days=2)\n+    \"\"\"\n+    The longest a site built daily goes without a successful build.\n+    \"\"\"\n+\n+    @classmethod\n+    def read(\n+        cls,\n+        *,\n+        client: GitHubAttemptReader,\n+        site: SiteRepository,\n+        checked_at: datetime | None = None,\n+    ) -> SiteBuilds:\n+        \"\"\"\n+        :param client: What reads GitHub.\n+        :param site: The repository that builds the site.\n+        :param checked_at: The time to measure from, now when ``None``.\n+        :return: Its builds, or why they could not be listed.\n+        \"\"\"\n+        answer = client.attempt_get(path=RunListing.path(repository=site.repository))\n+        builds = cls(\n+            site=site,\n+            runs=RunListing(workflow_runs=[])\n+            if answer.failure is not None\n+            else RunListing.from_json(data=answer.body).select(\n+                workflow=SiteWorkflow.location\n+            ),\n+            failure=answer.failure,\n+        )\n+        return builds if checked_at is None else replace(builds, checked_at=checked_at)\n+\n+    @property\n+    def latest_run(self) -> ListedRun | None:\n+        \"\"\"\n+        :return: The latest build that ended, ``None`` when none tells anything.\n+        \"\"\"\n+        return self.runs.deciding_run(workflow=SiteWorkflow.location)\n+\n+    @property\n+    def latest_success(self) -> ListedRun | None:\n+        \"\"\"\n+        :return: The latest build that succeeded, ``None`` when none listed did.\n+        \"\"\"\n+        return self.runs.latest_success(workflow=SiteWorkflow.location)\n+\n+    @property\n+    def state(self) -> SiteBuildState:\n+        \"\"\"\n+        :return: Where the builds stand.\n+        \"\"\"",
+          "createdAt": "2026-12-31T23:02:12Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/760#discussion_r5113354665",
+          "state": "SUBMITTED"
+        }
+      ]
+    }
+  },
   "reviews": [],
   "comments": []
 }
