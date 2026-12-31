@@ -1,7 +1,28 @@
 {
   "number": 763,
-  "read_at": "2026-12-31T22:41:00.580782Z",
-  "threads": {},
+  "read_at": "2026-12-31T22:45:33.877270Z",
+  "threads": {
+    "5113267988": {
+      "id": "5113267988",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "packages/github/src/basstler/github/follow_up.py",
+      "line": 14,
+      "comments": [
+        {
+          "databaseId": 5113267988,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "Make this class hold more explicit structured well typed information, and make use of our existing classes and types as well.",
+          "diffHunk": "@@ -0,0 +1,27 @@\n+\"\"\"\n+The post of an issue holding work a change left for later.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+from typing import Annotated\n+\n+from basstler.github.post import GitHubPost, PostSection\n+\n+# %% the post\n+\n+\n+class FollowUpPost(GitHubPost):",
+          "createdAt": "2026-12-31T22:43:19Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/763#discussion_r5113267988",
+          "state": "SUBMITTED"
+        }
+      ]
+    }
+  },
   "reviews": [],
   "comments": []
 }
