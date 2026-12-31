@@ -17,6 +17,7 @@ import yaml
 from basstler.class_property import classproperty
 from basstler.environment import GitHubCredentialVariable
 from basstler.github.actions_secret import ActionsSecret
+from basstler.github.cron_expression import CronExpression
 from basstler.github.repository import Repository
 from basstler.github.basstler_project import BasstlerWorkflowInput
 from basstler.github.workflows import TriggerEvent
@@ -385,6 +386,11 @@ class SiteWorkflow(PlanSiteWorkflow):
     The repository whose notes hold the complete hub file.
     """
 
+    schedule: CronExpression = CronExpression.parse(text="43 3 * * *")
+    """
+    When it also builds by itself: daily.
+    """
+
     @classproperty
     def location(cls) -> ActionsWorkflowFile:
         return WorkflowLocation.PLAN_SITE
@@ -413,6 +419,7 @@ class SiteWorkflow(PlanSiteWorkflow):
     def template_values(self) -> dict[str, Any]:
         return {
             "job": PlanSiteJob.BUILD,
+            "schedule": self.schedule,
             "called_workflow": (
                 f"{BasstlerSource.REPOSITORY}/"
                 f"{SiteWorkflowLocation.PLAN_SITE_BUILD.as_posix()}@{self.branch_or_tag}"

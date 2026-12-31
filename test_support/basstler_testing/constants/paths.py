@@ -349,6 +349,21 @@ class DatasetLocation(PathEnumeration):
     A site repository's run listing whose latest plan-site run succeeded.
     """
 
+    NOTES_HEAD_DISPATCHED = DIRECTORY / "notes-head-dispatched.json"
+    """
+    A notes branch's latest commit, made when its latest dispatch run started.
+    """
+
+    NOTES_HEAD_NOT_DISPATCHED = DIRECTORY / "notes-head-not-dispatched.json"
+    """
+    A notes branch's latest commit, made days after its latest dispatch run.
+    """
+
+    PLAN_SITE_RUNS_FAILED = DIRECTORY / "plan-site-runs-failed.json"
+    """
+    A site repository's run listing whose latest plan-site run failed after a success.
+    """
+
     PLAN_SITE_DISPATCH_RUNS_SUCCEEDED = (
         DIRECTORY / "plan-site-dispatch-runs-succeeded.json"
     )

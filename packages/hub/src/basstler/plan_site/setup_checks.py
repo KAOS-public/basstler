@@ -19,6 +19,7 @@ from basstler.locations import ClaudeCodeVariable
 from basstler.plan_site import publication
 from basstler.plan_site.build_start import NO_SITE_REPOSITORY, SharedSiteAccess
 from basstler.plan_site.dispatch_check import DispatchCheck
+from basstler.plan_site.site_builds import SiteBuilds
 from basstler.plan_site.site_record import FetchedSiteRecord
 from basstler.plan_site.user_steps import LocalSiteRecommendation
 from basstler.setup.checks import SetupCheck
@@ -96,6 +97,40 @@ class PlanSiteCheck(SetupCheck):
             f"the plan site {hub.site_url} exists, but '{branch_name}' has no workflow "
             f"starting its build on a push - to add it, run: {command}"
         )
+
+
+# %% the builds themselves
+
+
+@dataclass(frozen=True, kw_only=True)
+class PlanSiteBuildsCheck(SetupCheck):
+    """
+    The plan site's repository builds the site, so its pages are up to date.
+    """
+
+    client: GitHubAttemptClient = field(default_factory=GitHubRestClient)
+    """
+    Reads the site repository's builds.
+    """
+
+    @classproperty
+    def check_name(cls) -> SetupCheckName:
+        return SetupCheckName.PLAN_SITE_BUILDS
+
+    def result(self, *, clone: InspectedClone) -> CheckResult:
+        notes = clone.fetched_notes()
+        record = FetchedSiteRecord(notes=notes)
+        site = (
+            record.site_repository()
+            if notes.serving_remote is not None and record.lists_a_site
+            else None
+        )
+        if site is None:
+            return CheckResult(
+                status=CheckStatus.INFORMATIONAL,
+                detail="not checked - no plan site is known to list this repository",
+            )
+        return SiteBuilds.read(client=self.client, site=site).result()
 
 
 # %% starting the build in this session

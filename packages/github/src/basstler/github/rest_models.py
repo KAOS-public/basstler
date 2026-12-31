@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Annotated, Any
 
 from krrood.patterns.mixin import Mixin
-from pydantic import ConfigDict, Field
+from pydantic import AliasPath, ConfigDict, Field
 
 from basstler.github.pull_request_models import (
     CheckResult,
@@ -428,6 +428,19 @@ class CheckRunAnnotation(ValidatedJSONModel):
             f"{self.annotation_level}: {self.path.as_posix()}:{self.start_line}: "
             f"{self.message}"
         )
+
+
+class RestCommit(ValidatedJSONModel):
+    """
+    One commit, as GitHub's commits endpoint returns it.
+    """
+
+    committed_at: Annotated[
+        datetime, Field(validation_alias=AliasPath("commit", "committer", "date"))
+    ]
+    """
+    When it was committed.
+    """
 
 
 class RestCommitStatus(CheckResult):

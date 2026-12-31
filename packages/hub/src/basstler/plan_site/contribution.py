@@ -19,7 +19,11 @@ from basstler.plan_site.session_start_steps import (
     SiteAccessCheck,
     SiteWorkflowUpdate,
 )
-from basstler.plan_site.setup_checks import PlanSiteAccessCheck, PlanSiteCheck
+from basstler.plan_site.setup_checks import (
+    PlanSiteAccessCheck,
+    PlanSiteBuildsCheck,
+    PlanSiteCheck,
+)
 from basstler.playbook.command_group import CommandGroup
 from basstler.playbook.component import PlaybookComponent
 from basstler.playbook.contribution import PackageContribution
@@ -46,6 +50,7 @@ class HubContribution(PackageContribution):
             SessionPageReport(),
             SiteAccessCheck(),
             PlanSiteCheck(),
+            PlanSiteBuildsCheck(),
             PlanSiteAccessCheck(),
             PreToolUseHook(
                 command=PackageModuleCommand(module=basstler.plan_site.attach_approval),

@@ -9,7 +9,7 @@ import sys
 from abc import ABC, abstractmethod
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 from enum import StrEnum
 from http import HTTPStatus
 from typing import Any
@@ -26,6 +26,7 @@ from basstler.github.repository_visibility import (
     RepositoryVisibility,
     VisibilityReading,
 )
+from basstler.github.rest_models import RestCommit
 from basstler.github.run_listing import ListedRun, RunListing
 from basstler.github.states import CheckOutcome
 from basstler.json_model import JSONModel
@@ -226,6 +227,11 @@ class DispatchState(StrEnum):
     The dispatch has not run on the notes branch.
     """
 
+    PUSHES_START_NO_RUN = "pushes start no run"
+    """
+    The notes branch was pushed long after its latest dispatch run started.
+    """
+
     NO_RESULT_YET = "no result yet"
     """
     The latest run has not ended, and no run before it tells whether the token works as
@@ -309,6 +315,7 @@ class DispatchReading(HasRepository, ABC):
         )
         if answer.failure is not None:
             return UnreadableDispatch(repository=repository, failure=answer.failure)
+        head = runs.attempt_get(path=repository.commit_path(reference=notes_branch))
         return RepositoryDispatch(
             repository=repository,
             notes_branch=notes_branch,
@@ -316,6 +323,9 @@ class DispatchReading(HasRepository, ABC):
             runs=RunListing.from_json(data=answer.body).select(
                 workflow=DispatchWorkflow.location
             ),
+            pushed_at=None
+            if head.failure is not None
+            else RestCommit.from_json(data=head.body).committed_at,
         )
 
 
@@ -363,6 +373,17 @@ class RepositoryDispatch(DispatchReading):
     Its latest dispatch runs, newest first.
     """
 
+    pushed_at: datetime | None = None
+    """
+    When the notes branch's latest commit was made, ``None`` when it could not be read.
+    """
+
+    unstarted_allowance: timedelta = timedelta(days=1)
+    """
+    How much newer than the latest run the latest commit may be, as one pushed by
+    another workflow starts no run.
+    """
+
     @property
     def latest_run(self) -> ListedRun | None:
         """
@@ -396,6 +417,11 @@ class RepositoryDispatch(DispatchReading):
             return DispatchState.TOKEN_MISSING
         if self.latest_run is None:
             return DispatchState.NEVER_RAN
+        if (
+            self.pushed_at is not None
+            and self.pushed_at - self.latest_run.created_at > self.unstarted_allowance
+        ):
+            return DispatchState.PUSHES_START_NO_RUN
         if self.deciding_run is None:
             return DispatchState.NO_RESULT_YET
         if self.deciding_run.outcome is CheckOutcome.SUCCESS:
@@ -442,6 +468,16 @@ class RepositoryDispatch(DispatchReading):
             f"({self.deciding_run.web_url})"
         )
 
+    @property
+    def actions_advice(self) -> str:
+        """
+        :return: Where to turn the repository's workflows on.
+        """
+        return (
+            f"check that Actions and {DispatchWorkflow.location.name} are turned on "
+            f"at {self.repository.url}/actions, as GitHub turns them off on a fork"
+        )
+
     def describe(self) -> str:
         name = self.repository.full_name
         match self.state:
@@ -454,7 +490,15 @@ class RepositoryDispatch(DispatchReading):
             case DispatchState.NEVER_RAN:
                 return (
                     f"{name} has never run {DispatchWorkflow.location} on "
-                    f"'{self.notes_branch}'; {self.token.describe(repository=self.repository)}"
+                    f"'{self.notes_branch}'; {self.token.describe(repository=self.repository)}; "
+                    f"{self.actions_advice}"
+                )
+            case DispatchState.PUSHES_START_NO_RUN:
+                return (
+                    f"{name}'s pushes start no plan site build: '{self.notes_branch}' "
+                    f"was committed to on {self.pushed_at:%Y-%m-%d}, but its latest "
+                    f"dispatch run started on {self.latest_run.created_at:%Y-%m-%d} "
+                    f"({self.latest_run.web_url}); {self.actions_advice}"
                 )
             case DispatchState.NO_RESULT_YET:
                 return (

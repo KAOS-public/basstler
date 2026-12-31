@@ -53,6 +53,7 @@ from basstler.plan_site.workflows import DispatchWorkflow, PlanSiteSecret
 from basstler.program_call import ProgramCall
 from basstler.setup.report import CheckResult, CheckStatus
 from basstler.shell_configuration import PersonalNotesSetting
+from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.constants.stack import RemoteName
@@ -1257,3 +1258,51 @@ def test_a_refusal_with_a_multi_line_body_is_reported_on_one_line():
     )
 
     assert "\n" not in ReadRefusal(failure=failure).describe()
+
+
+# %% pushes that start no run
+
+
+def dispatch_with_head(
+    head: DatasetLocation,
+    listing: DatasetLocation = DatasetLocation.PLAN_SITE_DISPATCH_RUNS_SUCCEEDED,
+) -> RepositoryDispatch:
+    """
+    :param head: The recorded latest commit of the notes branch.
+    :param listing: The recorded run listing of that branch.
+    :return: The repository's dispatch, read from those answers.
+    """
+    runs = runs_replaying(listing)
+    runs.responses[NOTES_REPOSITORY.commit_path(reference=NOTES_BRANCH)] = json.loads(
+        TextFile(path=head).read()
+    )
+    return RepositoryDispatch.read(
+        runs=runs,
+        secrets=SecretAnsweringClient(
+            answers={
+                TokenSecret.path(repository=NOTES_REPOSITORY): TOKEN_BEFORE_FAILURE
+            }
+        ),
+        repository=NOTES_REPOSITORY,
+        notes_branch=NOTES_BRANCH,
+    )
+
+
+def test_a_push_that_started_its_run_leaves_the_build_starting():
+    """
+    A branch whose latest commit has its dispatch run starts the build.
+    """
+    dispatch = dispatch_with_head(DatasetLocation.NOTES_HEAD_DISPATCHED)
+
+    assert dispatch.state is DispatchState.STARTS_BUILD
+
+
+def test_a_push_long_after_the_latest_run_started_no_build():
+    """
+    An old successful run does not hide that later pushes start none.
+    """
+    dispatch = dispatch_with_head(DatasetLocation.NOTES_HEAD_NOT_DISPATCHED)
+
+    assert dispatch.state is DispatchState.PUSHES_START_NO_RUN
+    assert dispatch.status is CheckStatus.NEEDS_SETUP
+    assert f"{NOTES_REPOSITORY.url}/actions" in dispatch.describe()

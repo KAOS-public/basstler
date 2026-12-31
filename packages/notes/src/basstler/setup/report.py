@@ -94,6 +94,11 @@ class SetupCheckName(StrEnum):
     Every repository on the plan site storing its token and starting the site's build.
     """
 
+    PLAN_SITE_BUILDS = "plan_site_builds"
+    """
+    The plan site's repository building the site lately.
+    """
+
     PLAN_SITE_ACCESS = "plan_site_access"
     """
     A cloud session reaching the plan site's repository, so a plan save can start the

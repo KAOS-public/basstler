@@ -67,21 +67,17 @@ class RunListing(ValidatedJSONModel):
     def path(
         *,
         repository: Repository,
-        branch: str,
+        branch: str | None = None,
         runs_per_page: int = MAXIMUM_RUNS_PER_PAGE,
     ) -> str:
         """
         :param repository: The repository.
-        :param branch: The branch the runs ran on.
+        :param branch: The branch the runs ran on, ``None`` for every branch.
         :param runs_per_page: How many of the latest runs to list.
         :return: The REST path listing them.
         """
-        query = urlencode(
-            {
-                "branch": branch,
-                "per_page": runs_per_page,
-            }
-        )
+        filters = {} if branch is None else {"branch": branch}
+        query = urlencode({**filters, "per_page": runs_per_page})
         return repository.workflow_run_listing_path(query=query)
 
     @staticmethod

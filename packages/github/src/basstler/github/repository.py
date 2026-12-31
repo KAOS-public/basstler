@@ -501,6 +501,13 @@ class Repository(GitRepository):
         """
         return f"{self.api_path}/compare/{quote(base, safe=ADDRESS_SEPARATORS)}"
 
+    def commit_path(self, *, reference: str) -> str:
+        """
+        :param reference: A commit's hash, or a branch for its latest commit.
+        :return: The REST path of that commit.
+        """
+        return f"{self.api_path}/commits/{quote(reference, safe=ADDRESS_SEPARATORS)}"
+
     def workflow_run_listing_path(self, *, query: str) -> str:
         """
         :param query: Which runs to list, as an encoded query string.
