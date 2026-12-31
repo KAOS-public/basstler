@@ -2,12 +2,13 @@
 What an earlier run of a pull request's tests already passed, so that marking a draft
 ready runs only what is left.
 
-Usage:
+Usage::
+
     python -m basstler.github.earlier_tests describe --head <sha> --base <sha>
-    python -m basstler.github.earlier_tests find --repository <owner/name> --run <id>
-        --commit <sha> --tested <text>
-    python -m basstler.github.earlier_tests confirm --repository <owner/name> --run <id>
-        --earlier-run <id> --tested <text>
+    python -m basstler.github.earlier_tests find --repository <owner/name> \\
+        --run <id> --commit <sha> --tested <text>
+    python -m basstler.github.earlier_tests confirm --repository <owner/name> \\
+        --run <id> --earlier-run <id> --tested <text>
 """
 
 from __future__ import annotations

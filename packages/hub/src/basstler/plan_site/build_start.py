@@ -2,7 +2,8 @@
 Start the plan site's build with this session's own GitHub credential, after a push to
 the notes branch, and print whether it started.
 
-Usage:
+Usage::
+
     "${BASSTLER_PYTHON}" -m basstler.plan_site.build_start
 """
 
