@@ -120,9 +120,15 @@ def plan_with_an_open_pull_request(
         ({"is_promotable": True, "check_state": CombinedCheckState.EXPECTED}, None),
         (
             {
+                **ONLY_MERGING_LEFT,
                 "is_promotable": True,
                 "requested_reviewers": [GitHubAccount(login="a-reviewer")],
             },
+            ReadyToPromote,
+        ),
+        ({**ONLY_MERGING_LEFT, "is_promotable": True, "check_state": None}, None),
+        (
+            {**ONLY_MERGING_LEFT, "is_promotable": True, "requested_reviewers": None},
             None,
         ),
         ({}, None),

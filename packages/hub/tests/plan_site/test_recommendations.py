@@ -349,7 +349,7 @@ def test_a_plan_items_task_links_its_card_and_gives_the_cards_command(
             item_identifier=OPEN_ITEM.identifier,
         ),
         action.label,
-        action.command,
+        action.invocation.command_line,
     )
 
 
@@ -381,7 +381,10 @@ def test_a_stage_of_an_item_whose_status_still_says_not_started_gives_the_resolv
         item_identifier=OPEN_ITEM.identifier,
         difficulty=OPEN_ITEM.difficulty,
     )
-    assert (task.action_label, task.command) == (action.label, action.command)
+    assert (task.action_label, task.command) == (
+        action.label,
+        action.invocation.command_line,
+    )
 
 
 def test_a_task_links_the_page_its_plan_is_published_under(
@@ -916,7 +919,11 @@ def test_a_pull_request_to_open_upstream_offers_the_cards_contribute_button(
     )
     pull_request_source.upstream_listings[PLAN_REPOSITORY] = {}
     pull_request_source.records[OPEN_PULL_REQUEST] = PullRequestRecord(
-        state=RestPullRequestState.OPEN, base="main", merges_into_default_branch=True
+        state=RestPullRequestState.OPEN,
+        base="main",
+        merges_into_default_branch=True,
+        check_state=CombinedCheckState.SUCCESS,
+        requested_reviewers=[],
     )
     site = hub_site_over(
         publish_registry(tmp_path / "remotes", dataset_plans()), pull_request_source

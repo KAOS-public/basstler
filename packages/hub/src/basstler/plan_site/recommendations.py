@@ -15,6 +15,7 @@ from krrood.exceptions import DataclassException
 import pydantic
 
 from basstler.json_model import ValidatedJSONModel
+from basstler.playbook.skill import SkillInvocation
 from basstler.plan.work_classification import WorkKind
 from basstler.plan_site.cards import (
     PlanItemAction,
@@ -60,9 +61,9 @@ class TaskEntryPoint:
         return None
 
     @property
-    def command(self) -> str | None:
+    def invocation(self) -> SkillInvocation | None:
         """
-        The command that starts or resolves the task's plan item, ``None`` for none.
+        The skill run that starts or resolves the task's plan item, ``None`` for none.
         """
         return None
 
@@ -118,11 +119,11 @@ class ActionEntryPoint(TaskEntryPoint):
         return self.action.label
 
     @property
-    def command(self) -> str:
+    def invocation(self) -> SkillInvocation:
         """
-        :attr:`TaskEntryPoint.command`: the action's command.
+        :attr:`TaskEntryPoint.invocation`: the run the action offers.
         """
-        return self.action.command
+        return self.action.invocation
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -144,7 +145,7 @@ class ContributionEntryPoint(TaskEntryPoint):
         return self.button.label
 
     @property
-    def contribution_url(self) -> str:
+    def contribution_url(self) -> str | None:
         """
         :attr:`TaskEntryPoint.contribution_url`: the button's address.
         """
@@ -273,6 +274,7 @@ class RecommendedTask(LinkedWork):
         :param entry_point: Where the task is taken up.
         :return: The task as published.
         """
+        invocation = entry_point.invocation
         return cls(
             repository=ranked.repository,
             title=ranked.title,
@@ -289,7 +291,7 @@ class RecommendedTask(LinkedWork):
             points=ranked.points,
             pull_request_url=ranked.pull_request_url,
             action_label=entry_point.button_label,
-            command=entry_point.command,
+            command=None if invocation is None else invocation.command_line,
             contribution_url=entry_point.contribution_url,
             findings=tuple(
                 RankingFinding.from_exception(exception=finding)

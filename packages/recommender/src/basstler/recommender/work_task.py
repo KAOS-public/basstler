@@ -185,7 +185,7 @@ class ReadyButUntested(NothingHoldsMerge):
 class ReadyToPromote(PullRequestStage):
     """
     The pull request of a fork can be opened on the upstream, which lists none for it,
-    with no check running and no reviewer asked for.
+    with its reviewers read and no check running.
     """
 
     @classproperty
@@ -215,9 +215,9 @@ class ReadyToPromote(PullRequestStage):
         return (
             record.is_promotable
             and record.is_under_review_upstream is False
-            and record.check_state
-            not in (CombinedCheckState.PENDING, CombinedCheckState.EXPECTED)
-            and not record.requested_reviewers
+            and record.check_state is not None
+            and not record.check_state.is_running
+            and record.requested_reviewers is not None
         )
 
 
@@ -694,10 +694,7 @@ class WaitingReason(StrEnum):
         :param record: An open pull request at no :class:`PullRequestStage`.
         :return: What it waits on.
         """
-        if record.check_state in (
-            CombinedCheckState.PENDING,
-            CombinedCheckState.EXPECTED,
-        ):
+        if record.check_state is not None and record.check_state.is_running:
             return cls.CHECKS_RUNNING
         if (
             record.merges_into_default_branch is False
@@ -706,6 +703,7 @@ class WaitingReason(StrEnum):
             return cls.STACKED
         if (
             record.is_under_review_upstream is None
+            and not record.requested_reviewers
             and PullRequestStage.most_applicable(
                 record=replace(record, is_listed_upstream=False)
             )

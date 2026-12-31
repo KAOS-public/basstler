@@ -475,7 +475,12 @@ def test_opening_a_pull_request_upstream_ranks_before_every_kind():
             pull_request_number=PULL_REQUEST_NUMBER,
         ),
     )
-    open_pull_request_on(plan.plan.items[1], is_promotable=True)
+    open_pull_request_on(
+        plan.plan.items[1],
+        is_promotable=True,
+        check_state=CombinedCheckState.SUCCESS,
+        requested_reviewers=[],
+    )
     ranked = ranker().rank(repositories=[repository_work(plan)])
     assert [(task.item.identifier, task.points) for task in ranked.tasks] == [
         ("to-contribute", 0),

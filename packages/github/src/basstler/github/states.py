@@ -292,6 +292,11 @@ class CombinedCheckState(NamedAsGitHub):
         """:return: Whether at least one check failed or reported an error."""
         return self in {CombinedCheckState.FAILURE, CombinedCheckState.ERROR}
 
+    @property
+    def is_running(self) -> bool:
+        """:return: Whether a check has not finished or not reported yet."""
+        return self in {CombinedCheckState.PENDING, CombinedCheckState.EXPECTED}
+
     @classmethod
     def over(cls, *, outcomes: list[CheckOutcome]) -> CombinedCheckState:
         """
