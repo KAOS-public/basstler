@@ -57,16 +57,41 @@ if [ -n "${GIT_DIR:-}${GIT_COMMON_DIR:-}${GIT_WORK_TREE:-}${GIT_INDEX_FILE:-}" ]
     [ "${FOUND_GIT_DIRECTORY}" = "${NAMED_GIT_DIRECTORY}" ] || unset GIT_INDEX_FILE
   fi
 fi
+# BASSTLER_HOME: where the package's environments and anything installed for
+# them live - one per user rather than one per clone.
+BASSTLER_HOME="$(path_for_every_program \
+  "${BASSTLER_HOME:-${XDG_DATA_HOME:-${HOME}/.local/share}/basstler}")"
+# BASSTLER_ENVIRONMENTS_DIRECTORY: holds one package environment per project,
+# so projects on different plugin releases never install over each other.
+BASSTLER_ENVIRONMENTS_DIRECTORY="${BASSTLER_HOME}/environments"
+
+# basstler_environment_name: prints the name of the environment of the project
+# directory $1 - its last component, then a checksum of the whole path, so two
+# projects of one name keep apart.
+basstler_environment_name() {
+  local checksum name="${1##*/}"
+  checksum="$(printf '%s' "$1" | cksum)"
+  printf '%s-%s\n' "${name:-/}" "${checksum%% *}"
+}
+
 # Every answer below is about a git repository, so anywhere else fails closed rather
 # than reporting plausible rows about nothing. The status is
 # basstler.exit_codes.ShellConfigurationExitCode.NOT_IN_REPOSITORY. A hook, which sets
 # OUTSIDE_REPOSITORY_IS_NO_OP (see basstler.sh), has nothing to do there and exits 0 silently.
+# A script that sets ONLY_ENVIRONMENT_OUTSIDE_REPOSITORY gets the package environment of a
+# session started there, and IS_IN_REPOSITORY=false, instead.
 #
 # Git's answer is whether PROJECT_ROOT is inside a work tree, then the repository's
 # common git directory, shared by its worktrees.
 REPOSITORY_ANSWER="$(git -C "${PROJECT_ROOT}" rev-parse --is-inside-work-tree \
   --path-format=absolute --git-common-dir 2>/dev/null)" || true
+IS_IN_REPOSITORY=true
 if [ "${REPOSITORY_ANSWER%%$'\n'*}" != true ]; then
+  if [ "${ONLY_ENVIRONMENT_OUTSIDE_REPOSITORY:-false}" = true ]; then
+    IS_IN_REPOSITORY=false
+    BASSTLER_ENVIRONMENT_DIRECTORY="${BASSTLER_ENVIRONMENT_DIRECTORY:-${BASSTLER_ENVIRONMENTS_DIRECTORY}/$(basstler_environment_name "${PROJECT_ROOT}")}"
+    return 0
+  fi
   if [ "${OUTSIDE_REPOSITORY_IS_NO_OP:-false}" = true ]; then
     exit 0
   fi
@@ -1354,13 +1379,6 @@ tracked_plan_count() {
 
 # %% the package's own environment
 
-# BASSTLER_HOME: where the package's environments and anything installed for
-# them live - one per user rather than one per clone.
-BASSTLER_HOME="$(path_for_every_program \
-  "${BASSTLER_HOME:-${XDG_DATA_HOME:-${HOME}/.local/share}/basstler}")"
-# BASSTLER_ENVIRONMENTS_DIRECTORY: holds one package environment per project,
-# so projects on different plugin releases never install over each other.
-BASSTLER_ENVIRONMENTS_DIRECTORY="${BASSTLER_HOME}/environments"
 # BASSTLER_INSTALL_LOCKS_DIRECTORY: holds the install lock of each environment,
 # under the environment's own name.
 BASSTLER_INSTALL_LOCKS_DIRECTORY="${BASSTLER_HOME}/install-locks"
@@ -1370,15 +1388,6 @@ BASSTLER_INSTALL_LOCKS_DIRECTORY="${BASSTLER_HOME}/install-locks"
 basstler_project_directory() {
   local project="${REPOSITORY_COMMON_DIRECTORY%/.git}"
   printf '%s\n' "${project:-/}"
-}
-
-# basstler_environment_name: prints the name of the environment of the project
-# directory $1 - its last component, then a checksum of the whole path, so two
-# projects of one name keep apart.
-basstler_environment_name() {
-  local checksum name="${1##*/}"
-  checksum="$(printf '%s' "$1" | cksum)"
-  printf '%s-%s\n' "${name:-/}" "${checksum%% *}"
 }
 
 # BASSTLER_ENVIRONMENT_DIRECTORY: the package's virtual environment of the
