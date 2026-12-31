@@ -62,8 +62,8 @@ items:
   difficulty: routine
   kind: feature
   notes: 'Rule EMPTY_PACKAGE_FILES. No place breaks it today, so the checker keeps it so. Moving a re-exported
-    name means changing every import of it: that is the import relocation of plan code-rule-fixes, item
-    symbol-rename-actions (#245). Offer the fix once that has landed.'
+    name means changing every import of it: the import relocation merged with #245 (plan code-rule-fixes,
+    item symbol-rename-actions) may do it. Try whether the fix can be automatic with it.'
 - id: behaviour-flags
   title: Find a boolean parameter that switches a method between two behaviours
   track: check-only

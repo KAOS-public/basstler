@@ -1,7 +1,7 @@
 # review-rule-checkers - standing rules
 
 - The user, 2026-12-31: "For all code rules asded to basstler, see what we can build code checkers and auto fixers for, Make a plan for this in basstler and don't implement it now." No item starts before the user says so.
-- The rules are those of #757. An item starts once #757 has merged.
+- The rules are those of #757. #757 merged on 2026-12-31.
 - The counts are from a rough script over `packages/*/src` on 2026-12-31. Each item counts again with its real checker.
 - A checker reports only changed lines, so the places of today need no clean-up first.
 - Each item splits its rule as SPLIT_OFF_THE_CHECKABLE_PART says: the checked part becomes a rule with the checker, the rest stays for a reader.
