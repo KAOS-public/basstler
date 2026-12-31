@@ -49,6 +49,15 @@ When the notes live in another repository than the checkout's, a cloud session r
 - For a branch in a git worktree of its own, do all of this from inside that worktree: it gets a `CLAUDE.local.md` of its own. In every command, change into it and run `export CLAUDE_PROJECT_DIR="$(git rev-parse --show-toplevel)"` before the script, which otherwise may work on the project's root and its branch. Never save progress from another file with `--source`: a later save of the section would replace it.
 - Never write it into a file tracked on the pull request's branch: it lives on the personal-notes branch and is never merged.
 
+## An orchestrator's work can be continued by another session
+
+A session that starts, steers or lands the work of other sessions, or runs a plan, is an orchestrator. Another session, perhaps on another account, must be able to go on where it stops, and can read neither its conversation nor its files:
+
+- Its plan is a persistent plan (`/plan-create`, `"${BASSTLER_PLUGIN_ROOT}/hooks/save-plan.sh"`), and its progress is the status and notes of the plan's items and each branch's PR progress. Save them whenever an item starts, ends or is blocked, when the user decides or answers something (in their words, with the date), and before ending a turn that changed any of it.
+- Write down what the next session needs: each branch with the commit that was tested and its result, the next step, the sessions at work with what each was asked, and the questions still open.
+- Commit and push unfinished code to its own branch, and say that it is unfinished. What is only in a session's container is not saved.
+- Never save a secret, and never write anything of a private repository into a public one.
+
 ## An approved plan that spans several pull requests becomes a persistent plan, and the session stops there
 
 The moment a plan-mode plan is approved, before implementing, judge whether the work spans several pull requests, branches or sessions. If one pull request in this session contains it, implement it and go no further.
