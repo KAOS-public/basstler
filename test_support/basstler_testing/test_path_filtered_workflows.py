@@ -36,9 +36,10 @@ def test_every_path_filter_matches_a_file_in_the_repository(
     workflow: Workflow, pattern: str
 ):
     """
-    A filter left naming a moved file would stop the workflow running for it, silently.
+    A filter left naming a moved file would stop the workflow running for it, silently;
+    one starting with ``!`` leaves out the files it names.
     """
-    matched = list(RepositoryLocation.ROOT.value.glob(pattern))
+    matched = list(RepositoryLocation.ROOT.value.glob(pattern.removeprefix("!")))
     # Before Python 3.13, a pattern ending in ``**`` matches only directories.
     candidates = [path for match in matched for path in [match, *match.rglob("*")]]
 

@@ -138,6 +138,11 @@ moves to check once, the files changed only mechanically, and a link to the seco
 commit, where the remaining changes are reviewed and commented on. Splitting again
 replaces the section.
 
+In Claude Code, `/plan-item-kickoff`, `/plan-item-resolve` and `/pull-request-resolve` end
+by running it on the user's own pull request where that helps the reviewer, and
+`/pull-request-review <number>` reviews a pull request by reading only the files the
+report lists for review.
+
 It rewrites the branch: run it as the author, or with permission to push to the
 author's branch. The first commit is proven to change only mechanically, not to pass
 the tests on its own.

@@ -286,6 +286,10 @@ the narrative that doesn't belong in structured data.
 - Unblock a pull request no plan tracks → `/pull-request-resolve <pull-request-number>`.
   `/plan-item-resolve` extends it: it follows the same steps and adds the item's plan to
   what it reads and records.
+- Review a pull request, reading only the files whose change is not proven mechanical →
+  `/pull-request-review <pull-request-number>`. Kickoff and both resolve skills prepare for that:
+  they end by [splitting the mechanical changes](../skills/mechanical-split.md) into a commit of
+  their own.
 - Decide where a new piece of work goes → `/add-plan-item <description>`. It runs the shared scope
   check in [`scope-decision.md`](../skills/add-plan-item/scope-decision.md) — the rule all four plan
   skills defer to for "is this new work, or a change to work already in flight?"
@@ -328,6 +332,14 @@ regenerates from every manifest on each save, so it can't drift.
   together with the link to that upstream PR in the fork PR's description.
 
 Any other label is preserved but not interpreted.
+
+## A repository attached mid-session
+
+A `PostToolUse` hook on `mcp__claude-code-remote__register_repo_root` ([`repository-attached.sh`](./repository-attached.sh))
+runs `session-start.sh` for the clone that call names, so it gets your notes, your git identity and the package
+as a repository the session started in does. A clone that has an identity of its own keeps it. A session
+started outside any repository finds `$BASSTLER_PYTHON` once the first repository is set up. A clone never
+registered is not set up: run `session-start.sh` from its top before committing there.
 
 ## Attaching your plan repositories without a prompt
 
