@@ -3,7 +3,7 @@ Which distributions' tests a change can affect, so a pull request runs only thos
 Windows, and the run of every suite in an environment of its own, as CI runs them.
 
 Usage:
-    git diff --name-only <base>...<head> | "${BASSTLER_PYTHON}" -m basstler.affected_tests
+    "${BASSTLER_PYTHON}" -m basstler.affected_tests --changed-since <base>
     "${BASSTLER_PYTHON}" -m basstler.affected_tests run [-- <pytest arguments>]
     "${BASSTLER_PYTHON}" -m basstler.affected_tests fits-one-shard --changed-since <base>
     "${BASSTLER_PYTHON}" -m basstler.affected_tests join-reads <records> --shard-count <n>
@@ -42,9 +42,14 @@ from basstler.exit_codes import ExitCode
 from basstler.git_option import GitOption
 from basstler.git_reference import SymbolicReference
 from basstler.git_subcommand import GitSubcommand
-from basstler.locations import WholeRunLocation, WorkspaceLocation
+from basstler.locations import (
+    ProjectLocation,
+    WholeRunLocation,
+    WorkspaceLocation,
+)
 from basstler.package_map import Distribution, Workspace
 from basstler.program_call import ProgramCall
+from basstler.rule_text_change import RuleTextChange
 from basstler.standard_streams import StandardStreamHandler
 from basstler.suite_reads import DeclaredReads, ReadTracer, RecordSuffix, SuiteRecord
 
@@ -852,13 +857,19 @@ class SuiteSelection:
 
     changed_files: tuple[PurePosixPath, ...] | None
     """
-    The changed files, relative to the workspace's root; none when they could not be
-    listed, which runs every suite.
+    The changed files that choose the suites, relative to the workspace's root; none
+    when they could not be listed, which runs every suite.
     """
 
     unread_file: UnreadFile = UnreadFile.RUNS_EVERY_SUITE
     """
     What a changed file no suite reads runs.
+    """
+
+    rule_text_modules: tuple[PurePosixPath, ...] = ()
+    """
+    The changed modules of rules the instructions generated from them stand for in
+    :attr:`changed_files`, as nothing but the rules' texts changed.
     """
 
     @cached_property
@@ -873,14 +884,27 @@ class SuiteSelection:
         cls, *, revision: str, run: SuiteRun, unread_file: UnreadFile
     ) -> SuiteSelection:
         """
-        :return: The selection for the files changed since *revision*.
+        :return: The selection for the files changed since *revision*. Where only prose
+            and the rules' texts changed, the instructions generated from the rules
+            choose in place of the rules' modules.
         """
-        return cls(
-            run=run,
-            changed_files=cls.changed_files_since(
-                revision=revision, root=run.workspace.root
-            ),
-            unread_file=unread_file,
+        root = run.workspace.root
+        changed_files = cls.changed_files_since(revision=revision, root=root)
+        selection = cls(run=run, changed_files=changed_files, unread_file=unread_file)
+        prose = [
+            path for path in changed_files or () if path.suffix == ProseSuffix.MARKDOWN
+        ]
+        others = tuple(path for path in changed_files or () if path not in prose)
+        change = RuleTextChange(revision=revision, root=root)
+        if not others or not all(
+            change.changes_only_texts(path=path) for path in others
+        ):
+            return selection
+        instructions = PurePosixPath(ProjectLocation.AGENTS_INSTRUCTIONS.as_posix())
+        return replace(
+            selection,
+            changed_files=tuple(dict.fromkeys((*prose, instructions))),
+            rule_text_modules=others,
         )
 
     @staticmethod
@@ -1035,6 +1059,11 @@ class SuiteSelection:
         """
         if self.whole_run_cause is not None:
             return f"### Every suite runs\n\nAs {self.whole_run_cause}.\n\n"
+        modules = ", ".join(f"`{path}`" for path in self.rule_text_modules)
+        only_texts = (
+            f"Only the rules' texts changed in {modules}, which counts as a change to "
+            f"`{ProjectLocation.AGENTS_INSTRUCTIONS.as_posix()}`, generated from them."
+        )
         rows = [
             f"| `{self.run.suite_directory(suite=choice.suite)}` | "
             f"{'runs' if choice.rule else 'skipped'} | "
@@ -1044,6 +1073,7 @@ class SuiteSelection:
         lines = [
             "### Suites chosen for this change",
             "",
+            *((only_texts, "") if modules else ()),
             "| Suite | Runs | Why |",
             "|---|---|---|",
             *rows,
@@ -1137,17 +1167,26 @@ The command.
 
 
 @app.default
-def print_affected_directories(*, root: Path = Path()) -> None:
+def print_affected_directories(*, changed_since: str, root: Path = Path()) -> None:
     """
-    Print the directory of each distribution whose tests the files named on standard
-    input can affect, each with a trailing slash, on one line.
+    Print the directory of each distribution whose tests the files changed since a
+    revision can affect, each with a trailing slash, on one line; every distribution's
+    when git cannot list them.
 
-    :param root: The workspace's root, which the names are relative to.
+    :param changed_since: The revision.
+    :param root: The workspace's root.
     """
-    paths = [PurePosixPath(line.strip()) for line in sys.stdin if line.strip()]
-    directories = AffectedDistributions(
-        workspace=Workspace(root=root.resolve())
-    ).find_affected_directories(paths=paths)
+    selection = SuiteSelection.since(
+        revision=changed_since,
+        run=SuiteRun(workspace=Workspace(root=root.resolve())),
+        unread_file=PULL_REQUEST_UNREAD_FILE,
+    )
+    affected = selection.affected
+    directories = (
+        affected.directories.values()
+        if selection.changed_files is None
+        else affected.find_affected_directories(paths=selection.changed_files)
+    )
     logger.info(" ".join(f"{directory.as_posix()}/" for directory in directories))
 
 
