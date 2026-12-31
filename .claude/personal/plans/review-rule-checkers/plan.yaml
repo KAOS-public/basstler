@@ -1,0 +1,132 @@
+schema_version: 1
+id: review-rule-checkers
+title: Checkers and fixes for the rules from review comments
+description: 'Which of the twenty general rules of #757 a script can check, which it can also fix, and
+  what each checker finds in basstler today. Rules only a person can judge stay without one.'
+default_repository: KAOS-public/basstler
+waves:
+- id: first
+  name: A script decides it
+- id: second
+  name: Measure it first
+tracks:
+- id: fixable
+  name: Checker with an automatic fix
+  wave: first
+- id: check-only
+  name: Checker, the fix needs a choice
+  wave: first
+- id: measured
+  name: Checker only if it is right often enough
+  wave: second
+items:
+- id: fields-before-methods
+  title: Find a field declared after a method, and move it above the first one
+  track: fixable
+  depends_on: []
+  status: not started
+  difficulty: routine
+  kind: feature
+  notes: Rule FIELDS_BEFORE_METHODS. 52 classes break it today. The fix moves the field with its docstring,
+    keeping the fields' order. It leaves the place to a person where the field's default reads a name
+    the class body binds before it, or where a dataclass field without a default would land after one
+    with a default. Behaviour preserved.
+- id: match-on-one-value
+  title: Find a chain of comparisons of one value, and rewrite it as match
+  track: fixable
+  depends_on: []
+  status: not started
+  difficulty: intricate
+  kind: feature
+  notes: 'Rule MATCH_ON_ONE_VALUE. Three or more branches that compare the same name or attribute with
+    `==` or `is` to literals or enum members; 1 place with two or more today. The fix writes `match` where
+    the chain ends in an `else`, which becomes `case _`. Without an `else` the exception to raise is a
+    choice: report only. A subject that is a call is computed anew in each branch, so it is reported and
+    not rewritten. A bare name in a case would bind instead of compare: only literals and dotted names.'
+- id: empty-or-none
+  title: Find a collection that may be None, and drop the None where it already means empty
+  track: fixable
+  depends_on: []
+  status: not started
+  difficulty: intricate
+  kind: feature
+  notes: 'Rule EMPTY_OVER_NONE. A field, parameter or return typed as a collection `| None`; 68 places
+    today. The fix is safe only for a private parameter with the default None whose sole use of None is
+    to become empty (`books or ()`, `if books is None`): the default becomes `()` or a `default_factory`.
+    Everywhere else None may mean not known, which the rule wants as a type of its own: report only.'
+- id: empty-package-files
+  title: Find an __init__.py that holds more than its docstring
+  track: check-only
+  depends_on: []
+  status: not started
+  difficulty: routine
+  kind: feature
+  notes: 'Rule EMPTY_PACKAGE_FILES. No place breaks it today, so the checker keeps it so. Moving a re-exported
+    name means changing every import of it: that is the import relocation of plan code-rule-fixes, item
+    symbol-rename-actions (#245). Offer the fix once that has landed.'
+- id: behaviour-flags
+  title: Find a boolean parameter that switches a method between two behaviours
+  track: check-only
+  depends_on: []
+  status: not started
+  difficulty: intricate
+  kind: feature
+  notes: 'Rule NO_BEHAVIOUR_FLAGS. ruff''s FBT001 and FBT002 see only positional parameters (1 place),
+    while basstler''s are keyword-only, so a checker of its own is needed: a `bool` parameter that is
+    the whole test of an `if` whose two branches hold most of the method. A flag only handed on, or stored
+    in a field, is not reported. No fix: two methods need two names.'
+- id: changed-arguments
+  title: Find a method that changes an argument in place or replaces another object's method
+  track: check-only
+  depends_on: []
+  status: not started
+  difficulty: intricate
+  kind: feature
+  notes: 'Rule LEAVE_ARGUMENTS_UNCHANGED. A changing call (`append`, `update`, `sort`), an item assignment
+    or an augmented assignment on a parameter typed as a built-in collection; 5 places today by a rough
+    count. And an assignment to a method of another object, outside tests. A parameter whose class is
+    made to collect is no violation. No fix: returning a new value changes the callers.'
+- id: union-of-own-classes
+  title: Find a type hint that names a union of the project's own classes
+  track: check-only
+  depends_on: []
+  status: not started
+  difficulty: routine
+  kind: feature
+  notes: 'Rule COMMON_BASE_OVER_UNION. Every member but None is a class the project defines; 6 places
+    today by a rough count. The message names a base the members already share, where there is one; then
+    a fix can put it in place of the union if no other subclass of it exists. Without a shared base: report
+    only.'
+- id: quantities-with-units
+  title: Find a number whose name says a unit its type does not carry
+  track: check-only
+  depends_on: []
+  status: not started
+  difficulty: routine
+  kind: feature
+  notes: 'Rule QUANTITIES_CARRY_THEIR_UNIT. An `int` or `float` field, parameter or return named for a
+    duration or a size (`timeout`, `..._seconds`, `..._bytes`); 14 places today. The words are one enum.
+    Payload models are exempt, since the wire form is not ours. No fix: every caller converts.'
+- id: boolean-names
+  title: Measure a checker for names of booleans and counts, and keep it only if it is right often enough
+  track: measured
+  depends_on: []
+  status: not started
+  difficulty: intricate
+  kind: feature
+  notes: 'Rule NAME_BOOLEANS_AS_STATEMENTS. A list of openings (`is_`, `has_`, `can_`) is too strict:
+    it reports 127 names and 252 methods today, most of them good (`passes`, `fits_one_shard`). Try whether
+    the first word is a verb in the third person or an adjective, judge a hundred findings by hand, and
+    show the user the share that is right before it becomes a rule''s checker. A rename goes through plan
+    code-rule-fixes, item symbol-rename-actions; the new name is a choice, so there is no automatic fix.'
+- id: derived-values
+  title: Measure a checker for stored values that follow from others
+  track: measured
+  depends_on: []
+  status: not started
+  difficulty: intricate
+  kind: feature
+  notes: 'Rule DERIVE_WHAT_FOLLOWS, only its plain shape: a constructor call that passes a value computed
+    from nothing but another argument of the same call (`Shelf(books=books, number_of_books=len(books))`).
+    Count and judge the findings first. A fix, a cached property in place of the field, only where every
+    constructor call computes it the same way.'
