@@ -4,7 +4,8 @@ Code runs before ``Bash``, which says nothing for any other command.
 
 Usage::
 
-    "${BASSTLER_PYTHON}" -m basstler.plan_site.entry_point_approval < <hook input>
+    "${BASSTLER_PYTHON}" -m basstler.plan_site.entry_point_approval \\
+        < <hook input>
 """
 
 from __future__ import annotations

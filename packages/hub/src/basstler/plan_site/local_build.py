@@ -5,7 +5,8 @@ work on next.
 Usage::
 
     "${BASSTLER_PYTHON}" -m basstler.plan_site.local_build --output <directory> \\
-        --site-url <url> [--registry <owner/name>] [--repository <owner/name> ...]
+        --site-url <url> [--registry <owner/name>] \\
+        [--repository <owner/name> ...]
 """
 
 from __future__ import annotations
