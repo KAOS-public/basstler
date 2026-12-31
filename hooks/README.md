@@ -333,6 +333,14 @@ regenerates from every manifest on each save, so it can't drift.
 
 Any other label is preserved but not interpreted.
 
+## A repository attached mid-session
+
+A `PostToolUse` hook on `mcp__claude-code-remote__register_repo_root` ([`repository-attached.sh`](./repository-attached.sh))
+runs `session-start.sh` for the clone that call names, so it gets your notes, your git identity and the package
+as a repository the session started in does. A clone that has an identity of its own keeps it. A session
+started outside any repository finds `$BASSTLER_PYTHON` once the first repository is set up. A clone never
+registered is not set up: run `session-start.sh` from its top before committing there.
+
 ## Attaching your plan repositories without a prompt
 
 A `PreToolUse` hook on `mcp__claude-code-remote__add_repo` ([`basstler.plan_site.attach_approval`](../../packages/hub/src/basstler/plan_site/attach_approval.py))
