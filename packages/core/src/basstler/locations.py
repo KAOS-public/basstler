@@ -428,6 +428,12 @@ class PluginLocation(PluginFile):
     notes.
     """
 
+    REPOSITORY_ATTACHED_SCRIPT = HOOKS / "repository-attached.sh"
+    """
+    The hook that runs :attr:`SESSION_START_SCRIPT` for a repository attached while the
+    session runs.
+    """
+
     SESSION_START_MESSAGES_SCRIPT = HOOKS / "session-start-messages.sh"
     """
     The messages the session-start hook prints, sourced by it.
