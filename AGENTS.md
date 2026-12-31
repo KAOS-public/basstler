@@ -29,6 +29,8 @@
 - When fixing a failing test, never modify the test itself
 - Name test classes, and the mimic classes tests use, after the pattern or behaviour they exercise, not after the external class they stand in for
 - Keep code snippets in separate files of the correct type and import or read them into the test; never embed them as strings
+- A test shows the state before the action it tests, so that it cannot pass because the result was there all along: that the shelf is empty, before `add` puts a book on it. Its inputs are never empty unless emptiness is what it tests
+- Before reshaping code no test covers, write the test that holds what it does today; that test stays unchanged through the reshaping
 
 ### Assertions
 <!-- from AssertionsRules in basstler/code_rules/rules/code_quality.py -->
@@ -63,6 +65,8 @@
 - Never import under `TYPE_CHECKING` what the module uses when it runs (checked by `basstler code-rules check`)
 - Access attributes with `.`, never with `getattr`, and never wrap attribute access in try-except
 - Never reimplement what the codebase or an existing dependency already provides. When searching for it, never cut off the output of grep or other searches; narrow the search instead
+- A class declares all its fields before its first method
+- An `__init__.py` holds at most its docstring, never an import or an `__all__`: import a name from the module that defines it
 
 ### Naming
 <!-- from NamingRules in basstler/code_rules/rules/code_quality.py -->
@@ -85,6 +89,7 @@
 - Never assign to a loop variable inside its loop, or reuse a parameter as a loop, `with` or `except` target (checked by `basstler code-rules check`)
 - A rename is finished only when every reader of the old name, docstrings and comments included, uses the new one and the tests pass. A mechanical rename across a file is exactly where a method and a field converge on one name
 - When no honest specific name exists, suspect the code, not your vocabulary: a thing that can only be described vaguely usually has no single subject (a container for whatever its caller passed, a function doing two jobs). Remove it instead of hunting for a better word
+- A boolean, and a method that returns one, reads as a statement that is true or false, such as `is_open`; a count says that it counts, as `number_of_pages` does
 
 ## Design principles
 <!-- from DesignPrinciplesRules in basstler/code_rules/rules/code_quality.py -->
@@ -106,6 +111,10 @@
 - When one class cannot share what its related classes share - a base, a mixin, a required field, being frozen or hashable - change the class that does not fit, never weaken the classes that do to match it. A class that does not fit almost always holds two concerns: split it until each part fits. For example, a plan item holding both what its manifest says and the live state a page fills in later cannot be frozen, so it cannot inherit the frozen mixin that declares the difficulty its frozen record request and card actions share: move the live state into a class of its own and freeze the item, never unfreeze the request and the actions
 - A model of an external resource or payload is bound to the concept it describes, so every representation of one concept can be found from it: a repository setting's model, the read that parses it and the write that changes it are generic over that setting or hold it as a field, and the step a user takes when the write is refused belongs to the write. Never a free-standing copy of a concept another class already models
 - Every address of an external service - a REST path, a web page - is built by a method of the class of what it addresses (`Repository` for one within a repository), never appended to that class's address by hand where it is used (checked by `basstler code-rules check`)
+- What a thing can become and stop being is a role it holds, never a subclass or a second copy of it: a person who joins a library holds a membership, and is the same person after it ends
+- Never store, pass or declare what follows from something already held: a `Shelf` that holds its books has no field for how many there are
+- Ask an object for what you need, never reach through it to what it holds: `order.city`, not `order.customer.address.city`
+- A base class stands for a concept of its own, never only for a place to put one shared method
 
 ### Methods
 <!-- from MethodsRules in basstler/code_rules/rules/code_quality.py -->
@@ -116,6 +125,10 @@
 - Reduce nesting and complexity with guard clauses: handle alternative outputs first by inverting conditions and returning early, so the main branch holds the main output and the biggest compute. A single level of abstraction never justifies deep nesting; split the method instead
 - Never put an `else` after a branch that returns or raises, nest an `if` whose condition could join its parent's, or nest blocks more than five deep (checked by `basstler code-rules check`)
 - A condition does not hold the main work of its block when its other case only leaves: leave first. Main work is 4 statements or more and at least half of the block's, with an `if`, loop, `with`, `try` or `match` directly in the condition. A test with more than one `and` or `or`, or a conditional expression, is exempt, and so is a block's last condition after one that does its work and goes on (checked by `basstler code-rules check`)
+- Never pass a boolean that switches a method between two behaviours: write two methods, or two classes with one interface
+- Never change an argument in place: return the new value. Never replace another object's method while the program runs
+- Where a chain of conditions on one value has to stay, because the cases are no classes of ours, write it as `match` and raise for a case it does not know
+- Compute what does not change once, before the loop, never again in each pass
 
 ### Errors
 <!-- from ErrorsRules in basstler/code_rules/rules/code_quality.py -->
@@ -163,6 +176,9 @@
 - A field, parameter or return value takes the most specific type that is correct for its meaning and every one of its uses - a `Branch`, not the `str` of its name; a `Path`, not a `str` - and a payload converts it to and from its wire form at the boundary
 - Never use a primitive where a type for the concept exists or should exist: a commit is a `GitCommit`, a pull request a `PullRequestReference`, a remote a `Remote`, a file in a repository a `PurePosixPath`. When no type models the concept yet, create one instead of passing its `str` or `int`
 - When each class in a family declares the type it handles, carry that type as a bound generic parameter, not a `ClassVar`, so it is part of the signature and cannot disagree with a separate attribute: bind it in each member (`class MemberOfFamily(Family[ConcreteType])`)
+- A collection with nothing in it is empty, never `None`. Where not known has to differ from nothing, a type of its own says so
+- Types of ours that stand for one another share a base, which the hint names, never a union of them
+- A quantity with a unit has a type that carries the unit, such as `timedelta`, never a bare number
 
 ## Documentation
 <!-- from DocumentationRules in basstler/code_rules/rules/code_quality.py -->
@@ -182,6 +198,13 @@
 - Always format modified Python files with `ruff format` followed by docformatter, through the repository's pre-commit hook (`scripts/format_docstrings.py`)
 - Never leave code commented out; delete it (checked by `basstler code-rules check`)
 - A docstring holds at most 4 lines of prose, field lists and literal blocks aside, and a comment block at most 3 lines (checked by `basstler code-rules check`)
+
+## Scope of changes
+<!-- from ScopeOfChangesRules in basstler/code_rules/rules/code_quality.py -->
+- A pull request has one subject. What else is found on the way is written down, as a plan item or an issue, and not mixed in
+- Apply a review comment to every similar place in the change, not only to the line it stands on
+- What needs no judgement is done by a script, never by the user or by an instruction to an agent
+- Read a state from the facts that decide it, never from a copy or a marker that can be stale: whether a branch is merged from git, not from a label
 
 ## Version control
 <!-- from VersionControlRules in basstler/code_rules/rules/code_quality.py -->
