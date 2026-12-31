@@ -2935,6 +2935,82 @@ class ShardSuite(PathEnumeration):
     """
 
 
+class RuleTextChangeFile(PathEnumeration):
+    """
+    Versions of one module of rules, each a change to :attr:`BASE`.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "rule-text-changes"
+    """
+    The directory holding every one of them.
+    """
+
+    BASE = DIRECTORY / "base.py"
+    """
+    The rules before the change.
+    """
+
+    REWORDED = DIRECTORY / "reworded.py"
+    """
+    Every rule's text changed, one of them around a class it names.
+    """
+
+    ADDED_RULES = DIRECTORY / "added-rules.py"
+    """
+    A rule and a nested section added, neither with a checker.
+    """
+
+    REMOVED_RULE = DIRECTORY / "removed-rule.py"
+    """
+    A rule replaced by one of another name.
+    """
+
+    NEW_CHECKER = DIRECTORY / "new-checker.py"
+    """
+    A checker given to a rule that had none.
+    """
+
+    ADDED_CHECKED_RULE = DIRECTORY / "added-checked-rule.py"
+    """
+    A rule with a checker added.
+    """
+
+    CHANGED_CHECKER = DIRECTORY / "changed-checker.py"
+    """
+    A checker built with another limit.
+    """
+
+    NEW_IMPORT = DIRECTORY / "new-import.py"
+    """
+    A name imported from another module.
+    """
+
+    CHANGED_PARENT = DIRECTORY / "changed-parent.py"
+    """
+    A section nested under another one than before.
+    """
+
+    CHANGED_REFERENCE = DIRECTORY / "changed-reference.py"
+    """
+    A rule naming another class.
+    """
+
+    ADDED_COMPUTED_SECTION = DIRECTORY / "added-computed-section.py"
+    """
+    A section added whose rule is computed.
+    """
+
+    ADDED_METHOD = DIRECTORY / "added-method.py"
+    """
+    A section added with a method no section had.
+    """
+
+    UNPARSABLE = DIRECTORY / "unparsable.txt"
+    """
+    A version that is not valid Python.
+    """
+
+
 class SuiteInstallProgram(PathEnumeration):
     """
     Programs standing in for those that install a suite's environment.
