@@ -9,8 +9,6 @@ from pathlib import Path
 
 from krrood.exceptions import DataclassException
 
-from basstler.git.revision import Revision
-
 
 @dataclass(kw_only=True)
 class FixDoesNotConvergeError(DataclassException, RuntimeError):
@@ -35,24 +33,6 @@ class FixDoesNotConvergeError(DataclassException, RuntimeError):
             "A fix whose replacement still breaks its rule needs correcting; its "
             "examples' tests show which."
         )
-
-
-@dataclass(kw_only=True)
-class UnreadableRevisionError(DataclassException, LookupError):
-    """
-    Raised when a revision a change is read between names no commit.
-    """
-
-    revision: Revision
-    """
-    The revision that was given.
-    """
-
-    def error_message(self) -> str:
-        return f"git cannot read a commit from {str(self.revision)!r}"
-
-    def suggest_correction(self) -> str:
-        return "fetch it, or give a branch or commit this checkout holds"
 
 
 @dataclass(kw_only=True)

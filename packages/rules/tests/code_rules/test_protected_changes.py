@@ -14,16 +14,18 @@ from basstler.code_rules.command_line import (
     CodeRulesExitCode,
     report_protected_changes,
 )
-from basstler.code_rules.exceptions import UnreadableRevisionError
+from basstler.code_rules.locations import ContinuousIntegrationLocation
 from basstler.code_rules.protected_changes import (
     FileOutcome,
     ProtectedChangeDetector,
     ProtectedKind,
 )
+from basstler.exceptions import UnresolvableReferenceError
 from basstler.git.commands import GitCommandRunner
 from basstler.git.revision import UnresolvedRevision
 from basstler.git_option import GitOption
 from basstler.git_subcommand import GitSubcommand
+from basstler_testing.constants.paths import RepositoryLocation
 from basstler_testing.scratch_repository import ScratchRepository
 
 # %% a repository with a base commit and a head commit
@@ -117,6 +119,12 @@ class ChangedRepository:
         """
         self.scratch.commit_everything(message="Change")
 
+    def head_commit(self) -> str:
+        """
+        :return: The hash of ``HEAD``.
+        """
+        return self.scratch.git.run(GitSubcommand.REVISION_PARSE, "HEAD")
+
     def list_changes(self) -> list[ListedChange]:
         """
         :return: What the detector lists from the base to ``HEAD``.
@@ -132,6 +140,41 @@ class ChangedRepository:
             )
             for change in detector.find_changes()
         ]
+
+
+class SubmoduleIgnore(StrEnum):
+    """
+    The ways git is told to leave a submodule's changes out of a diff.
+    """
+
+    SETTING = "diff.ignoreSubmodules"
+    COMMITTED_FILE = ".gitmodules"
+
+    def configure(self, *, repository: ChangedRepository, path: str) -> None:
+        """
+        Have git ignore the submodule at *path* this way.
+        """
+        git = repository.scratch.git
+        if self is SubmoduleIgnore.SETTING:
+            git.run(GitSubcommand.CONFIGURATION, self, "all")
+            return
+        for key, value in (("path", path), ("url", "../library"), ("ignore", "all")):
+            git.run(
+                GitSubcommand.CONFIGURATION,
+                GitOption.FILE,
+                self,
+                f"submodule.library.{key}",
+                value,
+            )
+        git.run(GitSubcommand.ADD, self)
+
+
+class IndexMode(StrEnum):
+    """
+    The mode git's index records an entry with.
+    """
+
+    SUBMODULE = "160000"
 
 
 @pytest.fixture
@@ -175,8 +218,26 @@ def repository(scratch_repository: ScratchRepository) -> ChangedRepository:
         (".claude/settings.json", ProtectedKind.AGENT_INSTRUCTIONS),
         ("packages/shelf/.claude/settings.json", ProtectedKind.AGENT_INSTRUCTIONS),
         ("packages/shelf/pyproject.toml", ProtectedKind.PROJECT_SETTINGS),
-        ("uv.lock", ProtectedKind.DEPENDENCY_LOCK),
+        ("uv.lock", ProtectedKind.DEPENDENCIES),
+        (".python-version", ProtectedKind.DEPENDENCIES),
+        ("docker/requirements-dev.txt", ProtectedKind.DEPENDENCIES),
+        (".gitattributes", ProtectedKind.GIT_ATTRIBUTES),
+        (".claude", ProtectedKind.AGENT_INSTRUCTIONS),
+        ("packages/core/src/basstler/affected_tests.py", ProtectedKind.CI),
+        ("packages/core/src/basstler/suite_reads.py", ProtectedKind.CI),
+        ("packages/core/src/basstler/rule_text_change.py", ProtectedKind.CI),
+        ("packages/github/src/basstler/github/earlier_tests.py", ProtectedKind.CI),
+        ("packages/github/src/basstler/github/actions_usage.py", ProtectedKind.CI),
+        (
+            "packages/github/src/basstler/github/release_label_check.py",
+            ProtectedKind.CI,
+        ),
+        ("plugin/hooks/check-setup.sh", ProtectedKind.CI),
+        ("docker/windows/Dockerfile", ProtectedKind.CI),
+        ("docs/conf.py", ProtectedKind.CI),
         ("packages/shelf/src/shelf.py", None),
+        ("plugin/hooks/basstler.sh", None),
+        ("requirements.md", None),
         ("docs/testing.md", None),
         ("latest/contest.py", None),
     ],
@@ -186,6 +247,16 @@ def test_a_path_is_classified_by_what_it_judges(path: str, kind: ProtectedKind |
     Each protected path has its kind; any other path has none.
     """
     assert ProtectedKind.classify(path=PurePosixPath(path)) is kind
+
+
+@pytest.mark.parametrize("location", list(ContinuousIntegrationLocation))
+def test_every_listed_ci_file_is_in_the_repository(
+    location: ContinuousIntegrationLocation,
+):
+    """
+    A file that moved would otherwise stop being listed without anything failing.
+    """
+    assert (RepositoryLocation.ROOT / location).exists()
 
 
 # %% what happened to them
@@ -307,6 +378,88 @@ def test_a_file_renamed_into_settings_is_listed(repository: ChangedRepository):
     ]
 
 
+def test_a_root_directory_that_becomes_a_link_elsewhere_is_listed(
+    repository: ChangedRepository,
+):
+    """
+    A ``.claude`` that is a link is listed when it is pointed somewhere else.
+    """
+    link = repository.scratch.project_root / ".claude"
+    link.symlink_to("first")
+    repository.commit()
+    repository = replace(repository, base=repository.head_commit())
+    assert repository.list_changes() == []
+
+    link.unlink()
+    link.symlink_to("second")
+    repository.commit()
+
+    assert repository.list_changes() == [
+        ListedChange(
+            path=PurePosixPath(".claude"),
+            kind=ProtectedKind.AGENT_INSTRUCTIONS,
+            outcome=FileOutcome.CHANGED,
+        )
+    ]
+
+
+@pytest.mark.parametrize("ignoring", list(SubmoduleIgnore))
+def test_a_protected_submodule_is_listed_however_git_ignores_it(
+    repository: ChangedRepository, ignoring: SubmoduleIgnore
+):
+    """
+    Neither a setting nor the head's ``.gitmodules`` hides a submodule's change.
+    """
+    git = repository.scratch.git
+    link = "tests/library"
+    first = repository.base
+    git.run(
+        GitSubcommand.UPDATE_INDEX,
+        GitOption.ADD_TO_INDEX,
+        GitOption.CACHE_INFO,
+        f"{IndexMode.SUBMODULE},{first},{link}",
+    )
+    git.run(GitSubcommand.COMMIT, GitOption.QUIET, GitOption.MESSAGE, "Link")
+    repository = replace(repository, base=repository.head_commit())
+    assert repository.list_changes() == []
+
+    ignoring.configure(repository=repository, path=link)
+    git.run(
+        GitSubcommand.UPDATE_INDEX,
+        GitOption.CACHE_INFO,
+        f"{IndexMode.SUBMODULE},{repository.base},{link}",
+    )
+    git.run(GitSubcommand.COMMIT, GitOption.QUIET, GitOption.MESSAGE, "Move")
+
+    assert repository.list_changes() == [
+        ListedChange(
+            path=PurePosixPath(link),
+            kind=ProtectedKind.TEST,
+            outcome=FileOutcome.CHANGED,
+        )
+    ]
+
+
+def test_a_line_break_in_a_name_prints_no_second_entry(
+    repository: ChangedRepository,
+):
+    """
+    A file name cannot pass for an entry of its own.
+    """
+    assert repository.list_changes() == []
+
+    repository.write(path="tests/conftest.py\nadded CI: forged/conftest.py")
+    repository.commit()
+
+    detector = ProtectedChangeDetector.from_revisions(
+        git=repository.scratch.git,
+        base=UnresolvedRevision(expression=repository.base),
+        head=UnresolvedRevision.head,
+    )
+    (change,) = detector.find_changes()
+    assert change.render().splitlines() == [change.render()]
+
+
 # %% where the change is read from
 
 
@@ -368,10 +521,10 @@ def test_a_revision_that_cannot_be_read_is_an_error(
         unreadable: UnresolvedRevision(expression="no-such-branch"),
     }
 
-    with pytest.raises(UnreadableRevisionError) as error:
+    with pytest.raises(UnresolvableReferenceError) as error:
         ProtectedChangeDetector.from_revisions(git=repository.scratch.git, **revisions)
 
-    assert error.value.revision == revisions[unreadable]
+    assert error.value.reference == str(revisions[unreadable])
 
 
 # %% the command

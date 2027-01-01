@@ -74,7 +74,7 @@ class CodeRulesExitCode(ExitCode):
     PROTECTED_CHANGES = 3
     """
     The change touches a file meant to judge it. A revision that cannot be read raises
-    instead, which ends with another status.
+    instead, so the command ends as a failure.
     """
 
 

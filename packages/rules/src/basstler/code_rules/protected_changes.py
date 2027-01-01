@@ -8,16 +8,20 @@ from __future__ import annotations
 from collections.abc import Iterator
 from dataclasses import dataclass, replace
 from enum import StrEnum
+from fnmatch import fnmatchcase
 from pathlib import Path, PurePosixPath
 from typing import Self
 
-from basstler.code_rules.exceptions import UnreadableRevisionError
 from basstler.code_rules.locations import (
     AgentInstructionsFile,
+    ContinuousIntegrationLocation,
+    DependencyFile,
+    GitSettingsFile,
     LinterSettingsFile,
     PytestSettingsFile,
 )
 from basstler.code_rules.ruff_rules import PytestPathPattern
+from basstler.exceptions import UnresolvableReferenceError
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit import GitCommit
 from basstler.git.commit_range import CommitRange, FileChange
@@ -70,9 +74,14 @@ class ProtectedKind(StrEnum):
     A ``pyproject.toml``.
     """
 
-    DEPENDENCY_LOCK = "dependency lock"
+    DEPENDENCIES = "dependencies"
     """
-    The versions that are installed.
+    What says which versions are installed.
+    """
+
+    GIT_ATTRIBUTES = "git attributes"
+    """
+    A ``.gitattributes``, which changes what is checked out and compared.
     """
 
     @classmethod
@@ -87,20 +96,27 @@ class ProtectedKind(StrEnum):
             return cls.LINTER_SETTINGS
         if path.name == ProbedName.PROJECT_SETTINGS:
             return cls.PROJECT_SETTINGS
-        if path.name == WorkspaceLocation.LOCK.name:
-            return cls.DEPENDENCY_LOCK
+        if any(fnmatchcase(path.name, pattern) for pattern in DependencyFile):
+            return cls.DEPENDENCIES
+        if path.name == GitSettingsFile.ATTRIBUTES:
+            return cls.GIT_ATTRIBUTES
         if (
             path.name in set(AgentInstructionsFile)
-            or ProjectLocation.CLAUDE_CODE_DIRECTORY.name in path.parent.parts
+            or ProjectLocation.CLAUDE_CODE_DIRECTORY.name in path.parts
         ):
             return cls.AGENT_INSTRUCTIONS
         if path.name == ProjectLocation.PLAYBOOK.name or path.is_relative_to(
             WorkspaceLocation.CODE_RULES.parent.as_posix()
         ):
             return cls.CODE_RULES
-        if path.is_relative_to(
-            WholeRunLocation.ACTIONS.as_posix()
-        ) or path.is_relative_to(WholeRunLocation.SCRIPTS.as_posix()):
+        if any(
+            path.is_relative_to(location.as_posix())
+            for location in (
+                WholeRunLocation.ACTIONS,
+                WholeRunLocation.SCRIPTS,
+                *ContinuousIntegrationLocation,
+            )
+        ):
             return cls.CI
         if path.is_relative_to(
             WorkspaceLocation.TEST_SUPPORT.as_posix()
@@ -164,9 +180,13 @@ class ProtectedChange:
         :return: The entry as one line.
         """
         entry = f"{self.outcome} {self.kind}: {self.file.path.as_posix()}"
-        if self.file.previous_path is None:
-            return entry
-        return f"{entry} (was {self.file.previous_path.as_posix()})"
+        if self.file.previous_path is not None:
+            entry = f"{entry} (was {self.file.previous_path.as_posix()})"
+        # A line break or another control character in a name is printed escaped.
+        return "".join(
+            character if character.isprintable() else ascii(character)[1:-1]
+            for character in entry
+        )
 
 
 # %% reading them from a change
@@ -192,7 +212,7 @@ class ProtectedChangeDetector:
         :param base: What the change is meant to go into.
         :param head: What carries the change.
         :return: A detector of what *head* changes since its merge base with *base*.
-        :raises UnreadableRevisionError: When either names no commit.
+        :raises UnresolvableReferenceError: When either names no commit.
         :raises GitCommandFailed: When the two share no history.
         """
         top_level = git.run(GitSubcommand.REVISION_PARSE, GitOption.TOP_LEVEL)
@@ -211,11 +231,11 @@ class ProtectedChangeDetector:
     def read_commit(*, git: GitCommandRunner, revision: Revision) -> GitCommit:
         """
         :return: The commit *revision* names.
-        :raises UnreadableRevisionError: When it names none.
+        :raises UnresolvableReferenceError: When it names none.
         """
         commit = git.commit_or_none(revision=revision)
         if commit is None:
-            raise UnreadableRevisionError(revision=revision)
+            raise UnresolvableReferenceError(reference=str(revision))
         return commit
 
     def find_changes(self) -> Iterator[ProtectedChange]:

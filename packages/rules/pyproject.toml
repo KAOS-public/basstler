@@ -53,7 +53,10 @@ packages = ["src/basstler"]
 paths = [
     "AGENTS.md",
     "basstler_playbook.py",
+    "docker",
+    "docs/conf.py",
     "packages",
+    "plugin/hooks/check-setup.sh",
     "scripts",
     "tests",
 ]

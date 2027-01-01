@@ -283,6 +283,11 @@ class GitOption(StrEnum):
     Lists only paths, without their modes, objects or stages.
     """
 
+    NO_IGNORED_SUBMODULES = "--ignore-submodules=none"
+    """
+    Compares every submodule, whatever the settings and ``.gitmodules`` say to ignore.
+    """
+
     NAME_STATUS = "--name-status"
     """
     Lists each changed path with the letter of its kind of change.

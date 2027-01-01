@@ -9,11 +9,15 @@ from pathlib import Path
 
 from basstler.locations import (
     INSTALLED_PACKAGE,
+    BasstlerRepositoryFile,
+    BasstlerRepositoryLocation,
     InstructionsTemplateFile,
     PackageFile,
     ProjectFile,
     ProjectLocation,
+    PluginLocation,
     ShippedPath,
+    WorkspaceLocation,
 )
 from basstler.suite_reads import ProbedName
 
@@ -85,6 +89,24 @@ class LinterSettingsFile(StrEnum):
     PYLINT = ".pylintrc"
 
 
+class DependencyFile(StrEnum):
+    """
+    The patterns of the files that say which versions are installed.
+    """
+
+    LOCK = WorkspaceLocation.LOCK.name
+    PYTHON_VERSION = ".python-version"
+    REQUIREMENTS = "requirements*.txt"
+
+
+class GitSettingsFile(StrEnum):
+    """
+    The files in a repository that change how git treats the others.
+    """
+
+    ATTRIBUTES = ".gitattributes"
+
+
 class AgentInstructionsFile(StrEnum):
     """
     The files stating rules to agents, in any directory.
@@ -93,3 +115,30 @@ class AgentInstructionsFile(StrEnum):
     AGENTS = ProjectLocation.AGENTS_INSTRUCTIONS.name
     CLAUDE = "CLAUDE.md"
     LOCAL_CLAUDE = ProjectLocation.LOCAL_INSTRUCTIONS.name
+
+
+class ContinuousIntegrationLocation(BasstlerRepositoryFile):
+    """
+    What basstler's own CI runs to judge a change, outside its workflows and scripts.
+    """
+
+    AFFECTED_TESTS = (
+        WorkspaceLocation.PACKAGES
+        / "core"
+        / WorkspaceLocation.PACKAGE_SOURCE
+        / "affected_tests.py"
+    )
+    SUITE_READS = AFFECTED_TESTS.with_name("suite_reads.py")
+    RULE_TEXT_CHANGE = AFFECTED_TESTS.with_name("rule_text_change.py")
+    EARLIER_TESTS = (
+        WorkspaceLocation.PACKAGES
+        / "github"
+        / WorkspaceLocation.PACKAGE_SOURCE
+        / "github"
+        / "earlier_tests.py"
+    )
+    ACTIONS_USAGE = EARLIER_TESTS.with_name("actions_usage.py")
+    RELEASE_LABEL_CHECK = EARLIER_TESTS.with_name("release_label_check.py")
+    SETUP_CHECK = BasstlerRepositoryLocation.PLUGIN / PluginLocation.SETUP_CHECK_SCRIPT
+    WINDOWS_IMAGE = Path("docker") / "windows"
+    DOCUMENTATION_SETTINGS = BasstlerRepositoryLocation.DOCUMENTATION / "conf.py"
