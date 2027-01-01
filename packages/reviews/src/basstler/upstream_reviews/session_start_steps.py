@@ -1,6 +1,6 @@
 """
-What a session start does for upstream reviews: keep the fork's Action at the release
-the session runs.
+What a session start does for upstream reviews: keep the fork's Action from falling
+behind the release the session runs.
 """
 
 from __future__ import annotations
@@ -58,11 +58,19 @@ class ActionLine(StrEnum):
     The Action already runs the session's release.
     """
 
+    NEWER = (
+        "runs {installed_release}, newer than {release}, the release this session runs "
+        "- left as it is"
+    )
+    """
+    A session on a newer release brought the Action to it.
+    """
+
     UPDATED = (
         "brought from {previous_release} to {release}, the release this session runs"
     )
     """
-    The Action ran another release, and now runs the session's.
+    The Action ran something else, and now runs the session's release.
     """
 
     UPDATE_REFUSED = (
@@ -80,7 +88,8 @@ class ActionLine(StrEnum):
 @dataclass(frozen=True, kw_only=True)
 class UpstreamReviewsActionUpdate(SessionStartStep):
     """
-    Brings an Action the fork already has to the release the session runs.
+    Brings an Action the fork already has to the release the session runs, unless it runs
+    a newer one.
     """
 
     @classproperty
@@ -127,20 +136,24 @@ class UpstreamReviewsActionUpdate(SessionStartStep):
         :param branch: The fork's Action branch.
         :return: What the Action ran, and runs now.
         """
-        state, installed = installation.state(branch=branch)
+        update = installation.update(branch=branch)
         release = installation.branch_or_tag
-        if state is InstallationState.MISSING:
+        if update.state is InstallationState.MISSING:
             return StepReport(line=ActionLine.NOT_INSTALLED)
-        if state is InstallationState.CURRENT:
+        if update.state is InstallationState.CURRENT:
             return StepReport(line=ActionLine.CURRENT.format(release=release))
+        if update.state is InstallationState.NEWER:
+            return StepReport(
+                line=ActionLine.NEWER.format(
+                    installed_release=update.installed, release=release
+                )
+            )
         line = (
-            ActionLine.UPDATED
-            if installation.push_to(branch=branch).succeeded
-            else ActionLine.UPDATE_REFUSED
+            ActionLine.UPDATED if update.push.succeeded else ActionLine.UPDATE_REFUSED
         )
         return StepReport(
             line=line.format(
-                previous_release=installed or state,
+                previous_release=update.installed or update.state,
                 release=release,
                 interpreter=sys.executable,
                 install_command=ActionBranch.install_module_options(

@@ -6,10 +6,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import shlex
 from pathlib import Path
 
 import pytest
 
+from basstler.bash import LocatedProgram
+from basstler.git.commit import GitCommit
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.branch_pull_request import BranchPullRequest
 from basstler.github.states import CombinedCheckState
 from basstler.github.tooling_labels import GitHubLabel
@@ -29,6 +33,7 @@ from basstler.maintenance.upstream_pull_request_synchronization import (
     UpstreamPullRequestSynchronizationAction,
     UpstreamPullRequestSynchronizationChange,
 )
+from basstler.pull_request_stack.restack import UnmovedLocalCopy
 from basstler.stack.checkout import ForkRefresh
 from basstler.stack.model import (
     PullRequest,
@@ -37,6 +42,7 @@ from basstler.stack.model import (
     SkipReason,
     Stack,
 )
+from basstler.git_option import GitOption
 from basstler.git.commands import IntegrationStrategy
 
 from basstler_testing.constants.paths import DatasetLocation
@@ -317,6 +323,38 @@ def test_a_reported_branch_names_its_files_the_session_addressed_and_the_comment
     assert entry.endswith(f"[comment]({comment})")
 
 
+def test_a_local_copy_left_as_it_was_is_named_with_why_and_the_command():
+    """
+    The branch is published, so nothing else tells its owner the copy here is behind.
+    """
+    copy = UnmovedLocalCopy(
+        reason="it is checked out in 'a-worktree'",
+        moving_command=(
+            GitSubcommand.REBASE,
+            GitOption.ONTO,
+            "new",
+            "old",
+            StackBranch.CHILD,
+        ),
+    )
+    report = MaintenanceReport(
+        restacked=(
+            an_outcome(StackBranch.PARENT, RestackOutcome.PUSHED),
+            an_outcome(
+                StackBranch.CHILD, RestackOutcome.PUSHED, unmoved_local_copy=copy
+            ),
+        )
+    )
+
+    entries = section_of(
+        FinishSummary(report=report, stack=a_titled_stack()).to_markdown(),
+        FinishSummaryHeading.UNMOVED_LOCAL_COPIES,
+    )
+
+    assert entries == [f"- `{StackBranch.CHILD}`: {copy.explanation}"]
+    assert shlex.join([LocatedProgram.GIT, *copy.moving_command]) in copy.explanation
+
+
 def test_each_upstream_review_refresh_names_its_pull_request():
     """
     Each upstream review refresh names its pull request.
@@ -424,7 +462,11 @@ def test_restacked_branches_are_counted_rather_than_listed():
     report = MaintenanceReport(
         restacked=(
             an_outcome(StackBranch.PARENT, RestackOutcome.UP_TO_DATE),
-            an_outcome(StackBranch.CHILD, RestackOutcome.PUSHED, pushed_commit="abc"),
+            an_outcome(
+                StackBranch.CHILD,
+                RestackOutcome.PUSHED,
+                pushed_commit=GitCommit(object_hash="abc"),
+            ),
         )
     )
 
@@ -511,7 +553,7 @@ def test_a_refused_fast_forward_is_explained():
             outcome=FastForwardOutcome.REFUSED_NOT_FAST_FORWARD,
             upstream_reference="upstream/main",
             fork_reference="origin/main",
-            commit="a-commit",
+            commit=GitCommit(object_hash="a-commit"),
             explanation=explanation,
         )
     )

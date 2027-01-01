@@ -34,6 +34,7 @@ from basstler.regular_expression import (
 from basstler.render_common import create_template_environment
 from basstler.session_tool import SessionTool
 from basstler.text_file import TextFile
+from basstler.yaml_text import YAMLText
 
 
 class MarkdownMarkup(StrEnum):
@@ -100,6 +101,11 @@ class ProcedureStep(StrEnum):
     Drafting what the work will change.
     """
 
+    OPENING = "Opening the pull request"
+    """
+    Publishing the work's branch and its draft pull request before the first edit.
+    """
+
     CARRYING_OUT = "Carrying it out"
     """
     Changing, recording and publishing the work.
@@ -120,7 +126,7 @@ class StepHeadingGroup(StrEnum):
 # %% skills
 
 
-class SessionSkill:
+class SessionSkill(Mixin):
     """
     A skill a Claude Code session can run, named after its class: its topic followed by
     ``Skill``.
@@ -426,6 +432,7 @@ class SkillInstructions(GeneratedFile):
         )
         return template.render(
             skill=self.skill,
+            description=YAMLText(text=self.skill.description),
             markup=MarkdownMarkup,
             base_instructions_link=self.base_instructions_link,
             part_sections=self.part_sections,

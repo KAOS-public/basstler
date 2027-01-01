@@ -20,13 +20,14 @@ from basstler.plan_site.cards import ItemCard, TrackSection
 from basstler.plan_site.plan_page import PlanPage
 from basstler_testing.fixture_plans import (
     PLAN_UNDER_TEST_ID,
+    PLAN_UNDER_TEST_REPOSITORY,
     ForeignItemId,
     foreign_reference,
 )
 from basstler_testing.manifest_builders import ITEM_SOURCE
 
 from .plan_page_builders import (
-    STYLESHEET_URL,
+    SampleSiteAssets,
     a_renderer_carding_one_item,
     item,
     make_renderer,
@@ -49,7 +50,7 @@ def test_render_wires_an_item_into_its_wave_and_track_sections():
         items=[item("a", ItemStatus.NOT_STARTED)],
     )
     renderer = PlanPage(
-        stylesheet_url=STYLESHEET_URL,
+        site_assets=SampleSiteAssets.SAMPLE_SITE.value,
         plan=plan,
         roadmap_text="",
         live_pull_requests=LivePullRequests(),
@@ -81,7 +82,7 @@ def test_render_shows_placeholder_for_a_track_with_no_items():
         items=[],
     )
     renderer = PlanPage(
-        stylesheet_url=STYLESHEET_URL,
+        site_assets=SampleSiteAssets.SAMPLE_SITE.value,
         plan=plan,
         roadmap_text="",
         live_pull_requests=LivePullRequests(),
@@ -127,7 +128,7 @@ def test_render_shows_pull_request_link_when_item_has_one():
     Render shows pull request link when item has one.
     """
     pull_requests_by_repository = {
-        "owner/repo": {
+        PLAN_UNDER_TEST_REPOSITORY: {
             "5": PullRequestRecord(state=RestPullRequestState.OPEN, draft=False)
         }
     }
@@ -141,7 +142,7 @@ def test_render_shows_pull_request_link_when_item_has_one():
         items=[item("a", ItemStatus.IN_PROGRESS, pull_request_number=5)],
     )
     renderer = PlanPage(
-        stylesheet_url=STYLESHEET_URL,
+        site_assets=SampleSiteAssets.SAMPLE_SITE.value,
         plan=plan,
         roadmap_text="",
         live_pull_requests=LivePullRequests(
@@ -158,7 +159,7 @@ def test_render_shows_ready_to_review_section_last_in_the_sidebar():
     Render shows ready to review section last in the sidebar.
     """
     pull_requests_by_repository = {
-        "owner/repo": {
+        PLAN_UNDER_TEST_REPOSITORY: {
             "5": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
         }
     }
@@ -176,7 +177,7 @@ def test_render_shows_ready_to_review_section_last_in_the_sidebar():
         ],
     )
     renderer = PlanPage(
-        stylesheet_url=STYLESHEET_URL,
+        site_assets=SampleSiteAssets.SAMPLE_SITE.value,
         plan=plan,
         roadmap_text="",
         live_pull_requests=LivePullRequests(
@@ -201,7 +202,7 @@ def test_render_hides_done_items_by_default_with_a_sidebar_toggle():
         items=[item("a", ItemStatus.DONE)],
     )
     renderer = PlanPage(
-        stylesheet_url=STYLESHEET_URL,
+        site_assets=SampleSiteAssets.SAMPLE_SITE.value,
         plan=plan,
         roadmap_text="",
         live_pull_requests=LivePullRequests(),
@@ -285,7 +286,7 @@ def page_carding(card_item: Item) -> str:
     )
     return (
         PlanPage(
-            stylesheet_url=STYLESHEET_URL,
+            site_assets=SampleSiteAssets.SAMPLE_SITE.value,
             plan=plan,
             roadmap_text="",
             live_pull_requests=LivePullRequests(),
@@ -351,7 +352,7 @@ def test_render_gives_each_item_card_a_stable_id_anchor():
         items=[item("a", ItemStatus.NOT_STARTED)],
     )
     renderer = PlanPage(
-        stylesheet_url=STYLESHEET_URL,
+        site_assets=SampleSiteAssets.SAMPLE_SITE.value,
         plan=plan,
         roadmap_text="",
         live_pull_requests=LivePullRequests(),
@@ -377,7 +378,7 @@ def test_render_links_a_ready_to_start_sidebar_entry_to_its_item_card():
         ],
     )
     renderer = PlanPage(
-        stylesheet_url=STYLESHEET_URL,
+        site_assets=SampleSiteAssets.SAMPLE_SITE.value,
         plan=plan,
         roadmap_text="",
         live_pull_requests=LivePullRequests(),
@@ -393,7 +394,7 @@ def test_render_links_a_drift_sidebar_entry_to_its_item_card():
     Render links a drift sidebar entry to its item card.
     """
     pull_requests_by_repository = {
-        "owner/repo": {
+        PLAN_UNDER_TEST_REPOSITORY: {
             "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=False)
         }
     }
@@ -407,7 +408,7 @@ def test_render_links_a_drift_sidebar_entry_to_its_item_card():
         items=[item("a", ItemStatus.DONE, pull_request_number=1)],
     )
     renderer = PlanPage(
-        stylesheet_url=STYLESHEET_URL,
+        site_assets=SampleSiteAssets.SAMPLE_SITE.value,
         plan=plan,
         roadmap_text="",
         live_pull_requests=LivePullRequests(

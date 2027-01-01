@@ -16,6 +16,7 @@ from basstler.upstream_reviews.exceptions import ForkPullRequestNotFound
 # %% the target
 
 
+@dataclass(frozen=True, kw_only=True)
 class ForkPullRequestTarget(ABC):
     """
     A fork pull request a command names, by its number or as the open one of its branch.

@@ -11,6 +11,13 @@ import pytest
 
 from basstler.exceptions import UnresolvableReferenceError
 from basstler.git.commands import GitCommandFailed
+from basstler.git_option import GitOption
+from basstler.git_reference import ReferenceNamespace
+from basstler.git_subcommand import (
+    GitSubcommand,
+    RemoteAction,
+    RemoteSubcommand,
+)
 from basstler.stack.checkout import CurrentCheckout, ForkRefresh, LandedBranches
 
 from basstler_testing.constants.stack import RemoteName, StackBranch
@@ -45,9 +52,12 @@ def land_upstream(checkout: ForkCheckout, branch: str) -> None:
     :param branch: The fork branch to land.
     """
     checkout.run_git(
-        "push", "--quiet", RemoteName.UPSTREAM, f"{branch}:{UPSTREAM_BASE}"
+        RemoteSubcommand.PUSH,
+        GitOption.QUIET,
+        RemoteName.UPSTREAM,
+        f"{branch}:{UPSTREAM_BASE}",
     )
-    checkout.run_git("fetch", "--quiet", RemoteName.UPSTREAM)
+    checkout.run_git(RemoteSubcommand.FETCH, GitOption.QUIET, RemoteName.UPSTREAM)
 
 
 def test_a_branch_the_upstream_lacks_has_not_landed(fork_with_a_branch: ForkCheckout):
@@ -158,8 +168,8 @@ def test_containment_refuses_a_branch_whose_reference_does_not_resolve(
     with pytest.raises(UnresolvableReferenceError) as refusal:
         is_contained_by(StackBranch.CHILD, StackBranch.PARENT)
 
-    assert refusal.value.reference == make_configuration().reference_on_fork(
-        name=StackBranch.CHILD
+    assert refusal.value.reference == str(
+        make_configuration().reference_on_fork(name=StackBranch.CHILD)
     )
 
 
@@ -174,7 +184,11 @@ def forget_the_fork_branch(checkout: ForkCheckout, branch: str) -> None:
     :param checkout: The scratch fork.
     :param branch: The fork branch to forget locally.
     """
-    checkout.run_git("update-ref", "-d", f"refs/remotes/{RemoteName.ORIGIN}/{branch}")
+    checkout.run_git(
+        GitSubcommand.UPDATE_REFERENCE,
+        GitOption.DELETE_REFERENCE,
+        f"{ReferenceNamespace.REMOTE_BRANCHES}/{RemoteName.ORIGIN}/{branch}",
+    )
 
 
 def test_a_landed_branch_is_found_though_the_board_also_names_a_branch_the_fork_lost(
@@ -194,6 +208,55 @@ def test_a_landed_branch_is_found_though_the_board_also_names_a_branch_the_fork_
     assert LandedBranches.from_checkout(configuration=configuration).contains(
         name=StackBranch.PARENT
     )
+
+
+def test_a_landed_branch_is_found_in_a_clone_following_only_the_base(
+    fork_with_a_branch: ForkCheckout,
+):
+    """
+    Refreshing reaches every branch the board names, not only those the clone follows.
+    """
+    land_upstream(fork_with_a_branch, StackBranch.PARENT)
+    forget_the_fork_branch(fork_with_a_branch, StackBranch.PARENT)
+    fork_with_a_branch.follow_only_the_base()
+    configuration = make_configuration()
+
+    CurrentCheckout.fetch(configuration=configuration, branches=[StackBranch.PARENT])
+
+    assert LandedBranches.from_checkout(configuration=configuration).contains(
+        name=StackBranch.PARENT
+    )
+
+
+def test_refreshing_a_clone_following_only_the_base_reads_a_rewritten_branch(
+    fork_with_a_branch: ForkCheckout,
+):
+    """
+    A branch rewritten on the fork is read where it is now, not refused.
+    """
+    fork_with_a_branch.follow_only_the_base()
+    fork_with_a_branch.run_git(
+        GitSubcommand.COMMIT,
+        GitOption.QUIET,
+        GitOption.AMEND,
+        GitOption.MESSAGE,
+        "rewritten",
+    )
+    fork_with_a_branch.run_git(
+        RemoteSubcommand.PUSH,
+        GitOption.QUIET,
+        GitOption.FORCE,
+        RemoteName.ORIGIN,
+        StackBranch.PARENT,
+    )
+
+    CurrentCheckout.fetch(
+        configuration=make_configuration(), branches=[StackBranch.PARENT]
+    )
+
+    assert fork_with_a_branch.published_commit(
+        remote=RemoteName.ORIGIN, branch=StackBranch.PARENT
+    ) == fork_with_a_branch.commit_on_the_fork(branch=StackBranch.PARENT)
 
 
 def test_refreshing_names_the_branches_the_fork_does_not_have(
@@ -230,7 +293,10 @@ def test_refreshing_fails_when_the_fork_cannot_be_reached(
     Refreshing fails when the fork cannot be reached.
     """
     fork_with_a_branch.run_git(
-        "remote", "set-url", RemoteName.ORIGIN, (tmp_path / "gone.git").as_uri()
+        GitSubcommand.REMOTE,
+        RemoteAction.SET_URL,
+        RemoteName.ORIGIN,
+        (tmp_path / "gone.git").as_uri(),
     )
 
     with pytest.raises(GitCommandFailed):
@@ -246,7 +312,10 @@ def test_refreshing_fails_when_the_upstream_cannot_be_reached(
     Refreshing fails when the upstream cannot be reached.
     """
     fork_with_a_branch.run_git(
-        "remote", "set-url", RemoteName.UPSTREAM, (tmp_path / "gone.git").as_uri()
+        GitSubcommand.REMOTE,
+        RemoteAction.SET_URL,
+        RemoteName.UPSTREAM,
+        (tmp_path / "gone.git").as_uri(),
     )
 
     with pytest.raises(GitCommandFailed):
@@ -262,7 +331,9 @@ def test_listing_landed_branches_fails_when_the_upstream_base_was_never_fetched(
     Listing landed branches fails when the upstream base was never fetched.
     """
     fork_with_a_branch.run_git(
-        "update-ref", "-d", f"refs/remotes/{RemoteName.UPSTREAM}/{UPSTREAM_BASE}"
+        GitSubcommand.UPDATE_REFERENCE,
+        GitOption.DELETE_REFERENCE,
+        f"{ReferenceNamespace.REMOTE_BRANCHES}/{RemoteName.UPSTREAM}/{UPSTREAM_BASE}",
     )
 
     with pytest.raises(GitCommandFailed):

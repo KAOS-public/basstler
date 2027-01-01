@@ -50,9 +50,10 @@ class HookCommand(ABC):
     @classproperty
     def plugin_root_placeholder(cls) -> str:
         """
-        What Claude Code replaces with the plugin's root in a hook's command.
+        What Claude Code replaces with the plugin's root in a hook's command, quoted so
+        a root holding a space stays one word.
         """
-        return f"${{{ClaudeCodeVariable.PLUGIN_ROOT}}}"
+        return f'"${{{ClaudeCodeVariable.PLUGIN_ROOT}}}"'
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -153,9 +154,9 @@ class StopHook(HookDefinition):
 
 
 @dataclass(frozen=True, kw_only=True)
-class PreToolUseHook(HookDefinition):
+class ToolCallHook(HookDefinition, ABC):
     """
-    A hook that runs before a tool call, and may allow, ask about or deny it.
+    A hook that runs on the calls of some tools.
     """
 
     matcher: str | None = None
@@ -169,10 +170,6 @@ class PreToolUseHook(HookDefinition):
     call the matcher lets through.
     """
 
-    @classproperty
-    def event(cls) -> HookEvent:
-        return HookEvent.PRE_TOOL_USE
-
     @property
     def matcher_group(self) -> HookMatcherGroup:
         """
@@ -181,6 +178,28 @@ class PreToolUseHook(HookDefinition):
         """
         handler = HookHandler(self.command.command_line, self.condition)
         return HookMatcherGroup((handler,), self.matcher)
+
+
+@dataclass(frozen=True, kw_only=True)
+class PreToolUseHook(ToolCallHook):
+    """
+    A hook that runs before a tool call, and may allow, ask about or deny it.
+    """
+
+    @classproperty
+    def event(cls) -> HookEvent:
+        return HookEvent.PRE_TOOL_USE
+
+
+@dataclass(frozen=True, kw_only=True)
+class PostToolUseHook(ToolCallHook):
+    """
+    A hook that runs after a tool call that did not fail.
+    """
+
+    @classproperty
+    def event(cls) -> HookEvent:
+        return HookEvent.POST_TOOL_USE
 
 
 # %% the hook registrations file

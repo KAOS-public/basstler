@@ -5,8 +5,15 @@ Markdown code blocks: their fences, the languages they name and their indentatio
 from __future__ import annotations
 
 from enum import StrEnum
+from itertools import groupby
 
 from basstler.class_property import classproperty
+
+MAXIMUM_FENCE_LENGTH = 255
+"""
+The most characters GitHub counts in a fence: a longer one is read as this long, so a
+line of this many inside the block already closes it.
+"""
 
 # %% what marks a block
 
@@ -25,6 +32,24 @@ class CodeFenceMark(StrEnum):
     """
     Three tildes.
     """
+
+    def enclosing(self, *, content: str) -> str:
+        """
+        >>> CodeFenceMark.BACKTICKS.enclosing(content="Run `ls`:\\n````\\nls\\n````")
+        '`````'
+
+        :param content: The text of a code block.
+        :return: The fence the block is put between, which nothing in the text closes.
+        """
+        longest_run = max(
+            (
+                len(list(run))
+                for character, run in groupby(content)
+                if character == self[0]
+            ),
+            default=0,
+        )
+        return self[0] * max(len(self), longest_run + 1)
 
 
 class CodeIndentation(StrEnum):

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import builtins
 import io
+import subprocess
 from collections.abc import Iterator
 from dataclasses import dataclass
 from encodings import normalize_encoding
@@ -208,6 +209,7 @@ class ModeLetter(StrEnum):
 # %% the fix
 
 
+@dataclass(frozen=True, kw_only=True)
 class UTF8EncodingFix(KeywordArgumentFix):
     """
     Names UTF-8 as the encoding, in place of the :mod:`subprocess` text switch where the
@@ -234,6 +236,7 @@ class UTF8EncodingFix(KeywordArgumentFix):
 # %% the patterns
 
 
+@dataclass(frozen=True, kw_only=True)
 class NonEncodingArgument(CodePattern):
     """
     An argument that is not the encoding.
@@ -249,6 +252,7 @@ class NonEncodingArgument(CodePattern):
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class ConstantPositionalArgument(CodePattern):
     """
     A positional argument given a constant, as :meth:`pathlib.Path.open` is.
@@ -268,6 +272,7 @@ class ConstantPositionalArgument(CodePattern):
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class OutputDecoder(CodePattern):
     """
     One of :class:`OutputDecodingFunction`, whichever way the file imports it, or a
@@ -288,6 +293,7 @@ class OutputDecoder(CodePattern):
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class SubprocessTextSwitch(CodePattern):
     """
     A call of a :mod:`subprocess` function that decodes its output in the locale
@@ -328,6 +334,7 @@ class SubprocessTextSwitch(CodePattern):
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class SubprocessErrorHandling(CodePattern):
     """
     A call of a :mod:`subprocess` function that decodes its output in the locale
@@ -365,6 +372,7 @@ class SubprocessErrorHandling(CodePattern):
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class CompressedFileOpener(CodePattern):
     """
     One of :class:`CompressedFileFunction`, whichever way the file imports it.
@@ -383,6 +391,7 @@ class CompressedFileOpener(CodePattern):
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class OtherEncoding(CodePattern):
     """
     A call that names an encoding other than UTF-8, or that names :data:`None` for a
@@ -455,6 +464,7 @@ class OtherEncoding(CodePattern):
         return aliases.get(normalized_name, normalized_name) not in NAMES_OF_UTF_8
 
 
+@dataclass(frozen=True, kw_only=True)
 class UnpackedArgument(CodePattern):
     """
     An argument that unpacks others.
@@ -468,6 +478,7 @@ class UnpackedArgument(CodePattern):
         return matchers.Arg(star=matchers.DoesNotMatch(""))
 
 
+@dataclass(frozen=True, kw_only=True)
 class CompressedTextOpen(CodePattern):
     """
     A call of one of :class:`CompressedFileFunction` in text mode that names no
@@ -510,6 +521,7 @@ class CompressedTextOpen(CodePattern):
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class OpenFunctionCall(CodePattern):
     """
     A call of the function :func:`open`, also by its name in :mod:`io` or :mod:`builtins`.
@@ -581,6 +593,7 @@ class OpenFunctionCall(CodePattern):
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class OpenMethodCall(CodePattern):
     """
     A call of a method named as :meth:`pathlib.Path.open` is.
@@ -648,6 +661,7 @@ class OpenInMode:
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class BinaryOpen(CodePattern):
     """
     A call that opens a file in a binary mode it writes out.
@@ -663,6 +677,7 @@ class BinaryOpen(CodePattern):
         return OpenInMode(mode=ModeLetter.BINARY.matcher).matcher
 
 
+@dataclass(frozen=True, kw_only=True)
 class TextOpen(CodePattern):
     """
     A call that opens a file in a mode that asks for text by its letter.
@@ -676,6 +691,7 @@ class TextOpen(CodePattern):
         return OpenInMode(mode=ModeLetter.TEXT.matcher).matcher
 
 
+@dataclass(frozen=True, kw_only=True)
 class ComputedModeOpen(CodePattern):
     """
     A call that opens a file in a mode the code computes, which may be a binary one.
@@ -697,6 +713,7 @@ class ComputedModeOpen(CodePattern):
         return OpenInMode(mode=computed).matcher
 
 
+@dataclass(frozen=True, kw_only=True)
 class FileOpen(CodePattern):
     """
     A call of :func:`open`, or of a method named so that is given nothing but constants
@@ -742,6 +759,7 @@ class FileOpen(CodePattern):
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class PathReadOrWrite(CodePattern):
     """
     A call of ``read_text`` or ``write_text`` that names no encoding.
@@ -763,6 +781,7 @@ class PathReadOrWrite(CodePattern):
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class PositionalEncoding(CodePattern):
     """
     A call that passes its encoding by position: the fourth argument of :func:`open`,
@@ -798,6 +817,7 @@ class PositionalEncoding(CodePattern):
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class TextFunctionReference(CodePattern):
     """
     A name of a function that certainly takes an encoding.
@@ -818,6 +838,7 @@ class TextFunctionReference(CodePattern):
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class LocaleTextCall(CodePattern):
     """
     A call that reads or writes text without naming UTF-8 as its encoding.
@@ -891,6 +912,15 @@ class LocaleEncodingChecker(FixableChecker[CallLackingKeywordArgument]):
     Finds calls reading or writing text without naming UTF-8 as its encoding: file reads and
     writes, files opened in text mode, and :mod:`subprocess` calls decoding their output.
     """
+
+    @classproperty
+    @override
+    def required_texts(cls) -> tuple[str, ...]:
+        """
+        :attr:`CodeRuleChecker.required_texts`: the names of the functions
+        and of the :mod:`subprocess` module.
+        """
+        return (*TextFunction, subprocess.__name__)
 
     @classproperty
     def fix(cls) -> CodeFix[CallLackingKeywordArgument]:

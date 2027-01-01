@@ -48,6 +48,11 @@ class SummaryLine(StrEnum):
     Whether every module and skill the personal notes name is still shipped.
     """
 
+    LOCAL_SETTINGS = "local settings"
+    """
+    Whether the personal settings were copied into the clone.
+    """
+
     UNSAVED_EDITS = "unsaved edits"
     """
     Where a copy of a CLAUDE.local.md that may hold unsaved edits is.
@@ -169,6 +174,11 @@ class SummaryMessage(StrEnum):
     The URL in origin's pointer holds a credential.
     """
 
+    NOTES_REPOSITORY_POINTER_NOT_CHECKED = "notes_repository_line_not_checked"
+    """
+    Origin stayed silent, so neither its notes nor its pointer was read.
+    """
+
     PLAN_NOT_APPLICABLE = "plan_line_not_applicable"
     """
     The branch is one no plan item could ever track.
@@ -219,30 +229,24 @@ class SummaryMessage(StrEnum):
     Some items of the branch's plan carry none, named for the session to set.
     """
 
-    CITED_NAMES_CURRENT = "cited_names_line_current"
-    """
-    Every module and skill the notes name is shipped.
-    """
-
-    CITED_NAMES_STALE = "cited_names_line_stale"
-    """
-    The heading above the indented rows naming each name the notes cite that is no
-    longer shipped.
-    """
-
     CITED_NAMES_NOT_CHECKED = "cited_names_line_not_checked"
     """
     The module reading the notes did not run.
     """
 
-    NO_NOTES_TO_CITE_NAMES = "cited_names_line_no_notes"
-    """
-    There are no personal notes to read names from.
-    """
-
     NOTES_NOT_REACHED = "notes_line_not_reached"
     """
     The notes branch could not be fetched from a repository this session cannot reach.
+    """
+
+    NOTES_NO_ANSWER = "notes_line_no_answer"
+    """
+    The notes' remote stayed silent, and no session start had read the notes before.
+    """
+
+    NOTES_NO_ANSWER_EARLIER_NOTES = "notes_line_no_answer_earlier_notes"
+    """
+    The notes' remote stayed silent, and the notes an earlier session start read stay.
     """
 
     LOCAL_INSTRUCTIONS_COPIED = "unsaved_edits_line_copied"

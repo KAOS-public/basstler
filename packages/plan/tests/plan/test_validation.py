@@ -25,6 +25,7 @@ from basstler.plan.exceptions import (
     ExperimentQuestionNotText,
     ExperimentWithoutQuestions,
     ItemDependsOnOwnPlan,
+    ItemWithoutIdentifier,
     MalformedDependencyReference,
     MalformedExperiment,
     MalformedHandoverRecord,
@@ -150,6 +151,48 @@ def test_validation_rejects_duplicate_item_ids():
         p for p in error.value.problems if isinstance(p, DuplicateItemId)
     ]
     assert duplicate_problems == [DuplicateItemId(duplicate_identifiers=["a"])]
+
+
+def test_validation_names_the_place_of_every_item_with_neither_id_nor_branch():
+    """
+    Nothing else can name such an item, so the problem says which one of the list it is.
+    """
+    named = manifest_item("a")
+    nameless = manifest_item("b", branch=None)
+    del nameless[ManifestKey.IDENTIFIER.key]
+    manifest = minimal_plan(
+        items=[
+            named,
+            nameless,
+            {**nameless, ManifestKey.IDENTIFIER.key: None},
+            {
+                **nameless,
+                ManifestKey.IDENTIFIER.key: "",
+                ManifestKey.BRANCH.key: None,
+            },
+        ]
+    )
+
+    assert PlanValidator(manifest=manifest).problems == [
+        ItemWithoutIdentifier(
+            plan_identifier=PLAN_UNDER_TEST_ID,
+            position=position,
+            title=nameless[ManifestKey.TITLE.key],
+        )
+        for position in (2, 3, 4)
+    ]
+
+
+@pytest.mark.parametrize("empty_identifier", [None, ""])
+def test_validation_accepts_an_item_with_an_empty_id_and_a_branch(
+    empty_identifier: str | None,
+):
+    """
+    An id left empty defaults to the branch, as one that is not there does.
+    """
+    item = {**manifest_item("a"), ManifestKey.IDENTIFIER.key: empty_identifier}
+
+    assert PlanValidator(manifest=minimal_plan(items=[item])).problems == []
 
 
 def test_validation_rejects_unknown_track():

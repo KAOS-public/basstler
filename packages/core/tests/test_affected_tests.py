@@ -12,7 +12,7 @@ import threading
 import time
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
-from enum import StrEnum
+from enum import Enum, StrEnum
 from pathlib import Path, PurePosixPath
 
 import pytest
@@ -39,12 +39,23 @@ from basstler.affected_tests import (
     TracedSuiteRun,
     UvWord,
     join_reads,
+    print_affected_directories,
     print_whether_one_shard_fits,
     run_suites,
 )
-from basstler.environment import EnvironmentFlag, GitHubActionsVariable, PythonVariable
+from basstler.bash import LocatedProgram
+from basstler.environment import (
+    EnvironmentFlag,
+    GitCheckoutVariable,
+    GitHubActionsVariable,
+    PythonVariable,
+)
+from basstler.git_configuration import GitConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git_reference import SymbolicReference
+from basstler.git_subcommand import GitSubcommand
 from basstler.text_file import TextFile
-from basstler.locations import WorkspaceLocation
+from basstler.locations import ProjectLocation, WorkspaceLocation
 from basstler.package_map import Distribution, Workspace
 from basstler.program_call import ProgramCall
 from basstler.suite_reads import (
@@ -55,7 +66,11 @@ from basstler.suite_reads import (
     TracedRun,
 )
 
-from basstler_testing.constants.paths import RepositoryLocation, SuiteInstallProgram
+from basstler_testing.constants.paths import (
+    RepositoryLocation,
+    RuleTextChangeFile,
+    SuiteInstallProgram,
+)
 from basstler_testing.process_tracing import CANNOT_TRACE
 
 
@@ -627,7 +642,15 @@ def scratch_suite_run(
         (root / directory.relative_to(source) / WorkspaceLocation.PACKAGE_SOURCE).mkdir(
             parents=True
         )
-    subprocess.run(["git", "init", "--quiet", root.as_posix()], check=True)
+    subprocess.run(
+        [
+            LocatedProgram.GIT,
+            GitSubcommand.INITIALIZE,
+            GitOption.QUIET,
+            root.as_posix(),
+        ],
+        check=True,
+    )
     return replace(suite_run, workspace=Workspace(root=root))
 
 
@@ -1170,7 +1193,15 @@ def test_a_package_whose_bytecode_is_cached_is_recorded_as_read(
     """
     repository = tmp_path / "repository"
     (repository / "package").mkdir(parents=True)
-    subprocess.run(["git", "init", "--quiet", str(repository)], check=True)
+    subprocess.run(
+        [
+            LocatedProgram.GIT,
+            GitSubcommand.INITIALIZE,
+            GitOption.QUIET,
+            str(repository),
+        ],
+        check=True,
+    )
     source = repository / "package" / "__init__.py"
     TextFile(path=source).write(text="VALUE = 1\n")
     py_compile.compile(str(source), doraise=True)
@@ -1522,7 +1553,9 @@ def test_a_run_choosing_from_the_changes_by_default_runs_every_suite_for_an_unre
     )
     calls = stub_calls(monkeypatch, failing=())
 
-    run_suites(root=command_run.workspace.root, changed_since="HEAD^1")
+    run_suites(
+        root=command_run.workspace.root, changed_since=f"{SymbolicReference.HEAD}^1"
+    )
 
     assert [words for words in calls.made if PytestWord.MODULE in words] == [
         command_run.pytest_call(suite=suite).words for suite in command_run.suites
@@ -1546,7 +1579,9 @@ def test_a_run_choosing_from_the_changes_runs_only_the_chosen_suites_and_reports
     calls = stub_calls(monkeypatch, failing=())
     selection = SuiteSelection(run=command_run, changed_files=changed)
 
-    run_suites(root=command_run.workspace.root, changed_since="HEAD^1")
+    run_suites(
+        root=command_run.workspace.root, changed_since=f"{SymbolicReference.HEAD}^1"
+    )
 
     rows = [
         line
@@ -1626,7 +1661,9 @@ def test_the_command_prints_whether_one_shard_is_enough(
         staticmethod(lambda revision, root: (PurePosixPath(changed_file),)),
     )
 
-    print_whether_one_shard_fits(changed_since="HEAD^1", root=suite_run.workspace.root)
+    print_whether_one_shard_fits(
+        changed_since=f"{SymbolicReference.HEAD}^1", root=suite_run.workspace.root
+    )
 
     assert capsys.readouterr().out.strip() == printed
 
@@ -1643,28 +1680,37 @@ def test_the_files_changed_since_a_revision_are_listed_by_git(tmp_path: Path):
         Run git with *words* in the test's directory, under a throwaway identity.
         """
         subprocess.run(
-            ["git", "-c", "user.name=a", "-c", "user.email=a@b", *words],
+            [
+                LocatedProgram.GIT,
+                GitOption.CONFIGURATION,
+                f"{GitConfigurationKey.USER_NAME}=a",
+                GitOption.CONFIGURATION,
+                f"{GitConfigurationKey.USER_EMAIL}=a@b",
+                *words,
+            ],
             cwd=tmp_path,
             check=True,
             capture_output=True,
         )
 
-    git("init", "--quiet")
+    git(GitSubcommand.INITIALIZE, GitOption.QUIET)
     TextFile(path=tmp_path / "old.md").write(
         text="a text long enough to be found renamed\n"
     )
     TextFile(path=tmp_path / "gone.md").write(text="removed\n")
-    git("add", ".")
-    git("commit", "--quiet", "-m", "first")
-    git("mv", "old.md", "new.md")
-    git("rm", "--quiet", "gone.md")
+    git(GitSubcommand.ADD, ".")
+    git(GitSubcommand.COMMIT, GitOption.QUIET, GitOption.MESSAGE, "first")
+    git(GitSubcommand.MOVE, "old.md", "new.md")
+    git(GitSubcommand.REMOVE, GitOption.QUIET, "gone.md")
     (tmp_path / "docs").mkdir()
     TextFile(path=tmp_path / "docs" / "a.md").write(text="a\n")
     TextFile(path=tmp_path / "two words.md").write(text="b\n")
-    git("add", ".")
-    git("commit", "--quiet", "-m", "second")
+    git(GitSubcommand.ADD, ".")
+    git(GitSubcommand.COMMIT, GitOption.QUIET, GitOption.MESSAGE, "second")
 
-    assert SuiteSelection.changed_files_since(revision="HEAD^1", root=tmp_path) == (
+    assert SuiteSelection.changed_files_since(
+        revision=f"{SymbolicReference.HEAD}^1", root=tmp_path
+    ) == (
         PurePosixPath("docs/a.md"),
         PurePosixPath("gone.md"),
         PurePosixPath("new.md"),
@@ -1677,4 +1723,225 @@ def test_a_revision_git_cannot_read_lists_no_files(tmp_path: Path):
     """
     Outside a repository, the selection cannot tell what changed.
     """
-    assert SuiteSelection.changed_files_since(revision="HEAD^1", root=tmp_path) is None
+    assert (
+        SuiteSelection.changed_files_since(
+            revision=f"{SymbolicReference.HEAD}^1", root=tmp_path
+        )
+        is None
+    )
+
+
+def test_the_files_changed_are_the_named_repository_s(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    Another repository named by git's environment is not asked.
+    """
+    identity = (
+        GitOption.CONFIGURATION,
+        f"{GitConfigurationKey.USER_NAME}=a",
+        GitOption.CONFIGURATION,
+        f"{GitConfigurationKey.USER_EMAIL}=a@b",
+    )
+    for words in (
+        (GitSubcommand.INITIALIZE, GitOption.QUIET),
+        (
+            *identity,
+            GitSubcommand.COMMIT,
+            GitOption.QUIET,
+            GitOption.ALLOW_EMPTY,
+            GitOption.MESSAGE,
+            "first",
+        ),
+    ):
+        subprocess.run([LocatedProgram.GIT, *words], cwd=tmp_path, check=True)
+    monkeypatch.setenv(GitCheckoutVariable.DIRECTORY, str(tmp_path / "another"))
+
+    assert (
+        SuiteSelection.changed_files_since(
+            revision=SymbolicReference.HEAD, root=tmp_path
+        )
+        == ()
+    )
+
+
+# %% a change to nothing but the rules' texts
+
+
+class RuleTextFile(Enum):
+    """
+    A file a change to the rules' texts changes, relative to the workspace's root.
+    """
+
+    MODULE = PurePosixPath(WorkspaceLocation.CODE_RULES.as_posix()) / "quality.py"
+    """
+    A module of rules.
+    """
+
+    INSTRUCTIONS = PurePosixPath(ProjectLocation.AGENTS_INSTRUCTIONS.as_posix())
+    """
+    The instructions generated from the rules.
+    """
+
+
+@pytest.fixture
+def commit_change(
+    scratch_suite_run: SuiteRun,
+) -> Callable[[Mapping[PurePosixPath, str]], SuiteRun]:
+    """
+    Commits :attr:`RuleTextChangeFile.BASE` as :attr:`RuleTextFile.MODULE` and, on top of it,
+    the texts of the files it is given; returns the run of that repository's suites.
+    """
+    root = scratch_suite_run.workspace.root
+
+    def commit(texts: Mapping[PurePosixPath, str]) -> None:
+        """
+        Commit *texts* under a throwaway identity.
+        """
+        for path, text in texts.items():
+            (root / path).parent.mkdir(parents=True, exist_ok=True)
+            TextFile(path=root / path).write(text=text)
+        identity = (
+            GitOption.CONFIGURATION,
+            f"{GitConfigurationKey.USER_NAME}=a",
+            GitOption.CONFIGURATION,
+            f"{GitConfigurationKey.USER_EMAIL}=a@b",
+        )
+        message = (GitOption.QUIET, GitOption.ALLOW_EMPTY, GitOption.MESSAGE, "a")
+        for words in (
+            (GitSubcommand.ADD, "."),
+            (*identity, GitSubcommand.COMMIT, *message),
+        ):
+            subprocess.run([LocatedProgram.GIT, *words], cwd=root, check=True)
+
+    def commit_on_base(texts: Mapping[PurePosixPath, str]) -> SuiteRun:
+        """
+        Commit the base, then *texts*.
+        """
+        base = TextFile(path=RuleTextChangeFile.BASE.value).read()
+        commit(
+            {
+                RuleTextFile.MODULE.value: base,
+                RuleTextFile.INSTRUCTIONS.value: "before\n",
+            }
+        )
+        commit(texts)
+        return scratch_suite_run
+
+    return commit_on_base
+
+
+def selection_since_base(run: SuiteRun) -> SuiteSelection:
+    """
+    :return: The selection of a pull request for the last commit of *run*'s repository.
+    """
+    return SuiteSelection.since(
+        revision=f"{SymbolicReference.HEAD}^1",
+        run=run,
+        unread_file=UnreadFile.RUNS_NO_SUITE,
+    )
+
+
+def test_new_rule_texts_run_the_suites_a_change_to_the_instructions_runs(
+    commit_change,
+):
+    """
+    The rules' texts reach the tests only through the generated instructions, and the
+    report names the module this was decided for.
+    """
+    run = commit_change(
+        {
+            RuleTextFile.MODULE.value: TextFile(
+                path=RuleTextChangeFile.REWORDED.value
+            ).read(),
+            RuleTextFile.INSTRUCTIONS.value: "after\n",
+        }
+    )
+    selection = selection_since_base(run)
+
+    assert (
+        selection.chosen_suites
+        == SuiteSelection(
+            run=run, changed_files=(RuleTextFile.INSTRUCTIONS.value,)
+        ).chosen_suites
+    )
+    assert selection.rule_text_modules == (RuleTextFile.MODULE.value,)
+    assert RuleTextFile.MODULE.value.as_posix() in selection.report()
+
+
+@pytest.mark.parametrize(
+    "texts",
+    [
+        {
+            RuleTextFile.MODULE.value: TextFile(
+                path=RuleTextChangeFile.NEW_CHECKER.value
+            ).read(),
+            RuleTextFile.INSTRUCTIONS.value: "after\n",
+        },
+        {
+            RuleTextFile.MODULE.value: TextFile(
+                path=RuleTextChangeFile.REWORDED.value
+            ).read(),
+            PurePosixPath("packages/git/src/basstler/git/a.py"): "",
+        },
+        {
+            RuleTextFile.MODULE.value.with_name("added.py"): TextFile(
+                path=RuleTextChangeFile.REWORDED.value
+            ).read()
+        },
+    ],
+    ids=["a new checker", "code beside the texts", "a module the base lacks"],
+)
+def test_a_change_to_code_runs_what_its_files_run(commit_change, texts):
+    """
+    Once any changed file is code, every changed file chooses its suites.
+    """
+    run = commit_change(texts)
+
+    assert (
+        selection_since_base(run).chosen_suites
+        == SuiteSelection(
+            run=run,
+            changed_files=tuple(texts),
+            unread_file=UnreadFile.RUNS_NO_SUITE,
+        ).chosen_suites
+    )
+
+
+@pytest.mark.parametrize(
+    ("text", "affects_any"),
+    [
+        (TextFile(path=RuleTextChangeFile.REWORDED.value).read(), False),
+        (TextFile(path=RuleTextChangeFile.NEW_CHECKER.value).read(), True),
+    ],
+    ids=["reworded rules", "a new checker"],
+)
+def test_windows_runs_for_the_rules_code_and_not_for_their_texts(
+    commit_change, capsys: pytest.CaptureFixture[str], text: str, affects_any: bool
+):
+    """
+    Windows runs once a directory is printed.
+    """
+    run = commit_change({RuleTextFile.MODULE.value: text})
+    capsys.readouterr()
+
+    print_affected_directories(
+        changed_since=f"{SymbolicReference.HEAD}^1", root=run.workspace.root
+    )
+
+    assert bool(capsys.readouterr().out.strip()) == affects_any
+
+
+def test_changes_that_cannot_be_listed_affect_every_distribution(
+    suite_run: SuiteRun, capsys: pytest.CaptureFixture[str]
+):
+    """
+    A revision git does not know lists no changes, so nothing is left out.
+    """
+    print_affected_directories(
+        changed_since="no-such-revision", root=suite_run.workspace.root
+    )
+
+    assert len(capsys.readouterr().out.split()) == len(
+        suite_run.workspace.distribution_directories
+    )

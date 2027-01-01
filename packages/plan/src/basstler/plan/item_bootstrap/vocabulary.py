@@ -152,6 +152,11 @@ class PlanItemBootstrapExitCode(ExitCode):
     The branch is already on the remote, so opening the work would adopt someone's.
     """
 
+    UNKNOWN_BASE_BRANCH = 15
+    """
+    This clone has no branch of the base's name to create the work's branch from.
+    """
+
     PULL_REQUEST_DETAILS_MISSING = 7
     """
     Neither an existing pull request number nor the title and body to create one.
@@ -243,9 +248,19 @@ class ReportKey(StrEnum):
     Where an opened pull request lives.
     """
 
+    BLOCKER_COUNT = "blocker_count"
+    """
+    How many blockers the item carries once they are written.
+    """
+
     NOTE_PARAGRAPHS = "note_paragraphs"
     """
     How many paragraphs the item's note reads as once written.
+    """
+
+    REMOVED = "removed"
+    """
+    What the save removed because its work landed, as one :class:`LandedRemoval`.
     """
 
     FINDINGS = "findings"

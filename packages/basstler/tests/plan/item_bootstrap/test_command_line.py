@@ -7,20 +7,30 @@ from __future__ import annotations
 import json
 import subprocess
 
+import pytest
 import yaml
 
+from basstler.plan.exceptions import UnknownDependency
 from basstler.plan.item_bootstrap.commands import BootstrapCommand
+from basstler.plan.item_bootstrap.report import LandedRemoval
 from basstler.plan.item_bootstrap.vocabulary import PlanItemBootstrapExitCode, ReportKey
+from basstler.plan.merge import PlanVersion
 from basstler.plan.model_alias import ModelAlias
 from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.work_classification import WorkKind
 from basstler.plan.model import (
     ItemStatus,
     ManifestKey,
+    PlanDocument,
     PlanItem,
 )
 
 from basstler_testing.manifest_builders import ITEM_SOURCE
+from basstler_testing.plan.concurrent_edits import retitled
+from basstler_testing.plan.concurrent_writer import (
+    ConcurrentWriterVariable,
+    prepare_concurrent_writer,
+)
 from basstler_testing.scratch_repository import ScratchRepository
 from basstler_testing.script_runner import PythonModuleRunner
 from .bootstrap_scenario import (
@@ -28,6 +38,7 @@ from .bootstrap_scenario import (
     CONFLICT_REASON,
     EXISTING_ITEM,
     NEW_BRANCH,
+    NEW_ITEM,
     NO_PLANS_BRANCH,
     OWNER,
     PLAN_IDENTIFIER,
@@ -35,6 +46,8 @@ from .bootstrap_scenario import (
     an_entry_over_the_length_limit,
     publish_the_branch_index,
     published_items,
+    published_plan,
+    record_request,
     second_item_branch,
     the_length_violation_of,
     update_request,
@@ -187,6 +200,89 @@ def test_the_record_subcommand_writes_the_kind_it_is_given(
     )
 
 
+def test_the_record_subcommand_adds_an_item_depending_on_another(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    An item added to a plan with ``record`` names the item it builds on, so no second
+    save is needed before the plan stops offering it as ready to start.
+    """
+    result = run_bootstrap(
+        bootstrap_repository,
+        "record",
+        "--plan",
+        PLAN_IDENTIFIER,
+        "--item",
+        NEW_ITEM,
+        "--title",
+        "An item that builds on the second",
+        "--track",
+        "a-track",
+        "--status",
+        ItemStatus.NOT_STARTED.value,
+        "--difficulty",
+        ItemDifficulty.ROUTINE.value,
+        "--kind",
+        WorkKind.FEATURE.value,
+        "--depends-on",
+        SECOND_ITEM,
+    )
+
+    assert result.returncode == PlanItemBootstrapExitCode.SUCCESS, result.stderr
+    assert published_items(bootstrap_repository)[NEW_ITEM][
+        ManifestKey.DEPENDS_ON.key
+    ] == [SECOND_ITEM]
+
+
+def test_the_record_subcommand_writes_every_dependency_it_is_given(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    Each further ``--depends-on`` adds a dependency instead of replacing the one before.
+    """
+    record_request(
+        bootstrap_repository,
+        item_identifier=NEW_ITEM,
+        title="A brand new item",
+        track="a-track",
+        kind=WorkKind.FEATURE,
+    ).record(project_root=bootstrap_repository.project_root)
+
+    result = run_bootstrap(
+        bootstrap_repository,
+        *record_arguments(
+            PLAN_IDENTIFIER, "--depends-on", SECOND_ITEM, "--depends-on", NEW_ITEM
+        ),
+    )
+
+    assert result.returncode == PlanItemBootstrapExitCode.SUCCESS, result.stderr
+    assert published_items(bootstrap_repository)[EXISTING_ITEM][
+        ManifestKey.DEPENDS_ON.key
+    ] == [SECOND_ITEM, NEW_ITEM]
+
+
+def test_a_dependency_with_a_control_character_is_refused_as_unknown(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    An entry YAML cannot hold as written is refused by the plan save like any other id
+    the plan does not track, and named in a form that shows the character.
+    """
+    entry = "a\x01b"
+
+    result = run_bootstrap(
+        bootstrap_repository, *record_arguments(PLAN_IDENTIFIER, "--depends-on", entry)
+    )
+
+    assert result.returncode == PlanItemBootstrapExitCode.PLAN_SAVE_REFUSED
+    assert (
+        UnknownDependency(
+            item_identifier=EXISTING_ITEM, dependency_identifier=entry
+        ).error_message()
+        in result.stderr
+    )
+
+
 def test_the_record_subcommand_writes_the_sources_a_file_lists(
     bootstrap_repository: ScratchRepository,
 ):
@@ -320,6 +416,70 @@ def test_the_update_subcommand_writes_the_sources_a_file_lists(
     assert item.sources == [ITEM_SOURCE]
 
 
+@pytest.mark.parametrize("text", ["", "  \n", "\ufeff\r\n"])
+def test_the_update_subcommand_leaves_no_blocker_once_nothing_blocks_the_item(
+    bootstrap_repository: ScratchRepository, text: str
+):
+    """
+    A session that settled the last blocker of an item says so with a blockers file that
+    holds no text, whatever an editor left in it, and the item then carries none.
+    """
+    update_request(values_by_key={ManifestKey.BLOCKERS: [CONFLICT_REASON]}).update(
+        project_root=bootstrap_repository.project_root
+    )
+    nothing_blocks = bootstrap_repository.write(
+        relative_path="blockers.md", content=text
+    )
+
+    result = run_bootstrap(
+        bootstrap_repository,
+        "update",
+        "--plan",
+        PLAN_IDENTIFIER,
+        "--item",
+        EXISTING_ITEM,
+        "--status",
+        ItemStatus.IN_PROGRESS.value,
+        "--blockers",
+        str(nothing_blocks),
+    )
+
+    assert result.returncode == PlanItemBootstrapExitCode.SUCCESS, result.stderr
+    item = PlanItem(content=published_items(bootstrap_repository)[EXISTING_ITEM])
+    assert item.blockers == []
+
+
+@pytest.mark.parametrize("blocker_texts", [["  \n"], [CONFLICT_REASON, "  \n"]])
+def test_an_update_reports_how_many_blockers_it_wrote(
+    bootstrap_repository: ScratchRepository, blocker_texts: list[str]
+):
+    """
+    A file that holds only spaces takes blockers off, which the report shows as fewer
+    blockers than files.
+    """
+    blocker_files = [
+        bootstrap_repository.write(relative_path=f"blocker-{number}.md", content=text)
+        for number, text in enumerate(blocker_texts)
+    ]
+
+    result = run_bootstrap(
+        bootstrap_repository,
+        "update",
+        "--plan",
+        PLAN_IDENTIFIER,
+        "--item",
+        EXISTING_ITEM,
+        *(
+            argument
+            for blocker_file in blocker_files
+            for argument in ("--blockers", str(blocker_file))
+        ),
+    )
+
+    item = PlanItem(content=published_items(bootstrap_repository)[EXISTING_ITEM])
+    assert json.loads(result.stdout)[ReportKey.BLOCKER_COUNT] == len(item.blockers)
+
+
 def test_replacing_a_note_and_extending_it_cannot_be_asked_for_at_once(
     bootstrap_repository: ScratchRepository,
 ):
@@ -417,6 +577,111 @@ def test_the_block_subcommand_exits_on_a_branch_that_belongs_to_no_plan(
 
     assert result.returncode == PlanItemBootstrapExitCode.BRANCH_TRACKS_NO_ITEM
     assert json.loads(result.stdout)[ReportKey.PLAN] is None
+
+
+@pytest.mark.parametrize("command", ["record", "update"])
+def test_finishing_the_last_item_prints_that_the_plan_was_removed(
+    repository_with_one_item_left: ScratchRepository, command: str
+):
+    """
+    A command that finishes the last item says that its plan is gone.
+    """
+    result = run_bootstrap(
+        repository_with_one_item_left,
+        command,
+        *("--plan", PLAN_IDENTIFIER),
+        *("--item", EXISTING_ITEM),
+        *("--status", ItemStatus.DONE.value),
+    )
+
+    assert result.returncode == PlanItemBootstrapExitCode.SUCCESS, result.stderr
+    assert json.loads(result.stdout)[ReportKey.REMOVED] == LandedRemoval.PLAN
+
+
+def test_taking_the_last_blocker_off_a_finished_item_prints_only_its_removal(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    No blockers are counted on an item that the same save removed.
+    """
+    update_request(values_by_key={ManifestKey.BLOCKERS: [CONFLICT_REASON]}).update(
+        project_root=bootstrap_repository.project_root
+    )
+    nothing_blocks = bootstrap_repository.write(relative_path="blockers.md", content="")
+
+    result = run_bootstrap(
+        bootstrap_repository,
+        "update",
+        *("--plan", PLAN_IDENTIFIER),
+        *("--item", EXISTING_ITEM),
+        *("--status", ItemStatus.DONE.value),
+        *("--blockers", nothing_blocks.as_posix()),
+    )
+
+    assert result.returncode == PlanItemBootstrapExitCode.SUCCESS, result.stderr
+    printed = json.loads(result.stdout)
+    assert printed[ReportKey.REMOVED] == LandedRemoval.ITEM
+    assert ReportKey.BLOCKER_COUNT not in printed
+    assert EXISTING_ITEM not in published_items(bootstrap_repository)
+
+
+def test_naming_what_a_finished_item_depended_on_prints_only_its_removal(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    No dependencies are reported on an item that the same save removed.
+    """
+    result = run_bootstrap(
+        bootstrap_repository,
+        "record",
+        *("--plan", PLAN_IDENTIFIER),
+        *("--item", EXISTING_ITEM),
+        *("--status", ItemStatus.DONE.value),
+        *("--depends-on", SECOND_ITEM),
+    )
+
+    assert result.returncode == PlanItemBootstrapExitCode.SUCCESS, result.stderr
+    printed = json.loads(result.stdout)
+    assert printed[ReportKey.REMOVED] == LandedRemoval.ITEM
+    assert ManifestKey.DEPENDS_ON.key not in printed
+    assert EXISTING_ITEM not in published_items(bootstrap_repository)
+
+
+def test_finishing_the_last_item_of_a_plan_changed_meanwhile_is_a_refused_save(
+    repository_with_one_item_left: ScratchRepository, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    A title saved while the command runs stays, and the command says what kept it from
+    removing the plan.
+    """
+    read = published_plan(repository_with_one_item_left)
+    latest = retitled(
+        PlanVersion(
+            manifest_text=read[PlanDocument.MANIFEST],
+            roadmap_text=read[PlanDocument.ROADMAP],
+        )
+    )
+    monkeypatch.setenv(
+        ConcurrentWriterVariable.CHECKOUT,
+        prepare_concurrent_writer(
+            repository_with_one_item_left, writes=1, version=latest
+        ),
+    )
+
+    result = run_bootstrap(
+        repository_with_one_item_left,
+        "update",
+        *("--plan", PLAN_IDENTIFIER),
+        *("--item", EXISTING_ITEM),
+        *("--status", ItemStatus.DONE.value),
+    )
+
+    assert result.returncode == PlanItemBootstrapExitCode.PLAN_SAVE_REFUSED
+    assert repr(ManifestKey.TITLE.key) in result.stderr
+    assert (
+        published_plan(repository_with_one_item_left)[PlanDocument.MANIFEST]
+        == latest.manifest_text
+    )
 
 
 def test_every_command_answers_to_a_word_of_its_own():

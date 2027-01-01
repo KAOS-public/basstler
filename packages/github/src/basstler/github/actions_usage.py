@@ -293,12 +293,9 @@ def main() -> None:
     if summary_path:
         with open(summary_path, "a", encoding="utf-8") as summary:
             summary.write(report.markdown())
-    output_path = GitHubActionsOutputVariable.OUTPUT.read()
-    if output_path:
-        with open(output_path, "a", encoding="utf-8") as output:
-            output.write(
-                f"{UsageOutputKey.OVER_BUDGET}={str(report.is_over_budget).lower()}\n"
-            )
+    GitHubActionsOutputVariable.OUTPUT.append(
+        name=UsageOutputKey.OVER_BUDGET, value=str(report.is_over_budget).lower()
+    )
 
 
 if __name__ == "__main__":

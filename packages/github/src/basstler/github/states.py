@@ -4,6 +4,7 @@ The fixed values GitHub reports reviews, pull requests and checks in.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from enum import StrEnum
 from typing import Annotated, Any, Self
 
@@ -43,12 +44,13 @@ class NamedAsGitHub(StrEnum):
     @classmethod
     def from_github_name(cls, *, spelling: str) -> Self:
         """
-        :param spelling: A value as GitHub spells it, or a member already.
+        :param spelling: A value as GitHub spells it, or a member's own value, which is
+            how a saved model holds it.
         :return: The member it names.
         :raises KeyError: If no member has that name.
         """
-        if isinstance(spelling, cls):
-            return spelling
+        if spelling in cls:
+            return cls(spelling)
         return cls[spelling.upper()]
 
     @classmethod
@@ -127,6 +129,7 @@ class PullRequestState(StrEnum):
 # %% checks
 
 
+@dataclass(frozen=True, kw_only=True)
 class Conclusion(RawValueReader):
     """
     Reads the conclusion GitHub gives a check run or workflow run, null while it runs,
@@ -232,6 +235,13 @@ A check's outcome, read from the conclusion GitHub gives a check run or workflow
 """
 
 
+EARLIER_NOT_REPORTED_VALUE = "not reported"
+"""
+What a board written by an earlier release holds for
+:attr:`CombinedCheckState.NOT_REPORTED`.
+"""
+
+
 class CombinedCheckState(NamedAsGitHub):
     """
     The verdict GitHub itself computes over all of a pull request's checks, or that
@@ -263,15 +273,29 @@ class CombinedCheckState(NamedAsGitHub):
     At least one required commit status has not been reported yet.
     """
 
-    NOT_REPORTED = "not reported"
+    NOT_REPORTED = "untested"
     """
-    No check run or commit status has been reported at all.
+    No check run or commit status says how the commit does: none was reported, or every
+    one was skipped or neutral.
     """
+
+    @classmethod
+    def _missing_(cls, value: object) -> CombinedCheckState | None:
+        """
+        :param value: A value no member has.
+        :return: :attr:`NOT_REPORTED` for the word earlier releases wrote for it.
+        """
+        return cls.NOT_REPORTED if value == EARLIER_NOT_REPORTED_VALUE else None
 
     @property
     def failed(self) -> bool:
         """:return: Whether at least one check failed or reported an error."""
         return self in {CombinedCheckState.FAILURE, CombinedCheckState.ERROR}
+
+    @property
+    def is_running(self) -> bool:
+        """:return: Whether a check has not finished or not reported yet."""
+        return self in {CombinedCheckState.PENDING, CombinedCheckState.EXPECTED}
 
     @classmethod
     def over(cls, *, outcomes: list[CheckOutcome]) -> CombinedCheckState:

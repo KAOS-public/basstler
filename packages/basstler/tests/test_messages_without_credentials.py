@@ -16,10 +16,14 @@ from krrood.exceptions import DataclassException
 from basstler.credential_redaction import CredentialRedaction
 from basstler.exit_codes import SetupCheckExitCode
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
+from basstler.git.commit import GitCommit
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.github.repository import Repository
 from basstler.git.exceptions import NotesBranchMissingError
 from basstler.personal_notes.exceptions import (
     NotesNotStoredError,
+    NotesPushUnconfirmedError,
     NotesRepositoryNotReachedError,
     PointerNotFollowedError,
     PointerToNoOtherRepositoryError,
@@ -71,12 +75,15 @@ A remote configured as a URL holding a credential.
         NotesRepositoryUnresolvedError(notes_remote=REMOTE),
         NotesRepositoryNotReachedError(remote=REMOTE),
         NotesNotStoredError(remote=REMOTE, git_directory=Path(".git")),
+        NotesPushUnconfirmedError(
+            branch="notes", remote=REMOTE, commit=GitCommit(object_hash="a-commit")
+        ),
         PointerNotFollowedError(remote=REMOTE),
         PointerToNoOtherRepositoryError(remote=REMOTE),
         PublicationPushRefusedError(
             status=1,
             detail="refused",
-            arguments=("push", REMOTE),
+            arguments=(RemoteSubcommand.PUSH, REMOTE),
             notes_remote=REMOTE,
             notes_repository=Repository(owner="owner", name="notes"),
         ),
@@ -137,7 +144,7 @@ def test_the_notes_setup_names_the_remote_without_its_credential(
     The setup records the remote as given, and prints it without the token.
     """
     git = GitCommandRunner(working_directory=tmp_path)
-    git.run("init", "--quiet")
+    git.run(GitSubcommand.INITIALIZE, GitOption.QUIET)
     setup = PersonalNotesSetup(
         project_root=tmp_path,
         environment={},
@@ -154,7 +161,7 @@ def test_the_notes_setup_names_the_remote_without_its_credential(
     setup.point_notes_remote()
 
     printed = "".join(capfd.readouterr())
-    assert REMOTE in git.run("config", "--list")
+    assert REMOTE in git.run(GitSubcommand.CONFIGURATION, GitOption.LIST)
     assert printed.count(ADDRESS) == 2
     assert TOKEN not in printed
 

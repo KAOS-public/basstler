@@ -21,12 +21,19 @@ class NextSteps:
 
     ready_to_start: list[Item]
     """
-    Not-started items not set aside whose dependencies are all ready to build on.
+    Items not set aside that are free to start and whose dependencies are all ready to
+    build on.
     """
 
     blocker_maybe_cleared: list[Item]
     """
     Blocked items not set aside with at least one dependency ready to build on.
+    """
+
+    held_by_blocker: list[Item]
+    """
+    Blocked items not set aside that depend on nothing, so no dependency hints that
+    their blocker may be cleared.
     """
 
     ready_to_review: list[Item]
@@ -46,23 +53,27 @@ class NextSteps:
             ready_to_start=[
                 item
                 for item in plan.items_worked_on
-                if item.status is ItemStatus.NOT_STARTED
-                and dependencies.dependencies_are_ready(item=item)
+                if dependencies.is_ready_to_start(item=item)
             ],
             blocker_maybe_cleared=[
                 item
                 for item in plan.items_worked_on
-                if item.status is ItemStatus.BLOCKED
+                if item.is_blocked
                 and any(
                     dependency.is_ready_to_unblock_dependents()
                     for dependency in dependencies.dependencies_of(item=item)
                 )
             ],
+            held_by_blocker=[
+                item
+                for item in plan.items_worked_on
+                if item.is_blocked and not item.depends_on
+            ],
             ready_to_review=[
                 item
                 for item in plan.items
                 if item.needs_review
-                and item.status is not ItemStatus.BLOCKED
+                and not item.is_blocked
                 and all(
                     dependency.is_ready_for_dependent_review()
                     for dependency in dependencies.dependencies_of(item=item)
@@ -101,6 +112,11 @@ class PlanOverview:
     Titles of :attr:`NextSteps.blocker_maybe_cleared`.
     """
 
+    held_by_blocker: list[str]
+    """
+    Titles of :attr:`NextSteps.held_by_blocker`.
+    """
+
     ready_to_review: list[str]
     """
     Titles of :attr:`NextSteps.ready_to_review`.
@@ -124,5 +140,6 @@ class PlanOverview:
             blocker_maybe_cleared=[
                 item.title for item in next_steps.blocker_maybe_cleared
             ],
+            held_by_blocker=[item.title for item in next_steps.held_by_blocker],
             ready_to_review=[item.title for item in next_steps.ready_to_review],
         )

@@ -69,6 +69,14 @@ def test_a_value_is_read_by_its_github_name_in_any_case(member: ReviewState):
     assert ReviewState.from_github_name(spelling=member.name.lower()) is member
 
 
+@pytest.mark.parametrize("member", list(ReviewState))
+def test_a_value_reads_back_from_its_saved_form(member: ReviewState):
+    """
+    A model saves a member as its value, which reads back as the same member.
+    """
+    assert ReviewState.from_github_name(spelling=member.value) is member
+
+
 def test_a_member_reads_as_itself():
     """
     A value already read stays the member it is.
@@ -77,6 +85,26 @@ def test_a_member_reads_as_itself():
         ReviewState.from_github_name(spelling=ReviewState.APPROVED)
         is ReviewState.APPROVED
     )
+
+
+# %% a review that is not submitted yet
+
+
+def test_a_pending_review_reads_without_a_submission_time():
+    """
+    GitHub omits the submission time of a pending review, which reads as no time.
+    """
+    pending = RestReview.from_json(
+        data={
+            "id": 1,
+            "user": {"login": "reviewer"},
+            "state": "PENDING",
+            "body": "",
+            "commit_id": None,
+        }
+    )
+
+    assert pending.submitted_at is None
 
 
 # %% the keys a model reads

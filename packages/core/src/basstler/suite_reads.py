@@ -17,6 +17,10 @@ from enum import StrEnum
 from functools import cached_property
 from pathlib import Path, PurePosixPath
 
+from basstler.bash import LocatedProgram
+from basstler.environment import GitCheckoutVariable
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.json_model import ValidatedJSONModel
 from basstler.locations import SystemLocation, WorkspaceLocation
 from basstler.program_call import ProgramCall
@@ -141,21 +145,9 @@ FAILURE_SIGN = "-"
 What the result of a call that failed starts with.
 """
 
-
-class GitWord(StrEnum):
-    """
-    The words git is called with to name the paths it ignores among those on its input.
-    """
-
-    PROGRAM = "git"
-    CHECK_IGNORE = "check-ignore"
-    STANDARD_INPUT = "--stdin"
-    NUL_SEPARATED = "-z"
-
-
 PATH_SEPARATOR = "\0"
 """
-What separates the paths git reads and writes with :attr:`GitWord.NUL_SEPARATED`.
+What separates the paths git reads and writes with :attr:`GitOption.NUL_TERMINATED`.
 """
 
 # %% one call
@@ -511,13 +503,14 @@ class SuiteReads:
         relative = [path for path in self.read_paths if path not in git_records]
         ignored = subprocess.run(
             (
-                GitWord.PROGRAM,
-                GitWord.CHECK_IGNORE,
-                GitWord.STANDARD_INPUT,
-                GitWord.NUL_SEPARATED,
+                LocatedProgram.GIT,
+                GitSubcommand.CHECK_IGNORE,
+                GitOption.READ_STANDARD_INPUT,
+                GitOption.NUL_TERMINATED,
             ),
             input="".join(f"{path}{PATH_SEPARATOR}" for path in relative),
             cwd=self.root,
+            env=GitCheckoutVariable.environment_in(working_directory=Path(self.root)),
             capture_output=True,
             encoding="utf-8",
         ).stdout.split(PATH_SEPARATOR)

@@ -6,19 +6,26 @@ request on the receiver's repository, and taking it over from there.
 from __future__ import annotations
 
 import urllib.parse
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path, PurePosixPath
 from typing import Any
 
 import pytest
 
-from basstler.git.commands import GitCommandRunner
+from basstler.git.commands import GitCommandFailed, GitCommandRunner
+from basstler.git.commit import GitCommit
+from basstler.git.revision import UnresolvedRevision
+from basstler.git_option import GitOption
+from basstler.git_reference import ReferenceNamespace, SymbolicReference
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.github.client import GitHubClient, GitHubResponse, GitHubWrite
 from basstler.github.issue import IssueClosing, IssueComment
 from basstler.github.pull_request import NewPullRequest, PullRequestDescription
 from basstler.git.branch import Branch
+from basstler.git.remote_branch import RemoteBranch
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.github.repository_access import ListingParameter
+from basstler.plan import handover_command
 from basstler.plan.locations import PlanHandoverLocation
 from basstler.plan.exceptions import HandoverPullRequestNotChosenError
 from basstler.plan.dependencies import DependencyReference, ItemReference
@@ -27,6 +34,7 @@ from basstler.plan.handover_continuation import (
     ContinuedHandover,
     HandoverImport,
     TakenOverPost,
+    UnderwayWork,
 )
 from basstler.plan.handover_originals import SenderOriginalPullRequests
 from basstler.plan.handover_pull_request import (
@@ -43,10 +51,12 @@ from basstler.plan.model import (
 )
 from basstler.plan.repository_rules import RepositoryRules
 
+from basstler_testing.constants.stack import RemoteName
 from basstler_testing.scratch_repository import ScratchRepository
 from basstler_testing.plan.handover import (
     RECEIVERS_FORK,
     HandedOverPlan,
+    plan_named,
     plans_repository as sender_repository,
 )
 
@@ -138,12 +148,16 @@ class PullRequestHostingClient(GitHubClient):
         """
         number = len(self.pull_requests) + 1
         head_remote = self.bare_remote_of(opening.head.repository)
-        commit = head_remote.commit_at(reference=f"refs/heads/{opening.head.name}")
+        commit = head_remote.commit_at(
+            revision=UnresolvedRevision(
+                expression=f"{ReferenceNamespace.BRANCHES}/{opening.head.name}"
+            )
+        )
         head_remote.run(
-            "push",
-            "--quiet",
+            RemoteSubcommand.PUSH,
+            GitOption.QUIET,
             str(self.host.work_remote_path),
-            f"{commit}:refs/pull/{number}/head",
+            f"{commit}:{ReferenceNamespace.PULL_REQUESTS}/{number}/head",
         )
         pull_request = {
             "number": number,
@@ -153,12 +167,12 @@ class PullRequestHostingClient(GitHubClient):
             "state": "open",
             "body": opening.body,
             "base": {
-                "sha": commit,
+                "sha": str(commit),
                 "ref": opening.base.name,
                 "repo": {"full_name": opening.base.repository.full_name},
             },
             "head": {
-                "sha": commit,
+                "sha": str(commit),
                 "ref": opening.head.name,
                 "user": {"login": opening.head.repository.owner},
                 "repo": {"full_name": opening.head.repository.full_name},
@@ -179,7 +193,7 @@ def sender_reaching_the_receiver(
     :return: The sender's clone, resolving the receiver's fork to the receiver's remote.
     """
     exporting_repository.run_git(
-        "config",
+        GitSubcommand.CONFIGURATION,
         exporting_repository.url_rewriting_key(
             replacement=str(receivers_fork.work_remote_path)
         ),
@@ -261,11 +275,28 @@ def underway_pull_request(
             for other in other_plan.manifest.items
             if other.identifier == reference.item_identifier
         )
-    sender.run_git("checkout", "--quiet", "-B", item.branch, f"origin/{base}")
-    sender.run_git("commit", "--quiet", "--allow-empty", "-m", item.identifier)
-    sender.run_git("push", "--quiet", "origin", f"HEAD:refs/heads/{item.branch}")
-    sender.run_git("fetch", "--quiet", "origin")
-    commit = sender.git.commit_at(reference="HEAD")
+    sender.run_git(
+        GitSubcommand.CHECKOUT,
+        GitOption.QUIET,
+        GitOption.MOVE_AND_CHECK_OUT,
+        item.branch,
+        f"origin/{base}",
+    )
+    sender.run_git(
+        GitSubcommand.COMMIT,
+        GitOption.QUIET,
+        GitOption.ALLOW_EMPTY,
+        GitOption.MESSAGE,
+        item.identifier,
+    )
+    sender.run_git(
+        RemoteSubcommand.PUSH,
+        GitOption.QUIET,
+        RemoteName.ORIGIN,
+        f"{SymbolicReference.HEAD}:{ReferenceNamespace.BRANCHES}/{item.branch}",
+    )
+    sender.run_git(RemoteSubcommand.FETCH, GitOption.QUIET, RemoteName.ORIGIN)
+    commit = sender.git.commit_at(revision=UnresolvedRevision.head)
     repository = plan.manifest.repository_of(item=item)
     return {
         "number": item.pull_request_number,
@@ -274,13 +305,13 @@ def underway_pull_request(
         "state": "open",
         "merged_at": None,
         "head": {
-            "sha": commit,
+            "sha": str(commit),
             "ref": item.branch,
             "user": {"login": repository.owner},
             "repo": {"full_name": repository.full_name},
         },
         "base": {
-            "sha": commit,
+            "sha": str(commit),
             "ref": base,
             "repo": {"full_name": repository.full_name},
         },
@@ -307,9 +338,9 @@ def hosting_client(
         receiver's.
     """
     sender = sender_reaching_the_receiver
-    sender.run_git("fetch", "--quiet", "origin")
+    sender.run_git(RemoteSubcommand.FETCH, GitOption.QUIET, RemoteName.ORIGIN)
     receivers_fork.run_git(
-        "config",
+        GitSubcommand.CONFIGURATION,
         receivers_fork.url_rewriting_key(replacement=str(sender.work_remote_path)),
         sender_repository().clone_url,
     )
@@ -403,13 +434,24 @@ def test_the_offered_commit_stands_on_the_receivers_branch(
     offer_to_receiver(sender_reaching_the_receiver, hosting_client)
 
     head = receivers_fork.git.run(
-        "ls-remote", str(receivers_fork.work_remote_path), "refs/pull/1/head"
+        RemoteSubcommand.LIST_REMOTE,
+        str(receivers_fork.work_remote_path),
+        f"{ReferenceNamespace.PULL_REQUESTS}/1/head",
     ).split()[0]
     base = receivers_fork.git.run(
-        "ls-remote", str(receivers_fork.work_remote_path), "refs/heads/main"
+        RemoteSubcommand.LIST_REMOTE,
+        str(receivers_fork.work_remote_path),
+        f"{ReferenceNamespace.BRANCHES}/main",
     ).split()[0]
-    receivers_fork.run_git("fetch", "--quiet", "origin", "refs/pull/1/head")
-    assert receivers_fork.git.parents_of(commit=head) == (base,)
+    receivers_fork.run_git(
+        RemoteSubcommand.FETCH,
+        GitOption.QUIET,
+        RemoteName.ORIGIN,
+        f"{ReferenceNamespace.PULL_REQUESTS}/1/head",
+    )
+    assert receivers_fork.git.parents_of(
+        revision=UnresolvedRevision(expression=head)
+    ) == (GitCommit(object_hash=base),)
 
 
 @pytest.mark.parametrize(
@@ -538,7 +580,9 @@ def test_underway_items_continue_in_pull_requests_on_the_receivers_fork(
     receivers_remote = hosting_client.bare_remote_of(RECEIVERS_FORK)
     assert {
         continuation.original.summary.head.name: receivers_remote.commit_at(
-            reference=f"refs/heads/{continuation.original.summary.head.name}"
+            revision=UnresolvedRevision(
+                expression=f"{ReferenceNamespace.BRANCHES}/{continuation.original.summary.head.name}"
+            )
         )
         for continuation in continued.continuations
     } == {
@@ -777,7 +821,11 @@ def sender_branches(client: PullRequestHostingClient) -> set[str]:
     return {
         pull_request["head"]["ref"]
         for pull_request in client.sender_pull_requests.values()
-        if remote.commit_or_none(reference=f"refs/heads/{pull_request['head']['ref']}")
+        if remote.commit_or_none(
+            revision=UnresolvedRevision(
+                expression=f"{ReferenceNamespace.BRANCHES}/{pull_request['head']['ref']}"
+            )
+        )
     }
 
 
@@ -881,6 +929,34 @@ def test_branches_are_deleted_once_the_receivers_fork_holds_them(
     } == {"closed"}
 
 
+def test_only_the_branches_of_a_plan_named_without_the_plan_it_depends_on_are_deleted(
+    sender_reaching_the_receiver: ScratchRepository,
+    receivers_fork: ScratchRepository,
+    hosting_client: PullRequestHostingClient,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """
+    The command accepts the plan alone, as ``--without-dependencies`` offered it.
+    """
+    offered = offer_to_receiver(sender_reaching_the_receiver, hosting_client)
+    take_over(receivers_fork, hosting_client)
+    branches = sender_branches(hosting_client)
+    monkeypatch.chdir(sender_reaching_the_receiver.project_root)
+    monkeypatch.setattr(handover_command, "GitHubRestClient", lambda: hosting_client)
+
+    handover_command.delete_branches(
+        [HandedOverPlan.DOWNSTREAM], receiver_repository=RECEIVERS_FORK
+    )
+
+    assert branches - sender_branches(hosting_client) == {
+        item.branch
+        for item in plan_named(
+            offered.handover, HandedOverPlan.DOWNSTREAM
+        ).manifest.items
+        if item.branch
+    }
+
+
 def test_branches_the_receivers_fork_lacks_are_kept(
     sender_reaching_the_receiver: ScratchRepository,
     hosting_client: PullRequestHostingClient,
@@ -905,3 +981,100 @@ def test_branches_the_receivers_fork_lacks_are_kept(
         pull_request["state"]
         for pull_request in hosting_client.sender_pull_requests.values()
     } == {"open"}
+
+
+# %% a repository that cannot be reached
+
+
+def test_a_branch_the_sender_cannot_serve_is_not_continued_at_an_older_commit(
+    receivers_fork: ScratchRepository,
+    hosting_client: PullRequestHostingClient,
+    tmp_path: Path,
+):
+    """
+    The receiver's clone kept the branch as an earlier import fetched it.
+
+    When the sender's repository cannot be reached now, that old commit is not pushed as
+    the branch to continue.
+    """
+    pull_request = next(iter(hosting_client.sender_pull_requests.values()))
+    branch = Branch(repository=sender_repository(), name=pull_request["head"]["ref"])
+    receivers_fork.run_git(
+        GitSubcommand.UPDATE_REFERENCE,
+        f"{RemoteBranch.local_reference_prefix}/{branch.name}",
+        SymbolicReference.HEAD,
+    )
+    receivers_fork.run_git(
+        GitSubcommand.CONFIGURATION,
+        GitOption.UNSET,
+        receivers_fork.url_rewriting_key(
+            replacement=str(hosting_client.sender.work_remote_path)
+        ),
+    )
+    receivers_fork.run_git(
+        GitSubcommand.CONFIGURATION,
+        receivers_fork.url_rewriting_key(replacement=str(tmp_path / "unreachable")),
+        branch.repository.clone_url,
+    )
+
+    with pytest.raises(GitCommandFailed):
+        UnderwayWork(
+            git=receivers_fork.git, client=hosting_client
+        ).copy_branch_to_receiver(branch=branch, replace=True)
+
+    assert (
+        hosting_client.bare_remote_of(RECEIVERS_FORK).commit_or_none(
+            revision=UnresolvedRevision(expression=branch.reference)
+        )
+        is None
+    )
+
+
+def test_a_handover_is_not_offered_on_an_older_base_than_the_receivers(
+    sender_reaching_the_receiver: ScratchRepository,
+    hosting_client: PullRequestHostingClient,
+    tmp_path: Path,
+):
+    """
+    The sender's clone kept the base as an earlier offer fetched it.
+
+    When the receiver's repository cannot be reached now, nothing is committed onto that
+    old state.
+    """
+    offer = offer_to_receiver(sender_reaching_the_receiver, hosting_client)
+    unreachable = Repository(owner=RECEIVERS_FORK.owner, name="unreachable")
+    sender_reaching_the_receiver.run_git(
+        GitSubcommand.CONFIGURATION,
+        sender_reaching_the_receiver.url_rewriting_key(
+            replacement=str(tmp_path / "unreachable")
+        ),
+        unreachable.clone_url,
+    )
+
+    with pytest.raises(GitCommandFailed):
+        replace(
+            offer, base=Branch(repository=unreachable, name=offer.base.name)
+        ).commit_handover_onto_base()
+
+
+def test_a_base_branch_is_pushed_only_where_the_receivers_repository_answered(
+    receivers_fork: ScratchRepository,
+    hosting_client: PullRequestHostingClient,
+    tmp_path: Path,
+):
+    """
+    A receiver's repository that gives no answer may have the base branch already, so
+    asking for it is what fails, before anything is pushed.
+    """
+    work = UnderwayWork(
+        git=receivers_fork.git,
+        client=hosting_client,
+        remote=str(tmp_path / "unreachable"),
+    )
+
+    with pytest.raises(GitCommandFailed) as failure:
+        work.copy_branch_to_receiver(
+            branch=Branch(repository=sender_repository(), name="main"), replace=False
+        )
+
+    assert failure.value.arguments[0] == RemoteSubcommand.LIST_REMOTE

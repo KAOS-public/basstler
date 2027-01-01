@@ -29,6 +29,7 @@ from basstler.plan.structure import Item, Plan, Track, Wave
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.fixture_plans import (
     PLAN_UNDER_TEST_ID,
+    PLAN_UNDER_TEST_REPOSITORY,
     FixturePlanId,
     ForeignItemId,
     fixture_item,
@@ -154,7 +155,7 @@ def test_open_ready_dependency_is_ready():
     Open ready dependency is ready.
     """
     pull_requests_by_repository = {
-        "owner/repo": {
+        PLAN_UNDER_TEST_REPOSITORY: {
             "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=False)
         }
     }
@@ -214,7 +215,7 @@ def test_open_draft_dependency_is_not_ready():
     Open draft dependency is not ready.
     """
     pull_requests_by_repository = {
-        "owner/repo": {
+        PLAN_UNDER_TEST_REPOSITORY: {
             "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
         }
     }
@@ -291,7 +292,7 @@ def test_foreign_dependency_is_read_against_its_own_plans_repository():
         item_identifier="b",
         live_pull_requests=LivePullRequests(
             pull_requests_by_repository={
-                fixture_repository(FixturePlanId.OTHER): {
+                Repository.parse(text=fixture_repository(FixturePlanId.OTHER)): {
                     fixture_pull_request_number(
                         FixturePlanId.OTHER, ForeignItemId.READY
                     ): PullRequestRecord(state=RestPullRequestState.OPEN, draft=False)

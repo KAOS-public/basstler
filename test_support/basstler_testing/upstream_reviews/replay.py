@@ -120,6 +120,7 @@ class RecordedJobLog(StrEnum):
 
     FAILED_JOB = "failed_job"
     FAILED_JOB_WITHOUT_SUMMARY = "failed_job_without_summary"
+    FAILED_FORMATTING_CHECK = "failed_formatting_check"
 
     def load(self) -> str:
         """:return: The recorded log, exactly as recorded."""
@@ -206,6 +207,7 @@ class RecordedRestResponse(StrEnum):
     REVIEW_THREADS_WITH_DRAFTS = "review_threads_with_drafts"
     CHECK_RUNS = "check_runs"
     CHECK_RUNS_NONE = "check_runs_none"
+    CHECK_RUNS_NONE_TESTED = "check_runs_none_tested"
     STATUS = "status"
     STATUS_NONE = "status_none"
     PULL_REQUESTS_FOR_BRANCH = "pull_requests_for_branch"

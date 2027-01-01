@@ -1,0 +1,3 @@
+hint: Using 'master' as the name for the initial branch.
+fatal: Could not read from remote repository.
+Please make sure you have the correct access rights

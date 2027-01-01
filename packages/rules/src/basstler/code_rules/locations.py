@@ -11,6 +11,7 @@ from basstler.locations import (
     InstructionsTemplateFile,
     PackageFile,
     ProjectFile,
+    ProjectLocation,
     ShippedPath,
 )
 
@@ -45,7 +46,7 @@ class CodeRulesProjectLocation(ProjectFile):
     The files the code rules write in a project.
     """
 
-    AGENTS_INSTRUCTIONS = Path("AGENTS.md")
+    AGENTS_INSTRUCTIONS = ProjectLocation.AGENTS_INSTRUCTIONS.value
     """
     The instructions agents read, generated from :mod:`basstler.code_rules.rules`.
     """

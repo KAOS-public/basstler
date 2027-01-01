@@ -17,6 +17,7 @@ from basstler.plan.structure import Plan
 from basstler.plan_site.__main__ import HubSite, SiteFile
 from basstler.plan_site.hub import PlanHub, SiteAddress
 from basstler.plan_site.publication_scope import EveryRepository
+from basstler.recommender.priority_policy import DefaultPriorityPolicy
 from basstler_testing.constants.site import SiteSampleText
 from basstler_testing.fixture_plans import ForeignItemId, fixture_manifest
 from basstler_testing.manifest_builders import manifest_item, minimal_plan
@@ -105,6 +106,7 @@ def test_a_plan_page_links_a_dependency_in_another_listed_repository(
         ),
         publication_scope=EveryRepository(),
         remote_root=str(remotes),
+        priority_policy=DefaultPriorityPolicy.read_shipped(),
     )
     output = tmp_path / "site"
 

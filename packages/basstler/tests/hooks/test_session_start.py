@@ -10,8 +10,8 @@ import os
 import shutil
 import subprocess
 import sys
-from collections.abc import Mapping
-from dataclasses import dataclass
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from importlib.metadata import version
 from pathlib import Path
@@ -21,8 +21,19 @@ import pytest
 from basstler.bash import Bash
 from basstler.directory_tree import DirectoryTree
 from basstler.environment import PythonVariable, UserDirectoryVariable
-from basstler.document_references import CitedNames, ShippedModules
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
+from basstler.git.environment import GitVariable
+from basstler.git_option import GitOption
+from basstler.git_reference import (
+    ReferenceNamespace,
+    RevisionSuffix,
+    SymbolicReference,
+)
+from basstler.git_subcommand import (
+    GitSubcommand,
+    RemoteSubcommand,
+    WorktreeAction,
+)
 from basstler.github.release_version import ReleaseVersion
 from basstler.github.repository import Repository
 from basstler.locations import (
@@ -36,9 +47,12 @@ from basstler.plan_site.locations import SiteWorkflowLocation, SiteProjectLocati
 from basstler.setup.locations import SetupPluginLocation
 from basstler.plan.locations import PlanPluginLocation
 from basstler.plan_site.environment import SiteBasstlerVariable
-from basstler.personal_notes import access, git_identity
+from basstler.personal_notes import access, git_identity, session_notes
+from basstler.personal_notes.session_start_steps import CitedNamesCheck
+import basstler.document_references
 import basstler.github
 import basstler.playbook.session_start
+import basstler.upstream_reviews.action
 import basstler_testing
 from basstler.plan.merged_items.every_plan import (
     MergedItemsCommand,
@@ -72,6 +86,7 @@ from basstler.shell_configuration import (
 )
 from basstler.text_file import TextFile
 from basstler_testing.constants.environment import (
+    ColourVariable,
     ConfigurationVariable,
     FileMode,
     InterpreterStubVariable,
@@ -82,6 +97,7 @@ from basstler_testing.constants.environment import (
     SearchPathVariable,
 )
 from basstler_testing.constants.notes import (
+    AddressOfNoRepository,
     ClaudeLocalSection,
     RepositoryAddressSample,
     ScratchBranch,
@@ -115,6 +131,8 @@ from basstler_testing.scratch_repository import (
 )
 from basstler_testing.script_runner import configuration_value
 from basstler_testing.session_start_steps import Check, FileCheck
+from basstler_testing.checkout_state import CheckoutState
+from basstler_testing.started_by_git import GitStart, add_linked_worktree
 
 from ..bash_path import BashPath
 from .test_git_identity_sync import COLLEAGUE_IDENTITY, COLLEAGUE_IDENTITY_PATH
@@ -165,6 +183,11 @@ class StubVariable(StrEnum):
     UV_WATCHED_FILE_COPY = "STUB_UV_WATCHED_FILE_COPY"
     """
     Where the ``uv`` stub copies :attr:`UV_WATCHED_FILE` to.
+    """
+
+    UV_WORKSPACE_CHANGES = "STUB_UV_WORKSPACE_CHANGES"
+    """
+    Where the ``uv`` stub writes what git finds changed in the workspace it installs.
     """
 
     UV_ENVIRONMENT_INTERPRETER = "STUB_UV_ENVIRONMENT_INTERPRETER"
@@ -431,43 +454,6 @@ def test_a_session_with_no_personal_notes_still_loads_the_session_rules(
     )
 
 
-# %% the names the personal notes cite
-
-
-def test_notes_naming_only_shipped_modules_and_skills_are_reported_current(
-    session_start_repository: ScratchRepository,
-):
-    """Notes naming only shipped modules and skills are reported current."""
-    result = publish_and_run(session_start_repository)
-
-    assert result.returncode == 0, result.stderr
-    assert summary_value(result.stdout, SummaryLine.CITED_NAMES) == summary_message(
-        SummaryMessage.CITED_NAMES_CURRENT
-    )
-
-
-def test_every_name_the_notes_cite_that_is_no_longer_shipped_is_listed(
-    session_start_repository: ScratchRepository,
-):
-    """
-    Notes outlive the release they were written against, so a session is told up front
-    which of their commands would fail, and what replaced each.
-    """
-    notes = TextFile(path=DatasetLocation.NOTES_CITING_RETIRED_NAMES).read()
-    stale = CitedNames.in_text(text=notes).stale(shipped=ShippedModules.installed())
-
-    result = publish_and_run(
-        session_start_repository, {ProjectLocation.PERSONAL_NOTES_DOCUMENT: notes}
-    )
-
-    assert result.returncode == 0, result.stderr
-    assert summary_value(result.stdout, SummaryLine.CITED_NAMES) == summary_message(
-        SummaryMessage.CITED_NAMES_STALE, str(len(stale))
-    )
-    for reference in stale:
-        assert f"    {reference.to_line()}" in result.stdout.splitlines()
-
-
 # %% someone who uses neither plans nor personal notes
 
 
@@ -475,7 +461,12 @@ def test_reports_nothing_when_no_notes_branch_exists(
     session_start_repository: ScratchRepository,
 ):
     """Reports nothing when no notes branch exists."""
-    session_start_repository.run_git("checkout", "--quiet", "-b", ScratchBranch.WORK)
+    session_start_repository.run_git(
+        GitSubcommand.CHECKOUT,
+        GitOption.QUIET,
+        GitOption.NEW_BRANCH,
+        ScratchBranch.WORK,
+    )
 
     result = run_session_start(session_start_repository)
 
@@ -532,7 +523,10 @@ def test_a_notes_branch_it_cannot_fetch_from_an_unreachable_repository_is_report
     said, instead of the session starting with no word about its notes.
     """
     unreachable_notes_repository.run_git(
-        "checkout", "--quiet", "-b", ScratchBranch.WORK
+        GitSubcommand.CHECKOUT,
+        GitOption.QUIET,
+        GitOption.NEW_BRANCH,
+        ScratchBranch.WORK,
     )
 
     result = run_session_start(unreachable_notes_repository)
@@ -563,7 +557,11 @@ def pointing_origin(session_start_repository: ScratchRepository) -> ScratchRepos
     :return: The same repository.
     """
     repository = session_start_repository
-    repository.run_git("config", "--unset", PersonalNotesSetting.REMOTE.git_config_key)
+    repository.run_git(
+        GitSubcommand.CONFIGURATION,
+        GitOption.UNSET,
+        PersonalNotesSetting.REMOTE.git_config_key,
+    )
     repository.publish_notes_branch(
         files={
             ProjectLocation.PERSONAL_NOTES_DOCUMENT: POINTED_NOTES,
@@ -643,7 +641,9 @@ def test_the_followed_pointer_is_recorded_where_the_package_reads_it(
     The shell records the followed pointer in the file the package reads it from.
     """
     common_directory = pointing_origin.run_git(
-        "rev-parse", "--path-format=absolute", "--git-common-dir"
+        GitSubcommand.REVISION_PARSE,
+        GitOption.ABSOLUTE_PATHS,
+        GitOption.COMMON_GIT_DIRECTORY,
     ).stdout.strip()
 
     assert (
@@ -827,7 +827,7 @@ def test_a_pointer_holding_a_credential_is_reported_without_showing_it(
     point_origin_at(pointing_origin, url)
     pointing_origin.serve_origin_as(clone_url="https://notes.example/owner/project")
     pointing_origin.run_git(
-        "config",
+        GitSubcommand.CONFIGURATION,
         pointing_origin.url_rewriting_key(
             replacement=str(pointing_origin.notes_remote_path)
         ),
@@ -871,6 +871,199 @@ def test_a_pointer_removed_from_origin_returns_the_notes_to_origin(
     )
 
 
+# %% the notes fetched in the shell, where the package cannot fetch them
+
+
+def follow_the_pointer(repository: ScratchRepository) -> None:
+    """
+    Leave origin's pointer as it is: naming the repository that holds the notes.
+
+    :param repository: The scratch repository.
+    """
+
+
+def point_origin_at_itself(repository: ScratchRepository) -> None:
+    """
+    :param repository: The scratch repository.
+    """
+    point_origin_at(repository, str(repository.work_remote_path))
+
+
+def point_origin_nowhere(repository: ScratchRepository) -> None:
+    """
+    :param repository: The scratch repository.
+    """
+    repository.publish_origin_notes_branch(
+        files={ProjectLocation.NOTES_REPOSITORY_POINTER: ""}
+    )
+
+
+def point_back_to_origin(repository: ScratchRepository) -> None:
+    """
+    :param repository: The scratch repository.
+    """
+    repository.update_notes_branch_file(
+        relative_path=ProjectLocation.NOTES_REPOSITORY_POINTER,
+        content=repository.notes_repository_pointer(
+            repository=str(repository.work_remote_path)
+        ),
+    )
+
+
+def put_a_credential_in_the_pointer(repository: ScratchRepository) -> None:
+    """
+    :param repository: The scratch repository.
+    """
+    url = f"https://user:{POINTER_TOKEN}@notes.example/owner/notes"
+    point_origin_at(repository, url)
+    repository.run_git(
+        GitSubcommand.CONFIGURATION,
+        repository.url_rewriting_key(replacement=str(repository.notes_remote_path)),
+        url,
+    )
+
+
+def put_a_space_before_the_address(repository: ScratchRepository) -> None:
+    """
+    :param repository: The scratch repository.
+    """
+    point_origin_at(repository, AddressOfNoRepository.SPACE_BEFORE_AN_ADDRESS)
+
+
+def put_a_space_after_the_address(repository: ScratchRepository) -> None:
+    """
+    Name the notes repository by a URL that git takes with the space.
+
+    :param repository: The scratch repository.
+    """
+    url = f"{RepositoryAddressSample.URL} "
+    point_origin_at(repository, url)
+    repository.run_git(
+        GitSubcommand.CONFIGURATION,
+        repository.url_rewriting_key(replacement=str(repository.notes_remote_path)),
+        url,
+    )
+
+
+def configure_the_remote_of_the_notes(repository: ScratchRepository) -> None:
+    """
+    Name the notes remote, while origin's pointer names an empty repository.
+
+    :param repository: The scratch repository.
+    """
+    empty = initialize_bare_repository(repository.project_root.parent / "empty")
+    point_origin_at(repository, str(empty))
+    repository.resolve_notes_remote_to()
+
+
+def replace_the_pointer_by_notes(repository: ScratchRepository) -> None:
+    """
+    Follow the pointer in one session start, and keep the notes on origin from then on.
+
+    :param repository: The scratch repository.
+    """
+    run_session_start(repository)
+    repository.publish_origin_notes_branch(
+        files={ProjectLocation.PERSONAL_NOTES_DOCUMENT: "origin's own notes\n"}
+    )
+
+
+@dataclass(frozen=True, kw_only=True)
+class NotesOfASessionStart:
+    """
+    What a session start did with the notes it fetched.
+    """
+
+    rows: str
+    """
+    The summary's rows on the notes and on their repository.
+    """
+
+    local_instructions: str
+    """
+    What it wrote into the project's local instructions.
+    """
+
+    remote: str
+    """
+    The remote every later read and write of the notes uses.
+    """
+
+    @classmethod
+    def from_run_in(cls, *, repository: ScratchRepository) -> NotesOfASessionStart:
+        """
+        :param repository: The scratch repository to run a session start in.
+        :return: What it did there.
+        """
+        result = run_session_start(repository)
+        assert result.returncode == 0, result.stderr
+        return cls(
+            rows=result.stdout.partition(f"  {SummaryLine.CITED_NAMES}:")[0],
+            local_instructions=TextFile(
+                path=repository.project_root / PersonalNotesPath.LOCAL_INSTRUCTIONS
+            ).read(),
+            remote=repository.configuration_value(
+                variable_name=ConfigurationVariable.NOTES_REMOTE
+            ),
+        )
+
+
+@pytest.mark.parametrize(
+    "arrange",
+    [
+        follow_the_pointer,
+        point_origin_at_itself,
+        point_origin_nowhere,
+        point_back_to_origin,
+        put_a_credential_in_the_pointer,
+        put_a_space_before_the_address,
+        put_a_space_after_the_address,
+        configure_the_remote_of_the_notes,
+        replace_the_pointer_by_notes,
+    ],
+    ids=lambda arrange: arrange.__name__,
+)
+def test_the_shell_does_with_a_pointer_what_the_package_does(
+    pointing_origin: ScratchRepository, arrange: Callable[[ScratchRepository], None]
+):
+    """
+    A session start before the package's first install follows, refuses and reports a
+    pointer the same way. The shell runs first, so nothing the package left helps it.
+    """
+    declare_playbook(pointing_origin, PlaybookSnippet.EMPTY)
+    arrange(pointing_origin)
+    pointing_origin.replace_package_module(
+        module=session_notes, stand_in=DatasetLocation.MODULE_FAILING_TO_IMPORT_STUB
+    )
+    in_the_shell = NotesOfASessionStart.from_run_in(repository=pointing_origin)
+    pointing_origin.replace_package_module(
+        module=session_notes, stand_in=Path(session_notes.__file__)
+    )
+
+    assert in_the_shell == NotesOfASessionStart.from_run_in(repository=pointing_origin)
+
+
+def test_the_shell_fetches_the_notes_where_the_package_fails_midway(
+    session_start_repository: ScratchRepository,
+):
+    """
+    The rows a failing command printed are not all it had to say.
+    """
+    session_start_repository.publish_notes_branch(
+        files={ProjectLocation.PERSONAL_NOTES_DOCUMENT: "- a rule\n"}
+    )
+    session_start_repository.resolve_notes_remote_to()
+    session_start_repository.replace_package_module(
+        module=session_notes,
+        stand_in=DatasetLocation.MODULE_FAILING_AFTER_ITS_FIRST_ROW_STUB,
+    )
+
+    result = run_session_start(session_start_repository)
+
+    assert result.returncode == 0, result.stderr
+    assert loaded_notes(session_start_repository) == "- a rule\n"
+
+
 # %% the plan line
 
 
@@ -906,6 +1099,63 @@ def test_names_the_missing_item_when_other_plans_are_tracked(
     assert result.returncode == 0, result.stderr
     assert summary_value(result.stdout, SummaryLine.PLAN) == summary_message(
         SummaryMessage.NO_PLAN_ITEM_TRACKS_BRANCH, ScratchBranch.WORK, "2"
+    )
+
+
+@pytest.mark.parametrize(
+    ("tracked_branch", "untracked_branch"),
+    [("7.3", "7.30"), ("012", "12"), ("1e3", "1000")],
+)
+def test_a_branch_equal_only_as_a_number_is_not_the_tracked_one(
+    session_start_repository: ScratchRepository,
+    tracked_branch: str,
+    untracked_branch: str,
+):
+    """
+    A plan is found for the branch the index names, not for another whose name is the
+    same number.
+    """
+    publish_notes(
+        session_start_repository,
+        {
+            PersonalNotesPath.BRANCH_INDEX: branch_index(
+                {tracked_branch: PLAN_IDENTIFIER}
+            )
+        },
+    )
+
+    found = session_start_repository.configuration_output(
+        command=f"{ShellConfigurationFunction.FETCH_PERSONAL_NOTES_BRANCH}"
+        f" && {ShellConfigurationFunction.PLAN_ID_FOR_BRANCH} {untracked_branch}"
+        " && echo separator"
+        f" && {ShellConfigurationFunction.PLAN_ID_FOR_BRANCH} {tracked_branch}"
+    )
+
+    assert found.splitlines() == ["separator", PLAN_IDENTIFIER]
+
+
+def test_a_session_does_not_load_the_plan_of_a_branch_equal_only_as_a_number(
+    session_start_repository: ScratchRepository,
+):
+    """
+    A session on ``7.30`` does not take the plan that tracks ``7.3``.
+    """
+    publish_notes(
+        session_start_repository,
+        {
+            PersonalNotesPath.BRANCH_INDEX: branch_index({"7.3": PLAN_IDENTIFIER}),
+            MANIFEST_PATH: PLAN_MANIFEST,
+        },
+    )
+    session_start_repository.run_git(
+        GitSubcommand.CHECKOUT, GitOption.QUIET, GitOption.NEW_BRANCH, "7.30"
+    )
+
+    result = run_session_start(session_start_repository)
+
+    assert result.returncode == 0, result.stderr
+    assert summary_value(result.stdout, SummaryLine.PLAN) == summary_message(
+        SummaryMessage.NO_PLAN_ITEM_TRACKS_BRANCH, "7.30", "1"
     )
 
 
@@ -1193,9 +1443,7 @@ def test_a_merged_item_of_the_loaded_plan_is_recorded_done_and_dropped(
         tracked_plan.manifest,
         tmp_path,
         {
-            PullRequestStubVariable.RECORDING: str(
-                DatasetLocation.IN_PROGRESS_ITEM_MERGED
-            )
+            PullRequestStubVariable.RECORDING: DatasetLocation.IN_PROGRESS_ITEM_MERGED.as_posix()
         },
     )
 
@@ -1243,9 +1491,7 @@ def test_a_merged_item_of_a_plan_no_branch_here_tracks_is_recorded_done_and_drop
             ).read(),
         },
         {
-            PullRequestStubVariable.RECORDING: str(
-                DatasetLocation.IN_PROGRESS_ITEM_MERGED
-            )
+            PullRequestStubVariable.RECORDING: DatasetLocation.IN_PROGRESS_ITEM_MERGED.as_posix()
         },
     )
 
@@ -1291,6 +1537,39 @@ def test_plans_with_nothing_landed_are_left_as_they_were(
         path=published_manifest(session_start_repository, unlanded.identifier)
     )
     assert saved == unlanded
+
+
+def test_recording_merged_items_fetches_the_notes_no_second_time(
+    session_start_repository: ScratchRepository,
+    tracked_plan: LandedItemsPlan,
+    tmp_path: Path,
+):
+    """
+    They start from the notes the session start has just fetched.
+    """
+    trace = tmp_path / "git-programs"
+
+    result = publish_tracked_plan_and_run(
+        session_start_repository,
+        tracked_plan.manifest,
+        tmp_path,
+        {
+            PullRequestStubVariable.RECORDING: (
+                DatasetLocation.IN_PROGRESS_ITEM_MERGED.as_posix()
+            ),
+            GitVariable.TRACE_PROGRAMS: trace.as_posix(),
+        },
+    )
+
+    assert result.returncode == 0, result.stderr
+    fetches_of_notes = [
+        line
+        for line in TextFile(path=trace).read().splitlines()
+        if " start " in line
+        and f" {RemoteSubcommand.FETCH} " in line
+        and f"{ReferenceNamespace.BRANCHES}/{ScratchBranch.PERSONAL_NOTES}" in line
+    ]
+    assert len(fetches_of_notes) == 1
 
 
 def test_unread_pull_requests_are_reported_and_leave_the_plan_as_it_was(
@@ -1354,7 +1633,9 @@ def test_reports_plan_as_not_applicable_on_the_default_branch(
             MANIFEST_PATH: PLAN_MANIFEST,
         }
     )
-    session_start_repository.run_git("checkout", "--quiet", "-b", "main")
+    session_start_repository.run_git(
+        GitSubcommand.CHECKOUT, GitOption.QUIET, GitOption.NEW_BRANCH, "main"
+    )
 
     result = run_session_start(session_start_repository)
 
@@ -1378,7 +1659,7 @@ def test_reports_plan_as_not_applicable_on_the_notes_branch(
         }
     )
     session_start_repository.run_git(
-        "checkout", "--quiet", ScratchBranch.PERSONAL_NOTES
+        GitSubcommand.CHECKOUT, GitOption.QUIET, ScratchBranch.PERSONAL_NOTES
     )
 
     result = run_session_start(session_start_repository)
@@ -2009,6 +2290,34 @@ def test_reports_a_failed_install_and_finishes_the_run(
     assert summary_value(result.stdout, SummaryLine.PERSONAL_NOTES) != ""
 
 
+@pytest.mark.parametrize(
+    "colour", [{}, {ColourVariable.FORCE_COLOUR: "1"}], ids=["plain", "colour forced"]
+)
+def test_a_failed_install_names_the_error_rather_than_the_hint_after_it(
+    session_start_repository: ScratchRepository,
+    stub_bin: ExecutableStubDirectory,
+    colour: Mapping[str, str],
+):
+    """
+    The ``uv`` stub ends its error with a hint, as uv does.
+    """
+    require_the_uninstallable(session_start_repository)
+    stub_bin.install(executable_name=PackageManager.UV)
+
+    result = publish_and_run(
+        session_start_repository,
+        environment={
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path(),
+            StubVariable.UV_STATUS: "1",
+            **colour,
+        },
+    )
+
+    reason = summary_value(result.stdout, SummaryLine.DEPENDENCIES).split(" - ")[1]
+    assert reason.startswith("error: stub uv refused to install ")
+    assert reason.endswith(" Caused by: stub uv was told to fail")
+
+
 def test_names_the_install_lock_it_cannot_make(
     session_start_repository: ScratchRepository,
 ):
@@ -2163,7 +2472,7 @@ def tagged_release_repository(session_start_repository: ScratchRepository) -> st
         repository URL a released plugin installs its package from.
     """
     for tag in SampleReleaseTag:
-        session_start_repository.run_git("tag", tag)
+        session_start_repository.run_git(GitSubcommand.TAG, tag)
     return str(session_start_repository.project_root)
 
 
@@ -2543,11 +2852,60 @@ def test_a_release_pypi_does_not_have_is_installed_from_a_clone_of_its_tag(
         **overrides,
     )
     assert (
-        session_start_repository.run_git("rev-parse", "HEAD", cwd=Path(clone)).stdout
+        session_start_repository.run_git(
+            GitSubcommand.REVISION_PARSE, SymbolicReference.HEAD, cwd=Path(clone)
+        ).stdout
         == session_start_repository.run_git(
-            "rev-parse", f"{SampleReleaseTag.OLDER}^{{commit}}"
+            GitSubcommand.REVISION_PARSE,
+            f"{SampleReleaseTag.OLDER}{RevisionSuffix.COMMIT}",
         ).stdout
     )
+
+
+@pytest.mark.parametrize("start", GitStart)
+@pytest.mark.parametrize("is_linked", [True, False])
+def test_the_clone_of_a_release_works_in_its_own_repository(
+    session_start_repository: ScratchRepository,
+    tagged_release_repository: str,
+    stub_bin: ExecutableStubDirectory,
+    tmp_path: Path,
+    is_linked: bool,
+    start: GitStart,
+):
+    """
+    The release is installed as it was tagged, and the checkout is left as it was,
+    whatever git's environment names.
+    """
+    install_latest_release_for_another_plugin(
+        session_start_repository, tagged_release_repository
+    )
+    repository = session_start_repository
+    if is_linked:
+        repository = replace(
+            session_start_repository,
+            project_root=add_linked_worktree(
+                checkout=session_start_repository.project_root, branch="linked"
+            ),
+        )
+    repository.write(relative_path="staged-file", content="not committed yet\n")
+    repository.run_git(GitSubcommand.ADD, "staged-file")
+    state = CheckoutState.read(checkout=repository.project_root)
+    workspace_changes = tmp_path / "workspace-changes"
+
+    ready_package(
+        repository,
+        tagged_release_repository,
+        stub_bin,
+        tmp_path,
+        **{
+            StubVariable.UV_PIP_STATUS: "1",
+            StubVariable.UV_WORKSPACE_CHANGES: str(workspace_changes),
+        },
+        **start.variables(checkout=repository.project_root),
+    )
+
+    assert CheckoutState.read(checkout=repository.project_root) == state
+    assert TextFile(path=workspace_changes).read() == ""
 
 
 def test_a_release_that_does_not_load_once_installed_from_pypi_is_installed_from_its_tag(
@@ -3076,6 +3434,40 @@ def test_reports_an_environment_it_could_not_create_and_finishes_the_run(
     ).exists()
 
 
+@pytest.mark.parametrize(
+    "colour", [{}, {ColourVariable.FORCE_COLOUR: "1"}], ids=["plain", "colour forced"]
+)
+def test_an_environment_not_created_names_the_error_rather_than_the_hint_after_it(
+    session_start_repository: ScratchRepository,
+    stub_bin: ExecutableStubDirectory,
+    colour: Mapping[str, str],
+):
+    """
+    Without the Python basstler needs, uv names it first and ends with a hint.
+    """
+    without_an_environment(session_start_repository)
+    stub_bin.install(executable_name=PackageManager.UV)
+
+    result = publish_and_run(
+        session_start_repository,
+        environment={
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path(),
+            StubVariable.UV_STATUS: "1",
+            **colour,
+        },
+    )
+
+    python_requirement = session_start_repository.configuration_value(
+        variable_name=ConfigurationVariable.PYTHON_REQUIREMENT
+    )
+    assert summary_value(result.stdout, SummaryLine.DEPENDENCIES) == summary_message(
+        SummaryMessage.DEPENDENCIES_ENVIRONMENT_NOT_CREATED,
+        environment_directory(session_start_repository),
+        f"error: stub uv found no interpreter satisfying {python_requirement}",
+        python_requirement,
+    )
+
+
 # %% finding the environment's interpreter
 
 
@@ -3102,7 +3494,7 @@ def test_runs_the_package_with_the_interpreter_of_a_windows_environment(
 
 # %% how often a session start starts Python
 
-SESSION_START_PYTHON_STARTS = 4
+SESSION_START_PYTHON_STARTS = 3
 """
 How many times a session start of a set up clone runs the package's interpreter.
 """
@@ -3382,7 +3774,7 @@ def test_the_steps_bringing_things_up_to_date_run_before_the_setup_check(
         content=TextFile(path=DatasetLocation.SCRATCH_FORK_STACK_CONFIGURATION).read(),
     )
     session_start_repository.configuration_output(
-        command='"${BASSTLER_PYTHON}" -m "${UPSTREAM_REVIEWS_ACTION_MODULE}" '
+        command=f'"${{BASSTLER_PYTHON}}" -m {basstler.upstream_reviews.action.__name__} '
         '--remote "${NOTES_REMOTE}" install --branch-or-tag v0.0.1'
     )
 
@@ -3529,6 +3921,9 @@ def test_a_runner_that_fails_leaves_one_row_saying_so(
             f'"${{BASSTLER_PYTHON}}" -m {basstler.playbook.session_start.__name__}',
         )
     )
+    assert summary_value(result.stdout, SummaryLine.CITED_NAMES) == summary_message(
+        SummaryMessage.CITED_NAMES_NOT_CHECKED, basstler.document_references.__name__
+    )
     for label in (SummaryLine.RELEASE, SummaryLine.ENVIRONMENTS):
         assert summary_value(result.stdout, label) == summary_message(
             SummaryMessage.SESSION_START_STEP_NOT_CHECKED
@@ -3536,6 +3931,38 @@ def test_a_runner_that_fails_leaves_one_row_saying_so(
     assert summary_value(result.stdout, SummaryLine.SETUP) == summary_message(
         SummaryMessage.SETUP_NOT_CHECKED, SetupVerdict.retry_command
     )
+
+
+def test_the_cited_names_are_not_checked_where_no_step_reports_them(
+    session_start_repository: ScratchRepository,
+):
+    """
+    The package an install that failed left in place may be of a release before the
+    step, which must not read as every name being shipped.
+    """
+    result = run_with_playbook(session_start_repository, PlaybookSnippet.EMPTY)
+
+    assert result.returncode == 0, result.stderr
+    assert summary_value(result.stdout, SummaryLine.CITED_NAMES) == summary_message(
+        SummaryMessage.CITED_NAMES_NOT_CHECKED, basstler.document_references.__name__
+    )
+
+
+def test_the_cited_names_stand_below_the_notes_in_the_summary(
+    session_start_repository: ScratchRepository,
+):
+    """
+    The hook prints the step's row among the ones it writes itself.
+    """
+    result = publish_and_run(session_start_repository)
+
+    assert result.returncode == 0, result.stderr
+    labels = [line.strip().partition(":")[0] for line in result.stdout.splitlines()]
+    assert labels[1:4] == [
+        SummaryLine.PERSONAL_NOTES,
+        CitedNamesCheck.summary_label,
+        SummaryLine.LOCAL_SETTINGS,
+    ]
 
 
 # %% one environment per project
@@ -3548,7 +3975,7 @@ def other_project(repository: ScratchRepository) -> Path:
     """
     project = repository.project_root.parent / "other-project"
     project.mkdir()
-    repository.run_git("init", "--quiet", cwd=project)
+    repository.run_git(GitSubcommand.INITIALIZE, GitOption.QUIET, cwd=project)
     return project
 
 
@@ -3614,7 +4041,9 @@ def test_worktrees_of_one_project_share_its_environment(
 ):
     """Worktrees of one project share its environment."""
     worktree = session_start_repository.project_root.parent / "worktree"
-    session_start_repository.run_git("worktree", "add", "--quiet", str(worktree))
+    session_start_repository.run_git(
+        GitSubcommand.WORKTREE, WorktreeAction.ADD, GitOption.QUIET, str(worktree)
+    )
 
     assert configuration_value_in(
         session_start_repository, worktree, BasstlerVariable.ENVIRONMENT_DIRECTORY

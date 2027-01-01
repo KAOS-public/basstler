@@ -6,18 +6,22 @@ remote URL.
 from __future__ import annotations
 
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 import pytest
 
 from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandRunner
+from basstler.git.revision import UnresolvedRevision
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand, RemoteAction
 from basstler.github.repository import (
     NewTokenPage,
     GitHubAddress,
     MalformedRepositoryError,
     PullRequestReference,
     Repository,
+    ReviewerInvolvement,
 )
 
 GITHUB_HOST = urlsplit(GitHubAddress.WEB).hostname
@@ -98,6 +102,7 @@ def test_repository_rejects_a_reference_that_is_not_owner_and_name(malformed: st
     [
         f"{GitHubAddress.WEB}/{REPOSITORY.full_name}.git",
         f"{GitHubAddress.WEB}/{REPOSITORY.full_name}",
+        f"{GitHubAddress.WEB}/{REPOSITORY.full_name}.git/",
         f"git@{GITHUB_HOST}:{REPOSITORY.full_name}.git",
         f"http://127.0.0.1:41729/git/{REPOSITORY.full_name}",
     ],
@@ -152,8 +157,8 @@ def test_without_a_name_the_remote_s_repository_is_meant(tmp_path: Path):
     Without a name the remote s repository is meant.
     """
     git = GitCommandRunner(working_directory=tmp_path)
-    git.run("init", "--quiet")
-    git.run("remote", "add", "a-remote", REPOSITORY.clone_url)
+    git.run(GitSubcommand.INITIALIZE, GitOption.QUIET)
+    git.run(GitSubcommand.REMOTE, RemoteAction.ADD, "a-remote", REPOSITORY.clone_url)
     assert (
         Repository.from_name_or_remote(name=None, git=git, remote="a-remote")
         == REPOSITORY
@@ -347,7 +352,7 @@ def test_a_contents_path_carries_the_whole_file_path_and_revision():
     A file or a branch whose name an address would cut short is still the one read.
     """
     assert REPOSITORY.contents_path(
-        file_path="notes/größe #2.md", revision="a&b+c"
+        file_path="notes/größe #2.md", revision=UnresolvedRevision(expression="a&b+c")
     ) == (
         f"repos/{REPOSITORY.full_name}/contents/notes/gr%C3%B6%C3%9Fe%20%232.md"
         "?ref=a%26b%2Bc"
@@ -361,9 +366,9 @@ def test_a_file_s_contents_path_reads_it_at_a_revision():
     """
     A file s contents path reads it at a revision.
     """
-    assert REPOSITORY.contents_path(file_path="a/b.yml", revision="abc123") == (
-        f"repos/{REPOSITORY.full_name}/contents/a/b.yml?ref=abc123"
-    )
+    assert REPOSITORY.contents_path(
+        file_path="a/b.yml", revision=UnresolvedRevision(expression="abc123")
+    ) == (f"repos/{REPOSITORY.full_name}/contents/a/b.yml?ref=abc123")
 
 
 def test_a_file_s_contents_path_without_a_revision_writes_it():
@@ -425,6 +430,24 @@ def test_a_workflow_s_dispatch_path_is_below_its_own_path():
     assert REPOSITORY.workflow_dispatch_path(workflow=WORKFLOW) == (
         f"{REPOSITORY.workflow_resource_path(workflow=WORKFLOW)}/dispatches"
     )
+
+
+@pytest.mark.parametrize("involvement", list(ReviewerInvolvement))
+def test_the_reviewer_s_pull_request_search_finds_open_ones_on_the_repository(
+    involvement: ReviewerInvolvement,
+):
+    """
+    The search asks for the repository's open pull requests the credential's account
+    takes part in reviewing that way.
+    """
+    address = urlsplit(
+        REPOSITORY.reviewer_pull_request_search_path(involvement=involvement)
+    )
+
+    assert address.path == "search/issues"
+    assert parse_qs(address.query)["q"] == [
+        f"repo:{REPOSITORY.full_name} is:pr is:open {involvement}:@me"
+    ]
 
 
 def test_a_job_log_path_is_the_one_the_actions_api_serves_it_from():

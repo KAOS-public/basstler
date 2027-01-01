@@ -19,6 +19,12 @@ from basstler.git.commands import (
     GitCommandResult,
     GitCommandRunner,
     GitCommandTimedOut,
+)
+from basstler.git.revision import UnresolvedRevision
+from basstler.git_option import GitOption
+from basstler.git_subcommand import (
+    GitSubcommand,
+    RemoteAction,
     RemoteSubcommand,
 )
 from basstler.github.repository import MalformedRepositoryError
@@ -73,7 +79,11 @@ def track_fork(repository: ScratchRepository) -> None:
     """
     repository.add_remote(name=RemoteName.MINE, url=str(repository.notes_remote_path))
     repository.run_git(
-        "push", "--quiet", "--set-upstream", RemoteName.MINE, ScratchBranch.WORK
+        RemoteSubcommand.PUSH,
+        GitOption.QUIET,
+        GitOption.SET_UPSTREAM,
+        RemoteName.MINE,
+        ScratchBranch.WORK,
     )
 
 
@@ -191,7 +201,7 @@ def test_the_fetch_stops_at_the_network_timeout(
         Note how long a remote command may run, and run it.
         """
         if arguments[0] in frozenset(RemoteSubcommand):
-            timeouts.append(runner.network_timeout)
+            timeouts.append(runner.silence_limit)
         return attempt(runner, *arguments, **options)
 
     monkeypatch.setattr(GitCommandRunner, "attempt", record)
@@ -208,7 +218,7 @@ def test_notes_nothing_fetched_are_fetched_whatever_is_claimed(
     A session start run by hand in a fresh clone holds no notes yet.
     """
     assert not notes_repository.git.commit_or_none(
-        reference=FetchedBranchReference.PERSONAL_NOTES
+        revision=UnresolvedRevision(expression=FetchedBranchReference.PERSONAL_NOTES)
     )
 
     result = NotesBranchCheck().result(
@@ -254,7 +264,9 @@ def test_a_remote_name_the_clone_lacks_has_no_branch(
     A clone without any remote is one nobody set up, not one that cannot be read.
     """
     notes_repository.run_git(
-        "config", "--unset", PersonalNotesSetting.REMOTE.git_config_key
+        GitSubcommand.CONFIGURATION,
+        GitOption.UNSET,
+        PersonalNotesSetting.REMOTE.git_config_key,
     )
 
     result = NotesBranchCheck().result(clone=clone_of(notes_repository))
@@ -272,8 +284,8 @@ def test_a_second_remote_that_cannot_be_read_leaves_the_branch_unknown(
     use_empty_notes_remote(notes_repository)
     track_fork(notes_repository)
     notes_repository.run_git(
-        "remote",
-        "set-url",
+        GitSubcommand.REMOTE,
+        RemoteAction.SET_URL,
         RemoteName.MINE,
         str(notes_repository.project_root / "gone.git"),
     )
@@ -389,7 +401,9 @@ def test_a_notes_file_the_branch_lacks_needs_setup(
     The file is the one the clone's setting names.
     """
     notes_repository.run_git(
-        "config", PersonalNotesSetting.PATH.git_config_key, "other.md"
+        GitSubcommand.CONFIGURATION,
+        PersonalNotesSetting.PATH.git_config_key,
+        "other.md",
     )
 
     result = NotesFileCheck().result(clone=clone_of(notes_repository))
@@ -407,7 +421,7 @@ def test_a_notes_file_git_cannot_read_is_not_said_to_be_missing(
     NotesBranchCheck().result(clone=clone_of(notes_repository))
     lose_file(
         git=notes_repository.git,
-        commit=FetchedBranchReference.PERSONAL_NOTES,
+        revision=UnresolvedRevision(expression=FetchedBranchReference.PERSONAL_NOTES),
         path=ProjectLocation.PERSONAL_NOTES_DOCUMENT.value,
     )
 
@@ -553,7 +567,7 @@ def test_an_action_nobody_asked_for_is_not_looked_for(
 
     assert result.status is CheckStatus.INFORMATIONAL
     assert result.detail.startswith("not checked - no upstream named")
-    assert "ls-remote" not in {call[0] for call in git_calls}
+    assert RemoteSubcommand.LIST_REMOTE not in {call[0] for call in git_calls}
 
 
 @pytest.mark.parametrize(
@@ -585,6 +599,23 @@ def test_the_action_is_compared_with_the_session_s_release(
 
     assert result.status is status
     assert says in result.detail
+
+
+def test_an_action_at_a_newer_release_needs_no_setup(
+    fork_naming_the_upstream: ScratchRepository,
+):
+    """
+    Installing the session's release would move every other session's Action back.
+    """
+    clone = clone_of(fork_naming_the_upstream)
+    ActionInstallation(branch_or_tag="v1.1.0").install(
+        branch=UpstreamReviewsActionUpdate.fork_branch(project_root=clone.project_root)
+    )
+
+    result = UpstreamReviewsActionCheck().result(clone=clone)
+
+    assert result.status is CheckStatus.OK
+    assert "runs basstler v1.1.0's Action on " in result.detail
 
 
 def test_a_plugin_naming_no_release_compares_no_action(

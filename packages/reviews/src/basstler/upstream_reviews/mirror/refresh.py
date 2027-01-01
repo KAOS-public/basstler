@@ -12,6 +12,7 @@ from datetime import timedelta
 from typing import Annotated
 
 from basstler.git.commands import GitCommandResult, ProposedPush
+from basstler.git.commit import GitCommit
 from basstler.git.remote_branch import RemoteBranch
 from basstler.github.client import GitHubReader
 from basstler.github.remote import GitHubRemote
@@ -72,22 +73,28 @@ class MirrorRefreshes:
     The repository the fork's branches are contributed to.
     """
 
-    def installed_commit(self) -> str | None:
+    def installed_commit(self) -> GitCommit | None:
         """
-        :return: The Action branch's commit, ``None`` when the fork has no Action branch,
-            it cannot be fetched, or it carries no mirror workflow.
+        :return: The Action branch's commit, ``None`` when the fork has no Action branch
+            or it carries no mirror workflow.
+        :raises GitCommandFailed: If the fork cannot be read.
         """
-        installed = self.action_branch.fetch_if_reachable()
-        if installed is None:
+        tip = self.action_branch.read_tip()
+        if tip is None or not self.carries_mirror(commit=tip):
             return None
+        return tip
+
+    def carries_mirror(self, *, commit: GitCommit) -> bool:
+        """
+        :param commit: A fetched commit of the Action branch.
+        :return: Whether it holds the mirror's workflow.
+        """
         git = self.action_branch.repository.git
-        if git.file_at(commit=installed, path=ActionFile.MIRROR_WORKFLOW) is None:
-            return None
-        return installed
+        return git.file_at(revision=commit, path=ActionFile.MIRROR_WORKFLOW) is not None
 
     def send(
         self, *, fork_pull_requests: Iterable[PullRequestReference]
-    ) -> dict[PullRequestReference, str]:
+    ) -> dict[PullRequestReference, GitCommit]:
         """
         Push a refresh for each fork pull request, replacing any earlier one, without
         waiting for any run; a refresh the fork refuses is warned about and left out.
@@ -95,15 +102,15 @@ class MirrorRefreshes:
         :param fork_pull_requests: The fork pull requests whose upstream review to
             mirror.
         :return: Each pushed refresh commit by its fork pull request; none when the
-            mirror is not installed.
+            mirror is not installed or the fork cannot be reached.
         """
         pull_requests = list(dict.fromkeys(fork_pull_requests))
         if not pull_requests:
             return {}
-        installed = self.installed_commit()
-        if installed is None:
+        installed = self.action_branch.fetch_if_reachable()
+        if installed is None or not self.carries_mirror(commit=installed):
             return {}
-        pushed: dict[PullRequestReference, str] = {}
+        pushed: dict[PullRequestReference, GitCommit] = {}
         for pull_request in pull_requests:
             commit = self.commit_refresh(
                 installed=installed, fork_pull_request=pull_request
@@ -131,8 +138,8 @@ class MirrorRefreshes:
         )
 
     def commit_refresh(
-        self, *, installed: str, fork_pull_request: PullRequestReference
-    ) -> str:
+        self, *, installed: GitCommit, fork_pull_request: PullRequestReference
+    ) -> GitCommit:
         """
         :param installed: The Action branch's commit the refresh is committed on.
         :param fork_pull_request: The fork pull request whose upstream review to mirror.
@@ -149,7 +156,7 @@ class MirrorRefreshes:
         )
 
     def push_refresh(
-        self, *, commit: str, fork_pull_request: PullRequestReference
+        self, *, commit: GitCommit, fork_pull_request: PullRequestReference
     ) -> GitCommandResult:
         """
         :param commit: The refresh commit.
@@ -197,7 +204,7 @@ class MirrorRunStart:
     How long passes between two looks for the run.
     """
 
-    def started_run(self, *, commit: str) -> ListedRun:
+    def started_run(self, *, commit: GitCommit) -> ListedRun:
         """
         :param commit: The pushed refresh.
         :return: The run GitHub started for it.
@@ -213,7 +220,7 @@ class MirrorRunStart:
                 raise ActionRunNotStarted(fork=self.refreshes.fork, waited=int(elapsed))
             time.sleep(self.poll_interval.total_seconds())
 
-    def run_for(self, *, commit: str) -> ListedRun | None:
+    def run_for(self, *, commit: GitCommit) -> ListedRun | None:
         """
         :param commit: The pushed refresh.
         :return: The run started for it so far, ``None`` while there is none.

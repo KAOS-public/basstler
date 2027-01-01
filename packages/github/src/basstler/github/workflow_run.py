@@ -10,6 +10,8 @@ from typing import Annotated, Any
 from pydantic import Field
 
 from basstler.class_property import classproperty
+from basstler.git.commit import GitCommit
+from basstler.github.wire_form import CommitObjectHash
 from basstler.github.workflows import RepositoryWorkflow
 from basstler.github.client import HttpMethod, RepositoryWrite
 from basstler.github.repository import Repository
@@ -29,7 +31,7 @@ class WorkflowRun(ValidatedJSONModel):
     The run's own number, which its page is addressed by.
     """
 
-    commit: Annotated[str, Field(alias="head_sha")]
+    commit: Annotated[GitCommit, Field(alias="head_sha"), CommitObjectHash()]
     """
     The commit it ran on.
     """
@@ -69,12 +71,18 @@ class RunJob(JSONModel):
     The job's own number, which is also its check run's.
     """
 
+    step_names: tuple[str, ...] = ()
+    """
+    The names of its steps, in the order they run.
+    """
+
     @classmethod
     def from_json(cls, *, data: dict[str, Any]) -> RunJob:
         return cls(
             name=data["name"],
             outcome=CheckOutcome.from_conclusion(conclusion=data["conclusion"]),
             identifier=data["id"],
+            step_names=tuple(step["name"] for step in data.get("steps", ())),
         )
 
 

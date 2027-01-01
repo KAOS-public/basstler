@@ -1,5 +1,8 @@
 {# The markup the site's pages share. #}
 
+{# basstler's logo, beside a page's name. #}
+{% macro site_logo() %}<img class="site-logo" src="{{ site_assets.logo_url }}" alt="">{% endmacro %}
+
 {% macro health_banner(skipped_pages) %}
 {% if skipped_pages %}
   <section class="health" role="alert">
@@ -52,6 +55,9 @@ siteRecheckWhenShown(siteRecountProgress);
 {# What a chip held back by a draft pull request carries for the page's script to re-check it. #}
 {% macro draft_recheck_attributes(chip) %}{% if chip.draft_pull_request %} {{ vocabulary.draft_recheck_attribute.PULL_REQUEST }}="{{ chip.draft_pull_request.api_url }}" {{ vocabulary.draft_recheck_attribute.READY_TITLE }}="{{ chip.tooltip }}"{% endif %}{% endmacro %}
 
+{# What holds a blocked item, in its blockers' words. #}
+{% macro blocker_text(blockers) %}{{ blockers | join("; ") or "no blocker is recorded" }}{% endmacro %}
+
 {# A chip links to its dependency's card: on this page it scrolls there and
    highlights it, and on another plan's page it opens that page in a new
    tab at the card. #}
@@ -79,7 +85,7 @@ siteRecheckWhenShown(siteRecountProgress);
     </ul>
   </span>
   {% endif %}
-  <button type="button" class="action-button" data-action-command="{{ action.command }}" onclick="planPageCopyActionCommand(this)">▸ {{ action.label }}</button>
+  <button type="button" class="action-button" data-action-command="{{ action.invocation.command_line }}" onclick="planPageCopyActionCommand(this)">▸ {{ action.label }}</button>
 </span>
 {% endif %}
 {% endmacro %}

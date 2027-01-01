@@ -5,6 +5,7 @@ its answers to them.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Annotated, Any, TypeVar
 
 from basstler.class_property import classproperty
@@ -15,6 +16,7 @@ from basstler.json_model import RawValueReader, ValidatedJSONModel
 # %% connections
 
 
+@dataclass(frozen=True, kw_only=True)
 class GraphQLNodes(RawValueReader):
     """
     Reads a GraphQL connection, which holds a list-valued field's entries under

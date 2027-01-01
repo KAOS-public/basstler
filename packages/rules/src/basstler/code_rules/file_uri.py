@@ -57,6 +57,7 @@ class FileSchemeText(StrEnum):
 # %% the patterns
 
 
+@dataclass(frozen=True, kw_only=True)
 class AbsolutePathCall(CodePattern):
     """
     A call of the methods of a path that make it absolute.
@@ -77,6 +78,7 @@ class AbsolutePathCall(CodePattern):
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class PathAsText(CodePattern):
     """
     What may be a path turned into text; the path is saved as :attr:`saved_path_name`.
@@ -109,6 +111,7 @@ class PathAsText(CodePattern):
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class PathAfterScheme(CodePattern):
     """
     A string built of a :class:`FileSchemeText` followed by nothing but one expression,
@@ -157,6 +160,7 @@ class PathAfterScheme(CodePattern):
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class AddedHost(CodePattern):
     """
     What is added to :attr:`FileSchemeText.SCHEME` with nothing in it turned from a path
@@ -232,6 +236,7 @@ class PathAfterFileScheme(Specification):
 # %% the fix
 
 
+@dataclass(frozen=True, kw_only=True)
 class AsUriFix(CodeFix[PathAfterFileScheme]):
     """
     Replaces the string with a call of :meth:`pathlib.PurePath.as_uri` on its
@@ -259,6 +264,14 @@ class FileUriChecker(FixableChecker[PathAfterFileScheme]):
     Finds strings that put one path after a :class:`FileSchemeText`, leaving out
     f-strings concatenated with another literal, where no call can take their place.
     """
+
+    @classproperty
+    @override
+    def required_texts(cls) -> tuple[str, ...]:
+        """
+        :attr:`CodeRuleChecker.required_texts`: the scheme.
+        """
+        return (FILE_SCHEME,)
 
     @classproperty
     def fix(cls) -> CodeFix[PathAfterFileScheme]:

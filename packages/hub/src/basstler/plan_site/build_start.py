@@ -1,10 +1,10 @@
 """
 Start the plan site's build with this session's own GitHub credential, after a push to
-the notes branch, and print whether it started; or check, before any push, that it can.
+the notes branch, and print whether it started.
 
-Usage:
+Usage::
+
     "${BASSTLER_PYTHON}" -m basstler.plan_site.build_start
-    "${BASSTLER_PYTHON}" -m basstler.plan_site.build_start check-access
 """
 
 from __future__ import annotations
@@ -58,12 +58,6 @@ class BuildStartExitCode(ExitCode):
     SUCCESS = 0
     """
     The command printed its answer, or had nothing to say.
-    """
-
-    PLAN_SITE_UNRESOLVED = 14
-    """
-    No repository the plan site is built in was found; the output says where. No error
-    of the command ends with this status.
     """
 
 
@@ -262,7 +256,15 @@ class PlanSiteRebuild(LandedClosingFollowUp):
     """
 
     def respond_to_closing(self, *, closed: Sequence[ClosedAsLanded]) -> str | None:
-        return start_recorded_build()
+        read = SiteRepository.attempt_recorded_on(
+            notes_branch=recorded_notes_branch(silence_limit=None)
+        )
+        if read.failure is not None:
+            return (
+                "Could not start the plan site build: the personal notes, which record "
+                f"the site, could not be read. Run {BUILD_START_COMMAND} once they can."
+            )
+        return None if read.site is None else start_build_in(site=read.site)
 
 
 # %% the command line
@@ -273,14 +275,13 @@ The command, which takes no arguments.
 """
 
 
-def recorded_site(
-    network_timeout: timedelta | None = NETWORK_TIMEOUT,
-) -> SiteRepository | None:
+def recorded_notes_branch(
+    silence_limit: timedelta | None = NETWORK_TIMEOUT,
+) -> RemoteBranch:
     """
-    :param network_timeout: How long the notes branch's remote may stay silent,
-        ``None`` for no limit.
-    :return: The site repository this clone's notes branch records, ``None`` when no
-        plan site lists this repository.
+    :param silence_limit: How long the branch's remote may stay silent, ``None`` for
+        no limit.
+    :return: This clone's notes branch, which records the plan site.
     """
     project_root = Path(
         os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
@@ -288,19 +289,32 @@ def recorded_site(
     location = PersonalNotesLocation.resolve(
         project_root=project_root, environment=os.environ
     )
-    return SiteRepository.recorded_on(
-        notes_branch=RemoteBranch(
-            repository=Remote(
-                git=replace(
-                    GitCommandRunner.build_with_network_timeout(
-                        working_directory=project_root
-                    ),
-                    network_timeout=network_timeout,
+    return RemoteBranch(
+        repository=Remote(
+            git=replace(
+                GitCommandRunner.build_with_network_timeout(
+                    working_directory=project_root
                 ),
-                location=location.remote,
+                silence_limit=silence_limit,
             ),
-            name=location.branch,
-        )
+            location=location.remote,
+        ),
+        name=location.branch,
+    )
+
+
+def recorded_site(
+    silence_limit: timedelta | None = NETWORK_TIMEOUT,
+) -> SiteRepository | None:
+    """
+    :param silence_limit: How long the notes branch's remote may stay silent,
+        ``None`` for no limit.
+    :return: The site repository this clone's notes branch records, ``None`` when no
+        plan site lists this repository.
+    :raises GitCommandFailed: If the notes branch cannot be read.
+    """
+    return SiteRepository.recorded_on(
+        notes_branch=recorded_notes_branch(silence_limit=silence_limit)
     )
 
 
@@ -309,10 +323,19 @@ def start_recorded_build() -> str | None:
     Start the build of the plan site this clone's notes branch records.
 
     :return: What happened, ``None`` when no plan site lists this repository.
+    :raises GitCommandFailed: If the notes branch cannot be read.
     """
-    site = recorded_site(network_timeout=None)
-    if site is None:
-        return None
+    site = recorded_site(silence_limit=None)
+    return None if site is None else start_build_in(site=site)
+
+
+def start_build_in(*, site: SiteRepository) -> str:
+    """
+    Start the build of a plan site.
+
+    :param site: The repository that builds it.
+    :return: What happened.
+    """
     attempt = BuildStart.attempt(site=site, client=GitHubRestClient())
     return attempt.describe(in_cloud_session=ClaudeCodeVariable.REMOTE.is_true())
 
@@ -329,28 +352,6 @@ def start_build() -> BuildStartExitCode:
         logger.info("No plan site lists this repository, so no build was started.")
         return BuildStartExitCode.SUCCESS
     logger.info(outcome)
-    return BuildStartExitCode.SUCCESS
-
-
-@app.command(name="check-access")
-def check_access() -> BuildStartExitCode:
-    """
-    Print how this session gets access to the site repository, and nothing when it
-    already has it.
-
-    :return: :attr:`BuildStartExitCode.SUCCESS`, also when the access is missing: the line
-        printed is the answer; :attr:`BuildStartExitCode.PLAN_SITE_UNRESOLVED` when there is
-        no site repository to reach.
-    """
-    site = recorded_site()
-    if site is None:
-        logger.info(NO_SITE_REPOSITORY)
-        return BuildStartExitCode.PLAN_SITE_UNRESOLVED
-    missing = SiteAccess(site=site).missing_access(
-        client=GitHubRestClient(), in_cloud_session=ClaudeCodeVariable.REMOTE.is_true()
-    )
-    if missing is not None:
-        logger.info(missing)
     return BuildStartExitCode.SUCCESS
 
 

@@ -442,7 +442,7 @@ def test_main_dispatches_item_by_id(monkeypatch, capsys):
         [
             SCRIPT_NAME,
             ManifestToolsCommand.ITEM,
-            str(DatasetLocation.PLAN_WITH_LANDED_ITEMS),
+            DatasetLocation.PLAN_WITH_LANDED_ITEMS.as_posix(),
             ManifestToolsOption.ITEM_IDENTIFIER,
             item.identifier,
         ],
@@ -463,7 +463,7 @@ def test_main_dispatches_item_by_branch(monkeypatch, capsys):
         [
             SCRIPT_NAME,
             ManifestToolsCommand.ITEM,
-            str(DatasetLocation.PLAN_WITH_LANDED_ITEMS),
+            DatasetLocation.PLAN_WITH_LANDED_ITEMS.as_posix(),
             ManifestToolsOption.BRANCH,
             item.content[ManifestKey.BRANCH.key],
         ],
@@ -488,7 +488,7 @@ def run_item(monkeypatch, selection: list[str]) -> None:
         [
             SCRIPT_NAME,
             ManifestToolsCommand.ITEM,
-            str(DatasetLocation.PLAN_WITH_LANDED_ITEMS),
+            DatasetLocation.PLAN_WITH_LANDED_ITEMS.as_posix(),
             *selection,
         ],
     )

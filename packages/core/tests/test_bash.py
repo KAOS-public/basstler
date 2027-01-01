@@ -9,6 +9,8 @@ platform being stood in for is the directory layout, not the machine running the
 from __future__ import annotations
 
 import os
+import shutil
+import subprocess
 import sysconfig
 from pathlib import Path
 
@@ -20,6 +22,7 @@ from basstler.exceptions import BashNotFoundError
 from basstler.locations import ClaudeCodeVariable
 
 from basstler_testing.constants.environment import FileMode
+from basstler_testing.constants.paths import DatasetLocation
 
 # %% the layout
 
@@ -141,3 +144,25 @@ def test_runs_its_arguments_in_the_located_bash(tmp_path: Path):
         str(script),
         "--flag",
     ]
+
+
+@pytest.mark.parametrize("folder_name", ["O'Brien", "files[1]", "{a,b}", "~user"])
+def test_a_script_is_started_with_the_words_it_is_given(
+    tmp_path: Path, folder_name: str
+):
+    """
+    A script in a folder whose name holds a character bash gives a meaning is found, and
+    reads every argument as it was given.
+    """
+    folder = tmp_path / folder_name
+    folder.mkdir()
+    script = shutil.copy(DatasetLocation.ARGUMENT_PRINTING_SCRIPT, folder)
+    arguments = [os.fspath(folder), folder_name, "", "two words", "last"]
+
+    result = subprocess.run(
+        Bash.locate(environment=os.environ).command(script, *arguments),
+        capture_output=True,
+        encoding="utf-8",
+    )
+
+    assert result.stdout.splitlines() == arguments, result.stderr

@@ -18,7 +18,7 @@ from basstler.plan_site.__main__ import RepositorySite
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.github.pull_request_api import api_pull_request
 from basstler_testing.plan.first_plan import OPEN_PULL_REQUEST
-from .test_handover_button import CLIPBOARD_RECORDER
+from .browser_script import BrowserScript
 from .test_live_states import (
     OPEN_ITEM,
     answers_with,
@@ -53,7 +53,7 @@ def open_item_actions(
         page.
     """
     site.build(output=tmp_path)
-    browser_page.add_init_script(path=CLIPBOARD_RECORDER)
+    browser_page.add_init_script(path=BrowserScript.CLIPBOARD_RECORDER)
     open_first_plan_page(
         browser_page,
         tmp_path,
@@ -139,6 +139,25 @@ def test_a_scales_choice_is_picked_with_the_keyboard_alone(
     keyboard.press(key)
 
     expect(toggle).to_have_text(f"{scale.choices[OPEN_ITEM.difficulty].label} ▾")
+    expect(toggle).to_be_focused()
+
+
+def test_leaving_the_choices_with_escape_returns_to_the_button(
+    open_item_actions: Locator,
+):
+    """
+    The choice that had the focus is hidden, so the next key would start over at the top
+    of the page.
+    """
+    keyboard = open_item_actions.page.keyboard
+    toggle = open_item_actions.locator(".model-picker-toggle")
+    toggle.focus()
+    keyboard.press("Enter")
+    keyboard.press("Tab")
+
+    keyboard.press("Escape")
+
+    expect(open_item_actions.locator(".model-picker-open")).to_have_count(0)
     expect(toggle).to_be_focused()
 
 

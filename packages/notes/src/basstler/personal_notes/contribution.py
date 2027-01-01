@@ -17,10 +17,17 @@ from basstler.playbook.contribution import PackageContribution
 from basstler.playbook.plugin import (
     PackageModuleCommand,
     PluginScriptCommand,
+    PostToolUseHook,
     SessionStartHook,
 )
 from basstler.playbook.skill import Skill
-from basstler.session_tool import BuiltInTool, GitHubTool, SessionTool
+from basstler.session_tool import (
+    BuiltInTool,
+    CloudSessionTool,
+    GitHubTool,
+    SessionTool,
+)
+from basstler.personal_notes.session_start_steps import CitedNamesCheck
 from basstler.setup.checks import (
     FeatureTipsCheck,
     IgnoredLocalInstructionsCheck,
@@ -94,12 +101,13 @@ class SetupPersonalNotesSkill(Skill):
 # %% contribution
 
 
+@dataclass(frozen=True, kw_only=True)
 class NotesContribution(PackageContribution):
     """
-    The session-start hooks that load the personal notes, write the new features' tips
-    and collect the review comments, the steps looking after the package and the plugin,
-    the setup checks with their verdict and the ``basstler setup`` command, the notes'
-    setup skill and the setup steps left to the user.
+    The hooks that set up a session's repositories, load the personal notes and collect
+    the review comments, the steps looking after the package and the plugin, the setup
+    checks with their verdict and the ``basstler setup`` command, the notes' setup skill
+    and the setup steps left to the user.
     """
 
     @classproperty
@@ -115,6 +123,13 @@ class NotesContribution(PackageContribution):
             SessionStartHook(
                 command=PackageModuleCommand(module=basstler.review_comments)
             ),
+            PostToolUseHook(
+                command=PluginScriptCommand(
+                    script=PluginLocation.REPOSITORY_ATTACHED_SCRIPT
+                ),
+                matcher=CloudSessionTool.REGISTER_REPOSITORY_ROOT,
+            ),
+            CitedNamesCheck(),
             AbandonedEnvironmentRemoval(),
             InstalledDependencies(),
             ReleaseComparison(),

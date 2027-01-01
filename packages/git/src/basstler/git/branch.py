@@ -6,8 +6,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from basstler.class_property import classproperty
 from basstler.git.repository import GitRepository
+from basstler.git_reference import ReferenceNamespace
 
 # %% the branch
 
@@ -28,16 +28,9 @@ class Branch[RepositoryType: GitRepository]:
     The branch's name, without the namespace it is kept under.
     """
 
-    @classproperty
-    def namespace(cls) -> str:
-        """
-        The namespace every branch is kept under in a repository.
-        """
-        return "refs/heads"
-
     @property
     def reference(self) -> str:
         """
         :return: The full reference the branch is kept under.
         """
-        return f"{self.namespace}/{self.name}"
+        return f"{ReferenceNamespace.BRANCHES}/{self.name}"

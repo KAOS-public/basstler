@@ -1,20 +1,26 @@
 """
-Changing the checkout a command was invoked in for a while: detaching it, or adding a
-worktree to it.
+Changing the checkout a command was invoked in for a while, by detaching it or adding a
+worktree to it, and saying which worktrees keep a branch where it is.
 """
 
 from __future__ import annotations
 
+import shlex
 import tempfile
 from abc import ABC, abstractmethod
+from contextlib import ExitStack
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from basstler.bash import LocatedProgram
+from basstler.directory_tree import DirectoryTree
 from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandRunner, HasGitCommandRunner
 from basstler.git.local_repository import LocalRepository
-from basstler.git.command_options import GitOption
+from basstler.git_option import GitOption
+from basstler.git.revision import Revision, UnresolvedRevision
+from basstler.git_subcommand import GitSubcommand, WorktreeAction
 
 if TYPE_CHECKING:
     from types import TracebackType
@@ -91,13 +97,13 @@ class DetachedCheckout(CheckoutChange):
         :return: This detachment, once the checkout is off its branch.
         """
         if self.branch is not None:
-            self.git.run("checkout", GitOption.QUIET, GitOption.DETACH)
+            self.git.run(GitSubcommand.CHECKOUT, GitOption.QUIET, GitOption.DETACH)
         return self
 
     def undoing_command(self) -> tuple[str, ...]:
         if self.branch is None:
             return ()
-        return "checkout", GitOption.QUIET, self.branch.name
+        return GitSubcommand.CHECKOUT, GitOption.QUIET, self.branch.name
 
 
 # %% the worktree branches are switched in
@@ -117,15 +123,32 @@ class ScratchWorktree(CheckoutChange):
     """
 
     @classmethod
-    def added_to(cls, *, git: GitCommandRunner) -> ScratchWorktree:
+    def added_to(
+        cls, *, git: GitCommandRunner, revision: Revision = UnresolvedRevision.head
+    ) -> ScratchWorktree:
         """
         :param git: The checkout to add it to.
-        :return: The worktree, detached at the checkout's commit, to be used as a context
-            manager so it is removed again.
+        :param revision: The commit to check out in it.
+        :return: The worktree, detached at the commit, to be used as a context manager so
+            it is removed again.
+        :raises GitCommandFailed: If git cannot add it, which leaves nothing behind.
         """
         path = Path(tempfile.mkdtemp(prefix="basstler-worktree-"))
-        git.run("worktree", "add", GitOption.QUIET, GitOption.DETACH, str(path), "HEAD")
-        return cls(git=git, worktree=replace(git, working_directory=path))
+        added = cls(git=git, worktree=replace(git, working_directory=path))
+        # Git has added the worktree already when a post-checkout hook of the project fails.
+        with ExitStack() as removal_unless_added:
+            removal_unless_added.callback(DirectoryTree(root=path).remove)
+            removal_unless_added.push(added)
+            git.run(
+                GitSubcommand.WORKTREE,
+                WorktreeAction.ADD,
+                GitOption.QUIET,
+                GitOption.DETACH,
+                path.as_posix(),
+                str(revision),
+            )
+            removal_unless_added.pop_all()
+        return added
 
     def __enter__(self) -> GitCommandRunner:
         """
@@ -135,8 +158,64 @@ class ScratchWorktree(CheckoutChange):
 
     def undoing_command(self) -> tuple[str, ...]:
         return (
-            "worktree",
-            "remove",
+            GitSubcommand.WORKTREE,
+            WorktreeAction.REMOVE,
             GitOption.FORCE,
             str(self.worktree.working_directory),
         )
+
+
+# %% a branch a worktree uses
+
+
+@dataclass(frozen=True, kw_only=True)
+class BranchInUse:
+    """
+    A branch that has to stay where it is because worktrees use it.
+    """
+
+    worktrees: tuple[Path, ...]
+    """
+    The directories of the worktrees, as :meth:`GitCommandRunner.worktrees_using` finds
+    them.
+    """
+
+    @property
+    def explanation(self) -> str:
+        """
+        :return: What the worktrees do with the branch, to be read after its name, and
+            how to free it from those whose directory is gone.
+        """
+        places = self._quoted(worktrees=self.worktrees)
+        used = f"is checked out, rebased or bisected in {places}"
+        gone = tuple(worktree for worktree in self.worktrees if not worktree.exists())
+        if not gone:
+            return used
+        commands = " and ".join(
+            f"`{shlex.join(self.freeing_command(worktree=worktree))}`"
+            for worktree in gone
+        )
+        return (
+            f"{used}; only if {self._quoted(worktrees=gone)} is gone for good, "
+            f"free the branch with {commands}"
+        )
+
+    @staticmethod
+    def freeing_command(*, worktree: Path) -> tuple[str, ...]:
+        """
+        :param worktree: A worktree whose directory is gone.
+        :return: The command that has git forget it, locked or not, and no other.
+        """
+        return (
+            *(LocatedProgram.GIT, GitSubcommand.WORKTREE, WorktreeAction.REMOVE),
+            *(GitOption.FORCE, GitOption.FORCE),
+            worktree.as_posix(),
+        )
+
+    @staticmethod
+    def _quoted(*, worktrees: tuple[Path, ...]) -> str:
+        """
+        :param worktrees: The directories to name.
+        :return: Each of them in quotes.
+        """
+        return ", ".join(f"'{worktree.as_posix()}'" for worktree in worktrees)

@@ -8,7 +8,7 @@ so that switching branches never takes the pass's own tooling away from it.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from basstler.git.commands import GitCommandRunner
 from basstler.git.worktree import DetachedCheckout, ScratchWorktree
 from basstler.github.repository_access import ForkPullRequests
@@ -20,13 +20,14 @@ from basstler.maintenance.restack_steps import (
     LeaveUnpublishedLocalCommits,
     PublishBranch,
     RefuseAnUnsafeMove,
+    RefuseWithoutTheSharedHistory,
     ReportAParentThatIsGone,
     RestackOutcome,
     RestackStep,
     SkipBranchAlreadyCurrent,
     WithholdBranchStillConflicting,
 )
-from basstler.stack.commit_move import BranchAncestry, CommitMoveChecks
+from basstler.stack.commit_move import CommitMoveChecks
 from basstler.stack.model import Stack
 
 
@@ -44,6 +45,7 @@ def restack_steps() -> tuple[RestackStep, ...]:
         ReportAParentThatIsGone(),
         SkipBranchAlreadyCurrent(),
         LeaveUnpublishedLocalCommits(),
+        RefuseWithoutTheSharedHistory(),
         IntegrateParent(),
         RefuseAnUnsafeMove(),
         PublishBranch(),
@@ -93,13 +95,8 @@ def restack(
         DetachedCheckout.detaching(git=git),
         ScratchWorktree.added_to(git=git) as switching,
     ):
-        ancestry = BranchAncestry(configuration=stack.configuration, git=switching)
-        checks = CommitMoveChecks(
-            stack=stack,
-            checked_out_branch="",
-            is_ancestor=lambda candidate, descendant: ancestry.is_ancestor(
-                candidate=candidate, descendant=descendant
-            ),
+        checks = CommitMoveChecks.asking_git(
+            stack=stack, git=switching, checked_out_branch=""
         )
         by_name = {branch.name: branch for branch in stack.branches}
         blocking_ancestors: dict[str, str] = {}
@@ -145,9 +142,12 @@ def _restack_branch(
         outcome = step.attempt(restacking=restacking)
         if outcome is None:
             continue
-        if outcome.outcome is not RestackOutcome.PUSHED:
-            restacking.git.restore_branch(
-                branch=restacking.branch.name, commit=local_before
-            )
-        return outcome
+        if outcome.pushed_commit is None:
+            return outcome
+        return replace(
+            outcome,
+            unmoved_local_copy=restacking.move_local_copy(
+                before=local_before, pushed=outcome.pushed_commit
+            ),
+        )
     raise RestackConcludedNothingError(branch=restacking.branch.name)
