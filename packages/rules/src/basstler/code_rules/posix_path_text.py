@@ -26,6 +26,7 @@ from basstler.code_modification.specification import Specification
 from basstler.code_modification.subclass_names import SubclassNameFinder, SubclassNames
 from basstler.code_modification.syntax import BodySyntax
 from basstler.code_modification.symbolic_expression import SymbolicExpression
+from basstler.code_rules.folder_list_value import FolderListTextFinder
 from basstler.code_rules.plain_interpolation import PlainInterpolation
 from basstler.code_rules.fixes import (
     BehaviourDeclaration,
@@ -33,6 +34,7 @@ from basstler.code_rules.fixes import (
     CodeFix,
     FixableChecker,
 )
+from basstler.environment import EnvironmentVariable
 from basstler.locations import PathEnumeration
 
 RELATIVE_PATH_FUNCTION = f"{os.__name__}.path.{os.path.relpath.__name__}"
@@ -438,7 +440,8 @@ class AsPosixFix(CodeFix[PathText]):
 class PosixPathTextChecker(FixableChecker[PathText]):
     """
     Finds paths turned into text other than by :meth:`pathlib.PurePath.as_posix`, where
-    the path is one the module's own code shows is a path.
+    the path is one the module's own code shows is a path and its text is not given to a
+    variable listing folders.
     """
 
     enumerations: SubclassNameFinder = field(
@@ -458,7 +461,9 @@ class PosixPathTextChecker(FixableChecker[PathText]):
     def violation_description(cls) -> str:
         return (
             "turns a path into text that separates its parts with \\ on Windows; "
-            f"call {PurePath.as_posix.__name__}() on the path"
+            f"call {PurePath.as_posix.__name__}() on the path, or "
+            f"{os.__name__}.{os.fspath.__name__}() where its text is given to "
+            f"{' or '.join(sorted(EnvironmentVariable.holding_folder_lists))}"
         )
 
     @override
@@ -469,5 +474,10 @@ class PosixPathTextChecker(FixableChecker[PathText]):
             finder=self.enumerations,
             statements=BodySyntax(body=module.module).statements,
         )
+        folder_list_texts = frozenset(FolderListTextFinder(module=module).text_nodes())
         for way in concrete_subclasses(PathText):
-            yield from way.found_in(module=module, enumeration_names=enumeration_names)
+            for path_text in way.found_in(
+                module=module, enumeration_names=enumeration_names
+            ):
+                if path_text.node not in folder_list_texts:
+                    yield path_text

@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from enum import Enum, StrEnum
 from pathlib import Path
 
+from basstler.class_property import classproperty
 from basstler.credential_origin import CredentialOrigin
 
 
@@ -34,6 +35,19 @@ class EnvironmentVariable(StrEnum):
 
     The base every group of them extends.
     """
+
+    @classproperty
+    def holding_folder_lists(cls) -> frozenset[EnvironmentVariable]:
+        """
+        The variables holding a list of folders, whose paths keep the operating system's
+        own separators: Git Bash splits such a list at colons, and so ``D:/a/x`` in two.
+        """
+        return frozenset(
+            {
+                OperatingSystemVariable.EXECUTABLE_SEARCH_PATH,
+                PythonVariable.IMPORT_PATH,
+            }
+        )
 
     def read(self) -> str | None:
         """
