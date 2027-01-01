@@ -1039,8 +1039,23 @@ class PlanItem(ManifestFields):
     def pull_request_number(self) -> int | None:
         """
         :return: The number of the item's pull request, or ``None`` when it has none yet.
+            Text validation refuses is returned as it is.
         """
-        return self.content.get(ManifestKey.PULL_REQUEST_NUMBER.key)
+        number = self.content.get(ManifestKey.PULL_REQUEST_NUMBER.key)
+        if isinstance(number, str) and self.has_readable_pull_request_number:
+            return int(number)
+        return number
+
+    @property
+    def has_readable_pull_request_number(self) -> bool:
+        """
+        :return: Whether the item's pull request number, where it is written as text, is
+            a whole positive number.
+        """
+        number = self.content.get(ManifestKey.PULL_REQUEST_NUMBER.key)
+        return not isinstance(number, str) or (
+            number.isascii() and number.isdecimal() and int(number) > 0
+        )
 
     @property
     def notes(self) -> str:

@@ -423,11 +423,11 @@ class DuplicateItemId(ValidationProblem):
 
     duplicate_identifiers: list[str]
     """
-    Every identifier that occurred more than once.
+    Every identifier that occurred more than once, in order.
     """
 
     def error_message(self) -> str:
-        return f"duplicate item id(s): {sorted(self.duplicate_identifiers)}"
+        return f"duplicate item id(s): {self.duplicate_identifiers}"
 
 
 @dataclass(kw_only=True)
@@ -500,6 +500,39 @@ class SharedBranch(ValidationProblem):
             "Keep the branch on the one item that owns it; fold each other item into "
             "it, or leave the branch off that item and say in its notes that it lands "
             "there."
+        )
+
+
+@dataclass(kw_only=True)
+class BranchNotText(ValidationProblem):
+    """
+    An item's ``branch`` is written without quotes and YAML read it as another value,
+    such as a number, which no longer tells the name git knows.
+    """
+
+    item_identifier: Any
+    """
+    The offending item's effective id, as loaded.
+    """
+
+    branch: Any
+    """
+    What YAML read the branch as.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"item {self.item_identifier!r} has a branch that YAML read as "
+            f"{self.branch!r}, not as text"
+        )
+
+    def suggest_correction(self) -> str:
+        """
+        :meth:`ValidationProblem.suggest_correction`, for a name YAML may have changed.
+        """
+        return (
+            "write the branch in quotes, exactly as git names it, such as "
+            f'{ManifestKey.BRANCH.key}: "1.10"'
         )
 
 
@@ -600,8 +633,8 @@ class UnknownRecommendedModel(ValidationProblem):
 @dataclass(kw_only=True)
 class UnknownManifestValue(ValidationProblem):
     """
-    A ``kind``, ``focus``, ``size``, ``verdict`` or ``difficulty`` holds a value outside
-    those it accepts.
+    A key, such as ``kind`` or ``pull_request_number``, holds a value outside those it
+    accepts.
     """
 
     key: ManifestKey

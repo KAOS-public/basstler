@@ -44,6 +44,7 @@ from basstler.plan.exceptions import (
 )
 from basstler.plan.item_checks import (
     BlockersCheck,
+    BranchCheck,
     DependsOnCheck,
     DifficultyCheck,
     ExperimentCheck,
@@ -52,6 +53,7 @@ from basstler.plan.item_checks import (
     ItemFocusCheck,
     KindCheck,
     NewItemRequirementCheck,
+    PullRequestNumberCheck,
     RecommendedModelCheck,
     SizeCheck,
     SourcesCheck,
@@ -115,6 +117,8 @@ class PlanValidator:
         return tuple(
             check(validator=self)
             for check in (
+                BranchCheck,
+                PullRequestNumberCheck,
                 TrackCheck,
                 StatusCheck,
                 DifficultyCheck,
@@ -260,10 +264,14 @@ class PlanValidator:
         """
         The problem of two items sharing an effective id, if any.
         """
+        # A branch YAML read as a number identifies its item where there is no id.
         duplicate_identifiers = sorted(
-            identifier
-            for identifier, count in Counter(self.item_identifiers).items()
-            if identifier and count > 1
+            (
+                identifier
+                for identifier, count in Counter(self.item_identifiers).items()
+                if identifier and count > 1
+            ),
+            key=str,
         )
         if not duplicate_identifiers:
             return []
@@ -309,7 +317,7 @@ class PlanValidator:
         problems: list[ValidationProblem] = []
         removed_identifiers = self.saved_item_identifiers - set(self.item_identifiers)
         # Nothing can still name a saved item that had neither an id nor a branch.
-        for identifier in sorted(filter(None, removed_identifiers)):
+        for identifier in sorted(filter(None, removed_identifiers), key=str):
             reference = ItemReference(
                 item_identifier=identifier, plan_id=self.plan_id
             ).text

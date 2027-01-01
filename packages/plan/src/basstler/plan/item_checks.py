@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 from basstler.plan.exceptions import (
+    BranchNotText,
     InvalidBlockers,
     InvalidDependsOn,
     InvalidExternalDependencies,
@@ -30,6 +31,7 @@ from basstler.plan.model import (
     ExternalDependency,
     ItemStatus,
     ManifestKey,
+    PlanItem,
     ReferenceSource,
 )
 from basstler.plan.model_alias import ModelAlias
@@ -61,6 +63,43 @@ class ItemCheck(ABC):
         :param item_identifier: The item's effective id.
         :return: Every problem the item has under this rule.
         """
+
+
+@dataclass(frozen=True, kw_only=True)
+class BranchCheck(ItemCheck):
+    """
+    An item's ``branch``, when it has one, is text.
+    """
+
+    def problems(
+        self, *, item: dict[str, Any], item_identifier: str
+    ) -> list[ValidationProblem]:
+        branch = item.get(ManifestKey.BRANCH.key)
+        if branch is None or isinstance(branch, str):
+            return []
+        return [BranchNotText(item_identifier=item_identifier, branch=branch)]
+
+
+@dataclass(frozen=True, kw_only=True)
+class PullRequestNumberCheck(ItemCheck):
+    """
+    An item's ``pull_request_number``, when it is written as text, is a whole positive
+    number.
+    """
+
+    def problems(
+        self, *, item: dict[str, Any], item_identifier: str
+    ) -> list[ValidationProblem]:
+        plan_item = PlanItem(content=item)
+        if plan_item.has_readable_pull_request_number:
+            return []
+        return [
+            UnknownManifestValue(
+                key=ManifestKey.PULL_REQUEST_NUMBER,
+                value=plan_item.pull_request_number,
+                item_identifier=item_identifier,
+            )
+        ]
 
 
 @dataclass(frozen=True, kw_only=True)
