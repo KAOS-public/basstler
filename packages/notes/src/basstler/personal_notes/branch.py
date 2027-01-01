@@ -463,7 +463,7 @@ class NotesBranchWriter:
     those.
     """
 
-    client: GitHubAttemptClient = field(default_factory=GitHubRestClient)
+    client: GitHubAttemptClient = field(default_factory=GitHubRestClient.asking_once)
     """
     Asks GitHub whose recorded identity a commit takes.
     """
@@ -499,7 +499,20 @@ class NotesBranchWriter:
                     GitSubcommand.DIFF, GitOption.STAGED, GitOption.QUIET
                 ).succeeded:
                     return NotesWriteOutcome.UNCHANGED
-                self._commit(worktree=worktree, message=message)
+                author = CommitAuthor.recorded_for_notes_commit(
+                    checkout=worktree, remote=fetched.remote, client=self.client
+                )
+                committing = (
+                    worktree if author is None else author.configure(git=worktree)
+                )
+                committing.run(
+                    GitOption.CONFIGURATION,
+                    GitCommandSetting.NO_HOOKS,
+                    GitSubcommand.COMMIT,
+                    GitOption.QUIET,
+                    GitOption.MESSAGE,
+                    message,
+                )
                 push = self._push(worktree=worktree, remote=fetched.remote)
                 if push.succeeded:
                     notes.keep(
@@ -528,27 +541,6 @@ class NotesBranchWriter:
             branch=self.branch.location.branch,
             attempts=self.push_attempts,
             push_error_output=push_error_output,
-        )
-
-    def _commit(self, *, worktree: GitCommandRunner, message: str) -> None:
-        """
-        Commit what is staged in *worktree*, as the identity the notes record where the
-        person set none.
-
-        :param worktree: The checkout holding the edit.
-        :param message: The commit message.
-        """
-        author = CommitAuthor.recorded_for_notes_commit(
-            checkout=worktree, client=self.client
-        )
-        settings = () if author is None else author.transient_settings
-        replace(worktree, settings=(*worktree.settings, *settings)).run(
-            GitOption.CONFIGURATION,
-            GitCommandSetting.NO_HOOKS,
-            GitSubcommand.COMMIT,
-            GitOption.QUIET,
-            GitOption.MESSAGE,
-            message,
         )
 
     def _push(self, *, worktree: GitCommandRunner, remote: str) -> GitCommandResult:

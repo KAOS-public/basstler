@@ -119,8 +119,8 @@ it into that clone's **repository-local** git config. A clone that already has o
 global config is never touched. Both arguments are required — the script will not read them from the
 clone's current config, since that is the thing that may be wrong.
 
-A save to the notes branch takes your recorded identity for its own commit too, where the clone has
-none yet: a session start saves before it writes the identity.
+A save to the notes branch takes your recorded identity for its own commit too, where neither the
+clone nor the command sets one and, for notes on GitHub, GitHub says whose session it is.
 
 `check-setup.sh`'s `git_identity` row compares what a commit here would *actually* be authored as
 against what is recorded. It resolves that with `git var GIT_AUTHOR_IDENT` rather than

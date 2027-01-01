@@ -653,7 +653,7 @@ commit_personal_notes() {
   local name="" email=""
   repository_local_git_identity > /dev/null \
     || IFS=$'\t' read -r name email <<< "$("${BASSTLER_PYTHON}" -m "${GIT_IDENTITY_MODULE}" \
-      notes-commit-author "$1" 2>/dev/null)" || true
+      notes-commit-author "$1" "${ACTIVE_NOTES_REMOTE:-${NOTES_REMOTE}}" 2>/dev/null)" || true
   git -C "$1" -c core.hooksPath=/dev/null \
     ${email:+-c "user.name=${name}" -c "user.email=${email}"} commit --quiet -m "$2"
 }

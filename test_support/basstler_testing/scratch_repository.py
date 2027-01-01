@@ -500,6 +500,29 @@ class ScratchRepository(ScratchClone):
         )
         return {GitVariable.GLOBAL_CONFIGURATION: user_settings.as_posix()}
 
+    def keep_notes_upstream_only(self, *, origin_url: str, upstream_url: str) -> None:
+        """
+        Let the current branch track a second remote, ``upstream``, which alone has the
+        notes, as a person's own fork of a shared repository does.
+
+        :param origin_url: The URL of ``origin``, the notes remote no setting names.
+        :param upstream_url: The URL of ``upstream``.
+        """
+        self.serve_origin_as(clone_url=origin_url)
+        self.run_git(
+            GitSubcommand.CONFIGURATION,
+            GitOption.UNSET,
+            PersonalNotesSetting.REMOTE.git_config_key,
+        )
+        self.serve_url_from_notes_remote(clone_url=upstream_url)
+        name = "upstream"
+        self.run_git(GitSubcommand.REMOTE, RemoteAction.ADD, name, upstream_url)
+        self.run_git(RemoteSubcommand.PUSH, GitOption.QUIET, name, ScratchBranch.WORK)
+        self.run_git(
+            *(GitSubcommand.BRANCH, GitOption.QUIET, GitOption.TRACKED_BRANCH),
+            f"{name}/{ScratchBranch.WORK}",
+        )
+
     def record_git_identity(
         self, *, identity: GitIdentity, path: PurePosixPath | None = None
     ) -> None:
