@@ -6,7 +6,7 @@ as the observations a day's list is made from.
 from __future__ import annotations
 
 from collections import Counter, defaultdict
-from collections.abc import Iterable, Iterator, Set
+from collections.abc import Callable, Iterable, Iterator, Mapping, Set
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
 from functools import cached_property
@@ -74,9 +74,10 @@ from basstler.recommender.owner_settings import OwnerSettings
 from basstler.recommender.priority_issue import PriorityIssue
 from basstler.recommender.private_inputs import SetAsideReason
 from basstler.recommender.shown_days import ShownDays
-from basstler.recommender.work_reference import WorkReference, WorkReferenceText
+from basstler.recommender.work_reference import WorkReference
 from basstler.recommender.work_task import TaskKind
 from basstler.shell_configuration import PersonalNotesSetting
+from basstler.simultaneous_calls import SimultaneousCalls
 from basstler.standard_streams import StandardStreamHandler
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
@@ -115,7 +116,12 @@ class SourceLook:
 
     progress: ProgressTeller = field(default_factory=ProgressTeller)
     """
-    What tells how many repositories were looked at.
+    What tells how many repositories and pull requests were looked at.
+    """
+
+    simultaneous_calls: SimultaneousCalls = field(default_factory=SimultaneousCalls)
+    """
+    How what waits for an answer is asked side by side.
     """
 
     source_by_name: dict[str, ObservedSource] = field(default_factory=dict)
@@ -130,29 +136,42 @@ class SourceLook:
     The copy of each repository looked at so far, ``None`` when there never was one.
     """
 
-    def copy_of(self, *, repository: Repository) -> FetchedRepository | None:
+    def copies_of(
+        self, *, repositories: Iterable[Repository]
+    ) -> dict[Repository, FetchedRepository | None]:
         """
-        :param repository: A repository.
-        :return: Its copy as fresh as it can be had: of an earlier look when the
+        :param repositories: Repositories, those not fetched yet fetched side by side.
+        :return: The copy of each as fresh as it can be had: of an earlier look when the
             repository cannot be read now, ``None`` when it never could.
         """
-        if repository not in self.copy_by_repository:
-            copy = FetchedRepository.open_in(
+        wanted = tuple(dict.fromkeys(repositories))
+        unfetched = tuple(
+            FetchedRepository.open_in(
                 folder=self.folder, repository=repository, remote_root=self.remote_root
             )
-            fetched = copy.fetch()
+            for repository in wanted
+            if repository not in self.copy_by_repository
+        )
+        self.progress.expect(count=len(unfetched))
+        fetches = self.simultaneous_calls.answers(
+            call=FetchedRepository.fetch, items=unfetched
+        )
+        for copy, fetched in zip(unfetched, fetches, strict=True):
             self.record(
-                name=repository.full_name,
+                name=copy.repository.full_name,
                 problem=(
                     None
                     if fetched.succeeded
                     else " ".join(fetched.error_output.split())
                 ),
             )
-            self.copy_by_repository[repository] = (
+            self.copy_by_repository[copy.repository] = (
                 copy if fetched.succeeded or copy.was_ever_fetched else None
             )
-        return self.copy_by_repository[repository]
+            self.progress.advance()
+        return {
+            repository: self.copy_by_repository[repository] for repository in wanted
+        }
 
     def record(self, *, name: str, problem: str | None) -> None:
         """
@@ -347,17 +366,18 @@ class StateGathering:
         """
         finished_earlier = (
             self._observed_finished(reference=reference, end=end)
-            for reference in self.dropped_looked_at
-            if (end := self._end_of_dropped(reference=reference)) is not None
+            for reference, end in self._end_by_dropped.items()
         )
         seen = [
             self._with_earlier_signs(work=work)
-            for work in chain(
-                (self._observed(piece=piece) for piece in self.pieces_looked_at),
-                finished_earlier,
+            for work in self._with_changed_line_counts(
+                works=chain(
+                    (self._observed(piece=piece) for piece in self.pieces_looked_at),
+                    finished_earlier,
+                )
             )
         ]
-        in_no_plan = tuple(self._merged_in_no_plan())
+        in_no_plan = self._with_changed_line_counts(works=self._merged_in_no_plan())
         closed_from_lists = tuple(
             self._closed_from_lists(seen_elsewhere={work.work for work in in_no_plan})
         )
@@ -449,7 +469,7 @@ class StateGathering:
         :raises RegistryFileMissing: If its notes hold no hub file.
         """
         notes_branch = PersonalNotesSetting.BRANCH.default
-        copy = self.look.copy_of(repository=self.registry)
+        copy = self.look.copies_of(repositories=(self.registry,))[self.registry]
         if copy is None:
             raise RegistryUnreadableError(
                 registry=self.registry,
@@ -475,8 +495,11 @@ class StateGathering:
         :raises yaml.YAMLError: If a saved plan that is not skipped is no YAML.
         """
         histories = []
+        copies = self.look.copies_of(
+            repositories=(*self.hub.listed_repositories, *self.landing_repositories)
+        )
         for repository in self.hub.listed_repositories:
-            copy = self.look.copy_of(repository=repository)
+            copy = copies[repository]
             if copy is None:
                 continue
             if copy.git.local_commit(branch=self.hub.notes_branch) is None:
@@ -674,13 +697,10 @@ class StateGathering:
         Where work ends up, ``None`` while one of :attr:`landing_repositories` was never
         read, since work would seem to end up in its fork then.
         """
-        landings = []
-        for repository in self.landing_repositories:
-            copy = self.look.copy_of(repository=repository)
-            if copy is None:
-                return None
-            landings.append(Landing(copy=copy))
-        return LandingMap(landings=tuple(landings))
+        copies = self.look.copies_of(repositories=self.landing_repositories).values()
+        if any(copy is None for copy in copies):
+            return None
+        return LandingMap(landings=tuple(Landing(copy=copy) for copy in copies))
 
     @cached_property
     def branch_work_by_repository(self) -> dict[Repository, BranchWork]:
@@ -689,12 +709,9 @@ class StateGathering:
         """
         if self.landing_map is None:
             return {}
-        copies = {
-            repository: self.look.copy_of(repository=repository)
-            for repository in dict.fromkeys(
-                piece.repository for piece in self.pieces_looked_at
-            )
-        }
+        copies = self.look.copies_of(
+            repositories=(piece.repository for piece in self.pieces_looked_at)
+        )
         return {
             repository: self.landing_map.branch_work_of(copy=copy)
             for repository, copy in copies.items()
@@ -706,21 +723,21 @@ class StateGathering:
         """
         The pull requests of the work looked at.
         """
-        live = self.pull_requests.live_pull_requests_of(
-            references=[
-                reference
-                for reference in (
-                    *(piece.pull_request for piece in self.pieces_looked_at),
-                    *(
-                        self._dropped_pull_requests[reference]
-                        for reference in self.dropped_looked_at
-                    ),
-                )
-                if reference is not None
-                and self.look.is_read_now(repository=reference.repository)
-                and reference.repository in self.branch_work_by_repository
-            ]
-        )
+        references = [
+            reference
+            for reference in (
+                *(piece.pull_request for piece in self.pieces_looked_at),
+                *(
+                    self._dropped_pull_requests[reference]
+                    for reference in self.dropped_looked_at
+                ),
+            )
+            if reference is not None
+            and reference.repository in self.branch_work_by_repository
+            and self.look.is_read_now(repository=reference.repository)
+        ]
+        self._read_together(references=references)
+        live = self.pull_requests.live_pull_requests_of(references=references)
         for repository in dict.fromkeys(
             (*live.pull_requests_by_repository, *live.read_failures)
         ):
@@ -730,6 +747,17 @@ class StateGathering:
                 problem=None if failure is None else failure.error_message(),
             )
         return live
+
+    def _read_together(self, *, references: Iterable[PullRequestReference]) -> None:
+        """
+        Read pull requests that are asked for next, and tell how far that is.
+
+        :param references: The pull requests.
+        """
+        wanted = tuple(dict.fromkeys(references))
+        self.look.progress.expect(count=len(wanted))
+        for _ in self.pull_requests.read_together(references=wanted):
+            self.look.progress.advance()
 
     @cached_property
     def replacement_by_pull_request(self) -> dict[PullRequestReference, str]:
@@ -770,6 +798,17 @@ class StateGathering:
             )
             for reference, past in self.past.past_by_item.items()
             if reference not in self._piece_by_reference
+        }
+
+    @cached_property
+    def _end_by_dropped(self) -> dict[ItemReference, ObservedEnd]:
+        """
+        What says that each item its plan finished and dropped is finished.
+        """
+        return {
+            reference: end
+            for reference in self.dropped_looked_at
+            if (end := self._end_of_dropped(reference=reference)) is not None
         }
 
     def _end_of_dropped(self, *, reference: ItemReference) -> ObservedEnd | None:
@@ -828,8 +867,14 @@ class StateGathering:
         The repositories whose pull requests are listed and can be read.
         """
         readable = []
-        for repository in dict.fromkeys(self.repositories_looked_at):
-            failure = self.pull_requests.read_failure_of(repository=repository)
+        repositories = tuple(dict.fromkeys(self.repositories_looked_at))
+        failures = self.look.simultaneous_calls.answers(
+            call=lambda repository: self.pull_requests.read_failure_of(
+                repository=repository
+            ),
+            items=repositories,
+        )
+        for repository, failure in zip(repositories, failures, strict=True):
             self.look.record(
                 name=RepositoryListing.PULL_REQUESTS.source_name(repository=repository),
                 problem=None if failure is None else failure.error_message(),
@@ -846,14 +891,15 @@ class StateGathering:
         """
         if not self.owner.is_known:
             return ()
-        return tuple(
-            self._seen(reference=reference, record=record)
+        records = {
+            reference: record
             for repository in self._repositories_with_pull_requests
             for reference, record in self.merges_looked_at(
                 repository=repository
             ).items()
             if reference not in self._reference_by_pull_request
-        )
+        }
+        return tuple(self._seen_together(records=records).values())
 
     @property
     def _merges_by_others(self) -> Iterator[SeenPullRequest]:
@@ -890,10 +936,14 @@ class StateGathering:
             if isinstance(entry.work, IssueReference)
         }
         awaited = (self.shown.listed_issues | shown) - seen_elsewhere
-        for repository in self._repositories_with_pull_requests:
-            if all(work.repository != repository for work in awaited):
-                continue
-            for issue in self.issues_among(repository=repository, awaited=awaited):
+        listed = self._answer_by_repository(
+            call=lambda repository: tuple(
+                self.issues_among(repository=repository, awaited=awaited)
+            ),
+            repositories={work.repository for work in awaited},
+        )
+        for repository, issues in listed.items():
+            for issue in issues:
                 work = IssueReference(repository=repository, number=issue.number)
                 reference = PullRequestReference(
                     repository=repository, number=issue.number
@@ -947,8 +997,13 @@ class StateGathering:
         """
         if not self.priority_issue_authors:
             return
-        for repository in self._repositories_with_pull_requests:
-            for issue in self.candidates_for_priority(repository=repository):
+        candidates = self._answer_by_repository(
+            call=lambda repository: tuple(
+                self.candidates_for_priority(repository=repository)
+            )
+        )
+        for repository, issues in candidates.items():
+            for issue in issues:
                 if (
                     issue.closed_at is None
                     and issue.listed_pull_request is None
@@ -973,20 +1028,41 @@ class StateGathering:
                 problem=None if refusal is None else refusal.error_message(),
             )
 
-    def _waiting_in_no_plan(self) -> Iterator[SeenPullRequest]:
+    def _waiting_in_no_plan(self) -> Iterable[SeenPullRequest]:
         """
         :return: Every open pull request that waits for the owner and that no item of a
             plan names.
         """
         if self._owner_account is None:
-            return
-        for repository in self._repositories_with_pull_requests:
-            waiting = self.waiting_looked_at(
+            return ()
+        records = {
+            reference: record
+            for repository in self._repositories_with_pull_requests
+            for reference, record in self.waiting_looked_at(
                 repository=repository, owner=self._owner_account
-            )
-            for reference, record in waiting.items():
-                if reference not in self._reference_by_pull_request:
-                    yield self._seen(reference=reference, record=record)
+            ).items()
+            if reference not in self._reference_by_pull_request
+        }
+        return self._seen_together(records=records).values()
+
+    def _answer_by_repository[Answer](
+        self,
+        *,
+        call: Callable[[Repository], Answer],
+        repositories: Set[Repository] | None = None,
+    ) -> dict[Repository, Answer]:
+        """
+        :param call: What is asked of a repository, several of them at once.
+        :param repositories: The only ones it is asked of, ``None`` for every one.
+        :return: The answer of each of :attr:`_repositories_with_pull_requests`.
+        """
+        asked = tuple(
+            repository
+            for repository in self._repositories_with_pull_requests
+            if repositories is None or repository in repositories
+        )
+        answers = self.look.simultaneous_calls.answers(call=call, items=asked)
+        return dict(zip(asked, answers, strict=True))
 
     @cached_property
     def _listed_reviews(self) -> dict[PullRequestReference, ListedReview]:
@@ -999,27 +1075,39 @@ class StateGathering:
         submitted = SubmittedReviews(
             source=self.pull_requests, account=self._owner_account
         )
-        listed: dict[PullRequestReference, ListedReview] = {}
-        for reference, days in self._review_days_by_pull_request.items():
-            if (
-                self.pull_requests.read_failure_of(repository=reference.repository)
-                is not None
-            ):
-                continue
-            record = self.pull_requests.pull_request(reference=reference)
-            if record is None:
-                continue
-            last_day = max(
-                (
-                    *days,
-                    *(() if record.merged_at is None else (record.merged_at.date(),)),
-                )
-            )
-            if record.is_open or last_day >= self._first_day_of_reviews:
-                listed[reference] = submitted.read_listed_review(
-                    reference=reference, first_listed=min(days)
-                )
-        return listed
+        days_by_pull_request = {
+            reference: days
+            for reference, days in self._review_days_by_pull_request.items()
+            if self.pull_requests.read_failure_of(repository=reference.repository)
+            is None
+        }
+        self._read_together(references=days_by_pull_request)
+        wanted = tuple(
+            reference
+            for reference, days in days_by_pull_request.items()
+            if self._is_review_looked_for(reference=reference, days=days)
+        )
+        reviews = self.look.simultaneous_calls.answers(
+            call=lambda reference: submitted.read_listed_review(
+                reference=reference, first_listed=min(days_by_pull_request[reference])
+            ),
+            items=wanted,
+        )
+        return dict(zip(wanted, reviews, strict=True))
+
+    def _is_review_looked_for(
+        self, *, reference: PullRequestReference, days: Set[date]
+    ) -> bool:
+        """
+        :param reference: A pull request of a repository that can be read.
+        :param days: The days a list asked for its review.
+        :return: Whether it is open, or was merged or asked for only lately.
+        """
+        record = self.pull_requests.pull_request(reference=reference)
+        if record is None:
+            return False
+        merged_on = () if record.merged_at is None else (record.merged_at.date(),)
+        return record.is_open or max((*days, *merged_on)) >= self._first_day_of_reviews
 
     @property
     def _first_day_of_reviews(self) -> date:
@@ -1069,9 +1157,35 @@ class StateGathering:
         """
         if self._owner_account is None:
             return
+        days = tuple(self._days_of_reviews(account=self._owner_account))
+        references = tuple(dict.fromkeys(reference for reference, _ in days))
+        self._read_together(references=references)
+        line_counts = self.look.simultaneous_calls.answers(
+            call=lambda reference: self.pull_requests.hand_written_line_count(
+                reference=reference
+            ),
+            items=references,
+        )
+        count_by_pull_request = dict(zip(references, line_counts, strict=True))
+        for reference, day in days:
+            yield self._sent_review(
+                reference=reference,
+                day=day,
+                changed_line_count=count_by_pull_request[reference],
+            )
+
+    def _days_of_reviews(
+        self, *, account: GitHubAccount
+    ) -> Iterator[tuple[PullRequestReference, date]]:
+        """
+        :param account: The owner's account.
+        :return: Each pull request with a day :meth:`_sent_reviews` tells of.
+        """
         rule = TypedCommentRule()
-        for repository in self._repositories_with_pull_requests:
-            comments = self.comments_looked_at(repository=repository)
+        comments_by_repository = self._answer_by_repository(
+            call=lambda repository: self.comments_looked_at(repository=repository)
+        )
+        for repository, comments in comments_by_repository.items():
             listed = {
                 reference.number: review
                 for reference, review in self._listed_reviews.items()
@@ -1081,7 +1195,7 @@ class StateGathering:
                 (comment.pull_request_number, comment.sent_at.date())
                 for comment in comments
                 if comment.author is not None
-                and comment.author.is_same_account(other=self._owner_account)
+                and comment.author.is_same_account(other=account)
                 and rule.is_typed(comment=comment)
             }
             for number, day in sorted(
@@ -1096,17 +1210,19 @@ class StateGathering:
                     for day in review.days
                 }
             ):
-                yield self._sent_review(
-                    reference=PullRequestReference(
-                        repository=repository, number=number
-                    ),
-                    day=day,
-                )
+                yield PullRequestReference(repository=repository, number=number), day
 
-    def _sent_review(self, *, reference: PullRequestReference, day: date) -> SentReview:
+    def _sent_review(
+        self,
+        *,
+        reference: PullRequestReference,
+        day: date,
+        changed_line_count: int | None,
+    ) -> SentReview:
         """
         :param reference: A pull request.
         :param day: A day the owner commented on it.
+        :param changed_line_count: How many lines somebody wrote it changes.
         :return: That they did.
         """
         work = self._reference_by_pull_request.get(reference)
@@ -1132,9 +1248,7 @@ class StateGathering:
                 iter(() if piece is None else piece.item.focus),
                 self._usual_area_by_repository.get(reference.repository),
             ),
-            changed_line_count=self.pull_requests.hand_written_line_count(
-                reference=reference
-            ),
+            changed_line_count=changed_line_count,
         )
 
     @property
@@ -1156,9 +1270,6 @@ class StateGathering:
             focus_area_name=self._usual_area_by_repository.get(seen.repository),
             is_started=True,
             pull_request=seen,
-            changed_line_count=self._changed_line_count_of(
-                reference=work, pull_request=seen.reference
-            ),
             last_real_change=seen.merged_on,
             end=self._merged_end(reference=seen.reference, merged_on=seen.merged_on),
         )
@@ -1186,8 +1297,8 @@ class StateGathering:
         :return: Every day the owner or a session of theirs committed to a paper, as
             last read.
         """
-        for repository in self.owner.paper_repositories:
-            copy = self.look.copy_of(repository=repository)
+        copies = self.look.copies_of(repositories=self.owner.paper_repositories)
+        for repository, copy in copies.items():
             if copy is None:
                 continue
             for day in copy.commit_history.days_written(
@@ -1206,8 +1317,6 @@ class StateGathering:
         :return: What is seen of it now.
         """
         past = self.past.past_by_item[reference]
-        pull_request = self._dropped_pull_requests[reference]
-        record = self._record_of(reference=pull_request)
         return ObservedWork(
             work=reference,
             earlier_names=self._earlier_names_of(past=past),
@@ -1217,13 +1326,8 @@ class StateGathering:
             is_started=past.started_on is not None,
             started_on=past.started_on,
             size=past.last_record.size,
-            pull_request=(
-                None
-                if record is None
-                else self._seen(reference=pull_request, record=record)
-            ),
-            changed_line_count=self._changed_line_count_of(
-                reference=reference, pull_request=pull_request
+            pull_request=self._seen_of_plans.get(
+                self._dropped_pull_requests[reference]
             ),
             last_real_change=past.last_content_change,
             end=end,
@@ -1240,19 +1344,34 @@ class StateGathering:
             if name not in self.past.past_by_item
         )
 
-    def _changed_line_count_of(
-        self, *, reference: WorkReference, pull_request: PullRequestReference | None
-    ) -> int | None:
+    def _with_changed_line_counts(
+        self, *, works: Iterable[ObservedWork]
+    ) -> tuple[ObservedWork, ...]:
         """
-        :param reference: Finished work.
-        :param pull_request: Its pull request, ``None`` without one.
-        :return: How many lines somebody wrote it changed, asked only of work no look before knew it
-            of; ``None`` when nothing says.
+        :param works: What is seen of pieces of work now.
+        :return: The same, finished work with how many lines somebody wrote it changed.
         """
-        work_name = WorkReferenceText().caseless_name_of(reference=reference)
-        before = self.look.previous.work_by_name.get(work_name)
+        seen = tuple(works)
+        counts = self.look.simultaneous_calls.answers(
+            call=self._changed_line_count_of, items=seen
+        )
+        return tuple(
+            work if count is None else replace(work, changed_line_count=count)
+            for work, count in zip(seen, counts, strict=True)
+        )
+
+    def _changed_line_count_of(self, work: ObservedWork) -> int | None:
+        """
+        :param work: A piece of work.
+        :return: How many lines somebody wrote it changed, asked only of work no look
+            before knew it of; ``None`` when it is not finished or nothing says.
+        """
+        if work.end is None or work.end.state is not SetAsideReason.FINISHED:
+            return None
+        before = self.look.previous.work_by_name.get(work.work_name)
         if before is not None and before.changed_line_count is not None:
             return before.changed_line_count
+        pull_request = self._pull_request_of(work=work.work)
         if (
             pull_request is None
             or self.pull_requests.read_failure_of(repository=pull_request.repository)
@@ -1288,7 +1407,6 @@ class StateGathering:
             )
         )
         page_url = self._page_url_of(piece=piece)
-        end = next(self._ends_of(piece=piece), None)
         return ObservedWork(
             work=piece.reference,
             title=piece.item.title,
@@ -1308,15 +1426,8 @@ class StateGathering:
                 or any(blocker.strip() for blocker in piece.item.blockers)
             ),
             size=piece.item.size_estimate,
-            pull_request=self._seen_pull_request_of(piece=piece),
-            changed_line_count=(
-                self._changed_line_count_of(
-                    reference=piece.reference, pull_request=piece.pull_request
-                )
-                if end is not None and end.state is SetAsideReason.FINISHED
-                else None
-            ),
-            end=end,
+            pull_request=self._seen_of_plans.get(piece.pull_request),
+            end=next(self._ends_of(piece=piece), None),
             set_aside_on=(
                 None
                 if piece.plan.set_aside_of(item=piece.item) is None
@@ -1335,27 +1446,60 @@ class StateGathering:
             ),
         )
 
-    def _seen_pull_request_of(self, *, piece: PlannedPiece) -> SeenPullRequest | None:
+    def _seen_together(
+        self, *, records: Mapping[PullRequestReference, PullRequestRecord]
+    ) -> dict[PullRequestReference, SeenPullRequest]:
         """
-        :param piece: An item of a plan.
-        :return: Its pull request as it is now, ``None`` without one that could be read.
+        :param records: What GitHub says of pull requests now.
+        :return: The same as the observations keep it.
         """
-        reference = piece.pull_request
-        record = self._record_of(reference=reference)
-        return (
-            None if record is None else self._seen(reference=reference, record=record)
+        # Read before the calls: each of them would begin reading every one.
+        listed_reviews = self._listed_reviews
+        seen = self.look.simultaneous_calls.answers(
+            call=lambda reference: self._seen(
+                reference=reference,
+                record=records[reference],
+                listed_review=listed_reviews.get(reference),
+            ),
+            items=records,
+        )
+        return dict(zip(records, seen, strict=True))
+
+    @cached_property
+    def _seen_of_plans(self) -> dict[PullRequestReference, SeenPullRequest]:
+        """
+        The pull request of each item that is observed, where it could be read.
+        """
+        references = (
+            *(piece.pull_request for piece in self.pieces_looked_at),
+            *(
+                self._dropped_pull_requests[reference]
+                for reference in self._end_by_dropped
+            ),
+        )
+        return self._seen_together(
+            records={
+                reference: record
+                for reference in references
+                if (record := self._record_of(reference=reference)) is not None
+            }
         )
 
     def _seen(
-        self, *, reference: PullRequestReference, record: PullRequestRecord
+        self,
+        *,
+        reference: PullRequestReference,
+        record: PullRequestRecord,
+        listed_review: ListedReview | None,
     ) -> SeenPullRequest:
         """
         :param reference: A pull request.
         :param record: What GitHub says of it now.
+        :param listed_review: What the owner sent on it as their list asked, ``None``
+            where no list did.
         :return: The same as the observations keep it.
         """
         head_commit = self._head_commit_of(record=record)
-        listed_review = self._listed_reviews.get(reference)
         return SeenPullRequest(
             repository=reference.repository,
             number=reference.number,
@@ -1436,8 +1580,9 @@ class StateGathering:
         """
         :param reference: A pull request.
         :param record: What GitHub says of it now.
-        :return: Whose work it is, asked only of one merged lately that no look before
-            knew to be the owner's; ``None`` when nothing says.
+        :return: Whose work it is, its commits asked for only when it was merged lately,
+            nobody else opened it and no look before knew it to be the owner's; ``None``
+            when nothing says.
         """
         if (
             not self.owner.is_known
@@ -1448,6 +1593,8 @@ class StateGathering:
         known = self._counted_credit_before.get(reference)
         if known is not None:
             return known
+        if self.owner.is_opened_by_another(opener=record.author):
+            return MergeCredit.SOMEBODY_ELSE
         authors = self.pull_requests.commit_authors(reference=reference)
         if authors is None:
             return None

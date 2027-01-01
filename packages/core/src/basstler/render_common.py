@@ -8,14 +8,17 @@ from __future__ import annotations
 import dataclasses
 import re
 from abc import ABC, abstractmethod
+from dataclasses import dataclass, field
 from enum import IntEnum, StrEnum
 from functools import cache
+from types import CodeType
 from typing import Any
 from urllib.parse import urlsplit
 
 import jinja2
 import markdown as markdown_library
 import nh3
+from jinja2.bccache import Bucket
 
 from basstler.class_property import classproperty
 from basstler.locations import INSTALLED_PACKAGE, ShippedPath
@@ -113,6 +116,39 @@ class HeadingShift(IntEnum):
         return f"<{closing_mark}h{shifted_level}>"
 
 
+@dataclass
+class CompiledTemplates(jinja2.BytecodeCache):
+    """
+    Keeps the code each version of a template compiles to, for every environment the
+    program builds.
+    """
+
+    code_by_version: dict[tuple[str, str], CodeType] = field(default_factory=dict)
+    """
+    The code of each version, by the template's key and the checksum of its text.
+    """
+
+    @staticmethod
+    @cache
+    def of_program() -> CompiledTemplates:
+        """
+        :return: Those the whole program shares.
+        """
+        return CompiledTemplates()
+
+    def load_bytecode(self, bucket: Bucket) -> None:
+        """
+        :meth:`jinja2.BytecodeCache.load_bytecode`, from :attr:`code_by_version`.
+        """
+        bucket.code = self.code_by_version.get((bucket.key, bucket.checksum))
+
+    def dump_bytecode(self, bucket: Bucket) -> None:
+        """
+        :meth:`jinja2.BytecodeCache.dump_bytecode`, into :attr:`code_by_version`.
+        """
+        self.code_by_version[bucket.key, bucket.checksum] = bucket.code
+
+
 def create_template_environment() -> jinja2.Environment:
     """
     Build the Jinja2 environment every template renders through, autoescaping every
@@ -124,6 +160,7 @@ def create_template_environment() -> jinja2.Environment:
         loader=jinja2.FileSystemLoader(
             INSTALLED_PACKAGE.every(path=ShippedPath.TEMPLATES)
         ),
+        bytecode_cache=CompiledTemplates.of_program(),
         autoescape=jinja2.select_autoescape(["html"]),
         trim_blocks=True,
         lstrip_blocks=True,

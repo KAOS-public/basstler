@@ -5,9 +5,12 @@ rendering (delegated to the `markdown` library, plus a heading-level shift on to
 
 from __future__ import annotations
 
+import jinja2
 import pytest
 
+from basstler.locations import InstructionsTemplate
 from basstler.render_common import (
+    CompiledTemplates,
     HeadingShift,
     create_template_environment,
     render_markdown_to_html,
@@ -33,6 +36,40 @@ def test_template_environment_safe_filter_bypasses_autoescaping():
     environment = create_template_environment()
     rendered = environment.from_string("{{ value | safe }}").render(value="<b>bold</b>")
     assert rendered == "<b>bold</b>"
+
+
+# %% compiled templates
+
+
+def test_a_template_is_compiled_once_for_every_environment():
+    """
+    Compiling takes longer than rendering, and a site has a page for every plan.
+    """
+    first, second = (
+        create_template_environment().get_template(InstructionsTemplate.SKILL.name)
+        for _ in range(2)
+    )
+
+    assert first.environment is not second.environment
+    assert first.root_render_func.__code__ is second.root_render_func.__code__
+
+
+def test_a_changed_template_is_compiled_anew():
+    """
+    What is kept belongs to a template's text, not to its name.
+    """
+    compiled = CompiledTemplates()
+
+    texts = [
+        jinja2.Environment(
+            loader=jinja2.DictLoader({"page": text}), bytecode_cache=compiled
+        )
+        .get_template("page")
+        .render()
+        for text in ("before", "after")
+    ]
+
+    assert texts == ["before", "after"]
 
 
 # %% render_markdown_to_html - heading level shift

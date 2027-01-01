@@ -31,7 +31,8 @@ class BuildStep(StrEnum):
     READ_POLICY = "Reading your priority policy"
     LIST_REPOSITORIES = "Listing the repositories"
     FETCH_PLANS = "Fetching the repositories' plans"
-    WRITE_PLAN_PAGES = "Reading the plans and writing their pages"
+    READ_PULL_REQUESTS = "Reading the plans' pull requests"
+    WRITE_PLAN_PAGES = "Writing the plans' pages"
     RANK_WORK = "Ranking the work"
     WRITE_HUB_PAGE = "Writing the hub page"
 
@@ -256,6 +257,16 @@ class ProgressTeller:
         self.step_began_at = self.clock()
         begun = StepProgress(description=step.value, total_count=total_count)
         self._tell(progress=replace(self.progress, steps=(*self.progress.steps, begun)))
+
+    def expect(self, *, count: int) -> None:
+        """
+        :param count: How many more things the running step turned out to go through.
+        """
+        self._change_running_step(
+            change=lambda step: replace(
+                step, total_count=(step.total_count or 0) + count
+            )
+        )
 
     def advance(self, *, count: int = 1) -> None:
         """

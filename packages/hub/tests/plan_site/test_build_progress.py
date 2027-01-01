@@ -104,6 +104,25 @@ def test_every_change_is_told_once():
     assert len(told.states) == len(set(told.states)) == 7
 
 
+def test_a_step_learns_of_more_to_go_through_while_it_runs():
+    """
+    What it is through with already stays.
+    """
+    told = ToldStates()
+    teller = ProgressTeller(readers=(told,), clock=SteppingClock())
+    teller.begin(step=BuildStep.FETCH_PLANS)
+
+    teller.expect(count=2)
+    teller.advance()
+    teller.expect(count=3)
+
+    assert [
+        (step.done_count, step.total_count)
+        for state in told.states
+        for step in state.steps
+    ] == [(0, None), (0, 2), (1, 2), (1, 5)]
+
+
 @pytest.mark.parametrize(
     ("step", "measure"),
     [

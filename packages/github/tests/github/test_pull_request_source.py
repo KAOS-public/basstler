@@ -49,6 +49,7 @@ from basstler.github.states import (
     ReviewState,
 )
 from basstler.text_file import TextFile
+from basstler_testing.calls_awaiting_company import CallsAwaitingCompany
 from basstler_testing.constants.paths import (
     DatasetLocation,
     RecordedCommitChecks,
@@ -652,6 +653,73 @@ def test_github_source_reads_a_pull_request_on_its_own_once_for_both_of_its_read
     source.pull_request(reference=OPEN_PULL_REQUEST)
 
     assert source.client.reads.count(pull_request_path(OPEN_PULL_REQUEST)) == 1
+
+
+def test_github_source_reads_pull_requests_asked_for_together_side_by_side():
+    """
+    Each is answered only while the other waits too, and is not read again when asked
+    for.
+    """
+    repository = OPEN_PULL_REQUEST.repository
+    references = [
+        PullRequestReference(repository=repository, number=number) for number in (1, 2)
+    ]
+    api_records = {
+        reference: api_pull_request(
+            reference,
+            {
+                PullRequestField.MERGEABLE_STATE: MergeableState.DIRTY.value,
+                PullRequestField.ADDITIONS: 1,
+                PullRequestField.DELETIONS: 1,
+            },
+        )
+        for reference in references
+    }
+    company = CallsAwaitingCompany(expected_count=2)
+    source = GitHubPullRequestSource(
+        client=RecordedGitHubClient(
+            responses={
+                **details_of(repository),
+                **{
+                    pull_request_path(reference): api_record
+                    for reference, api_record in api_records.items()
+                },
+            },
+            pages={listing_path(repository): [list(api_records.values())]},
+            company_by_path={
+                pull_request_path(reference): company for reference in references
+            },
+        ),
+        reads_check_states=False,
+        reads_changed_line_counts=True,
+    )
+
+    read = tuple(source.read_together(references=references))
+    reads_before_asking = tuple(source.client.reads)
+    records = [source.pull_request(reference=reference) for reference in references]
+
+    assert read == tuple(references)
+    assert records == [
+        PullRequestRecord.from_api(api_record=api_records[reference])
+        for reference in references
+    ]
+    assert tuple(source.client.reads) == reads_before_asking
+
+
+def test_github_source_reads_nothing_together_of_a_repository_it_cannot_read():
+    """
+    Why it cannot be read is kept for whoever asks.
+    """
+    source = GitHubPullRequestSource(
+        client=RecordedGitHubClient(refusal=HTTPStatus.FORBIDDEN)
+    )
+
+    read = tuple(source.read_together(references=[OPEN_PULL_REQUEST]))
+
+    assert read == (OPEN_PULL_REQUEST,)
+    assert source.pull_request(reference=OPEN_PULL_REQUEST) is None
+    failure = source.read_failure_of(repository=OPEN_PULL_REQUEST.repository)
+    assert failure.status == HTTPStatus.FORBIDDEN
 
 
 def test_github_source_reading_no_changed_lines_leaves_them_unread():

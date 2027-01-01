@@ -195,7 +195,7 @@ class WorkPastReading:
             for landing in listed_last
             for change in LandedChangeReading(
                 repository=landing.repository,
-                git=self.gathering.look.copy_of(repository=landing.repository).git,
+                git=landing.copy.git,
                 history=landing.history,
                 grouping=self.grouping,
                 branch_owner_names=(

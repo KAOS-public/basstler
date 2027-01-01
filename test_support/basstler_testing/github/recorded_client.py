@@ -18,6 +18,8 @@ from basstler.github.client import (
 from basstler.github.credential import CredentialProvider
 from basstler.github.exceptions import GitHubRequestFailed
 
+from basstler_testing.calls_awaiting_company import CallsAwaitingCompany
+
 # %% the client
 
 
@@ -60,11 +62,18 @@ class RecordedGitHubClient(GitHubFullClient):
     with what it sent.
     """
 
+    company_by_path: Mapping[str, CallsAwaitingCompany] = field(default_factory=dict)
+    """
+    Where the read of each path answered only together with others waits for them.
+    """
+
     def get(self, *, path: str) -> Any:
         return self.attempt_get(path=path).raise_if_failed()
 
     def attempt_get(self, *, path: str) -> GitHubResponse:
         self.reads.append(path)
+        if path in self.company_by_path:
+            self.company_by_path[path].wait()
         if path in self.responses:
             return GitHubResponse(body=self.responses[path])
         if path in self.pages:

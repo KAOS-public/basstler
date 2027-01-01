@@ -23,6 +23,7 @@ from basstler.github.client import (
     GitHubResponse,
     GitHubRestClient,
     HttpMethod,
+    RequestPace,
     ResponseStore,
     RetryPolicy,
     UnauthenticatedGitHubRestClient,
@@ -84,15 +85,6 @@ class StubEnvironmentVariable(StrEnum):
 
 
 # %% fixtures
-
-
-@pytest.fixture
-def api_server():
-    """
-    Serve a recording stand-in for the API while the test runs.
-    """
-    with RecordingApiServer().serving() as server:
-        yield server
 
 
 @pytest.fixture
@@ -627,6 +619,119 @@ def test_the_wait_between_attempts_grows_by_the_policys_factor():
     ]
 
 
+# %% waiting where GitHub asks to
+
+
+def secondary_limit_response(seconds: int) -> CannedResponse:
+    """
+    :param seconds: How long GitHub asks to wait.
+    :return: Its answer to too many calls in a short time.
+    """
+    return CannedResponse.rate_limited(
+        message="You have exceeded a secondary rate limit.",
+        headers={ResponseHeader.RETRY_AFTER: str(seconds)},
+    )
+
+
+def test_a_read_github_asks_to_repeat_soon_is_asked_again(api_server):
+    """
+    A policy that allows such a wait asks again once it is over.
+    """
+    body = {"login": "someone"}
+    api_server.queued_responses[str(USER)] = [secondary_limit_response(seconds=0)]
+    api_server.responses[str(USER)] = CannedResponse(body=body)
+    client = GitHubRestClient(
+        token=TOKEN,
+        api_root=api_server.root,
+        retry_policy=RetryPolicy(longest_rate_limit_wait=timedelta(minutes=1)),
+    )
+
+    assert client.get(path=USER.target) == body
+    assert len(api_server.requests) == 2
+
+
+@pytest.mark.parametrize(
+    "policy",
+    [RetryPolicy(), RetryPolicy(longest_rate_limit_wait=timedelta(minutes=1))],
+    ids=["allows-no-wait", "allows-a-shorter-wait"],
+)
+def test_a_read_github_asks_to_repeat_later_fails(api_server, policy):
+    """
+    A wait longer than the policy allows is not waited.
+    """
+    api_server.responses[str(USER)] = secondary_limit_response(seconds=3600)
+    client = GitHubRestClient(
+        token=TOKEN, api_root=api_server.root, retry_policy=policy
+    )
+
+    with pytest.raises(GitHubRateLimitReached):
+        client.get(path=USER.target)
+
+    assert len(api_server.requests) == 1
+
+
+# %% the pace of many reads
+
+
+@dataclass(kw_only=True)
+class TimePassedBySleeping:
+    """
+    A clock that only a sleep moves.
+    """
+
+    seconds: float = 0.0
+    """
+    What it shows.
+    """
+
+    def tell(self) -> float:
+        """
+        :return: The seconds since it began.
+        """
+        return self.seconds
+
+    def sleep(self, seconds: float) -> None:
+        """
+        :param seconds: How long to sleep.
+        """
+        self.seconds += seconds
+
+
+def test_requests_past_the_most_a_minute_wait_for_the_minute_to_pass():
+    """
+    Two a minute are sent at once, and each later one a minute after the one two before.
+    """
+    clock = TimePassedBySleeping()
+    pace = RequestPace(requests_per_minute=2, clock=clock.tell, sleep=clock.sleep)
+    sent_at = []
+
+    for _ in range(5):
+        pace.wait_for_turn()
+        sent_at.append(clock.seconds)
+
+    assert sent_at == [0, 0, 60, 60, 120]
+
+
+def test_every_page_of_a_listing_waits_for_its_turn(api_server):
+    """
+    A client given a pace keeps it with each request it sends.
+    """
+    api_server.responses[str(LISTING.page(number=1))] = CannedResponse(
+        body=[], next_page_link=True
+    )
+    api_server.responses[str(LISTING.page(number=2))] = CannedResponse(body=[])
+    clock = TimePassedBySleeping()
+    client = GitHubRestClient(
+        token=TOKEN,
+        api_root=api_server.root,
+        pace=RequestPace(requests_per_minute=1, clock=clock.tell, sleep=clock.sleep),
+    )
+
+    client.get_pages(path=LISTING.target)
+
+    assert clock.seconds == 60
+
+
 # %% refusals
 
 
@@ -1041,6 +1146,26 @@ def test_a_read_that_times_out_is_not_asked_again():
 
     assert type(response.failure) is GitHubRequestTimedOut
     assert response.waits == ()
+
+
+def test_a_read_that_times_out_is_asked_again_where_its_policy_says_so():
+    """
+    One slow answer is no reason to throw away the thousands a long run read already.
+    """
+    with silent_server() as port:
+        client = GitHubRestClient(
+            token=TOKEN,
+            api_root=f"http://127.0.0.1:{port}",
+            request_timeout=timedelta(seconds=0.2),
+            retry_policy=RetryPolicy(
+                first_delay=timedelta(), asks_again_after_timeout=True
+            ),
+        )
+
+        response = client.attempt_get(path=USER.target)
+
+    assert type(response.failure) is GitHubRequestTimedOut
+    assert response.waits == (timedelta(),) * RetryPolicy().retries
 
 
 def test_a_request_has_the_network_timeout_unless_told_otherwise():

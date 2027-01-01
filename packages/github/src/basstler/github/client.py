@@ -16,7 +16,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from abc import ABC, abstractmethod
-from collections.abc import Mapping
+from collections import deque
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 from email.message import Message
@@ -25,6 +26,7 @@ from functools import cached_property
 from http import HTTPStatus
 from http.client import BadStatusLine, HTTPResponse, IncompleteRead
 from pathlib import Path
+from threading import Lock
 from typing import Annotated, Any
 
 from pydantic import Field
@@ -38,6 +40,7 @@ from basstler.github.credential import CredentialProvider, GitHubCredential
 from basstler.github.exceptions import (
     GitHubCallFailed,
     GitHubCredentialUnavailableError,
+    GitHubRateLimitReached,
     GitHubRequestFailed,
     GitHubRequestTimedOut,
     GitHubUnreachableError,
@@ -327,8 +330,7 @@ Every status of the 5xx class, including those past the ones :class:`HTTPStatus`
 @dataclass(frozen=True, kw_only=True)
 class RetryPolicy:
     """
-    How often, and after how long, a read that GitHub answered with a server error is
-    asked again.
+    How often, and after how long, a read that failed for the moment is asked again.
     """
 
     retries: int = 3
@@ -346,6 +348,23 @@ class RetryPolicy:
     What each wait is multiplied by to give the next one.
     """
 
+    longest_rate_limit_wait: timedelta = timedelta()
+    """
+    How long a read over the rate limit may wait to be asked again; where GitHub asks
+    for a longer wait, it fails.
+    """
+
+    wait_of_unsaid_length: timedelta = timedelta(minutes=1)
+    """
+    The wait over the rate limit where GitHub does not say how long, as it documents.
+    """
+
+    asks_again_after_timeout: bool = False
+    """
+    Whether a read that got no answer in time is asked again, which makes a command
+    somebody waits for hang that much longer.
+    """
+
     def delays(self) -> list[timedelta]:
         """
         :return: The wait before each retry, first retry first.
@@ -353,6 +372,78 @@ class RetryPolicy:
         return [
             self.first_delay * self.delay_factor**retry for retry in range(self.retries)
         ]
+
+    def wait_before_asking_again(
+        self, *, response: GitHubResponse, delay: timedelta
+    ) -> timedelta | None:
+        """
+        :param response: The answer to a read.
+        :param delay: The wait of :meth:`delays` that is next.
+        :return: How long to wait before the read is asked again, ``None`` where it is
+            not.
+        """
+        if response.is_worth_asking_again or (
+            self.asks_again_after_timeout
+            and isinstance(response.failure, GitHubRequestTimedOut)
+        ):
+            return delay
+        if not isinstance(response.failure, GitHubRateLimitReached):
+            return None
+        renewed_at = response.failure.retry_time
+        wait = (
+            self.wait_of_unsaid_length
+            if renewed_at is None
+            else max(timedelta(), renewed_at - datetime.now(UTC))
+        )
+        return wait if wait <= self.longest_rate_limit_wait else None
+
+
+@dataclass(kw_only=True)
+class RequestPace:
+    """
+    Keeps the requests of every thread within what GitHub allows one account a minute.
+    """
+
+    requests_per_minute: int = 880
+    """
+    How many requests begin within any minute, below the 900 reads GitHub documents.
+    """
+
+    clock: Callable[[], float] = time.monotonic
+    """
+    Tells the seconds since some moment.
+    """
+
+    sleep: Callable[[float], None] = time.sleep
+    """
+    Waits some seconds.
+    """
+
+    begun_at: deque[float] = field(default_factory=deque, init=False)
+    """
+    When each of the last :attr:`requests_per_minute` requests began or will begin.
+    """
+
+    turn_lock: Lock = field(default_factory=Lock, init=False)
+    """
+    Held while a turn is given out, never while one is waited for.
+    """
+
+    def wait_for_turn(self) -> None:
+        """
+        Wait until one more request may begin.
+        """
+        with self.turn_lock:
+            now = self.clock()
+            turn = now
+            if len(self.begun_at) == self.requests_per_minute:
+                turn = max(
+                    now,
+                    self.begun_at.popleft() + timedelta(minutes=1).total_seconds(),
+                )
+            self.begun_at.append(turn)
+        if turn > now:
+            self.sleep(turn - now)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -571,6 +662,11 @@ class GitHubHttpClient(GitHubFullClient, ABC):
     again.
     """
 
+    pace: RequestPace | None = None
+    """
+    Where each read waits for its turn, ``None`` to ask at once.
+    """
+
     response_store: ResponseStore | None = None
     """
     Where tagged answers are kept, so each read of a stored path is conditional;
@@ -635,8 +731,7 @@ class GitHubHttpClient(GitHubFullClient, ABC):
 
     def _read(self, *, path: str) -> GitHubResponse:
         """
-        Read a resource, asking again as :attr:`retry_policy` says while the answer
-        :attr:`GitHubResponse.is_worth_asking_again`.
+        Read a resource, asking again as :attr:`retry_policy` says.
 
         :param path: The path below :attr:`api_root`.
         :return: The last answer, with the waits made before it; the stored answer
@@ -647,28 +742,40 @@ class GitHubHttpClient(GitHubFullClient, ABC):
             if self.response_store is None
             else self.response_store.conditional_headers(path=path)
         )
-        response = self._exchange(
+        response = self._ask(path=path, conditional_headers=conditional_headers)
+        waits: list[timedelta] = []
+        for delay in self.retry_policy.delays():
+            wait = self.retry_policy.wait_before_asking_again(
+                response=response, delay=delay
+            )
+            if wait is None:
+                break
+            time.sleep(wait.total_seconds())
+            waits.append(wait)
+            response = self._ask(path=path, conditional_headers=conditional_headers)
+        response = replace(response, waits=tuple(waits))
+        if self.response_store is None:
+            return response
+        return self.response_store.answer(path=path, response=response)
+
+    def _ask(
+        self, *, path: str, conditional_headers: Mapping[str, str]
+    ) -> GitHubResponse:
+        """
+        Read a resource once, when :attr:`pace` gives it its turn.
+
+        :param path: The path below :attr:`api_root`.
+        :param conditional_headers: The headers making the read conditional.
+        :return: The answer.
+        """
+        if self.pace is not None:
+            self.pace.wait_for_turn()
+        return self._exchange(
             method=HttpMethod.GET,
             path=path,
             payload=None,
             conditional_headers=conditional_headers,
         )
-        waits: list[timedelta] = []
-        for delay in self.retry_policy.delays():
-            if not response.is_worth_asking_again:
-                break
-            time.sleep(delay.total_seconds())
-            waits.append(delay)
-            response = self._exchange(
-                method=HttpMethod.GET,
-                path=path,
-                payload=None,
-                conditional_headers=conditional_headers,
-            )
-        response = replace(response, waits=tuple(waits))
-        if self.response_store is None:
-            return response
-        return self.response_store.answer(path=path, response=response)
 
     @staticmethod
     def _is_timeout(*, error: OSError | BadStatusLine | IncompleteRead) -> bool:

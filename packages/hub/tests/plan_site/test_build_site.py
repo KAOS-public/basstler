@@ -6,6 +6,7 @@ each plan's page.
 from __future__ import annotations
 
 import dataclasses
+from dataclasses import replace
 import html
 from datetime import UTC, datetime
 from http import HTTPStatus
@@ -32,6 +33,11 @@ from basstler.plan_site.__main__ import (
     RepositorySite,
     SiteDigest,
     SiteFile,
+)
+from basstler.plan_site.build_progress import (
+    BuildStep,
+    LatestProgress,
+    ProgressTeller,
 )
 from basstler.plan_site.cards import LiveStateAttribute, PlanTimeAttribute
 from basstler.plan_site.chip_tone import ChipTone
@@ -486,6 +492,33 @@ def test_the_hub_links_every_repository_and_reports_one_it_cannot_fetch(
     assert summary.reviewed == sum(repository.reviewed for repository in repositories)
     assert summary.progress_label in hub_page
     assert (tmp_path / "site" / SiteFile.NO_JEKYLL).exists()
+
+
+def test_the_site_tells_how_many_pull_requests_and_plans_it_is_through_with(
+    hub_site: HubSite, tmp_path: Path
+):
+    """
+    The pull requests in a step of their own, and a plan left out counts too.
+    """
+    latest = LatestProgress()
+    followed = replace(hub_site, progress=ProgressTeller(readers=(latest,)))
+
+    summary = followed.build(output=tmp_path / "site")
+
+    count_by_step = {
+        step.description: (step.done_count, step.total_count)
+        for step in latest.progress.steps
+    }
+    plan_count = sum(
+        len(repository.plans) + len(repository.skipped_plans)
+        for repository in summary.repositories
+    )
+    shown_pull_requests = set(hub_site.pull_request_source.looked_up)
+    assert count_by_step[BuildStep.READ_PULL_REQUESTS] == (
+        len(shown_pull_requests),
+        len(shown_pull_requests),
+    )
+    assert count_by_step[BuildStep.WRITE_PLAN_PAGES] == (plan_count, plan_count)
 
 
 def test_the_site_reports_every_plan_and_repository_it_left_out(

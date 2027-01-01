@@ -5,7 +5,7 @@ Where the live state of the pull requests a plan references is read from.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from http import HTTPStatus
@@ -67,6 +67,7 @@ from basstler.github.rest_models import (
     WrittenReviewComment,
 )
 from basstler.github.states import RestPullRequestState, ReviewState
+from basstler.simultaneous_calls import SimultaneousCalls
 from basstler.standard_streams import StandardStreamHandler
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
@@ -103,6 +104,18 @@ class PullRequestSource(ABC):
         :param reference: The pull request to look up.
         :return: Its live state, or ``None`` if the repository has no such pull request.
         """
+
+    def read_together(
+        self, *, references: Iterable[PullRequestReference]
+    ) -> Iterator[PullRequestReference]:
+        """
+        Read pull requests that will be asked for, several at a time where the source
+        waits for its answers; one that cannot be read says so when asked for.
+
+        :param references: The pull requests.
+        :return: Each once it is read, every one once.
+        """
+        yield from dict.fromkeys(references)
 
     def changed_line_count(self, *, reference: PullRequestReference) -> int | None:
         """
@@ -405,6 +418,19 @@ class GitHubPullRequestSource(PullRequestSource):
     Every pull request read on its own so far, ``None`` for one that cannot be read.
     """
 
+    full_reads: dict[PullRequestReference, PullRequestRecord | None] = field(
+        default_factory=dict
+    )
+    """
+    Every pull request asked for so far with all that is read of it, ``None`` for one
+    its repository does not have.
+    """
+
+    simultaneous_calls: SimultaneousCalls = field(default_factory=SimultaneousCalls)
+    """
+    How pull requests are read side by side.
+    """
+
     review_states: dict[
         Repository, dict[PullRequestReference, PullRequestReviewState]
     ] = field(default_factory=dict)
@@ -423,6 +449,7 @@ class GitHubPullRequestSource(PullRequestSource):
     def from_environment(
         cls,
         *,
+        client: GitHubFullClient | None = None,
         reads_check_states: bool = True,
         reads_mergeable_states: bool = False,
         reads_draft_mergeable_states: bool = False,
@@ -432,6 +459,7 @@ class GitHubPullRequestSource(PullRequestSource):
         reads_review_threads: bool = False,
     ) -> GitHubPullRequestSource:
         """
+        :param client: How the requests reach GitHub, ``None`` for a client of its own.
         :param reads_check_states: Whether open pull requests' check states are read.
         :param reads_mergeable_states: Whether open pull requests' mergeable states are
             read.
@@ -448,7 +476,7 @@ class GitHubPullRequestSource(PullRequestSource):
             carries.
         """
         return cls(
-            client=GitHubRestClient(),
+            client=client or GitHubRestClient(),
             reads_check_states=reads_check_states,
             reads_mergeable_states=reads_mergeable_states,
             reads_draft_mergeable_states=reads_draft_mergeable_states,
@@ -534,9 +562,59 @@ class GitHubPullRequestSource(PullRequestSource):
             repository=fork,
         )
 
+    def read_together(
+        self, *, references: Iterable[PullRequestReference]
+    ) -> Iterator[PullRequestReference]:
+        """
+        :meth:`PullRequestSource.read_together`, what one repository's pull requests
+        share before any of them.
+        """
+        wanted = tuple(dict.fromkeys(references))
+        repositories = tuple(
+            dict.fromkeys(wanted_one.repository for wanted_one in wanted)
+        )
+        tuple(
+            self.simultaneous_calls.answers(
+                call=self._read_what_pull_requests_share, items=repositories
+            )
+        )
+        yield from self.simultaneous_calls.answers(call=self._read_ahead, items=wanted)
+
+    def _read_what_pull_requests_share(self, repository: Repository) -> None:
+        """
+        :param repository: A repository whose pull requests are read next.
+        """
+        if self.read_failure_of(repository=repository) is not None:
+            return
+        if self.lists_pull_requests:
+            self.list_pull_requests_of(repository=repository)
+        if self.reads_review_threads:
+            self.review_states_of(repository=repository)
+
+    def _read_ahead(self, reference: PullRequestReference) -> PullRequestReference:
+        """
+        :param reference: A pull request, which no other thread reads.
+        :return: It, read if its repository can be.
+        """
+        if self.read_failure_of(repository=reference.repository) is None:
+            self.pull_request(reference=reference)
+        return reference
+
     def pull_request(
         self, *, reference: PullRequestReference
     ) -> PullRequestRecord | None:
+        if reference not in self.full_reads:
+            self.full_reads[reference] = self._read_in_full(reference=reference)
+        return self.full_reads[reference]
+
+    def _read_in_full(
+        self, *, reference: PullRequestReference
+    ) -> PullRequestRecord | None:
+        """
+        :param reference: The pull request to look up.
+        :return: Its live state with all that is asked of it, or ``None`` if the
+            repository has no such pull request.
+        """
         record = self.listed_or_read(reference=reference)
         if record is None:
             return None
@@ -606,16 +684,20 @@ class GitHubPullRequestSource(PullRequestSource):
                 path=f"/{repository.written_review_comments_path(moment=moment)}"
             )
         ]
-        submissions = {
-            number: self.submission_by_review(repository=repository, number=number)
-            for number in sorted(
-                {
-                    comment.pull_request_number
-                    for comment in changed
-                    if comment.review_identifier is not None
-                }
-            )
-        }
+        reviewed = sorted(
+            {
+                comment.pull_request_number
+                for comment in changed
+                if comment.review_identifier is not None
+            }
+        )
+        submissions_of_each = self.simultaneous_calls.answers(
+            call=lambda number: self.submission_by_review(
+                repository=repository, number=number
+            ),
+            items=reviewed,
+        )
+        submissions = dict(zip(reviewed, submissions_of_each, strict=True))
         dated = (
             replace(
                 comment,
@@ -729,7 +811,8 @@ class GitHubPullRequestSource(PullRequestSource):
             and record.waits_for(reviewer=reviewer)
         ]
         return {
-            reference: self.pull_request(reference=reference) for reference in waiting
+            reference: self.pull_request(reference=reference)
+            for reference in self.read_together(references=waiting)
         }
 
     def read_on_its_own(
@@ -762,12 +845,9 @@ class GitHubPullRequestSource(PullRequestSource):
         :param record: The pull request's record.
         :param reference: The pull request, of a repository that can be read.
         """
-        repository = reference.repository
-        if repository not in self.review_states:
-            self.review_states[repository] = self.list_review_states_of(
-                repository=repository
-            )
-        review_state = self.review_states[repository].get(reference)
+        review_state = self.review_states_of(repository=reference.repository).get(
+            reference
+        )
         if review_state is None:
             record.unresolved_review_thread_count = self.unresolved_thread_count(
                 reference=reference
@@ -777,6 +857,19 @@ class GitHubPullRequestSource(PullRequestSource):
         record.unresolved_review_thread_count = (
             review_state.thread_page.unresolved_count
         )
+
+    def review_states_of(
+        self, *, repository: Repository
+    ) -> dict[PullRequestReference, PullRequestReviewState]:
+        """
+        :param repository: A repository that can be read.
+        :return: :meth:`list_review_states_of` it, listed once.
+        """
+        if repository not in self.review_states:
+            self.review_states[repository] = self.list_review_states_of(
+                repository=repository
+            )
+        return self.review_states[repository]
 
     def unresolved_thread_count(self, *, reference: PullRequestReference) -> int | None:
         """

@@ -157,6 +157,7 @@ class ListedWorkLook(StateGathering):
         """
         What GitHub says now of each pull request looked at that can be read.
         """
+        self._read_together(references=self.pull_requests_looked_at)
         return {
             reference: record
             for reference in self.pull_requests_looked_at
@@ -199,12 +200,15 @@ class ListedWorkLook(StateGathering):
         :meth:`StateGathering.issues_among`, those of the lists alone, each read on its
         own.
         """
-        for reference in awaited:
-            if reference.repository != repository or reference not in self.listed_works:
-                continue
-            issue = self.pull_requests.issue(reference=reference)
-            if issue is not None:
-                yield issue
+        issues = self.look.simultaneous_calls.answers(
+            call=lambda reference: self.pull_requests.issue(reference=reference),
+            items=tuple(
+                reference
+                for reference in awaited
+                if reference.repository == repository and reference in self.listed_works
+            ),
+        )
+        return (issue for issue in issues if issue is not None)
 
     def candidates_for_priority(
         self, *, repository: Repository

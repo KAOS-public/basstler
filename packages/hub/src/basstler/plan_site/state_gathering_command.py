@@ -14,7 +14,9 @@ from typing import Annotated
 from cyclopts import App, Parameter
 
 from basstler.git.commit import GitCommit
+from basstler.github.client import GitHubFullClient
 from basstler.github.pull_request_source import GitHubPullRequestSource
+from basstler.github.remembering_client import RememberingGitHubClient
 from basstler.github.repository import GitHubAddress
 from basstler.github.repository_option import RepositoryArguments, RepositoryOption
 from basstler.plan_site.build_progress import ProgressTeller
@@ -50,6 +52,7 @@ def gather_state(
     only_listed_work: bool = False,
     made_at: datetime | None = None,
     progress: Annotated[ProgressTeller | None, Parameter(parse=False)] = None,
+    client: Annotated[GitHubFullClient | None, Parameter(parse=False)] = None,
 ) -> None:
     """
     Look at every plan of the hub, its history, the merged code and the pull requests,
@@ -74,6 +77,7 @@ def gather_state(
         everything else as the last look saw it.
     :param made_at: The moment of the look, by default now.
     :param progress: What tells how far the look is, ``None`` to tell nobody.
+    :param client: What reads GitHub, ``None`` for a client of its own.
     :raises PrivateFolderMissing: If there is no private folder.
     :raises pydantic.ValidationError: If the observations written before are broken and
         *rebuild* is not given.
@@ -99,6 +103,7 @@ def gather_state(
         registry=registry or CheckoutRegistry.registry_of_working_directory(),
         landing_repositories=landing_repository,
         pull_requests=GitHubPullRequestSource.from_environment(
+            client=client or RememberingGitHubClient.for_many_reads(),
             reads_mergeable_states=True,
             reads_draft_mergeable_states=True,
             reads_changed_line_counts=True,

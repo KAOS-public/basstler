@@ -173,6 +173,20 @@ class OwnerIdentity(
             or author.name.casefold() in self._session_names
         )
 
+    def is_opened_by_another(self, *, opener: GitHubAccount | None) -> bool:
+        """
+        :param opener: Who opened a pull request, ``None`` when nothing says.
+        :return: Whether that is known to be none of :attr:`accounts`.
+        """
+        return (
+            opener is not None
+            and bool(self.accounts)
+            and not any(
+                opener.is_same_account(other=GitHubAccount(login=login))
+                for login in self.accounts
+            )
+        )
+
     def credit_of(
         self, *, opener: GitHubAccount | None, authors: Iterable[CommitAuthor]
     ) -> MergeCredit:
@@ -182,12 +196,9 @@ class OwnerIdentity(
         :return: Whose work it is. While it is not known who opened it, or no account of
             the owner is named, only their own commit makes it theirs.
         """
-        is_opener_judged = opener is not None and bool(self.accounts)
-        if is_opener_judged and not any(
-            opener.is_same_account(other=GitHubAccount(login=login))
-            for login in self.accounts
-        ):
+        if self.is_opened_by_another(opener=opener):
             return MergeCredit.SOMEBODY_ELSE
+        is_opener_judged = opener is not None and bool(self.accounts)
         every_author = tuple(authors)
         if any(self.wrote(author=author) for author in every_author):
             return MergeCredit.OWN_COMMIT

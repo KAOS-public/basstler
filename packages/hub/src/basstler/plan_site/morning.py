@@ -11,6 +11,8 @@ from functools import cached_property
 from pathlib import Path
 from typing import Self
 
+from basstler.github.client import GitHubFullClient
+from basstler.github.remembering_client import RememberingGitHubClient
 from basstler.plan_site.__main__ import HubSite, SiteFile
 from basstler.plan_site.build_progress import BuildStep, ProgressLines, ProgressTeller
 from basstler.plan_site.hub import SiteAddress
@@ -123,6 +125,13 @@ class Morning:
     What tells how far the run is, by default the process that started this one.
     """
 
+    github: GitHubFullClient = field(
+        default_factory=RememberingGitHubClient.for_many_reads
+    )
+    """
+    What reads GitHub, which every step shares so that none asks what another did.
+    """
+
     def run(self) -> DayFiles:
         """
         Take each :class:`MorningStep` in order.
@@ -223,6 +232,7 @@ class Morning:
             only_listed_work=is_fresh,
             progress=self.progress,
             made_at=self.made_at,
+            client=self.github,
         )
 
     def _build_site(self) -> HubSite:
@@ -232,7 +242,7 @@ class Morning:
         return build_local_site(
             self.selection,
             self.address,
-            pull_requests_as_viewer(is_ranked=True),
+            pull_requests_as_viewer(is_ranked=True, client=self.github),
             self.site_directory,
             priority_policy=PriorityPolicy.from_yaml(
                 text=TextFile(path=self.policy_file).read()

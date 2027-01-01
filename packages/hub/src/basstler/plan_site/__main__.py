@@ -24,10 +24,12 @@ import re
 import sys
 import tempfile
 from abc import ABC, abstractmethod
+from collections.abc import Iterator
 import dataclasses
 from functools import cached_property
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
+from itertools import chain
 from pathlib import Path
 from typing import Any
 
@@ -41,7 +43,11 @@ from basstler.github.pull_request_source import (
     GitHubPullRequestSource,
     PullRequestSource,
 )
-from basstler.github.repository import GitHubAddress, Repository
+from basstler.github.repository import (
+    GitHubAddress,
+    PullRequestReference,
+    Repository,
+)
 from basstler.locations import PathEnumeration, ProjectLocation
 from basstler.plan.dependencies import (
     DependencyResolver,
@@ -60,7 +66,7 @@ from basstler.plan_site.build_progress import BuildStep, ProgressTeller
 from basstler.playbook.playbook import DefaultPlaybook
 from basstler.plan_site.cards import PlanTimeAttribute
 from basstler.plan_site.exceptions import PlansCheckoutFailedError
-from basstler.plan_site.hub import NotesBranch, PlanHub, SiteAddress
+from basstler.plan_site.hub import NotesBranch, PlanHistory, PlanHub, SiteAddress
 from basstler.plan_site.hub_page import (
     CountedItem,
     HubPage,
@@ -98,6 +104,7 @@ from basstler.regular_expression import (
     MarkupElement,
     RegularExpression,
 )
+from basstler.simultaneous_calls import SimultaneousCalls
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
 
@@ -446,15 +453,11 @@ class RepositorySite(SiteSection[RepositorySummary]):
         :param output: The site's root directory.
         :return: The repository's card on the hub, naming every plan left out.
         """
-        sources = self.plan_sources
-        skipped = {
-            source.directory_name: page
-            for source in sources
-            if (page := self.skipped_page_of(source=source)) is not None
-        }
+        skipped = self.skipped_pages
+        self.progress.advance(count=len(skipped))
         published = {
             source.directory_name: self.publish(source=source)
-            for source in sources
+            for source in self.plan_sources
             if source.directory_name not in skipped
         }
         self.published_plans = {
@@ -483,6 +486,66 @@ class RepositorySite(SiteSection[RepositorySummary]):
         self.write_page(directory=repository_directory, html=index.render())
         return repository
 
+    @cached_property
+    def skipped_pages(self) -> dict[str, SkippedPage]:
+        """
+        Why each plan left out of the site is, by its directory name.
+        """
+        return {
+            source.directory_name: page
+            for source in self.plan_sources
+            if (page := self.skipped_page_of(source=source)) is not None
+        }
+
+    @cached_property
+    def plan_by_directory_name(self) -> dict[str, Plan]:
+        """
+        Each plan that gets a page.
+        """
+        return {
+            source.directory_name: Plan.from_mapping(data=source.manifest)
+            for source in self.plan_sources
+            if source.directory_name not in self.skipped_pages
+        }
+
+    @property
+    def pull_request_references(self) -> Iterator[PullRequestReference]:
+        """
+        The pull requests the pages show, one of two plans twice.
+        """
+        for plan in self.plan_by_directory_name.values():
+            yield from DependencyResolver(
+                plan=plan, plan_directory=self.plan_directory
+            ).pull_request_references
+
+    @cached_property
+    def tracking_url_by_directory_name(self) -> dict[str, str | None]:
+        """
+        The page of each plan's tracking issue, ``None`` without one.
+        """
+        plans = self.plan_by_directory_name
+        # Read first, so that what cannot be read is reported once.
+        for repository_name in {plan.default_repository for plan in plans.values()}:
+            self.pull_request_source.read_failure_of(
+                repository=Repository.parse(text=repository_name)
+            )
+        urls = SimultaneousCalls().answers(
+            call=lambda plan: self.tracking_url_of(plan=plan), items=plans.values()
+        )
+        return dict(zip(plans, urls, strict=True))
+
+    @cached_property
+    def history_by_directory_name(self) -> dict[str, PlanHistory | None]:
+        """
+        When the notes branch first and last changed each plan that gets a page.
+        """
+        names = tuple(self.plan_by_directory_name)
+        histories = SimultaneousCalls().answers(
+            call=lambda name: self.notes.history_of(plan_directory_name=name),
+            items=names,
+        )
+        return dict(zip(names, histories, strict=True))
+
     def skipped_page_of(self, *, source: PlanSource) -> SkippedPage | None:
         """
         :param source: The plan to check.
@@ -509,7 +572,6 @@ class RepositorySite(SiteSection[RepositorySummary]):
             reason=PlanValidationError(problems=problems).error_message(),
         )
         logger.warning(f"{page.site_path} is not published: {page.reason}")
-        self.progress.advance()
         return page
 
     def publish(self, *, source: PlanSource) -> PublishedPlan:
@@ -519,7 +581,7 @@ class RepositorySite(SiteSection[RepositorySummary]):
         :param source: The plan to render.
         :return: Its page and its index entry.
         """
-        plan = Plan.from_mapping(data=source.manifest)
+        plan = self.plan_by_directory_name[source.directory_name]
         dependencies = DependencyResolver(plan=plan, plan_directory=self.plan_directory)
         live_pull_requests = self.pull_request_source.live_pull_requests_of(
             references=dependencies.pull_request_references
@@ -538,12 +600,10 @@ class RepositorySite(SiteSection[RepositorySummary]):
             model_scale=self.model_scale,
             live_pull_requests=live_pull_requests,
             header=PlanPageHeader(
-                tracking_url=self.tracking_url_of(plan=plan),
+                tracking_url=self.tracking_url_by_directory_name[source.directory_name],
                 hub_url=self.address.hub_url,
                 index_url=self.address.repository_url(repository=self.notes.repository),
-                history=self.notes.history_of(
-                    plan_directory_name=source.directory_name
-                ),
+                history=self.history_by_directory_name[source.directory_name],
                 built_at=self.built_at,
             ),
             plan_directory=self.plan_directory,
@@ -710,13 +770,20 @@ class HubSite(SiteSection[SiteSummary]):
                 )
                 for position, repository in enumerate(self.hub.listed_repositories)
             ]
+            sites = [site for site in prepared if isinstance(site, RepositorySite)]
+            references = tuple(
+                dict.fromkeys(
+                    chain.from_iterable(site.pull_request_references for site in sites)
+                )
+            )
+            self.progress.begin(
+                step=BuildStep.READ_PULL_REQUESTS, total_count=len(references)
+            )
+            for _ in self.pull_request_source.read_together(references=references):
+                self.progress.advance()
             self.progress.begin(
                 step=BuildStep.WRITE_PLAN_PAGES,
-                total_count=sum(
-                    len(site.plan_sources)
-                    for site in prepared
-                    if isinstance(site, RepositorySite)
-                ),
+                total_count=sum(len(site.plan_sources) for site in sites),
             )
             repositories = [
                 self.build_repository(site=site, output=output)
@@ -885,8 +952,9 @@ class HubSite(SiteSection[SiteSummary]):
         """
         owner = self.pull_request_source.account()
         ranked_work = WorkRanker(policy=policy).rank(
-            repositories=(
-                site.work_for(owner=owner) for site in self.built_repositories.values()
+            repositories=SimultaneousCalls().answers(
+                call=lambda site: site.work_for(owner=owner),
+                items=self.built_repositories.values(),
             )
         )
         recommendations = Recommendations.from_ranked_work(

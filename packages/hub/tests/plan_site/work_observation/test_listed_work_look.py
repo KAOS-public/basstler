@@ -10,7 +10,7 @@ from datetime import timedelta
 import pytest
 
 from basstler.github.exceptions import GitHubUnreachableError
-from basstler.github.issue import ListedPullRequest
+from basstler.github.issue import DatedIssue, ListedPullRequest
 from basstler.github.repository import IssueReference, PullRequestReference
 from basstler.plan.model import ItemStatus
 from basstler.plan_site.work_observation.listed_work_look import ListedWorkLook
@@ -20,10 +20,12 @@ from basstler.recommender.observations import (
     RepositoryListing,
 )
 from basstler.recommender.private_inputs import SetAsideReason
+from basstler.recommender.shown_days import ListedTask, ShownDay, ShownDays
 from basstler.recommender.work_reference import WorkReference
 from basstler.recommender.work_task import TaskKind
+from basstler_testing.calls_awaiting_company import CallsAwaitingCompany
 from basstler_testing.manifest_builders import manifest_item
-from basstler_testing.recorded_pull_requests import OPEN
+from basstler_testing.recorded_pull_requests import OPEN, RecordedPullRequestSource
 
 from .conftest import FORK, LOOK, ObservedWorld
 from .test_state_gathering import (
@@ -226,6 +228,58 @@ def test_listed_work_of_no_plan_is_seen_closed(
         is SetAsideReason.DONE_ELSEWHERE
     )
     assert work_named(work=unlisted, observations=after) is None
+
+
+def test_the_issues_of_the_lists_are_read_side_by_side(
+    listed_world: ObservedWorld, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    A list names many, each read on its own.
+    """
+    works = tuple(
+        IssueReference(repository=FORK, number=number) for number in (21, 31, 41)
+    )
+    ShownDays(
+        days=(
+            ShownDay(
+                day=(LOOK - timedelta(days=3)).date(),
+                works=works,
+                tasks=tuple(
+                    ListedTask(
+                        work=work,
+                        task_kind=TaskKind.REVIEW,
+                        points_by_area={"tooling": 1},
+                    )
+                    for work in works
+                ),
+            ),
+        )
+    ).write_to(folder=listed_world.private_folder)
+    listed_world.look()
+    listed_world.pull_requests.dated_issues[FORK] = [
+        listed_on_github(number=work.number, pull_request=None, closed_at=LOOK)
+        for work in works
+    ]
+    company = CallsAwaitingCompany(expected_count=len(works))
+    read_issue = RecordedPullRequestSource.issue
+
+    def read_in_company(
+        source: RecordedPullRequestSource, *, reference: IssueReference
+    ) -> DatedIssue | None:
+        """
+        Read *reference* once the others are asked for too.
+        """
+        company.wait()
+        return read_issue(source, reference=reference)
+
+    monkeypatch.setattr(RecordedPullRequestSource, "issue", read_in_company)
+
+    after = refresh(world=listed_world)
+
+    assert all(
+        work_named(work=work, observations=after).certain_end is not None
+        for work in works
+    )
 
 
 # %% what stays

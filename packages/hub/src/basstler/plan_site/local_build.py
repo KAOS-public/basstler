@@ -21,12 +21,17 @@ from cyclopts import App, Parameter
 
 from basstler.git.command_output import CommandOutputFile
 from basstler.git.commands import TransientGitSetting
-from basstler.github.client import GitHubRestClient, GitHubWriter
+from basstler.github.client import (
+    GitHubFullClient,
+    GitHubRestClient,
+    GitHubWriter,
+)
 from basstler.github.login_lending import GitHubLoginLendingRunner
 from basstler.github.pull_request_source import (
     GitHubPullRequestSource,
     PullRequestSource,
 )
+from basstler.github.remembering_client import RememberingGitHubClient
 from basstler.github.repository import GitHubAddress
 from basstler.github.repository_option import RepositoryArguments, RepositoryOption
 from basstler.plan_site.__main__ import HubSite
@@ -97,14 +102,18 @@ def build_local_site(
     return site
 
 
-def pull_requests_as_viewer(*, is_ranked: bool) -> PullRequestSource:
+def pull_requests_as_viewer(
+    *, is_ranked: bool, client: GitHubFullClient | None = None
+) -> PullRequestSource:
     """
     :param is_ranked: Whether the site ranks what to work on next, which takes more
         reads.
+    :param client: What reads GitHub, ``None`` for a client of its own.
     :return: Where the state of the pull requests comes from, as the viewer ``gh`` is
         logged in as.
     """
     return GitHubPullRequestSource.from_environment(
+        client=client or RememberingGitHubClient.for_many_reads(),
         reads_mergeable_states=True,
         reads_changed_line_counts=is_ranked,
         reads_review_threads=is_ranked,

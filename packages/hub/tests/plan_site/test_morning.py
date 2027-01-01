@@ -19,7 +19,9 @@ import yaml
 from pydantic import ValidationError
 
 from basstler.git.commands import GitCommandRunner
+from basstler.github.client import GitHubFullClient
 from basstler.github.pull_request_source import GitHubPullRequestSource
+from basstler.github.remembering_client import RememberingGitHubClient
 from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
 from basstler.plan.dependencies import ItemReference, PlanReference
@@ -354,6 +356,33 @@ def test_an_answer_counts_for_the_list_made_after_it(published_garden: GardenMor
     assert titles_of(place.read_day()) == set(ITEM_TITLES.values()) - {
         put_off.full_title
     }
+
+
+def test_the_steps_of_a_morning_read_github_through_one_client(
+    published_garden: GardenMorning, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    Which remembers, so that none of them asks what another did.
+    """
+    clients = []
+
+    def source_reading_through(*, client: GitHubFullClient, **_: bool):
+        """
+        Note *client*.
+        """
+        clients.append(client)
+        return RecordedPullRequestSource()
+
+    monkeypatch.setattr(
+        GitHubPullRequestSource, "from_environment", source_reading_through
+    )
+    morning = published_garden.morning
+
+    morning.run()
+
+    assert isinstance(morning.github, RememberingGitHubClient)
+    assert len(clients) > 1
+    assert all(client is morning.github for client in clients)
 
 
 def test_a_day_can_be_chosen_again_from_what_a_morning_leaves(

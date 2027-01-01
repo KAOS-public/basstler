@@ -497,7 +497,8 @@ basstler recommender collect-answers --private-folder ~/private-ranking \
 It prints a line for every answer: used and what it changed, not used and why, or taken
 back. Running it again changes nothing.
 
-**3. Look at what became of the work.** This takes 10 to 30 minutes, the first time longer.
+**3. Look at what became of the work.** With some 300 open pull requests this takes two to
+three minutes, and longer the first time, which also downloads the repositories.
 
 ```bash
 basstler recommender gather-state --private-folder ~/private-ranking \

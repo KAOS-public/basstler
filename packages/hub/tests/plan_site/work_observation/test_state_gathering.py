@@ -16,6 +16,7 @@ from pydantic import ValidationError
 
 from basstler.directory_tree import DirectoryTree
 from basstler.git.commit import GitCommit
+from basstler.git.commands import GitCommandResult
 from basstler.github.account import GitHubAccount
 from basstler.github.constants import MergeableState
 from basstler.github.exceptions import GitHubUnreachableError
@@ -35,8 +36,15 @@ from basstler.github.states import (
     ReviewState,
 )
 from basstler.plan.model import ItemStatus
+from basstler.plan_site.build_progress import (
+    BuildStep,
+    LatestProgress,
+    ProgressTeller,
+)
 from basstler.plan_site.hub import SiteAddress
 from basstler.plan_site.recommender_command import recommender_app
+from basstler.plan_site.work_observation.fetched_repository import FetchedRepository
+from basstler.plan_site.work_observation.state_gathering import SourceLook
 from basstler.recommender.observations import (
     DateMeaning,
     ObservationCertainty,
@@ -63,6 +71,7 @@ from basstler.recommender.shown_days import (
 from basstler.recommender.work_reference import WorkReference
 from basstler.recommender.work_task import TaskKind
 from basstler.text_file import TextFile
+from basstler_testing.calls_awaiting_company import CallsAwaitingCompany
 from basstler_testing.manifest_builders import manifest_item, minimal_plan
 from basstler_testing.recorded_pull_requests import MERGED, OPEN
 
@@ -251,6 +260,50 @@ def test_other_work_saying_it_replaces_a_pull_request_is_a_likely_end(
         ObservationCertainty.LIKELY,
     )
     assert replacing.end is None
+
+
+# %% the copies of the repositories
+
+
+def test_repositories_are_fetched_side_by_side_and_once(
+    observed_world: ObservedWorld, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    Each counts as gone through, also one that cannot be read.
+    """
+    missing = Repository(owner="someone", name="lost")
+    repositories = (FORK, UPSTREAM, missing)
+    company = CallsAwaitingCompany(expected_count=len(repositories))
+    fetch = FetchedRepository.fetch
+
+    def fetch_in_company(copy: FetchedRepository) -> GitCommandResult:
+        """
+        Fetch *copy* once the others are fetched too.
+        """
+        company.wait()
+        return fetch(copy)
+
+    monkeypatch.setattr(FetchedRepository, "fetch", fetch_in_company)
+    latest = LatestProgress()
+    progress = ProgressTeller(readers=(latest,))
+    progress.begin(step=BuildStep.FETCH_PLANS)
+    look = SourceLook(
+        folder=tmp_path / "copies",
+        remote_root=observed_world.remote_root.as_posix(),
+        made_at=LOOK,
+        previous=Observations(made_at=LOOK),
+        progress=progress,
+    )
+
+    copies = look.copies_of(repositories=(*repositories, FORK))
+
+    assert look.copies_of(repositories=repositories) == copies
+    assert list(copies) == list(repositories)
+    assert [repository for repository in copies if copies[repository] is None] == [
+        missing
+    ]
+    [step] = latest.progress.steps
+    assert (step.done_count, step.total_count) == (3, 3)
 
 
 # %% finished work that left its plan
@@ -1085,6 +1138,28 @@ def test_a_merged_pull_request_stays_while_its_repository_cannot_be_read(
 
     assert [work.title for work in before] == ["Oil the door"]
     assert after == before
+
+
+def test_a_merge_somebody_else_opened_is_theirs_whatever_its_commits_say(
+    merging_world: ObservedWorld,
+):
+    """
+    So its commits are not asked for.
+    """
+    merging_world.notes.save_plans(
+        plan_of(finishing(pull_request_number=9)), day=LATER_DAY
+    )
+    [reference] = merging_world.pull_requests.commit_authors_by_reference
+    records = merging_world.pull_requests.records
+    records[reference] = replace(
+        records[reference], author=GitHubAccount(login="colleague")
+    )
+    merging_world.pull_requests.commit_authors_by_reference.clear()
+    world = replace(merging_world, owner=replace(OWNER, accounts=("me",)))
+
+    observed = world.observed(item_identifier="paint-door")
+
+    assert observed.pull_request.merge_credit is MergeCredit.SOMEBODY_ELSE
 
 
 def test_work_says_whether_the_owner_wrote_a_commit_of_it(
