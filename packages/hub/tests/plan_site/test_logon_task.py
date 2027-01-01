@@ -21,9 +21,9 @@ from basstler.plan_site.exceptions import (
 )
 from basstler.plan_site import hidden_console
 from basstler.plan_site.logon_task import (
-    TASK_NOT_FOUND,
     LogonTaskService,
     PowerShellWord,
+    ScheduledTaskExitCode,
     ScheduledTaskWord,
     WindowlessInterpreterWord,
     WindowsAccount,
@@ -246,7 +246,7 @@ def test_a_task_that_was_never_registered_can_be_uninstalled(
     """
     A refused installation leaves its files, and no task for ``schtasks`` to delete.
     """
-    refused_deletion[ScheduledTaskWord.QUERY] = TASK_NOT_FOUND
+    refused_deletion[ScheduledTaskWord.QUERY] = ScheduledTaskExitCode.NO_SUCH_TASK
 
     service.uninstall()
 

@@ -32,11 +32,6 @@ The last result the Task Scheduler reports for a task that runs now
 (``SCHED_S_TASK_RUNNING``).
 """
 
-TASK_NOT_FOUND = 0x80070002
-"""
-What ``schtasks`` exits with, asked for an ``HRESULT``, when there is no such task.
-"""
-
 # %% the words of the programs called
 
 
@@ -58,6 +53,17 @@ class ScheduledTaskWord(StrEnum):
     EVERY_PROPERTY = "/V"
     NO_HEADER = "/NH"
     DISTINCT_EXIT_CODES = "/HRESULT"
+
+
+class ScheduledTaskExitCode(IntEnum):
+    """
+    What :attr:`LogonTaskService.controller` exits with, asked for an ``HRESULT``.
+    """
+
+    NO_SUCH_TASK = 0x80070002
+    """
+    The Task Scheduler has no task of the name asked for.
+    """
 
 
 class PowerShellWord(StrEnum):
@@ -363,7 +369,7 @@ class LogonTaskService(UserService):
             self.task_name,
             ScheduledTaskWord.DISTINCT_EXIT_CODES,
         )
-        return query.run().returncode == TASK_NOT_FOUND
+        return query.run().returncode == ScheduledTaskExitCode.NO_SUCH_TASK
 
     def call_outliving_service(self, *, command: ProgramCall) -> ProgramCall:
         """
