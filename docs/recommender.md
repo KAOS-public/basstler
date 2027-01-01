@@ -127,13 +127,14 @@ shows a button that opens the artifact. A private artifact stays private.
 
 The build also writes `phone-widget.json`, a file of a few KB for a surface that may not
 fetch the whole ranking, such as a widget on a phone. It holds the build time (`at`), the
-first five tasks of the diverse day (`tasks`: a short `title`, the repository as `place`,
-what you do next as `time`, and one button in `actions`), how much work is `waiting`, links
-to the Recommended tab (`more` and `home`) and, when something is ready to merge, how many
-tasks are (`insight`). A button opens the item's card, else the Recommended tab, never
-GitHub. The file is made from the published ranking, so it covers only what the site
-publishes. It names a task that starts new work also over the review limit; the hub then
-holds its button back.
+first five tasks of the diverse day (`tasks`: a `title` of at most 100 characters, the
+repository's name as `place`, what you do next as `time`, and one button in `actions`), how
+much work is `waiting`, links to the Recommended tab (`more` and `home`) and, when something
+is ready to merge, how many tasks are (`insight`). The widget fits the texts into its own
+size. A button opens the item's card, else the Recommended tab, never GitHub. The file
+is made from the published ranking, so it covers only what the site publishes. It names
+a task that starts new work also over the review limit; the hub then holds its button
+back.
 
 Beside "committed items waiting on it", a task shows "can start once this lands": how many
 of those items cannot start yet, and can once its work lands. They are not started, have
