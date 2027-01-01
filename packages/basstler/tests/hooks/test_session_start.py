@@ -125,6 +125,7 @@ from basstler_testing.plugin_manifest import PluginManifest
 from basstler_testing.project_declaration import ProjectDeclaration
 from basstler_testing.scratch_repository import (
     SCRATCH_IDENTITY,
+    IdentitySample,
     ScratchRepository,
     initialize_bare_repository,
     write_interpreter_wrapper,
@@ -1466,6 +1467,42 @@ def test_a_merged_item_of_the_loaded_plan_is_recorded_done_and_dropped(
         == tracked_plan.manifest.mark_items_done(
             identifiers={in_progress.identifier}
         ).without_landed_items()
+    )
+
+
+def test_merged_items_are_recorded_as_the_recorded_identity_from_a_fresh_clone(
+    session_start_repository: ScratchRepository,
+    tracked_plan: LandedItemsPlan,
+    tmp_path: Path,
+):
+    """
+    The commit is made before the clone is given the identity the notes record.
+    """
+    publish_tracked_plan_and_run(
+        session_start_repository, tracked_plan.manifest, tmp_path
+    )
+    session_start_repository.record_git_identity(identity=IdentitySample.OWNER.value)
+    container = session_start_repository.leave_identity_to_the_computer()
+    assert SCRATCH_IDENTITY in session_start_repository.latest_notes_commit()
+
+    result = run_session_start(
+        session_start_repository,
+        {
+            **container,
+            PullRequestStubVariable.RECORDING: DatasetLocation.IN_PROGRESS_ITEM_MERGED.as_posix(),
+        },
+    )
+
+    assert result.returncode == 0, result.stderr
+    saved = PlanManifest.from_file(
+        path=published_manifest(
+            session_start_repository, tracked_plan.manifest.identifier
+        )
+    )
+    assert saved != tracked_plan.manifest
+    assert (
+        session_start_repository.latest_notes_commit()
+        == (IdentitySample.OWNER.value,) * 2
     )
 
 

@@ -647,9 +647,15 @@ saved_notes_text() {
 # commit_personal_notes <worktree> <message>: commits what is staged in a notes
 # branch worktree. Stage with `git add --force`, since a person may ignore .claude.
 # The project's commit hooks do not run: the notes branch carries none of the files
-# they check.
+# they check. Where the clone has no identity of its own, the one the notes record is the
+# commit's, as basstler.personal_notes.git_identity decides, or git's where that prints none.
 commit_personal_notes() {
-  git -C "$1" -c core.hooksPath=/dev/null commit --quiet -m "$2"
+  local name="" email=""
+  repository_local_git_identity > /dev/null \
+    || IFS=$'\t' read -r name email <<< "$("${BASSTLER_PYTHON}" -m "${GIT_IDENTITY_MODULE}" \
+      notes-commit-author "$1" "${ACTIVE_NOTES_REMOTE:-${NOTES_REMOTE}}" 2>/dev/null)" || true
+  git -C "$1" -c core.hooksPath=/dev/null \
+    ${email:+-c "user.name=${name}" -c "user.email=${email}"} commit --quiet -m "$2"
 }
 
 # add_notes_worktree <argument...>: adds a worktree to edit the notes branch in, with those

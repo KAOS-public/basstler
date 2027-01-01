@@ -16,7 +16,7 @@ import subprocess
 import sys
 from collections.abc import Mapping
 from dataclasses import dataclass
-from enum import StrEnum
+from enum import Enum, StrEnum
 from importlib.metadata import distributions
 from pathlib import Path, PurePosixPath
 from types import ModuleType
@@ -25,6 +25,7 @@ from basstler.directory_tree import DirectoryTree
 from basstler.environment import UserDirectoryVariable
 from basstler.bash import Bash, LocatedProgram
 from basstler.git.commands import GitCommandRunner
+from basstler.git.environment import GitVariable
 from basstler.git_configuration import (
     GitConfigurationKey,
     NamedConfigurationKey,
@@ -265,6 +266,32 @@ has to depend on this rather than on the environment already having one.
 """
 
 
+class IdentitySample(Enum):
+    """
+    Who a commit to the notes may be made as, none of them :data:`SCRATCH_IDENTITY`.
+    """
+
+    COMPUTER = GitIdentity(name="Container User", email="container@example.com")
+    """
+    Whom the user settings of a cloud container name, which is nobody working there.
+    """
+
+    OWNER = GitIdentity(name="Ada O'Lovelace", email="ada@example.com")
+    """
+    Whom the notes record for their owner, whose name holds a quote.
+    """
+
+    COLLEAGUE = GitIdentity(name="Grace Hopper", email="grace@example.com")
+    """
+    Whom the notes record for a colleague.
+    """
+
+    CHOSEN = GitIdentity(name="Chosen Here", email="chosen@example.com")
+    """
+    Whom the person chose for the clone or the command.
+    """
+
+
 def initialize_bare_repository(path: Path) -> Path:
     """
     Create an empty bare repository, usable as a git remote.
@@ -458,6 +485,74 @@ class ScratchRepository(ScratchClone):
             values.append(result.stdout.strip())
         name, email = values
         return GitIdentity(name=name, email=email)
+
+    def leave_identity_to_the_computer(self) -> dict[str, str]:
+        """
+        Leave the clone as a fresh one in a cloud container is: without an identity of
+        its own, on a computer whose user settings name :attr:`IdentitySample.COMPUTER`.
+
+        :return: The variables that put those user settings in force.
+        """
+        self.clear_local_git_identity()
+        user_settings = self.project_root.parent / "user.gitconfig"
+        TextFile(path=user_settings).write(
+            text=IdentitySample.COMPUTER.value.to_git_config_file()
+        )
+        return {GitVariable.GLOBAL_CONFIGURATION: user_settings.as_posix()}
+
+    def keep_notes_upstream_only(self, *, origin_url: str, upstream_url: str) -> None:
+        """
+        Let the current branch track a second remote, ``upstream``, which alone has the
+        notes, as a person's own fork of a shared repository does.
+
+        :param origin_url: The URL of ``origin``, the notes remote no setting names.
+        :param upstream_url: The URL of ``upstream``.
+        """
+        self.serve_origin_as(clone_url=origin_url)
+        self.run_git(
+            GitSubcommand.CONFIGURATION,
+            GitOption.UNSET,
+            PersonalNotesSetting.REMOTE.git_config_key,
+        )
+        self.serve_url_from_notes_remote(clone_url=upstream_url)
+        name = "upstream"
+        self.run_git(GitSubcommand.REMOTE, RemoteAction.ADD, name, upstream_url)
+        self.run_git(RemoteSubcommand.PUSH, GitOption.QUIET, name, ScratchBranch.WORK)
+        self.run_git(
+            *(GitSubcommand.BRANCH, GitOption.QUIET, GitOption.TRACKED_BRANCH),
+            f"{name}/{ScratchBranch.WORK}",
+        )
+
+    def record_git_identity(
+        self, *, identity: GitIdentity, path: PurePosixPath | None = None
+    ) -> None:
+        """
+        Record *identity* on the published notes branch.
+
+        :param identity: The identity.
+        :param path: The identity file, the notes' owner's by default.
+        """
+        self.update_notes_branch_file(
+            relative_path=path or ProjectLocation.GIT_IDENTITY,
+            content=identity.to_git_config_file(),
+        )
+
+    def latest_notes_commit(self) -> tuple[GitIdentity, GitIdentity]:
+        """
+        :return: The author and the committer of the newest commit of the published
+            notes branch.
+        """
+        name, email, committer_name, committer_email = self.run_git(
+            GitSubcommand.LOG,
+            GitOption.ONE_COMMIT,
+            f"{GitOption.FORMAT}=%an%n%ae%n%cn%n%ce",
+            ScratchBranch.PERSONAL_NOTES,
+            cwd=self.notes_remote_path,
+        ).stdout.splitlines()
+        return (
+            GitIdentity(name=name, email=email),
+            GitIdentity(name=committer_name, email=committer_email),
+        )
 
     @property
     def git(self) -> GitCommandRunner:
