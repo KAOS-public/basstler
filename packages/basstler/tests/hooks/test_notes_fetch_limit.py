@@ -762,6 +762,7 @@ def test_a_personal_limit_does_not_stop_a_remote_that_keeps_sending(
         elapsed = monotonic() - started
 
     assert outcome == "fetched\n"
+    assert any(request for _, request in prepared), "no answer to a POST was prepared"
     assert upload_pack.answers == prepared
     assert elapsed > 1
 
