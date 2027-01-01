@@ -29,7 +29,7 @@ from basstler.text_file import TextFile
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.github.path_answering_client import PathAnsweringClient
 from basstler_testing.scratch_repository import ScratchRepository
-from .test_model_scale import OWN_TABLE_FILE
+from .test_model_scale import ModelScaleTableFile
 
 # %% the notes branch
 
@@ -300,29 +300,27 @@ def test_the_picked_scale_is_shown_with_its_choice_for_each_difficulty(
 
 # %% a person's own table
 
-INCOMPLETE_TABLE_FILE = OWN_TABLE_FILE.parent / "table_without_design.yaml"
-"""
-A table file that leaves a difficulty out.
-"""
 
-OWN_TABLE = ModelScaleSetting.from_file(path=OWN_TABLE_FILE)
-"""
-The setting :data:`OWN_TABLE_FILE` holds.
-"""
+@pytest.fixture
+def own_setting() -> ModelScaleSetting:
+    """
+    :return: The setting :attr:`ModelScaleTableFile.OWN` holds.
+    """
+    return ModelScaleSetting.from_file(path=ModelScaleTableFile.OWN)
 
 
 def test_a_picked_table_is_pushed_as_the_person_s_own(
-    notes_repository: ScratchRepository,
+    notes_repository: ScratchRepository, own_setting: ModelScaleSetting
 ):
     """
     ``set-table`` writes the table to the file of the person who picked it.
     """
-    status = set_table(OWN_TABLE_FILE)
+    status = set_table(ModelScaleTableFile.OWN)
 
     assert (
         status,
         published_setting(notes_repository, personal_file(MAX_SUBSCRIBER)),
-    ) == (ModelScaleExitCode.SUCCESS, OWN_TABLE)
+    ) == (ModelScaleExitCode.SUCCESS, own_setting)
 
 
 def test_a_table_missing_a_difficulty_is_not_pushed(
@@ -332,7 +330,7 @@ def test_a_table_missing_a_difficulty_is_not_pushed(
     A refused table leaves the notes branch without the person's file.
     """
     with pytest.raises(pydantic.ValidationError):
-        set_table(INCOMPLETE_TABLE_FILE)
+        set_table(ModelScaleTableFile.WITHOUT_DESIGN)
 
     assert notes_repository.published_file(path=personal_file(MAX_SUBSCRIBER)) is None
 
@@ -344,7 +342,7 @@ def test_a_table_file_that_does_not_exist_is_not_pushed(
     A mistyped path is an error, not a setting of the defaults.
     """
     with pytest.raises(FileNotFoundError):
-        set_table(OWN_TABLE_FILE.parent / "absent.yaml")
+        set_table(ModelScaleTableFile.OWN.parent / "absent.yaml")
 
     assert notes_repository.published_file(path=personal_file(MAX_SUBSCRIBER)) is None
 
@@ -360,20 +358,22 @@ def test_a_file_without_a_table_is_not_pushed(
     A file that holds no table of the person's own never becomes a named scale.
     """
     with pytest.raises(ModelScaleTableMissingError):
-        set_table(OWN_TABLE_FILE.parent / file_name)
+        set_table(ModelScaleTableFile.OWN.parent / file_name)
 
     assert notes_repository.published_file(path=personal_file(MAX_SUBSCRIBER)) is None
 
 
 def test_the_picked_table_is_shown_difficulty_by_difficulty(
-    notes_repository: ScratchRepository, capsys: pytest.CaptureFixture[str]
+    notes_repository: ScratchRepository,
+    capsys: pytest.CaptureFixture[str],
+    own_setting: ModelScaleSetting,
 ):
     """
     ``show`` prints the table in force, which ``set-table`` pushed.
     """
-    set_table(OWN_TABLE_FILE)
+    set_table(ModelScaleTableFile.OWN)
     capsys.readouterr()
 
     show_scale()
 
-    assert capsys.readouterr().out.strip() == OWN_TABLE.describe()
+    assert capsys.readouterr().out.strip() == own_setting.describe()

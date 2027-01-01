@@ -358,24 +358,21 @@ def test_render_omits_action_button_for_a_done_item():
     assert 'data-action-command="' not in output
 
 
-OWN_SETTING = ModelScaleSetting.from_file(
-    path=DatasetLocation.SITE_PLANS.value
-    / ProjectLocation.PERSONAL_MODEL_SCALES.name
-    / ModelScaleSetting.personal_file_name(login="a-table-builder")
-)
-"""
-The setting of the dataset's builder ``a-table-builder``.
-"""
-
-SETTING_UNTIL_ONE_IS_PICKED = ModelScaleSetting()
-"""
-The setting a page is rendered on for an owner who picked none.
-"""
+@pytest.fixture
+def own_setting() -> ModelScaleSetting:
+    """
+    :return: The setting of the dataset's builder ``a-table-builder``.
+    """
+    return ModelScaleSetting.from_file(
+        path=DatasetLocation.SITE_PLANS.value
+        / ProjectLocation.PERSONAL_MODEL_SCALES.name
+        / ModelScaleSetting.personal_file_name(login="a-table-builder")
+    )
 
 
 def render_item_page(
     *items,
-    model_scale_setting: ModelScaleSetting = SETTING_UNTIL_ONE_IS_PICKED,
+    model_scale_setting: ModelScaleSetting = PlanPage.model_scale_setting,
 ) -> str:
     """
     :param items: The plan's items.
@@ -447,15 +444,17 @@ def test_render_preselects_the_choice_of_the_owners_scale_on_the_action_button(
     assert output.count(' class="model-picker-option-selected"') == 1
 
 
-def test_render_preselects_the_owners_own_table_over_every_scale():
+def test_render_preselects_the_owners_own_table_over_every_scale(
+    own_setting: ModelScaleSetting,
+):
     """
     With a table of their own the picker holds its choice and offers it as one more
     option, the only one selected.
     """
-    choice = OWN_SETTING.choices_in_force[ItemDifficulty.INTRICATE]
+    choice = own_setting.choices_in_force[ItemDifficulty.INTRICATE]
     output = render_item_page(
         item("a", ItemStatus.NOT_STARTED, difficulty=ItemDifficulty.INTRICATE),
-        model_scale_setting=OWN_SETTING,
+        model_scale_setting=own_setting,
     )
     assert (
         f'<span class="model-picker" data-model="{choice.model}" '
