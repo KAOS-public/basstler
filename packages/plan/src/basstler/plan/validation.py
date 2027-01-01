@@ -315,9 +315,11 @@ class PlanValidator:
         if self.saved_item_identifiers is None or self.plan_directory is None:
             return []
         problems: list[ValidationProblem] = []
-        removed_identifiers = self.saved_item_identifiers - set(self.item_identifiers)
-        # Nothing can still name a saved item that had neither an id nor a branch.
-        for identifier in sorted(filter(None, removed_identifiers), key=str):
+        # Nothing can still name a saved item that had neither an id nor a branch. Another
+        # plan names an item by text, whatever YAML read its branch as.
+        removed_identifiers = set(map(str, filter(None, self.saved_item_identifiers)))
+        removed_identifiers -= set(map(str, self.item_identifiers))
+        for identifier in sorted(removed_identifiers):
             reference = ItemReference(
                 item_identifier=identifier, plan_id=self.plan_id
             ).text
@@ -328,15 +330,50 @@ class PlanValidator:
                 )
         return problems
 
-    def is_new_item(self, *, item_identifier: str) -> bool:
+    def is_new_item(self, *, item: dict[str, Any]) -> bool:
         """
-        :param item_identifier: An item's effective id.
+        :param item: An item, as loaded.
         :return: Whether a save is being checked and the saved plan lacks that item.
         """
         return (
             self.saved_item_identifiers is not None
-            and item_identifier not in self.saved_item_identifiers
+            and self.identifier_of(item=item) not in self.saved_item_identifiers
+            and self.saved_item_of(item=item) is None
         )
+
+    def saved_item_of(self, *, item: dict[str, Any]) -> dict[str, Any] | None:
+        """
+        :param item: An item, as loaded.
+        :return: The same item in the plan's saved copy: the one with its effective id,
+            else the one of its title whose branch YAML read as no text, if no other item
+            has that title or that branch is written the same. ``None`` if there is none.
+        """
+        saved = self.of_saved_copy
+        if saved is None:
+            return None
+        for saved_item in saved.items:
+            if self.identifier_of(item=saved_item) == self.identifier_of(item=item):
+                return saved_item
+        branch = item.get(ManifestKey.BRANCH.key)
+        if not isinstance(branch, str):
+            return None
+        title = item.get(ManifestKey.TITLE.key)
+        namesakes = saved.items_titled(title=title)
+        is_only_one = len(namesakes) == len(self.items_titled(title=title)) == 1
+        for namesake in namesakes:
+            saved_identifier = self.identifier_of(item=namesake)
+            if isinstance(saved_identifier, str) or saved_identifier is None:
+                continue
+            if is_only_one or str(saved_identifier) == branch:
+                return namesake
+        return None
+
+    def items_titled(self, *, title: Any) -> list[dict[str, Any]]:
+        """
+        :param title: An item's title, as loaded.
+        :return: The manifest's items with that title.
+        """
+        return [item for item in self.items if item.get(ManifestKey.TITLE.key) == title]
 
     @cached_property
     def of_saved_copy(self) -> PlanValidator | None:

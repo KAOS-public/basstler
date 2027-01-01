@@ -1054,7 +1054,11 @@ class PlanItem(ManifestFields):
         """
         number = self.content.get(ManifestKey.PULL_REQUEST_NUMBER.key)
         return not isinstance(number, str) or (
-            number.isascii() and number.isdecimal() and int(number) > 0
+            number.isascii()
+            and number.isdecimal()
+            and number.strip("0") != ""
+            # The most digits Python converts to a number under any setting.
+            and len(number) <= sys.int_info.str_digits_check_threshold
         )
 
     @property

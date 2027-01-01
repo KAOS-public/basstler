@@ -523,16 +523,31 @@ class BranchNotText(ValidationProblem):
     def error_message(self) -> str:
         return (
             f"item {self.item_identifier!r} has a branch that YAML read as "
-            f"{self.branch!r}, not as text"
+            f"{self.branch!r}, not as text: write it in quotes, exactly as git names "
+            f'it, such as {ManifestKey.BRANCH.key}: "1.10"'
         )
 
-    def suggest_correction(self) -> str:
-        """
-        :meth:`ValidationProblem.suggest_correction`, for a name YAML may have changed.
-        """
+
+@dataclass(kw_only=True)
+class UnreadablePullRequestNumber(ValidationProblem):
+    """
+    An item's ``pull_request_number`` is text that is no whole positive number.
+    """
+
+    item_identifier: str
+    """
+    The offending item's effective id.
+    """
+
+    number: str
+    """
+    The text written as the number.
+    """
+
+    def error_message(self) -> str:
         return (
-            "write the branch in quotes, exactly as git names it, such as "
-            f'{ManifestKey.BRANCH.key}: "1.10"'
+            f"item {self.item_identifier!r} has {ManifestKey.PULL_REQUEST_NUMBER.key} "
+            f"{self.number!r}: write the number alone, such as 11"
         )
 
 
@@ -633,8 +648,8 @@ class UnknownRecommendedModel(ValidationProblem):
 @dataclass(kw_only=True)
 class UnknownManifestValue(ValidationProblem):
     """
-    A key, such as ``kind`` or ``pull_request_number``, holds a value outside those it
-    accepts.
+    A ``kind``, ``focus``, ``size``, ``verdict`` or ``difficulty`` holds a value outside
+    those it accepts.
     """
 
     key: ManifestKey

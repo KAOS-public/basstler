@@ -23,6 +23,7 @@ from basstler.plan.exceptions import (
     UnknownRecommendedModel,
     UnknownStatus,
     UnknownTrack,
+    UnreadablePullRequestNumber,
     ValidationProblem,
     VerdictWithoutExperiment,
 )
@@ -90,14 +91,12 @@ class PullRequestNumberCheck(ItemCheck):
     def problems(
         self, *, item: dict[str, Any], item_identifier: str
     ) -> list[ValidationProblem]:
-        plan_item = PlanItem(content=item)
-        if plan_item.has_readable_pull_request_number:
+        if PlanItem(content=item).has_readable_pull_request_number:
             return []
         return [
-            UnknownManifestValue(
-                key=ManifestKey.PULL_REQUEST_NUMBER,
-                value=plan_item.pull_request_number,
+            UnreadablePullRequestNumber(
                 item_identifier=item_identifier,
+                number=item[ManifestKey.PULL_REQUEST_NUMBER.key],
             )
         ]
 
@@ -155,7 +154,7 @@ class DifficultyCheck(ItemCheck):
             ]
         if item.get(ManifestKey.RECOMMENDED_MODEL.key) is not None:
             return []
-        if self.validator.is_new_item(item_identifier=item_identifier):
+        if self.validator.is_new_item(item=item):
             return [MissingDifficulty(item_identifier=item_identifier)]
         return []
 
@@ -247,7 +246,7 @@ class NewItemRequirementCheck(ItemCheck):
     def problems(
         self, *, item: dict[str, Any], item_identifier: str
     ) -> list[ValidationProblem]:
-        if not self.validator.is_new_item(item_identifier=item_identifier):
+        if not self.validator.is_new_item(item=item):
             return []
         return [
             MissingRequiredKey(item_identifier=item_identifier, key=requirement.key)
@@ -395,10 +394,11 @@ class VerdictCheck(ItemCheck):
         if not self.lacks_experiment(item=item):
             return []
         saved = self.validator.of_saved_copy
-        if saved is not None and any(
-            VerdictCheck(validator=saved).lacks_experiment(item=saved_item)
-            for saved_item in saved.items
-            if saved.identifier_of(item=saved_item) == item_identifier
+        saved_item = self.validator.saved_item_of(item=item)
+        if (
+            saved is not None
+            and saved_item is not None
+            and VerdictCheck(validator=saved).lacks_experiment(item=saved_item)
         ):
             return []
         return [VerdictWithoutExperiment(item_identifier=item_identifier)]

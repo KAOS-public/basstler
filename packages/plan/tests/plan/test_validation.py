@@ -40,6 +40,7 @@ from basstler.plan.exceptions import (
     UnknownDependency,
     UnknownDependencyPlan,
     UnknownManifestValue,
+    UnreadablePullRequestNumber,
     UnknownRecommendedModel,
     UnknownStatus,
     UnknownTrack,
@@ -395,7 +396,8 @@ def test_validation_rejects_a_branch_yaml_read_as_no_text(branch: Any):
 
     assert problem == BranchNotText(item_identifier="a", branch=branch)
     assert "'a'" in problem.error_message()
-    assert "quotes" in problem.suggest_correction()
+    assert "quotes" in problem.error_message()
+    assert problem.suggest_correction() == ""
 
 
 def test_validation_accepts_a_branch_of_digits_written_in_quotes():
@@ -435,7 +437,9 @@ def test_a_save_can_put_a_saved_branch_in_quotes_and_remove_an_item(tmp_path: Pa
     assert validator.problems == []
 
 
-@pytest.mark.parametrize("number", ["", "0", "-3", "1.5", "²", "#11", "eleven"])
+@pytest.mark.parametrize(
+    "number", ["", "0", "-3", "1.5", "²", "#11", "eleven", "9" * 5000]
+)
 def test_validation_rejects_a_pull_request_number_in_text_that_is_no_number(
     number: str,
 ):
@@ -445,9 +449,7 @@ def test_validation_rejects_a_pull_request_number_in_text_that_is_no_number(
     items = [manifest_item("a", pull_request_number=number)]
 
     assert PlanValidator(manifest=minimal_plan(items=items)).problems == [
-        UnknownManifestValue(
-            key=ManifestKey.PULL_REQUEST_NUMBER, value=number, item_identifier="a"
-        )
+        UnreadablePullRequestNumber(number=number, item_identifier="a")
     ]
 
 
