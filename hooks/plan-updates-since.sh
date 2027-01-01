@@ -16,9 +16,9 @@ set -euo pipefail
 # including a branch that isn't itself a tracked item.
 #
 # --since <sha> is optional. Without it, the baseline is
-# ./resolve-personal-notes-config.sh's PLAN_STATE_SYNC_STAMP - the
-# notes-branch commit session-start.sh (or a previous run of this script)
-# last recorded. Pass it explicitly to diff from an older or arbitrary point
+# ./resolve-personal-notes-config.sh's last_recorded_sha_of_plan - the
+# notes-branch commit session-start.sh (or a previous run of this script for
+# the same plan) last recorded. Pass it explicitly to diff from an older or arbitrary point
 # instead.
 #
 # The tracking-issue comment lookup needs no Claude Code session: like
@@ -35,8 +35,8 @@ set -euo pipefail
 # against, and the comment-parsing logic is real, testable Python rather
 # than an inline `python3 -c` snippet. See that module's own docstring.
 #
-# Finishes by advancing PLAN_STATE_SYNC_STAMP to the commit it just diffed
-# up to, so the next recheck starts from here.
+# Finishes by recording the commit it just diffed up to for this plan alone, so
+# the plan's next recheck starts from here and no other plan's does.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/resolve-personal-notes-config.sh"
@@ -114,7 +114,11 @@ if [ -z "${PLAN_ID}" ]; then
 fi
 
 if ! fetch_personal_notes_branch; then
-  report_no_notes_branch
+  for remote in "${NOTES_REMOTE}" "$(current_branch_upstream_remote)"; do
+    ! notes_unread_line "${remote}" "this script again" >&2 || exit 1
+  done
+  echo "Branch '${NOTES_BRANCH}' doesn't exist yet (tried: ${ATTEMPTED_NOTES_REMOTES})." >&2
+  echo "Run ./create-personal-notes-branch.sh first, then re-run this script." >&2
   exit 1
 fi
 
@@ -125,7 +129,7 @@ if ! git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${MANIFEST_PATH}" 2>/dev/null;
 fi
 
 if [ -z "${SINCE_SHA}" ]; then
-  SINCE_SHA="$(last_recorded_plan_state_sha || true)"
+  SINCE_SHA="$(last_recorded_sha_of_plan "${PLAN_ID}" || true)"
 fi
 if [ -z "${SINCE_SHA}" ]; then
   echo "No baseline SHA known - pass --since <sha> explicitly, or run" >&2
@@ -137,7 +141,7 @@ NEW_SHA="$(git rev-parse "${PERSONAL_NOTES_REFERENCE}")"
 PLAN_DIRECTORY="$(plan_directory_path "${PLAN_ID}")"
 
 echo "=== Changes to ${PLAN_DIRECTORY} (${SINCE_SHA}..${NEW_SHA}) ==="
-DELTA="$(git diff "${SINCE_SHA}" "${NEW_SHA}" -- "${PLAN_DIRECTORY}")"
+DELTA="$(git diff --no-ext-diff --no-textconv --no-color "${SINCE_SHA}" "${NEW_SHA}" -- "${PLAN_DIRECTORY}")"
 if [ -z "${DELTA}" ]; then
   "${BASSTLER_PYTHON}" -m "${PLAN_UPDATES_SINCE_SUPPORT_MODULE}" print-no-changes-message
 else
@@ -161,11 +165,11 @@ else
     exit 1
   fi
 
-  SINCE_TIMESTAMP_UTC="$(date -u -d "@$(git show -s --format=%ct "${SINCE_SHA}")" '+%Y-%m-%dT%H:%M:%SZ')"
+  SINCE_TIMESTAMP_UTC="$(date -u -d "@$(git show -s --no-show-signature --format=%ct "${SINCE_SHA}")" '+%Y-%m-%dT%H:%M:%SZ')"
   echo "=== Tracking issue #${TRACKING_ISSUE} comments since ${SINCE_TIMESTAMP_UTC} ==="
   print_issue_comments_since "${DEFAULT_REPOSITORY}" "${TRACKING_ISSUE}" "${SINCE_TIMESTAMP_UTC}"
 fi
 
-record_plan_state_sync_stamp
+record_checked_plan_stamp "${PLAN_ID}" "${SINCE_SHA}"
 echo
 echo "Recorded '${NEW_SHA}' as the new baseline for '${PLAN_ID}' (was ${SINCE_SHA})."
