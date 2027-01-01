@@ -6,15 +6,24 @@ rendering the branch->plan-id reverse index.
 from __future__ import annotations
 
 import sys
+from datetime import date
 from pathlib import Path
+from typing import Any
 
 import pytest
 import yaml
 
 import basstler.plan.manifest_tools
-from basstler.plan.dependencies import PlanDirectory
+from basstler.plan.dependencies import ItemReference, PlanDirectory
 from basstler.locations import ProjectLocation
-from basstler.plan.exceptions import MalformedBranchIndexError, PlanValidationError
+from basstler.plan.exceptions import (
+    BranchNotText,
+    MalformedBranchIndexError,
+    MissingDifficulty,
+    PlanValidationError,
+    RemovedItemStillNamed,
+    ValidationProblem,
+)
 from basstler.github.repository import Repository
 from basstler.plan.manifest_tools import (
     BranchIndex,
@@ -32,7 +41,8 @@ from basstler.plan.model import (
     ManifestKey,
     PlanDocument,
 )
-
+from basstler.plan.validation import PlanValidator
+from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.fixture_plans import (
@@ -596,3 +606,179 @@ def test_a_save_of_a_new_plan_refuses_items_without_a_difficulty(tmp_path):
 
     with pytest.raises(PlanValidationError):
         validate_as_save(saving, tmp_path / "plans")
+
+
+# %% a save that puts a saved branch in quotes
+
+
+def item_identified_by_branch(branch: Any, **overrides: Any) -> dict[str, Any]:
+    """
+    :param branch: The item's branch, as YAML reads it.
+    :param overrides: Further keys, as :func:`manifest_item` takes them.
+    :return: An item without an id and without a difficulty.
+    """
+    overrides = {"title": "Release", "difficulty": None} | overrides
+    item = manifest_item("unnamed", branch=branch, **overrides)
+    del item[ManifestKey.IDENTIFIER.key]
+    return item
+
+
+def problems_of_save(
+    directory: Path,
+    *,
+    saved: list[dict[str, Any]],
+    saving: list[dict[str, Any]],
+    named_elsewhere: str | None = None,
+) -> list[ValidationProblem]:
+    """
+    :param directory: An empty directory to write the plans in.
+    :param saved: The items of the plan's saved copy.
+    :param saving: The items of the plan being saved.
+    :param named_elsewhere: The item of this plan another plan depends on, if any.
+    :return: The problems the save is refused with.
+    """
+    plan = minimal_plan(items=saved)
+    plans = {plan[ManifestKey.IDENTIFIER.key]: plan}
+    if named_elsewhere is not None:
+        reference = ItemReference(
+            item_identifier=named_elsewhere,
+            plan_id=plan[ManifestKey.IDENTIFIER.key],
+        ).text
+        dependent = manifest_item("dependent", depends_on=[reference])
+        plans["other"] = minimal_plan(id="other", items=[dependent])
+    for plan_identifier, content in plans.items():
+        path = directory / "plans" / plan_identifier / PlanDocument.MANIFEST
+        path.parent.mkdir(parents=True)
+        TextFile(path=path).write(text=yaml.safe_dump(content))
+    edited_path = directory / PlanDocument.MANIFEST
+    TextFile(path=edited_path).write(text=yaml.safe_dump(minimal_plan(items=saving)))
+    edited = PlanManifest(path=edited_path)
+    return PlanValidator(
+        manifest=edited.content,
+        plan_directory=PlanDirectory(directory=directory / "plans"),
+        saved_item_identifiers=edited.saved_item_identifiers(
+            plans_directory=directory / "plans"
+        ),
+    ).problems
+
+
+@pytest.mark.parametrize(
+    ("read_as", "quoted"),
+    [(12, "12"), (1.1, "1.10"), (False, "no"), (date(2026, 1, 1), "2026-01-01")],
+)
+def test_a_saved_branch_can_be_put_in_quotes(tmp_path, read_as: Any, quoted: str):
+    """
+    The corrected item is the saved one, so it needs no difficulty it never had.
+    """
+    saved = [item_identified_by_branch(read_as)]
+
+    uncorrected = problems_of_save(tmp_path / "before", saved=saved, saving=saved)
+    corrected = problems_of_save(
+        tmp_path / "after", saved=saved, saving=[item_identified_by_branch(quoted)]
+    )
+
+    assert BranchNotText(item_identifier=read_as, branch=read_as) in uncorrected
+    assert corrected == []
+
+
+def test_a_saved_branch_another_plan_names_can_be_put_in_quotes(tmp_path):
+    """
+    The name the other plan holds still stands once the branch is text.
+    """
+    problems = problems_of_save(
+        tmp_path,
+        saved=[item_identified_by_branch(12)],
+        saving=[item_identified_by_branch("12")],
+        named_elsewhere="12",
+    )
+
+    assert problems == []
+
+
+def test_a_saved_verdict_without_its_landed_experiment_can_be_put_in_quotes(tmp_path):
+    """
+    The corrected verdict is the saved one, which already named no experiment.
+    """
+    saved = [item_identified_by_branch(12, verdict=True)]
+
+    problems = problems_of_save(
+        tmp_path, saved=saved, saving=[item_identified_by_branch("12", verdict=True)]
+    )
+
+    assert problems == []
+
+
+def test_removing_an_item_whose_branch_was_no_text_is_still_refused(tmp_path):
+    """
+    Another item in its place does not stand for the one another plan names.
+    """
+    [problem] = problems_of_save(
+        tmp_path,
+        saved=[item_identified_by_branch(12)],
+        saving=[manifest_item("a")],
+        named_elsewhere="12",
+    )
+
+    assert isinstance(problem, RemovedItemStillNamed)
+
+
+def test_an_item_added_beside_a_corrected_branch_is_still_new(tmp_path):
+    """
+    Correcting one item's branch lets no other item in without a difficulty.
+    """
+    problems = problems_of_save(
+        tmp_path,
+        saved=[item_identified_by_branch(12)],
+        saving=[
+            item_identified_by_branch("12"),
+            item_identified_by_branch("13", title="Another release"),
+        ],
+    )
+
+    assert problems == [MissingDifficulty(item_identifier="13")]
+
+
+@pytest.mark.parametrize(
+    ("read_as", "quoted", "refused"),
+    [(12, ["12", "13"], ["13"]), (1.1, ["1.10", "2"], ["1.10", "2"])],
+)
+def test_an_item_with_the_title_of_a_corrected_one_is_not_taken_for_it(
+    tmp_path, read_as: Any, quoted: list[str], refused: list[str]
+):
+    """
+    Of two items with one title, only the one whose branch is the saved text is known to
+    be the saved one.
+    """
+    problems = problems_of_save(
+        tmp_path,
+        saved=[item_identified_by_branch(read_as)],
+        saving=[item_identified_by_branch(branch) for branch in quoted],
+    )
+
+    assert problems == [MissingDifficulty(item_identifier=branch) for branch in refused]
+
+
+def test_an_item_with_the_title_of_two_saved_ones_is_not_taken_for_either(tmp_path):
+    """
+    Nothing tells which of the two saved items it would be.
+    """
+    problems = problems_of_save(
+        tmp_path,
+        saved=[item_identified_by_branch(1.1), item_identified_by_branch("old")],
+        saving=[item_identified_by_branch("new")],
+    )
+
+    assert problems == [MissingDifficulty(item_identifier="new")]
+
+
+def test_two_saved_branches_with_one_title_can_be_put_in_quotes(tmp_path):
+    """
+    Each corrected item is the saved one its branch is the text of.
+    """
+    problems = problems_of_save(
+        tmp_path,
+        saved=[item_identified_by_branch(12), item_identified_by_branch(13)],
+        saving=[item_identified_by_branch("12"), item_identified_by_branch("13")],
+    )
+
+    assert problems == []
