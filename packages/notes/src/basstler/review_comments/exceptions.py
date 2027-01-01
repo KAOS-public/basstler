@@ -97,6 +97,10 @@ class UnreadableVisibilityError(PrivateCommentsInPublicNotesError):
     """
 
     def error_message(self) -> str:
+        """
+        Names the unreadable repository, unlike the :meth:`overridden one
+        <PrivateCommentsInPublicNotesError.error_message>`.
+        """
         return (
             f"The review comments of {self.repository.full_name} may not be kept in "
             f"the notes of {self.notes_repository.full_name}: the visibility of "
@@ -104,6 +108,10 @@ class UnreadableVisibilityError(PrivateCommentsInPublicNotesError):
         )
 
     def suggest_correction(self) -> str:
+        """
+        Asks for read access, unlike the :meth:`overridden one
+        <PrivateCommentsInPublicNotesError.suggest_correction>`.
+        """
         return (
             "Check that GitHub is reachable and that the token can read "
             f"{self.unreadable_repository.full_name}."
