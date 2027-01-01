@@ -53,6 +53,8 @@ from basstler.recommender.private_inputs import (
 )
 from basstler.recommender.work_task import IssueTask
 from basstler.recommender.short_texts import ShortTexts
+from basstler.recommender.snoozed_work import SnoozedWorks
+from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import DailyListDataset
 
@@ -460,3 +462,22 @@ def test_what_was_said_of_renamed_work_is_read_under_its_name_of_today(
         (today[0], "It dries slowly."),
         (today[1], "Done well."),
     ]
+
+
+# %% a broken file
+
+
+@pytest.mark.parametrize("text", ["{", "[]", '{"time_zone": 3}'])
+def test_a_broken_file_can_be_read_as_nothing(tmp_path: Path, text: str):
+    """
+    Where what is broken is named elsewhere; a whole or a missing one reads as ever.
+    """
+    file = tmp_path / SnoozedWorks.file_name
+    missing = SnoozedWorks.read_if_valid(folder=tmp_path)
+    whole = SnoozedWorks.read_if_valid(folder=DailyListDataset.PRIVATE_FOLDER.value)
+
+    TextFile(path=file).write(text=text)
+
+    assert SnoozedWorks.read_if_valid(folder=tmp_path) is None
+    assert missing == SnoozedWorks()
+    assert whole == SnoozedWorks.read_from(folder=DailyListDataset.PRIVATE_FOLDER.value)

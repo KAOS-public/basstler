@@ -17,16 +17,16 @@ from string import punctuation
 from typing import Annotated, Any, Self
 
 import pydantic
-from pydantic import AfterValidator, ConfigDict, Field, TypeAdapter
+from pydantic import AfterValidator, ConfigDict, Field, Json, TypeAdapter
 
 from basstler.class_property import classproperty
 from basstler.github.issue import Issue
 from basstler.github.label import RepositoryLabel
+from basstler.github.repository import HasRepository, IssueReference
 from basstler.github.tooling_labels import GitHubLabel
 from basstler.github.web_url import AbsentAsEmpty
 from basstler.github.wire_form import WireForm
 from basstler.plan.dependencies import ItemReference, PlanReference
-from basstler.github.repository import HasRepository, IssueReference
 from basstler.plan.tracking_issue import NewPlanTrackingIssue, PlanTrackingPost
 from basstler.plan.work_classification import WorkKind
 from basstler.recommender.exceptions import (
@@ -88,6 +88,19 @@ class PrivateInputs(PolicySection, ABC):
         if not file.exists():
             return cls()
         return TypeAdapter(cls).validate_json(TextFile(path=file).read())
+
+    @classmethod
+    def read_if_valid(cls, *, folder: Path) -> Self | None:
+        """
+        :param folder: The private folder.
+        :return: What :meth:`read_from` returns, ``None`` when the file is broken.
+        """
+        file = folder / cls.file_name
+        text = TextFile(path=file).read() if file.exists() else "{}"
+        read = TypeAdapter(
+            Annotated[Json[cls] | Any, Field(union_mode="left_to_right")]
+        ).validate_python(text)
+        return read if isinstance(read, cls) else None
 
     def write_to(self, *, folder: Path) -> None:
         """
