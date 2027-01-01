@@ -40,6 +40,32 @@ class RunCallWithArgument(CodePattern):
         )
 
 
+class AnyName(CodePattern):
+    """
+    A name.
+
+        >>> AnyName.sources_in(source="run(command)")
+        ['run', 'command']
+    """
+
+    @classproperty
+    def matcher(cls) -> matchers.Name:
+        return matchers.Name()
+
+
+class RunCallOfBoth(CodePattern):
+    """
+    A call of ``run``, as two matchers that both have to hold.
+
+        >>> RunCallOfBoth.sources_in(source="run(); walk()")
+        ['run()']
+    """
+
+    @classproperty
+    def matcher(cls) -> matchers.AllOf:
+        return matchers.AllOf(matchers.Call(), matchers.Call(func=matchers.Name("run")))
+
+
 def module() -> PositionedModule:
     """
     :return: The module of calls without arguments, with one, and with a trailing comma.
@@ -81,6 +107,44 @@ def test_an_occurrence_is_the_node_and_its_code_range():
 
     for occurrence in RunCallWithArgument.found_in(module=positioned):
         assert occurrence.location == positioned.positions[occurrence.node]
+
+
+def test_a_pattern_of_matchers_that_all_have_to_hold_is_found():
+    """
+    Each of the three calls of ``run`` satisfies both matchers.
+    """
+    assert [source_of(node) for node in RunCallOfBoth.nodes_in(module=module())] == [
+        "run()",
+        "run(command)",
+        "run(\n    command,\n)",
+    ]
+
+
+def test_the_tree_is_walked_once_however_many_patterns_search_it(monkeypatch):
+    """
+    Every pattern searches the nodes one walk of the module collected.
+    """
+    walked = []
+    visit = libcst.Module.visit
+
+    def record_walk(tree: libcst.Module, visitor: libcst.CSTVisitor) -> libcst.Module:
+        """
+        Walk *tree* and remember it.
+        """
+        walked.append(tree)
+        return visit(tree, visitor)
+
+    positioned = module()
+    positions = positioned.positions
+    monkeypatch.setattr(libcst.Module, "visit", record_walk)
+    assert walked == []
+
+    calls = RunCallWithArgument.nodes_in(module=positioned)
+    names = AnyName.nodes_in(module=positioned)
+
+    assert len(calls) == 2
+    assert all(node in positions for node in (*calls, *names))
+    assert walked == [positioned.module]
 
 
 # %% matching
