@@ -1,9 +1,9 @@
 ## Plan
-- #778 (draft): `code-rules protected-changes`; the owner reviews it. Never mark ready or merge.
+- #778 (draft): `code-rules protected-changes`. Never mark ready or merge.
 
 ## Done
-- Command, detector and tests; code review fixes pushed (5d4604e4c); affected suites pass but for the known ssh test.
-- Left from the review, for the owner: a project's own rule modules are not listed; test data named like a settings file is listed.
+- Command, detector, tests, code review; the judge's four points and small ones repaired (2eb892cba, 1 January). Affected suites pass but for the known ssh test.
+- Known, stated in the pull request: a project's own rule modules, what the listed CI files import, and a symlinked test's target are not seen.
 
 ## Next
-- Wait for the owner's review.
+- Push nothing more; the orchestrator session has the judge look again, then the owner reviews.
