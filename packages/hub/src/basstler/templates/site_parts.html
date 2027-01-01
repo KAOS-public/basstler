@@ -75,7 +75,7 @@ siteRecheckWhenShown(siteRecountProgress);
   <span class="model-picker" data-model="{{ owner_choice.model.value }}" data-effort="{{ owner_choice.effort.value }}" aria-label="Model for {{ action.label }}">
     <button type="button" class="model-picker-toggle" onclick="planPageToggleModelPicker(event, this)">{{ owner_choice.label }} ▾</button>
     <ul class="model-picker-list" role="listbox">
-      {% for scale in model_scales %}
+      {% for scale in ([] if owner_model_scale in model_scales else [owner_model_scale]) + model_scales %}
       {%- set choice = scale.choices[action.difficulty] %}
       <li role="option" data-model="{{ choice.model.value }}" data-effort="{{ choice.effort.value }}" onclick="planPageSelectModel(event, this)"{% if scale == owner_model_scale %} class="model-picker-option-selected"{% endif %} tabindex="0">{{ scale.label }}: <span class="model-picker-choice">{{ choice.label }}</span></li>
       {% endfor %}

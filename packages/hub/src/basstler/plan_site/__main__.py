@@ -57,7 +57,7 @@ from basstler.plan.dependencies import (
 )
 from basstler.plan.exceptions import PlanValidationError
 from basstler.plan.model import PlanDocument
-from basstler.plan.model_scale import ModelScale, ModelScaleSetting
+from basstler.plan.model_scale import ModelChoiceScale, ModelScaleSetting
 from basstler.plan.repository_rules import RepositoryRules
 from basstler.plan.structure import Item, Plan
 from basstler.plan.validation import PlanValidator
@@ -401,7 +401,7 @@ class RepositorySite(SiteSection[RepositorySummary]):
     The GitHub login of the person building the site, ``None`` when it is unknown.
     """
 
-    model_scale: ModelScale = field(init=False)
+    model_scale: ModelChoiceScale = field(init=False)
     """
     The builder's own scale for the models plan items are recommended on; the notes
     branch's default when the builder picked none or is unknown.
