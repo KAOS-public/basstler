@@ -18,3 +18,8 @@ class BrowserScript(PathEnumeration):
     """
     Replaces the browser's clipboard with a list of what was copied.
     """
+
+    PHONE_WIDGET_HOST = Path(__file__).with_name("phone_widget_host.js")
+    """
+    Runs the phone widget as a phone does, and returns what its screen holds.
+    """
