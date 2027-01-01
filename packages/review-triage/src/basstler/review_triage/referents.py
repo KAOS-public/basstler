@@ -22,6 +22,7 @@ from basstler.review_triage.renames import (
     DOTTED_NAME_SEPARATOR,
     ModuleMember,
     Referent,
+    UnprovenReferent,
 )
 
 if TYPE_CHECKING:
@@ -46,6 +47,13 @@ class StandardLibraryMember:
     The name the module binds.
     """
 
+    @property
+    def dotted_path(self) -> str:
+        """
+        The dotted path the member is imported by.
+        """
+        return f"{self.module}{DOTTED_NAME_SEPARATOR}{self.member_name}"
+
     @cached_property
     def imported_object(self) -> object:
         """
@@ -66,8 +74,8 @@ class StandardLibraryReferent(StandardLibraryMember, Referent):
 
     def attribute_referent(
         self, *, attribute_name: str, resolver: MemberResolver
-    ) -> Referent | None:
-        return None
+    ) -> Referent:
+        return UnprovenReferent()
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -82,9 +90,13 @@ class ClassInstance(Referent):
     The class whose method receives it.
     """
 
+    @property
+    def dotted_path(self) -> None:
+        return None
+
     def attribute_referent(
         self, *, attribute_name: str, resolver: MemberResolver
-    ) -> Referent | None:
+    ) -> Referent:
         return resolver.attribute_owner(
             member=self.owner, attribute_name=attribute_name
         )
@@ -227,7 +239,9 @@ class ModuleNames:
         """
         components = tuple(module.split(DOTTED_NAME_SEPARATOR)) if module else ()
         package = components if is_package else components[:-1]
-        return cls(module=module, source=PythonSource(text=text, package=package))
+        return cls(
+            module=module, source=PythonSource.from_text(text=text, package=package)
+        )
 
     def overrides_star_imports(
         self, *, name: str, star_imports: tuple[ast.ImportFrom, ...]

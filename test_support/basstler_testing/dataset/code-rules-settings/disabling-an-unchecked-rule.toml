@@ -1,0 +1,3 @@
+# A project disabling a rule no checker enforces.
+[tool.basstler.code-rules]
+disabled-rules = ["NamingRules.NEVER_ABBREVIATE"]

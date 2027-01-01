@@ -126,8 +126,8 @@ class MarkdownComparison(ProseComparison):
         """
         if base_block == head_block:
             return ChangeKind.no_change
-        base = PythonSource(text=base_block)
-        head = PythonSource(text=head_block)
+        base = PythonSource.from_text(text=base_block)
+        head = PythonSource.from_text(text=head_block)
         if not (base.parses and head.parses):
             return None
         return KeywordArgumentComparison().source_changes(

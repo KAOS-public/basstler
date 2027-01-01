@@ -34,6 +34,7 @@ from basstler.plan_site.recommendations import (
     RankingStorageKey,
 )
 from basstler.recommender.work_ranker import DayQueueBasis
+from basstler.plan_site.site_assets import HasSiteAssets
 from basstler.plan_site.site_vocabulary import LiveStateVocabulary
 from basstler.render_common import TemplatePage
 
@@ -749,7 +750,7 @@ class HubPageVocabulary(LiveStateVocabulary):
 
 
 @dataclass(kw_only=True)
-class LiveProgressPage(TemplatePage, ABC):
+class LiveProgressPage(HasSiteAssets, TemplatePage, ABC):
     """
     A site page whose progress cards its script recounts from GitHub's live pull
     request states.
@@ -777,7 +778,7 @@ class LiveProgressPage(TemplatePage, ABC):
 class HubPage(LiveProgressPage):
     """
     The hub page: a card per registered repository, and the ranking of what to work on
-    next when the site publishes one.
+    next.
     """
 
     site: SiteSummary
@@ -785,14 +786,9 @@ class HubPage(LiveProgressPage):
     The whole site, whose repositories are listed in the order they should appear.
     """
 
-    stylesheet_url: str
+    ranking_panel: RankingPanel
     """
-    The address of the site's :class:`SiteStylesheet`.
-    """
-
-    ranking_panel: RankingPanel | None = field(default=None, kw_only=True)
-    """
-    The ranking of what to work on next, ``None`` when the site publishes none.
+    The ranking of what to work on next.
     """
 
     @classproperty
@@ -806,7 +802,7 @@ class HubPage(LiveProgressPage):
         return self.render_template(
             site=self.site,
             repositories=self.site.repositories,
-            stylesheet_url=self.stylesheet_url,
+            site_assets=self.site_assets,
             ranking_panel=self.ranking_panel,
             ranking_script_template=SiteTemplate.RANKING_SCRIPT.name,
             copy_command_script_template=SiteTemplate.COPY_COMMAND_SCRIPT.name,
@@ -830,11 +826,6 @@ class RepositoryIndexPage(LiveProgressPage):
     The hub's address, linked back up to.
     """
 
-    stylesheet_url: str
-    """
-    The address of the site's :class:`SiteStylesheet`.
-    """
-
     @classproperty
     def template(cls) -> str:
         return SiteTemplate.REPOSITORY_INDEX.name
@@ -846,5 +837,5 @@ class RepositoryIndexPage(LiveProgressPage):
         return self.render_template(
             repository=self.repository,
             hub_url=self.hub_url,
-            stylesheet_url=self.stylesheet_url,
+            site_assets=self.site_assets,
         )

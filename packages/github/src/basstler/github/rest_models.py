@@ -12,6 +12,7 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Annotated, Any
 
+from krrood.patterns.mixin import Mixin
 from pydantic import ConfigDict, Field
 
 from basstler.github.pull_request_models import (
@@ -42,7 +43,7 @@ from basstler.json_model import ObjectReader, RenamedKeys, ValidatedJSONModel
 # %% models mirroring the REST data
 
 
-class RestResponse:
+class RestResponse(Mixin):
     """
     A model of one whole response a REST read parses, not of an object nested in one.
     """
@@ -55,9 +56,9 @@ class PullRequestEnd(Branch[Repository]):
     commit the branch pointed at when it was read.
     """
 
-    commit: str
+    commit: GitCommit
     """
-    The hash of the commit the branch pointed at.
+    The commit the branch pointed at.
     """
 
     @property
@@ -68,6 +69,7 @@ class PullRequestEnd(Branch[Repository]):
         return Branch(repository=self.repository, name=self.name)
 
 
+@dataclass(frozen=True, kw_only=True)
 class PullRequestEndForm(WireForm[PullRequestEnd], ObjectReader):
     """
     A pull request's end, written as the object REST names it with: the branch, its
@@ -92,13 +94,13 @@ class PullRequestEndForm(WireForm[PullRequestEnd], ObjectReader):
         return PullRequestEnd(
             repository=Repository.parse(text=value["repo"]["full_name"]),
             name=value["ref"],
-            commit=value["sha"],
+            commit=CommitObjectHash().read(value=value["sha"], read=read),
         )
 
     def write(self, *, owned: PullRequestEnd) -> dict[str, Any]:
         return {
             "ref": owned.name,
-            "sha": owned.commit,
+            "sha": CommitObjectHash().write(owned=owned.commit),
             "repo": {"full_name": owned.repository.full_name},
         }
 

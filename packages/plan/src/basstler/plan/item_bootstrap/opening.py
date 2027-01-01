@@ -4,13 +4,17 @@ Opening an item's work: its branch and its draft pull request.
 
 from __future__ import annotations
 
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from dataclasses import dataclass
 from pathlib import Path
+
+from krrood.patterns.interface import Interface
 
 from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandRunner
 from basstler.environment import GitHubCredentialVariable
+from basstler.git_reference import ReferenceNamespace
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.github.client import (
     GitHubHttpClient,
     GitHubRestClient,
@@ -40,12 +44,12 @@ from basstler.plan.model import (
     ItemStatus,
     ManifestKey,
 )
-from basstler.git.command_options import GitOption
+from basstler.git_option import GitOption
 
 # %% opening the work
 
 
-class PullRequestOpener(ABC):
+class PullRequestOpener(Interface):
     """
     Creating a pull request on a forge, so the git work around it is testable without
     network access.
@@ -184,24 +188,27 @@ class WorkOpener:
         :raises UnknownBaseBranchError: If this clone has no branch of the base's name.
         """
         checkout = ProjectCheckout(project_root=self.project_root)
-        base_reference = f"{Branch.namespace}/{request.base_branch}"
+        base_reference = f"{ReferenceNamespace.BRANCHES}/{request.base_branch}"
         if not checkout.attempt_git(
-            "show-ref", GitOption.VERIFY, GitOption.QUIET, base_reference
+            GitSubcommand.SHOW_REFERENCE,
+            GitOption.VERIFY,
+            GitOption.QUIET,
+            base_reference,
         ).succeeded:
             raise UnknownBaseBranchError(base_branch=request.base_branch)
         checkout.run_git(
-            "checkout", GitOption.NEW_BRANCH, request.branch, base_reference
+            GitSubcommand.CHECKOUT, GitOption.NEW_BRANCH, request.branch, base_reference
         )
         checkout.run_git(
-            "commit",
+            GitSubcommand.COMMIT,
             GitOption.ALLOW_EMPTY,
             GitOption.QUIET,
             GitOption.MESSAGE,
             f"Bootstrap {request.item_identifier}",
         )
-        branch_reference = f"{Branch.namespace}/{request.branch}"
+        branch_reference = f"{ReferenceNamespace.BRANCHES}/{request.branch}"
         checkout.run_git(
-            "push",
+            RemoteSubcommand.PUSH,
             GitOption.SET_UPSTREAM,
             GitOption.END_OF_OPTIONS,
             self.remote,

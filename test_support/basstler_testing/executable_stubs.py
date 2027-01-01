@@ -16,6 +16,7 @@ from pathlib import Path
 
 import pytest
 
+from basstler.bash import LocatedProgram
 from basstler_testing.constants.environment import (
     FailingFetchStubVariable,
     FileMode,
@@ -124,7 +125,9 @@ class ExecutableStubDirectory:
         :param monkeypatch: What sets the environment.
         :param failing_fetch: Which fetch from ``origin`` it is, counted from one.
         """
-        self.install(executable_name="git", stub_name="git_failing_one_fetch")
+        self.install(
+            executable_name=LocatedProgram.GIT, stub_name="git_failing_one_fetch"
+        )
         monkeypatch.setenv(
             SearchPathVariable.EXECUTABLE_SEARCH_PATH, self.ahead_of_inherited_path()
         )

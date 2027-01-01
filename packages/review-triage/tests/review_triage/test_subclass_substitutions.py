@@ -13,13 +13,17 @@ import pytest
 
 from basstler.review_triage.comparison import MechanicalChange
 from basstler.github.pull_request_changes import PullRequestChanges
-from basstler.review_triage.renames import Rename
+from basstler.review_triage.renames import Rename, RenameDecisions
 from basstler.review_triage.subclass_substitutions import SubclassSubstitutionDetection
 from basstler.review_triage.triage import PullRequestTriager
 
 from basstler_testing.scratch_repository import ScratchRepository
 from .conftest import committed_pull_request
-from .samples import SubclassSubstitutionSample
+from .samples import (
+    FileSample,
+    SubclassSubstitutionSample,
+    SubclassSubstitutionSourceLayoutSample,
+)
 from basstler.text_file import TextFile
 
 # %% the sample
@@ -33,6 +37,11 @@ class SubclassSubstitutionFile(StrEnum):
     CALLER = "caller.py"
     """
     The file of the sample switching to the subclass.
+    """
+
+    CLASS_MODULE = "package/branch.py"
+    """
+    The module of the sample whose class loses the members moved down.
     """
 
     SUBCLASS_MODULE = "package/named_branch.py"
@@ -96,6 +105,27 @@ def test_a_subclass_of_members_moved_down_substitutes_its_class(
             new="package.named_branch.NamedBranch",
             found_by=detection,
         ),
+    )
+
+
+def test_a_class_whose_module_does_not_parse_is_not_substituted(
+    subclass_substitution: PullRequestChanges,
+):
+    """
+    A base version holding merge conflict markers does not say what the class held.
+    """
+    conflicted = FileSample.CONFLICT_MARKERS.change()
+    changes = replace(
+        subclass_substitution,
+        files=tuple(
+            replace(change, base_text=conflicted.base_text)
+            if change.path == SubclassSubstitutionFile.CLASS_MODULE.path
+            else change
+            for change in subclass_substitution.files
+        ),
+    )
+    assert (
+        SubclassSubstitutionDetection().decisions(changes=changes) == RenameDecisions()
     )
 
 
@@ -177,4 +207,27 @@ def test_a_caller_of_a_subclass_doing_more_needs_review(
     )
     assert SubclassSubstitutionFile.CALLER.path in {
         file.change.path for file in triage.files_needing_review
+    }
+
+
+# %% a package kept under a directory that is not a package
+
+
+def test_a_caller_switching_to_a_relatively_imported_subclass_is_mechanical(
+    scratch_repository: ScratchRepository,
+):
+    """
+    A subclass imports its base class relatively, and the package sits under a directory
+    that is not itself a package.
+    """
+    changes = committed_pull_request(
+        scratch_repository,
+        SubclassSubstitutionSourceLayoutSample.BASE_TREE,
+        SubclassSubstitutionSourceLayoutSample.HEAD_TREE,
+    )
+    triage = PullRequestTriager().triage(changes=changes)
+    assert {file.change.path: file.kinds for file in triage.mechanical_files} == {
+        PurePosixPath("src/package/caller.py"): frozenset(
+            {MechanicalChange.IMPORTS, MechanicalChange.SUBCLASS_SUBSTITUTED}
+        )
     }

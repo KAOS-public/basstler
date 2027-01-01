@@ -50,6 +50,7 @@ The full name of the class that records the command line of a finished run.
 # %% the patterns
 
 
+@dataclass(frozen=True, kw_only=True)
 class BashCommandLine(CodePattern):
     """
     A list or tuple whose first element is the bare name of bash.
@@ -76,6 +77,7 @@ class BashCommandLine(CodePattern):
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class ReturnedBashCommand(CodePattern):
     """
     A return of a command line starting bash by its name.
@@ -89,6 +91,7 @@ class ReturnedBashCommand(CodePattern):
         return matchers.Return(value=BashCommandLine.matcher)
 
 
+@dataclass(frozen=True, kw_only=True)
 class BashCommandLineArgument(CodePattern):
     """
     The argument passing a :mod:`subprocess` function a :class:`BashCommandLine`.
@@ -110,6 +113,7 @@ class BashCommandLineArgument(CodePattern):
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class BashRun(CodePattern):
     """
     A call to a :mod:`subprocess` function running a command line that starts bash by
@@ -141,6 +145,7 @@ class BashRun(CodePattern):
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class NamedEnvironmentArgument(CodePattern):
     """
     The argument passing a :mod:`subprocess` function its environment by a name, which
@@ -162,6 +167,7 @@ class NamedEnvironmentArgument(CodePattern):
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class BashRunInKnownEnvironment(CodePattern):
     """
     A :class:`BashRun` that passes its environment by a name, or shows it passes none.
@@ -240,6 +246,7 @@ class StartedCommandLine(Specification):
 # %% the fix
 
 
+@dataclass(frozen=True, kw_only=True)
 class LocatedBashFix(CodeFix[StartedCommandLine]):
     """
     Builds the command line with the bash :class:`basstler.bash.Bash` locates in the

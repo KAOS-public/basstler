@@ -13,6 +13,8 @@ from pathlib import Path
 
 import pytest
 
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand, WorktreeAction
 from basstler.locations import PluginLocation, ProjectLocation, WorktreeStateLocation
 from basstler.playbook.hook_event import HookEvent
 from basstler.text_file import TextFile
@@ -102,7 +104,9 @@ def state_path(repository: ScratchRepository, location: WorktreeStateLocation) -
     :param location: What session-start.sh keeps in the project's git directory.
     :return: Where that is, as git names it.
     """
-    git_directory = repository.run_git("rev-parse", "--absolute-git-dir").stdout.strip()
+    git_directory = repository.run_git(
+        GitSubcommand.REVISION_PARSE, GitOption.ABSOLUTE_GIT_DIRECTORY
+    ).stdout.strip()
     return Path(git_directory) / location
 
 
@@ -182,7 +186,9 @@ def test_the_summary_says_which_branch_the_copied_progress_is_for(
     edited.write(
         text=written_into(ClaudeLocalSection.PULL_REQUEST_PROGRESS)(edited.read())
     )
-    session_repository.run_git("switch", "--create", "next-work-branch")
+    session_repository.run_git(
+        GitSubcommand.SWITCH, GitOption.CREATE, "next-work-branch"
+    )
 
     output = start_session(session_repository)
 
@@ -236,7 +242,9 @@ def test_the_copy_of_a_linked_worktree_is_its_own(
     """
     start_session(session_repository)
     worktree = session_repository.project_root.parent / "worktree"
-    session_repository.run_git("worktree", "add", "--quiet", str(worktree))
+    session_repository.run_git(
+        GitSubcommand.WORKTREE, WorktreeAction.ADD, GitOption.QUIET, str(worktree)
+    )
     linked = replace(session_repository, project_root=worktree)
     TextFile(path=local_instructions(linked)).write(text=EDIT)
 

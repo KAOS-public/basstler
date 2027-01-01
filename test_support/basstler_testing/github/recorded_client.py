@@ -39,6 +39,11 @@ class RecordedGitHubClient(GitHubFullClient):
     Every page of each listing, by the listing's path.
     """
 
+    listings_cut_short: frozenset[str] = frozenset()
+    """
+    The listings of :attr:`pages` refusing the page after the recorded ones.
+    """
+
     refusal: HTTPStatus = HTTPStatus.NOT_FOUND
     """
     The status a path with no recording is refused with.
@@ -73,11 +78,15 @@ class RecordedGitHubClient(GitHubFullClient):
             body=None, failure=self._refusal_of(method=HttpMethod.GET, path=path)
         )
 
-    def get_pages(self, *, path: str) -> list[Any]:
+    def attempt_pages(self, *, path: str) -> tuple[GitHubResponse, ...]:
         self.reads.append(path)
-        if path not in self.pages:
-            raise self._refusal_of(method=HttpMethod.GET, path=path)
-        return self.pages[path]
+        recorded = tuple(GitHubResponse(body=page) for page in self.pages.get(path, ()))
+        if path in self.pages and path not in self.listings_cut_short:
+            return recorded
+        refused = GitHubResponse(
+            body=None, failure=self._refusal_of(method=HttpMethod.GET, path=path)
+        )
+        return (*recorded, refused)
 
     def attempt_send(self, *, write: GitHubWrite) -> GitHubResponse:
         self.writes.append(write)

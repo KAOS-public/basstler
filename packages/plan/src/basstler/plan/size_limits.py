@@ -12,6 +12,7 @@ from enum import Enum, StrEnum
 from pathlib import Path
 
 from cyclopts import App
+from krrood.patterns.interface import Interface
 
 from basstler.class_property import classproperty
 from basstler.directory_tree import DirectoryTree
@@ -185,7 +186,7 @@ class DocumentPart(StrEnum):
     """
 
 
-class DocumentLocation(ABC):
+class DocumentLocation(Interface):
     """
     Where in a document a quantity was counted.
     """
@@ -377,6 +378,7 @@ class DocumentOverLimitError(CommandFailure):
 # %% the documents
 
 
+@dataclass(frozen=True, kw_only=True)
 class MeasuredDocument(ABC):
     """
     A document held to the limits.

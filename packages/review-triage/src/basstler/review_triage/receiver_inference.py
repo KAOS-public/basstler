@@ -174,10 +174,63 @@ class AnnotationInference(ReceiverInference):
 
 
 @dataclass(frozen=True, kw_only=True)
+class TypeCheckedInference(ReceiverInference):
+    """
+    Answers with the class a type checker finds for the receiver in the base commit.
+    """
+
+    def receiver_class(
+        self,
+        *,
+        receiver: ast.expr,
+        scope: CallScope,
+        reader: SignatureReader,
+        renames: RenameMap,
+    ) -> str | None:
+        base_file = scope.base_file_context
+        if base_file.module is None or base_file.checked_expressions is None:
+            return None
+        return base_file.checked_expressions.class_of(
+            expression=receiver, compared_text=base_file.module.text
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class FirstAnswerInference(ReceiverInference):
+    """
+    Answers as the first of several inferences that finds a class.
+    """
+
+    inferences: tuple[ReceiverInference, ...] = (
+        AnnotationInference(),
+        TypeCheckedInference(),
+    )
+    """
+    The inferences, in the order they are asked.
+    """
+
+    def receiver_class(
+        self,
+        *,
+        receiver: ast.expr,
+        scope: CallScope,
+        reader: SignatureReader,
+        renames: RenameMap,
+    ) -> str | None:
+        answers = (
+            inference.receiver_class(
+                receiver=receiver, scope=scope, reader=reader, renames=renames
+            )
+            for inference in self.inferences
+        )
+        return next((answer for answer in answers if answer is not None), None)
+
+
+@dataclass(frozen=True, kw_only=True)
 class ReceiverWalk:
     """
     One search of :class:`AnnotationInference` for what the expressions of one scope
-    are, every name being followed through all of its bindings.
+    are, every name being followed through each of its bindings that may reach it.
     """
 
     scope: CallScope
@@ -205,7 +258,7 @@ class ReceiverWalk:
             ``None`` when not found.
         """
         if isinstance(expression, ast.Name):
-            return self.name_type(name=expression.id, followed=followed)
+            return self.name_type(use=expression, followed=followed)
         if isinstance(expression, ast.Call):
             return self.returned_type(call=expression, followed=followed)
         if isinstance(expression, ast.Attribute):
@@ -271,7 +324,7 @@ class ReceiverWalk:
         scopes = self.scope.name_scopes
         if not scopes:
             return None
-        imports = self.scope.imports
+        imports = self.scope.base_file_context.imports
         imported = imports.bindings.get(name, ())
         for depth, scope in enumerate(reversed(scopes)):
             if scope.class_body and depth > 0:
@@ -282,21 +335,35 @@ class ReceiverWalk:
             return (ImportedDefinition(defined_name=name),)
         return imported
 
+    def reaching_bindings(self, *, use: ast.Name) -> tuple[NameBinding, ...] | None:
+        """
+        :param use: A name the innermost scope reads.
+        :return: :meth:`visible_bindings` of the name, narrowed to the bindings the
+            order of the innermost scope's statements shows reach the use.
+        """
+        scopes = self.scope.name_scopes
+        if scopes and use.id in scopes[-1].bindings:
+            order = scopes[-1].statement_order
+            reaching = None if order is None else order.reaching_bindings(use=use)
+            if reaching is not None:
+                return reaching
+        return self.visible_bindings(name=use.id)
+
     def name_type(
-        self, *, name: str, followed: frozenset[NameBinding]
+        self, *, use: ast.Name, followed: frozenset[NameBinding]
     ) -> AnnotatedType | None:
         """
-        :param name: A name the innermost scope uses.
+        :param use: A name the innermost scope reads.
         :param followed: The bindings whose values the search is inside of.
         :return: What the value it refers to is.
         """
-        if name == ReceiverName.INSTANCE and self.scope.enclosing_class is not None:
+        if use.id == ReceiverName.INSTANCE and self.scope.enclosing_class is not None:
             return AnnotatedType(
                 class_name=self.renames.original_identifier(
                     identifier=self.scope.enclosing_class
                 )
             )
-        bindings = self.visible_bindings(name=name)
+        bindings = self.reaching_bindings(use=use)
         if not bindings or followed & set(bindings):
             return None
         return self.agreed_type(
@@ -347,7 +414,7 @@ class ReceiverWalk:
         name = self.renames.original_identifier(identifier=binding.defined_name)
         index = self.reader.definitions
         if isinstance(binding, LocalDefinition):
-            index = self.scope.file_definitions
+            index = self.scope.base_file_context.file_definitions
         return index.definitions_of(name=name)
 
     # %%% containers

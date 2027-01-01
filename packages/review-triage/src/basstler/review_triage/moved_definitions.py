@@ -20,11 +20,6 @@ class MovedDefinition:
     A top-level definition that left one module for another.
     """
 
-    name: str
-    """
-    The name it is defined by in both modules.
-    """
-
     source_path: PurePosixPath
     """
     The file of the module it left, in the base commit.
@@ -33,6 +28,11 @@ class MovedDefinition:
     source_text: str
     """
     The base version of the module it left.
+    """
+
+    source_package: tuple[str, ...]
+    """
+    The package the module it left is in, in the base commit.
     """
 
     target_path: PurePosixPath
@@ -51,12 +51,36 @@ class MovedDefinition:
     """
 
     @property
+    def old_name(self) -> str:
+        """
+        The name the module it left defines it by.
+        """
+        return self.old_path.names[-1]
+
+    @property
+    def new_name(self) -> str:
+        """
+        The name the module it moved into defines it by.
+        """
+        return self.new_path.names[-1]
+
+    def name_in(self, *, source_version: PythonSource) -> str:
+        """
+        :param source_version: A version of the module it left, its occurrences
+            possibly renamed already.
+        :return: The name that version defines it by.
+        """
+        if self.old_name in source_version.defined_names:
+            return self.old_name
+        return self.new_name
+
+    @property
     def source(self) -> PythonSource:
         """
         The base version of the module it left.
         """
-        return PythonSource(
-            text=self.source_text, package=self.source_path.parent.parts
+        return PythonSource.from_text(
+            text=self.source_text, package=self.source_package
         )
 
 

@@ -61,7 +61,7 @@ class ClassVersions:
             next(
                 (
                     statement
-                    for statement in PythonSource(text=text or "").tree.body
+                    for statement in PythonSource.from_text(text=text or "").tree.body
                     if isinstance(statement, ast.ClassDef) and statement.name == name
                 ),
                 None,
@@ -160,6 +160,7 @@ class SubclassSubstitutionDetection(RenameSource):
             if change.path.suffix == FileSuffix.PYTHON
             and change.base_text is not None
             and change.head_text is not None
+            and PythonSource.every_version_parses(change=change)
         }
         renames = []
         for candidate in candidates:
@@ -189,11 +190,14 @@ class SubclassSubstitutionDetection(RenameSource):
         :param changes: The pull request.
         :return: Each class the module adds deriving from one imported class alone.
         """
-        head = PythonSource(
-            text=change.head_text or "", package=change.path.parent.parts
+        head = PythonSource.from_text(
+            text=change.head_text or "",
+            package=CommitModules(tree=changes.commits.head_tree).package(
+                path=change.path
+            ),
         )
         base_names = (
-            PythonSource(text=change.base_text).defined_names
+            PythonSource.from_text(text=change.base_text).defined_names
             if change.base_text is not None
             else frozenset()
         )

@@ -12,10 +12,12 @@ from pathlib import Path
 
 import pytest
 
+from basstler.git_option import GitOption
+from basstler.git_reference import SymbolicReference
+from basstler.git_subcommand import RemoteSubcommand
 from basstler.github.repository import Repository
 from basstler.locations import PackageLocation, PluginLocation, ProjectLocation
 from basstler.github.stack_configuration import StackSetting
-from basstler.stack.checkout import GitArgument
 from basstler.stack.exceptions import (
     AmbiguousForkRemoteError,
     ForkRemoteNotFoundError,
@@ -266,7 +268,11 @@ def checkout_tracking_a_notes_pointer(
         notes_repository=str(scratch_repository.notes_remote_path)
     )
     scratch_repository.run_git(
-        "push", "--quiet", "--set-upstream", RemoteName.ORIGIN, "HEAD"
+        RemoteSubcommand.PUSH,
+        GitOption.QUIET,
+        GitOption.SET_UPSTREAM,
+        RemoteName.ORIGIN,
+        SymbolicReference.HEAD,
     )
     scratch_repository.resolve_notes_remote_to()
     monkeypatch.chdir(scratch_repository.project_root)
@@ -330,7 +336,7 @@ def fetches_among(git_calls: list[tuple[str, ...]]) -> list[tuple[str, ...]]:
     """
     :return: The git commands that ask a remote for a branch.
     """
-    return [call for call in git_calls if call[0] == GitArgument.FETCH]
+    return [call for call in git_calls if call[0] == RemoteSubcommand.FETCH]
 
 
 def test_one_load_asks_for_the_notes_once(

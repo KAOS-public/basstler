@@ -10,6 +10,8 @@
 {% macro take_up_action(task, recommendations) %}
 {% if task.starts_new_work and recommendations.is_over_awaiting_review_limit %}
         <button type="button" class="action-button" disabled title="{{ recommendations.awaiting_review_count }} pull requests wait for review, more than the {{ recommendations.awaiting_review_limit }} your policy allows while new work starts">Finish or park one first</button>
+{% elif task.contribution_url %}
+        <a class="promote-button" href="{{ task.contribution_url }}" target="_blank" rel="noopener">{{ task.action_label }} ↗</a>
 {% elif task.command %}
         <button type="button" class="action-button" data-action-command="{{ task.command }}" title="{{ task.command }}" onclick="siteCopyCommand(this, this.getAttribute('data-action-command'), 'Copied!')">▸ {{ task.action_label }}</button>
 {% else %}
@@ -35,7 +37,7 @@
 {{ take_up_action(task, recommendations) }}
           <details class="ranking-why">
             <summary>Why</summary>
-            <p>Ranked {{ task.rank }} of {{ recommendations.tasks | length }} by your priority policy: a pull request that only needs merging first, then the kind order, then moving an open pull request on before starting new work, then a pull request reviewed before, then what more committed items wait on, then the smaller change.</p>
+            <p>Ranked {{ task.rank }} of {{ recommendations.tasks | length }} by your priority policy: a pull request to merge or to contribute upstream first, then the kind order, then moving an open pull request on before starting new work, then a pull request reviewed before, then what more committed items wait on, then the smaller change; a stacked pull request follows those under it.</p>
 {{ findings_of(task) }}
           </details>
         </div>

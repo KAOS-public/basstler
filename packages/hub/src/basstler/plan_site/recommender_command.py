@@ -30,6 +30,7 @@ from basstler.plan_site.exceptions import (
 )
 from basstler.plan_site.hub import NotesBranch, PlanHub
 from basstler.plan_site.local_commands import ServeSettings
+from basstler.plan_site.local_repositories import RepositorySelection
 from basstler.plan_site.locations import SiteProjectLocation
 from basstler.plan_site.published_site import SiteFileClient
 from basstler.plan_site.recommendations import Recommendations
@@ -110,18 +111,14 @@ class HubPriorityPolicy:
         :raises NoRegistryNamed: If none is given and that checkout's notes name none.
         :raises RegistryUnreadableError: If the registry's notes branch cannot be
             fetched.
-        :raises RegistryFileMissing: If the registry's notes lack either file.
+        :raises RegistryFileMissing: If the registry's notes lack the hub file.
         :raises pydantic.ValidationError: If the policy file breaks a rule of the policy.
-        :return: The registry's policy beside its hub file.
+        :return: The registry's policy, else the default one, beside its hub file.
         """
         registry = named_registry(registry)
         policy = HubSite.read_priority_policy(
             registry=registry, remote_root=remote_root
         )
-        if policy is None:
-            raise RegistryFileMissing(
-                registry=registry, path=RecommenderProjectLocation.PRIORITY_POLICY
-            )
         hub = PlanHub.from_registry(registry=registry, remote_root=remote_root)
         if hub is None:
             raise RegistryFileMissing(
@@ -302,20 +299,25 @@ def show_policy(
     registry: RepositoryOption = None, remote_root: str = GitHubAddress.WEB.value
 ) -> RecommenderExitCode:
     """
-    Print the priority policy the registry's notes hold, once it reads as valid.
+    Print the priority policy the registry's notes hold, once it reads as valid. Without
+    a policy or a registry, print the default one and how to replace it.
 
     :param registry: The repository whose notes hold the policy and the hub file, by
         default the registry the checkout's notes name.
     :param remote_root: Where repositories are fetched from: GitHub, or a directory
         standing in for it.
-    :raises NoRegistryNamed: If no registry is given and the checkout's notes name none.
-    :raises RegistryFileMissing: If the registry's notes lack the policy or the hub file.
+    :raises RegistryUnreadableError: If the registry's notes branch cannot be fetched.
     :raises pydantic.ValidationError: If the policy file breaks a rule of the policy.
     """
-    hub_policy = HubPriorityPolicy.from_registry(
-        registry=registry, remote_root=remote_root
+    selection = RepositorySelection(
+        registry=registry
+        or ServeSettings.registry_of_checkout(project_root=Path.cwd()),
+        remote_root=remote_root,
     )
-    logger.info(hub_policy.policy.render().rstrip("\n"))
+    policy = selection.priority_policy()
+    logger.info(policy.render().rstrip("\n"))
+    if policy.default_policy_notice is not None:
+        logger.warning(policy.default_policy_notice)
     return RecommenderExitCode.SUCCESS
 
 
@@ -332,7 +334,7 @@ def check_focus(
     :param remote_root: Where repositories are fetched from: GitHub, or a directory
         standing in for it.
     :raises NoRegistryNamed: If no registry is given and the checkout's notes name none.
-    :raises RegistryFileMissing: If the registry's notes lack the policy or the hub file.
+    :raises RegistryFileMissing: If the registry's notes lack the hub file.
     :raises pydantic.ValidationError: If the policy file breaks a rule of the policy.
     """
     hub_policy = HubPriorityPolicy.from_registry(

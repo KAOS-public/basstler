@@ -14,6 +14,10 @@ from typing import Any
 
 import pytest
 
+from basstler.git.commit import GitCommit
+from basstler.git.revision import UnresolvedRevision
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.client import (
     GitHubAttemptClient,
     GitHubFullReader,
@@ -22,7 +26,6 @@ from basstler.github.client import (
     GitHubWriter,
     HttpMethod,
 )
-from basstler.git.commit import GitCommit
 from basstler.git.commit_range import CommitRange
 from basstler.github.graphql import GraphQLRequest, GraphQLResponse
 from basstler.github.pull_request_changes import (
@@ -34,19 +37,20 @@ from basstler.github.pull_request_changes import (
     StartReason,
 )
 from basstler.github.repository import Repository
-from basstler.github.review_models import PageInfo
+from basstler.github.review_models import Author, PageInfo
 from basstler.review_triage.locations import ReviewTriageLocation
 from basstler.review_triage.detection import RenameDetection
-from basstler.review_triage.outputs import ViewedFile
-from basstler.review_triage.outputs import (
+from basstler.review_triage.file_listing import (
     FilesPageRequest,
+    FileViewedState,
     ListedFile,
     ListedFilesAnswer,
     ListedFilesPage,
     ListedPullRequest,
+    ViewedFilesVariable,
 )
 from basstler.review_triage.renames import Rename, RenameMap
-from basstler.review_triage.triage import TriageOutcome
+from basstler.review_triage.triage import PullRequestTriager, TriageOutcome
 
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.github.path_answering_client import refusal
@@ -112,7 +116,7 @@ class FileListingWriter(GitHubWriter):
     entry of :attr:`pages`, and every other request with an empty result.
     """
 
-    head_commit: str
+    head_commit: GitCommit
     """
     The pull request's head commit the listing reports.
     """
@@ -120,6 +124,17 @@ class FileListingWriter(GitHubWriter):
     pages: tuple[tuple[PurePosixPath, ...], ...]
     """
     The paths on each page of the listing, first page first.
+    """
+
+    viewed_states: dict[PurePosixPath, FileViewedState] = field(default_factory=dict)
+    """
+    The viewed state of each file the account asking ever viewed, by its path; every
+    other file is unviewed.
+    """
+
+    viewer: Author = field(default_factory=lambda: Author(login="reviewer"))
+    """
+    The account asking.
     """
 
     sent: list[GraphQLRequest] = field(default_factory=list)
@@ -138,30 +153,34 @@ class FileListingWriter(GitHubWriter):
     @property
     def marked_paths(self) -> list[PurePosixPath]:
         """
-        The path of every file a mutation marked viewed, in the order they were sent.
+        The path of every file a request marked viewed, in the order they were sent.
         """
-        document = ReviewTriageLocation.MARK_FILE_AS_VIEWED.read_text(encoding="utf-8")
         return [
-            ViewedFile.from_json(data=request.variables).path
-            for request in self.sent
-            if request.query == document
+            PurePosixPath(value)
+            for request in self.markings
+            for name, value in request.variables.items()
+            if name != ViewedFilesVariable.PULL_REQUEST
         ]
 
     def attempt_send(self, *, write: GitHubWrite) -> GitHubResponse:
         assert isinstance(write, GraphQLRequest)
         self.sent.append(write)
-        if write.query != ReviewTriageLocation.PULL_REQUEST_FILES.read_text(
-            encoding="utf-8"
-        ):
+        listing = TextFile(path=ReviewTriageLocation.PULL_REQUEST_FILES).read()
+        if write.query != listing:
             return GitHubResponse(body=GraphQLResponse(data={}).to_json())
         cursor = FilesPageRequest.from_json(data=write.variables).cursor
         index = int(cursor) if cursor else 0
         next_page = index + 1
         page = ListedFilesPage(
-            tuple(ListedFile(path) for path in self.pages[index]),
+            tuple(
+                ListedFile(path, self.viewed_states.get(path, FileViewedState.UNVIEWED))
+                for path in self.pages[index]
+            ),
             PageInfo(next_page < len(self.pages), str(next_page)),
         )
-        answer = ListedFilesAnswer(ListedPullRequest(self.head_commit, page))
+        answer = ListedFilesAnswer(
+            ListedPullRequest(self.head_commit, page), self.viewer
+        )
         return GitHubResponse(body=GraphQLResponse(data=answer.to_json()).to_json())
 
 
@@ -222,7 +241,7 @@ def flaky_listing_of(triage: TriageOutcome, failures: int) -> FlakyWriter:
 
 
 WORKFLOW_REPOSITORY_DETAILS: dict[str, Any] = json.loads(
-    DatasetLocation.REPOSITORY_TRUNK_DEFAULT_BRANCH.read_text(encoding="utf-8")
+    TextFile(path=DatasetLocation.REPOSITORY_TRUNK_DEFAULT_BRANCH).read()
 )
 """
 The resource the stand-in workflow repository answers with.
@@ -275,6 +294,24 @@ def old_name_renamed() -> RenameMap:
     )
 
 
+@pytest.fixture
+def poses_renamed() -> RenameMap:
+    """
+    :return: The renames of the property samples: the pose, its matrix and the property
+        reading it.
+    """
+    return RenameMap(
+        renames=tuple(
+            Rename(old=old, new=new, found_by=RenameDetection())
+            for old, new in (
+                ("as_matrix", "to_transform"),
+                ("Matrix", "Transform"),
+                ("Pose", "SpatialPose"),
+            )
+        )
+    )
+
+
 def commit_trees(
     scratch_repository: ScratchRepository,
     base_files: dict[Path, str],
@@ -293,17 +330,17 @@ def commit_trees(
     for path, text in base_files.items():
         scratch_repository.write(relative_path=path, content=text)
     scratch_repository.commit_everything(message="base")
-    base_commit = scratch_repository.git.commit_at(reference="HEAD")
-    scratch_repository.run_git("rm", "-r", "--quiet", ".")
+    base_commit = scratch_repository.git.commit_at(revision=UnresolvedRevision.head)
+    scratch_repository.run_git(
+        GitSubcommand.REMOVE, GitOption.RECURSIVE, GitOption.QUIET, "."
+    )
     for path, text in head_files.items():
         scratch_repository.write(relative_path=path, content=text)
     scratch_repository.commit_everything(message=head_message)
     return CommitRange(
         git=scratch_repository.git,
-        base_commit=GitCommit(object_hash=base_commit),
-        head_commit=GitCommit(
-            object_hash=scratch_repository.git.commit_at(reference="HEAD")
-        ),
+        base_commit=base_commit,
+        head_commit=scratch_repository.git.commit_at(revision=UnresolvedRevision.head),
     )
 
 
@@ -397,3 +434,11 @@ def sample_changes(
     return read_sample(
         scratch_repository, sample_payload, DescriptionSample.WITHOUT_DECLARATION
     )
+
+
+@pytest.fixture
+def sample_triage(sample_changes: PullRequestChanges) -> TriageOutcome:
+    """
+    :return: The sample pull request, triaged.
+    """
+    return PullRequestTriager().triage(changes=sample_changes)

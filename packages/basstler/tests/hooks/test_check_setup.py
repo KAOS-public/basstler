@@ -25,6 +25,14 @@ from basstler.environment import (
     UserDirectoryVariable,
 )
 from basstler.exit_codes import INTERRUPTED_EXIT_STATUS, SetupCheckExitCode
+from basstler.git.revision import UnresolvedRevision
+from basstler.git_configuration import GitConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git_subcommand import (
+    GitSubcommand,
+    RemoteAction,
+    RemoteSubcommand,
+)
 from basstler.locations import (
     BasstlerVariable,
     ClaudeCodeStateLocation,
@@ -62,6 +70,7 @@ from basstler_testing.constants.environment import (
 )
 from basstler_testing.constants.notes import RepositoryAddressSample, ScratchBranch
 from basstler_testing.constants.paths import DatasetLocation, PlaybookSnippet
+from basstler_testing.constants.stack import RemoteName
 from basstler_testing.interruption import InterruptedCommand
 from basstler_testing.project_declaration import ProjectDeclaration
 from basstler_testing.scratch_repository import (
@@ -233,7 +242,9 @@ def test_reports_a_notes_branch_that_exists_but_holds_no_notes_file(
 ):
     """Reports a notes branch that exists but holds no notes file."""
     other_notes = (ProjectLocation.PERSONAL_NOTES / "some-other-notes.md").as_posix()
-    check_setup_repository.run_git("config", "claude.personalNotesPath", other_notes)
+    check_setup_repository.run_git(
+        GitSubcommand.CONFIGURATION, "claude.personalNotesPath", other_notes
+    )
 
     report = run_check_setup(check_setup_repository)
     assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE
@@ -337,10 +348,16 @@ def test_notes_on_the_branch_s_upstream_only_report_the_access_check_as_context(
         relative_path=SiteProjectLocation.PLAN_HUB,
         content=f"registry: an-owner/notes\n{HubFileKey.SITE_URL}: https://an-owner.github.io/plans/\n",
     )
-    repository.run_git("remote", "add", "upstream", str(repository.notes_remote_path))
-    repository.run_git("fetch", "--quiet", "upstream")
     repository.run_git(
-        "branch", f"--set-upstream-to=upstream/{ScratchBranch.PERSONAL_NOTES}"
+        GitSubcommand.REMOTE,
+        RemoteAction.ADD,
+        RemoteName.UPSTREAM,
+        str(repository.notes_remote_path),
+    )
+    repository.run_git(RemoteSubcommand.FETCH, GitOption.QUIET, RemoteName.UPSTREAM)
+    repository.run_git(
+        GitSubcommand.BRANCH,
+        f"--set-upstream-to=upstream/{ScratchBranch.PERSONAL_NOTES}",
     )
     repository.resolve_notes_remote_to(
         remote=initialize_bare_repository(tmp_path / "without-notes.git")
@@ -376,7 +393,7 @@ def test_the_latest_release_is_reported_beside_the_installed_package(
 ):
     """The latest release is reported beside the installed package."""
     latest_release = "v0.10.0"
-    check_setup_repository.run_git("tag", latest_release)
+    check_setup_repository.run_git(GitSubcommand.TAG, latest_release)
 
     report = run_check_setup(check_setup_repository)
 
@@ -537,7 +554,9 @@ def test_reports_a_recorded_identity_this_clone_does_not_commit_as(
     check_setup_repository: ScratchRepository,
 ):
     """Reports a recorded identity this clone does not commit as."""
-    check_setup_repository.run_git("config", "user.name", "Somebody Else")
+    check_setup_repository.run_git(
+        GitSubcommand.CONFIGURATION, GitConfigurationKey.USER_NAME, "Somebody Else"
+    )
 
     report = run_check_setup(check_setup_repository)
     assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE
@@ -609,9 +628,9 @@ def test_the_notes_remote_is_reported_without_its_credential(
     token = "a-token-of-no-known-shape"
     address = "127.0.0.1:1/owner/notes"
     url = f"http://user:{token}@{address}"
-    check_setup_repository.run_git("remote", "add", "notes", url)
+    check_setup_repository.run_git(GitSubcommand.REMOTE, RemoteAction.ADD, "notes", url)
     check_setup_repository.run_git(
-        "config",
+        GitSubcommand.CONFIGURATION,
         PersonalNotesSetting.REMOTE.git_config_key,
         "notes" if named else url,
     )
@@ -632,7 +651,11 @@ def test_reports_a_notes_remote_resolved_from_origin_s_pointer(
     repository the pointer named, and says so.
     """
     repository = check_setup_repository
-    repository.run_git("config", "--unset", PersonalNotesSetting.REMOTE.git_config_key)
+    repository.run_git(
+        GitSubcommand.CONFIGURATION,
+        GitOption.UNSET,
+        PersonalNotesSetting.REMOTE.git_config_key,
+    )
     record = Path(
         repository.configuration_value(
             variable_name=ConfigurationVariable.NOTES_REPOSITORY_RECORD
@@ -1291,7 +1314,9 @@ def slow_notes_repository(
         content=random.Random(0).randbytes(1_000_000).hex(),
     )
     # Git otherwise unpacks so few objects one by one, without a pack.
-    check_setup_repository.run_git("config", "fetch.unpackLimit", "1")
+    check_setup_repository.run_git(
+        GitSubcommand.CONFIGURATION, GitConfigurationKey.FETCH_UNPACK_LIMIT, "1"
+    )
     return check_setup_repository
 
 
@@ -1358,7 +1383,9 @@ class InterruptedNotesFetch:
             upload_pack=upload_pack, reader=repository.git
         ) as address:
             repository.run_git(
-                "config", PersonalNotesSetting.REMOTE.git_config_key, address
+                GitSubcommand.CONFIGURATION,
+                PersonalNotesSetting.REMOTE.git_config_key,
+                address,
             )
             command = InterruptedCommand.run(
                 [sys.executable, "-m", *arguments],
@@ -1369,7 +1396,9 @@ class InterruptedNotesFetch:
                 is_underway=lambda: any(git_directory.glob("objects/pack/tmp_pack_*")),
             )
         fetched = repository.git.commit_or_none(
-            reference=FetchedBranchReference.PERSONAL_NOTES
+            revision=UnresolvedRevision(
+                expression=FetchedBranchReference.PERSONAL_NOTES
+            )
         )
         return cls(
             command=command,

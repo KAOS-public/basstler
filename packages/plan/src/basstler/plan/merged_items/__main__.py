@@ -2,8 +2,10 @@
 Record the items of every plan on the notes branch done whose pull requests GitHub
 reports merged, and push the result.
 
-Usage:
-    "${BASSTLER_PYTHON}" -m basstler.plan.merged_items every-plan [--project-root DIRECTORY]
+Usage::
+
+    "${BASSTLER_PYTHON}" -m basstler.plan.merged_items every-plan \\
+        [--project-root DIRECTORY]
 """
 
 from __future__ import annotations

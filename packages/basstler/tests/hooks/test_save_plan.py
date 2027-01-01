@@ -16,6 +16,12 @@ from pathlib import Path
 import pytest
 import yaml
 
+from basstler.git_option import GitOption
+from basstler.git_subcommand import (
+    GitSubcommand,
+    RemoteAction,
+    RemoteSubcommand,
+)
 from basstler.plan.exceptions import (
     ItemWithoutIdentifier,
     PlanInAnotherRepository,
@@ -52,6 +58,7 @@ from basstler_testing.constants.paths import (
     PriorityPolicyFile,
 )
 from basstler_testing.constants.site import SiteRepository, SiteSampleText
+from basstler_testing.constants.stack import RemoteName
 from basstler_testing.executable_stubs import ExecutableStubDirectory
 from basstler_testing.fixture_plans import (
     FixturePlanId,
@@ -323,7 +330,10 @@ def test_refuses_an_origin_naming_no_repository(
     so nothing is saved.
     """
     save_plan_repository.run_git(
-        "remote", "set-url", "origin", str(save_plan_repository.work_remote_path)
+        GitSubcommand.REMOTE,
+        RemoteAction.SET_URL,
+        RemoteName.ORIGIN,
+        str(save_plan_repository.work_remote_path),
     )
 
     result = save_dataset_plan(save_plan_repository)
@@ -528,7 +538,9 @@ def test_a_save_does_not_take_the_plan_of_a_branch_equal_only_as_a_number(
         content=f"7.3\t{DatasetPlan.IDENTIFIER}\n",
     )
     write_plan_sections(save_plan_repository)
-    save_plan_repository.run_git("checkout", "--quiet", "-b", "7.30")
+    save_plan_repository.run_git(
+        GitSubcommand.CHECKOUT, GitOption.QUIET, GitOption.NEW_BRANCH, "7.30"
+    )
 
     result = run_save_plan(save_plan_repository)
 
@@ -1059,7 +1071,9 @@ def notes_branch_tip(repository: ScratchRepository) -> str:
     :return: The commit the notes remote's notes branch points at.
     """
     listing = repository.run_git(
-        "ls-remote", str(repository.notes_remote_path), ScratchBranch.PERSONAL_NOTES
+        RemoteSubcommand.LIST_REMOTE,
+        str(repository.notes_remote_path),
+        ScratchBranch.PERSONAL_NOTES,
     )
     return listing.stdout.split()[0]
 

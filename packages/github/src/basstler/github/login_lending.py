@@ -14,6 +14,7 @@ from basstler.git.commands import (
     GitCommandRunner,
     TransientGitSetting,
 )
+from basstler.git_configuration import NamedConfigurationKey
 from basstler.github.repository import GitHubAddress
 
 # %% the runner
@@ -44,7 +45,8 @@ class GitHubLoginLendingRunner(GitCommandRunner):
         GitHub after every helper git is already configured with.
         """
         lent = TransientGitSetting(
-            key=f"credential.{GitHubAddress.WEB}.helper", value=self.credential_helper
+            key=NamedConfigurationKey.CREDENTIAL_HELPER.key(name=GitHubAddress.WEB),
+            value=self.credential_helper,
         ).variables(environment=os.environ)
         return super().attempt(
             *arguments,

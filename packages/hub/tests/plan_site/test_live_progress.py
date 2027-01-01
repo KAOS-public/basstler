@@ -38,6 +38,7 @@ from basstler.plan_site.hub_page import (
 from basstler.plan_site.live_state_display import LiveStateDisplay
 from basstler.plan_site.locations import SiteTemplate
 from basstler.plan_site.publication_scope import EveryRepository
+from basstler.recommender.priority_policy import DefaultPriorityPolicy
 from basstler.render_common import TemplatePage
 from basstler_testing.constants.site import SitePlan, SiteSampleText
 from basstler_testing.github.pull_request_api import api_pull_request
@@ -83,6 +84,7 @@ def hub_site(
         ),
         publication_scope=EveryRepository(),
         remote_root=str(dataset_remotes),
+        priority_policy=DefaultPriorityPolicy.read_shipped(),
     )
 
 

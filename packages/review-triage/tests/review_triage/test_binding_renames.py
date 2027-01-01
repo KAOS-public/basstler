@@ -12,6 +12,10 @@ import pytest
 from basstler.github.pull_request_changes import PullRequestChanges
 from basstler.review_triage.comparison import MechanicalChange
 from basstler.review_triage.detection import MemberRenameDetection
+from basstler.review_triage.keyword_arguments import (
+    UnprovenBinding,
+    UnprovenKeywordCall,
+)
 from basstler.review_triage.renames import MemberRename, RenameDecisions
 from basstler.review_triage.triage import PullRequestTriager, TriageOutcome
 
@@ -71,13 +75,14 @@ def test_occurrences_bound_to_the_renamed_class_are_mechanical(
 ):
     """
     Each file the sample lists changes only by the rename: the defining module, its re-
-    export, imports by alias, through a module, after a star import or unused, a
-    fallback import, a function's own class, a docstring and documentation references.
+    export, every kind of import, a function's own class, a docstring, documentation
+    references and code blocks or notebook cells using a class an earlier one imports.
     """
     assert {
         file.change.path: file.kinds for file in binding_rename_triage.mechanical_files
-    } | dict.fromkeys(
+    } == dict.fromkeys(
         (
+            PurePosixPath("README.md"),
             PurePosixPath("app/import_fallback.py"),
             PurePosixPath("app/module_alias.py"),
             PurePosixPath("app/planner.py"),
@@ -87,6 +92,9 @@ def test_occurrences_bound_to_the_renamed_class_are_mechanical(
             PurePosixPath("app/star_imported_after_code.py"),
             PurePosixPath("app/star_imported_unrelated_last.py"),
             PurePosixPath("app/via_api.py"),
+            PurePosixPath("docs/notebook.md"),
+            PurePosixPath("docs/notebook_options.md"),
+            PurePosixPath("docs/usage.md"),
             PurePosixPath("geometry/api.py"),
             PurePosixPath("geometry/spatial.py"),
         ),
@@ -125,3 +133,26 @@ def test_an_old_name_not_bound_to_the_renamed_class_needs_review(
     assert path in {
         file.change.path for file in binding_rename_triage.files_needing_review
     }
+
+
+def test_a_renamed_file_needing_review_names_the_change_left_after_the_rename(
+    binding_rename_triage: TriageOutcome,
+):
+    """
+    A file renaming the class and changing a call to a function from outside the
+    repository gives the call as its reason for review.
+    """
+    (verdict,) = (
+        file
+        for file in binding_rename_triage.files_needing_review
+        if file.change.path == PurePosixPath("app/shifted.py")
+    )
+    lines = verdict.change.head_text.splitlines()
+    assert verdict.reasons == (
+        UnprovenKeywordCall(
+            line=lines.index("    return shift(Pose3Dimensional(), offset=1.0)") + 1,
+            callee="shift",
+            cause=UnprovenBinding.NO_DEFINITION,
+            unproven_definitions=(),
+        ),
+    )

@@ -4,6 +4,9 @@ Tests for the rules and the ``AGENTS.md`` generated from them.
 
 from __future__ import annotations
 
+import gc
+import shutil
+from collections.abc import Iterator
 from pathlib import Path, PurePosixPath
 
 import pytest
@@ -23,7 +26,13 @@ from basstler.code_rules.rules.project import (
     PortabilityRules,
     TemplatedPostsRules,
 )
-from basstler_testing.constants.paths import RepositoryLocation, RuleSectionsFile
+from basstler.text_file import TextFile
+from basstler_testing.constants.paths import (
+    PlaybookSnippet,
+    RepositoryLocation,
+    RuleSectionsFile,
+)
+from basstler_testing.dataset.code_rules import shared_section
 from basstler_testing.dataset.code_rules.rule_sections import (
     DesignPrinciplesRules,
     ErrorsRules,
@@ -108,10 +117,24 @@ def test_the_checkers_are_those_of_the_checked_rules():
     The checkers the repository's rules declare, in the order the rules are listed.
     """
     assert RuleModule(module=rules).checkers == (
+        code_quality.CodeStyleRules.DECLARED_CLASS_KINDS.checker,
+        code_quality.CodeStyleRules.KEYWORD_ONLY_DATACLASS_FIELDS.checker,
+        code_quality.CodeStyleRules.KEYWORD_ONLY_METHOD_PARAMETERS.checker,
+        code_quality.CodeStyleRules.NO_HAND_WRITTEN_FIELD_ACCESSORS.checker,
+        code_quality.CodeStyleRules.NO_RUNTIME_IMPORTS_UNDER_TYPE_CHECKING.checker,
+        code_quality.NamingRules.NO_LEADING_PREPOSITIONS.checker,
+        code_quality.NamingRules.NO_REBOUND_NAMES.checker,
+        code_quality.DesignPrinciplesRules.NO_PROTOCOLS.checker,
+        code_quality.DesignPrinciplesRules.CORE_LOADS_ONLY_CORE.checker,
         code_quality.DesignPrinciplesRules.ADDRESSES_ON_THEIR_SUBJECT.checker,
+        code_quality.MethodsRules.NO_SUPERFLUOUS_NESTING.checker,
         code_quality.MethodsRules.NO_MAIN_WORK_IN_A_CONDITION.checker,
+        code_quality.ErrorsRules.WORD_MESSAGES_IN_THE_EXCEPTION.checker,
+        code_quality.ConstantsAndClassLevelValuesRules.NO_CAPITALS_AT_MODULE_LEVEL.checker,
+        code_quality.MutabilityRules.NO_MUTABLE_DATACLASS_DEFAULTS.checker,
         code_quality.StructuredDataRules.NO_PATTERN_TEXT.checker,
         DocumentationRules.DOCUMENT_EVERY_CONSTRUCT.checker,
+        DocumentationRules.NO_COMMENTED_OUT_CODE.checker,
         DocumentationRules.SHORT_DOCSTRINGS.checker,
         PackageAndPluginRules.NEVER_REQUIRE_A_DOWNSTREAM_DISTRIBUTION.checker,
         PackageAndPluginRules.IMPORT_ONLY_LISTED_PACKAGES.checker,
@@ -177,3 +200,69 @@ def test_writing_replaces_the_file_with_the_rules(tmp_path: Path):
     instructions.write()
 
     assert instructions.is_current()
+
+
+# %% a project's own rules
+
+
+@pytest.fixture(scope="module")
+def nesting_project(tmp_path_factory) -> Path:
+    """
+    :return: A project whose playbook reads its own rules module by path, one for all
+        tests, as each project read adds its sections to the shared one.
+    """
+    return shutil.copytree(
+        PlaybookSnippet.NESTED_RULE_SECTIONS,
+        tmp_path_factory.mktemp("nesting") / "project",
+    )
+
+
+@pytest.fixture
+def no_garbage_collection() -> Iterator[None]:
+    """
+    Keep every class alive that nothing refers to any more.
+    """
+    gc.disable()
+    yield
+    gc.enable()
+
+
+def nested_sections_text() -> str:
+    """
+    :return: The ``AGENTS.md`` the nesting project must have.
+    """
+    return (
+        TextFile(path=RuleSectionsFile.EXPECTED_NESTED_TEXT)
+        .read()
+        .format(
+            shared_source_path=shared_section.SharedRules.source_path,
+            generate_command=CodeRulesCommand.AGENTS_MD.invocation,
+            check_command=CodeRulesCommand.CHECK.invocation,
+        )
+    )
+
+
+def test_nested_sections_of_a_project_are_written_after_a_garbage_collection(
+    nesting_project,
+):
+    """
+    Nothing but the nesting refers to them once the playbook is read.
+    """
+    instructions = AgentsInstructions.from_repository(repository_root=nesting_project)
+    gc.collect()
+    instructions.write()
+
+    assert TextFile(path=instructions.path).read() == nested_sections_text()
+
+
+def test_nested_sections_of_a_project_are_written_once_when_its_playbook_is_read_twice(
+    nesting_project, no_garbage_collection
+):
+    """
+    A second read does not nest a second copy under the shared section.
+    """
+    AgentsInstructions.from_repository(repository_root=nesting_project)
+    instructions = AgentsInstructions.from_repository(repository_root=nesting_project)
+    instructions.write()
+
+    assert TextFile(path=instructions.path).read() == nested_sections_text()

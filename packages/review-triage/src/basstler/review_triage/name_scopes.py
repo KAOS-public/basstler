@@ -6,9 +6,9 @@ from __future__ import annotations
 
 import ast
 from abc import abstractmethod
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, field
-from enum import StrEnum
+from enum import Enum, StrEnum
 from functools import cached_property
 from typing import TYPE_CHECKING
 
@@ -26,6 +26,7 @@ from basstler.review_triage.renames import (
     ModuleMember,
     ModuleObject,
     Referent,
+    UnprovenReferent,
 )
 
 if TYPE_CHECKING:
@@ -183,6 +184,64 @@ class Comprehension(ComprehensionSyntax, DataclassInstanceEnum):
         )
 
 
+class BranchingStatement(Enum):
+    """
+    The statements whose code may run in part, or more than once, by their nodes' types.
+    """
+
+    IF = ast.If
+    """
+    An ``if`` statement.
+    """
+
+    FOR = ast.For
+    """
+    A ``for`` loop.
+    """
+
+    ASYNCHRONOUS_FOR = ast.AsyncFor
+    """
+    An ``async for`` loop.
+    """
+
+    WHILE = ast.While
+    """
+    A ``while`` loop.
+    """
+
+    WITH = ast.With
+    """
+    A ``with`` statement, whose context may swallow an exception.
+    """
+
+    ASYNCHRONOUS_WITH = ast.AsyncWith
+    """
+    An ``async with`` statement.
+    """
+
+    TRY = ast.Try
+    """
+    A ``try`` statement.
+    """
+
+    TRY_EXCEPT_GROUP = ast.TryStar
+    """
+    A ``try`` statement with ``except*`` handlers.
+    """
+
+    MATCH = ast.Match
+    """
+    A ``match`` statement.
+    """
+
+    @classproperty
+    def node_types(cls) -> tuple[type[ast.stmt], ...]:
+        """
+        The types of the statements' nodes.
+        """
+        return tuple(statement.value for statement in cls)
+
+
 # %% bindings
 
 
@@ -206,13 +265,13 @@ class NameBinding(Interface):
         names: ModuleNames,
         resolver: MemberResolver,
         followed: frozenset[ModuleMember] = frozenset(),
-    ) -> Referent | None:
+    ) -> Referent:
         """
         :param names: The module holding the binding.
         :param resolver: Proves what the commit's names refer to.
         :param followed: The members whose imports are being followed.
-        :return: What the binding imports the name as, ``None`` when it imports
-            nothing.
+        :return: What the binding imports the name as, an :class:`UnprovenReferent` when
+            it imports nothing.
         """
 
 
@@ -237,8 +296,8 @@ class AssignedValue(NameBinding):
         names: ModuleNames,
         resolver: MemberResolver,
         followed: frozenset[ModuleMember] = frozenset(),
-    ) -> Referent | None:
-        return None
+    ) -> Referent:
+        return UnprovenReferent()
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -262,8 +321,8 @@ class IteratedElement(NameBinding):
         names: ModuleNames,
         resolver: MemberResolver,
         followed: frozenset[ModuleMember] = frozenset(),
-    ) -> Referent | None:
-        return None
+    ) -> Referent:
+        return UnprovenReferent()
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -288,8 +347,8 @@ class DeclaredType(NameBinding):
         names: ModuleNames,
         resolver: MemberResolver,
         followed: frozenset[ModuleMember] = frozenset(),
-    ) -> Referent | None:
-        return None
+    ) -> Referent:
+        return UnprovenReferent()
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -321,8 +380,8 @@ class ImportedDefinition(DefinitionReference):
         names: ModuleNames,
         resolver: MemberResolver,
         followed: frozenset[ModuleMember] = frozenset(),
-    ) -> Referent | None:
-        return None
+    ) -> Referent:
+        return UnprovenReferent()
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -342,7 +401,7 @@ class ImportedMember(ImportedDefinition):
         names: ModuleNames,
         resolver: MemberResolver,
         followed: frozenset[ModuleMember] = frozenset(),
-    ) -> Referent | None:
+    ) -> Referent:
         """
         The member its statement imports, unlike
         :meth:`ImportedDefinition.imported_referent`.
@@ -375,7 +434,7 @@ class ImportedModule(NameBinding):
         names: ModuleNames,
         resolver: MemberResolver,
         followed: frozenset[ModuleMember] = frozenset(),
-    ) -> Referent | None:
+    ) -> Referent:
         return ModuleObject(module=self.module)
 
 
@@ -396,8 +455,8 @@ class LocalDefinition(DefinitionReference):
         names: ModuleNames,
         resolver: MemberResolver,
         followed: frozenset[ModuleMember] = frozenset(),
-    ) -> Referent | None:
-        return None
+    ) -> Referent:
+        return UnprovenReferent()
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -416,11 +475,71 @@ class UnknownValue(NameBinding):
         names: ModuleNames,
         resolver: MemberResolver,
         followed: frozenset[ModuleMember] = frozenset(),
-    ) -> Referent | None:
-        return None
+    ) -> Referent:
+        return UnprovenReferent()
 
 
 # %% scopes
+
+
+@dataclass(frozen=True, kw_only=True)
+class BoundName:
+    """
+    A name some code binds, with how.
+    """
+
+    name: str
+    """
+    The name bound.
+    """
+
+    binding: NameBinding
+    """
+    What it is bound to.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class ScopeBindings(Mapping[str, tuple[NameBinding, ...]]):
+    """
+    The bindings some code makes in its scope: for each name, every one of them, in no
+    particular order.
+    """
+
+    bound_names: tuple[BoundName, ...] = ()
+    """
+    Each binding with the name it binds.
+    """
+
+    @cached_property
+    def bindings_by_name(self) -> dict[str, tuple[NameBinding, ...]]:
+        """
+        The bindings of :attr:`bound_names`, grouped by the name they bind.
+        """
+        grouped: dict[str, list[NameBinding]] = {}
+        for bound_name in self.bound_names:
+            grouped.setdefault(bound_name.name, []).append(bound_name.binding)
+        return {name: tuple(bindings) for name, bindings in grouped.items()}
+
+    def __getitem__(self, name: str) -> tuple[NameBinding, ...]:
+        """
+        :param name: A name.
+        :return: Its bindings.
+        :raises KeyError: If the code does not bind it.
+        """
+        return self.bindings_by_name[name]
+
+    def __iter__(self) -> Iterator[str]:
+        """
+        :return: Each name bound, once.
+        """
+        return iter(self.bindings_by_name)
+
+    def __len__(self) -> int:
+        """
+        :return: How many names are bound.
+        """
+        return len(self.bindings_by_name)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -429,9 +548,9 @@ class NameScope:
     The names one module, class body, function, lambda or comprehension binds.
     """
 
-    bindings: dict[str, tuple[NameBinding, ...]] = field(default_factory=dict)
+    bindings: ScopeBindings = field(default_factory=ScopeBindings)
     """
-    Every binding of each name the scope binds, in no particular order.
+    The bindings of the names the scope binds.
     """
 
     class_body: bool = False
@@ -442,6 +561,12 @@ class NameScope:
     star_imports: tuple[ast.ImportFrom, ...] = ()
     """
     Its ``from module import *`` statements, which may bind names they do not list.
+    """
+
+    statement_order: StatementOrder | None = None
+    """
+    Its statements in the order they run, ``None`` for a scope whose code is one
+    expression.
     """
 
     @property
@@ -479,12 +604,18 @@ class NameScope:
         reader = ScopeReader()
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
             reader.read_parameters(arguments=node.args)
+        parameters = reader.bindings
         body = node.body if isinstance(node.body, list) else [node.body]
         reader.read(code=body)
         return cls(
-            bindings=reader.bindings_by_name(),
+            bindings=reader.bindings,
             class_body=isinstance(node, ast.ClassDef),
             star_imports=tuple(reader.star_imports),
+            statement_order=(
+                StatementOrder(code=node.body, parameters=parameters)
+                if isinstance(node.body, list)
+                else None
+            ),
         )
 
     @classmethod
@@ -496,9 +627,9 @@ class NameScope:
         reader = ScopeReader()
         for node in ast.walk(tree):
             if isinstance(node, (ast.Import, ast.ImportFrom)):
-                reader.bindings.extend(reader.named_bindings(node=node))
+                reader.bound_names.extend(reader.named_bindings(node=node))
         return cls(
-            bindings=reader.bindings_by_name(),
+            bindings=reader.bindings,
             star_imports=tuple(reader.star_imports),
         )
 
@@ -509,7 +640,7 @@ class ScopeReader:
     Collects the bindings of the code of one scope, leaving out the nested scopes.
     """
 
-    bindings: list[tuple[str, NameBinding]] = field(default_factory=list)
+    bound_names: list[BoundName] = field(default_factory=list)
     """
     Each name bound so far, with how.
     """
@@ -519,14 +650,22 @@ class ScopeReader:
     The ``from module import *`` statements found so far.
     """
 
-    def bindings_by_name(self) -> dict[str, tuple[NameBinding, ...]]:
+    @classmethod
+    def statement_bindings(cls, *, statement: ast.stmt) -> ScopeBindings:
         """
-        :return: :attr:`bindings` grouped by name.
+        :param statement: A statement of a scope.
+        :return: The bindings it makes in the scope.
         """
-        grouped: dict[str, list[NameBinding]] = {}
-        for name, binding in self.bindings:
-            grouped.setdefault(name, []).append(binding)
-        return {name: tuple(bindings) for name, bindings in grouped.items()}
+        reader = cls()
+        reader.read(code=[statement])
+        return reader.bindings
+
+    @property
+    def bindings(self) -> ScopeBindings:
+        """
+        The bindings collected so far.
+        """
+        return ScopeBindings(bound_names=tuple(self.bound_names))
 
     def read_parameters(self, *, arguments: ast.arguments) -> None:
         """
@@ -541,21 +680,21 @@ class ScopeReader:
             *arguments.kwonlyargs,
         ):
             annotation = parameter.annotation
-            self.bindings.append(
-                (
-                    parameter.arg,
-                    UnknownValue()
+            self.bound_names.append(
+                BoundName(
+                    name=parameter.arg,
+                    binding=UnknownValue()
                     if annotation is None
                     else DeclaredType(annotation=annotation),
                 )
             )
         for collecting in (arguments.vararg, arguments.kwarg):
             if collecting is not None:
-                self.bindings.append((collecting.arg, UnknownValue()))
+                self.bound_names.append(
+                    BoundName(name=collecting.arg, binding=UnknownValue())
+                )
 
-    def loop_bindings(
-        self, *, generators: list[ast.comprehension]
-    ) -> dict[str, tuple[NameBinding, ...]]:
+    def loop_bindings(self, *, generators: list[ast.comprehension]) -> ScopeBindings:
         """
         :param generators: The ``for`` clauses of a comprehension.
         :return: The bindings of their loop variables.
@@ -563,16 +702,18 @@ class ScopeReader:
         for generator in generators:
             target = generator.target
             if isinstance(target, ast.Name) and not generator.is_async:
-                self.bindings.append(
-                    (target.id, IteratedElement(iterable=generator.iter))
+                self.bound_names.append(
+                    BoundName(
+                        name=target.id, binding=IteratedElement(iterable=generator.iter)
+                    )
                 )
                 continue
-            self.bindings.extend(
-                (node.id, UnknownValue())
+            self.bound_names.extend(
+                BoundName(name=node.id, binding=UnknownValue())
                 for node in ast.walk(target)
                 if isinstance(node, ast.Name)
             )
-        return self.bindings_by_name()
+        return self.bindings
 
     def read(self, *, code: list[ast.AST]) -> None:
         """
@@ -584,13 +725,14 @@ class ScopeReader:
         for node in self.scope_nodes(code=code):
             known |= self.known_bindings(node=node)
             if isinstance(node, ast.Name) and not isinstance(node.ctx, ast.Load):
-                self.bindings.append((node.id, known.get(node, UnknownValue())))
+                self.bound_names.append(
+                    BoundName(name=node.id, binding=known.get(node, UnknownValue()))
+                )
             else:
-                self.bindings.extend(self.named_bindings(node=node))
-        self.bindings.extend(
-            (name, UnknownValue())
-            for root in code
-            for node in ast.walk(root)
+                self.bound_names.extend(self.named_bindings(node=node))
+        self.bound_names.extend(
+            BoundName(name=name, binding=UnknownValue())
+            for node in self.nested_statements(code=code)
             if isinstance(node, (ast.Global, ast.Nonlocal))
             for name in node.names
         )
@@ -663,41 +805,79 @@ class ScopeReader:
             return {node.target: IteratedElement(iterable=node.iter)}
         return {}
 
-    def named_bindings(self, *, node: ast.AST) -> Iterator[tuple[str, NameBinding]]:
+    def named_bindings(self, *, node: ast.AST) -> Iterator[BoundName]:
         """
         :param node: A node of the scope other than a name.
         :return: The names it binds by spelling them, with how.
         """
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-            yield node.name, LocalDefinition(defined_name=node.name)
+            yield BoundName(
+                name=node.name, binding=LocalDefinition(defined_name=node.name)
+            )
         elif isinstance(node, ast.ImportFrom):
             for alias in node.names:
                 if alias.name == SpecialImportName.STAR:
                     self.star_imports.append(node)
                     continue
-                yield (
-                    alias.asname or alias.name,
-                    ImportedMember(defined_name=alias.name, statement=node),
+                yield BoundName(
+                    name=alias.asname or alias.name,
+                    binding=ImportedMember(defined_name=alias.name, statement=node),
                 )
         elif isinstance(node, ast.Import):
             for alias in node.names:
                 if alias.asname is not None:
-                    yield alias.asname, ImportedModule(module=alias.name)
+                    yield BoundName(
+                        name=alias.asname, binding=ImportedModule(module=alias.name)
+                    )
                     continue
                 top_level = alias.name.split(DOTTED_NAME_SEPARATOR)[0]
-                yield top_level, ImportedModule(module=top_level)
+                yield BoundName(
+                    name=top_level, binding=ImportedModule(module=top_level)
+                )
         elif isinstance(node, ast.ExceptHandler) and node.name is not None:
             caught = node.type
-            yield (
-                node.name,
-                DeclaredType(annotation=caught)
+            yield BoundName(
+                name=node.name,
+                binding=DeclaredType(annotation=caught)
                 if isinstance(caught, (ast.Name, ast.Attribute))
                 else UnknownValue(),
             )
         elif isinstance(node, (ast.MatchAs, ast.MatchStar)) and node.name is not None:
-            yield node.name, UnknownValue()
+            yield BoundName(name=node.name, binding=UnknownValue())
         elif isinstance(node, ast.MatchMapping) and node.rest is not None:
-            yield node.rest, UnknownValue()
+            yield BoundName(name=node.rest, binding=UnknownValue())
+
+
+# %% the order statements run in
+
+
+@dataclass(frozen=True, kw_only=True)
+class StatementPosition:
+    """
+    Where a statement stands among the statements of a scope.
+    """
+
+    block: list[ast.stmt]
+    """
+    The statements it runs among, in the order they run.
+    """
+
+    index: int
+    """
+    Its index in :attr:`block`.
+    """
+
+    owner: ast.stmt | None
+    """
+    The statement whose block it is, ``None`` for the scope's own code.
+    """
+
+    @property
+    def statement(self) -> ast.stmt:
+        """
+        The statement standing here.
+        """
+        return self.block[self.index]
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -712,6 +892,44 @@ class StatementOrder:
     The scope's own statements.
     """
 
+    parameters: ScopeBindings
+    """
+    The bindings of the scope's parameters, which hold before its first statement runs.
+    """
+
+    @cached_property
+    def positions(self) -> dict[ast.AST, StatementPosition]:
+        """
+        For each node of the code, nested scopes left out, the position of the innermost
+        statement holding it, or of itself for a statement.
+        """
+        positions: dict[ast.AST, StatementPosition] = {}
+        blocks: list[tuple[list[ast.stmt], ast.stmt | None]] = [(self.code, None)]
+        while blocks:
+            block, owner = blocks.pop()
+            for index, statement in enumerate(block):
+                position = StatementPosition(block=block, index=index, owner=owner)
+                pending: list[ast.AST] = [statement]
+                while pending:
+                    node = pending.pop()
+                    positions[node] = position
+                    scoped = NameScope.code_fields(node=node)
+                    for field_name, value in ast.iter_fields(node):
+                        if field_name in scoped:
+                            continue
+                        if (
+                            isinstance(value, list)
+                            and value
+                            and all(isinstance(child, ast.stmt) for child in value)
+                        ):
+                            blocks.append((value, statement))
+                            continue
+                        children = value if isinstance(value, list) else [value]
+                        pending.extend(
+                            child for child in children if isinstance(child, ast.AST)
+                        )
+        return positions
+
     @cached_property
     def declared_names(self) -> frozenset[str]:
         """
@@ -723,4 +941,49 @@ class StatementOrder:
             for node in ScopeReader.nested_statements(code=self.code)
             if isinstance(node, (ast.Global, ast.Nonlocal))
             for name in node.names
+        )
+
+    def reaching_bindings(self, *, use: ast.Name) -> tuple[NameBinding, ...] | None:
+        """
+        :param use: A name the code reads.
+        :return: The bindings of the last statement to bind it before the use, or of
+            the parameter when no statement does, when that statement always runs
+            completely and nothing may rebind the name in between; ``None`` when the
+            order of the statements proves no such thing.
+        """
+        name = use.id
+        if name in self.declared_names:
+            return None
+        position = self.positions.get(use)
+        while position is not None:
+            if self.may_rebind_before_use(statement=position.statement, name=name):
+                return None
+            for earlier in reversed(position.block[: position.index]):
+                bindings = ScopeReader.statement_bindings(statement=earlier).get(name)
+                if bindings is None:
+                    continue
+                if isinstance(earlier, BranchingStatement.node_types):
+                    return None
+                return bindings
+            if position.owner is None:
+                return self.parameters.get(name)
+            position = self.positions[position.owner]
+        return None
+
+    @staticmethod
+    def may_rebind_before_use(*, statement: ast.stmt, name: str) -> bool:
+        """
+        :param statement: A statement holding a use of the name.
+        :param name: The name used.
+        :return: Whether the statement may bind the name before the use runs, which
+            only an assignment expression does in a statement that runs once in order.
+        """
+        if isinstance(statement, BranchingStatement.node_types) and not isinstance(
+            statement, ast.If
+        ):
+            return name in ScopeReader.statement_bindings(statement=statement)
+        checked = statement.test if isinstance(statement, ast.If) else statement
+        return any(
+            isinstance(node, ast.NamedExpr) and node.target.id == name
+            for node in ScopeReader.scope_nodes(code=[checked])
         )

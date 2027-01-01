@@ -17,7 +17,7 @@ from basstler.plan_site.__main__ import SiteFile
 from basstler.plan_site.plan_page import PlanPage
 from basstler.text_file import TextFile
 
-from .plan_page_builders import item
+from .plan_page_builders import SampleSiteAssets, item
 
 
 @pytest.mark.parametrize("identifier", ["plain-item", "größe-prüfen", "a b", "100%"])
@@ -42,7 +42,7 @@ def test_an_address_naming_a_done_item_shows_its_card(
     TextFile(path=tmp_path / SiteFile.STYLESHEET).write(text=SiteStylesheet().render())
     TextFile(path=page_file).write(
         text=PlanPage(
-            stylesheet_url=SiteFile.STYLESHEET.as_posix(),
+            site_assets=SampleSiteAssets.BESIDE_THE_PAGE.value,
             plan=plan,
             roadmap_text="",
             live_pull_requests=LivePullRequests(pull_requests_by_repository={}),

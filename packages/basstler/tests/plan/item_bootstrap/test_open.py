@@ -12,6 +12,9 @@ import yaml
 
 from basstler.environment import GitHubCredentialVariable
 from basstler.git.branch import Branch
+from basstler.git_option import GitOption
+from basstler.git_reference import ReferenceNamespace, SymbolicReference
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.github.pull_request import NewPullRequest
 from basstler.github.pull_request_record import PullRequestField
 from basstler.github.repository import PullRequestReference, Repository
@@ -41,6 +44,7 @@ from basstler.plan.model import (
 )
 
 from basstler_testing.constants.notes import ScratchBranch
+from basstler_testing.constants.stack import RemoteName
 from basstler_testing.scratch_repository import ScratchRepository
 from basstler_testing.silent_server import silent_server
 from .bootstrap_scenario import (
@@ -126,8 +130,8 @@ def test_opening_publishes_the_branch_to_the_repositorys_own_remote(
     )
 
     published = bootstrap_repository.run_git(
-        "ls-remote",
-        "--heads",
+        RemoteSubcommand.LIST_REMOTE,
+        GitOption.HEADS,
         str(bootstrap_repository.work_remote_path),
         NEW_BRANCH,
     )
@@ -161,7 +165,7 @@ def test_opening_publishes_the_branch_where_a_tag_has_its_name(
     """
     A tag and a branch may share a name, and only the branch is published.
     """
-    bootstrap_repository.run_git("tag", NEW_BRANCH)
+    bootstrap_repository.run_git(GitSubcommand.TAG, NEW_BRANCH)
 
     WorkOpener(project_root=bootstrap_repository.project_root).open(
         request=open_request(),
@@ -170,9 +174,11 @@ def test_opening_publishes_the_branch_where_a_tag_has_its_name(
 
     branch = bootstrap_repository.git.local_commit(branch=NEW_BRANCH)
     listed = bootstrap_repository.run_git(
-        "ls-remote", str(bootstrap_repository.work_remote_path), f"*/{NEW_BRANCH}"
+        RemoteSubcommand.LIST_REMOTE,
+        str(bootstrap_repository.work_remote_path),
+        f"*/{NEW_BRANCH}",
     )
-    assert listed.stdout == f"{branch}\trefs/heads/{NEW_BRANCH}\n"
+    assert listed.stdout == f"{branch}\t{ReferenceNamespace.BRANCHES}/{NEW_BRANCH}\n"
 
 
 @pytest.mark.parametrize("base", ["a-tag", f"{ScratchBranch.WORK}~0"])
@@ -183,9 +189,11 @@ def test_opening_from_a_base_that_is_no_branch_publishes_nothing(
     A pull request can only be opened against a branch, so any other name of a commit is
     refused before the item's branch exists.
     """
-    bootstrap_repository.run_git("tag", "a-tag")
+    bootstrap_repository.run_git(GitSubcommand.TAG, "a-tag")
     remote_url = str(bootstrap_repository.work_remote_path)
-    branches_before = bootstrap_repository.run_git("ls-remote", remote_url).stdout
+    branches_before = bootstrap_repository.run_git(
+        RemoteSubcommand.LIST_REMOTE, remote_url
+    ).stdout
 
     with pytest.raises(UnknownBaseBranchError) as refusal:
         WorkOpener(project_root=bootstrap_repository.project_root).open(
@@ -196,7 +204,8 @@ def test_opening_from_a_base_that_is_no_branch_publishes_nothing(
     assert refusal.value.base_branch == base
     assert bootstrap_repository.git.local_commit(branch=NEW_BRANCH) is None
     assert (
-        bootstrap_repository.run_git("ls-remote", remote_url).stdout == branches_before
+        bootstrap_repository.run_git(RemoteSubcommand.LIST_REMOTE, remote_url).stdout
+        == branches_before
     )
 
 
@@ -216,7 +225,9 @@ def test_opening_an_unknown_item_is_refused_before_anything_is_created(
 
     assert opener.requests == []
     published = bootstrap_repository.run_git(
-        "ls-remote", "--heads", str(bootstrap_repository.work_remote_path)
+        RemoteSubcommand.LIST_REMOTE,
+        GitOption.HEADS,
+        str(bootstrap_repository.work_remote_path),
     )
     assert NEW_BRANCH not in published.stdout
 
@@ -236,8 +247,8 @@ def test_opening_an_item_the_plan_cannot_record_is_refused_before_anything_is_cr
 
     assert opener.requests == []
     published = repository_with_an_item_in_braces.run_git(
-        "ls-remote",
-        "--heads",
+        RemoteSubcommand.LIST_REMOTE,
+        GitOption.HEADS,
         repository_with_an_item_in_braces.work_remote_path.as_posix(),
     )
     assert NEW_BRANCH not in published.stdout
@@ -271,8 +282,8 @@ def test_a_refused_pull_request_leaves_the_branch_it_already_published(
         )
 
     published = bootstrap_repository.run_git(
-        "ls-remote",
-        "--heads",
+        RemoteSubcommand.LIST_REMOTE,
+        GitOption.HEADS,
         str(bootstrap_repository.work_remote_path),
         NEW_BRANCH,
     )
@@ -313,7 +324,9 @@ def test_creating_a_pull_request_without_a_title_or_body_is_refused_before_publi
         )
 
     published = bootstrap_repository.run_git(
-        "ls-remote", "--heads", str(bootstrap_repository.work_remote_path)
+        RemoteSubcommand.LIST_REMOTE,
+        GitOption.HEADS,
+        str(bootstrap_repository.work_remote_path),
     )
     assert NEW_BRANCH not in published.stdout
 
@@ -468,7 +481,9 @@ def test_opening_an_item_again_that_has_just_merged_reports_it_removed(
     """
     item = PlanItem(content=item_named(PLAN_MANIFEST, SECOND_ITEM))
     repository_with_a_merged_dependency.run_git(
-        "push", "origin", f"HEAD:refs/heads/{item.branch}"
+        RemoteSubcommand.PUSH,
+        RemoteName.ORIGIN,
+        f"{SymbolicReference.HEAD}:{ReferenceNamespace.BRANCHES}/{item.branch}",
     )
 
     report = WorkOpener(

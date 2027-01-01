@@ -9,6 +9,12 @@ from pathlib import Path
 import pytest
 
 from basstler.git.commands import GitCommandResult, GitCommandRunner
+from basstler.git_reference import ReferenceNamespace, SymbolicReference
+from basstler.git_subcommand import (
+    GitSubcommand,
+    RemoteAction,
+    RemoteSubcommand,
+)
 from basstler.github.pull_request_state import PullRequestRecord
 from basstler.github.repository import PullRequestReference
 from basstler.github.states import RestPullRequestState
@@ -173,7 +179,7 @@ def clone_without_origin(
     monkeypatch.setenv(
         ClaudeCodeVariable.PROJECT_DIRECTORY, fork_checkout.project_root.as_posix()
     )
-    fork_checkout.run_git("remote", "remove", RemoteName.ORIGIN)
+    fork_checkout.run_git(GitSubcommand.REMOTE, RemoteAction.REMOVE, RemoteName.ORIGIN)
     return fork_checkout
 
 
@@ -189,9 +195,9 @@ def notes_answering_once(
         ClaudeCodeVariable.PROJECT_DIRECTORY, fork_checkout.project_root.as_posix()
     )
     fork_checkout.run_git(
-        "push",
+        RemoteSubcommand.PUSH,
         RemoteName.ORIGIN,
-        f"HEAD:refs/heads/{PersonalNotesSetting.BRANCH.default}",
+        f"{SymbolicReference.HEAD}:{ReferenceNamespace.BRANCHES}/{PersonalNotesSetting.BRANCH.default}",
     )
     attempt = GitCommandRunner.attempt
 
@@ -202,10 +208,10 @@ def notes_answering_once(
         Run the command, and move the remote away once it was listed.
         """
         result = attempt(runner, *arguments, **options)
-        if "ls-remote" in arguments:
+        if RemoteSubcommand.LIST_REMOTE in arguments:
             fork_checkout.run_git(
-                "remote",
-                "set-url",
+                GitSubcommand.REMOTE,
+                RemoteAction.SET_URL,
                 RemoteName.ORIGIN,
                 (tmp_path / "unreachable").as_uri(),
             )

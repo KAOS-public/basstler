@@ -11,6 +11,8 @@ from typing import IO
 
 from basstler.github.client import (
     ErrorResponsePassThrough,
+    GitHubResponse,
+    HttpMethod,
     UnauthenticatedGitHubRestClient,
 )
 from basstler.github.exceptions import REDIRECTION_STATUSES
@@ -72,8 +74,8 @@ class SiteFileClient(UnauthenticatedGitHubRestClient):
         return RedirectionFollower()
 
     @staticmethod
-    def parsed_body(*, raw_body: bytes) -> bytes:
+    def read_body(*, method: HttpMethod, path: str, raw_body: bytes) -> GitHubResponse:
         """
-        :meth:`GitHubHttpClient.parsed_body`, for a file of any type.
+        :meth:`GitHubHttpClient.read_body`, for a file of any type.
         """
-        return raw_body
+        return GitHubResponse(body=raw_body)

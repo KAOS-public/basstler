@@ -11,6 +11,9 @@ import pytest
 
 from basstler.exit_codes import StackExitCode
 from basstler.git.commands import GitCommandFailed
+from basstler.git_option import GitOption
+from basstler.git_reference import SymbolicReference
+from basstler.git_subcommand import GitSubcommand
 from basstler.maintenance.commands import PushCommand
 
 from basstler_testing.constants.stack import RemoteName, StackBranch
@@ -28,7 +31,7 @@ def test_the_checked_out_branch_is_published_to_the_same_branch_on_the_fork(
     The checked out branch is published to the same branch on the fork.
     """
     a_parent_and_child(fork_checkout)
-    fork_checkout.run_git("checkout", "--quiet", StackBranch.CHILD)
+    fork_checkout.run_git(GitSubcommand.CHECKOUT, GitOption.QUIET, StackBranch.CHILD)
     committed = fork_checkout.commit(name=FixtureFile.ON_THE_BASE, content="a fix\n")
 
     status = PushCommand().run(
@@ -49,8 +52,10 @@ def test_a_push_publishes_the_branch_where_a_tag_has_its_name(
     The branch is named in full, which no tag can be taken for.
     """
     a_parent_and_child(fork_checkout)
-    fork_checkout.run_git("tag", StackBranch.CHILD, "HEAD~1")
-    fork_checkout.run_git("checkout", "--quiet", StackBranch.CHILD)
+    fork_checkout.run_git(
+        GitSubcommand.TAG, StackBranch.CHILD, f"{SymbolicReference.HEAD}~1"
+    )
+    fork_checkout.run_git(GitSubcommand.CHECKOUT, GitOption.QUIET, StackBranch.CHILD)
     committed = fork_checkout.commit(name=FixtureFile.ON_THE_BASE, content="a fix\n")
 
     status = PushCommand().run(
@@ -84,8 +89,10 @@ def test_a_push_that_would_close_a_child_as_merged_is_refused_and_not_made(
     before = fork_checkout.published_commit(
         remote=RemoteName.ORIGIN, branch=StackBranch.PARENT
     )
-    fork_checkout.run_git("checkout", "--quiet", StackBranch.PARENT)
-    fork_checkout.run_git("merge", "--quiet", "--no-edit", StackBranch.CHILD)
+    fork_checkout.run_git(GitSubcommand.CHECKOUT, GitOption.QUIET, StackBranch.PARENT)
+    fork_checkout.run_git(
+        GitSubcommand.MERGE, GitOption.QUIET, GitOption.NO_EDIT, StackBranch.CHILD
+    )
 
     status = PushCommand().run(
         maintenance=AlreadyResolvedPass.over(fork_checkout, the_board()),
@@ -111,9 +118,11 @@ def test_the_move_check_reads_the_branch_where_a_tag_has_its_name(
     before = fork_checkout.published_commit(
         remote=RemoteName.ORIGIN, branch=StackBranch.PARENT
     )
-    fork_checkout.run_git("checkout", "--quiet", StackBranch.PARENT)
-    fork_checkout.run_git("tag", StackBranch.PARENT)
-    fork_checkout.run_git("merge", "--quiet", "--no-edit", StackBranch.CHILD)
+    fork_checkout.run_git(GitSubcommand.CHECKOUT, GitOption.QUIET, StackBranch.PARENT)
+    fork_checkout.run_git(GitSubcommand.TAG, StackBranch.PARENT)
+    fork_checkout.run_git(
+        GitSubcommand.MERGE, GitOption.QUIET, GitOption.NO_EDIT, StackBranch.CHILD
+    )
 
     status = PushCommand().run(
         maintenance=AlreadyResolvedPass.over(fork_checkout, the_board()),
@@ -140,7 +149,12 @@ def test_a_push_the_fork_rejects_is_a_failed_git_command(fork_checkout: ForkChec
         name=FixtureFile.ON_THE_BASE,
         content="pushed elsewhere\n",
     )
-    fork_checkout.run_git("reset", "--quiet", "--hard", "HEAD~1")
+    fork_checkout.run_git(
+        GitSubcommand.RESET,
+        GitOption.QUIET,
+        GitOption.HARD,
+        f"{SymbolicReference.HEAD}~1",
+    )
     fork_checkout.commit(name=FixtureFile.ON_THE_BASE, content="a fix made here\n")
 
     with pytest.raises(GitCommandFailed):

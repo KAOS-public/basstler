@@ -17,7 +17,11 @@ from basstler.github.pull_request_changes import PullRequestChanges
 from basstler.review_triage.commit_tree import CommitModules
 from basstler.review_triage.comparison import PythonComparison
 from basstler.review_triage.python_source import PythonSource
-from basstler.review_triage.member_resolver import MemberResolver
+from basstler.review_triage.member_resolver import (
+    HasCommitResolvers,
+    MemberResolver,
+    PossibleSubclass,
+)
 from basstler.review_triage.referents import ClassStatement
 from basstler.review_triage.rename_sources import RenameSource
 from basstler.review_triage.renames import (
@@ -46,35 +50,51 @@ class RenameDetection(RenameSource):
         return "diff"
 
     def decisions(self, *, changes: PullRequestChanges) -> RenameDecisions:
-        candidates = RenameCandidates()
-        for change in changes.files:
-            if PythonComparison.applies(change=change):
-                self.collect(
-                    base=PythonSource(text=change.base_text),
-                    head=PythonSource(text=change.head_text),
-                    candidates=candidates,
-                )
-        base = changes.commits.base_tree
-        head = changes.commits.head_tree
+        consistent = self.candidates(changes=changes).consistent()
+        kept_in_head = changes.commits.head_tree.mentioned_words(
+            words=frozenset(consistent)
+        )
+        already_in_base = changes.commits.base_tree.mentioned_words(
+            words=frozenset(consistent.values())
+        )
         return RenameDecisions(
             accepted=tuple(
                 Rename(old=old, new=new, found_by=self)
-                for old, new in sorted(candidates.consistent().items())
-                if not head.mentions(word=old) and not base.mentions(word=new)
+                for old, new in sorted(consistent.items())
+                if old not in kept_in_head and new not in already_in_base
             )
         )
+
+    @classmethod
+    def candidates(cls, *, changes: PullRequestChanges) -> RenameCandidates:
+        """
+        :param changes: A pull request and the files it changes.
+        :return: Every substitution of an identifier its diff makes.
+        """
+        candidates = RenameCandidates()
+        for change in changes.files:
+            if PythonComparison.applies(change=change):
+                cls.collect(
+                    base=PythonSource.from_text(text=change.base_text),
+                    head=PythonSource.from_text(text=change.head_text),
+                    candidates=candidates,
+                )
+        return candidates
 
     @staticmethod
     def collect(
         *, base: PythonSource, head: PythonSource, candidates: RenameCandidates
     ) -> None:
         """
-        Add each identifier the head version puts in place of another to *candidates*.
+        Add each identifier the head version puts in place of another to *candidates*,
+        none when either version is not valid Python.
 
         :param base: The file's base version.
         :param head: The file's head version.
         :param candidates: The substitutions found so far.
         """
+        if not (base.parses and head.parses):
+            return
         lines = difflib.SequenceMatcher(
             a=base.text.splitlines(), b=head.text.splitlines(), autojunk=False
         )
@@ -154,14 +174,12 @@ class MemberRenameDetection(RenameSource):
         ]
         sources = {
             change.path: (
-                PythonSource(text=change.base_text),
-                PythonSource(text=change.head_text),
+                PythonSource.from_text(text=change.base_text),
+                PythonSource.from_text(text=change.head_text),
             )
             for change in modules
         }
-        candidates = RenameCandidates()
-        for base, head in sources.values():
-            RenameDetection.collect(base=base, head=head, candidates=candidates)
+        candidates = RenameDetection.candidates(changes=changes)
         base_modules = CommitModules(tree=changes.commits.base_tree)
         head_modules = CommitModules(tree=changes.commits.head_tree)
         renames: list[Rename] = []
@@ -177,13 +195,14 @@ class MemberRenameDetection(RenameSource):
                 head_modules=head_modules,
             ):
                 if isinstance(rename, AttributeRename):
-                    attributes[rename.attribute] = rename
+                    attributes[rename.definition] = rename
                 else:
                     renames.append(rename)
         renames.extend(
-            HierarchyCheck(resolver=MemberResolver(modules=base_modules)).consistent(
-                renames=attributes
-            )
+            HierarchyCheck(
+                base_commit_resolver=MemberResolver(modules=base_modules),
+                head_commit_resolver=MemberResolver(modules=head_modules),
+            ).consistent(renames=attributes)
         )
         return RenameDecisions(
             accepted=tuple(sorted(renames, key=lambda rename: rename.old))
@@ -277,22 +296,17 @@ class MemberRenameDetection(RenameSource):
 # %% renames consistent across a class hierarchy
 
 
-@dataclass(kw_only=True)
-class HierarchyCheck:
+@dataclass(frozen=True, kw_only=True)
+class HierarchyCheck(HasCommitResolvers):
     """
     Keeps only the renames of class attributes that every class overriding them or
     overridden by them makes alike, so that a renamed method still overrides what it
     did.
     """
 
-    resolver: MemberResolver
-    """
-    What the base commit's names refer to.
-    """
-
-    subclasses: dict[
-        ModuleMember, list[tuple[ModuleMember | None, ast.ClassDef]] | None
-    ] = field(default_factory=dict)
+    subclasses: dict[ModuleMember, list[PossibleSubclass] | None] = field(
+        default_factory=dict, compare=False, repr=False
+    )
     """
     The classes that may inherit from each class looked up so far.
     """
@@ -321,29 +335,38 @@ class HierarchyCheck:
         :param rename: The rename of a class attribute.
         :param kept: The renames of class attributes kept so far.
         :return: Whether no ancestor or possible subclass of its class defines the new
-            name, and each that defines the old name renames it alike.
+            name, each that defines the old name renames it alike, and the class does
+            not still inherit the old name in the head commit.
         """
-        owner = rename.attribute.owner
+        owner = rename.definition.owner
         if owner not in self.subclasses:
-            self.subclasses[owner] = self.resolver.possible_subclasses(member=owner)
+            self.subclasses[owner] = self.base_commit_resolver.possible_subclasses(
+                member=owner
+            )
         subclasses = self.subclasses[owner]
-        ancestors = self.resolver.defining_ancestors(
+        ancestors = self.base_commit_resolver.defining_ancestors(
             member=owner, attribute_name=rename.old_name
         )
         if (
             subclasses is None
             or ancestors is None
-            or self.resolver.defining_ancestors(
+            or self.base_commit_resolver.defining_ancestors(
                 member=owner, attribute_name=rename.new_name
+            )
+            != ()
+            or self.head_commit_resolver.defining_ancestors(
+                member=rename.new_owner, attribute_name=rename.old_name
             )
             != ()
         ):
             return False
-        for identity, definition in subclasses:
-            names = ClassStatement(definition=definition).attribute_names
+        for subclass in subclasses:
+            names = subclass.statement.attribute_names
             if rename.new_name in names or (
                 rename.old_name in names
-                and not self.is_renamed_alike(member=identity, rename=rename, kept=kept)
+                and not self.is_renamed_alike(
+                    member=subclass.identity, rename=rename, kept=kept
+                )
             ):
                 return False
         return all(

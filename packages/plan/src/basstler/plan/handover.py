@@ -14,10 +14,13 @@ from pathlib import Path, PurePosixPath
 
 import rustworkx
 
+from basstler.bash import LocatedProgram
 from basstler.class_property import classproperty
 from basstler.credential_redaction import CredentialRedaction
-from basstler.git.command_options import GitOption
+from basstler.git_option import GitOption
 from basstler.git.commands import GitCommandRunner
+from basstler.git.commit import GitCommit
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
 from basstler.plan.locations import PlanProjectLocation, PlanHandoverLocation
@@ -244,7 +247,7 @@ class RemovedPlans:
     Plans removed from a notes branch, whose history still holds them.
     """
 
-    last_commit: str
+    last_commit: GitCommit
     """
     The last commit of the notes branch read with them on it.
     """
@@ -277,9 +280,9 @@ class RemovedPlans:
         """
         return shlex.join(
             [
-                "git",
-                "checkout",
-                self.last_commit,
+                LocatedProgram.GIT,
+                GitSubcommand.CHECKOUT,
+                str(self.last_commit),
                 GitOption.END_OF_OPTIONS,
                 *(path.as_posix() for path in self.paths),
             ]
@@ -429,7 +432,8 @@ class PlanHandover:
                 continue
             progress_notes[branch] = (
                 checkout.run_git(
-                    "show", FetchedBranchReference.PERSONAL_NOTES.file_at(path=path)
+                    GitSubcommand.SHOW,
+                    FetchedBranchReference.PERSONAL_NOTES.file_at(path=path),
                 )
                 + "\n"
             )
@@ -567,7 +571,11 @@ class PlanHandover:
                 in held_plans
             ):
                 raise PlanAlreadyTrackedError(plan_identifier=plan.identifier)
-        read_at = checkout.run_git("rev-parse", FetchedBranchReference.PERSONAL_NOTES)
+        read_at = GitCommit(
+            object_hash=checkout.run_git(
+                GitSubcommand.REVISION_PARSE, FetchedBranchReference.PERSONAL_NOTES
+            )
+        )
         checkout_repository = Repository.from_configured_remote(
             git=GitCommandRunner(working_directory=project_root)
         )
@@ -632,14 +640,17 @@ class PlanHandover:
         """
         checkout = ProjectCheckout(project_root=project_root)
         checkout.fetch_notes_branch()
-        last_commit = checkout.run_git(
-            "rev-parse", FetchedBranchReference.PERSONAL_NOTES
+        last_commit = GitCommit(
+            object_hash=checkout.run_git(
+                GitSubcommand.REVISION_PARSE, FetchedBranchReference.PERSONAL_NOTES
+            )
         )
         removed = {plan.identifier for plan in self.plans}
         staying = [
             PlanManifest.from_yaml(
                 text=checkout.run_git(
-                    "show", FetchedBranchReference.PERSONAL_NOTES.file_at(path=path)
+                    GitSubcommand.SHOW,
+                    FetchedBranchReference.PERSONAL_NOTES.file_at(path=path),
                 )
             )
             for path in checkout.notes_branch_paths(directory=ProjectLocation.PLANS)
@@ -697,7 +708,7 @@ class PlanHandover:
                 ]
                 if ManifestKey.HANDED_OVER.key
                 not in PlanManifest.from_yaml(
-                    text=checkout.run_git("show", f"{last_commit}:{path}")
+                    text=checkout.run_git(GitSubcommand.SHOW, f"{last_commit}:{path}")
                 ).content
             ),
             repository_address=CredentialRedaction.from_environment().redacted_command(

@@ -94,7 +94,9 @@ def _parse_arguments(argv: list[str] | None) -> argparse.Namespace:
     :param argv: The arguments to parse, defaulting to the process's own.
     :return: The parsed arguments.
     """
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     parser.add_argument("--project-root", type=Path, default=Path.cwd())
     parser.add_argument("--remote", default="origin", help="the fork's remote")
     commands = parser.add_subparsers(dest="command", required=True)

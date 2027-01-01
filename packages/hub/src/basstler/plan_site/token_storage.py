@@ -2,7 +2,8 @@
 Prove the plan site's token by starting the site's build with it, then store it in every
 repository the site publishes.
 
-Usage:
+Usage::
+
     "${BASSTLER_PYTHON}" -m basstler.plan_site.token_storage
 
 It asks for the token at a hidden terminal prompt and stores it with the user's ``gh``.
@@ -13,12 +14,13 @@ from __future__ import annotations
 import os
 import shutil
 import subprocess
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from cyclopts import App
+from krrood.patterns.interface import Interface
 
 from basstler.git.remote import Remote
 from basstler.git.commands import GitCommandRunner
@@ -47,7 +49,7 @@ This module's logger, which is also what its command prints through.
 # %% storing the secret
 
 
-class SecretStore(ABC):
+class SecretStore(Interface):
     """
     Where a repository's Actions secrets are set.
     """
