@@ -925,6 +925,23 @@ def test_a_lock_its_holder_cannot_be_named_in_is_given_back(
     assert not install_lock(entry_point_repository).exists()
 
 
+def test_a_shell_that_overwrites_no_file_takes_the_lock_and_names_itself(
+    entry_point_repository: ScratchRepository,
+):
+    """
+    Skills source the configuration in the session's shell, which may set ``noclobber``.
+    """
+    lock = install_lock(entry_point_repository)
+    assert not lock.exists()
+
+    process_identifier = entry_point_repository.configuration_output(
+        command=f"set -o noclobber && {ShellConfigurationFunction.ACQUIRE_INSTALL_LOCK} "
+        """&& printf '%s\\n' "$$\""""
+    )
+
+    assert TextFile(path=lock / "pid").read() == process_identifier
+
+
 def test_a_lock_another_process_takes_at_the_same_moment_stays_its_own(
     entry_point_repository: ScratchRepository,
     stub_bin: ExecutableStubDirectory,

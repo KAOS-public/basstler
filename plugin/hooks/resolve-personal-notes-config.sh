@@ -1779,7 +1779,7 @@ acquire_basstler_install_lock() {
     sleep 1
     waited=$((waited + 1))
   done
-  if ! printf '%s\n' "$$" 2>/dev/null > "${BASSTLER_INSTALL_MARKER}"; then
+  if ! printf '%s\n' "$$" 2>/dev/null >| "${BASSTLER_INSTALL_MARKER}"; then
     release_basstler_install_lock
     BASSTLER_PACKAGE_STATE=lock-unavailable
     return 1
@@ -1788,11 +1788,12 @@ acquire_basstler_install_lock() {
 
 # claim_made_install_lock: makes BASSTLER_INSTALL_MARKER in the lock mkdir said it made,
 # which only one process can: uutils' mkdir before 0.13, as on Ubuntu 26.04, also says so
-# of a directory another process made meanwhile. Fails where another process made the
-# marker or gave the lock back; where nobody can make it, writing to it fails next.
+# of a directory another process made meanwhile. Where it fails, a lock nobody has claimed
+# is removed, to be made again.
 claim_made_install_lock() {
   (set -o noclobber; : > "${BASSTLER_INSTALL_MARKER}") 2>/dev/null && return
-  [ -d "${BASSTLER_INSTALL_LOCK}" ] && [ ! -e "${BASSTLER_INSTALL_MARKER}" ]
+  rmdir "${BASSTLER_INSTALL_LOCK}" 2>/dev/null
+  return 1
 }
 
 # basstler_install_lock_is_stale: whether whoever took the held lock is gone: the

@@ -302,6 +302,22 @@ def test_no_install_can_begin_while_an_environment_is_removed(
     assert taken_meanwhile == [False]
 
 
+def test_the_lock_names_its_holder_where_bash_overwrites_no_file(
+    environment: PackageEnvironment, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    An exported ``SHELLOPTS`` sets ``noclobber`` in every bash started.
+    """
+    monkeypatch.setenv("SHELLOPTS", "noclobber")
+    assert not environment.install_lock.directory.exists()
+
+    with environment.install_lock.attempt() as is_taken:
+        holder = TextFile(path=environment.install_lock.holder_record).read()
+
+    assert is_taken
+    assert holder.strip().isdigit()
+
+
 def test_a_lock_that_cannot_be_taken_is_raised(
     environment: PackageEnvironment, project: Path
 ):
