@@ -12,22 +12,22 @@ import os
 import subprocess
 import tempfile
 from collections.abc import Collection, Mapping
+from contextlib import nullcontext
 from dataclasses import dataclass, replace
 from datetime import timedelta
 from enum import IntEnum, StrEnum
-from functools import cached_property
 from pathlib import Path, PurePath, PurePosixPath
 from typing import IO, Self
 
-from basstler.class_property import classproperty
 from basstler.credential_redaction import CredentialRedaction
+from basstler.class_property import classproperty
 from basstler.environment import GitCheckoutVariable
+from basstler.git.environment import GitBasstlerVariable, GitVariable
 from basstler.exceptions import ExternalCallFailed, UnresolvableReferenceError
 from basstler.exit_codes import CommandFailure, ExitCode, StackExitCode
 from basstler.git.command_options import GitCommandSetting, GitOption
 from basstler.git.command_output import CommandOutputFile
 from basstler.git.commit import GitCommit
-from basstler.git.environment import GitBasstlerVariable, GitVariable
 from basstler.git.exceptions import SettingKeyWithEqualsSign
 from basstler.git.locations import (
     CommitScratchFile,
@@ -40,7 +40,6 @@ from basstler.git.remote_traffic import (
     PipedRemoteTraffic,
     RemoteTraffic,
 )
-from basstler.git.unattended_ssh import UnattendedSSH
 from basstler.interruption import InterruptibleThreads
 from basstler.locations import RepositoryStateFile
 from basstler.network_timeout import NETWORK_TIMEOUT
@@ -508,7 +507,8 @@ class GitCommandRunner:
     is_attended: bool = True
     """
     Whether somebody is there to answer what git or a program it starts asks; where
-    nobody is, a command lacking a user name or a password fails at once and says so.
+    nobody is, neither has an input, a terminal or a window to ask in, so a command that
+    lacks a user name or a password fails at once and says so.
     """
 
     @classmethod
@@ -575,8 +575,18 @@ class GitCommandRunner:
         talks_to_remote = self._subcommand(arguments=arguments) in set(RemoteSubcommand)
         has_no_limit = self.silence_limit is None and self.network_time_limit is None
         if not talks_to_remote or has_no_limit:
-            process = self._start(*arguments, environment=variables)
-            output, error_output = process.communicate()
+            process = self._start(
+                *arguments,
+                environment=variables,
+                has_own_session=not self.is_attended,
+            )
+            # Ctrl-C reaches only the commands of this program's own session.
+            with (
+                nullcontext()
+                if self.is_attended
+                else StoppedProcessTree(process=process)
+            ):
+                output, error_output = process.communicate()
             return GitCommandResult.of_exited_process(
                 arguments=arguments,
                 exit_status=process.returncode,
@@ -634,21 +644,16 @@ class GitCommandRunner:
             variables.pop(GitCheckoutVariable.INDEX_FILE, None)
         return variables
 
-    @cached_property
+    @property
     def _unattended_environment(self) -> dict[str, str]:
         """
-        What keeps git, ssh and Git Credential Manager from asking anything.
+        What keeps git, ssh and Git Credential Manager from opening a window to ask in.
         """
-        attended = replace(self, is_attended=True)
-        ssh = UnattendedSSH(
-            configured_command=attended.attempt("config", "core.sshCommand").output
-        )
         return {
             GitVariable.TERMINAL_PROMPT: "0",
             GitVariable.ASKPASS: "",
             GitVariable.SSH_ASKPASS_USE: "never",
             GitVariable.CREDENTIAL_MANAGER_QUESTIONS: "never",
-            **ssh.variables(environment=os.environ),
         }
 
     def _start(
@@ -680,6 +685,7 @@ class GitCommandRunner:
         return subprocess.Popen(
             ["git", *arguments],
             cwd=self.working_directory,
+            stdin=None if self.is_attended else subprocess.DEVNULL,
             stdout=output,
             stderr=error_output,
             encoding=UTF_8,

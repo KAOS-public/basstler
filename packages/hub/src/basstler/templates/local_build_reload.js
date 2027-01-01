@@ -8,24 +8,16 @@
   var progress = document.querySelector("[{{ local_build_attribute.PROGRESS }}]");
   var pollMilliseconds = Number(form.getAttribute("{{ local_build_attribute.POLL_MILLISECONDS }}"));
 
+  var alert = form.querySelector("[{{ local_build_attribute.REBUILD_FAILURE }}]");
+
   function showFailure(failure) {
     var note = form.querySelector("[{{ local_build_attribute.REBUILDING_NOTE }}]");
-    var alert = form.querySelector("[{{ local_build_attribute.REBUILD_FAILURE }}]");
     var earlier = form.querySelector("[{{ local_build_attribute.EARLIER_FAILURE }}]");
     note.hidden = true;
     if (earlier) {
       earlier.hidden = true;
     }
-    var failedStep = alert.querySelector("[{{ local_build_attribute.FAILED_STEP }}]");
-    if (failedStep) {
-      var lines = failure.split("\n");
-      failedStep.textContent = lines[0].replace(/:$/, "");
-      var detail = alert.querySelector("[{{ local_build_attribute.FAILURE_DETAIL }}]");
-      detail.textContent = lines.slice(1).join("\n");
-      detail.parentElement.hidden = lines.length === 1;
-    } else {
-      alert.textContent += failure;
-    }
+    alert.textContent += failure;
     alert.hidden = false;
   }
 
@@ -57,7 +49,8 @@
           return;
         }
         if (state && !state["{{ build_state_field.REBUILDING }}"]) {
-          if (!servedBuild) {
+          // Only a page with a place for it can say what failed without being loaded again.
+          if (!alert) {
             window.location.reload();
             return;
           }

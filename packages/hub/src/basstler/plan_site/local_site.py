@@ -9,11 +9,11 @@ import os
 import threading
 from abc import ABC, abstractmethod
 from collections.abc import Callable
+from types import TracebackType
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from enum import StrEnum
 from pathlib import Path
-from types import TracebackType
 from typing import Any
 
 from basstler.directory_tree import DirectoryTree
@@ -67,22 +67,13 @@ class LocalBuildAttribute(StrEnum):
 
     REBUILD_FAILURE = "data-rebuild-failure"
     """
-    On the hidden alert a page fills with why the rebuild it waited for failed.
+    On the alert saying why the rebuild a page waited for failed: a hidden one that the
+    page fills, or one it is loaded again with.
     """
 
     PROGRESS = "data-build-progress"
     """
     On what shows how far the running build is, whose value is where the page reads it.
-    """
-
-    FAILED_STEP = "data-failed-step"
-    """
-    On what a page fills with the first line of a failure.
-    """
-
-    FAILURE_DETAIL = "data-failure-detail"
-    """
-    On what a page fills with the rest of it.
     """
 
 
@@ -153,6 +144,23 @@ class SiteBuild(ABC):
         """
 
 
+@dataclass(frozen=True, kw_only=True)
+class DailyRequestCheck:
+    """
+    Whether a build that is due can be asked for.
+    """
+
+    is_possible: bool
+    """
+    Whether it has what it needs.
+    """
+
+    problem: str | None = None
+    """
+    Why nobody could find out, ``None`` when somebody did.
+    """
+
+
 class DailyRequest(ABC):
     """
     Asks for :attr:`LocalSite.requested_build` once a day, when nobody did.
@@ -174,9 +182,12 @@ class DailyRequest(ABC):
         """
 
     @abstractmethod
-    def can_be_met(self) -> bool:
+    def check(self, *, now: datetime) -> DailyRequestCheck:
         """
-        :return: Whether the build has what it needs, which may take a while to find out.
+        Find out whether the build has what it needs, which may take a while.
+
+        :param now: The moment.
+        :return: What was found; the request is due again some time after a problem.
         """
 
 
@@ -456,12 +467,19 @@ class LocalSite:
 
     def open_due_request(self) -> None:
         """
-        :meth:`open_request` when :attr:`daily_request` is due and can be met.
+        :meth:`open_request` when :attr:`daily_request` is due and possible; a problem
+        finding that out is shown as a failure of it, until it is due again.
         """
         if not self.is_day_due:
             return
-        self.daily_request.note_asked(now=self.clock())
-        if self.daily_request.can_be_met():
+        now = self.clock()
+        check = self.daily_request.check(now=now)
+        with self.state_lock:
+            self.refresh_failure = check.problem
+        if check.problem is not None:
+            return
+        self.daily_request.note_asked(now=now)
+        if check.is_possible:
             self.open_request()
 
     def rebuild(self) -> None:

@@ -51,9 +51,19 @@ class PrivateDayAttribute(StrEnum):
     On the line of an answer that was given already, naming the answer.
     """
 
+    STANDING_WORK = "data-standing-work"
+    """
+    On the same line, naming the work of the task it is about.
+    """
+
     REMARKS = "data-remarks"
     """
     On the field for a remark, which stays for the next one, naming their collection.
+    """
+
+    DAY_TEXT = "data-day-text"
+    """
+    On the heading of the day, holding its day as the heading names it.
     """
 
     LIST_DAY = "data-list-day"

@@ -15,16 +15,18 @@ from pathlib import Path
 
 from basstler.git.commit import GitCommit
 from basstler.github.account import GitHubAccount
-from basstler.github.constants import MergeableState
 from basstler.github.issue import DatedIssue
 from basstler.github.pull_request_source import PullRequestSource
 from basstler.github.pull_request_state import LivePullRequests, PullRequestRecord
+from basstler.github.constants import MergeableState
+from basstler.recommender.seen_pull_request import SeenPullRequest
+from basstler.github.rest_models import WrittenReviewComment
 from basstler.github.repository import (
     IssueReference,
     PullRequestReference,
     Repository,
 )
-from basstler.github.rest_models import WrittenReviewComment
+from basstler.recommender.owner_identity import MergeCredit, OwnerIdentity
 from basstler.plan.dependencies import (
     DependencyReference,
     ItemReference,
@@ -68,11 +70,9 @@ from basstler.recommender.observations import (
     RepositoryListing,
     SentReview,
 )
-from basstler.recommender.owner_identity import MergeCredit, OwnerIdentity
 from basstler.recommender.owner_settings import OwnerSettings
 from basstler.recommender.priority_issue import PriorityIssue
 from basstler.recommender.private_inputs import SetAsideReason
-from basstler.recommender.seen_pull_request import SeenPullRequest
 from basstler.recommender.shown_days import ShownDays
 from basstler.recommender.work_reference import WorkReference, WorkReferenceText
 from basstler.recommender.work_task import TaskKind
@@ -152,7 +152,6 @@ class SourceLook:
             self.copy_by_repository[repository] = (
                 copy if fetched.succeeded or copy.was_ever_fetched else None
             )
-            self.progress.advance()
         return self.copy_by_repository[repository]
 
     def record(self, *, name: str, problem: str | None) -> None:

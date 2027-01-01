@@ -201,6 +201,16 @@ class PrivateDay(ValidatedJSONModel):
             yield from self.list_reasons.answer_groups
         yield from self.answered_earlier
 
+    def work_answered_by(self, *, answer: OfferedAnswer) -> str | None:
+        """
+        :param answer: An answer.
+        :return: The work of the day's task it is about, as a private file names it,
+            ``None`` when it is about something else.
+        """
+        return next(
+            (task.written_name for task in self.tasks if answer in task.answers), None
+        )
+
     def following(self, *, answered: Iterable[tuple[OfferedAnswer, ...]]) -> Self:
         """
         :param answered: The answers an earlier page of the same day offered about each

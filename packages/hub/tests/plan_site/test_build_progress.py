@@ -108,7 +108,7 @@ def test_every_change_is_told_once():
     ("step", "measure"),
     [
         (StepProgress(description="Kneading"), ""),
-        (StepProgress(description="Kneading", done_count=4), "4"),
+        (StepProgress(description="Kneading", done_count=4), "4 found"),
         (StepProgress(description="Kneading", total_count=9), "0 of 9"),
         (StepProgress(description="Kneading", seconds=3.14), "3.1 s"),
         (
@@ -169,7 +169,7 @@ def test_output_that_is_no_terminal_gets_plain_lines(
     printed = capsys.readouterr()
 
     assert isinstance(reader, StepLines)
-    assert printed.out == f"{BuildStep.LIST_REPOSITORIES}: 3, 2.0 s\n"
+    assert printed.out == f"{BuildStep.LIST_REPOSITORIES}: 3 found, 2.0 s\n"
     assert printed.err == f"{UNREAD.sentence}\nno space left\n"
 
 
@@ -227,7 +227,7 @@ def test_a_terminal_gets_a_bar_for_each_step(terminal: TerminalStream):
 
     assert isinstance(reader, StepBars)
     assert lines == [
-        f"{BuildStep.LIST_REPOSITORIES} 3, 2.0 s",
+        f"{BuildStep.LIST_REPOSITORIES} 3 found, 2.0 s",
         f"{BuildStep.FETCH_PLANS} 2 of 3",
     ]
 

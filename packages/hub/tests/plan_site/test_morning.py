@@ -47,6 +47,7 @@ from basstler.plan_site.private_day.day_chooser import RefreshedDayChooser
 from basstler.plan_site.private_day.private_day import PrivateDay
 from basstler.plan_site.private_day.private_day_panel import PrivateDayAttribute
 from basstler.plan_site.private_day.private_place import PrivateDayFolder
+from basstler.plan_site.private_day.private_task import PrivateTask
 from basstler.plan_site.private_day.task_actions import QuietLabel
 from basstler.plan_site.recommender_command import recommender_app
 from basstler.recommender.exceptions import PrivateFolderMissing
@@ -56,6 +57,7 @@ from basstler.recommender.locations import (
     RecommenderProjectLocation,
 )
 from basstler.recommender.observations import Observations
+from basstler.recommender.page_document import PageCollection
 from basstler.recommender.page_words import WORDS_BY_NO_ANSWER_REASON
 from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.recommender.private_files import AnsweredFiles
@@ -76,6 +78,7 @@ from basstler_testing.constants.site import SiteSampleText
 from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
 from basstler_testing.manifest_builders import manifest_item, minimal_plan
 from basstler_testing.password_wanting_server import PasswordWantingServer
+from basstler_testing.password_window import PasswordWindow
 from basstler_testing.recorded_pull_requests import RecordedPullRequestSource
 
 from .work_observation.dated_repository import DatedRepository
@@ -794,12 +797,16 @@ def locked_repository(
     """
     The repository git is asked for a password for, in the gardener's world.
     """
+    window = PasswordWindow.put_in_place(
+        folder=published_garden.folder, monkeypatch=monkeypatch
+    )
     clone_url = LOCKED.clone_url_under(root=published_garden.remote_root.as_posix())
     with PasswordWantingServer.answering() as server:
         monkeypatch.setenv("GIT_CONFIG_COUNT", "1")
         monkeypatch.setenv("GIT_CONFIG_KEY_0", f"url.{server.address}/.insteadOf")
         monkeypatch.setenv("GIT_CONFIG_VALUE_0", clone_url)
         yield LOCKED
+    assert not window.was_opened
 
 
 def test_a_morning_tells_each_step_and_goes_on_without_what_wants_a_password(
@@ -957,3 +964,168 @@ def test_without_a_time_zone_the_day_begins_where_the_computer_is(
     replace(published_garden.morning, made_at=late).run()
 
     assert published_garden.place.read_day().day == (late + timedelta(days=1)).date()
+
+
+# %% answers given while the next day is made
+
+
+@dataclass(frozen=True, kw_only=True)
+class NextMorning:
+    """
+    The gardener's second morning, on whose page of the day before somebody presses.
+    """
+
+    garden: GardenMorning
+    """
+    The gardener's world after the first morning.
+    """
+
+    made_at: datetime = MADE_AT + timedelta(days=1)
+    """
+    When it runs.
+    """
+
+    def run(self) -> None:
+        """
+        Make the second day.
+        """
+        replace(self.garden.morning, made_at=self.made_at).run()
+
+    def press_later(
+        self, *, task: PrivateTask, undone: bool = False, made_ago: timedelta
+    ) -> None:
+        """
+        :param task: A task of the first day.
+        :param undone: Whether Undo is pressed instead.
+        :param made_ago: How long after the second morning began, before it if negative.
+        """
+        [later] = [
+            answer for answer in task.answers if answer.label == QuietLabel.LATER
+        ]
+        line = self.desk(since=made_ago).take(
+            posted=PostedAnswer(answer=later.identifier, undone=undone)
+        )
+        assert line is not None
+
+    def desk(self, *, since: timedelta = timedelta()) -> AnswerDesk:
+        """
+        :param since: How long after the second morning began.
+        :return: What takes the answers then.
+        """
+        return AnswerDesk(place=self.garden.place, clock=lambda: self.made_at + since)
+
+
+@pytest.fixture
+def next_morning(published_garden: GardenMorning) -> NextMorning:
+    """
+    The second morning, before it runs.
+    """
+    published_garden.morning.run()
+    return NextMorning(garden=published_garden)
+
+
+def during_judging(monkeypatch: pytest.MonkeyPatch, press: Callable[[], None]) -> None:
+    """
+    :param press: What somebody does while new work is judged.
+    """
+    monkeypatch.setattr(Morning, "_judge_new_work", lambda self, *, site: press())
+
+
+def test_an_answer_given_while_the_next_day_is_made_holds_on_it(
+    next_morning: NextMorning, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    Though its button belongs to the day before.
+    """
+    place = next_morning.garden.place
+    put_off = place.read_day().today[0]
+    minute = timedelta(minutes=1)
+    during_judging(
+        monkeypatch, lambda: next_morning.press_later(task=put_off, made_ago=minute)
+    )
+
+    next_morning.run()
+
+    day = place.read_day()
+    assert day.day == next_morning.made_at.date()
+    assert put_off.full_title not in titles_of(day)
+    [standing] = next_morning.desk().standing_answers
+    assert standing.work == put_off.written_name
+    assert put_off.full_title not in next_morning.garden.page
+
+
+def test_undo_while_the_next_day_is_made_holds_on_it(
+    next_morning: NextMorning, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    Of an answer given the day before, which the morning had collected already.
+    """
+    place = next_morning.garden.place
+    put_off = place.read_day().today[0]
+    next_morning.press_later(task=put_off, made_ago=-timedelta(hours=1))
+    assert RefreshedDayChooser(place=place).choose()
+    during_judging(
+        monkeypatch,
+        lambda: next_morning.press_later(
+            task=put_off, undone=True, made_ago=timedelta(minutes=1)
+        ),
+    )
+
+    next_morning.run()
+
+    assert put_off.full_title in titles_of(place.read_day())
+    assert next_morning.desk().standing_answers == ()
+
+
+@pytest.mark.parametrize("is_undone", [False, True])
+def test_an_answer_on_a_page_of_the_day_before_holds_once_the_new_day_is_there(
+    next_morning: NextMorning, is_undone: bool
+):
+    """
+    Until that page is loaded again, its buttons still work.
+    """
+    place = next_morning.garden.place
+    put_off = place.read_day().today[0]
+    next_morning.run()
+    next_morning.press_later(task=put_off, made_ago=timedelta(minutes=1))
+    if is_undone:
+        next_morning.press_later(
+            task=put_off, made_ago=timedelta(minutes=2), undone=True
+        )
+
+    assert RefreshedDayChooser(place=place).choose()
+
+    assert (put_off.full_title in titles_of(place.read_day())) is is_undone
+    standing = next_morning.desk().standing_answers
+    assert [answer.work for answer in standing] == (
+        [] if is_undone else [put_off.written_name]
+    )
+
+
+def test_an_answer_the_day_before_had_is_not_shown_as_todays(
+    next_morning: NextMorning,
+):
+    """
+    The morning collected it.
+    """
+    put_off = next_morning.garden.place.read_day().today[0]
+    next_morning.press_later(task=put_off, made_ago=-timedelta(hours=1))
+
+    next_morning.run()
+
+    assert next_morning.desk().standing_answers == ()
+
+
+def test_a_morning_keeps_every_answer_stored(next_morning: NextMorning):
+    """
+    They are all there is to take one back with.
+    """
+    put_off = next_morning.garden.place.read_day().today[0]
+    next_morning.press_later(task=put_off, made_ago=-timedelta(hours=1))
+    folder = next_morning.garden.place.documents_folder / PageCollection.FEEDBACK
+    before = {file.name: file.read_bytes() for file in folder.iterdir()}
+
+    next_morning.run()
+
+    assert before
+    assert {file.name: file.read_bytes() for file in folder.iterdir()} == before

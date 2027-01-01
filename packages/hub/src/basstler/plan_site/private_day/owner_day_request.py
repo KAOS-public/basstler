@@ -5,10 +5,10 @@ Asking once a day for the owner's day, so that nobody has to press Refresh for i
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 from basstler.plan_site.local_repositories import RepositorySelection
-from basstler.plan_site.local_site import DailyRequest
+from basstler.plan_site.local_site import DailyRequest, DailyRequestCheck
 from basstler.plan_site.morning_settings import MorningSettings
 from basstler.plan_site.private_day.owner_policy import OwnerPolicy
 from basstler.plan_site.private_day.private_place import PrivateDayFolder
@@ -35,9 +35,21 @@ class OwnerDayRequest(DailyRequest):
     The owner's day a build was last asked for on, ``None`` before the first time.
     """
 
+    retry_after: timedelta = timedelta(minutes=5)
+    """
+    How long after a :meth:`check` that failed the day is due again.
+    """
+
+    unknown_at: datetime | None = field(default=None, init=False)
+    """
+    When the last :meth:`check` failed, ``None`` when it did not.
+    """
+
     def is_due(self, *, now: datetime) -> bool:
         today = self._day_at(now=now)
         if self.asked_on == today:
+            return False
+        if self.unknown_at is not None and now - self.unknown_at < self.retry_after:
             return False
         if self.selection.registry is None and not self._policy.own_file.exists():
             return False
@@ -47,12 +59,15 @@ class OwnerDayRequest(DailyRequest):
     def note_asked(self, *, now: datetime) -> None:
         self.asked_on = self._day_at(now=now)
 
-    def can_be_met(self) -> bool:
-        """
-        :raises RegistryUnreadableError: If only the registry may hold a policy and it
-            cannot be read.
-        """
-        return self._policy.own_file.exists() or self._policy.policy is not None
+    def check(self, *, now: datetime) -> DailyRequestCheck:
+        self.unknown_at = None
+        if self._policy.own_file.exists():
+            return DailyRequestCheck(is_possible=True)
+        reading = self.selection.read_policy_file()
+        if reading.problem is None:
+            return DailyRequestCheck(is_possible=reading.text is not None)
+        self.unknown_at = now
+        return DailyRequestCheck(is_possible=False, problem=str(reading.problem))
 
     @property
     def _policy(self) -> OwnerPolicy:

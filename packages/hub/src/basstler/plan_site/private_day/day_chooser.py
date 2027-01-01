@@ -8,9 +8,8 @@ from __future__ import annotations
 import hashlib
 import json
 import shutil
-import threading
 from abc import ABC, abstractmethod
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, replace
 from datetime import date
 from functools import cached_property
 from pathlib import Path
@@ -38,6 +37,7 @@ from basstler.recommender.page_documents import (
     QuestionAnswerDocument,
     QuestionDocument,
 )
+from basstler.recommender.page_export import PageExport
 from basstler.recommender.private_files import AnsweredFiles
 from basstler.recommender.shown_days import ShownDays, ShownEntry, ShownQuestion
 
@@ -152,9 +152,9 @@ class RefreshedDay:
         shutil.copyfile(files.daily_list, coming.place.list_file)
         shutil.copyfile(files.recommendations, coming.recommendations)
         shutil.copyfile(files.policy, coming.policy)
-        for answer in cls._task_answers_in(place=place):
-            if answer.document.last_change <= files.made_at:
-                coming.place.keep_answer(path=answer.path, answer=answer.document)
+        collected = files.export or PageExport()
+        for answer in cls._task_answers_in(documents=collected):
+            coming.place.keep_answer(path=answer.path, answer=answer.document)
         PrivateDayFolder.write_content(
             file=coming.folder / RefreshedDayLocation.MOMENT,
             content=RefreshMoment(made_at=files.made_at),
@@ -170,11 +170,11 @@ class RefreshedDay:
         """
         collected = {
             answer.path: answer.document
-            for answer in self._task_answers_in(place=self.place)
+            for answer in self._task_answers_in(documents=self.place.read_documents())
         }
         changed = (
             answer
-            for answer in self._task_answers_in(place=place)
+            for answer in self._task_answers_in(documents=place.read_documents())
             if answer.document != collected.get(answer.path)
             and not (answer.document.undone and answer.path not in collected)
         )
@@ -185,12 +185,11 @@ class RefreshedDay:
         )
 
     @staticmethod
-    def _task_answers_in(*, place: PrivateDayFolder) -> tuple[TaskAnswer, ...]:
+    def _task_answers_in(*, documents: PageExport) -> tuple[TaskAnswer, ...]:
         """
-        :param place: A private folder.
-        :return: Every answer to a task there, those taken back included.
+        :param documents: Questions and answers.
+        :return: Every answer to a task among them, those taken back included.
         """
-        documents = place.read_documents()
         questions = documents.every_document_in(
             collection=PageCollection.QUESTIONS, kind=QuestionDocument
         )
@@ -390,15 +389,8 @@ class RefreshedDayChooser(DayChooser):
     The owner's private folder.
     """
 
-    lock: threading.Lock = field(
-        default_factory=threading.Lock, init=False, compare=False, repr=False
-    )
-    """
-    Held while a day is chosen, so that an earlier one never replaces a later one.
-    """
-
     def choose(self) -> bool:
-        with self.lock:
+        with self.place.changing():
             refreshed = RefreshedDay.of_place(place=self.place)
             moment = refreshed.moment
             shown = self.place.read_day()
@@ -412,7 +404,7 @@ class RefreshedDayChooser(DayChooser):
                     answers=refreshed.answers_since(place=self.place),
                     scratch=Path(scratch),
                 ).day_files
-                # Making the day takes seconds, in which a Refresh may have ended.
+                # A Refresh of an earlier release does not wait for the place.
                 if files.private_day.day != shown.day or refreshed.moment != moment:
                     return False
                 KeptDay(files=files).keep_in(place=self.place)

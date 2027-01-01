@@ -9,13 +9,14 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field, replace
 from datetime import UTC, date, datetime
 from enum import StrEnum
-from itertools import count
+from itertools import chain, count
 from typing import Annotated
 
 from pydantic import Field
 
 from basstler.json_model import ValidatedJSONModel
 from basstler.plan_site.private_day.offered_answers import GivenAnswer, OfferedAnswer
+from basstler.plan_site.private_day.private_day import PrivateDay
 from basstler.plan_site.private_day.private_place import PrivateDayPlace
 from basstler.recommender.page_documents import HasAnswerTimes
 
@@ -78,6 +79,12 @@ class StandingAnswer:
     The line in place of what was answered.
     """
 
+    work: str | None = None
+    """
+    The work of the task it is about, as a private file names it, which only an answer
+    to the replaced day needs: the day's own buttons do not name that answer.
+    """
+
 
 # %% taking answers
 
@@ -85,7 +92,7 @@ class StandingAnswer:
 @dataclass(frozen=True, kw_only=True)
 class AnswerDesk:
     """
-    Stores the answers a day offers, and no other.
+    Stores the answers that the day and the one it replaced offer, and no other.
     """
 
     place: PrivateDayPlace
@@ -108,25 +115,56 @@ class AnswerDesk:
     @property
     def standing_answers(self) -> tuple[StandingAnswer, ...]:
         """
-        Each answer to the day that holds.
+        Each answer to the day that holds, after those to the day it replaced that came
+        too late to be collected for it.
         """
-        return tuple(
-            StandingAnswer(
-                answer=offered.identifier, line=offered.line_of(document=document)
+        replaced = self.place.read_replaced_day()
+        late = (
+            ()
+            if replaced is None
+            else (
+                StandingAnswer(
+                    answer=offered.identifier,
+                    line=offered.line_of(document=document),
+                    work=replaced.day.work_answered_by(answer=offered),
+                )
+                for offered, document in self._standing_answers_to(day=replaced.day)
+                if document.last_change > replaced.collected_at
             )
-            for group in (*self.answered_groups, *self._remarks())
-            for offered in group
-            if (document := self._standing_document(offered=offered)) is not None
         )
+        day = self.place.read_day()
+        given = () if day is None else self._standing_answers_to(day=day)
+        return (
+            *late,
+            *(
+                StandingAnswer(
+                    answer=offered.identifier, line=offered.line_of(document=document)
+                )
+                for offered, document in given
+            ),
+        )
+
+    def _standing_answers_to(
+        self, *, day: PrivateDay
+    ) -> Iterator[tuple[OfferedAnswer, HasAnswerTimes]]:
+        """
+        :param day: A day.
+        :return: Each answer to it that holds, with what it is stored as.
+        """
+        for offered in chain.from_iterable(self._groups_of(day=day)):
+            document = self._standing_document(offered=offered)
+            if document is not None:
+                yield offered, document
 
     @property
     def answered_groups(self) -> tuple[tuple[OfferedAnswer, ...], ...]:
         """
         The answers the day offers about each thing one of them was given to.
         """
+        day = self.place.read_day()
         return tuple(
             group
-            for group in self._answer_groups()
+            for group in (() if day is None else day.answer_groups)
             if any(
                 self._standing_document(offered=offered) is not None
                 for offered in group
@@ -136,14 +174,14 @@ class AnswerDesk:
     def take(self, *, posted: PostedAnswer) -> str | None:
         """
         :param posted: A press of a button.
-        :return: The line to show once the answer is stored, ``None`` when the day does
-            not offer it, it lacks something or is not there to take back.
+        :return: The line to show once the answer is stored, ``None`` when no day
+            offers it, it lacks something or is not there to take back.
         """
         with self.lock:
             found = next(
                 (
                     (offered, group)
-                    for group in (*self._answer_groups(), *self._remarks())
+                    for group in self._answer_groups()
                     for offered in group
                     if offered.identifier == posted.answer
                 ),
@@ -217,24 +255,28 @@ class AnswerDesk:
             return None
         return stored
 
-    def _remarks(self) -> Iterator[tuple[OfferedAnswer, ...]]:
+    def _answer_groups(self) -> Iterator[tuple[OfferedAnswer, ...]]:
         """
-        :return: Each remark the day was given, then the next one it takes.
+        :return: The answers of the day and of the one it replaced, those about one
+            thing together; none before the first day.
         """
         day = self.place.read_day()
-        if day is None or day.list_reasons is None:
+        if day is not None:
+            yield from self._groups_of(day=day)
+        replaced = self.place.read_replaced_day()
+        if replaced is not None:
+            yield from self._groups_of(day=replaced.day)
+
+    def _groups_of(self, *, day: PrivateDay) -> Iterator[tuple[OfferedAnswer, ...]]:
+        """
+        :param day: A day.
+        :return: Its answers, then each remark it was given and the next one it takes.
+        """
+        yield from day.answer_groups
+        if day.list_reasons is None:
             return
         for number in count(1):
             remark = day.list_reasons.remark.numbered(number=number)
             yield (remark,)
             if not self.place.read_answer(path=remark.path, kind=remark.document_kind):
                 return
-
-    def _answer_groups(self) -> Iterator[tuple[OfferedAnswer, ...]]:
-        """
-        :return: The answers of the day, those about one thing together; none before
-            the first day.
-        """
-        day = self.place.read_day()
-        if day is not None:
-            yield from day.answer_groups

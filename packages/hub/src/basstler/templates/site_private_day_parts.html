@@ -120,7 +120,7 @@
 {% macro private_today(private_day) %}
 {{ today_mark.START | safe }}
   <aside class="today" aria-labelledby="today-heading">
-    <h2 id="today-heading">Today, {{ private_day.day_text }}</h2>
+    <h2 id="today-heading" {{ private_day_attribute.DAY_TEXT }}="{{ private_day.day_text }}">Today, {{ private_day.day_text }}</h2>
     <p hidden class="old-day" role="status" {{ private_day_attribute.LIST_DAY }}="{{ private_day.day }}">This list is from {{ private_day.day_text }}.{% if private_day.are_answers_kept %} Press Refresh.{% endif %}</p>
     <p class="meta-line mono">{% if private_day.done_points %}{{ "%g" | format(private_day.done_points) }} done and {{ private_day.points }} listed of{% else %}{{ private_day.points }} /{% endif %} {{ private_day.most_points }} points</p>
     {% if private_day.today %}

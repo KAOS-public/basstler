@@ -14,7 +14,10 @@ from basstler.plan_site.daily_page.facts import PageFacts
 from basstler.plan_site.daily_page.questions_section import QuestionSubject
 from basstler.plan_site.private_day.answer_desk import AnswerDesk
 from basstler.plan_site.private_day.private_day import PrivateDay, PrivateDayMaker
-from basstler.plan_site.private_day.private_place import PrivateDayFolder
+from basstler.plan_site.private_day.private_place import (
+    PrivateDayFolder,
+    ReplacedDay,
+)
 from basstler.plan_site.private_day.private_task import PrivateTask
 from basstler.plan_site.private_day.task_actions import QuestionToAnswer
 from basstler.plan_site.private_ranking_command import PrivateRankingSettings
@@ -151,7 +154,8 @@ class KeptDay:
         """
         Store the day and its questions, and note what it shows.
 
-        What was answered on an earlier page of the same day can still be taken back.
+        What was answered on an earlier page of the same day can still be taken back,
+        and the buttons of the day before still work.
 
         :param place: The owner's private folder.
         """
@@ -163,6 +167,11 @@ class KeptDay:
         day = self.files.private_day
         if shown_before is not None and shown_before.day == day.day:
             day = day.following(answered=AnswerDesk(place=place).answered_groups)
+        elif shown_before is not None:
+            place.write_replaced_day(
+                replaced=ReplacedDay(day=shown_before, collected_at=self.files.made_at),
+                replaced_by=day.day,
+            )
         place.write_day(day=day)
 
     @cached_property

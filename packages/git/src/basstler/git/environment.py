@@ -105,17 +105,6 @@ class GitVariable(EnvironmentVariable):
     The program git asks for a user name or a password with, none at all when empty.
     """
 
-    SSH_COMMAND = "GIT_SSH_COMMAND"
-    """
-    The shell command git connects over ssh with, before ``core.sshCommand`` and
-    :attr:`SSH_PROGRAM`.
-    """
-
-    SSH_PROGRAM = "GIT_SSH"
-    """
-    The program git connects over ssh with, given no option of the user's.
-    """
-
     SSH_ASKPASS_USE = "SSH_ASKPASS_REQUIRE"
     """
     Set to ``never`` to have ssh open no window asking for a passphrase.

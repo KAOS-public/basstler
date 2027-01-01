@@ -156,7 +156,7 @@ class SubprocessSiteBuild(SiteBuild):
 
         :param command: The command that builds.
         :param environment: The environment it runs in.
-        :return: The build, whose output is without those states.
+        :return: The build.
         """
         printed = []
         # In a file: nobody reads a second pipe while the first is followed.
@@ -169,9 +169,9 @@ class SubprocessSiteBuild(SiteBuild):
                 env=environment,
             ) as process:
                 for line in process.stdout:
+                    printed.append(line)
                     progress = ProgressLines().progress_in(line=line)
                     if progress is None:
-                        printed.append(line)
                         continue
                     for reader in self.progress_readers:
                         reader.show(progress=progress)

@@ -15,18 +15,17 @@ from functools import cached_property
 from pathlib import Path
 from string import punctuation
 from typing import Annotated, Any, Self
-
 import pydantic
 from pydantic import AfterValidator, ConfigDict, Field, Json, TypeAdapter
 
 from basstler.class_property import classproperty
 from basstler.github.issue import Issue
 from basstler.github.label import RepositoryLabel
-from basstler.github.repository import HasRepository, IssueReference
 from basstler.github.tooling_labels import GitHubLabel
 from basstler.github.web_url import AbsentAsEmpty
 from basstler.github.wire_form import WireForm
 from basstler.plan.dependencies import ItemReference, PlanReference
+from basstler.github.repository import HasRepository, IssueReference
 from basstler.plan.tracking_issue import NewPlanTrackingIssue, PlanTrackingPost
 from basstler.plan.work_classification import WorkKind
 from basstler.recommender.exceptions import (

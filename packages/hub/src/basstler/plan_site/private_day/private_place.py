@@ -6,12 +6,17 @@ from __future__ import annotations
 
 import json
 from abc import ABC, abstractmethod
+from contextlib import AbstractContextManager
 from dataclasses import dataclass, field
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Self
 
+from pydantic import AwareDatetime
+
 from basstler.json_model import ValidatedJSONModel
 from basstler.plan_site.locations import PrivateFolderLocation
+from basstler.plan_site.private_day.folder_lock import FolderLock
 from basstler.plan_site.private_day.private_day import PrivateDay
 from basstler.recommender.exceptions import PrivateFolderMissing
 from basstler.recommender.page_document import PageDocumentPath
@@ -32,6 +37,13 @@ class PrivateDayPlace(ABC):
         """
         :return: The day last made, ``None`` before the first and when only a release
             with another shape of it made one.
+        """
+
+    @abstractmethod
+    def read_replaced_day(self) -> ReplacedDay | None:
+        """
+        :return: The day of an earlier date that the day took the place of, ``None``
+            when that cannot be known.
         """
 
     @abstractmethod
@@ -90,6 +102,44 @@ class WrittenDay(ValidatedJSONModel):
         return PrivateDay.from_json(data=self.day_content)
 
 
+@dataclass(frozen=True, kw_only=True)
+class ReplacedDay:
+    """
+    A day after one of a later date took its place.
+    """
+
+    day: PrivateDay
+    """
+    The day.
+    """
+
+    collected_at: datetime
+    """
+    When its answers were collected for the later one, which knows none given after.
+    """
+
+
+class WrittenReplacedDay(ValidatedJSONModel):
+    """
+    A replaced day as its file holds it.
+    """
+
+    written_day: WrittenDay
+    """
+    The day.
+    """
+
+    collected_at: AwareDatetime
+    """
+    :attr:`ReplacedDay.collected_at`.
+    """
+
+    replaced_by: date
+    """
+    The date of the day that took its place.
+    """
+
+
 # %% a folder
 
 
@@ -124,6 +174,18 @@ class PrivateDayFolder(PrivateDayPlace):
             file=self.private_folder / PrivateFolderLocation.DAY, kind=WrittenDay
         )
         return None if written is None else written.day
+
+    def read_replaced_day(self) -> ReplacedDay | None:
+        written = self.read_content(
+            file=self.private_folder / PrivateFolderLocation.REPLACED_DAY,
+            kind=WrittenReplacedDay,
+        )
+        shown = self.read_day()
+        if written is None or shown is None or written.replaced_by != shown.day:
+            return None
+        if (day := written.written_day.day) is None:
+            return None
+        return ReplacedDay(day=day, collected_at=written.collected_at)
 
     def read_answer[Document: HasAnswerTimes](
         self, *, path: PageDocumentPath, kind: type[Document]
@@ -161,6 +223,29 @@ class PrivateDayFolder(PrivateDayPlace):
             file=self.private_folder / PrivateFolderLocation.DAY,
             content=WrittenDay.from_day(day=day),
         )
+
+    def write_replaced_day(self, *, replaced: ReplacedDay, replaced_by: date) -> None:
+        """
+        :param replaced: The day shown until now.
+        :param replaced_by: The date of the day about to take its place.
+        """
+        self.write_content(
+            file=self.private_folder / PrivateFolderLocation.REPLACED_DAY,
+            content=WrittenReplacedDay(
+                written_day=WrittenDay.from_day(day=replaced.day),
+                collected_at=replaced.collected_at,
+                replaced_by=replaced_by,
+            ),
+        )
+
+    def changing(self) -> AbstractContextManager[None]:
+        """
+        :return: What lets nobody else, this program or another, put a day in place of
+            the one shown until its block ends.
+        """
+        return FolderLock(
+            file=self.private_folder / PrivateFolderLocation.DAY_LOCK
+        ).held()
 
     @staticmethod
     def read_content[Content: ValidatedJSONModel](

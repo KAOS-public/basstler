@@ -14,10 +14,12 @@
 {% endif %}
 {% endmacro %}
 <form method="post" class="local-build-status" {{ local_build_attribute.REBUILD_FORM }}{% if rebuilding %} {{ local_build_attribute.STATE_PATH }}="{{ build_state_path }}" {{ local_build_attribute.SERVED_BUILD }}="{{ served_build or '' }}" {{ local_build_attribute.POLL_MILLISECONDS }}="{{ poll_milliseconds }}"{% endif %} title="Refresh builds the site anew from the notes branches, for plan edits made since it was built">
+{% if built_at or not rebuilding %}
   <button type="submit">Refresh</button>
   <span>{% if built_at %}Built {{ built_at }}{% else %}Not built yet{% endif %}</span>
-{% if rebuilding %}
-  <span {{ local_build_attribute.REBUILDING_NOTE }}>{% if not built_at %}Building; this page{% elif makes_day_anew %}Refreshing… This page{% else %}Rebuilding; this page{% endif %} reloads once it is done</span>
+{% endif %}
+{% if rebuilding and built_at %}
+  <span class="rebuilding-note" {{ local_build_attribute.REBUILDING_NOTE }}>{% if makes_day_anew %}Refreshing… This page{% else %}Rebuilding; this page{% endif %} reloads once it is done</span>
 {% endif %}
 {% set session_plugin = release_notice.session_plugin if release_notice else None %}
 {% set plugin_behind_site = release_notice.plugin_behind(release=release_notice.served_release) if release_notice else None %}
@@ -49,24 +51,16 @@
 {{ release_update.failure }}</pre>
 {% endif %}
 {% if refresh_failure %}
-{% set first_line, _, detail = refresh_failure.partition("\n") %}
-  <div role="alert" class="local-build-failure" {{ local_build_attribute.REFRESH_FAILURE }}>
-    <p>Today's list was not made anew: <span>{{ first_line.rstrip(":") }}</span>. Refresh tries again.</p>
-{% if detail %}
-    <details><summary>Why</summary><pre>{{ detail }}</pre></details>
-{% endif %}
+  <div role="alert" class="local-build-failure refresh-failure" {{ local_build_attribute.REFRESH_FAILURE }}{% if not rebuilding %} {{ local_build_attribute.REBUILD_FAILURE }}{% endif %}>
+    <p>Could not make today's list.{% if kept_day %} You see the one from {{ kept_day.day_text }}.{% endif %}</p>
+    <details><summary>Why</summary><pre>{{ refresh_failure }}</pre></details>
   </div>
 {% endif %}
 {% if failure and failure != refresh_failure %}
   <pre role="alert" class="local-build-failure" {{ local_build_attribute.EARLIER_FAILURE }}>The last build failed:
 {{ failure }}</pre>
 {% endif %}
-{% if rebuilding and makes_day_anew %}
-  <div role="alert" class="local-build-failure" {{ local_build_attribute.REBUILD_FAILURE }} hidden>
-    <p>Not renewed: <span {{ local_build_attribute.FAILED_STEP }}></span>. Refresh tries again.</p>
-    <details><summary>Why</summary><pre {{ local_build_attribute.FAILURE_DETAIL }}></pre></details>
-  </div>
-{% elif rebuilding %}
+{% if rebuilding and built_at and not makes_day_anew %}
   <pre role="alert" class="local-build-failure" {{ local_build_attribute.REBUILD_FAILURE }} hidden>The rebuild failed; this page shows the build before it:
 </pre>
 {% endif %}

@@ -18,7 +18,6 @@ from pathlib import Path
 
 from cyclopts import App
 
-from basstler.plan_site.build_progress import ProgressLines, ProgressTeller
 from basstler.plan_site.local_build import LocalBuildSettings, SubprocessSiteBuild
 from basstler.plan_site.morning import Morning, MorningStep
 from basstler.plan_site.private_day.private_place import PrivateDayFolder
@@ -65,7 +64,6 @@ def make_day(
         address=settings.address,
         site_directory=output,
         made_at=datetime.now(tz=UTC),
-        progress=ProgressTeller(readers=(ProgressLines(),)),
     ).run()
 
 

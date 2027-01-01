@@ -5,7 +5,8 @@ filled, the rest stays, and an answer taken back gives the same day as before.
 
 from __future__ import annotations
 
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, wait
+from dataclasses import replace
 from datetime import timedelta
 from itertools import count
 from pathlib import Path
@@ -246,3 +247,23 @@ def test_a_day_a_refresh_brought_meanwhile_stays(
 
     assert not RefreshedDayChooser(place=refreshed.place).choose()
     assert refreshed.day == before
+
+
+def test_a_choice_waits_for_a_refresh_that_writes_its_day(refreshed: RefreshedMorning):
+    """
+    Else the day it chose before could take the place of the new one.
+    """
+    refreshed.store(task=refreshed.day.today[0], label=QuietLabel.LATER)
+    chooser = RefreshedDayChooser(place=refreshed.place)
+    tomorrow = replace(refreshed.day, day=MONDAY + timedelta(days=1))
+
+    with ThreadPoolExecutor() as pool:
+        with refreshed.place.changing():
+            choice = pool.submit(chooser.choose)
+            _, unfinished = wait([choice], timeout=0.5)
+            refreshed.place.write_day(day=tomorrow)
+        is_chosen = choice.result()
+
+    assert unfinished == {choice}
+    assert not is_chosen
+    assert refreshed.day == tomorrow

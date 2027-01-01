@@ -22,8 +22,9 @@ from basstler.github.repository import GitHubAddress, Repository
 from basstler.json_model import ValidatedJSONModel
 from basstler.locations import ProjectLocation
 from basstler.plan_site.__main__ import HubSite
-from basstler.plan_site.hub import PlanHub
+from basstler.plan_site.hub import NotesBranch, PlanHub, RegistryFileReading
 from basstler.plan_site.locations import SiteTemplate
+from basstler.recommender.locations import RecommenderProjectLocation
 from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.standard_streams import StandardStreamHandler
@@ -290,6 +291,18 @@ class RepositorySelection:
             return None
         return HubSite.read_priority_policy(
             registry=self.registry, remote_root=self.remote_root
+        )
+
+    def read_policy_file(self) -> RegistryFileReading:
+        """
+        :return: The policy file of the registry's notes, empty without a registry.
+        """
+        if self.registry is None:
+            return RegistryFileReading()
+        return NotesBranch.reading_of_registry_file(
+            registry=self.registry,
+            path=RecommenderProjectLocation.PRIORITY_POLICY,
+            remote_root=self.remote_root,
         )
 
     def hub(self, *, github: GitHubWriter, site_url: str) -> PlanHub:

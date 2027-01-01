@@ -6,6 +6,8 @@ from __future__ import annotations
 
 import dataclasses
 
+import pytest
+
 from basstler.plan.model import Deferral, HandoverRecord, ItemStatus, ManifestKey
 from basstler.plan_site.hub_page import (
     CountedItem,
@@ -256,6 +258,25 @@ def test_a_repository_counts_only_the_items_of_the_plans_it_keeps():
         kept.done,
         kept.total,
     )
+
+
+@pytest.mark.parametrize(
+    ("repository_count", "counted"),
+    [(1, "1 repository · 1 plan · "), (2, "2 repositories · 2 plans · ")],
+)
+def test_the_site_counts_one_and_several_in_words(repository_count: int, counted: str):
+    """
+    Above the cards of the hub page.
+    """
+    repository = RepositorySummary.over_plans(
+        name="owner/repo",
+        index_url="https://example.org/owner/repo/",
+        plans=[summary()],
+        skipped_plans=[],
+    )
+    site = SiteSummary.over_repositories(repositories=[repository] * repository_count)
+
+    assert site.progress_label_format.startswith(counted)
 
 
 def test_an_index_hides_a_handed_over_plan_behind_a_checkbox():

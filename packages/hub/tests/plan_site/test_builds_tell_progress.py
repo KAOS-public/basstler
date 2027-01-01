@@ -53,6 +53,27 @@ def test_serve_follows_every_build_and_asks_for_a_day_where_there_is_one(
     assert all(build.progress_readers == readers for build in builds)
 
 
+def test_the_pages_of_serve_show_what_its_builds_tell(tmp_path: Path):
+    """
+    Beside the terminal.
+    """
+    terminal_progress = LatestProgress()
+    progress = BuildProgress(
+        steps=(StepProgress(description=BuildStep.FETCH_PLANS.value),)
+    )
+
+    with ServeSettings(port=0, private_folder=tmp_path).local_server(
+        terminal_progress=terminal_progress, notice=None, update=None
+    ) as server:
+        for build in (server.site.site_build, server.site.requested_build):
+            for reader in build.progress_readers:
+                reader.show(progress=progress)
+            shown = (server.latest_progress.progress, terminal_progress.progress)
+            assert shown == (progress, progress)
+            for reader in build.progress_readers:
+                reader.finish(failure=None)
+
+
 # %% the page before the first site
 
 
@@ -148,6 +169,11 @@ def test_the_first_page_shows_every_step_and_turns_into_the_site(
     for step in latest_progress.progress.steps:
         expect(shown.get_by_text(step.description)).to_be_visible()
         expect(shown.get_by_text(step.measure)).to_be_visible()
+    expect(first_page.get_by_role("heading", name="Building your site")).to_be_visible()
+    expect(first_page.get_by_role("button", name="Refresh")).to_have_count(0)
+    expect(
+        first_page.locator(f"[{LocalBuildAttribute.REBUILDING_NOTE}]")
+    ).to_have_count(0)
     [unread] = latest_progress.progress.unread_sources
     expect(shown.get_by_text(unread.sentence)).to_be_visible()
     assert first_page.evaluate("document.documentElement.scrollWidth") <= PHONE_WIDTH

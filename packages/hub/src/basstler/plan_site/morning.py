@@ -12,13 +12,16 @@ from pathlib import Path
 from typing import Self
 
 from basstler.plan_site.__main__ import HubSite, SiteFile
-from basstler.plan_site.build_progress import BuildStep, ProgressTeller
+from basstler.plan_site.build_progress import BuildStep, ProgressLines, ProgressTeller
 from basstler.plan_site.hub import SiteAddress
 from basstler.plan_site.local_build import build_local_site, pull_requests_as_viewer
 from basstler.plan_site.local_repositories import RepositorySelection
 from basstler.plan_site.morning_settings import MorningSettings
 from basstler.plan_site.private_day.answer_collection import AnswerCollection
-from basstler.plan_site.private_day.day_chooser import RefreshedDay
+from basstler.plan_site.private_day.day_chooser import (
+    RefreshedDay,
+    RefreshedDayChooser,
+)
 from basstler.plan_site.private_day.kept_day import DayFiles, KeptDay
 from basstler.plan_site.private_day.owner_policy import OwnerPolicy
 from basstler.plan_site.private_day.private_place import PrivateDayFolder
@@ -33,6 +36,7 @@ from basstler.recommender.assessed_task import OwnerKnowledge
 from basstler.recommender.claude_program import ClaudeProgram
 from basstler.recommender.new_work_judging import NewWorkJudging, WorkTexts
 from basstler.recommender.observations import Observations
+from basstler.recommender.page_export import PageExport
 from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
@@ -57,28 +61,20 @@ class MorningStep(StrEnum):
     CHOOSE_LIST = "Choosing the day's list"
     MAKE_PAGE = "Making the page"
 
-    @property
-    def announcement(self) -> str:
-        """
-        The line saying that the step begins.
-        """
-        return f"{self}..."
-
-    def begin(self) -> None:
-        """
-        Say that the step begins, so that an error after it is known to be its own.
-        """
-        logger.info(self.announcement)
-
     @classmethod
-    def last_begun_in(cls, *, output: str) -> Self | None:
+    def last_begun_in(cls, *, output: str) -> Self | BuildStep | None:
         """
-        :param output: What a run printed.
-        :return: The step it was at when it ended, ``None`` before the first.
+        :param output: What a run printed, its :class:`ProgressLines` included.
+        :return: The step it was at when it ended, one of building the site included,
+            ``None`` when it was at none.
         """
-        steps = {step.announcement: step for step in cls}
-        begun = [steps[line] for line in output.splitlines() if line in steps]
-        return begun[-1] if begun else None
+        progress = ProgressLines().last_progress_in(output=output)
+        running = None if progress is None else progress.running_step
+        if running is None:
+            return None
+        return next(
+            step for step in (*cls, *BuildStep) if step.value == running.description
+        )
 
 
 # %% the run
@@ -120,41 +116,34 @@ class Morning:
     How old the last look at everything may be before the run looks at everything again.
     """
 
-    progress: ProgressTeller = field(default_factory=ProgressTeller)
+    progress: ProgressTeller = field(
+        default_factory=lambda: ProgressTeller(readers=(ProgressLines(),))
+    )
     """
-    What tells how far the run is.
+    What tells how far the run is, by default the process that started this one.
     """
 
     def run(self) -> DayFiles:
         """
         Take each :class:`MorningStep` in order.
 
-        An error ends the run at the step it named last.
+        An error ends the run at the step :attr:`progress` told last.
 
         :return: What the day was made from.
         """
-        self._begin(step=MorningStep.COLLECT_ANSWERS)
+        self.progress.begin(step=MorningStep.COLLECT_ANSWERS)
         self._collect_answers()
-        self._begin(step=MorningStep.LOOK_AT_STATE)
+        self.progress.begin(step=MorningStep.LOOK_AT_STATE)
         self._look_at_state()
-        # Building the site tells the steps of its own.
-        MorningStep.RANK_WORK.begin()
         site = self._build_site()
-        self._begin(step=MorningStep.JUDGE_NEW_WORK)
+        self.progress.begin(step=MorningStep.JUDGE_NEW_WORK)
         self._judge_new_work(site=site)
-        self._begin(step=MorningStep.CHOOSE_LIST)
+        self.progress.begin(step=MorningStep.CHOOSE_LIST)
         self._choose_list()
-        self._begin(step=MorningStep.MAKE_PAGE)
+        self.progress.begin(step=MorningStep.MAKE_PAGE)
         files = self._show_day(site=site)
         self.progress.end()
         return files
-
-    def _begin(self, *, step: MorningStep) -> None:
-        """
-        Say that *step* begins, in the output and to who follows the run.
-        """
-        step.begin()
-        self.progress.begin(step=step)
 
     @cached_property
     def settings(self) -> MorningSettings:
@@ -162,6 +151,14 @@ class Morning:
         What the owner wants of the run.
         """
         return MorningSettings.read_from(folder=self.place.private_folder)
+
+    @cached_property
+    def collected_documents(self) -> PageExport:
+        """
+        The questions and answers so far, read once: what comes later is brought in
+        after the day is made.
+        """
+        return self.place.read_documents()
 
     @cached_property
     def policy_file(self) -> Path:
@@ -190,7 +187,7 @@ class Morning:
         """
         Bring in what the owner answered on the hub page since the last run.
         """
-        export = self.place.read_documents()
+        export = self.collected_documents
         AnswerCollection(
             private_folder=self.place.private_folder,
             policy=self.policy_file,
@@ -306,9 +303,14 @@ class Morning:
             policy=self.policy_file,
             made_at=self.made_at,
             time_zone=self.settings.time_zone,
-            export=self.place.read_documents(),
+            export=self.collected_documents,
         )
-        RefreshedDay.keep(files=files, place=self.place)
-        KeptDay(files=files).keep_in(place=self.place)
-        site.show_private_day(output=self.site_directory, private_day=files.private_day)
+        with self.place.changing():
+            RefreshedDay.keep(files=files, place=self.place)
+            KeptDay(files=files).keep_in(place=self.place)
+        if RefreshedDay.of_place(place=self.place).answers_since(place=self.place):
+            RefreshedDayChooser(place=self.place).choose()
+        site.show_private_day(
+            output=self.site_directory, private_day=self.place.read_day()
+        )
         return files

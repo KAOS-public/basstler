@@ -8,7 +8,7 @@ from __future__ import annotations
 import http.client
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, replace
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from http import HTTPStatus
 from pathlib import Path
 from urllib.parse import urlencode
@@ -38,7 +38,10 @@ from basstler.plan_site.private_day.private_day_panel import (
     TAKEN_BACK_TEXT,
     PrivateDayAttribute,
 )
-from basstler.plan_site.private_day.private_place import PrivateDayFolder
+from basstler.plan_site.private_day.private_place import (
+    PrivateDayFolder,
+    ReplacedDay,
+)
 from basstler.plan_site.private_day.private_task import PrivateTask
 from basstler.plan_site.private_day.task_actions import (
     ActionLabel,
@@ -325,6 +328,33 @@ def test_an_option_of_a_question_is_stored(
         )
         is not None
     )
+
+
+def test_an_answer_to_the_day_before_hides_its_task_on_the_new_day(
+    open_site: Callable[[], Page], day: PrivateDay, place: PrivateDayFolder
+):
+    """
+    Whose buttons are named after another day; Undo shows the task again.
+    """
+    task = day.today[0]
+    place.write_replaced_day(
+        replaced=ReplacedDay(
+            day=day, collected_at=datetime.now(UTC) - timedelta(hours=1)
+        ),
+        replaced_by=MONDAY + timedelta(days=1),
+    )
+    renamed = tuple(replace(shown, answers=()) for shown in day.today)
+    place.write_day(day=replace(day, day=MONDAY + timedelta(days=1), today=renamed))
+    AnswerDesk(place=place).take(
+        posted=PostedAnswer(answer=path_of(task, QuietLabel.LATER).text)
+    )
+
+    page = open_site()
+
+    expect(page.get_by_text(line_of(task, QuietLabel.LATER))).to_be_visible()
+    expect(card_of(page, task)).to_be_hidden()
+    page.get_by_role("button", name=AnsweringLabel.UNDO).click()
+    expect(card_of(page, task)).to_be_visible()
 
 
 def test_a_page_opened_again_still_shows_the_line(

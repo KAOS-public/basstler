@@ -343,7 +343,9 @@ function siteShowStandingAnswers() {
       standing.remove();
       return;
     }
+    var work = standing.getAttribute("{{ private_day_attribute.STANDING_WORK }}");
     var answered = siteElementAbout("{{ private_day_attribute.ANSWER }}", answer)
+      || (work && siteTaskAmong(siteToday(), work))
       || siteElementAbout("{{ private_day_attribute.REMARKS }}", answer.split("/")[0]);
     standing.remove();
     if (answered) {

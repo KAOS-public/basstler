@@ -4,6 +4,7 @@ The experimental ``basstler recommender`` command that makes the owner's day in 
 
 from __future__ import annotations
 
+import sys
 import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
@@ -12,6 +13,7 @@ from cyclopts import App
 
 from basstler.github.repository import GitHubAddress
 from basstler.github.repository_option import RepositoryArguments, RepositoryOption
+from basstler.plan_site.build_progress import ProgressTeller
 from basstler.plan_site.checkout_registry import CheckoutRegistry
 from basstler.plan_site.hub import PlanHub, SiteAddress
 from basstler.plan_site.local_commands import ServeSettings
@@ -22,6 +24,7 @@ from basstler.plan_site.private_day.private_day_panel import PrivateDayPanel
 from basstler.plan_site.private_day.private_place import PrivateDayFolder
 from basstler.plan_site.private_page_command import PrivatePage
 from basstler.plan_site.recommendations import Recommendations
+from basstler.plan_site.terminal_progress import TerminalProgress
 
 morning_app = App(name="morning")
 """
@@ -64,7 +67,10 @@ def make_day(
     if site_url is None:
         hub = PlanHub.from_registry(registry=registry, remote_root=remote_root)
         site_url = hub and hub.site_url
-    with tempfile.TemporaryDirectory() as scratch:
+    with (
+        tempfile.TemporaryDirectory() as scratch,
+        TerminalProgress.for_stream(stream=sys.stdout) as terminal_progress,
+    ):
         morning = Morning(
             place=PrivateDayFolder(private_folder=private_folder),
             selection=RepositorySelection(
@@ -76,6 +82,7 @@ def make_day(
             ),
             site_directory=Path(scratch) / "site",
             made_at=made_at or datetime.now(tz=UTC),
+            progress=ProgressTeller(readers=(terminal_progress,)),
         )
         files = morning.run()
         PrivatePage(

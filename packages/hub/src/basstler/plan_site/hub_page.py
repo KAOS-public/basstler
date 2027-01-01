@@ -34,6 +34,7 @@ from basstler.plan_site.recommendations import (
     RankingStorageKey,
 )
 from basstler.recommender.work_ranker import DayQueueBasis
+from basstler.recommender.wording import CountedNoun
 from basstler.plan_site.site_vocabulary import LiveStateVocabulary
 from basstler.render_common import TemplatePage
 
@@ -611,8 +612,15 @@ class SiteSummary(ProgressCard):
 
     @property
     def progress_label_format(self) -> str:
+        repository_count = len(self.repositories)
+        repositories = (
+            "1 repository"
+            if repository_count == 1
+            else f"{repository_count} repositories"
+        )
+        plans = CountedNoun(count=self.plan_count, singular="plan").text
         return (
-            f"{len(self.repositories)} repositories · {self.plan_count} plans · "
+            f"{repositories} · {plans} · "
             f"{LabelPlaceholder.DONE} / {self.total} items done"
         )
 

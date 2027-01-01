@@ -398,6 +398,16 @@ class PrivateFolderLocation(PathEnumeration):
     The day as the page shows it.
     """
 
+    REPLACED_DAY = HUB_PAGE / "replaced-day.json"
+    """
+    The day before it, whose buttons work until every page showing them is loaded again.
+    """
+
+    DAY_LOCK = HUB_PAGE / "day.lock"
+    """
+    Held by who puts another day in place of the one shown.
+    """
+
     REGISTRY_POLICY = HUB_PAGE / "registry-priorities.yaml"
     """
     The registry's priority policy as the last morning used it.

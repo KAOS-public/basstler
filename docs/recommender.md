@@ -792,12 +792,14 @@ basstler plan-site serve --private-folder ~/private-ranking
 - **Refresh** makes the day: it collects your answers, looks at the state of the work,
   ranks, chooses the list and builds the page. It looks at everything once a day, which
   takes long, and otherwise again at the work your lists held that is not over and at the
-  work of no plan the page showed last. If a step fails, the page stays and says which one
-  until the next refresh.
+  work of no plan the page showed last. If a step fails, the old list stays and one line
+  says that there is no new one, with the step and the reason under **Why**.
 - The day makes itself: when the folder holds no list for today, `serve` runs the same
   build on its own, as it starts or when you open a page after midnight. The old list can
-  be used meanwhile, and what you answer is kept. It tries once a day; if that fails, the
-  page says so in one line and **Refresh** tries again. During the day only **Refresh** and
+  be used meanwhile, and what you answer on it counts for the new one too. It tries once a
+  day; if that fails, the page says so and **Refresh** tries again. Where only the
+  registry may hold the policy and cannot be read, a page opened five minutes later asks
+  again. During the day only **Refresh** and
   your answers change the list.
 - The terminal and the page show each step of a build, with how many repositories and plans
   are done. Before the first build is ready, a small page shows the steps and turns into

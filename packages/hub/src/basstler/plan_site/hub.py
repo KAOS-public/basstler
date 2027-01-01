@@ -25,12 +25,12 @@ from typing import Any
 import yaml
 
 from basstler.class_property import classproperty
-from basstler.git.command_options import GitOption
 from basstler.git.commands import GitCommandRunner
 from basstler.git.remote_branch import RemoteBranch
 from basstler.github.login_lending import GitHubLoginLendingRunner
 from basstler.github.repository import GitHubAddress, HasRepository, Repository
 from basstler.locations import ProjectLocation
+from basstler.plan_site.locations import SiteProjectLocation
 from basstler.plan.structure import Item
 from basstler.plan_site.build_progress import ProgressTeller
 from basstler.plan_site.exceptions import (
@@ -40,11 +40,11 @@ from basstler.plan_site.exceptions import (
     PlansCheckoutFailedError,
     RegistryUnreadableError,
 )
-from basstler.plan_site.locations import SiteProjectLocation
 from basstler.plan_site.workflows import PlanSiteSecret
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import NamedTextStream, TextFile
+from basstler.git.command_options import GitOption
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
@@ -485,6 +485,23 @@ class PlanHistory:
 
 
 @dataclass(frozen=True, kw_only=True)
+class RegistryFileReading:
+    """
+    What came of looking for a file in the registry's notes.
+    """
+
+    text: str | None = None
+    """
+    The file, ``None`` when there is none or :attr:`problem` says why nobody knows.
+    """
+
+    problem: RegistryUnreadableError | None = None
+    """
+    Why the notes could not be read, ``None`` when they were.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
 class NotesBranch(HasRepository):
     """
     One listed repository's notes branch, fetched into a scratch repository.
@@ -587,6 +604,21 @@ class NotesBranch(HasRepository):
         :raises RegistryUnreadableError: If the registry's notes branch cannot be
             fetched.
         """
+        reading = cls.reading_of_registry_file(
+            registry=registry, path=path, remote_root=remote_root
+        )
+        if reading.problem is not None:
+            raise reading.problem
+        return reading.text
+
+    @classmethod
+    def reading_of_registry_file(
+        cls, *, registry: Repository, path: Path, remote_root: str
+    ) -> RegistryFileReading:
+        """
+        :meth:`read_registry_file`, which says why it found nothing out instead of
+        raising it.
+        """
         notes_branch = PersonalNotesSetting.BRANCH.default
         with tempfile.TemporaryDirectory() as scratch:
             notes = cls.fetch(
@@ -596,12 +628,14 @@ class NotesBranch(HasRepository):
                 scratch=Path(scratch),
             )
             if notes is None:
-                raise RegistryUnreadableError(
-                    registry=registry,
-                    notes_branch=notes_branch,
-                    private_repository_correction=PlanSiteSecret.private_repository_correction,
+                return RegistryFileReading(
+                    problem=RegistryUnreadableError(
+                        registry=registry,
+                        notes_branch=notes_branch,
+                        private_repository_correction=PlanSiteSecret.private_repository_correction,
+                    )
                 )
-            return notes.read(path=path)
+            return RegistryFileReading(text=notes.read(path=path))
 
     def history_of(self, *, plan_directory_name: str) -> PlanHistory | None:
         """

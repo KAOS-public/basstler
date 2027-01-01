@@ -8,7 +8,7 @@ import json
 import threading
 from collections.abc import Iterator
 from dataclasses import dataclass, field, replace
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from pathlib import Path
 
 import pytest
@@ -20,6 +20,7 @@ from basstler.plan_site.build_progress import (
     LatestProgress,
     StepProgress,
 )
+from basstler.plan_site.hub import RegistryFileReading
 from basstler.plan_site.local_repositories import RepositorySelection
 from basstler.plan_site.local_server import LocalSiteServer
 from basstler.plan_site.local_site import LocalBuildAttribute, LocalSite, SiteBuild
@@ -30,8 +31,12 @@ from basstler.plan_site.private_day.owner_day_request import OwnerDayRequest
 from basstler.plan_site.private_day.private_day import PrivateDay
 from basstler.plan_site.private_day.private_place import PrivateDayFolder
 from basstler.plan_site.private_day.task_actions import QuietLabel
-from basstler.recommender.locations import PrivateInputFile
+from basstler.recommender.locations import (
+    PrivateInputFile,
+    RecommenderProjectLocation,
+)
 from basstler.recommender.page_documents import FeedbackDocument
+from basstler.shell_configuration import PersonalNotesSetting
 from basstler.text_file import TextFile
 from basstler_testing.constants.paths import PriorityPolicyFile
 
@@ -40,6 +45,7 @@ from .test_answering_on_the_local_site import DayBuild, card_of, path_of
 from .test_local_server import answering, request
 from .test_local_site import HeldRebuilds, SettableClock
 from .test_private_hub import PHONE_WIDTH
+from .work_observation.dated_repository import DatedRepository
 
 TOKYO = "Asia/Tokyo"
 """
@@ -319,11 +325,12 @@ def test_without_a_policy_only_the_site_is_built(
         A registry without a policy.
         """
 
-        def priority_policy(self) -> None:
+        def read_policy_file(self) -> RegistryFileReading:
             """
             Note that it was asked.
             """
             asked.append(self.registry)
+            return RegistryFileReading()
 
     owner.site.daily_request.selection = NoPolicySelection(registry=registry)
     owner.start()
@@ -331,6 +338,55 @@ def test_without_a_policy_only_the_site_is_built(
 
     assert owner.morning.runs == 0
     assert asked == ([] if registry is None else [registry])
+
+
+@pytest.fixture
+def policy_registry(owner: OwnerSite, tmp_path: Path) -> DatedRepository:
+    """
+    A registry that holds the policy in place of the owner's folder.
+    """
+    own = owner.place.private_folder / PrivateFolderLocation.PRIORITY_POLICY
+    remotes = tmp_path / "remotes"
+    notes = DatedRepository.create_under(
+        remote_root=remotes, repository=Repository(owner="owner", name="registry")
+    )
+    notes.commit(subject="Begin", day=owner.clock.now.date())
+    notes.start_branch(branch_name=PersonalNotesSetting.BRANCH.default)
+    notes.commit(
+        subject="Keep the policy",
+        day=owner.clock.now.date(),
+        files={
+            RecommenderProjectLocation.PRIORITY_POLICY.value: TextFile(path=own).read()
+        },
+    )
+    own.unlink()
+    owner.site.daily_request.selection = RepositorySelection(
+        registry=notes.repository, remote_root=remotes.as_posix()
+    )
+    return notes
+
+
+def test_a_registry_out_of_reach_is_named_and_asked_again_later(
+    owner: OwnerSite, policy_registry: DatedRepository, tmp_path: Path
+):
+    """
+    When a page is opened a few minutes after, not at every page.
+    """
+    away = tmp_path / "away"
+    (tmp_path / "remotes").rename(away)
+    owner.start()
+    failure = owner.site.refresh_failure
+    runs_while_away = owner.morning.runs
+    away.rename(tmp_path / "remotes")
+    owner.clock.now += timedelta(minutes=1)
+    owner.open_page()
+    runs_at_once = owner.morning.runs
+    owner.clock.now += owner.site.daily_request.retry_after
+    owner.open_page()
+
+    assert str(policy_registry.repository) in failure
+    assert (runs_while_away, runs_at_once, owner.morning.runs) == (0, 0, 1)
+    assert owner.site.refresh_failure is None
 
 
 def test_the_first_site_is_shown_before_the_day_is_made(owner: OwnerSite):
@@ -481,38 +537,83 @@ def test_two_pages_opened_at_once_make_one_day(
     assert owner.morning.runs == 1
 
 
-def test_the_page_says_in_one_line_what_failed(
-    owner: OwnerSite, server: LocalSiteServer, phone_page: Page
-):
-    """
-    The rest is there for who asks for it.
-    """
-    owner.morning.failure = f"{MorningStep.RANK_WORK} failed:\nno answer from GitHub"
-    owner.start()
-
-    phone_page.goto(server.url)
-
-    alert = phone_page.locator(f"[{LocalBuildAttribute.REFRESH_FAILURE}]")
-    expect(alert.get_by_text(f"{MorningStep.RANK_WORK} failed")).to_be_visible()
-    expect(alert.get_by_text("no answer from GitHub")).to_be_hidden()
-    alert.locator("summary").click()
-    expect(alert.get_by_text("no answer from GitHub")).to_be_visible()
-
-
-def test_a_page_open_while_the_day_fails_says_so_in_one_line(
+@pytest.mark.parametrize(
+    ("days_later", "heading"),
+    [(1, "Yesterday's list, 21 January"), (2, "List of 21 January")],
+)
+def test_while_the_day_is_made_one_line_says_so_over_the_old_list(
     owner: OwnerSite,
     held_morning: HeldMorning,
     server: LocalSiteServer,
     phone_page: Page,
+    day: PrivateDay,
+    days_later: int,
+    heading: str,
 ):
     """
-    Without being loaded again.
+    Which is no longer called today's.
     """
-    owner.morning.failure = f"{MorningStep.RANK_WORK} failed:\nno answer from GitHub"
+    later = datetime.combine(day.day + timedelta(days=days_later), time(hour=9))
+    phone_page.clock.set_fixed_time(later)
+    owner.clock.now = later.replace(tzinfo=UTC)
+
+    phone_page.goto(server.url)
+
+    expect(phone_page.get_by_text("Making today's list")).to_be_visible()
+    expect(phone_page.get_by_role("heading", name=heading)).to_be_visible()
+    expect(phone_page.get_by_text("This list is from")).to_be_hidden()
+    expect(
+        phone_page.locator(f"[{LocalBuildAttribute.REBUILDING_NOTE}]")
+    ).to_be_hidden()
+
+
+def check_failure_is_shown(page: Page, *, day: PrivateDay, reason: str) -> None:
+    """
+    :param page: A page whose day could not be made.
+    :param day: The day it shows.
+    :param reason: Why, which is shown once it is asked for.
+    """
+    alert = page.locator(f"[{LocalBuildAttribute.REFRESH_FAILURE}]")
+    expect(
+        alert.get_by_text(
+            f"Could not make today's list. You see the one from {day.day_text}.",
+            exact=True,
+        )
+    ).to_be_visible()
+    expect(page.get_by_text("This list is from")).to_be_hidden()
+    expect(page.get_by_role("button", name="Refresh")).to_be_visible()
+    expect(alert.get_by_text(reason)).to_be_hidden()
+    alert.locator("summary").click()
+    expect(alert.get_by_text(reason)).to_be_visible()
+
+
+def test_the_page_says_in_one_line_that_no_day_was_made(
+    owner: OwnerSite, server: LocalSiteServer, phone_page: Page, day: PrivateDay
+):
+    """
+    Why is there for who asks for it.
+    """
+    owner.morning.failure = "no answer from GitHub"
+    owner.start()
+
+    phone_page.goto(server.url)
+
+    check_failure_is_shown(phone_page, day=day, reason=owner.morning.failure)
+
+
+def test_a_page_open_while_the_day_fails_says_so_by_itself(
+    owner: OwnerSite,
+    held_morning: HeldMorning,
+    server: LocalSiteServer,
+    phone_page: Page,
+    day: PrivateDay,
+):
+    """
+    With the same words.
+    """
+    owner.morning.failure = "no answer from GitHub"
     phone_page.goto(server.url)
 
     held_morning.released.set()
 
-    alert = phone_page.locator(f"[{LocalBuildAttribute.REBUILD_FAILURE}]")
-    expect(alert.get_by_text(f"{MorningStep.RANK_WORK} failed")).to_be_visible()
-    expect(alert.get_by_text("no answer from GitHub")).to_be_hidden()
+    check_failure_is_shown(phone_page, day=day, reason=owner.morning.failure)

@@ -76,7 +76,7 @@ class StepProgress(ValidatedJSONModel):
         if self.total_count is not None:
             count = f"{self.done_count} of {self.total_count}"
         else:
-            count = str(self.done_count or "")
+            count = f"{self.done_count} found" if self.done_count else ""
         seconds = "" if self.seconds is None else f"{self.seconds:.1f} s"
         return ", ".join(part for part in (count, seconds) if part)
 
@@ -189,6 +189,21 @@ class ProgressLines(ProgressReader):
 
     def show(self, *, progress: BuildProgress) -> None:
         logger.info(f"{self.opening}{json.dumps(progress.to_json())}")
+
+    def last_progress_in(self, *, output: str) -> BuildProgress | None:
+        """
+        :param output: Everything another process printed.
+        :return: The last state it holds, ``None`` when it holds none.
+        """
+        last_line = next(
+            (
+                line
+                for line in reversed(output.splitlines())
+                if line.startswith(self.opening)
+            ),
+            None,
+        )
+        return None if last_line is None else self.progress_in(line=last_line)
 
     def progress_in(self, *, line: str) -> BuildProgress | None:
         """

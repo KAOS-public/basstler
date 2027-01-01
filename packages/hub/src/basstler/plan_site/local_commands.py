@@ -17,7 +17,6 @@ from typing import Annotated
 
 from cyclopts import App, Parameter
 
-from basstler.environment import UserDirectoryVariable
 from basstler.git.commands import GitCommandRunner
 from basstler.github.basstler_project import BasstlerProject
 from basstler.github.release_version import PublishedReleases, ReleaseVersion
@@ -31,6 +30,7 @@ from basstler.plan_site.desktop_launcher import (
     SiteLauncher,
     StartMenuShortcut,
 )
+from basstler.environment import UserDirectoryVariable
 from basstler.plan_site.exceptions import LocalSitePortTaken
 from basstler.plan_site.local_build import LocalBuildOption, SubprocessSiteBuild
 from basstler.plan_site.local_morning import MorningSiteBuild
@@ -38,7 +38,6 @@ from basstler.plan_site.local_repositories import RepositorySelection
 from basstler.plan_site.local_server import LocalSiteServer
 from basstler.plan_site.local_site import LocalSite
 from basstler.plan_site.locations import LocalBuildLocation
-from basstler.plan_site.logon_task import LogonTaskService
 from basstler.plan_site.private_day.answer_desk import AnswerDesk
 from basstler.plan_site.private_day.day_chooser import RefreshedDayChooser
 from basstler.plan_site.private_day.owner_day_request import OwnerDayRequest
@@ -46,6 +45,7 @@ from basstler.plan_site.private_day.private_place import PrivateDayFolder
 from basstler.plan_site.release_notice import ReleaseNotice
 from basstler.plan_site.release_update import ReleaseInstaller, ReleaseUpdate
 from basstler.plan_site.terminal_progress import TerminalProgress
+from basstler.plan_site.logon_task import LogonTaskService
 from basstler.plan_site.user_service import SystemdUserService, UserService
 from basstler.program_call import ProgramCall
 from basstler.setup.plugin_updates import SessionPluginRecord
@@ -301,6 +301,30 @@ class ServeSettings(CheckoutRegistry):
             stale_after=timedelta(minutes=self.stale_after_minutes),
         )
 
+    def local_server(
+        self,
+        *,
+        terminal_progress: BuildProgressReader,
+        notice: ReleaseNotice | None,
+        update: ReleaseUpdate | None,
+    ) -> LocalSiteServer:
+        """
+        :param terminal_progress: What shows in the terminal how far a build is.
+        :param notice: What tells of a newer release.
+        :param update: What installs one.
+        :return: What serves :meth:`local_site`, whose pages show how far a build is.
+        """
+        latest_progress = LatestProgress()
+        return LocalSiteServer(
+            site=self.local_site(progress_readers=(latest_progress, terminal_progress)),
+            latest_progress=latest_progress,
+            port=self.port,
+            release_notice=notice,
+            release_update=update,
+            answer_desk=self.answer_desk,
+            day_chooser=self.day_chooser,
+        )
+
     def service_command(self) -> ProgramCall:
         """
         :return: The command that serves with these settings from any directory.
@@ -501,19 +525,10 @@ def serve(*, settings: Annotated[ServeSettings | None, Parameter()] = None) -> N
         if installer is None or notice.served_release is None
         else ReleaseUpdate(installer=installer)
     )
-    latest_progress = LatestProgress()
     with (
         TerminalProgress.for_stream(stream=sys.stdout) as terminal_progress,
-        LocalSiteServer(
-            site=settings.local_site(
-                progress_readers=(latest_progress, terminal_progress)
-            ),
-            latest_progress=latest_progress,
-            port=settings.port,
-            release_notice=notice,
-            release_update=update,
-            answer_desk=settings.answer_desk,
-            day_chooser=settings.day_chooser,
+        settings.local_server(
+            terminal_progress=terminal_progress, notice=notice, update=update
         ) as server,
     ):
         logger.info(f"The plan site is served at {server.url}")

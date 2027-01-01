@@ -43,6 +43,7 @@ from basstler.plan_site.local_site import (
 from basstler.plan_site.locations import SiteTemplate
 from basstler.plan_site.private_day.answer_desk import AnswerDesk, PostedAnswer
 from basstler.plan_site.private_day.day_chooser import DayChooser
+from basstler.plan_site.private_day.private_day import PrivateDay
 from basstler.plan_site.private_day.private_day_panel import (
     PrivateDayAttribute,
     PrivateDayPanel,
@@ -708,6 +709,7 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
             refresh_failure=site.refresh_failure,
             rebuilding=state.rebuilding,
             makes_day_anew=site.requested_build is not None,
+            kept_day=self.kept_day,
             build_state_path=LocalSiteServer.build_state_path,
             build_progress_path=LocalSiteServer.build_progress_path,
             build_progress=Markup(self.build_progress_markup()),
@@ -770,12 +772,19 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
         """
         return urlsplit(self.path).path in ("/", f"/{SiteFile.PAGE.as_posix()}")
 
+    @property
+    def kept_day(self) -> PrivateDay | None:
+        """
+        The owner's day as it is now, ``None`` where nothing keeps one.
+        """
+        desk = self.server.answer_desk
+        return None if desk is None else desk.place.read_day()
+
     def today_markup(self) -> str:
         """
         :return: The owner's day as it is now, empty where nothing keeps one.
         """
-        desk = self.server.answer_desk
-        day = None if desk is None else desk.place.read_day()
+        day = self.kept_day
         if day is None:
             return ""
         return TemplatePage.render_named_template(

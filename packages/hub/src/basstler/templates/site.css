@@ -391,6 +391,9 @@ div.local-build-failure { white-space: normal; font-family: var(--font-sans); }
 .local-build-progress progress { width: 5rem; accent-color: var(--accent); }
 .local-build-progress .step-measure { font-variant-numeric: tabular-nums; }
 .local-build-progress .unread-source { margin: 0.25rem 0; color: var(--bad); overflow-wrap: anywhere; }
+/* One line says what happens to an old list: that it is made anew, or that it was not. */
+body:has(.making-day, .refresh-failure) .old-day,
+.local-build-status:has(.making-day) .rebuilding-note { display: none; }
 /* Beside a page that can be used already, the running step is enough. */
 .local-build-status .local-build-progress li:not(:last-child) { display: none; }
 
