@@ -39,7 +39,8 @@ from basstler.plan_site.private_day.task_actions import (
     WorkCommand,
 )
 from basstler.plan_site.review_command import PullRequestReview
-from basstler.recommender.assessed_task import AssessedTask
+from basstler.recommender.assessed_task import AssessedTask, UsefulWaitingWork
+from basstler.recommender.benefit_order import BenefitOrder, BenefitWeights
 from basstler.recommender.extra_work import ExtraWorkTask
 from basstler.recommender.observations import Observations
 from basstler.recommender.outside_work import (
@@ -50,7 +51,11 @@ from basstler.recommender.outside_work import (
 from basstler.recommender.owner_settings import OwnerSettings
 from basstler.recommender.page_words import PHD_WORD
 from basstler.recommender.priority_issue import PriorityIssue
-from basstler.recommender.private_inputs import SetAsideReason
+from basstler.recommender.private_inputs import (
+    Beneficiary,
+    BenefitSize,
+    SetAsideReason,
+)
 from basstler.recommender.seen_pull_request import SeenPullRequest
 from basstler.recommender.short_texts import FoldedTaskLimits
 from basstler.recommender.work_reference import WorkReferenceText
@@ -718,6 +723,41 @@ def test_the_strongest_help_is_the_reason(facts: PageFacts):
     assert PrivateTaskMaker(facts=facts).task_from(task=task).reason == (
         "Helps your tools a lot."
     )
+
+
+@pytest.mark.parametrize(
+    ("weights", "named"),
+    [
+        (BenefitWeights(), "Paint the door"),
+        (
+            BenefitWeights(feature_weights={Beneficiary.TOOLS: 0.0}),
+            "Oil the hinge",
+        ),
+    ],
+    ids=["as weighed by default", "for an owner who counts no tools"],
+)
+def test_the_reason_names_the_most_useful_work_that_waits(
+    facts: PageFacts, weights: BenefitWeights, named: str
+):
+    """
+    By the owner's own weights, wherever it stands among what waits.
+    """
+    helps = task_named(facts, FIGURES).benefits[0]
+    small = replace(helps, beneficiary=Beneficiary.PHD, size=BenefitSize.LITTLE)
+    large = replace(helps, beneficiary=Beneficiary.TOOLS, size=BenefitSize.LOT)
+    waiting = (
+        UsefulWaitingWork(title="Oil the hinge", benefits=(small,)),
+        UsefulWaitingWork(title="Paint the door", benefits=(large,)),
+    )
+    maker = PrivateDayMaker(
+        facts=facts, benefit_order=BenefitOrder(day=MONDAY, weights=weights)
+    ).task_maker
+    task = task_named(facts, CALENDAR)
+
+    assert {
+        maker.task_from(task=replace(task, work_freed=order)).reason
+        for order in (waiting, waiting[::-1])
+    } == {f"\u201c{named}\u201d waits for it."}
 
 
 @pytest.mark.parametrize(

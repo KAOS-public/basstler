@@ -2413,6 +2413,32 @@ def test_without_a_match_the_owner_says_when_it_is_time(mornings: AskingMornings
     assert not any(option.recommended for option in asked.options)
 
 
+def test_work_that_waits_for_each_other_is_asked_about_after_an_answer(
+    mornings: AskingMornings,
+):
+    """
+    That the right work was found is what made them wait for each other.
+    """
+    [identifier] = mornings.ask(AWAITED_WORK, day=MONDAY)
+    mornings.answer(identifier=identifier, option=WaitsForOption.YES, day=MONDAY)
+    circle = replace(
+        AWAITED_WORK,
+        proof_text=None,
+        returns_after=replace(AWAITED_WORK.returns_after, event=ReturnEvent.ASKED),
+    )
+
+    [asked] = mornings.ask(circle, day=MONDAY + timedelta(days=1)).values()
+
+    assert asked.returns_after == circle.returns_after
+    assert asked.links[0].title == "Cache the simulator's build"
+    assert [option.key for option in asked.options] == [
+        WaitsForOption.YES,
+        WaitsForOption.LATER,
+        WaitsForOption.ANOTHER,
+        WaitsForOption.DAY,
+    ]
+
+
 def test_an_entry_other_work_waits_for_says_so_first(making: PageMaking):
     """
     With the title of the work the owner put off.

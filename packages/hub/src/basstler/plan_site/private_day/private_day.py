@@ -371,6 +371,7 @@ class PrivateDayMaker:
             limits=self.limits,
             short_texts=self.short_texts,
             are_answers_kept=self.are_answers_kept,
+            weights=self.benefit_order.weights,
         )
 
     def _task_of(self, *, entry: DailyListEntry) -> AssessedTask:

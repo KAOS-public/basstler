@@ -14,6 +14,7 @@ from typing import Self
 from basstler.git.command_options import GitOption
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit import GitCommit
+from basstler.github.account import APP_LOGIN_ENDING
 from basstler.github.rest_models import CommitAuthor
 
 # %% one commit
@@ -148,7 +149,7 @@ class ListedCommit(GitCommit):
         """
         Whether a GitHub app wrote it, whose names all end the same way.
         """
-        return self.change.author_name.endswith("[bot]")
+        return self.change.author_name.endswith(APP_LOGIN_ENDING)
 
     @property
     def reverted_hash(self) -> str | None:

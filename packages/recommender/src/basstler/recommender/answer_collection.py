@@ -92,7 +92,6 @@ from basstler.recommender.private_inputs import (
 )
 from basstler.recommender.shown_days import ShownDays, ShownEntry
 from basstler.recommender.snoozed_work import (
-    ReturnEvent,
     SnoozedWork,
 )
 from basstler.recommender.work_reference import (
@@ -1137,7 +1136,7 @@ class QuestionReader(AnswerReader[QuestionAnswerDocument]):
             page_answer=answer.page_answer,
         )
         condition = question.returns_after
-        is_told_by_owner = condition is None or condition.event is ReturnEvent.ASKED
+        is_told_by_owner = condition is None or condition.is_told_by_owner
         match answer.option:
             case WaitsForOption.ANOTHER:
                 put_off = replace(put_off, waits_for=answer.sentence)

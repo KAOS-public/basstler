@@ -5,6 +5,7 @@ One task of the owner's own day, short enough to take in at once.
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
+from functools import cached_property
 from typing import Annotated
 
 from basstler.github.repository import PullRequestReference, Repository
@@ -28,6 +29,7 @@ from basstler.plan_site.private_day.task_actions import (
 from basstler.plan_site.private_day.task_answers import TaskAnswers
 from basstler.plan_site.review_command import PullRequestReview
 from basstler.recommender.assessed_task import AssessedTask, UsefulWaitingWork
+from basstler.recommender.benefit_order import BenefitOrder, BenefitWeights
 from basstler.recommender.new_ideas import BENEFICIARY_WORDS
 from basstler.recommender.page_documents import LinkKind
 from basstler.recommender.page_words import PLAIN_SIZES
@@ -203,6 +205,18 @@ class PrivateTaskMaker:
     Whether anything keeps what the owner answers.
     """
 
+    weights: BenefitWeights = field(default_factory=BenefitWeights)
+    """
+    What each benefit counts for the owner.
+    """
+
+    @cached_property
+    def _benefit_order(self) -> BenefitOrder:
+        """
+        The order of what helps the owner on the day.
+        """
+        return BenefitOrder(day=self.facts.day, weights=self.weights)
+
     def task_from(
         self,
         *,
@@ -242,8 +256,9 @@ class PrivateTaskMaker:
         reason = self._reason_of(task=task) if written is None else written.reason
         if keeps_goal_moving and goal is not None:
             reason = self._moving_reason_of(goal=goal)
-        if task.work_freed:
-            reason = self._waiting_reason_of(freed=task.work_freed[0])
+        freed = self._benefit_order.most_useful_freed_by(task=task)
+        if freed is not None:
+            reason = self._waiting_reason_of(freed=freed)
         if task.priority_issue is not None:
             reason = task.priority_issue.reason
         if is_question:

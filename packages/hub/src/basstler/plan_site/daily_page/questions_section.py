@@ -176,8 +176,14 @@ class AskedQuestion:
         """
         Whether it was answered and nothing is missing that it has to be asked again
         for; what stopped work taught has a question of its own.
+
+        That the right work was found settles nothing where the two then wait for each
+        other.
         """
         if self.answered_on is None:
+            return False
+        condition = self.document.returns_after
+        if condition is not None and not condition.is_told_by_owner:
             return False
         is_asked_apart = (
             self.need_left is AnswerNeed.SENTENCE
@@ -556,6 +562,9 @@ class QuestionsSection(PageSection):
             owner wrote stands in the text and is no proof.
         """
         condition = question.returns_after
+        awaited = None if condition is None else condition.work
+        known = WorkLinks(facts=self.facts)
+        links = () if awaited is None else known.links_of(work=awaited)
         written = (
             f"You put it off until this is done: \u201c{question.proof_text}\u201d."
         )
@@ -572,10 +581,15 @@ class QuestionsSection(PageSection):
             ),
         )
         asked = replace(question, proof_text=None)
-        if condition is None or condition.work is None:
+        if condition is None or condition.is_told_by_owner:
             document = self._blank_document_of(
                 question=asked,
-                text=f"{written} No open work I know fits. Is it done now?",
+                text=(
+                    f"{written} No open work I know fits. Is it done now?"
+                    if awaited is None
+                    else f"It and \u201c{known.title_of(work=awaited)}\u201d wait "
+                    "for each other. Bring this one back?"
+                ),
                 why="It stays off the list until you say so.",
                 options=(
                     QuestionOption(key=WaitsForOption.YES, text="Yes, bring it back"),
@@ -583,8 +597,9 @@ class QuestionsSection(PageSection):
                     *other_options,
                 ),
             )
-            return replace(document, returns_after=condition)
-        awaited = WorkLinks(facts=self.facts).links_of(work=condition.work)
+            return replace(
+                document, returns_after=condition, links=(*links, *document.links)
+            )
         document = self._blank_document_of(
             question=asked,
             text=f"{written} I think you mean the work linked first below. Right?",
@@ -595,7 +610,7 @@ class QuestionsSection(PageSection):
             ),
         )
         return replace(
-            document, returns_after=condition, links=(*awaited, *document.links)
+            document, returns_after=condition, links=(*links, *document.links)
         )
 
     def _decision_document_of(self, *, question: ListedQuestion) -> QuestionDocument:

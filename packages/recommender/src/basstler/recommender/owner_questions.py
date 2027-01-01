@@ -177,13 +177,25 @@ class OwnerQuestions:
         """
         :return: Which work each task waits for that the owner put off until something
             else happened, with what they wrote; their word that it did where nothing
-            seen fits.
+            seen fits, and once for work that waits for each other.
         """
         finder = AwaitedWorkFinder(knowledge=self.knowledge)
+        names_asked_about: frozenset[str] = frozenset()
         for task in self.tasks:
             if task.absence_reason is not AbsenceReason.WAITS_FOR_OTHER_WORK:
                 continue
             put_off = self.knowledge.snoozed.last_about(work_name=task.work_name)
+            waiting = self.knowledge.names_waiting_for(work_name=task.work_name)
+            if task.work_name in waiting and task.work_name not in names_asked_about:
+                names_asked_about |= waiting
+                yield OwnerQuestion(
+                    kind=QuestionKind.WAITS_FOR,
+                    title=task.plain_title,
+                    work=task.work_reference,
+                    returns_after=ReturnCondition(
+                        work=put_off.returns_after.work, event=ReturnEvent.ASKED
+                    ),
+                )
             if not put_off.lacks_condition:
                 continue
             yield OwnerQuestion(

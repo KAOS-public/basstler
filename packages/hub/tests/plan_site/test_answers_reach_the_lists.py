@@ -41,7 +41,12 @@ from basstler.recommender.private_inputs import (
 )
 from basstler.recommender.seen_pull_request import SeenPullRequest
 from basstler.recommender.shown_days import ShownDays
-from basstler.recommender.snoozed_work import SnoozedWork, SnoozedWorks
+from basstler.recommender.snoozed_work import (
+    ReturnCondition,
+    ReturnEvent,
+    SnoozedWork,
+    SnoozedWorks,
+)
 from basstler.recommender.work_reference import WorkReferenceText
 from basstler.recommender.work_task import TaskKind
 
@@ -426,6 +431,42 @@ def test_what_the_owner_meant_says_what_waits_for_it(
     assert yes.confirmation == (
         f"{before.goal_question.heading} It comes back once that is done."
     )
+
+
+def test_work_put_off_for_each_other_comes_back_when_the_owner_says_so(
+    putting_off: Callable[[str], PrivateDay], answered: AnsweredMorning
+):
+    """
+    The day asks about one of the two, naming the other.
+    """
+    putting_off("When the course page for the term is in.")
+    folder = answered.morning.private_folder
+    snoozed = SnoozedWorks.read_from(folder=folder)
+    figures = SnoozedWork(
+        work=FIGURES,
+        until=None,
+        reason="not now",
+        returns_after=ReturnCondition(work=COURSE_PAGE.work, event=ReturnEvent.DONE),
+    )
+    course_page = replace(
+        figures,
+        work=COURSE_PAGE.work,
+        returns_after=ReturnCondition(work=figures.work, event=ReturnEvent.DONE),
+    )
+    replace(snoozed, works=(figures, course_page)).write_to(folder=folder)
+
+    asked = answered.show_after_collecting().goal_question
+    answered.press(identifier=asked.answers[0].identifier)
+    after = answered.show_after_collecting()
+
+    assert asked.text == (
+        "It and \u201cDraw every figure from its data\u201d wait for each other. "
+        "Bring it back?"
+    )
+    assert course_page.work_name in {
+        WorkReferenceText().caseless_name_of(reference=task.work)
+        for task in after.tasks
+    }
 
 
 # %% after a refresh

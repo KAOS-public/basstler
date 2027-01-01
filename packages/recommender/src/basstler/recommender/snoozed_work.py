@@ -70,6 +70,14 @@ class ReturnCondition(PolicySection):
     The number of its pull request, ``None`` without one.
     """
 
+    @property
+    def is_told_by_owner(self) -> bool:
+        """
+        Whether only the owner's word fulfils it, also where it names other work, which
+        then waits for the work put off itself.
+        """
+        return self.event is ReturnEvent.ASKED
+
 
 # %% one piece of work
 
@@ -152,8 +160,8 @@ class WaitReading(PolicySection):
 
     returns_after: Annotated[ReturnCondition | None, UNSET_LEFT_OUT] = None
     """
-    The work it means, ``None`` when it describes a rule of the list, which then
-    decides when the work comes back.
+    The work it means, ``None`` when it describes a rule of the list, which then decides
+    when the work comes back.
     """
 
     def applied_to(self, *, put_off: SnoozedWork) -> SnoozedWork:

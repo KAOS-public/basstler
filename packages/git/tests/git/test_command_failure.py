@@ -9,7 +9,12 @@ from pathlib import Path
 import pytest
 
 from basstler.git.command_options import GitOption
-from basstler.git.commands import GitCommandFailed, GitCommandRunner, RemoteSubcommand
+from basstler.git.commands import (
+    GitCommandFailed,
+    GitCommandRunner,
+    LostConnectionSign,
+    RemoteSubcommand,
+)
 
 # %% what the failure suggests
 
@@ -108,3 +113,25 @@ def test_what_git_said_is_kept_without_a_credential(tmp_path: Path):
     assert not refused.succeeded
     assert "@github.com/owner/project" in refused.error_output
     assert TOKEN not in refused.error_output
+
+
+# %% a remote that was not reached
+
+
+@pytest.mark.parametrize(
+    ("error_output", "is_lost"),
+    [
+        ("Recv failure: Connection reset by peer", True),
+        ("Send failure: Connection reset by peer", True),
+        ("The requested URL returned error: 403", False),
+    ],
+)
+def test_a_connection_cut_by_the_other_side_is_a_lost_one(
+    error_output: str, is_lost: bool
+):
+    """
+    A refusal that came as an answer is none.
+    """
+    told = f"fatal: unable to access 'https://host.invalid/notes/': {error_output}"
+
+    assert LostConnectionSign.is_in(error_output=told) is is_lost

@@ -5,6 +5,7 @@ encoding.
 
 from __future__ import annotations
 
+from multiprocessing import get_context
 from pathlib import Path
 
 import pytest
@@ -97,3 +98,32 @@ def test_a_write_cut_short_leaves_the_file_as_it_was(
         file.write_whole(text="after it all")
 
     assert file.read() == "before"
+
+
+def test_two_writers_of_one_file_do_not_disturb_each_other(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    Another process writes the same file while the first has not finished.
+    """
+    file = TextFile(path=tmp_path / "list.json")
+    other_writer = get_context("spawn").Process(
+        target=file.write_whole, kwargs={"text": "from the other"}
+    )
+    write_bytes = Path.write_bytes
+
+    def write_and_wait(self: Path, data: bytes) -> None:
+        """
+        :param self: A file.
+        :param data: What to write to it, before the other writer writes all of its own.
+        """
+        write_bytes(self, data)
+        other_writer.start()
+        other_writer.join()
+
+    monkeypatch.setattr(Path, "write_bytes", write_and_wait)
+    file.write_whole(text="from the first")
+
+    assert other_writer.exitcode == 0
+    assert file.read() == "from the first"
+    assert list(tmp_path.iterdir()) == [file.path]

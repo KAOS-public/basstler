@@ -1743,6 +1743,67 @@ def test_what_other_work_waits_for_is_on_the_list_in_its_place():
     assert QuestionKind.WAITS_FOR not in {question.kind for question in plan.questions}
 
 
+def put_off_for(*pairs: tuple[str, str]) -> SnoozedWorks:
+    """
+    :param pairs: An item each, and the one the owner said it waits for.
+    :return: That each stays away until the other is done.
+    """
+    return SnoozedWorks(
+        works=tuple(
+            SnoozedWork(
+                work=item_reference(waiting),
+                until=None,
+                reason="not now",
+                returns_after=ReturnCondition(
+                    work=item_reference(awaited), event=ReturnEvent.DONE
+                ),
+            )
+            for waiting, awaited in pairs
+        )
+    )
+
+
+@pytest.mark.parametrize(
+    ("pairs", "asked"),
+    [
+        ((("poster", "flyer"), ("flyer", "poster")), [("poster", "flyer")]),
+        (
+            (("poster", "flyer"), ("flyer", "banner"), ("banner", "poster")),
+            [("poster", "flyer")],
+        ),
+        (
+            (("banner", "poster"), ("poster", "flyer"), ("flyer", "poster")),
+            [("poster", "flyer")],
+        ),
+        ((("poster", "flyer"), ("flyer", "banner")), []),
+    ],
+    ids=["two", "three", "another waits for one of two", "no circle"],
+)
+def test_work_put_off_for_each_other_is_asked_about_once(
+    pairs: tuple[tuple[str, str], ...], asked: list[tuple[str, str]]
+):
+    """
+    Nothing else would ever bring any of it back.
+    """
+    titles = ("poster", "flyer", "banner")
+    plan = plan_day(
+        *(item(title) for title in titles),
+        knowledge=knowing(*titles, snoozed=put_off_for(*pairs)),
+    )
+
+    assert [
+        (question.work, question.returns_after)
+        for question in plan.questions
+        if question.kind is QuestionKind.WAITS_FOR
+    ] == [
+        (
+            item_reference(waiting),
+            ReturnCondition(work=item_reference(awaited), event=ReturnEvent.ASKED),
+        )
+        for waiting, awaited in asked
+    ]
+
+
 MENU_TO_REVIEW = open_on("menu-prices", number=7)
 """
 The menu, whose pull request waits for the owner's review.

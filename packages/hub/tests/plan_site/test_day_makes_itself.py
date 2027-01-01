@@ -751,3 +751,25 @@ def test_any_failure_of_the_owners_site_is_one_line_with_its_cause_behind_why(
     expect(printed).to_be_hidden()
     alert.locator("summary").click()
     expect(printed).to_be_visible()
+
+
+def test_a_day_and_a_site_that_both_fail_are_one_alert(
+    owner: OwnerSite, server: LocalSiteServer, phone_page: Page, day: PrivateDay
+):
+    """
+    Each says why behind the same Why.
+    """
+    owner.morning.failure = NoConnectionFailure("no answer from GitHub")
+    owner.start()
+    owner.site.site_build = FailingBuild(
+        failure=NoConnectionFailure("no answer from the registry")
+    )
+    owner.site.refresh()
+
+    phone_page.goto(server.url)
+
+    alert = phone_page.locator("form").get_by_role("alert")
+    expect(alert).to_have_count(1)
+    alert.locator("summary").click()
+    for failure in (owner.site.refresh_failure, owner.site.failure):
+        expect(alert.get_by_text(failure)).to_be_visible()

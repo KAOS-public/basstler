@@ -369,7 +369,10 @@ An answer a session posted under your account counts as somebody else's: it is t
 form, so a long answer of your own, or one that names a commit, counts as a session's too.
 With a conversation nobody answered yet, or where you spoke last in your own, the entry is a
 session's to resume. Where a conversation a colleague began was answered from your side, or
-only a colleague is asked for the review, it waits for them and stays off the list.
+only a colleague is asked for the review, it waits for them and stays off the list. A review
+app is no colleague: what it remarked, or that it is asked for a review, changes nothing.
+Your name in code, in a quote or in a mail address is no call, and a question to you stays
+one, whoever speaks after it, until something under your account answers.
 
 A task of yours that other work waits for, because you put that work off until the task is
 done or a plan item depends on it, helps at least as much as that work and counts for its
@@ -721,7 +724,9 @@ How the page reads some of the fields:
 - A question of the kind `waits_for` asks which work an entry put off waits for. It has
   `links`, whose first is that work, and `returns_after` with the `event` (`merged` or
   `done`) and perhaps the `pull_request_number`. Without `options` the page offers `yes`,
-  `another` with the work in `note`, and `day` with the `day`.
+  `another` with the work in `note`, and `day` with the `day`. With the `event` `asked` only
+  you can tell; where it has a `work` too, both were put off for each other, and `yes`
+  brings the one asked about back.
 - `preferences_held_back` lists each `preference` that a limit holds back, by its
   identifier, with the reason as `text` and the identifier of the `setting` to change.
 - A preference without `until`, or with an empty one, counts until it is ended.

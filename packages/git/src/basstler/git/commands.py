@@ -108,6 +108,7 @@ class LostConnectionSign(StrEnum):
     REFUSED = "Failed to connect to"
     NO_SERVER = "Couldn't connect to server"
     CONNECTION_TIMED_OUT = "Connection timed out"
+    CUT_BY_OTHER_SIDE = "Connection reset by peer"
     NO_ANSWER = "no answer within"
     """
     Said by :class:`GitCommandRunner`, which stopped the command.

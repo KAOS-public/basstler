@@ -1420,6 +1420,20 @@ class OwnerKnowledge:
                 waiting[awaited_name] += (work_name,)
         return dict(waiting)
 
+    def names_waiting_for(self, *, work_name: str) -> frozenset[str]:
+        """
+        :param work_name: A piece of work, its name in lower case.
+        :return: The work put off until it is over, and what was put off until that is;
+            it is among them itself where each waits for the next in a circle.
+        """
+        reached: set[str] = set()
+        open_names = [work_name]
+        while open_names:
+            waiting = self.names_waiting_by_awaited_name.get(open_names.pop(), ())
+            open_names += [name for name in waiting if name not in reached]
+            reached.update(waiting)
+        return frozenset(reached)
+
     @cached_property
     def title_by_work_name(self) -> dict[str, str]:
         """

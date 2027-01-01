@@ -17,7 +17,7 @@ import pydantic
 from pydantic import AfterValidator, ConfigDict, Field, FiniteFloat
 
 from basstler.class_property import classproperty
-from basstler.recommender.assessed_task import AssessedTask
+from basstler.recommender.assessed_task import AssessedTask, UsefulWaitingWork
 from basstler.recommender.locations import PrivateInputFile
 from basstler.recommender.private_inputs import (
     Beneficiary,
@@ -363,6 +363,18 @@ class WeightedSumOrder(WorkOrder, ABC):
             for benefit in benefits
         )
 
+    def most_useful_freed_by(self, *, task: AssessedTask) -> UsefulWaitingWork | None:
+        """
+        :param task: A task.
+        :return: Of the work it frees the piece that helps most, ``None`` when it frees
+            none.
+        """
+        return max(
+            task.work_freed,
+            key=lambda freed: self._benefit_sum_of(benefits=freed.benefits),
+            default=None,
+        )
+
     def _freed_work_contributions(
         self, *, task: AssessedTask
     ) -> tuple[FeatureContribution, ...]:
@@ -371,16 +383,12 @@ class WeightedSumOrder(WorkOrder, ABC):
         :return: What it lacks to count as much as the most useful work it frees, none
             when it lacks nothing.
         """
-        sum_by_title = {
-            freed.title: self._benefit_sum_of(benefits=freed.benefits)
-            for freed in task.work_freed
-        }
-        most_useful = max(sum_by_title, key=sum_by_title.__getitem__, default=None)
+        most_useful = self.most_useful_freed_by(task=task)
         if most_useful is None:
             return ()
-        lacking = sum_by_title[most_useful] - self._benefit_sum_of(
-            benefits=task.benefits
-        )
+        lacking = self._benefit_sum_of(
+            benefits=most_useful.benefits
+        ) - self._benefit_sum_of(benefits=task.benefits)
         if lacking <= 0:
             return ()
         return (
@@ -388,7 +396,7 @@ class WeightedSumOrder(WorkOrder, ABC):
                 feature=InheritedFeature.FREED_WORK,
                 value=lacking,
                 weight=1,
-                explanation=f"\u201c{most_useful}\u201d waits for it.",
+                explanation=f"\u201c{most_useful.title}\u201d waits for it.",
             ),
         )
 

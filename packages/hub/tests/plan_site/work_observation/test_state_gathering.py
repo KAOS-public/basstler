@@ -1765,6 +1765,182 @@ def test_what_waits_for_a_colleague_does_not_wait_for_the_owner(
     )
 
 
+REVIEW_BOT = GitHubAccount(login="some-reviewer[bot]")
+"""
+An app that reviews pull requests.
+"""
+
+BOT_SPEAKS = comment_on(number=7, days_ago=3, account=REVIEW_BOT, body="A typo here.")
+"""
+What it posted.
+"""
+
+THIRD_PERSON_SPEAKS = comment_on(
+    number=7, days_ago=2, account=GitHubAccount(login="guest"), body="Blue is nicer."
+)
+"""
+A remark of somebody else, the newest of all.
+"""
+
+
+def bots_conversation(
+    *answers: WrittenReviewComment, opening: int = OPENING
+) -> tuple[WrittenReviewComment, ...]:
+    """
+    :param answers: The answers, the oldest first.
+    :param opening: The identifier of the comment that began it.
+    :return: :func:`conversation`, begun by an app.
+    """
+    begun, *rest = conversation(*answers, opening=opening)
+    return (replace(begun, author=REVIEW_BOT, body=BOT_SPEAKS.body), *rest)
+
+
+@pytest.mark.parametrize(
+    ("fields", "comments", "owner_turn"),
+    [
+        (
+            {"unresolved_thread_openings": (OPENING, OPENING + 1)},
+            (
+                *bots_conversation(),
+                *conversation(SESSION_ANSWERS, opening=OPENING + 1),
+            ),
+            OwnerTurn.CONVERSATIONS_ANSWERED,
+        ),
+        (
+            {"unresolved_thread_openings": (OPENING,)},
+            bots_conversation(SESSION_ANSWERS),
+            None,
+        ),
+        (
+            {"unresolved_thread_openings": (OPENING,)},
+            bots_conversation(COLLEAGUE_ASKS_OWNER),
+            OwnerTurn.CONVERSATIONS_ANSWERED,
+        ),
+        (
+            {"unresolved_thread_openings": (OPENING, OPENING + 1)},
+            (
+                *bots_conversation(OWNER_ASKS_AGAIN),
+                *conversation(SESSION_ANSWERS, opening=OPENING + 1),
+            ),
+            None,
+        ),
+        (
+            {"unresolved_thread_openings": (OPENING,)},
+            conversation(SESSION_ANSWERS, BOT_SPEAKS),
+            OwnerTurn.CONVERSATIONS_ANSWERED,
+        ),
+        (
+            {"unresolved_review_thread_count": 0, "requested_reviewers": [REVIEW_BOT]},
+            (),
+            None,
+        ),
+        (
+            {
+                "unresolved_review_thread_count": 0,
+                "requested_reviewers": [GitHubAccount(login="Copilot")],
+            },
+            (),
+            None,
+        ),
+    ],
+    ids=[
+        "an app remarked beside the owner's answered conversation",
+        "a session answered the app",
+        "a colleague asks the owner below an app's remark",
+        "the owner asks a session below an app's remark",
+        "an app remarked in the owner's answered conversation",
+        "an app is asked for a review",
+        "GitHub's own reviewer is asked",
+    ],
+)
+def test_an_app_that_reviews_never_takes_the_owners_turn(
+    fields: dict[str, Any],
+    comments: tuple[WrittenReviewComment, ...],
+    owner_turn: OwnerTurn | None,
+    reviewing_world: ObservedWorld,
+):
+    """
+    It is no colleague whose answer anybody waits for.
+    """
+    reference = PullRequestReference(repository=FORK, number=7)
+    source = reviewing_world.pull_requests
+    source.records[reference] = replace(source.records[reference], **fields)
+    source.review_comments[FORK] = comments
+
+    seen = reviewing_world.observed(item_identifier="paint-door").pull_request
+
+    assert (seen.owner_turn, seen.is_colleagues_turn) == (owner_turn, False)
+
+
+@pytest.mark.parametrize(
+    ("body", "is_question"),
+    [
+        (f"@{OWNER_ACCOUNT.login}, which red?", True),
+        (f"Which red, (@{OWNER_ACCOUNT.login})?", True),
+        (f"`x` or `y`, @{OWNER_ACCOUNT.login}?", True),
+        (f"> which red?\n\n@{OWNER_ACCOUNT.login}?", True),
+        (f"`@{OWNER_ACCOUNT.login}` is the decorator.", False),
+        (f"```python\n@{OWNER_ACCOUNT.login}\nx = `y`\n```\nlooks wrong", False),
+        (f"> @{OWNER_ACCOUNT.login}, which red?\n\nThe dark one.", False),
+        (f"Write to paint@{OWNER_ACCOUNT.login}.example.", False),
+    ],
+)
+def test_only_a_call_by_name_asks_the_owner(
+    body: str, is_question: bool, reviewing_world: ObservedWorld
+):
+    """
+    Their name in code, in a quote or in a mail address calls nobody.
+    """
+    reference = PullRequestReference(repository=FORK, number=7)
+    source = reviewing_world.pull_requests
+    source.records[reference] = replace(
+        source.records[reference], unresolved_thread_openings=(OPENING,)
+    )
+    source.review_comments[FORK] = colleagues_conversation(
+        SESSION_ANSWERS, replace(COLLEAGUE_ASKS_OWNER, body=body)
+    )
+
+    seen = reviewing_world.observed(item_identifier="paint-door").pull_request
+
+    assert (seen.owner_turn is OwnerTurn.CONVERSATIONS_ANSWERED) is is_question
+
+
+@pytest.mark.parametrize(
+    ("answers", "is_owners_turn"),
+    [
+        ((COLLEAGUE_ASKS_OWNER, THIRD_PERSON_SPEAKS), True),
+        ((COLLEAGUE_ASKS_OWNER, BOT_SPEAKS, THIRD_PERSON_SPEAKS), True),
+        (
+            (
+                COLLEAGUE_ASKS_OWNER,
+                replace(SESSION_ANSWERS, created_at=BOT_SPEAKS.created_at),
+                THIRD_PERSON_SPEAKS,
+            ),
+            False,
+        ),
+    ],
+    ids=["a third person speaks", "an app and a third person speak", "it was answered"],
+)
+def test_a_question_to_the_owner_stays_one_until_it_is_answered(
+    answers: tuple[WrittenReviewComment, ...],
+    is_owners_turn: bool,
+    reviewing_world: ObservedWorld,
+):
+    """
+    Whoever speaks after it.
+    """
+    reference = PullRequestReference(repository=FORK, number=7)
+    source = reviewing_world.pull_requests
+    source.records[reference] = replace(
+        source.records[reference], unresolved_thread_openings=(OPENING,)
+    )
+    source.review_comments[FORK] = colleagues_conversation(*answers)
+
+    seen = reviewing_world.observed(item_identifier="paint-door").pull_request
+
+    assert (seen.owner_turn is OwnerTurn.CONVERSATIONS_ANSWERED) is is_owners_turn
+
+
 def test_a_review_the_owner_sent_is_seen_once_a_pull_request_and_day(
     reviewing_world: ObservedWorld,
 ):

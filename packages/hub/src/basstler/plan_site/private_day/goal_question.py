@@ -10,6 +10,7 @@ from functools import cached_property
 
 from basstler.json_model import ValidatedJSONModel
 from basstler.plan_site.daily_page.facts import PageFacts
+from basstler.plan_site.daily_page.work_links import WorkLinks
 from basstler.plan_site.daily_page.questions_section import QuestionsSection
 from basstler.plan_site.private_day.offered_answers import (
     CHOSEN_DAY,
@@ -32,7 +33,6 @@ from basstler.recommender.page_documents import (
 )
 from basstler.recommender.short_texts import FoldedTaskLimits
 from basstler.recommender.wording import BeginningOfText, QuotedWords
-from basstler.recommender.work_reference import WorkReferenceText
 
 QUESTION_CHOICES: dict[str, str] = {
     QuestionKind.DECISION: "Do it or drop it",
@@ -297,14 +297,12 @@ class GoalQuestionMaker:
         condition = document.returns_after
         if condition is None or condition.work is None:
             return QUESTION_WORDS[document.kind]
-        known = self.facts.task_of(work=condition.work)
-        name = WorkReferenceText().caseless_name_of(reference=condition.work)
-        title = (
-            self.facts.knowledge.title_by_work_name.get(name, name)
-            if known is None
-            else known.plain_title
+        proposed = QuotedWords(
+            words=WorkLinks(facts=self.facts).title_of(work=condition.work),
+            most_words=self.most_proposed_words,
         )
-        proposed = QuotedWords(words=title, most_words=self.most_proposed_words)
+        if condition.is_told_by_owner:
+            return f"It and {proposed.text} wait for each other. Bring it back?"
         return f"Do you mean {proposed.text}?"
 
     def _words_of(
@@ -317,7 +315,7 @@ class GoalQuestionMaker:
         """
         condition = document.returns_after
         if document.kind == QuestionKind.WAITS_FOR:
-            is_told_by_owner = condition is None or condition.work is None
+            is_told_by_owner = condition is None or condition.is_told_by_owner
             if option.key == WaitsForOption.YES and is_told_by_owner:
                 return BACK_NOW_WORDS
             return WAITS_FOR_WORDS[option.key]

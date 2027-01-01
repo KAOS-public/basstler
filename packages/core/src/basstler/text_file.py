@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import io
 import os
+import threading
 from dataclasses import dataclass
 from pathlib import Path, PurePath
 
@@ -44,9 +45,11 @@ class TextFile:
 
     def write_whole(self, *, text: str) -> None:
         """
-        :meth:`write`, except that a write cut short leaves the file as it was.
+        :meth:`write`, except that a write cut short leaves the file as it was, and of
+        several at once the last to finish holds.
         """
-        unfinished = self.path.with_name(f".{self.path.name}.unfinished")
+        writer = f"{os.getpid()}-{threading.get_ident()}"
+        unfinished = self.path.with_name(f".{self.path.name}.{writer}.unfinished")
         TextFile(path=unfinished).write(text=text)
         os.replace(unfinished, self.path)
 
