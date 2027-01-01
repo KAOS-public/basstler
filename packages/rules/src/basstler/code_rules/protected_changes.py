@@ -12,6 +12,11 @@ from pathlib import Path, PurePosixPath
 from typing import Self
 
 from basstler.code_rules.exceptions import UnreadableRevisionError
+from basstler.code_rules.locations import (
+    AgentInstructionsFile,
+    LinterSettingsFile,
+    PytestSettingsFile,
+)
 from basstler.code_rules.ruff_rules import PytestPathPattern
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit import GitCommit
@@ -22,45 +27,7 @@ from basstler.git_subcommand import GitSubcommand
 from basstler.locations import ProjectLocation, WholeRunLocation, WorkspaceLocation
 from basstler.suite_reads import ProbedName
 
-# %% the files that judge a change
-
-
-class PytestSettingsFile(StrEnum):
-    """
-    The files that change how tests are collected and run.
-    """
-
-    CONFTEST = ProbedName.PYTEST_PLUGINS.value
-    PYTEST_INI = ProbedName.PYTEST_INI.value
-    HIDDEN_PYTEST_INI = ProbedName.HIDDEN_PYTEST_INI.value
-    PYTEST_TOML = ProbedName.PYTEST_TOML.value
-    HIDDEN_PYTEST_TOML = ProbedName.HIDDEN_PYTEST_TOML.value
-    TOX_INI = ProbedName.TOX_INI.value
-    SETUP_CFG = ProbedName.SETUP_CFG.value
-
-
-class LinterSettingsFile(StrEnum):
-    """
-    The files that configure a linter or a formatter.
-    """
-
-    RUFF = "ruff.toml"
-    HIDDEN_RUFF = ".ruff.toml"
-    PRE_COMMIT = ".pre-commit-config.yaml"
-    EDITOR_CONFIGURATION = ".editorconfig"
-    FLAKE8 = ".flake8"
-    MYPY = "mypy.ini"
-    PYLINT = ".pylintrc"
-
-
-class AgentInstructionsFile(StrEnum):
-    """
-    The files stating rules to agents, in any directory.
-    """
-
-    AGENTS = ProjectLocation.AGENTS_INSTRUCTIONS.name
-    CLAUDE = "CLAUDE.md"
-    LOCAL_CLAUDE = ProjectLocation.LOCAL_INSTRUCTIONS.name
+# %% what a protected file judges
 
 
 class ProtectedKind(StrEnum):
@@ -122,8 +89,9 @@ class ProtectedKind(StrEnum):
             return cls.PROJECT_SETTINGS
         if path.name == WorkspaceLocation.LOCK.name:
             return cls.DEPENDENCY_LOCK
-        if path.name in set(AgentInstructionsFile) or path.is_relative_to(
-            ProjectLocation.CLAUDE_CODE_DIRECTORY.as_posix()
+        if (
+            path.name in set(AgentInstructionsFile)
+            or ProjectLocation.CLAUDE_CODE_DIRECTORY.name in path.parent.parts
         ):
             return cls.AGENT_INSTRUCTIONS
         if path.name == ProjectLocation.PLAYBOOK.name or path.is_relative_to(
@@ -150,9 +118,24 @@ class FileOutcome(StrEnum):
     """
 
     ADDED = "added"
+    """
+    Only the head holds the file.
+    """
+
     CHANGED = "changed"
+    """
+    Both hold it at the same path.
+    """
+
     REMOVED = "removed"
+    """
+    Only the base holds it.
+    """
+
     RENAMED = "renamed"
+    """
+    The head holds the base's file at another path.
+    """
 
 
 @dataclass(frozen=True, kw_only=True)

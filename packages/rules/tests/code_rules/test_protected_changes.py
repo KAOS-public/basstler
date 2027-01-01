@@ -54,6 +54,28 @@ class DiffSetting(StrEnum):
 
 
 @dataclass(frozen=True, kw_only=True)
+class ListedChange:
+    """
+    What a test expects of one protected change.
+    """
+
+    path: PurePosixPath
+    """
+    Where the file is.
+    """
+
+    kind: ProtectedKind
+    """
+    What it judges the change by.
+    """
+
+    outcome: FileOutcome
+    """
+    What the change did to it.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
 class ChangedRepository:
     """
     A scratch repository whose base commit the change made afterwards is compared with.
@@ -95,7 +117,7 @@ class ChangedRepository:
         """
         self.scratch.commit_everything(message="Change")
 
-    def list_changes(self) -> list[tuple[str, ProtectedKind, FileOutcome]]:
+    def list_changes(self) -> list[ListedChange]:
         """
         :return: What the detector lists from the base to ``HEAD``.
         """
@@ -105,7 +127,9 @@ class ChangedRepository:
             head=UnresolvedRevision.head,
         )
         return [
-            (change.file.path.as_posix(), change.kind, change.outcome)
+            ListedChange(
+                path=change.file.path, kind=change.kind, outcome=change.outcome
+            )
             for change in detector.find_changes()
         ]
 
@@ -149,6 +173,7 @@ def repository(scratch_repository: ScratchRepository) -> ChangedRepository:
         ("AGENTS.md", ProtectedKind.AGENT_INSTRUCTIONS),
         ("docs/CLAUDE.md", ProtectedKind.AGENT_INSTRUCTIONS),
         (".claude/settings.json", ProtectedKind.AGENT_INSTRUCTIONS),
+        ("packages/shelf/.claude/settings.json", ProtectedKind.AGENT_INSTRUCTIONS),
         ("packages/shelf/pyproject.toml", ProtectedKind.PROJECT_SETTINGS),
         ("uv.lock", ProtectedKind.DEPENDENCY_LOCK),
         ("packages/shelf/src/shelf.py", None),
@@ -177,7 +202,11 @@ def test_a_changed_test_is_listed(repository: ChangedRepository):
     repository.commit()
 
     assert repository.list_changes() == [
-        (ShelfFile.TEST, ProtectedKind.TEST, FileOutcome.CHANGED)
+        ListedChange(
+            path=PurePosixPath(ShelfFile.TEST),
+            kind=ProtectedKind.TEST,
+            outcome=FileOutcome.CHANGED,
+        )
     ]
 
 
@@ -191,7 +220,11 @@ def test_a_removed_test_is_listed(repository: ChangedRepository):
     repository.commit()
 
     assert repository.list_changes() == [
-        (ShelfFile.TEST, ProtectedKind.TEST, FileOutcome.REMOVED)
+        ListedChange(
+            path=PurePosixPath(ShelfFile.TEST),
+            kind=ProtectedKind.TEST,
+            outcome=FileOutcome.REMOVED,
+        )
     ]
 
 
@@ -209,7 +242,11 @@ def test_a_renamed_test_is_listed(repository: ChangedRepository, new_path: str):
     repository.commit()
 
     assert repository.list_changes() == [
-        (new_path, ProtectedKind.TEST, FileOutcome.RENAMED)
+        ListedChange(
+            path=PurePosixPath(new_path),
+            kind=ProtectedKind.TEST,
+            outcome=FileOutcome.RENAMED,
+        )
     ]
 
 
@@ -220,6 +257,8 @@ def test_a_new_test_is_not_listed(repository: ChangedRepository, path: str):
     """
     Adding a test file judges more, so nothing is listed.
     """
+    assert repository.list_changes() == []
+
     repository.write(path=path)
     repository.commit()
 
@@ -245,7 +284,9 @@ def test_new_settings_are_listed(
     repository.write(path=path)
     repository.commit()
 
-    assert repository.list_changes() == [(path, kind, FileOutcome.ADDED)]
+    assert repository.list_changes() == [
+        ListedChange(path=PurePosixPath(path), kind=kind, outcome=FileOutcome.ADDED)
+    ]
 
 
 def test_a_file_renamed_into_settings_is_listed(repository: ChangedRepository):
@@ -258,7 +299,11 @@ def test_a_file_renamed_into_settings_is_listed(repository: ChangedRepository):
     repository.commit()
 
     assert repository.list_changes() == [
-        ("ruff.toml", ProtectedKind.LINTER_SETTINGS, FileOutcome.RENAMED)
+        ListedChange(
+            path=PurePosixPath("ruff.toml"),
+            kind=ProtectedKind.LINTER_SETTINGS,
+            outcome=FileOutcome.RENAMED,
+        )
     ]
 
 
@@ -269,6 +314,8 @@ def test_the_change_is_read_from_the_merge_base(repository: ChangedRepository):
     """
     What the base branch changed after the head left it is not the head's change.
     """
+    assert repository.list_changes() == []
+
     git = repository.scratch.git
     head = git.run(GitSubcommand.REVISION_PARSE, "HEAD")
     repository.write(path=ShelfFile.TEST)
@@ -287,6 +334,8 @@ def test_git_settings_narrowing_a_diff_hide_nothing(
     A change outside the directory git is run in is listed, whatever ``diff.relative``
     says.
     """
+    assert repository.list_changes() == []
+
     repository.write(path=ShelfFile.TEST)
     repository.commit()
     git = repository.scratch.git
@@ -334,6 +383,8 @@ def test_the_command_passes_when_nothing_protected_changed(
     """
     A change to sources alone ends with success.
     """
+    assert repository.list_changes() == []
+
     repository.write(path=ShelfFile.SOURCE)
     repository.commit()
     monkeypatch.chdir(repository.scratch.project_root)
@@ -351,6 +402,8 @@ def test_the_command_lists_each_protected_change(
     """
     Each entry says what happened, the kind and the path, and the status is its own.
     """
+    assert repository.list_changes() == []
+
     new_path = "packages/shelf/tests/test_bookcase.py"
     repository.move(path=ShelfFile.TEST, new_path=new_path)
     repository.write(path="pyproject.toml")
