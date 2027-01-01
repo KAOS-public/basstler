@@ -1,7 +1,90 @@
 {
   "number": 543,
-  "read_at": "2027-01-01T07:23:36.528104Z",
-  "threads": {},
+  "read_at": "2027-01-01T09:03:06.426761Z",
+  "threads": {
+    "5115657538": {
+      "id": "5115657538",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "packages/rules/src/basstler/code_rules/environment_variable_setting.py",
+      "line": 75,
+      "comments": [
+        {
+          "databaseId": 5115657538,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "Should this be related ro a more general keyword argument matcher?",
+          "diffHunk": "@@ -0,0 +1,141 @@\n+\"\"\"\n+The shapes of code giving a variable of an environment its value.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+from abc import ABC\n+from dataclasses import dataclass\n+from enum import StrEnum\n+\n+from libcst import matchers\n+\n+from basstler.class_property import classproperty\n+from basstler.code_modification.patterns import CodePattern\n+\n+# %% the patterns\n+\n+\n+class EnvironmentSettingPart(StrEnum):\n+    \"\"\"\n+    The parts of a :class:`EnvironmentVariableSetting` its matcher saves by name.\n+    \"\"\"\n+\n+    VARIABLE = \"variable\"\n+    \"\"\"\n+    The expression, or the keyword, naming the variable.\n+    \"\"\"\n+\n+    VALUE = \"value\"\n+    \"\"\"\n+    The expression giving the value.\n+    \"\"\"\n+\n+    @property\n+    def matcher(self) -> matchers.SaveMatchedNode:\n+        \"\"\"\n+        The matcher saving any node as this part.\n+        \"\"\"\n+        return matchers.SaveMatchedNode(matchers.DoNotCare(), self)\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class EnvironmentVariableSetting(CodePattern, ABC):\n+    \"\"\"\n+    A shape of code giving a variable its value, whose matcher saves each\n+    :class:`EnvironmentSettingPart`; each subclass is one shape.\n+\n+        >>> [\n+        ...     shape.__name__\n+        ...     for shape in EnvironmentVariableSetting.__subclasses__()\n+        ...     if shape.sources_in(source=\"{'PATH': a}\")\n+        ... ]\n+        ['DictionaryEntry']\n+    \"\"\"\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class DictionaryEntry(EnvironmentVariableSetting):\n+    \"\"\"\n+    An entry of a dictionary.\n+\n+        >>> DictionaryEntry.sources_in(source=\"{**b, 'PATH': a}\")\n+        [\"'PATH': a\"]\n+    \"\"\"\n+\n+    @classproperty\n+    def matcher(cls) -> matchers.DictElement:\n+        return matchers.DictElement(\n+            key=EnvironmentSettingPart.VARIABLE.matcher,\n+            value=EnvironmentSettingPart.VALUE.matcher,\n+        )\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class KeywordArgument(EnvironmentVariableSetting):",
+          "createdAt": "2027-01-01T08:51:37Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/543#discussion_r5115657538",
+          "state": "SUBMITTED"
+        },
+        {
+          "databaseId": 5115659759,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "And if this is only for enviornment vairables, it should be named accordingly.",
+          "diffHunk": "@@ -0,0 +1,141 @@\n+\"\"\"\n+The shapes of code giving a variable of an environment its value.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+from abc import ABC\n+from dataclasses import dataclass\n+from enum import StrEnum\n+\n+from libcst import matchers\n+\n+from basstler.class_property import classproperty\n+from basstler.code_modification.patterns import CodePattern\n+\n+# %% the patterns\n+\n+\n+class EnvironmentSettingPart(StrEnum):\n+    \"\"\"\n+    The parts of a :class:`EnvironmentVariableSetting` its matcher saves by name.\n+    \"\"\"\n+\n+    VARIABLE = \"variable\"\n+    \"\"\"\n+    The expression, or the keyword, naming the variable.\n+    \"\"\"\n+\n+    VALUE = \"value\"\n+    \"\"\"\n+    The expression giving the value.\n+    \"\"\"\n+\n+    @property\n+    def matcher(self) -> matchers.SaveMatchedNode:\n+        \"\"\"\n+        The matcher saving any node as this part.\n+        \"\"\"\n+        return matchers.SaveMatchedNode(matchers.DoNotCare(), self)\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class EnvironmentVariableSetting(CodePattern, ABC):\n+    \"\"\"\n+    A shape of code giving a variable its value, whose matcher saves each\n+    :class:`EnvironmentSettingPart`; each subclass is one shape.\n+\n+        >>> [\n+        ...     shape.__name__\n+        ...     for shape in EnvironmentVariableSetting.__subclasses__()\n+        ...     if shape.sources_in(source=\"{'PATH': a}\")\n+        ... ]\n+        ['DictionaryEntry']\n+    \"\"\"\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class DictionaryEntry(EnvironmentVariableSetting):\n+    \"\"\"\n+    An entry of a dictionary.\n+\n+        >>> DictionaryEntry.sources_in(source=\"{**b, 'PATH': a}\")\n+        [\"'PATH': a\"]\n+    \"\"\"\n+\n+    @classproperty\n+    def matcher(cls) -> matchers.DictElement:\n+        return matchers.DictElement(\n+            key=EnvironmentSettingPart.VARIABLE.matcher,\n+            value=EnvironmentSettingPart.VALUE.matcher,\n+        )\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class KeywordArgument(EnvironmentVariableSetting):",
+          "createdAt": "2027-01-01T08:52:20Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/543#discussion_r5115659759",
+          "state": "SUBMITTED"
+        }
+      ]
+    },
+    "5115660588": {
+      "id": "5115660588",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "packages/rules/src/basstler/code_rules/environment_variable_setting.py",
+      "line": 94,
+      "comments": [
+        {
+          "databaseId": 5115660588,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "Very generic name",
+          "diffHunk": "@@ -0,0 +1,141 @@\n+\"\"\"\n+The shapes of code giving a variable of an environment its value.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+from abc import ABC\n+from dataclasses import dataclass\n+from enum import StrEnum\n+\n+from libcst import matchers\n+\n+from basstler.class_property import classproperty\n+from basstler.code_modification.patterns import CodePattern\n+\n+# %% the patterns\n+\n+\n+class EnvironmentSettingPart(StrEnum):\n+    \"\"\"\n+    The parts of a :class:`EnvironmentVariableSetting` its matcher saves by name.\n+    \"\"\"\n+\n+    VARIABLE = \"variable\"\n+    \"\"\"\n+    The expression, or the keyword, naming the variable.\n+    \"\"\"\n+\n+    VALUE = \"value\"\n+    \"\"\"\n+    The expression giving the value.\n+    \"\"\"\n+\n+    @property\n+    def matcher(self) -> matchers.SaveMatchedNode:\n+        \"\"\"\n+        The matcher saving any node as this part.\n+        \"\"\"\n+        return matchers.SaveMatchedNode(matchers.DoNotCare(), self)\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class EnvironmentVariableSetting(CodePattern, ABC):\n+    \"\"\"\n+    A shape of code giving a variable its value, whose matcher saves each\n+    :class:`EnvironmentSettingPart`; each subclass is one shape.\n+\n+        >>> [\n+        ...     shape.__name__\n+        ...     for shape in EnvironmentVariableSetting.__subclasses__()\n+        ...     if shape.sources_in(source=\"{'PATH': a}\")\n+        ... ]\n+        ['DictionaryEntry']\n+    \"\"\"\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class DictionaryEntry(EnvironmentVariableSetting):\n+    \"\"\"\n+    An entry of a dictionary.\n+\n+        >>> DictionaryEntry.sources_in(source=\"{**b, 'PATH': a}\")\n+        [\"'PATH': a\"]\n+    \"\"\"\n+\n+    @classproperty\n+    def matcher(cls) -> matchers.DictElement:\n+        return matchers.DictElement(\n+            key=EnvironmentSettingPart.VARIABLE.matcher,\n+            value=EnvironmentSettingPart.VALUE.matcher,\n+        )\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class KeywordArgument(EnvironmentVariableSetting):\n+    \"\"\"\n+    An argument passed by keyword.\n+\n+        >>> KeywordArgument.sources_in(source=\"dict(a, PATH=b)\")\n+        ['PATH=b']\n+    \"\"\"\n+\n+    @classproperty\n+    def matcher(cls) -> matchers.Arg:\n+        return matchers.Arg(\n+            keyword=matchers.SaveMatchedNode(\n+                matchers.Name(), EnvironmentSettingPart.VARIABLE\n+            ),\n+            value=EnvironmentSettingPart.VALUE.matcher,\n+        )\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class ItemAssignment(EnvironmentVariableSetting):",
+          "createdAt": "2027-01-01T08:52:33Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/543#discussion_r5115660588",
+          "state": "SUBMITTED"
+        },
+        {
+          "databaseId": 5115662863,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "Also should this be related to a more general ItemAssignment matcher?",
+          "diffHunk": "@@ -0,0 +1,141 @@\n+\"\"\"\n+The shapes of code giving a variable of an environment its value.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+from abc import ABC\n+from dataclasses import dataclass\n+from enum import StrEnum\n+\n+from libcst import matchers\n+\n+from basstler.class_property import classproperty\n+from basstler.code_modification.patterns import CodePattern\n+\n+# %% the patterns\n+\n+\n+class EnvironmentSettingPart(StrEnum):\n+    \"\"\"\n+    The parts of a :class:`EnvironmentVariableSetting` its matcher saves by name.\n+    \"\"\"\n+\n+    VARIABLE = \"variable\"\n+    \"\"\"\n+    The expression, or the keyword, naming the variable.\n+    \"\"\"\n+\n+    VALUE = \"value\"\n+    \"\"\"\n+    The expression giving the value.\n+    \"\"\"\n+\n+    @property\n+    def matcher(self) -> matchers.SaveMatchedNode:\n+        \"\"\"\n+        The matcher saving any node as this part.\n+        \"\"\"\n+        return matchers.SaveMatchedNode(matchers.DoNotCare(), self)\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class EnvironmentVariableSetting(CodePattern, ABC):\n+    \"\"\"\n+    A shape of code giving a variable its value, whose matcher saves each\n+    :class:`EnvironmentSettingPart`; each subclass is one shape.\n+\n+        >>> [\n+        ...     shape.__name__\n+        ...     for shape in EnvironmentVariableSetting.__subclasses__()\n+        ...     if shape.sources_in(source=\"{'PATH': a}\")\n+        ... ]\n+        ['DictionaryEntry']\n+    \"\"\"\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class DictionaryEntry(EnvironmentVariableSetting):\n+    \"\"\"\n+    An entry of a dictionary.\n+\n+        >>> DictionaryEntry.sources_in(source=\"{**b, 'PATH': a}\")\n+        [\"'PATH': a\"]\n+    \"\"\"\n+\n+    @classproperty\n+    def matcher(cls) -> matchers.DictElement:\n+        return matchers.DictElement(\n+            key=EnvironmentSettingPart.VARIABLE.matcher,\n+            value=EnvironmentSettingPart.VALUE.matcher,\n+        )\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class KeywordArgument(EnvironmentVariableSetting):\n+    \"\"\"\n+    An argument passed by keyword.\n+\n+        >>> KeywordArgument.sources_in(source=\"dict(a, PATH=b)\")\n+        ['PATH=b']\n+    \"\"\"\n+\n+    @classproperty\n+    def matcher(cls) -> matchers.Arg:\n+        return matchers.Arg(\n+            keyword=matchers.SaveMatchedNode(\n+                matchers.Name(), EnvironmentSettingPart.VARIABLE\n+            ),\n+            value=EnvironmentSettingPart.VALUE.matcher,\n+        )\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class ItemAssignment(EnvironmentVariableSetting):",
+          "createdAt": "2027-01-01T08:53:09Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/543#discussion_r5115662863",
+          "state": "SUBMITTED"
+        }
+      ]
+    },
+    "5115664945": {
+      "id": "5115664945",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "packages/rules/src/basstler/code_rules/environment_variable_setting.py",
+      "line": 114,
+      "comments": [
+        {
+          "databaseId": 5115664945,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "Do we have a matcher general for calls that this can be related to?",
+          "diffHunk": "@@ -0,0 +1,141 @@\n+\"\"\"\n+The shapes of code giving a variable of an environment its value.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+from abc import ABC\n+from dataclasses import dataclass\n+from enum import StrEnum\n+\n+from libcst import matchers\n+\n+from basstler.class_property import classproperty\n+from basstler.code_modification.patterns import CodePattern\n+\n+# %% the patterns\n+\n+\n+class EnvironmentSettingPart(StrEnum):\n+    \"\"\"\n+    The parts of a :class:`EnvironmentVariableSetting` its matcher saves by name.\n+    \"\"\"\n+\n+    VARIABLE = \"variable\"\n+    \"\"\"\n+    The expression, or the keyword, naming the variable.\n+    \"\"\"\n+\n+    VALUE = \"value\"\n+    \"\"\"\n+    The expression giving the value.\n+    \"\"\"\n+\n+    @property\n+    def matcher(self) -> matchers.SaveMatchedNode:\n+        \"\"\"\n+        The matcher saving any node as this part.\n+        \"\"\"\n+        return matchers.SaveMatchedNode(matchers.DoNotCare(), self)\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class EnvironmentVariableSetting(CodePattern, ABC):\n+    \"\"\"\n+    A shape of code giving a variable its value, whose matcher saves each\n+    :class:`EnvironmentSettingPart`; each subclass is one shape.\n+\n+        >>> [\n+        ...     shape.__name__\n+        ...     for shape in EnvironmentVariableSetting.__subclasses__()\n+        ...     if shape.sources_in(source=\"{'PATH': a}\")\n+        ... ]\n+        ['DictionaryEntry']\n+    \"\"\"\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class DictionaryEntry(EnvironmentVariableSetting):\n+    \"\"\"\n+    An entry of a dictionary.\n+\n+        >>> DictionaryEntry.sources_in(source=\"{**b, 'PATH': a}\")\n+        [\"'PATH': a\"]\n+    \"\"\"\n+\n+    @classproperty\n+    def matcher(cls) -> matchers.DictElement:\n+        return matchers.DictElement(\n+            key=EnvironmentSettingPart.VARIABLE.matcher,\n+            value=EnvironmentSettingPart.VALUE.matcher,\n+        )\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class KeywordArgument(EnvironmentVariableSetting):\n+    \"\"\"\n+    An argument passed by keyword.\n+\n+        >>> KeywordArgument.sources_in(source=\"dict(a, PATH=b)\")\n+        ['PATH=b']\n+    \"\"\"\n+\n+    @classproperty\n+    def matcher(cls) -> matchers.Arg:\n+        return matchers.Arg(\n+            keyword=matchers.SaveMatchedNode(\n+                matchers.Name(), EnvironmentSettingPart.VARIABLE\n+            ),\n+            value=EnvironmentSettingPart.VALUE.matcher,\n+        )\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class ItemAssignment(EnvironmentVariableSetting):\n+    \"\"\"\n+    An assignment to one item.\n+\n+        >>> ItemAssignment.sources_in(source=\"environ['PATH'] = a\\\\nenviron = b\")\n+        [\"environ['PATH'] = a\"]\n+    \"\"\"\n+\n+    @classproperty\n+    def matcher(cls) -> matchers.Assign:\n+        item = matchers.SubscriptElement(\n+            matchers.Index(EnvironmentSettingPart.VARIABLE.matcher)\n+        )\n+        return matchers.Assign(\n+            targets=[matchers.AssignTarget(matchers.Subscript(slice=[item]))],\n+            value=EnvironmentSettingPart.VALUE.matcher,\n+        )\n+\n+\n+@dataclass(frozen=True, kw_only=True)\n+class SetenvCall(EnvironmentVariableSetting):",
+          "createdAt": "2027-01-01T08:53:42Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/543#discussion_r5115664945",
+          "state": "SUBMITTED"
+        }
+      ]
+    }
+  },
   "reviews": [],
   "comments": []
 }
