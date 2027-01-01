@@ -61,6 +61,11 @@ class OwnerStep(StrEnum):
     A review thread is unresolved.
     """
 
+    CONTRIBUTE = "contribute it"
+    """
+    The pull request can be opened on the upstream.
+    """
+
     REVIEW_DRAFT = "review it"
     """
     The owner has not reviewed the draft yet.
@@ -255,6 +260,10 @@ class ReadyToPromote(PullRequestStage):
     @classproperty
     def owner_action(cls) -> str:
         return "contribute it upstream"
+
+    @classproperty
+    def owner_step(cls) -> OwnerStep:
+        return OwnerStep.CONTRIBUTE
 
     @classproperty
     def opens_upstream_pull_request(cls) -> bool:
