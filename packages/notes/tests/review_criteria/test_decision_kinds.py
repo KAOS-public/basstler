@@ -6,7 +6,6 @@ and who settles a point of each kind.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import UTC, datetime
 from pathlib import PurePosixPath
 
 import pytest
@@ -31,16 +30,7 @@ from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.github.visibility_client import visibility_client
 from basstler_testing.notes_branch import notes_branch_keeping
 from basstler_testing.upstream_reviews.recorded_rest_pull_request import UPSTREAM
-
-PRIVATE_REPOSITORY = Repository(owner="an-owner", name="private-repository")
-"""
-A private repository whose comments may be evidence.
-"""
-
-CONFIRMED_AT = datetime(2026, 1, 1, tzinfo=UTC)
-"""
-When the decision kinds built here are taken to have been confirmed.
-"""
+from .test_catalogue import CONFIRMED_AT, PRIVATE_REPOSITORY
 
 
 def decision_kind(
