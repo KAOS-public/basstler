@@ -17,8 +17,12 @@ from basstler.github.pull_request_changes import (
     RestPullRequest,
     StartCommit,
 )
+from basstler.review_triage.attribute_moves import AttributeMoveDetection
 from basstler.review_triage.base_branch_merges import BaseBranchMergeDetection
+from basstler.review_triage.checked_expressions import CheckedExpressions
 from basstler.review_triage.commit_tree import CommitModules
+from basstler.review_triage.pyrefly import Pyrefly
+from basstler.review_triage.type_checker import TypeChecker
 from basstler.review_triage.comparison import (
     ChangeKind,
     ChangeKindDetector,
@@ -30,6 +34,7 @@ from basstler.review_triage.comparison import (
     MechanicalChange,
     MechanicalFile,
     PythonComparison,
+    UnprovenChange,
 )
 from basstler.review_triage.declaration import DescriptionDeclaration
 from basstler.review_triage.detection import MemberRenameDetection, RenameDetection
@@ -41,8 +46,13 @@ from basstler.review_triage.member_resolver import MemberResolver
 from basstler.review_triage.module_moves import ModuleMoveDetection
 from basstler.review_triage.plan_replay import PlanReplay
 from basstler.review_triage.recorded_plans import PlanRecord
+from basstler.review_triage.property_calls import (
+    PropertyReadAsMethodCall as PropertyReadAsMethodCall,
+)
+from basstler.review_triage.reexports import ReexportResolution
 from basstler.review_triage.rename_sources import RenameSource
-from basstler.review_triage.review_samples import ReviewSampling
+from basstler.review_triage.review_samples import ReviewSample, ReviewSampling
+from basstler.review_triage.rule_fixes import RuleFixComparison as RuleFixComparison
 from basstler.review_triage.subclass_substitutions import SubclassSubstitutionDetection
 from basstler.review_triage.renames import RenameDecisions, RenameMap
 from basstler.review_triage.rules import TriageRule
@@ -78,6 +88,16 @@ class TriageOutcome:
     The commit its changes were triaged from, and why.
     """
 
+    samples: tuple[ReviewSample, ...] = ()
+    """
+    The mechanical files left for review to show a rename.
+    """
+
+    viewed_files: frozenset[PurePosixPath] = frozenset()
+    """
+    The files left out of the triage because the viewer viewed them as they are.
+    """
+
     @property
     def mechanical_files(self) -> tuple[MechanicalFile, ...]:
         """
@@ -91,6 +111,16 @@ class TriageOutcome:
         The files a reviewer has to read.
         """
         return tuple(file for file in self.files if isinstance(file, FileNeedingReview))
+
+    @property
+    def files_to_mark_viewed(self) -> tuple[MechanicalFile, ...]:
+        """
+        The mechanical files not left for review as a sample.
+        """
+        sampled = {sample.path for sample in self.samples}
+        return tuple(
+            file for file in self.mechanical_files if file.change.path not in sampled
+        )
 
 
 # %% judging a file
@@ -115,17 +145,25 @@ class FileTriager(ChangeKindDetector):
     def triage(self, *, change: FileVersions) -> FileVerdict:
         """
         :param change: A file the pull request changes.
-        :return: Whether a reviewer has to read it.
+        :return: Whether a reviewer has to read it, with the reasons of the judgment
+            that renamed its members when that judgment gave any, else of the others,
+            else its first changed line.
         """
+        member_renamed_context = replace(self.context, review_reasons=[])
         context = replace(self.context, review_reasons=[])
-        kinds = self.member_renamed_changes(change=change)
+        kinds = self.member_renamed_changes(
+            change=change, context=member_renamed_context
+        )
         if kinds is None:
             kinds = self.judged_changes(change=change, context=context)
         if change.previous_path is not None and kinds is not None:
             kinds |= {MechanicalChange.MOVE}
         if not kinds:
+            reasons = member_renamed_context.review_reasons or context.review_reasons
             return FileNeedingReview(
-                change=change, reasons=tuple(dict.fromkeys(context.review_reasons))
+                change=change,
+                reasons=tuple(dict.fromkeys(reasons))
+                or (UnprovenChange.from_file(change=change),),
             )
         return MechanicalFile(change=change, kinds=kinds)
 
@@ -139,16 +177,18 @@ class FileTriager(ChangeKindDetector):
         return tuple(self.triage(change=change) for change in changes)
 
     def member_renamed_changes(
-        self, *, change: FileVersions
+        self, *, change: FileVersions, context: JudgmentContext
     ) -> frozenset[ChangeKind] | None:
         """
         :param change: A file the pull request changes.
+        :param context: What the judgments may consult, collecting this file's reasons
+            for review.
         :return: What its content change consists of once the occurrences in its code,
             or in a Markdown file's python code blocks, proven to refer to a renamed
             member are renamed in its base version, ``None`` when none is or the
             change is not then provably mechanical.
         """
-        renamer = self.context.member_renamer
+        renamer = context.member_renamer
         if renamer is None or change.base_text is None or change.head_text is None:
             return None
         if change.path.suffix == FileSuffix.MARKDOWN:
@@ -162,9 +202,8 @@ class FileTriager(ChangeKindDetector):
         kinds = self.judged_changes(
             change=replace(change, base_text=renamed.text),
             context=replace(
-                self.context,
+                context.add_renames(added=renamed.respelled_imports),
                 optional_prose_renames=renamed.prose_renames,
-                review_reasons=[],
             ),
         )
         return None if kinds is None else kinds | {MechanicalChange.RENAME}
@@ -256,6 +295,7 @@ class PullRequestTriager(ChangeKindDetector):
         MemberRenameDetection(),
         ModuleMoveDetection(),
         DefinitionMoveDetection(),
+        AttributeMoveDetection(),
         FileMoveDetection(),
         DescriptionDeclaration(),
     )
@@ -287,12 +327,24 @@ class PullRequestTriager(ChangeKindDetector):
     """
     Picks the mechanical files left for review to show a rename, ``None`` to leave none.
     """
+    type_checker: TypeChecker | None = field(default_factory=Pyrefly)
+    """
+    Answers the method call receivers whose class basstler's own inference does not
+    find, ``None`` to leave them open.
+    """
 
-    def triage(self, *, changes: PullRequestChanges) -> TriageOutcome:
+    def triage(
+        self,
+        *,
+        changes: PullRequestChanges,
+        judged_paths: frozenset[PurePosixPath] | None = None,
+    ) -> TriageOutcome:
         """
         :param changes: A pull request and the files it changes.
-        :return: The verdict on each of its files, a file only merges of the base branch
-            changed mechanical without being judged, and a file a recorded plan changed
+        :param judged_paths: The files to judge, ``None`` for all; the renames and moves
+            are found in all of them either way.
+        :return: The verdict on each file judged, one only merges of the base branch
+            changed mechanical without being judged, and one a recorded plan changed
             judged against the plan's replay.
         """
         separated = BaseBranchMergeDetection().separate(changes=changes)
@@ -303,13 +355,39 @@ class PullRequestTriager(ChangeKindDetector):
             )
             for change in separated.merged
         }
-        verdicts |= self.judged_files(triager=triager, changes=separated.own.files)
+        verdicts |= self.judged_files(
+            triager=triager,
+            changes=tuple(
+                change
+                for change in separated.own.files
+                if judged_paths is None or change.path in judged_paths
+            ),
+        )
+        renames = triager.context.renames
+        files = tuple(
+            verdicts[change.path]
+            for change in changes.files
+            if judged_paths is None or change.path in judged_paths
+        )
         return TriageOutcome(
             pull_request=changes.pull_request,
-            renames=triager.context.renames,
-            files=tuple(verdicts[change.path] for change in changes.files),
+            renames=renames,
+            files=files,
             start=changes.start,
+            samples=self.samples(renames=renames, files=files),
         )
+
+    def samples(
+        self, *, renames: RenameMap, files: tuple[FileVerdict, ...]
+    ) -> tuple[ReviewSample, ...]:
+        """
+        :param renames: The renames a pull request makes throughout.
+        :param files: The verdict on each file judged.
+        :return: The mechanical files :attr:`sampling` leaves for review.
+        """
+        if self.sampling is None:
+            return ()
+        return self.sampling.samples(renames=renames, files=files)
 
     def file_triager(self, *, changes: PullRequestChanges) -> ReplayingFileTriager:
         """
@@ -355,6 +433,10 @@ class PullRequestTriager(ChangeKindDetector):
                     verdicts[change.path] = triager.triage(change=change)
                     progress.update()
                 return verdicts
+            checked_expressions = triager.context.checked_expressions
+            if checked_expressions is not None:
+                # Read before the processes start, so the checker runs once for all.
+                _ = checked_expressions.class_names
             with ProcessPoolExecutor(worker_count) as pool:
                 judging = [
                     pool.submit(triager.triage_each, changes=batch) for batch in batches
@@ -394,6 +476,8 @@ class PullRequestTriager(ChangeKindDetector):
             )
             progress.update()
         base_modules = CommitModules(tree=changes.commits.base_tree)
+        head_modules = CommitModules(tree=changes.commits.head_tree)
+        base_commit_resolver = MemberResolver(modules=base_modules)
         return JudgmentContext(
             renames=renames,
             base_definitions=DefinitionIndex(search=base_modules),
@@ -402,8 +486,20 @@ class PullRequestTriager(ChangeKindDetector):
             rules=self.rules,
             member_renamer=MemberRenamer(
                 renames=renames.binding_renames,
-                resolver=MemberResolver(modules=base_modules),
+                resolver=base_commit_resolver,
             ),
             base_modules=base_modules,
-            head_modules=CommitModules(tree=changes.commits.head_tree),
+            head_definitions=DefinitionIndex(search=head_modules),
+            head_modules=head_modules,
+            reexports=ReexportResolution(
+                base_commit_resolver=base_commit_resolver,
+                head_commit_resolver=MemberResolver(modules=head_modules),
+            ),
+            checked_expressions=(
+                None
+                if self.type_checker is None
+                else CheckedExpressions.from_changes(
+                    changes=changes, checker=self.type_checker
+                )
+            ),
         )

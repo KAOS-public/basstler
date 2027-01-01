@@ -62,6 +62,7 @@ class DirectoryTreeKeyword(StrEnum):
     """
 
 
+@dataclass(frozen=True, kw_only=True)
 class TreeRemovalCall(CodePattern):
     """
     A call to :func:`shutil.rmtree`, whichever way the file imports it.
@@ -81,6 +82,7 @@ class TreeRemovalCall(CodePattern):
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class ReplaceableTreeRemovalCall(CodePattern):
     """
     A call to :func:`shutil.rmtree` passing the directory by position and nothing else
@@ -111,6 +113,7 @@ class ReplaceableTreeRemovalCall(CodePattern):
 # %% the fix
 
 
+@dataclass(frozen=True, kw_only=True)
 class DirectoryTreeFix(CodeFix[Specification]):
     """
     Removes the directory through :class:`DirectoryTree`, which keeps ignoring errors

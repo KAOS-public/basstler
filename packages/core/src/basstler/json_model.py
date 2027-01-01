@@ -10,6 +10,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any, Self, get_args
 
+from krrood.patterns.interface import Interface
+from krrood.patterns.mixin import Mixin
 from pydantic import (
     AliasChoices,
     AliasPath,
@@ -27,7 +29,7 @@ from basstler.exceptions import DuplicateKeyError
 # %% the reading contract
 
 
-class JSONModel(ABC):
+class JSONModel(Interface):
     """
     A dataclass mirroring one object read from outside the program, able to read itself
     from it.
@@ -50,7 +52,7 @@ class JSONModel(ABC):
 # %% the writing contract
 
 
-class JSONSerializable(ABC):
+class JSONSerializable(Interface):
     """
     A value written out as one JSON object.
     """
@@ -63,7 +65,7 @@ class JSONSerializable(ABC):
 # %% the validated model
 
 
-class ValidatedJSONModel(JSONModel, JSONSerializable):
+class ValidatedJSONModel(JSONModel, JSONSerializable, Mixin):
     """
     A frozen pydantic dataclass by subclassing alone, whose fields are the object's
     keys, each spelled as its field name or alias.
@@ -224,7 +226,7 @@ class RenamedKeys:
 # %% reading a field out of an object
 
 
-class ObjectReader(ABC):
+class ObjectReader(Interface):
     """
     A field annotation reading the field out of an object of the data.
     """
@@ -240,6 +242,7 @@ class ObjectReader(ABC):
 # %% reading a raw value
 
 
+@dataclass(frozen=True, kw_only=True)
 class RawValueReader(ABC):
     """
     A field annotation that turns the value the data holds into the one the field's type

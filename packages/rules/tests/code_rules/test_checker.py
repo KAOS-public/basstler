@@ -32,6 +32,10 @@ from basstler.code_rules.prose_length import ProseLengthChecker
 from basstler.code_rules.rule_module import RuleModule
 from basstler.code_rules.tree_removal import DirectoryTreeRemovalChecker
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
+from basstler.git.revision import UnresolvedRevision
+from basstler.git_configuration import GitConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.python_source_file import PythonSourceFile
 from basstler.text_file import TextFile
 from basstler_testing.constants.paths import (
@@ -70,7 +74,7 @@ def test_only_code_the_staged_change_touches_is_reported(repository):
         source.write(
             f"\n{ProseSnippet.OVERLONG_ATTRIBUTE_DOCSTRING.read_text(encoding='utf-8')}"
         )
-    GitCommandRunner(working_directory=repository).run("add", "module.py")
+    GitCommandRunner(working_directory=repository).run(GitSubcommand.ADD, "module.py")
     checker_suite = CheckerSuite(
         checkers=(ProseLengthChecker(),),
         changed_lines=StagedLines(git=GitCommandRunner(working_directory=repository)),
@@ -86,9 +90,9 @@ def test_only_code_the_staged_change_touches_is_reported(repository):
 @pytest.mark.parametrize(
     ("setting", "value"),
     [
-        ("diff.noprefix", "true"),
-        ("diff.mnemonicPrefix", "true"),
-        ("diff.external", "true"),
+        (GitConfigurationKey.DIFF_NO_PREFIX, "true"),
+        (GitConfigurationKey.DIFF_MNEMONIC_PREFIX, "true"),
+        (GitConfigurationKey.DIFF_EXTERNAL, "true"),
     ],
 )
 def test_the_staged_change_is_read_however_git_shows_a_diff(
@@ -102,7 +106,7 @@ def test_the_staged_change_is_read_however_git_shows_a_diff(
         directory=tmp_path
     )
     git = GitCommandRunner(working_directory=tmp_path)
-    git.run("config", setting, value)
+    git.run(GitSubcommand.CONFIGURATION, setting, value)
 
     assert StagedLines(git=git).files == [path.resolve()]
 
@@ -114,14 +118,17 @@ def test_the_lines_of_a_file_whose_name_is_not_ascii_are_its_own(repository):
     path = repository / "überblick.py"
     TextFile(path=path).write(text="first = 1\nsecond = 2\n")
     git = GitCommandRunner(working_directory=repository)
-    git.run("add", path.name)
+    git.run(GitSubcommand.ADD, path.name)
 
     assert StagedLines(git=git).lines_by_file == {path.resolve(): {1, 2}}
 
 
 @pytest.mark.parametrize(
     ("setting", "value"),
-    [("diff.interHunkContext", "5"), ("diff.shortened.textconv", "head -n 1")],
+    [
+        (GitConfigurationKey.DIFF_CONTEXT_BETWEEN_HUNKS, "5"),
+        ("diff.shortened.textconv", "head -n 1"),
+    ],
 )
 def test_only_the_changed_lines_are_read_however_git_shows_a_diff(
     repository: Path, setting: str, value: str
@@ -134,11 +141,16 @@ def test_only_the_changed_lines_are_read_however_git_shows_a_diff(
     path = repository / "counted.py"
     git = GitCommandRunner(working_directory=repository)
     TextFile(path=path).write(text="first = 1\nsecond = 2\nthird = 3\n")
-    git.run("add", path.name)
-    git.run("commit", "--quiet", "--message", "Add the counted module")
+    git.run(GitSubcommand.ADD, path.name)
+    git.run(
+        GitSubcommand.COMMIT,
+        GitOption.QUIET,
+        GitOption.MESSAGE,
+        "Add the counted module",
+    )
     TextFile(path=path).write(text="first = 10\nsecond = 2\nthird = 30\n")
-    git.run("add", path.name)
-    git.run("config", setting, value)
+    git.run(GitSubcommand.ADD, path.name)
+    git.run(GitSubcommand.CONFIGURATION, setting, value)
 
     assert StagedLines(git=git).lines_by_file == {path.resolve(): {1, 3}}
 
@@ -147,7 +159,9 @@ def test_code_a_staged_move_carries_over_unchanged_is_not_reported(repository):
     """
     Moving the module keeps its committed overlong docstring out of the check.
     """
-    GitCommandRunner(working_directory=repository).run("mv", "module.py", "moved.py")
+    GitCommandRunner(working_directory=repository).run(
+        GitSubcommand.MOVE, "module.py", "moved.py"
+    )
     checker_suite = CheckerSuite(
         checkers=(ProseLengthChecker(),),
         changed_lines=StagedLines(git=GitCommandRunner(working_directory=repository)),
@@ -174,7 +188,8 @@ def test_only_code_changed_since_the_revision_is_reported(repository):
     checker_suite = CheckerSuite(
         checkers=(ProseLengthChecker(),),
         changed_lines=LinesChangedSince(
-            git=GitCommandRunner(working_directory=repository), revision="HEAD"
+            git=GitCommandRunner(working_directory=repository),
+            revision=UnresolvedRevision.head,
         ),
     )
 
@@ -194,16 +209,23 @@ def test_the_files_changed_since_a_revision_are_those_modified_or_added(reposito
         repository / name for name in ("deleted.py", "added.py", "untracked.py")
     )
     TextFile(path=deleted).write(text="first = 1\n")
-    git.run("add", deleted.name)
-    git.run("commit", "--quiet", "--message", "Add a module to delete")
+    git.run(GitSubcommand.ADD, deleted.name)
+    git.run(
+        GitSubcommand.COMMIT,
+        GitOption.QUIET,
+        GitOption.MESSAGE,
+        "Add a module to delete",
+    )
     deleted.unlink()
     with (repository / "module.py").open("a", encoding="utf-8") as source:
         source.write("\n")
     TextFile(path=added).write(text="second = 2\n")
-    git.run("add", added.name)
+    git.run(GitSubcommand.ADD, added.name)
     TextFile(path=untracked).write(text="third = 3\n")
 
-    assert sorted(LinesChangedSince(git=git, revision="HEAD").files) == [
+    assert sorted(
+        LinesChangedSince(git=git, revision=UnresolvedRevision.head).files
+    ) == [
         added.resolve(),
         (repository / "module.py").resolve(),
     ]
@@ -216,7 +238,9 @@ def test_comparing_with_an_unknown_revision_is_an_error(repository):
     git = GitCommandRunner(working_directory=repository)
 
     with pytest.raises(GitCommandFailed):
-        LinesChangedSince(git=git, revision="no-such-revision").files
+        LinesChangedSince(
+            git=git, revision=UnresolvedRevision(expression="no-such-revision")
+        ).files
 
 
 # %% the kind of file each checker reads

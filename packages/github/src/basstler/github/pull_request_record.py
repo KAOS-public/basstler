@@ -9,14 +9,17 @@ rejected rather than defaulted.
 from __future__ import annotations
 
 import dataclasses
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from enum import Enum, StrEnum
 from typing import Any
 
+from krrood.patterns.interface import Interface
+
 from basstler.class_property import classproperty
 from basstler.exit_codes import CommandFailure, StackExitCode
+from basstler.git.commit import GitCommit
 from basstler.github.repository import Repository
 from basstler.github.states import CombinedCheckState
 
@@ -307,13 +310,13 @@ class PullRequestHead:
     repository is deleted.
     """
 
-    commit: str
+    commit: GitCommit
     """
     The commit the head branch points at.
     """
 
     @staticmethod
-    def commit_in(*, record: PullRequestRecord) -> str | None:
+    def commit_in(*, record: PullRequestRecord) -> GitCommit | None:
         """
         :param record: The fetched pull request.
         :return: The commit its head points at, or ``None`` when the record carries no
@@ -322,7 +325,8 @@ class PullRequestHead:
         head = record.get(PullRequestField.HEAD.key)
         if not isinstance(head, Mapping):
             return None
-        return head.get(PullRequestHeadKey.COMMIT)
+        object_hash = head.get(PullRequestHeadKey.COMMIT)
+        return None if object_hash is None else GitCommit(object_hash=object_hash)
 
     @staticmethod
     def repository_in(*, record: PullRequestRecord) -> Repository | None:
@@ -393,19 +397,19 @@ class PullRequestHead:
                 if repository is None
                 else str(repository[PullRequestHeadKey.FULL_NAME])
             ),
-            commit=str(head[PullRequestHeadKey.COMMIT]),
+            commit=GitCommit(object_hash=head[PullRequestHeadKey.COMMIT]),
         )
 
 
 # %% the checks on a pull request's head
 
 
-class CommitChecks(ABC):
+class CommitChecks(Interface):
     """
     Reading the verdict over the checks reported on one commit.
     """
 
     @abstractmethod
-    def check_state(self, *, commit: str) -> CombinedCheckState:
+    def check_state(self, *, commit: GitCommit) -> CombinedCheckState:
         """:param commit: The commit the checks ran on.
         :return: The verdict over every check run and commit status reported on it."""

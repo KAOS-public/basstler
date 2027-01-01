@@ -19,7 +19,11 @@ from basstler.class_property import classproperty
 from basstler.github.constants import MergeableState
 from basstler.github.issue import AuthoredIssue
 from basstler.github.pull_request_state import PullRequestRecord
-from basstler.github.repository import HasRepository, Repository
+from basstler.github.repository import (
+    HasRepository,
+    PullRequestReference,
+    Repository,
+)
 from basstler.github.stack_configuration import (
     CommittedStackConfiguration,
     StackSetting,
@@ -131,6 +135,13 @@ class PullRequestStage(SpecificityRankedAlternative, ABC):
         return False
 
     @classproperty
+    def opens_upstream_pull_request(cls) -> bool:
+        """
+        Whether the owner's action is opening the pull request on the upstream.
+        """
+        return False
+
+    @classproperty
     def guard(cls) -> Callable[..., bool]:
         """
         :meth:`is_due_on`.
@@ -235,6 +246,45 @@ class ReadyButUntested(NothingHoldsMerge):
         )
 
 
+class ReadyToPromote(PullRequestStage):
+    """
+    The pull request of a fork can be opened on the upstream, which lists none for it,
+    with its reviewers read and no check running.
+    """
+
+    @classproperty
+    def owner_action(cls) -> str:
+        return "contribute it upstream"
+
+    @classproperty
+    def opens_upstream_pull_request(cls) -> bool:
+        """
+        :attr:`PullRequestStage.opens_upstream_pull_request`: that is the action.
+        """
+        return True
+
+    @classproperty
+    def outranked_stage(cls) -> type[PullRequestStage] | None:
+        return ReadyButUntested
+
+    @classproperty
+    def takes_no_effort(cls) -> bool:
+        """
+        :attr:`PullRequestStage.takes_no_effort`: opening the prefilled form takes none.
+        """
+        return True
+
+    @classmethod
+    def is_due_on(cls, *, record: PullRequestRecord) -> bool:
+        return (
+            record.is_promotable
+            and record.is_under_review_upstream is False
+            and record.check_state is not None
+            and not record.check_state.is_running
+            and record.requested_reviewers is not None
+        )
+
+
 class DraftToReview(PullRequestStage):
     """
     The pull request is a draft, which it stays until its author has reviewed it.
@@ -250,7 +300,7 @@ class DraftToReview(PullRequestStage):
 
     @classproperty
     def outranked_stage(cls) -> type[PullRequestStage] | None:
-        return ReadyButUntested
+        return ReadyToPromote
 
     @classmethod
     def is_due_on(cls, *, record: PullRequestRecord) -> bool:
@@ -347,6 +397,13 @@ class WorkTask(HasRepository, HyphenatedClassName, ABC):
     How many of them cannot start yet, and can once the task's work lands.
     """
 
+    base_pull_requests: frozenset[PullRequestReference] = field(
+        default=frozenset(), kw_only=True
+    )
+    """
+    Each open pull request the task's own is stacked on, directly or through others.
+    """
+
     @classproperty
     def source_name(cls) -> str:
         """
@@ -376,11 +433,25 @@ class WorkTask(HasRepository, HyphenatedClassName, ABC):
         return False
 
     @property
-    def pull_request_url(self) -> str | None:
+    def pull_request(self) -> PullRequestReference | None:
         """
-        The page of the open pull request holding the task's work, ``None`` without one.
+        The open pull request holding the task's work, ``None`` without one.
         """
         return None
+
+    @property
+    def pull_request_url(self) -> str | None:
+        """
+        The page of :attr:`pull_request`, ``None`` without one.
+        """
+        return None if self.pull_request is None else self.pull_request.url
+
+    @property
+    def opens_upstream_pull_request(self) -> bool:
+        """
+        Whether the task is opening its pull request on the upstream.
+        """
+        return False
 
     @property
     @abstractmethod
@@ -587,11 +658,18 @@ class PullRequestStageTask(PlanItemTask):
         return bool(self.item.pull_request_record.review_count)
 
     @property
-    def pull_request_url(self) -> str | None:
+    def pull_request(self) -> PullRequestReference:
         """
-        :attr:`WorkTask.pull_request_url`: the item's pull request.
+        :attr:`WorkTask.pull_request`: the item's pull request.
         """
-        return self.item.pull_request_reference.url
+        return self.item.pull_request_reference
+
+    @property
+    def opens_upstream_pull_request(self) -> bool:
+        """
+        :meth:`WorkTask.opens_upstream_pull_request`, which the stage decides.
+        """
+        return self.stage.opens_upstream_pull_request
 
     @property
     def actionable_because(self) -> str:
@@ -715,10 +793,7 @@ class WaitingReason(StrEnum):
         :param record: An open pull request at no :class:`PullRequestStage`.
         :return: What it waits on.
         """
-        if record.check_state in (
-            CombinedCheckState.PENDING,
-            CombinedCheckState.EXPECTED,
-        ):
+        if record.check_state is not None and record.check_state.is_running:
             return cls.CHECKS_RUNNING
         if (
             record.merges_into_default_branch is False
@@ -727,6 +802,7 @@ class WaitingReason(StrEnum):
             return cls.STACKED
         if (
             record.is_under_review_upstream is None
+            and not record.requested_reviewers
             and PullRequestStage.most_applicable(
                 record=replace(record, is_listed_upstream=False)
             )

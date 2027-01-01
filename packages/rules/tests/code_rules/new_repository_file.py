@@ -10,6 +10,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from basstler.git.commands import GitCommandRunner
+from basstler.git_configuration import GitConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 
 # %% the repository
 
@@ -36,10 +39,10 @@ class NewRepositoryFile:
         :return: The staged file's path in it.
         """
         git = GitCommandRunner(working_directory=directory)
-        git.run("init", "--quiet")
+        git.run(GitSubcommand.INITIALIZE, GitOption.QUIET)
         path = directory / self.name
         shutil.copy(self.source, path)
-        git.run("add", self.name)
+        git.run(GitSubcommand.ADD, self.name)
         return path
 
     def commit_into(self, *, directory: Path) -> Path:
@@ -49,7 +52,11 @@ class NewRepositoryFile:
         """
         path = self.stage_into(directory=directory)
         git = GitCommandRunner(working_directory=directory)
-        git.run("config", "user.name", "Tester")
-        git.run("config", "user.email", "tester@example.com")
-        git.run("commit", "--quiet", "-m", "Add")
+        git.run(GitSubcommand.CONFIGURATION, GitConfigurationKey.USER_NAME, "Tester")
+        git.run(
+            GitSubcommand.CONFIGURATION,
+            GitConfigurationKey.USER_EMAIL,
+            "tester@example.com",
+        )
+        git.run(GitSubcommand.COMMIT, GitOption.QUIET, GitOption.MESSAGE, "Add")
         return path

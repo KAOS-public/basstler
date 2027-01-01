@@ -2,7 +2,8 @@
 Print how a Claude Code cloud session gets the personal-notes repository attached when
 it is not the checkout's own and the session cannot reach it, and nothing otherwise.
 
-Usage:
+Usage::
+
     "${BASSTLER_PYTHON}" -m basstler.personal_notes.access --retry <command>
 """
 

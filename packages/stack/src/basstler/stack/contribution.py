@@ -49,6 +49,7 @@ class StackedPRMaintenanceSkill(Skill):
 # %% contribution
 
 
+@dataclass(frozen=True, kw_only=True)
 class StackContribution(PackageContribution):
     """
     The ``basstler stack`` commands, the skill that maintains stacked pull requests, and

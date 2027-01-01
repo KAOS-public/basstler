@@ -21,12 +21,19 @@ import pytest
 from basstler.bash import Bash
 from basstler.directory_tree import DirectoryTree
 from basstler.environment import PythonVariable, UserDirectoryVariable
-from basstler.git.commands import (
-    GitCommandFailed,
-    GitCommandRunner,
-    RemoteSubcommand,
-)
+from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.git.environment import GitVariable
+from basstler.git_option import GitOption
+from basstler.git_reference import (
+    ReferenceNamespace,
+    RevisionSuffix,
+    SymbolicReference,
+)
+from basstler.git_subcommand import (
+    GitSubcommand,
+    RemoteSubcommand,
+    WorktreeAction,
+)
 from basstler.github.release_version import ReleaseVersion
 from basstler.github.repository import Repository
 from basstler.locations import (
@@ -124,11 +131,8 @@ from basstler_testing.scratch_repository import (
 )
 from basstler_testing.script_runner import configuration_value
 from basstler_testing.session_start_steps import Check, FileCheck
-from basstler_testing.started_by_git import (
-    CheckoutState,
-    GitStart,
-    add_linked_worktree,
-)
+from basstler_testing.checkout_state import CheckoutState
+from basstler_testing.started_by_git import GitStart, add_linked_worktree
 
 from ..bash_path import BashPath
 from .test_git_identity_sync import COLLEAGUE_IDENTITY, COLLEAGUE_IDENTITY_PATH
@@ -457,7 +461,12 @@ def test_reports_nothing_when_no_notes_branch_exists(
     session_start_repository: ScratchRepository,
 ):
     """Reports nothing when no notes branch exists."""
-    session_start_repository.run_git("checkout", "--quiet", "-b", ScratchBranch.WORK)
+    session_start_repository.run_git(
+        GitSubcommand.CHECKOUT,
+        GitOption.QUIET,
+        GitOption.NEW_BRANCH,
+        ScratchBranch.WORK,
+    )
 
     result = run_session_start(session_start_repository)
 
@@ -514,7 +523,10 @@ def test_a_notes_branch_it_cannot_fetch_from_an_unreachable_repository_is_report
     said, instead of the session starting with no word about its notes.
     """
     unreachable_notes_repository.run_git(
-        "checkout", "--quiet", "-b", ScratchBranch.WORK
+        GitSubcommand.CHECKOUT,
+        GitOption.QUIET,
+        GitOption.NEW_BRANCH,
+        ScratchBranch.WORK,
     )
 
     result = run_session_start(unreachable_notes_repository)
@@ -545,7 +557,11 @@ def pointing_origin(session_start_repository: ScratchRepository) -> ScratchRepos
     :return: The same repository.
     """
     repository = session_start_repository
-    repository.run_git("config", "--unset", PersonalNotesSetting.REMOTE.git_config_key)
+    repository.run_git(
+        GitSubcommand.CONFIGURATION,
+        GitOption.UNSET,
+        PersonalNotesSetting.REMOTE.git_config_key,
+    )
     repository.publish_notes_branch(
         files={
             ProjectLocation.PERSONAL_NOTES_DOCUMENT: POINTED_NOTES,
@@ -625,7 +641,9 @@ def test_the_followed_pointer_is_recorded_where_the_package_reads_it(
     The shell records the followed pointer in the file the package reads it from.
     """
     common_directory = pointing_origin.run_git(
-        "rev-parse", "--path-format=absolute", "--git-common-dir"
+        GitSubcommand.REVISION_PARSE,
+        GitOption.ABSOLUTE_PATHS,
+        GitOption.COMMON_GIT_DIRECTORY,
     ).stdout.strip()
 
     assert (
@@ -809,7 +827,7 @@ def test_a_pointer_holding_a_credential_is_reported_without_showing_it(
     point_origin_at(pointing_origin, url)
     pointing_origin.serve_origin_as(clone_url="https://notes.example/owner/project")
     pointing_origin.run_git(
-        "config",
+        GitSubcommand.CONFIGURATION,
         pointing_origin.url_rewriting_key(
             replacement=str(pointing_origin.notes_remote_path)
         ),
@@ -899,7 +917,7 @@ def put_a_credential_in_the_pointer(repository: ScratchRepository) -> None:
     url = f"https://user:{POINTER_TOKEN}@notes.example/owner/notes"
     point_origin_at(repository, url)
     repository.run_git(
-        "config",
+        GitSubcommand.CONFIGURATION,
         repository.url_rewriting_key(replacement=str(repository.notes_remote_path)),
         url,
     )
@@ -921,7 +939,7 @@ def put_a_space_after_the_address(repository: ScratchRepository) -> None:
     url = f"{RepositoryAddressSample.URL} "
     point_origin_at(repository, url)
     repository.run_git(
-        "config",
+        GitSubcommand.CONFIGURATION,
         repository.url_rewriting_key(replacement=str(repository.notes_remote_path)),
         url,
     )
@@ -1129,7 +1147,9 @@ def test_a_session_does_not_load_the_plan_of_a_branch_equal_only_as_a_number(
             MANIFEST_PATH: PLAN_MANIFEST,
         },
     )
-    session_start_repository.run_git("checkout", "--quiet", "-b", "7.30")
+    session_start_repository.run_git(
+        GitSubcommand.CHECKOUT, GitOption.QUIET, GitOption.NEW_BRANCH, "7.30"
+    )
 
     result = run_session_start(session_start_repository)
 
@@ -1547,7 +1567,7 @@ def test_recording_merged_items_fetches_the_notes_no_second_time(
         for line in TextFile(path=trace).read().splitlines()
         if " start " in line
         and f" {RemoteSubcommand.FETCH} " in line
-        and f"refs/heads/{ScratchBranch.PERSONAL_NOTES}" in line
+        and f"{ReferenceNamespace.BRANCHES}/{ScratchBranch.PERSONAL_NOTES}" in line
     ]
     assert len(fetches_of_notes) == 1
 
@@ -1613,7 +1633,9 @@ def test_reports_plan_as_not_applicable_on_the_default_branch(
             MANIFEST_PATH: PLAN_MANIFEST,
         }
     )
-    session_start_repository.run_git("checkout", "--quiet", "-b", "main")
+    session_start_repository.run_git(
+        GitSubcommand.CHECKOUT, GitOption.QUIET, GitOption.NEW_BRANCH, "main"
+    )
 
     result = run_session_start(session_start_repository)
 
@@ -1637,7 +1659,7 @@ def test_reports_plan_as_not_applicable_on_the_notes_branch(
         }
     )
     session_start_repository.run_git(
-        "checkout", "--quiet", ScratchBranch.PERSONAL_NOTES
+        GitSubcommand.CHECKOUT, GitOption.QUIET, ScratchBranch.PERSONAL_NOTES
     )
 
     result = run_session_start(session_start_repository)
@@ -2450,7 +2472,7 @@ def tagged_release_repository(session_start_repository: ScratchRepository) -> st
         repository URL a released plugin installs its package from.
     """
     for tag in SampleReleaseTag:
-        session_start_repository.run_git("tag", tag)
+        session_start_repository.run_git(GitSubcommand.TAG, tag)
     return str(session_start_repository.project_root)
 
 
@@ -2830,9 +2852,12 @@ def test_a_release_pypi_does_not_have_is_installed_from_a_clone_of_its_tag(
         **overrides,
     )
     assert (
-        session_start_repository.run_git("rev-parse", "HEAD", cwd=Path(clone)).stdout
+        session_start_repository.run_git(
+            GitSubcommand.REVISION_PARSE, SymbolicReference.HEAD, cwd=Path(clone)
+        ).stdout
         == session_start_repository.run_git(
-            "rev-parse", f"{SampleReleaseTag.OLDER}^{{commit}}"
+            GitSubcommand.REVISION_PARSE,
+            f"{SampleReleaseTag.OLDER}{RevisionSuffix.COMMIT}",
         ).stdout
     )
 
@@ -2863,7 +2888,7 @@ def test_the_clone_of_a_release_works_in_its_own_repository(
             ),
         )
     repository.write(relative_path="staged-file", content="not committed yet\n")
-    repository.run_git("add", "staged-file")
+    repository.run_git(GitSubcommand.ADD, "staged-file")
     state = CheckoutState.read(checkout=repository.project_root)
     workspace_changes = tmp_path / "workspace-changes"
 
@@ -3950,7 +3975,7 @@ def other_project(repository: ScratchRepository) -> Path:
     """
     project = repository.project_root.parent / "other-project"
     project.mkdir()
-    repository.run_git("init", "--quiet", cwd=project)
+    repository.run_git(GitSubcommand.INITIALIZE, GitOption.QUIET, cwd=project)
     return project
 
 
@@ -4016,7 +4041,9 @@ def test_worktrees_of_one_project_share_its_environment(
 ):
     """Worktrees of one project share its environment."""
     worktree = session_start_repository.project_root.parent / "worktree"
-    session_start_repository.run_git("worktree", "add", "--quiet", str(worktree))
+    session_start_repository.run_git(
+        GitSubcommand.WORKTREE, WorktreeAction.ADD, GitOption.QUIET, str(worktree)
+    )
 
     assert configuration_value_in(
         session_start_repository, worktree, BasstlerVariable.ENVIRONMENT_DIRECTORY

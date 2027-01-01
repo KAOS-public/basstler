@@ -27,6 +27,7 @@ from http.client import BadStatusLine, HTTPResponse, IncompleteRead
 from pathlib import Path
 from typing import Annotated, Any
 
+from krrood.patterns.interface import Interface
 from pydantic import BeforeValidator, Field
 
 from basstler.class_property import classproperty
@@ -71,7 +72,7 @@ class GitHubPath(StrEnum):
     """
 
 
-class GitHubReader(ABC):
+class GitHubReader(Interface):
     """
     Reading REST resources.
 
@@ -101,7 +102,7 @@ class GitHubReader(ABC):
         return [entry for page in self.get_pages(path=path) for entry in page]
 
 
-class GitHubAttemptReader(ABC):
+class GitHubAttemptReader(Interface):
     """
     Reading a REST resource that may be refused, such as one that may not exist.
     """
@@ -121,7 +122,7 @@ class GitHubAttemptReader(ABC):
         return True
 
 
-class GitHubFullReader(GitHubReader, GitHubAttemptReader, ABC):
+class GitHubFullReader(GitHubReader, GitHubAttemptReader, Interface):
     """
     Reading REST resources, with a refusal raised or returned on the answer as the
     caller chooses.
@@ -156,7 +157,7 @@ class RepositoryWrite(GitHubWrite, HasRepository, ABC):
     """
 
 
-class GitHubWriter(ABC):
+class GitHubWriter(Interface):
     """
     Writing REST resources.
     """
@@ -178,19 +179,19 @@ class GitHubWriter(ABC):
         return self.attempt_send(write=write).raise_if_failed()
 
 
-class GitHubAttemptClient(GitHubAttemptReader, GitHubWriter, ABC):
+class GitHubAttemptClient(GitHubAttemptReader, GitHubWriter, Interface):
     """
     Reading and writing REST resources, with a refusal returned on the answer.
     """
 
 
-class GitHubClient(GitHubReader, GitHubWriter, ABC):
+class GitHubClient(GitHubReader, GitHubWriter, Interface):
     """
     Reading and writing REST resources.
     """
 
 
-class GitHubFullClient(GitHubClient, GitHubAttemptClient, GitHubFullReader, ABC):
+class GitHubFullClient(GitHubClient, GitHubAttemptClient, GitHubFullReader, Interface):
     """
     Reading and writing REST resources, with a refusal raised or returned on the answer
     as the caller chooses.

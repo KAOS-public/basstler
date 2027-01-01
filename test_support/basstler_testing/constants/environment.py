@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from enum import IntEnum, StrEnum
 
+from basstler.class_property import classproperty
 from basstler.environment import EnvironmentVariable
 from basstler.locations import ClaudeCodeVariable
 
@@ -53,6 +54,18 @@ class ScrubbedEnvironmentPrefix(StrEnum):
     """
     The committer git would otherwise take from the configuration.
     """
+
+    @classproperty
+    def claude_code_session(cls) -> tuple[ScrubbedEnvironmentPrefix, ...]:
+        """
+        Those of the variables naming what the running Claude Code session works on.
+        """
+        return (
+            cls.PERSONAL_NOTES,
+            cls.PROJECT_DIRECTORY,
+            cls.ENVIRONMENT_FILE,
+            cls.CLOUD_SESSION,
+        )
 
 
 class ConfigurationVariable(StrEnum):

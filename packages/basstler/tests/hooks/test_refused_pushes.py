@@ -14,6 +14,9 @@ from pathlib import Path, PurePosixPath
 import pytest
 
 import basstler.github
+from basstler.git_option import GitOption
+from basstler.git_reference import SymbolicReference
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.locations import PluginLocation, ProjectLocation
 from basstler.plan.item_bootstrap.vocabulary import PlanSavingOption
 from basstler.plan.locations import PlanPluginLocation
@@ -27,6 +30,7 @@ from basstler_testing.constants.paths import (
     PersonalNotesPath,
     RepositoryLocation,
 )
+from basstler_testing.constants.stack import RemoteName
 from basstler_testing.fixture_plans import dataset_plan_repository
 from basstler_testing.saves_during_a_push import SaveDuringPush
 from basstler_testing.scratch_repository import (
@@ -143,7 +147,9 @@ def refuse_every_push(repository: ScratchRepository, message: str) -> None:
     """
     remote = repository.notes_remote_path
     shutil.copy(DatasetLocation.MESSAGE_REFUSING_HOOK, remote / "hooks" / "pre-receive")
-    repository.run_git("config", "refusal.message", message, cwd=remote)
+    repository.run_git(
+        GitSubcommand.CONFIGURATION, "refusal.message", message, cwd=remote
+    )
 
 
 @pytest.mark.parametrize(
@@ -234,14 +240,22 @@ def run_while_another_writer_saves(
     else:
         file.parent.mkdir(parents=True, exist_ok=True)
         TextFile(path=file).write(text=content)
-    repository.run_git("add", "--all", "--force", cwd=writer)
-    repository.run_git("commit", "--quiet", "-m", "Save meanwhile", cwd=writer)
+    repository.run_git(
+        GitSubcommand.ADD, GitOption.ALL_CHANGES, GitOption.FORCE, cwd=writer
+    )
+    repository.run_git(
+        GitSubcommand.COMMIT,
+        GitOption.QUIET,
+        GitOption.MESSAGE,
+        "Save meanwhile",
+        cwd=writer,
+    )
     return run_while(
         repository,
         *arguments,
         script_name=script_name,
         worktree=writer,
-        command="push --quiet origin HEAD",
+        command=f"{RemoteSubcommand.PUSH} {GitOption.QUIET} {RemoteName.ORIGIN} {SymbolicReference.HEAD}",
     )
 
 
@@ -315,9 +329,9 @@ def test_a_push_that_went_through_without_an_answer_is_a_save(
         *script.arguments,
         script_name=script.script_name,
         worktree=Path(),
-        command="push --quiet --no-verify "
+        command=f"{RemoteSubcommand.PUSH} {GitOption.QUIET} {GitOption.NO_VERIFY} "
         f"{saving_repository.notes_remote_path.as_posix()} "
-        f"HEAD:{ScratchBranch.PERSONAL_NOTES}",
+        f"{SymbolicReference.HEAD}:{ScratchBranch.PERSONAL_NOTES}",
     )
 
     assert result.returncode == 0, result.stderr
@@ -408,7 +422,9 @@ def refuse_first_pushes(repository: ScratchRepository, *, refusals: int) -> None
     """
     remote = repository.notes_remote_path
     shutil.copy(DatasetLocation.PASSING_REFUSAL_HOOK, remote / "hooks" / "pre-receive")
-    repository.run_git("config", "refusal.remaining", str(refusals), cwd=remote)
+    repository.run_git(
+        GitSubcommand.CONFIGURATION, "refusal.remaining", str(refusals), cwd=remote
+    )
 
 
 def save_attempts(repository: ScratchRepository) -> int:
@@ -468,9 +484,9 @@ def published_paths(repository: ScratchRepository) -> set[str]:
     :return: The path of every file on the notes branch, none while there is no branch.
     """
     listing = repository.run_git_allowing_failure(
-        "ls-tree",
-        "-r",
-        "--name-only",
+        GitSubcommand.LIST_TREE,
+        GitOption.RECURSIVE,
+        GitOption.NAME_ONLY,
         ScratchBranch.PERSONAL_NOTES,
         cwd=repository.notes_remote_path,
     )

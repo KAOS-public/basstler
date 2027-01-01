@@ -14,6 +14,8 @@ from pathlib import Path, PurePosixPath
 import pytest
 
 import basstler.plan.check_scope_overlap
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.locations import ProjectLocation
 from basstler.plan.check_scope_overlap import (
     Candidate,
@@ -76,21 +78,27 @@ class CandidateScratchRepository:
         :return: The prepared repository.
         """
         repository = ScratchRepository.create(parent_directory=parent_directory)
-        repository.run_git("checkout", "--quiet", "-b", BASE_BRANCH)
+        repository.run_git(
+            GitSubcommand.CHECKOUT, GitOption.QUIET, GitOption.NEW_BRANCH, BASE_BRANCH
+        )
         repository.write(relative_path=EXISTING_PATH, content="already here\n")
         repository.commit_everything(message="base")
 
-        repository.run_git("checkout", "--quiet", "-b", "overlapping")
+        repository.run_git(
+            GitSubcommand.CHECKOUT, GitOption.QUIET, GitOption.NEW_BRANCH, "overlapping"
+        )
         repository.write(relative_path=NEW_SKILL_PATH, content="the new skill\n")
         repository.write(relative_path="shared/helper.py", content="helper\n")
         repository.commit_everything(message="introduce the new skill")
 
-        repository.run_git("checkout", "--quiet", BASE_BRANCH)
-        repository.run_git("checkout", "--quiet", "-b", "unrelated")
+        repository.run_git(GitSubcommand.CHECKOUT, GitOption.QUIET, BASE_BRANCH)
+        repository.run_git(
+            GitSubcommand.CHECKOUT, GitOption.QUIET, GitOption.NEW_BRANCH, "unrelated"
+        )
         repository.write(relative_path="docs/something-else.md", content="unrelated\n")
         repository.commit_everything(message="unrelated work")
 
-        repository.run_git("checkout", "--quiet", BASE_BRANCH)
+        repository.run_git(GitSubcommand.CHECKOUT, GitOption.QUIET, BASE_BRANCH)
         return cls(repository=repository)
 
     @property
@@ -106,7 +114,7 @@ class CandidateScratchRepository:
 
         :param relative_path: The file to add, relative to the project root.
         """
-        self.repository.run_git("checkout", "--quiet", BASE_BRANCH)
+        self.repository.run_git(GitSubcommand.CHECKOUT, GitOption.QUIET, BASE_BRANCH)
         self.repository.write(relative_path=relative_path, content="landed later\n")
         self.repository.commit_everything(message="later work on the base")
 
@@ -190,8 +198,10 @@ def test_candidate_renaming_a_requested_file_reports_it_as_shared(
     A renamed file changes at the path it leaves as well as at the one it takes.
     """
     repository = candidate_repository.repository
-    repository.run_git("checkout", "--quiet", "-b", "renaming")
-    repository.run_git("mv", EXISTING_PATH, "renamed.md")
+    repository.run_git(
+        GitSubcommand.CHECKOUT, GitOption.QUIET, GitOption.NEW_BRANCH, "renaming"
+    )
+    repository.run_git(GitSubcommand.MOVE, EXISTING_PATH, "renamed.md")
     repository.commit_everything(message="rename a file")
 
     report = build_scope_report(
@@ -214,7 +224,9 @@ def test_candidate_touching_a_path_beyond_ascii_reports_it_as_shared(
     """
     path = "docs/übersicht.md"
     repository = candidate_repository.repository
-    repository.run_git("checkout", "--quiet", "-b", "beyond-ascii")
+    repository.run_git(
+        GitSubcommand.CHECKOUT, GitOption.QUIET, GitOption.NEW_BRANCH, "beyond-ascii"
+    )
     repository.write(relative_path=path, content="overview\n")
     repository.commit_everything(message="add an overview")
 

@@ -34,6 +34,7 @@ from basstler.code_rules.rules.code_quality import (
     NamingRules,
 )
 from basstler.git.commands import GitCommandRunner
+from basstler.git.revision import UnresolvedRevision
 from basstler.text_file import TextFile
 from basstler_testing.constants.paths import RuffSnippet
 
@@ -296,7 +297,8 @@ def test_a_finding_is_reported_when_the_change_causes_it(
     suite = CheckerSuite(
         checkers=(rule.checker,),
         changed_lines=LinesChangedSince(
-            git=GitCommandRunner(working_directory=tmp_path), revision="HEAD"
+            git=GitCommandRunner(working_directory=tmp_path),
+            revision=UnresolvedRevision.head,
         ),
     )
 

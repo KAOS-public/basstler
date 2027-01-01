@@ -11,15 +11,23 @@ from pathlib import PurePosixPath
 
 import pytest
 
-from basstler.review_triage.comparison import MechanicalChange
+from basstler.review_triage.comparison import (
+    ChangedPart,
+    MechanicalChange,
+    UnprovenChange,
+)
 from basstler.review_triage.definition_moves import DefinitionMoveDetection
 from basstler.github.pull_request_changes import PullRequestChanges
-from basstler.review_triage.renames import Rename, RenameDecisions
+from basstler.review_triage.renames import MemberRename, Rename, RenameDecisions
 from basstler.review_triage.triage import PullRequestTriager
 
 from basstler_testing.scratch_repository import ScratchRepository
 from .conftest import committed_pull_request
 from .samples import (
+    DefinitionMoveAgainstRenameSample,
+    DefinitionMoveAndRenameSample,
+    DefinitionMoveEditedSample,
+    DefinitionMoveNamespacePackageSample,
     DefinitionMovePackageRootSample,
     DefinitionMoveSameModulePathSample,
     ReviewTriageDataset,
@@ -338,6 +346,56 @@ def test_relative_imports_following_a_moved_definition_are_mechanical(
     assert PullRequestTriager().triage(changes=changes).files_needing_review == ()
 
 
+def test_a_definition_moved_within_a_namespace_package_is_a_rename_of_its_path(
+    scratch_repository: ScratchRepository,
+):
+    """
+    A class moved between two projects sharing a namespace package is renamed by its
+    dotted path below the namespace package, as it is imported.
+    """
+    changes = committed_pull_request(
+        scratch_repository,
+        DefinitionMoveNamespacePackageSample.BASE_TREE,
+        DefinitionMoveNamespacePackageSample.HEAD_TREE,
+    )
+    detection = DefinitionMoveDetection()
+    assert detection.decisions(changes=changes) == RenameDecisions(
+        accepted=(
+            Rename(
+                old="tool.locations.CommitScratchFile",
+                new="tool.git.locations.CommitScratchFile",
+                found_by=detection,
+            ),
+        )
+    )
+
+
+def test_the_imports_following_a_move_within_a_namespace_package_are_mechanical(
+    scratch_repository: ScratchRepository,
+):
+    """
+    Each module of the move, and the module importing the class from its new place, is
+    mechanical.
+    """
+    changes = committed_pull_request(
+        scratch_repository,
+        DefinitionMoveNamespacePackageSample.BASE_TREE,
+        DefinitionMoveNamespacePackageSample.HEAD_TREE,
+    )
+    triage = PullRequestTriager().triage(changes=changes)
+    assert {file.change.path: file.kinds for file in triage.mechanical_files} == {
+        PurePosixPath("core/src/tool/locations.py"): frozenset(
+            {MechanicalChange.DEFINITIONS_MOVED_OUT}
+        ),
+        PurePosixPath("git/src/tool/git/locations.py"): frozenset(
+            {MechanicalChange.DEFINITIONS_MOVED_IN}
+        ),
+        PurePosixPath("git/src/tool/git/commands.py"): frozenset(
+            {MechanicalChange.IMPORTS}
+        ),
+    }
+
+
 def test_a_definition_moved_between_files_of_one_dotted_path_is_mechanical(
     scratch_repository: ScratchRepository,
 ):
@@ -360,3 +418,108 @@ def test_a_definition_moved_between_files_of_one_dotted_path_is_mechanical(
             {MechanicalChange.DEFINITIONS_MOVED_IN}
         ),
     }
+
+
+# %% a definition carried on under another name
+
+
+def test_a_definition_of_the_old_name_elsewhere_is_no_move_of_a_renamed_one(
+    scratch_repository: ScratchRepository,
+):
+    """
+    A class renamed in its module is no move to another module adding a class of its old
+    name that its code does not carry on.
+    """
+    changes = committed_pull_request(
+        scratch_repository,
+        DefinitionMoveAgainstRenameSample.base_tree,
+        DefinitionMoveAgainstRenameSample.head_tree,
+    )
+    assert DefinitionMoveDetection().decisions(changes=changes) == RenameDecisions()
+
+
+def test_the_files_following_an_in_place_rename_beside_a_new_namesake_are_mechanical(
+    scratch_repository: ScratchRepository,
+):
+    """
+    The module renaming the class and the file using it by its new name are mechanical;
+    the module adding a class of the old name is not.
+    """
+    changes = committed_pull_request(
+        scratch_repository,
+        DefinitionMoveAgainstRenameSample.base_tree,
+        DefinitionMoveAgainstRenameSample.head_tree,
+    )
+    triage = PullRequestTriager().triage(changes=changes)
+    assert {file.change.path: file.kinds for file in triage.mechanical_files} == {
+        PurePosixPath("caller.py"): frozenset({MechanicalChange.RENAME}),
+        PurePosixPath("package/geometry.py"): frozenset({MechanicalChange.RENAME}),
+    }
+    assert {file.change.path for file in triage.files_needing_review} == {
+        PurePosixPath("package/pose.py")
+    }
+
+
+def test_a_definition_moved_under_a_new_name_is_a_rename_of_its_dotted_path(
+    scratch_repository: ScratchRepository,
+):
+    """
+    A class moved to another module under a new name its uses take on is renamed to its
+    path there.
+    """
+    changes = committed_pull_request(
+        scratch_repository,
+        DefinitionMoveAndRenameSample.base_tree,
+        DefinitionMoveAndRenameSample.head_tree,
+    )
+    detection = DefinitionMoveDetection()
+    assert detection.decisions(changes=changes) == RenameDecisions(
+        accepted=(
+            MemberRename(
+                old="package.shapes.Square",
+                new="package.polygons.RegularSquare",
+                found_by=detection,
+            ),
+        )
+    )
+
+
+def test_the_files_of_a_definition_moved_under_a_new_name_are_mechanical(
+    scratch_repository: ScratchRepository,
+):
+    """
+    The module the class leaves, the module receiving it renamed, and the file importing
+    it by its new name from there are mechanical.
+    """
+    changes = committed_pull_request(
+        scratch_repository,
+        DefinitionMoveAndRenameSample.base_tree,
+        DefinitionMoveAndRenameSample.head_tree,
+    )
+    assert PullRequestTriager().triage(changes=changes).files_needing_review == ()
+
+
+# %% the reason a moved definition needs review
+
+
+def test_a_reworded_docstring_of_a_moved_definition_is_named_on_its_line_in_the_file(
+    scratch_repository: ScratchRepository,
+):
+    """
+    The line of the reason counts from the top of the module the definition moved into,
+    not from the definition.
+    """
+    changes = committed_pull_request(
+        scratch_repository,
+        DefinitionMoveEditedSample.base_tree,
+        DefinitionMoveEditedSample.head_tree,
+    )
+    (verdict,) = PullRequestTriager().triage(changes=changes).files_needing_review
+    lines_above_reworded_text = verdict.change.head_text.splitlines().index(
+        "    The first piece to move."
+    )
+    assert verdict.reasons == (
+        UnprovenChange(
+            line=lines_above_reworded_text, changed_part=ChangedPart.DOCSTRING
+        ),
+    )

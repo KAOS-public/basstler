@@ -2,7 +2,8 @@
 The basstler modules and skills a document cites, and which of them this release no
 longer ships.
 
-Usage:
+Usage::
+
     "${BASSTLER_PYTHON}" -m basstler.document_references <document>...
 """
 

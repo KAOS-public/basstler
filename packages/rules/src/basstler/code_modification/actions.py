@@ -7,11 +7,13 @@ from __future__ import annotations
 
 import sys
 from abc import ABC, abstractmethod
+from collections.abc import Mapping
 from dataclasses import dataclass
 from itertools import takewhile
 from types import ModuleType
 
 import libcst
+from krrood.patterns.interface import Interface
 from libcst.codemod import CodemodContext
 from libcst.codemod.visitors import AddImportsVisitor
 from libcst.metadata import CodeRange
@@ -23,7 +25,7 @@ from basstler.code_modification.positions import PositionedModule
 # %% actions
 
 
-class Action[Target](ABC):
+class Action[Target](Interface):
     """
     A change to a target that can be undone exactly.
     """
@@ -76,7 +78,17 @@ class NodeReplacement(Action[libcst.Module]):
     """
 
     def apply(self, *, target: libcst.Module) -> AppliedAction[libcst.Module]:
-        positions = PositionedModule(module=target).positions
+        return NodeReplacements(replacements=(self,)).apply(target=target)
+
+    def target_in(
+        self, *, positions: Mapping[libcst.CSTNode, CodeRange]
+    ) -> libcst.CSTNode:
+        """
+        :param positions: The code range of each node of a module.
+        :return: The node of that module the replacement replaces.
+        :raises ActionTargetMissingError: If the module lacks :attr:`original` at
+            :attr:`location`.
+        """
         original = next(
             (
                 node
@@ -89,25 +101,77 @@ class NodeReplacement(Action[libcst.Module]):
             raise ActionTargetMissingError(
                 location=self.location, node_type=type(self.original).__name__
             )
-        replaced = libcst.ensure_type(
-            target.deep_replace(original, self.replacement), libcst.Module
+        return original
+
+
+@dataclass(frozen=True, kw_only=True)
+class NodeReplacements(Action[libcst.Module]):
+    """
+    Makes replacements whose locations do not overlap, all in one pass over the module.
+    """
+
+    replacements: tuple[NodeReplacement, ...]
+    """
+    The replacements, each located in the module the action is applied to.
+    """
+
+    def apply(self, *, target: libcst.Module) -> AppliedAction[libcst.Module]:
+        positions = PositionedModule(module=target).positions
+        substitution = NodeSubstitution(
+            substitutes={
+                replacement.target_in(positions=positions): replacement.replacement
+                for replacement in self.replacements
+            }
         )
-        replacement_location = PositionedModule(module=replaced).positions[
-            self.replacement
-        ]
+        replaced = libcst.ensure_type(target.visit(substitution), libcst.Module)
+        replaced_positions = PositionedModule(module=replaced).positions
         return AppliedAction(
             result=replaced,
-            inverse=NodeReplacement(
-                location=replacement_location,
-                original=self.replacement,
-                replacement=self.original,
+            inverse=NodeReplacements(
+                replacements=tuple(
+                    NodeReplacement(
+                        location=replaced_positions[replacement.replacement],
+                        original=replacement.replacement,
+                        replacement=replacement.original,
+                    )
+                    for replacement in self.replacements
+                )
             ),
         )
+
+
+@dataclass(kw_only=True)
+class NodeSubstitution(libcst.CSTTransformer):
+    """
+    Puts a node in the place of each node of a module it is given one for.
+    """
+
+    substitutes: Mapping[libcst.CSTNode, libcst.CSTNode]
+    """
+    The node to put in the place of each node, which is identified by identity.
+    """
+
+    def __post_init__(self) -> None:
+        """
+        Initialise the transformer, which the dataclass's generated initialiser skips.
+        """
+        super().__init__()
+
+    def on_leave(
+        self, original_node: libcst.CSTNode, updated_node: libcst.CSTNode
+    ) -> libcst.CSTNode:
+        """
+        :param original_node: A node of the module visited.
+        :param updated_node: That node with its children substituted.
+        :return: The substitute of *original_node*, else *updated_node*.
+        """
+        return self.substitutes.get(original_node, updated_node)
 
 
 # %% imports
 
 
+@dataclass(frozen=True, kw_only=True)
 class ModuleTransformation(Action, ABC):
     """
     Changes a whole module, which the action that restores the module undoes.

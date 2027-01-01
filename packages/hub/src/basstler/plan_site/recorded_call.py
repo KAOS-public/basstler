@@ -1,8 +1,10 @@
 """
 Run a command, then write how it ended to a file, for a caller that may be gone by then.
 
-Usage:
-    "${BASSTLER_PYTHON}" -m basstler.plan_site.recorded_call <record-file> <command>...
+Usage::
+
+    "${BASSTLER_PYTHON}" -m basstler.plan_site.recorded_call <record-file> \\
+        <command>...
 """
 
 from __future__ import annotations

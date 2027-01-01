@@ -2,7 +2,8 @@
 What runs when a turn ends: the playbook's turn-end steps, one phase after the other, so
 a step acting on the pushed work never runs before a step that is still changing it.
 
-Usage:
+Usage::
+
     "${BASSTLER_PYTHON}" -m basstler.playbook.turn_end < <hook input>
 """
 

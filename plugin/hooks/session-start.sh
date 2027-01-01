@@ -13,9 +13,9 @@ set -euo pipefail
 # prints a summary of what it did. Never fails the session on a setup gap.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# A session outside any repository has nothing to set up; the configuration would
-# refuse it, which must not fail the session.
-git -C "${CLAUDE_PROJECT_DIR:-.}" rev-parse --is-inside-work-tree > /dev/null 2>&1 || exit 0
+# A session outside any repository has nothing to set up yet, but its commands are told
+# below where repository-attached.sh will install the package.
+ONLY_ENVIRONMENT_OUTSIDE_REPOSITORY=true
 source "${SCRIPT_DIR}/resolve-personal-notes-config.sh"
 source "${SCRIPT_DIR}/session-start-messages.sh"
 # Limits what one git network command of the package may take in all, so a slow download
@@ -41,6 +41,22 @@ if [ ! -d "${BASSTLER_PLUGIN_ROOT}" ]; then
   unset _basstler_parent _basstler_stem _basstler_current _basstler_candidate
 fi
 RECOVER_PLUGIN_ROOT
+fi
+
+if [ "${IS_IN_REPOSITORY}" = false ]; then
+  # Every command reads the file again, so it finds the interpreter once there is one.
+  if [ -n "${CLAUDE_ENV_FILE:-}" ]; then
+    printf 'export BASSTLER_ENVIRONMENT_DIRECTORY=%q\n' \
+      "${BASSTLER_ENVIRONMENT_DIRECTORY}" >> "${CLAUDE_ENV_FILE}"
+    cat >> "${CLAUDE_ENV_FILE}" <<'FIND_INTERPRETER'
+if [ -x "${BASSTLER_ENVIRONMENT_DIRECTORY}/Scripts/python.exe" ]; then
+  export BASSTLER_PYTHON="${BASSTLER_ENVIRONMENT_DIRECTORY}/Scripts/python.exe"
+elif [ -x "${BASSTLER_ENVIRONMENT_DIRECTORY}/bin/python" ]; then
+  export BASSTLER_PYTHON="${BASSTLER_ENVIRONMENT_DIRECTORY}/bin/python"
+fi
+FIND_INTERPRETER
+  fi
+  exit 0
 fi
 
 # A remote that says nothing must not hold the session. As long as

@@ -3,7 +3,8 @@ Mirror a fork pull request's upstream review onto the fork pull request, as one 
 the fork's own Action keeps: a session asks for a refresh and reads the comment, and the
 run the refresh starts reads the upstream and edits the comment.
 
-Usage:
+Usage::
+
     # in a session: ask for a refresh, failing fast when no run starts
     "${BASSTLER_PYTHON}" -m basstler.upstream_reviews.mirror refresh --fork O/N \\
         --upstream O/N (--pull-request N | --branch B) [--remote R]

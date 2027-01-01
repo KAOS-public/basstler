@@ -174,6 +174,59 @@ class AnnotationInference(ReceiverInference):
 
 
 @dataclass(frozen=True, kw_only=True)
+class TypeCheckedInference(ReceiverInference):
+    """
+    Answers with the class a type checker finds for the receiver in the base commit.
+    """
+
+    def receiver_class(
+        self,
+        *,
+        receiver: ast.expr,
+        scope: CallScope,
+        reader: SignatureReader,
+        renames: RenameMap,
+    ) -> str | None:
+        base_file = scope.base_file_context
+        if base_file.module is None or base_file.checked_expressions is None:
+            return None
+        return base_file.checked_expressions.class_of(
+            expression=receiver, compared_text=base_file.module.text
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class FirstAnswerInference(ReceiverInference):
+    """
+    Answers as the first of several inferences that finds a class.
+    """
+
+    inferences: tuple[ReceiverInference, ...] = (
+        AnnotationInference(),
+        TypeCheckedInference(),
+    )
+    """
+    The inferences, in the order they are asked.
+    """
+
+    def receiver_class(
+        self,
+        *,
+        receiver: ast.expr,
+        scope: CallScope,
+        reader: SignatureReader,
+        renames: RenameMap,
+    ) -> str | None:
+        answers = (
+            inference.receiver_class(
+                receiver=receiver, scope=scope, reader=reader, renames=renames
+            )
+            for inference in self.inferences
+        )
+        return next((answer for answer in answers if answer is not None), None)
+
+
+@dataclass(frozen=True, kw_only=True)
 class ReceiverWalk:
     """
     One search of :class:`AnnotationInference` for what the expressions of one scope
@@ -271,7 +324,7 @@ class ReceiverWalk:
         scopes = self.scope.name_scopes
         if not scopes:
             return None
-        imports = self.scope.imports
+        imports = self.scope.base_file_context.imports
         imported = imports.bindings.get(name, ())
         for depth, scope in enumerate(reversed(scopes)):
             if scope.class_body and depth > 0:
@@ -361,7 +414,7 @@ class ReceiverWalk:
         name = self.renames.original_identifier(identifier=binding.defined_name)
         index = self.reader.definitions
         if isinstance(binding, LocalDefinition):
-            index = self.scope.file_definitions
+            index = self.scope.base_file_context.file_definitions
         return index.definitions_of(name=name)
 
     # %%% containers

@@ -216,6 +216,61 @@ class SourceClasses:
             yield from self.definitions_below(parent=node, scope=inner_scope)
 
 
+# %% enum mixins
+
+
+@dataclass(frozen=True, kw_only=True)
+class EnumMixinCandidate:
+    """
+    A class that an :class:`~enum.Enum` of its repository may mix in.
+    """
+
+    cls: type
+    """
+    The class.
+    """
+
+    imported: ImportedModule
+    """
+    The module defining it.
+    """
+
+    @property
+    def is_used(self) -> bool:
+        """
+        Whether an :class:`~enum.Enum` of its repository subclasses it.
+        """
+        if any(
+            issubclass(subclass, Enum) for subclass in recursive_subclasses(self.cls)
+        ):
+            return True
+        return any(
+            base.__qualname__ == self.cls.__qualname__
+            and self.imported.defines(cls=base)
+            for enumeration in self.enums_naming()
+            for base in enumeration.__mro__
+        )
+
+    def enums_naming(self) -> Iterator[type[Enum]]:
+        """
+        :return: The enums in the importable modules of the repository that name it.
+        """
+        files = GitCommandRunner(
+            working_directory=self.imported.path.resolve().parent
+        ).files_holding(
+            texts=(self.cls.__name__, Enum.__name__),
+            file_pattern=CheckedFile.PYTHON_SOURCE,
+        )
+        for file in files:
+            candidate = ImportedModule(path=file)
+            if candidate.module is None:
+                continue
+            for definition in SourceClasses(path=file).definitions():
+                found = candidate.class_named(scope=definition.scope)
+                if found is not None and issubclass(found, Enum):
+                    yield found
+
+
 # %% dataclasses
 
 
@@ -234,8 +289,10 @@ class PositionalFieldsChecker(CodeRuleChecker):
             decorator = DataclassSyntax.decorator_of_class(node=definition.node)
             if decorator is None or self.is_keyword_only(decorator=decorator):
                 continue
-            if self.is_enum_mixin(
-                cls=imported.class_named(scope=definition.scope), imported=imported
+            cls = imported.class_named(scope=definition.scope)
+            if (
+                cls is not None
+                and EnumMixinCandidate(cls=cls, imported=imported).is_used
             ):
                 continue
             yield CodeRuleViolation(
@@ -260,42 +317,6 @@ class PositionalFieldsChecker(CodeRuleChecker):
             and keyword.value.value is True
             for keyword in decorator.keywords
         )
-
-    def is_enum_mixin(self, *, cls: type | None, imported: ImportedModule) -> bool:
-        """
-        :param cls: A dataclass; none when it could not be imported.
-        :param imported: The module defining it.
-        :return: Whether an :class:`~enum.Enum` of its repository subclasses it.
-        """
-        if cls is None:
-            return False
-        if any(issubclass(subclass, Enum) for subclass in recursive_subclasses(cls)):
-            return True
-        return any(
-            base.__qualname__ == cls.__qualname__ and imported.defines(cls=base)
-            for enumeration in self.enums_naming(cls=cls, path=imported.path)
-            for base in enumeration.__mro__
-        )
-
-    @staticmethod
-    def enums_naming(*, cls: type, path: Path) -> Iterator[type[Enum]]:
-        """
-        :param cls: A class.
-        :param path: The file defining it.
-        :return: The enums in the importable modules of the repository that name it.
-        """
-        files = GitCommandRunner(working_directory=path.resolve().parent).files_holding(
-            texts=(cls.__name__, Enum.__name__),
-            file_pattern=CheckedFile.PYTHON_SOURCE,
-        )
-        for file in files:
-            candidate = ImportedModule(path=file)
-            if candidate.module is None:
-                continue
-            for definition in SourceClasses(path=file).definitions():
-                found = candidate.class_named(scope=definition.scope)
-                if found is not None and issubclass(found, Enum):
-                    yield found
 
 
 # %% methods

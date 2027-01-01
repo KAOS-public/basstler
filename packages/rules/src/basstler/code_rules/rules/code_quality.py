@@ -10,11 +10,14 @@ from typing import override
 from krrood.exceptions import DataclassException
 from krrood.patterns.called_positionally import called_positionally
 from krrood.patterns.dataclass_field_descriptor import DataclassFieldDescriptor
+from krrood.patterns.interface import Interface
+from krrood.patterns.mixin import Mixin
 
 from basstler import regular_expression
 from basstler.class_property import classproperty
 from basstler.code_rules.address_building import HandBuiltAddressChecker
 from basstler.code_rules.core_boundary import CoreBoundaryChecker
+from basstler.code_rules.declared_class_kind import DeclaredClassKindChecker
 from basstler.code_rules.docstring_presence import MissingDocstringChecker
 from basstler.code_rules.field_accessor_definition import (
     HandWrittenFieldAccessorChecker,
@@ -41,6 +44,7 @@ from basstler.code_rules.ruff_rules import (
     RuffSetting,
 )
 from basstler.code_rules.rule import CodeReference, Section
+from basstler.json_model import ValidatedJSONModel
 from basstler.locations import PathEnumeration, ProjectLocation
 from basstler.playbook.playbook import PlaybookFileVariable
 from basstler.regular_expression import EnclosedPattern, RegularExpression, Separator
@@ -190,6 +194,18 @@ class WritingTestsRules(Section):
         "read them into the test; never embed them as strings"
     )
 
+    SHOW_THE_STATE_BEFORE = (
+        "A test shows the state before the action it tests, so that it cannot "
+        "pass because the result was there all along: that the shelf is "
+        "empty, before `add` puts a book on it. Its inputs are never empty "
+        "unless emptiness is what it tests"
+    )
+
+    HOLD_BEHAVIOUR_BEFORE_RESHAPING = (
+        "Before reshaping code no test covers, write the test that holds what "
+        "it does today; that test stays unchanged through the reshaping"
+    )
+
 
 class AssertionsRules(Section):
     """
@@ -314,6 +330,19 @@ class CodeStyleRules(Section):
         "dataclasses everywhere else"
     )
 
+    DECLARED_CLASS_KINDS = (
+        "Every class outside the tests is a dataclass, an interface or a mixin: it "
+        "has the `@dataclass` decorator itself, or names "
+        f"{CodeReference(target=Interface).path} or "
+        f"{CodeReference(target=Mixin).path} among its own bases. A class inheriting "
+        "from one the project does not control, such as an `Enum`, a metaclass or a "
+        "class of an installed library, is exempt, and so are one its base makes a "
+        f"dataclass, as {CodeReference(target=ValidatedJSONModel).path} does, and one "
+        "an `Enum` mixes in",
+        (),
+        DeclaredClassKindChecker(),
+    )
+
     DIVIDE_FILES_INTO_SECTIONS = (
         "Divide every file, source and test, into sections with `# %% <short "
         "description>` headers (e.g. `# %% same-noun disambiguation`), never "
@@ -375,6 +404,13 @@ class CodeStyleRules(Section):
         "Never reimplement what the codebase or an existing dependency already "
         "provides. When searching for it, never cut off the output of grep or other"
         " searches; narrow the search instead"
+    )
+
+    FIELDS_BEFORE_METHODS = "A class declares all its fields before its first method"
+
+    EMPTY_PACKAGE_FILES = (
+        "An `__init__.py` holds at most its docstring, never an import or an "
+        "`__all__`: import a name from the module that defines it"
     )
 
 
@@ -513,6 +549,12 @@ class NamingRules(Section):
         "doing two jobs). Remove it instead of hunting for a better word"
     )
 
+    NAME_BOOLEANS_AS_STATEMENTS = (
+        "A boolean, and a method that returns one, reads as a statement that "
+        "is true or false, such as `is_open`; a count says that it counts, as "
+        "`number_of_pages` does"
+    )
+
 
 class DesignPrinciplesRules(Section):
     """
@@ -632,6 +674,28 @@ class DesignPrinciplesRules(Section):
         HandBuiltAddressChecker(),
     )
 
+    ROLES_OVER_SUBCLASSES = (
+        "What a thing can become and stop being is a role it holds, never a "
+        "subclass or a second copy of it: a person who joins a library holds "
+        "a membership, and is the same person after it ends"
+    )
+
+    DERIVE_WHAT_FOLLOWS = (
+        "Never store, pass or declare what follows from something already "
+        "held: a `Shelf` that holds its books has no field for how many there "
+        "are"
+    )
+
+    ASK_THE_NEAREST_OBJECT = (
+        "Ask an object for what you need, never reach through it to what it "
+        "holds: `order.city`, not `order.customer.address.city`"
+    )
+
+    BASES_FOR_CONCEPTS_ONLY = (
+        "A base class stands for a concept of its own, never only for a place "
+        "to put one shared method"
+    )
+
 
 class MethodsRules(Section):
     """
@@ -702,6 +766,26 @@ class MethodsRules(Section):
         "does its work and goes on",
         (),
         NestedMainWorkChecker(),
+    )
+
+    NO_BEHAVIOUR_FLAGS = (
+        "Never pass a boolean that switches a method between two behaviours: "
+        "write two methods, or two classes with one interface"
+    )
+
+    LEAVE_ARGUMENTS_UNCHANGED = (
+        "Never change an argument in place: return the new value. Never "
+        "replace another object's method while the program runs"
+    )
+
+    MATCH_ON_ONE_VALUE = (
+        "Where a chain of conditions on one value has to stay, because the "
+        "cases are no classes of ours, write it as `match` and raise for a "
+        "case it does not know"
+    )
+
+    COMPUTE_ONCE = (
+        "Compute what does not change once, before the loop, never again in each pass"
     )
 
 
@@ -830,21 +914,6 @@ class MutabilityRules(Section):
         :attr:`Section.parent`: :class:`DesignPrinciplesRules`.
         """
         return DesignPrinciplesRules
-
-    FROZEN_BY_DEFAULT = (
-        "A dataclass is `frozen=True` by default: a value that is built once and "
-        "then only read - a request, a parsed payload, a setting, a result, a button"
-        " on a page - is frozen, so it can be hashed, used as a key, shared and "
-        "cached, and no reader sees it change after reading it"
-    )
-
-    MUTABLE_ONLY_FOR_CHANGING_STATE = (
-        "A dataclass is mutable only when changing is what it is for over its life "
-        "- a builder collecting parts, an accumulator, a record a long-running step "
-        "advances. It holds only that changing state; what it was built from, such "
-        "as what was read from a file or an API, is a frozen class it holds as a "
-        "field"
-    )
 
     NO_MUTABLE_DATACLASS_DEFAULTS = (
         "Never default a dataclass field to a mutable object; build one for each "
@@ -1008,6 +1077,21 @@ class TypeHintsRules(Section):
         "member (`class MemberOfFamily(Family[ConcreteType])`)"
     )
 
+    EMPTY_OVER_NONE = (
+        "A collection with nothing in it is empty, never `None`. Where not "
+        "known has to differ from nothing, a type of its own says so"
+    )
+
+    COMMON_BASE_OVER_UNION = (
+        "Types of ours that stand for one another share a base, which the "
+        "hint names, never a union of them"
+    )
+
+    QUANTITIES_CARRY_THEIR_UNIT = (
+        "A quantity with a unit has a type that carries the unit, such as "
+        "`timedelta`, never a bare number"
+    )
+
 
 class DocumentationRules(Section):
     """
@@ -1111,6 +1195,41 @@ class DocumentationRules(Section):
         f"{ProseLengthChecker.comment_lines} lines",
         (),
         ProseLengthChecker(),
+    )
+
+
+class ScopeOfChangesRules(Section):
+    """
+    The rules on how a change is made and what belongs to it.
+    """
+
+    @classproperty
+    @override
+    def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`CodeQualityRules`.
+        """
+        return CodeQualityRules
+
+    ONE_SUBJECT = (
+        "A pull request has one subject. What else is found on the way is "
+        "written down, as a plan item or an issue, and not mixed in"
+    )
+
+    FIX_EVERY_SIMILAR_PLACE = (
+        "Apply a review comment to every similar place in the change, not "
+        "only to the line it stands on"
+    )
+
+    SCRIPTS_FOR_WHAT_NEEDS_NO_JUDGEMENT = (
+        "What needs no judgement is done by a script, never by the user or by "
+        "an instruction to an agent"
+    )
+
+    READ_THE_FACTS = (
+        "Read a state from the facts that decide it, never from a copy or a "
+        "marker that can be stale: whether a branch is merged from git, not "
+        "from a label"
     )
 
 

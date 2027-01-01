@@ -14,6 +14,7 @@ from basstler.github.repository import Repository, HasRepository
 # %% a step
 
 
+@dataclass(frozen=True, kw_only=True)
 class UserStep(ABC):
     """
     One step only the user can take.

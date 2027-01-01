@@ -18,6 +18,7 @@ from typing import override
 from urllib.parse import parse_qsl, unquote, urlencode, urlsplit
 
 from basstler.class_property import classproperty
+from basstler.git.revision import UnresolvedRevision
 from basstler.github.client import (
     GitHubAttemptReader,
     GitHubRestClient,
@@ -337,7 +338,8 @@ class PlanItemRecordsRead(HasRepository):
             ProjectLocation.PLANS / self.plan_directory_name / PlanDocument.MANIFEST
         )
         return self.repository.contents_path(
-            file_path=manifest.as_posix(), revision=notes_branch_name
+            file_path=manifest.as_posix(),
+            revision=UnresolvedRevision(expression=notes_branch_name),
         )
 
 

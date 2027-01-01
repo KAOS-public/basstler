@@ -31,6 +31,7 @@ from basstler.code_rules.package_boundaries import (
 from basstler.code_rules.ruleset import ProjectFiles
 from basstler.exit_codes import ExitCode
 from basstler.git.commands import GitCommandRunner
+from basstler.git.revision import UnresolvedRevision
 from basstler.standard_streams import StandardStreamHandler
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
@@ -110,7 +111,7 @@ def check(
     change = (
         StagedLines(git=git)
         if since is None
-        else LinesChangedSince(git=git, revision=since)
+        else LinesChangedSince(git=git, revision=UnresolvedRevision(expression=since))
     )
     suites = {
         project: CheckerSuite(
@@ -181,17 +182,18 @@ def fix(paths: tuple[Path, ...] = ()) -> CodeRulesExitCode:
 
 
 @code_rules_app.command(name=CodeRulesCommand.NEW_CROSSINGS)
-def report_new_crossings(base_commit: str) -> CodeRulesExitCode:
+def report_new_crossings(base: str) -> CodeRulesExitCode:
     """
-    Report each boundary crossing of the package that *base_commit* does not have.
+    Report each boundary crossing of the package that *base* does not have.
 
     The base is read under the package map its own distributions declare, so a
     crossing only a change of a distribution's metadata creates is new as well; a module
     moved since keeps the base's crossings.
 
-    :param base_commit: The commit the checked out package is compared with.
+    :param base: The branch or commit the checked out package is compared with.
     """
     git = GitCommandRunner(working_directory=Path.cwd())
+    base_commit = git.commit_at(revision=UnresolvedRevision(expression=base))
     checker = PackageBoundaryChecker()
     with PackageAtCommit(
         git=git, commit=base_commit, workspace_root=checker.workspace.root
@@ -199,7 +201,7 @@ def report_new_crossings(base_commit: str) -> CodeRulesExitCode:
         if base_checker is None:
             logger.info(
                 "%s holds no workspace of distributions, so nothing is compared",
-                base_commit,
+                base,
             )
             return CodeRulesExitCode.SUCCESS
         base_crossings = base_checker.package_crossings()

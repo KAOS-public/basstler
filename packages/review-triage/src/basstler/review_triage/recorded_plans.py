@@ -10,10 +10,13 @@ from dataclasses import dataclass, field
 from basstler.class_property import classproperty
 from basstler.code_modification.actions import PlanBuilder
 from krrood.patterns.dataclass_instance_enumeration import DataclassInstanceEnum
-from basstler.git.command_options import GitOption
+from basstler.git_option import GitOption
 from basstler.code_modification.source_tree import SourceTree
-from basstler.git.commands import GitSubcommand, CommitTrailer
+from basstler.git.commands import CommitTrailer
+from basstler.git.commit import GitCommit
 from basstler.git.commit_range import CommitRange
+from basstler.git.revision import Revision, UnresolvedRevision
+from basstler.git_subcommand import GitSubcommand
 from basstler.package_map import Distribution
 from basstler.review_triage.exceptions import UnknownRecordedPlanError
 from basstler.review_triage.workspace_packages import WorkspacePackagesPlan
@@ -75,9 +78,9 @@ class PlanRecord:
     A commit's record of a plan it applied.
     """
 
-    commit: str
+    revision: Revision
     """
-    The commit, by any name git resolves.
+    The commit, resolved or not.
     """
 
     plan: RecordedPlan
@@ -114,7 +117,10 @@ class PlanRecord:
         :raises UnknownRecordedPlanError: If it names no known plan.
         """
         commit, name = argument.split(cls.separator, 1)
-        return cls(commit=commit, plan=RecordedPlan.named(name=name))
+        return cls(
+            revision=UnresolvedRevision(expression=commit),
+            plan=RecordedPlan.named(name=name),
+        )
 
     @classmethod
     def recorded_in(cls, *, commits: CommitRange) -> tuple[PlanRecord, ...]:
@@ -130,17 +136,17 @@ class PlanRecord:
             GitOption.FORMAT.join_value(
                 value=f"%H%x1f%(trailers:key={CommitTrailer.CODE_MODIFICATION_PLAN},valueonly,separator=%x1f)"
             ),
-            f"{commits.base_commit.object_hash}..{commits.head_commit.object_hash}",
+            f"{commits.base_commit}..{commits.head_commit}",
         )
         return tuple(
-            cls.from_trailer(commit=commit, value=value)
+            cls.from_trailer(commit=GitCommit(object_hash=commit), value=value)
             for commit, *values in (line.split("\x1f") for line in listing.splitlines())
             for value in values
             if value.strip()
         )
 
     @classmethod
-    def from_trailer(cls, *, commit: str, value: str) -> PlanRecord:
+    def from_trailer(cls, *, commit: GitCommit, value: str) -> PlanRecord:
         """
         :param commit: The commit whose message holds the trailer.
         :param value: The trailer's value: a plan's name, then optionally
@@ -157,4 +163,4 @@ class PlanRecord:
             ),
             None,
         )
-        return cls(commit=commit, plan=RecordedPlan.named(name=name), release=release)
+        return cls(revision=commit, plan=RecordedPlan.named(name=name), release=release)

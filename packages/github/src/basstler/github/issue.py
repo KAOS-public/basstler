@@ -80,6 +80,7 @@ class Issue(ValidatedJSONModel):
     """
 
 
+@dataclass(frozen=True, kw_only=True)
 class NullAsEmptyList(RawValueReader):
     """
     Reads a null in place of a list as an empty one.

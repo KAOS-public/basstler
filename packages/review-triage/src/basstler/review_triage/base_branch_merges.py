@@ -8,7 +8,6 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from enum import StrEnum
 
-from basstler.git.commit import GitCommit
 from basstler.git.commit_range import CommitRange, FileVersions
 from basstler.github.pull_request_changes import PullRequestChanges
 
@@ -65,9 +64,7 @@ class BaseBranchMergeDetection:
         start = changes.commits.base_commit
         head = changes.commits.head_commit
         base_branch = changes.pull_request.base.commit
-        merge_base = GitCommit(
-            object_hash=git.merge_base(first=base_branch, second=head.object_hash)
-        )
+        merge_base = git.merge_base(first=base_branch, second=head)
         if start == merge_base:
             return SeparatedChanges(merged=(), own=changes)
         reviewed_on_base = git.merge_commit(
@@ -77,7 +74,7 @@ class BaseBranchMergeDetection:
         )
         own_commits = CommitRange(
             git=git,
-            base_commit=GitCommit(object_hash=reviewed_on_base.object_hash),
+            base_commit=reviewed_on_base,
             head_commit=head,
         )
         own_versions = {
@@ -88,9 +85,7 @@ class BaseBranchMergeDetection:
         }
         own_change_at_start = CommitRange(
             git=git,
-            base_commit=GitCommit(
-                object_hash=git.merge_base(first=base_branch, second=start.object_hash)
-            ),
+            base_commit=git.merge_base(first=base_branch, second=start),
             head_commit=start,
         )
         own_change = CommitRange(git=git, base_commit=merge_base, head_commit=head)

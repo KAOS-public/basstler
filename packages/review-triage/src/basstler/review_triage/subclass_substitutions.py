@@ -160,6 +160,7 @@ class SubclassSubstitutionDetection(RenameSource):
             if change.path.suffix == FileSuffix.PYTHON
             and change.base_text is not None
             and change.head_text is not None
+            and PythonSource.every_version_parses(change=change)
         }
         renames = []
         for candidate in candidates:

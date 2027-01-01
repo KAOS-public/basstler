@@ -10,17 +10,22 @@ from enum import StrEnum
 from functools import cached_property
 from pathlib import PurePosixPath
 
+from basstler.git_subcommand import GitSubcommand
 from basstler.regular_expression import (
     CharacterRange,
     CharacterSet,
     RegularExpression,
 )
-from basstler.git.commands import GitSubcommand, GitCommandResult, GitOutputMarker
-from basstler.locations import FileSuffix
+from basstler.git.commands import GitCommandResult, GitOutputMarker
+from basstler.locations import (
+    FileSuffix,
+    PythonProjectDeclaration,
+    PythonProjectLocation,
+)
 from basstler.git.commit_tree import CommitTree, GitGrepExitCode
 from basstler.review_triage.definitions import DefinitionSearch
 from basstler.review_triage.renames import DOTTED_NAME_SEPARATOR
-from basstler.git.command_options import GitOption
+from basstler.git_option import GitOption
 
 # %% the search
 
@@ -170,12 +175,18 @@ class CommitModules(DefinitionSearch):
     def module_path(self, *, path: PurePosixPath) -> str:
         """
         :param path: A module's file.
-        :return: The dotted path the module is imported by, through every enclosing
-            directory that is a package.
+        :return: The dotted path the module is imported by: from the sources directory
+            of the innermost project of the ``src`` layout holding it, namespace
+            packages included, else through every enclosing directory that is a
+            package.
         """
         components = (
             [] if path.name == PythonFileName.PACKAGE_INITIALIZER else [path.stem]
         )
+        sources = self.sources_directory(path=path)
+        if sources is not None:
+            packages = path.parent.relative_to(sources).parts
+            return DOTTED_NAME_SEPARATOR.join((*packages, *components))
         package = path.parent
         while package != PurePosixPath(".") and self.tree.holds(
             path=package / PythonFileName.PACKAGE_INITIALIZER
@@ -183,6 +194,62 @@ class CommitModules(DefinitionSearch):
             components.insert(0, package.name)
             package = package.parent
         return DOTTED_NAME_SEPARATOR.join(components)
+
+    def sources_directory(self, *, path: PurePosixPath) -> PurePosixPath | None:
+        """
+        :param path: A file of the commit.
+        :return: The innermost directory above it that is the sources directory of a
+            project of the ``src`` layout, ``None`` when there is none.
+        """
+        for directory in path.parents:
+            if directory.name == PythonProjectLocation.SOURCES.name and any(
+                self.tree.holds(path=directory.parent / declaration)
+                for declaration in PythonProjectDeclaration
+            ):
+                return directory
+        return None
+
+    @cached_property
+    def import_roots(self) -> tuple[PurePosixPath, ...]:
+        """
+        The directories the commit's modules are imported from, as :meth:`module_path`
+        resolves them: its root, the sources directory of every project of the ``src``
+        layout, and every other directory holding a package no package encloses.
+        """
+        modules = [
+            path for path in self.tree.file_paths if path.suffix == FileSuffix.PYTHON
+        ]
+        sources = {self.sources_directory(path=path) for path in modules} - {None}
+        packages = {
+            path.parent
+            for path in modules
+            if path.name == PythonFileName.PACKAGE_INITIALIZER
+            and self.sources_directory(path=path) is None
+        }
+        top_packages = {
+            package.parent
+            for package in packages
+            if packages.isdisjoint(package.parents)
+        }
+        return tuple(sorted({PurePosixPath("."), *top_packages, *sources}))
+
+    @cached_property
+    def unambiguous_python_files(self) -> tuple[PurePosixPath, ...]:
+        """
+        Every Python file and stub of the commit, those left out whose dotted path
+        several modules are imported by, since an import does not say which it means.
+        """
+        ambiguous = {
+            self.path_of(file=file)
+            for files in self.module_files.values()
+            if len(files) > 1
+            for file in files
+        }
+        return tuple(
+            path
+            for path in sorted(self.tree.file_paths - ambiguous)
+            if any(path.match(pattern) for pattern in PythonFilePattern)
+        )
 
     def package(self, *, path: PurePosixPath) -> tuple[str, ...]:
         """
@@ -224,7 +291,7 @@ class CommitModules(DefinitionSearch):
             GitOption.EXTENDED_REGULAR_EXPRESSION,
             GitOption.PATTERN,
             DefinitionLinePattern.DEFINITION,
-            self.tree.commit,
+            str(self.tree.commit),
             GitOption.END_OF_OPTIONS,
             *PythonFilePattern,
         )
@@ -254,7 +321,7 @@ class CommitModules(DefinitionSearch):
             GitOption.EXTENDED_REGULAR_EXPRESSION,
             GitOption.PATTERN,
             DefinitionLinePattern.CLASS_HEADER_WITH_BASES,
-            self.tree.commit,
+            str(self.tree.commit),
             GitOption.END_OF_OPTIONS,
             *PythonFilePattern,
         )
@@ -299,6 +366,33 @@ class CommitModules(DefinitionSearch):
                 (*self.files_by_base.get(name, ()), *self.files_with_unlisted_bases)
             )
         )
+
+    def files_naming(self, *, word: str) -> tuple[str, ...]:
+        """
+        :param word: A Python name.
+        :return: The key of every Python file of the commit holding it as a whole word.
+        :raises GitCommandFailed: If the search itself fails.
+        """
+        search = self.tree.git.attempt(
+            GitSubcommand.GREP,
+            GitOption.FILE_NAMES_ONLY,
+            GitOption.WHOLE_WORDS,
+            GitOption.FIXED_STRINGS,
+            GitOption.PATTERN,
+            word,
+            str(self.tree.commit),
+            GitOption.END_OF_OPTIONS,
+            *PythonFilePattern,
+        )
+        return self.listed_lines(search=search)
+
+    @staticmethod
+    def path_of(*, file: str) -> PurePosixPath:
+        """
+        :param file: The key of a file.
+        :return: The file's path from the commit's root.
+        """
+        return PurePosixPath(file.partition(":")[2])
 
     def texts_of(self, *, files: tuple[str, ...]) -> dict[str, str]:
         return self.tree.git.object_texts(names=files)

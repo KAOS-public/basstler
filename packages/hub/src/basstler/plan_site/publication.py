@@ -2,7 +2,8 @@
 Publish a repository's plans on the user's plan site, and start the site's build on every
 push to its notes branch and every change of a pull request's state.
 
-Usage:
+Usage::
+
     "${BASSTLER_PYTHON}" -m basstler.plan_site.publication \\
         [--site-repository <owner/name>] [--branch-or-tag <branch or tag>]
 """
@@ -25,6 +26,9 @@ from basstler.git.branch import Branch
 from basstler.exit_codes import CommandFailure, StackExitCode
 from basstler.git.commands import GitCommandResult, GitCommandRunner
 from basstler.git.commit import GitCommit
+from basstler.git_reference import ReferenceNamespace, SymbolicReference
+from basstler.git_subcommand import RemoteSubcommand
+from basstler.github.cron_expression import CronExpression
 from basstler.github.login_lending import GitHubLoginLendingRunner
 from basstler.github.actions_settings import ActionsSecretRead, StoredSecretMetadata
 from basstler.github.remote import GitHubRemote
@@ -80,7 +84,7 @@ from basstler.regular_expression import (
 from basstler.setup.steps import resolve_repository
 from basstler.standard_streams import StandardStreamHandler
 from basstler.upstream_reviews.action.branch import BasstlerSource
-from basstler.git.command_options import GitOption
+from basstler.git_option import GitOption
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
@@ -103,11 +107,6 @@ class SymbolicReferenceListing(StrEnum):
     The text of the line ``git ls-remote --symref`` lists a symbolic reference on.
     """
 
-    HEAD = "HEAD"
-    """
-    The reference naming a repository's default branch.
-    """
-
     BRANCH_GROUP = "branch"
     """
     The name the default branch is read back under.
@@ -125,12 +124,12 @@ class SymbolicReferenceListing(StrEnum):
         """
         return RegularExpression.sequence(
             Anchor.LINE_START,
-            f"ref: {Branch.namespace}/",
+            f"ref: {ReferenceNamespace.BRANCHES}/",
             CharacterClass.NON_WHITESPACE.one_or_more().captured_as(
                 group=SymbolicReferenceListing.BRANCH_GROUP
             ),
             Separator.WHITESPACE.one_or_more(),
-            SymbolicReferenceListing.HEAD,
+            SymbolicReference.HEAD,
             Anchor.LINE_END,
         ).compiled()
 
@@ -276,7 +275,14 @@ class PlanSitePublication:
     mark_viewed_on: Repository | None = None
     """
     The repository whose pull requests' mechanical files the notes repository's
-    Actions are also set up to mark viewed, ``None`` to set nothing up for it.
+    Actions are also set up to mark viewed; without a :attr:`reviews_schedule` either,
+    ``None`` sets nothing up for it.
+    """
+
+    reviews_schedule: CronExpression | None = None
+    """
+    When those Actions also mark every pull request the token's owner reviews, ``None``
+    for only when asked.
     """
 
     github_retry_policy: RetryPolicy = RetryPolicy(
@@ -304,6 +310,7 @@ class PlanSitePublication:
         branch_or_tag: str,
         site: SiteRepository | None,
         mark_viewed_on: Repository | None = None,
+        reviews_schedule: CronExpression | None = None,
     ) -> PlanSitePublication:
         """
         :param notes: The notes branch to publish.
@@ -312,6 +319,8 @@ class PlanSitePublication:
         :param mark_viewed_on: The repository whose pull requests' files the notes
             repository's Actions also mark viewed, with one token for that and the build
             where the owners match.
+        :param reviews_schedule: When those Actions also mark every pull request the
+            token's owner reviews.
         :return: Publishing the notes' repository on that site.
         :raises NotesRepositoryUnresolvedError: If the notes remote is not on GitHub.
         """
@@ -337,6 +346,7 @@ class PlanSitePublication:
             ),
             in_cloud_session=ClaudeCodeVariable.REMOTE.is_true(),
             mark_viewed_on=mark_viewed_on,
+            reviews_schedule=reviews_schedule,
         )
 
     def notes_branch_of(self, *, repository: Repository) -> RemoteBranch[GitHubRemote]:
@@ -361,11 +371,11 @@ class PlanSitePublication:
         :raises GitCommandFailed: If git cannot reach it.
         """
         listed = self.git.run(
-            "ls-remote",
+            RemoteSubcommand.LIST_REMOTE,
             GitOption.SYMBOLIC_REFERENCES,
             GitOption.END_OF_OPTIONS,
             remote,
-            SymbolicReferenceListing.HEAD,
+            SymbolicReference.HEAD,
         )
         match = SymbolicReferenceListing.default_branch_line().search(listed)
         return RemoteBranch(
@@ -566,20 +576,22 @@ class PlanSitePublication:
         report: PublicationReport,
     ) -> MarkViewedSetup | None:
         """
-        Set the notes repository's Actions up to mark files viewed on
-        :attr:`mark_viewed_on`'s pull requests, when given, sharing the token that starts the build where one token can do both.
+        Set the notes repository's Actions up to mark files viewed, when a repository
+        or a schedule for it is given, sharing the token that starts the build where
+        one token can do both.
 
         :param notes_details: The notes repository.
         :param hub: The repositories the site publishes, which store the build's token.
         :param report: Where the setup's report goes.
         :return: The setup once run, ``None`` when it was not asked for.
         """
-        if self.mark_viewed_on is None:
+        if self.mark_viewed_on is None and self.reviews_schedule is None:
             return None
         site = self.dispatch_workflow.site
         setup = MarkViewedSetup(
             workflow_repository=self.dispatch_workflow.notes_repository,
             pull_request_repository=self.mark_viewed_on,
+            reviews_schedule=self.reviews_schedule,
             shared_uses=(site.token_use(stored_on=list(hub.listed_repositories)),),
         )
         report.mark_viewed = setup
@@ -840,7 +852,7 @@ class PlanSitePublication:
         default_tip = default_branch.fetch()
         if (
             not default_tip
-            or self.git.file_at(commit=default_tip, path=location) is None
+            or self.git.file_at(revision=default_tip, path=location) is None
         ):
             return None
         if notes_details is None:
@@ -856,7 +868,7 @@ class PlanSitePublication:
         if removal.is_declined(github=self.github):
             return None
         return lambda: self.propose_merge_workflow_removal(
-            removal=removal, default_tip=GitCommit(object_hash=default_tip)
+            removal=removal, default_tip=default_tip
         )
 
     def propose_merge_workflow_removal(
@@ -878,17 +890,15 @@ class PlanSitePublication:
         head_tip = head.fetch()
         removed_on_head = (
             head_tip is not None
-            and self.git.share_history(first=head_tip, second=default_tip.object_hash)
-            and self.git.file_at(commit=head_tip, path=location) is None
+            and self.git.share_history(first=head_tip, second=default_tip)
+            and self.git.file_at(revision=head_tip, path=location) is None
         )
         if not removed_on_head:
             if head_tip is not None:
-                self.raise_if_refused(
-                    push=head.delete(tip=GitCommit(object_hash=head_tip))
-                )
+                self.raise_if_refused(push=head.delete(tip=head_tip))
             self.raise_if_refused(
                 push=head.attempt_create(
-                    parent=default_tip.object_hash,
+                    parent=default_tip,
                     files={},
                     message="Stop starting the plan site build on every merge",
                     removed_paths=(location,),
@@ -991,7 +1001,14 @@ class PublicationOption(StrEnum):
     MARK_VIEWED_ON = "--mark-viewed-on"
     """
     The ``owner/name`` repository whose pull requests' mechanical files the notes
-    repository's Actions also mark viewed; nothing is set up for it when not given.
+    repository's Actions also mark viewed; the notes repository's parent, or itself,
+    when only :attr:`MARK_VIEWED_IN_REVIEWS` is given, and nothing without either.
+    """
+
+    MARK_VIEWED_IN_REVIEWS = "--mark-viewed-in-reviews"
+    """
+    The cron expression, in UTC, on which they also mark every open pull request on that
+    repository that the token's owner reviews.
     """
 
 
@@ -1042,6 +1059,9 @@ def publish(
     mark_viewed_on: Annotated[
         str | None, Parameter(name=PublicationOption.MARK_VIEWED_ON)
     ] = None,
+    mark_viewed_in_reviews: Annotated[
+        str | None, Parameter(name=PublicationOption.MARK_VIEWED_IN_REVIEWS)
+    ] = None,
 ) -> int:
     """
     Publish this clone's notes repository on the plan site. See the module docstring.
@@ -1052,11 +1072,21 @@ def publish(
     :param mark_viewed_on: The ``owner/name`` repository whose pull requests' files
         the notes repository's Actions also mark viewed, with one token for that and
         the build where the owners match.
+    :param mark_viewed_in_reviews: The cron expression, in UTC, on which they also mark
+        every open pull request on *mark_viewed_on*, by default the notes repository's
+        parent or itself, that the token's owner reviews.
     :return: The status :meth:`PlanSitePublication.run` ends with, or
         :attr:`StackExitCode.GITHUB_REQUEST_FAILED` where the notes cannot be read or
         published to.
     :raises NotesRepositoryUnresolvedError: If the notes remote is not on GitHub.
+    :raises InvalidCronExpression: If *mark_viewed_in_reviews* is not a cron
+        expression.
     """
+    reviews_schedule = (
+        CronExpression.parse(text=mark_viewed_in_reviews)
+        if mark_viewed_in_reviews
+        else None
+    )
     notes = notes_of_this_clone()
     fetch = NotesToSave(branch=notes).attempt_fetch_from(remote=notes.location.remote)
     if fetch.refusal is not None:
@@ -1068,16 +1098,17 @@ def publish(
     elif fetch.notes is not None:
         site = SiteRepository.recorded_in(
             read_file=lambda path: notes.git.read_file_at(
-                commit=fetch.notes.commit, path=path
+                revision=fetch.notes.commit, path=path
             )
         )
     return PlanSitePublication.from_notes(
         notes=notes,
         branch_or_tag=branch_or_tag,
         site=site,
-        mark_viewed_on=Repository.parse(text=mark_viewed_on)
-        if mark_viewed_on
-        else None,
+        mark_viewed_on=(
+            Repository.parse(text=mark_viewed_on) if mark_viewed_on else None
+        ),
+        reviews_schedule=reviews_schedule,
     ).run()
 
 

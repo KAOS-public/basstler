@@ -28,6 +28,14 @@ import yaml
 from basstler.class_property import classproperty
 from basstler.git.commands import GitCommandRunner
 from basstler.git.remote_branch import RemoteBranch
+from basstler.git.revision import UnresolvedRevision
+from basstler.git_configuration import GitCommandSetting
+from basstler.git_reference import SymbolicReference
+from basstler.git_subcommand import (
+    GitSubcommand,
+    RemoteAction,
+    RemoteSubcommand,
+)
 from basstler.github.login_lending import GitHubLoginLendingRunner
 from basstler.github.repository import GitHubAddress, HasRepository, Repository
 from basstler.locations import ProjectLocation
@@ -44,7 +52,7 @@ from basstler.plan_site.workflows import PlanSiteSecret
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import NamedTextStream, TextFile
-from basstler.git.command_options import GitOption
+from basstler.git_option import GitOption
 
 if TYPE_CHECKING:
     from basstler.plan_site.recommendations import HubTab
@@ -530,11 +538,11 @@ class NotesBranch(HasRepository):
         return "origin"
 
     @classproperty
-    def tip(cls) -> str:
+    def tip(cls) -> UnresolvedRevision:
         """
         The ref the fetched notes branch is read from.
         """
-        return "FETCH_HEAD"
+        return UnresolvedRevision(expression=SymbolicReference.FETCH_HEAD)
 
     @classproperty
     def prefetch_batch_size(cls) -> int:
@@ -562,14 +570,17 @@ class NotesBranch(HasRepository):
         """
         scratch.mkdir(parents=True, exist_ok=True)
         git = GitHubLoginLendingRunner(working_directory=scratch)
-        git.run("init", GitOption.QUIET)
+        git.run(GitSubcommand.INITIALIZE, GitOption.QUIET)
         git.run(
-            "remote", "add", cls.remote, repository.clone_url_under(root=remote_root)
+            GitSubcommand.REMOTE,
+            RemoteAction.ADD,
+            cls.remote,
+            repository.clone_url_under(root=remote_root),
         )
         # The whole history without old file contents dates each plan; checking a file
         # out downloads its content from the remote when it is needed.
         fetched = git.attempt(
-            "fetch",
+            RemoteSubcommand.FETCH,
             GitOption.QUIET,
             GitOption.WITHOUT_FILE_CONTENTS,
             GitOption.END_OF_OPTIONS,
@@ -590,7 +601,7 @@ class NotesBranch(HasRepository):
         :return: The file's content, or ``None`` when the branch has no such file.
         :raises GitCommandFailed: If the file cannot be downloaded.
         """
-        return self.git.read_file_at(commit=self.tip, path=path)
+        return self.git.read_file_at(revision=self.tip, path=path)
 
     @classmethod
     def read_registry_file(
@@ -628,10 +639,10 @@ class NotesBranch(HasRepository):
         :return: When the branch first and last changed it, ``None`` when it never did.
         """
         dates = self.git.run(
-            "log",
+            GitSubcommand.LOG,
             GitOption.NO_SHOW_SIGNATURE,
             GitOption.COMMITTER_DATE_FORMAT,
-            self.tip,
+            str(self.tip),
             GitOption.END_OF_OPTIONS,
             (ProjectLocation.PLANS / plan_directory_name).as_posix(),
         ).splitlines()
@@ -652,17 +663,17 @@ class NotesBranch(HasRepository):
         """
         plans = ProjectLocation.PLANS.as_posix()
         contents = self.git.run(
-            "ls-tree",
+            GitSubcommand.LIST_TREE,
             GitOption.RECURSIVE,
             GitOption.OBJECT_NAME_FORMAT,
-            self.tip,
+            str(self.tip),
             GitOption.END_OF_OPTIONS,
             plans,
         ).split()
         if contents:
             self.prefetch(contents=contents)
             checked_out = self.git.attempt(
-                "checkout", self.tip, GitOption.END_OF_OPTIONS, plans
+                GitSubcommand.CHECKOUT, str(self.tip), GitOption.END_OF_OPTIONS, plans
             )
             if not checked_out.succeeded:
                 raise PlansCheckoutFailedError(
@@ -683,8 +694,8 @@ class NotesBranch(HasRepository):
         for start in range(0, len(contents), self.prefetch_batch_size):
             self.git.attempt(
                 GitOption.CONFIGURATION,
-                "fetch.negotiationAlgorithm=noop",
-                "fetch",
+                GitCommandSetting.NO_NEGOTIATION,
+                RemoteSubcommand.FETCH,
                 GitOption.QUIET,
                 GitOption.NO_TAGS,
                 GitOption.NO_WRITE_FETCH_HEAD,

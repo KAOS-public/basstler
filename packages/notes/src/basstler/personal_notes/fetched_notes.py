@@ -13,7 +13,6 @@ from basstler.git.commands import GitCommandRunner
 from basstler.git.commit import GitCommit
 from basstler.git.personal_notes import PersonalNotesBranch
 from basstler.shared_read import SharedRead
-from basstler.shell_configuration import FetchedBranchReference
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -46,7 +45,7 @@ class FetchedNotes:
         """
         if self.commit is None:
             return None
-        return self.branch.git.read_file_at(commit=self.commit.object_hash, path=path)
+        return self.branch.git.read_file_at(revision=self.commit, path=path)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -88,21 +87,18 @@ class NotesFetch(SharedRead[FetchedNotes]):
                 configured.location, remote=self.remote or configured.location.remote
             ),
         )
-        fetched_before = git.commit_or_none(
-            reference=FetchedBranchReference.PERSONAL_NOTES
-        )
+        fetched_before = git.commit_or_none(revision=branch.fetched_revision)
         if self.is_already_made and fetched_before is not None:
             return FetchedNotes(
                 branch=branch,
                 serving_remote=branch.serving_remote(),
-                commit=GitCommit(object_hash=fetched_before),
+                commit=fetched_before,
             )
         serving_remote = branch.fetch_unless_absent()
         if serving_remote is None:
             return FetchedNotes(branch=branch, serving_remote=None, commit=None)
-        fetched = git.commit_at(reference=FetchedBranchReference.PERSONAL_NOTES)
         return FetchedNotes(
             branch=branch,
             serving_remote=serving_remote,
-            commit=GitCommit(object_hash=fetched),
+            commit=git.commit_at(revision=branch.fetched_revision),
         )

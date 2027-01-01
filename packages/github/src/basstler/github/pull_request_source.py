@@ -4,12 +4,15 @@ Where the live state of the pull requests a plan references is read from.
 
 from __future__ import annotations
 
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from http import HTTPStatus
 from typing import Any
 
+from krrood.patterns.interface import Interface
+
+from basstler.git.commit import GitCommit
 from basstler.github.account import GitHubAccount
 from basstler.github.client import (
     GitHubFullClient,
@@ -71,7 +74,7 @@ never opened, one deleted, and one transferred to another repository.
 # %% live pull request state
 
 
-class PullRequestSource(ABC):
+class PullRequestSource(Interface):
     """
     Where the live state of the pull requests a plan references comes from.
     """
@@ -536,7 +539,7 @@ class GitHubPullRequestSource(PullRequestSource):
         return beyond_base.ahead_by > 0
 
     def comparison(
-        self, *, repository: Repository, base: str, head: str
+        self, *, repository: Repository, base: str, head: GitCommit
     ) -> Comparison | None:
         """
         :param repository: The repository holding the head.

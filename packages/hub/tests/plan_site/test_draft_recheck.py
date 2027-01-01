@@ -94,7 +94,7 @@ def test_an_item_held_back_only_by_a_draft_carries_its_start_action_hidden(
     site.build(output=tmp_path)
     page = page_of(tmp_path, SitePlan.SECOND)
     assert f"hidden {DraftRecheckAttribute.START_ACTION}>" in page
-    assert start_action_of_held_back_item().command in page
+    assert start_action_of_held_back_item().invocation.command_line in page
 
 
 def test_an_item_held_back_by_a_dependency_without_a_draft_carries_no_start_action(
@@ -107,7 +107,7 @@ def test_an_item_held_back_by_a_dependency_without_a_draft_carries_no_start_acti
     """
     del pull_request_source.records[OPEN_PULL_REQUEST]
     site.build(output=tmp_path)
-    assert start_action_of_held_back_item().command not in page_of(
+    assert start_action_of_held_back_item().invocation.command_line not in page_of(
         tmp_path, SitePlan.SECOND
     )
 

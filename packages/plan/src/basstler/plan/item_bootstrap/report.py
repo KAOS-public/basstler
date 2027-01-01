@@ -4,10 +4,12 @@ What an item-bootstrap operation answers with.
 
 from __future__ import annotations
 
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any
+
+from krrood.patterns.interface import Interface
 
 from basstler.plan.item_bootstrap.vocabulary import PlanItemBootstrapExitCode, ReportKey
 from basstler.plan.merge import PlanVersion
@@ -56,7 +58,7 @@ class LandedRemoval(StrEnum):
 # %% reports
 
 
-class OperationReport(ABC):
+class OperationReport(Interface):
     """
     What any operation answers with: the status the process exits with, and the JSON a
     caller reads.

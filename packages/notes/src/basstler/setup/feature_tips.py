@@ -2,7 +2,8 @@
 The hints of the features a release declares, shown among Claude Code's spinner tips:
 written to a tips file every session start, which the user's settings name once.
 
-Usage:
+Usage::
+
     "${BASSTLER_PYTHON}" -m basstler.setup.feature_tips
 """
 

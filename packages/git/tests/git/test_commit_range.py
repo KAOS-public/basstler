@@ -9,8 +9,11 @@ from pathlib import Path, PurePosixPath
 import pytest
 
 from basstler.git.commands import GitCommandRunner
-from basstler.git.commit import GitCommit
 from basstler.git.commit_range import CommitRange
+from basstler.git.revision import UnresolvedRevision
+from basstler.git_configuration import GitConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 
 # %% a range of two commits
 
@@ -41,9 +44,13 @@ def commit_range(tmp_path: Path) -> CommitRange:
     :return: A base commit and a head commit editing one file and adding another.
     """
     git = GitCommandRunner(working_directory=tmp_path)
-    git.run("init", "--quiet")
-    git.run("config", "user.name", "Test Author")
-    git.run("config", "user.email", "author@example.com")
+    git.run(GitSubcommand.INITIALIZE, GitOption.QUIET)
+    git.run(GitSubcommand.CONFIGURATION, GitConfigurationKey.USER_NAME, "Test Author")
+    git.run(
+        GitSubcommand.CONFIGURATION,
+        GitConfigurationKey.USER_EMAIL,
+        "author@example.com",
+    )
     base = git.commit_files(
         parent=None,
         files={str(KEPT): "one\ntwo\nthree\n", str(UNTOUCHED): "same\n"},
@@ -56,8 +63,8 @@ def commit_range(tmp_path: Path) -> CommitRange:
     )
     return CommitRange(
         git=git,
-        base_commit=GitCommit(object_hash=base),
-        head_commit=GitCommit(object_hash=head),
+        base_commit=base,
+        head_commit=head,
     )
 
 
@@ -102,14 +109,19 @@ def test_a_file_that_is_not_utf_8_has_no_text_in_its_versions(
     files beside them are read as ever.
     """
     git = commit_range.git
-    git.run("reset", "--quiet", "--hard", commit_range.head_commit.object_hash)
+    git.run(
+        GitSubcommand.RESET,
+        GitOption.QUIET,
+        GitOption.HARD,
+        commit_range.head_commit.object_hash,
+    )
     file = git.working_directory / LATIN_1.name
     commits = []
     for text in ("café", "cafè"):
         file.write_bytes(f"{text}\n".encode("latin-1"))
-        git.run("add", LATIN_1.name)
-        git.run("commit", "--quiet", "--message", text)
-        commits.append(GitCommit(object_hash=git.commit_at(reference="HEAD")))
+        git.run(GitSubcommand.ADD, LATIN_1.name)
+        git.run(GitSubcommand.COMMIT, GitOption.QUIET, GitOption.MESSAGE, text)
+        commits.append(git.commit_at(revision=UnresolvedRevision.head))
     before, after = commits
 
     added = CommitRange(
@@ -137,18 +149,18 @@ def test_an_added_submodule_has_no_text_in_its_versions(commit_range: CommitRang
     submodule = PurePosixPath("submodule")
     head = commit_range.head_commit
     commit_elsewhere = "1" * len(head.object_hash)
-    git.run("reset", "--quiet", "--hard", head.object_hash)
+    git.run(GitSubcommand.RESET, GitOption.QUIET, GitOption.HARD, head.object_hash)
     git.run(
-        "update-index",
-        "--add",
-        "--cacheinfo",
+        GitSubcommand.UPDATE_INDEX,
+        GitOption.ADD_TO_INDEX,
+        GitOption.CACHE_INFO,
         f"160000,{commit_elsewhere},{submodule}",
     )
-    git.run("commit", "--quiet", "--message", "Add a submodule")
+    git.run(GitSubcommand.COMMIT, GitOption.QUIET, GitOption.MESSAGE, "Add a submodule")
     added = CommitRange(
         git=git,
         base_commit=head,
-        head_commit=GitCommit(object_hash=git.commit_at(reference="HEAD")),
+        head_commit=git.commit_at(revision=UnresolvedRevision.head),
     )
 
     assert {

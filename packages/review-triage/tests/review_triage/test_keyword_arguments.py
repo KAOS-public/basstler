@@ -22,6 +22,7 @@ from basstler.review_triage.keyword_arguments import (
     ParametersMadeKeywordOnly,
     KeywordChange,
     UnprovenBinding,
+    UnprovenDecorator,
     UnprovenKeywordCall,
 )
 from basstler.review_triage.python_source import NameBindings, PythonSource
@@ -62,8 +63,28 @@ def triaged(sample: FileSample, renames: RenameMap) -> FileVerdict:
             FileSample.KEYWORD_ARGUMENTS_ADDED_THROUGH_IMPORT_ALIAS,
             {KeywordChange.KEYWORD_ARGUMENTS},
         ),
+        (
+            FileSample.DOCSTRING_EXAMPLE_KEYWORD_ARGUMENTS,
+            {KeywordChange.KEYWORD_ARGUMENTS},
+        ),
+        (
+            FileSample.KEYWORD_ARGUMENTS_FORWARDED_BY_RAISES,
+            {KeywordChange.KEYWORD_ARGUMENTS},
+        ),
+        (
+            FileSample.KEYWORD_ARGUMENTS_TO_IDENTITY_DECORATED,
+            {KeywordChange.KEYWORD_ARGUMENTS},
+        ),
+        (
+            FileSample.KEYWORD_ARGUMENTS_TO_FORWARDING_DECORATED,
+            {KeywordChange.KEYWORD_ARGUMENTS},
+        ),
         (FileSample.KEYWORD_ONLY_PARAMETERS, {KeywordChange.KEYWORD_ONLY}),
         (FileSample.IDENTITY_DECORATOR_ADDED, {KeywordChange.IDENTITY_DECORATORS}),
+        (
+            FileSample.IDENTITY_DECORATOR_IMPORTED,
+            {KeywordChange.IDENTITY_DECORATORS, MechanicalChange.IMPORTS},
+        ),
         (FileSample.CODE_REFORMATTED, {MechanicalChange.FORMATTING}),
     ],
 )
@@ -72,7 +93,7 @@ def test_a_call_binding_as_before_is_mechanical(
 ):
     """
     Keywords naming the parameters the base definitions bound the arguments to, keyword-
-    only parameters and added identity decorators are mechanical.
+    only parameters and added identity decorators, imported or not, are mechanical.
     """
     assert triaged(sample, RenameMap()) == MechanicalFile(
         change=sample.change(), kinds=frozenset(kinds)
@@ -85,13 +106,18 @@ def test_a_call_binding_as_before_is_mechanical(
         FileSample.KEYWORD_ARGUMENTS_SWAPPED,
         FileSample.KEYWORD_ARGUMENTS_REORDERED,
         FileSample.KEYWORD_ARGUMENTS_UNKNOWN_CALLEE,
+        FileSample.KEYWORD_ARGUMENTS_TO_WRAPPING_DECORATED,
+        FileSample.KEYWORD_ARGUMENTS_TO_FORWARDING_DECORATED_RENAMING,
+        FileSample.KEYWORD_ARGUMENTS_TO_FORWARDING_DECORATED_REBINDING,
+        FileSample.KEYWORD_ARGUMENTS_TO_FORWARDING_DECORATED_INSPECTING,
         FileSample.BEHAVIOUR_CHANGED,
     ],
 )
 def test_a_call_that_may_bind_differently_needs_review(sample: FileSample):
     """
     Keywords naming other parameters, arguments evaluated in another order and calls of
-    a callee the base commit does not define need review.
+    a callee the base commit does not define, or decorates with a wrapper changing,
+    inspecting, rebinding or renaming its arguments, need review.
     """
     assert triaged(sample, RenameMap()) == FileNeedingReview(change=sample.change())
 
@@ -123,6 +149,57 @@ def test_a_method_of_a_receiver_whose_class_is_inferred_is_resolved(
     assert triaged(sample, RenameMap()) == MechanicalFile(
         change=sample.change(), kinds=frozenset({KeywordChange.KEYWORD_ARGUMENTS})
     )
+
+
+def test_keywords_raises_passes_on_are_checked_against_the_callable():
+    """
+    Keywords :func:`pytest.raises` passes on to its callable that bind other parameters
+    of the callable are the reason for review, for the same cause as in a direct call.
+    """
+    (direct,) = triaged(FileSample.KEYWORD_ARGUMENTS_SWAPPED, RenameMap()).reasons
+    sample = FileSample.KEYWORD_ARGUMENTS_FORWARDED_BY_RAISES_SWAPPED
+    assert triaged(sample, RenameMap()).reasons == (
+        UnprovenKeywordCall(
+            line=sample.head_line(
+                'pytest.raises(ValueError, parse, base="z", text=10)'
+            ),
+            callee="parse",
+            cause=direct.cause,
+            unproven_definitions=("parse",),
+        ),
+    )
+
+
+def test_an_imported_decorator_not_returning_what_it_decorates_needs_review():
+    """
+    An added decorator the head imports is the reason for review when its definition
+    does not return what it decorates.
+    """
+    sample = FileSample.IMPORTED_DECORATOR_NOT_IDENTITY
+    assert triaged(sample, RenameMap()) == FileNeedingReview(change=sample.change())
+    assert triaged(sample, RenameMap()).reasons == (
+        UnprovenDecorator(
+            line=sample.head_line("@called_positionally"),
+            decorator="called_positionally",
+        ),
+    )
+
+
+@pytest.mark.parametrize(
+    ("sample", "names"),
+    [
+        (FileSample.IDENTITY_DECORATOR_IMPORTED, {"called_positionally"}),
+        (FileSample.IMPORTED_DECORATOR_ALSO_READ, set()),
+    ],
+)
+def test_a_name_the_code_also_reads_elsewhere_is_no_decorator_only_name(
+    sample: FileSample, names: set[str]
+):
+    """
+    A name counts as read for a decorator only while the code reads it nowhere else.
+    """
+    head = PythonSource.from_text(text=sample.change().head_text)
+    assert head.decorator_only_names == names
 
 
 @pytest.mark.parametrize(
@@ -165,6 +242,38 @@ def test_a_call_not_shown_to_bind_as_before_is_the_reason_for_review(
     definitions it may reach that bind the arguments otherwise.
     """
     assert triaged(sample, RenameMap()).reasons == (unproven,)
+
+
+def test_the_reason_for_review_names_the_line_below_the_module_documentation():
+    """
+    The line a reason names counts the lines of the module's documentation, which the
+    comparison leaves out.
+    """
+    sample = FileSample.DOCUMENTED_RECEIVER_BINDS_DIFFERENTLY
+    assert triaged(sample, RenameMap()).reasons == (
+        UnprovenKeywordCall(
+            line=sample.head_line("plotter.plot(file_name=3)"),
+            callee="plot",
+            cause=UnprovenBinding.BINDS_DIFFERENTLY,
+            unproven_definitions=("GoalPlotter.plot",),
+        ),
+    )
+
+
+def test_a_callee_the_source_does_not_prove_is_the_reason_for_review():
+    """
+    A call of what an expression gives reaches no definition the source proves, and is
+    named as the code spells it.
+    """
+    sample = FileSample.KEYWORD_ARGUMENTS_UNPROVEN_CALLEE
+    assert triaged(sample, RenameMap()).reasons == (
+        UnprovenKeywordCall(
+            line=sample.head_line("return (chosen or fallback)(person=person)"),
+            callee="chosen or fallback",
+            cause=UnprovenBinding.NO_DEFINITION,
+            unproven_definitions=(),
+        ),
+    )
 
 
 def test_the_explanation_names_the_definitions_binding_otherwise():
@@ -213,6 +322,32 @@ def test_a_receiver_reassigned_has_the_class_of_its_last_assignment():
     sample = FileSample.RECEIVER_TYPE_REASSIGNED
     assert triaged(sample, RenameMap()) == MechanicalFile(
         change=sample.change(), kinds=frozenset({KeywordChange.KEYWORD_ARGUMENTS})
+    )
+
+
+def test_a_parameter_reassigned_from_its_own_call_has_its_annotated_class():
+    """
+    A parameter the call's own assignment rebinds has, at the call, the class it is
+    annotated with.
+    """
+    sample = FileSample.RECEIVER_PARAMETER_REASSIGNED
+    assert triaged(sample, RenameMap()) == MechanicalFile(
+        change=sample.change(), kinds=frozenset({KeywordChange.KEYWORD_ARGUMENTS})
+    )
+
+
+def test_a_parameter_a_loop_rebinds_has_no_class():
+    """
+    A parameter a loop around the call rebinds gives the receiver no class.
+    """
+    sample = FileSample.RECEIVER_PARAMETER_REBOUND_IN_LOOP
+    assert triaged(sample, RenameMap()).reasons == (
+        UnprovenKeywordCall(
+            line=sample.head_line("current.dot(other=table)"),
+            callee="dot",
+            cause=UnprovenBinding.RECEIVER_CLASS_UNKNOWN,
+            unproven_definitions=("ProbabilityTable.dot",),
+        ),
     )
 
 

@@ -12,6 +12,8 @@ from pydantic import Field
 
 from basstler.class_property import classproperty
 from basstler.git.branch import Branch
+from basstler.git.commit import GitCommit
+from basstler.git.revision import Revision, UnresolvedRevision
 from basstler.github.client import (
     GitHubAttemptClient,
     GitHubCallFailed,
@@ -22,7 +24,7 @@ from basstler.github.client import (
 from basstler.github.git_objects import EncodedContent, GitObject
 from basstler.github.pull_request import NewPullRequest
 from basstler.github.pull_request_form import PullRequestForm
-from basstler.github.wire_form import BranchFullReference, BranchName
+from basstler.github.wire_form import BranchFullReference, BranchName, CommitObjectHash
 from basstler.github.repository import Repository
 from basstler.github.repository_access import PullRequestListState
 from basstler.github.repository_resources import RepositoryRead, ResourceWrite
@@ -50,7 +52,7 @@ class FileRead(RepositoryRead[RepositoryFile]):
     The file's path from the repository's root.
     """
 
-    revision: str
+    revision: Revision
     """
     The branch or commit to read it at.
     """
@@ -128,7 +130,7 @@ class FileCommit:
     The commit's message.
     """
 
-    def read_at(self, *, revision: str) -> FileRead:
+    def read_at(self, *, revision: Revision) -> FileRead:
         """
         :param revision: The branch or commit to read the file at.
         :return: The read of the file there.
@@ -200,9 +202,9 @@ class NewBranch(RepositoryWrite, BranchReference):
     A branch that does not exist yet, starting at one commit.
     """
 
-    start_commit: Annotated[str, Field(alias="sha")]
+    start_commit: Annotated[GitCommit, Field(alias="sha"), CommitObjectHash()]
     """
-    The hash of the commit the branch starts at.
+    The commit the branch starts at.
     """
 
     @classproperty
@@ -416,7 +418,7 @@ class FileProposal:
             write=NewBranch(
                 repository=carrier,
                 branch=self.commit.branch,
-                start_commit=base.resource.target.object_hash,
+                start_commit=GitCommit(object_hash=base.resource.target.object_hash),
             )
         )
         return created if created.failure is not None else None
@@ -428,9 +430,9 @@ class FileProposal:
         :param client: Reads and writes the repository carrying the branch.
         :return: The answer that failed, ``None`` when the branch holds the file now.
         """
-        existing = self.commit.read_at(revision=self.commit.branch.name).attempt(
-            client=client
-        )
+        existing = self.commit.read_at(
+            revision=UnresolvedRevision(expression=self.commit.branch.name)
+        ).attempt(client=client)
         if existing.resource is None and not existing.response.is_not_found:
             return existing.response
         if existing.resource is not None and existing.resource.text == self.commit.text:

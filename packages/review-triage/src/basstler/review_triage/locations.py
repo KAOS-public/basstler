@@ -11,6 +11,8 @@ from basstler.locations import (
     BasstlerRepositoryFile,
     BasstlerRepositoryLocation,
     PathEnumeration,
+    ProjectFile,
+    ProjectLocation,
     RepositoryStateFile,
     RepositoryStateLocation,
     ShippedPath,
@@ -46,6 +48,13 @@ class ReviewTriageLocation(PathEnumeration):
     with its head commit.
     """
 
+    MECHANICAL_SUMMARY_TEMPLATE = INSTALLED_PACKAGE.shipped(
+        path=ShippedPath.TEMPLATES / "review_triage_mechanical_summary.md.jinja"
+    )
+    """
+    The Markdown summary of the changes a pull request's mechanical commit makes.
+    """
+
     SUMMARY_TEMPLATE = INSTALLED_PACKAGE.shipped(
         path=ShippedPath.TEMPLATES / "review_triage_summary.md.jinja"
     )
@@ -78,6 +87,24 @@ class ReviewTriageStateLocation(RepositoryStateFile):
     """
     The pull request the files were last marked viewed on, and the head commit they
     were marked at.
+    """
+
+    VIEWED_CHECKPOINTS = RepositoryStateLocation.DIRECTORY / "viewed-checkpoints"
+    """
+    The head commit each pull request's files were last seen viewed at, in a file per
+    pull request under its repository's owner and name.
+    """
+
+
+class ReviewTriageNotesLocation(ProjectFile):
+    """
+    What the review triage keeps on the personal-notes branch.
+    """
+
+    VIEWED_CHECKPOINTS = ProjectLocation.PERSONAL_NOTES / "viewed-checkpoints"
+    """
+    The same files as :attr:`ReviewTriageStateLocation.VIEWED_CHECKPOINTS`, for every
+    clone and session of the viewer.
     """
 
 

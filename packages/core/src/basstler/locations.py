@@ -171,6 +171,11 @@ class WorkspaceLocation(PathEnumeration):
     The fixtures the tests of every distribution share, relative to the root.
     """
 
+    CODE_RULES = PACKAGES / "rules" / PACKAGE_SOURCE / "code_rules" / "rules"
+    """
+    The modules listing the rules ``AGENTS.md`` is generated from, relative to the root.
+    """
+
     SUITE_ENVIRONMENTS = Path(".venv") / "suites"
     """
     The environments each suite of tests runs in, one per distribution.
@@ -179,6 +184,40 @@ class WorkspaceLocation(PathEnumeration):
     GIT_DIRECTORY = Path(".git")
     """
     Git's own records of the repository, relative to the root, which no change holds.
+    """
+
+
+class PythonProjectDeclaration(PathEnumeration):
+    """
+    A file any Python project may declare itself in, relative to the project's
+    directory; any one of them makes the directory a project's.
+    """
+
+    PYPROJECT = Path("pyproject.toml")
+    """
+    The project metadata modern build backends read.
+    """
+
+    SETUP_SCRIPT = Path("setup.py")
+    """
+    The script a setuptools project declares itself in.
+    """
+
+    SETUP_CONFIGURATION = Path("setup.cfg")
+    """
+    The configuration a setuptools project declares itself in.
+    """
+
+
+class PythonProjectLocation(PathEnumeration):
+    """
+    Where any Python project keeps its parts, relative to the project's directory.
+    """
+
+    SOURCES = Path("src")
+    """
+    The directory a project of the ``src`` layout keeps its importable packages in,
+    itself put on the import path.
     """
 
 
@@ -389,6 +428,12 @@ class PluginLocation(PluginFile):
     notes.
     """
 
+    REPOSITORY_ATTACHED_SCRIPT = HOOKS / "repository-attached.sh"
+    """
+    The hook that runs :attr:`SESSION_START_SCRIPT` for a repository attached while the
+    session runs.
+    """
+
     SESSION_START_MESSAGES_SCRIPT = HOOKS / "session-start-messages.sh"
     """
     The messages the session-start hook prints, sourced by it.
@@ -544,6 +589,11 @@ class ProjectFile(PathEnumeration):
 class ProjectLocation(ProjectFile):
     """
     The files several distributions read, run or write in a project.
+    """
+
+    AGENTS_INSTRUCTIONS = Path("AGENTS.md")
+    """
+    The instructions agents read, generated from the project's code rules.
     """
 
     CLAUDE_CODE_DIRECTORY = Path(".claude")

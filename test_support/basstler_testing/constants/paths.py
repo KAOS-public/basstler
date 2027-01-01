@@ -1248,6 +1248,11 @@ class SkillDirectory(PathEnumeration):
     The instructions a resolve run follows.
     """
 
+    PULL_REQUEST_REVIEW = DIRECTORY / "pull-request-review"
+    """
+    The instructions a review of a pull request follows.
+    """
+
     UPSTREAM_REVIEWS = DIRECTORY / "upstream-reviews"
     """
     The instructions for reading a branch's upstream review threads.
@@ -1462,6 +1467,27 @@ class DocstringSnippet(PathEnumeration):
     DOCUMENTED_MODULE = DIRECTORY / "documented-module.py"
     """
     A module breaking no rule a checker enforces.
+    """
+
+
+class DeclaredClassKindSnippet(PathEnumeration):
+    """
+    Python sources the check of what kind each class is declared as reads.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "declared-class-kinds"
+    """
+    The directory holding them.
+    """
+
+    CLASSES = DIRECTORY / "classes.py"
+    """
+    Classes of every declared kind and of none.
+    """
+
+    UNIMPORTABLE = DIRECTORY / "unimportable.py"
+    """
+    Classes of a module importing one that is not installed.
     """
 
 
@@ -1861,6 +1887,12 @@ class RuleSectionsFile(PathEnumeration):
     path and the commands' invocations.
     """
 
+    EXPECTED_NESTED_TEXT = DIRECTORY / "nested-rule-sections.md"
+    """
+    The text the playbook of :attr:`PlaybookSnippet.NESTED_RULE_SECTIONS` renders, with
+    placeholders for the shared module's path and the commands' invocations.
+    """
+
 
 class GitHubCommandLinePostSnippet(PathEnumeration):
     """
@@ -1982,6 +2014,12 @@ class CodeModificationSnippet(PathEnumeration):
     :attr:`TWO_CALLS` with :func:`float` called in place of :func:`abs`.
     """
 
+    TWO_CALLS_BOTH_RENAMED = DIRECTORY / "two-calls-both-renamed.py"
+    """
+    :attr:`TWO_CALLS` with :func:`float` and :func:`int` called in place of
+    :func:`abs` and :func:`round`.
+    """
+
     BODY = DIRECTORY / "body.py.txt"
     """
     A module of a docstring, an assignment with a string below it, two statements on one
@@ -2017,6 +2055,43 @@ class CodeModificationSnippet(PathEnumeration):
     """
     :attr:`IMPORTS_OF_TEXT_FILE_MODULE` with :class:`~basstler.text_file.TextFile`
     imported in the same statement.
+    """
+
+    RENAMED_SYMBOL_BEFORE = DIRECTORY / "renamed-symbol-before.py"
+    """
+    A class and every kind of place that names it, some of which are only text.
+    """
+
+    RENAMED_SYMBOL_AFTER = DIRECTORY / "renamed-symbol-after.py"
+    """
+    :attr:`RENAMED_SYMBOL_BEFORE` once the class is renamed.
+    """
+
+    RENAMED_SYMBOL_AND_MENTIONS_AFTER = (
+        DIRECTORY / "renamed-symbol-and-mentions-after.py"
+    )
+    """
+    :attr:`RENAMED_SYMBOL_BEFORE` once the class and the text mentioning it are renamed.
+    """
+
+    LONGER_NAME = DIRECTORY / "longer-name.py"
+    """
+    Code and text naming only a class whose name starts with that of the class renamed.
+    """
+
+    RELOCATED_IMPORT_BEFORE = DIRECTORY / "relocated-import-before.py"
+    """
+    Imports of a name from the module it moves out of, beside imports of other names.
+    """
+
+    RELOCATED_IMPORT_AFTER = DIRECTORY / "relocated-import-after.py"
+    """
+    :attr:`RELOCATED_IMPORT_BEFORE` once the name is imported from where it moved to.
+    """
+
+    SHARED_IMPORT = DIRECTORY / "shared-import.py"
+    """
+    One statement importing the name that moves beside another one.
     """
 
     NESTED_AND_ADJACENT_CALLS = DIRECTORY / "nested-and-adjacent-calls.py"
@@ -2241,6 +2316,11 @@ class PlaybookSnippet(PathEnumeration):
     """
     A project whose playbook module declares only a kickoff review that may run at
     maximum effort.
+    """
+
+    NESTED_RULE_SECTIONS = DIRECTORY / "nested-rule-sections"
+    """
+    A project whose own rules module nests two levels of sections below a shared one.
     """
 
     PLUGIN = DIRECTORY / "plugin"
@@ -2852,6 +2932,82 @@ class ShardSuite(PathEnumeration):
     NO_TESTS = DIRECTORY / "no_tests" / "no_tests.py"
     """
     A suite holding no test at all.
+    """
+
+
+class RuleTextChangeFile(PathEnumeration):
+    """
+    Versions of one module of rules, each a change to :attr:`BASE`.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "rule-text-changes"
+    """
+    The directory holding every one of them.
+    """
+
+    BASE = DIRECTORY / "base.py"
+    """
+    The rules before the change.
+    """
+
+    REWORDED = DIRECTORY / "reworded.py"
+    """
+    Every rule's text changed, one of them around a class it names.
+    """
+
+    ADDED_RULES = DIRECTORY / "added-rules.py"
+    """
+    A rule and a nested section added, neither with a checker.
+    """
+
+    REMOVED_RULE = DIRECTORY / "removed-rule.py"
+    """
+    A rule replaced by one of another name.
+    """
+
+    NEW_CHECKER = DIRECTORY / "new-checker.py"
+    """
+    A checker given to a rule that had none.
+    """
+
+    ADDED_CHECKED_RULE = DIRECTORY / "added-checked-rule.py"
+    """
+    A rule with a checker added.
+    """
+
+    CHANGED_CHECKER = DIRECTORY / "changed-checker.py"
+    """
+    A checker built with another limit.
+    """
+
+    NEW_IMPORT = DIRECTORY / "new-import.py"
+    """
+    A name imported from another module.
+    """
+
+    CHANGED_PARENT = DIRECTORY / "changed-parent.py"
+    """
+    A section nested under another one than before.
+    """
+
+    CHANGED_REFERENCE = DIRECTORY / "changed-reference.py"
+    """
+    A rule naming another class.
+    """
+
+    ADDED_COMPUTED_SECTION = DIRECTORY / "added-computed-section.py"
+    """
+    A section added whose rule is computed.
+    """
+
+    ADDED_METHOD = DIRECTORY / "added-method.py"
+    """
+    A section added with a method no section had.
+    """
+
+    UNPARSABLE = DIRECTORY / "unparsable.txt"
+    """
+    A version that is not valid Python.
     """
 
 
