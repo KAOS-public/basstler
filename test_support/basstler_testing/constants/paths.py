@@ -1180,6 +1180,14 @@ class RecordedRankedWorkAnswer(PathEnumeration):
     of #13 is resolved, the one read of #14 is not.
     """
 
+    OPEN_PULL_REQUEST_THREADS_NAMING_COMMENTS = (
+        DIRECTORY / "open-pull-request-threads-naming-comments.json"
+    )
+    """
+    Threads that name the comment which began them: one resolved, one open and one not
+    submitted of pull request 16, and one open with more to follow of 17.
+    """
+
     OPEN_PULL_REQUEST_THREADS_WITH_A_DRAFT = (
         DIRECTORY / "open-pull-request-threads-with-a-draft.json"
     )

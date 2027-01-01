@@ -308,6 +308,11 @@ class WrittenReviewComment(RestResponse, ValidatedJSONModel):
     The REST address of its pull request.
     """
 
+    identifier: Annotated[int | None, Field(alias="id")] = None
+    """
+    What other comments name it by, ``None`` when nothing says.
+    """
+
     answered_comment: Annotated[int | None, Field(alias="in_reply_to_id")] = None
     """
     The comment it answers, ``None`` when it begins a thread.
@@ -465,6 +470,13 @@ class RestReviewThread(RestResponse, ValidatedJSONModel):
     """
     The comments in the thread, oldest first.
     """
+
+    @property
+    def opening(self) -> int | None:
+        """
+        The comment that began the thread, ``None`` once all of it was deleted.
+        """
+        return next(iter(self.comment_identifiers), None)
 
     def thread(self, *, comments: dict[int, ThreadComment]) -> ReviewThread:
         """

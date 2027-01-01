@@ -90,6 +90,7 @@ from basstler.recommender.private_inputs import (
     WorkLog,
 )
 from basstler.recommender.seen_pull_request import (
+    OwnerTurn,
     PlanItemResolution,
     PullRequestResolution,
     SeenPullRequest,
@@ -1445,6 +1446,14 @@ def test_finished_work_of_unknown_size_counts_as_a_whole_piece_not_as_a_review()
         ({"conflicts_with_base": True, "unsent_comment_count": 2}, TaskKind.REVIEW),
         ({"open_thread_count": 2}, TaskKind.BUILD),
         ({"open_thread_count": 2, "unsent_comment_count": 2}, TaskKind.REVIEW),
+        (
+            {
+                "open_thread_count": 2,
+                "conflicts_with_base": True,
+                "owner_turn": OwnerTurn.CONVERSATIONS_ANSWERED,
+            },
+            TaskKind.REVIEW,
+        ),
     ],
     ids=[
         "nothing broken",
@@ -1453,6 +1462,7 @@ def test_finished_work_of_unknown_size_counts_as_a_whole_piece_not_as_a_review()
         "comments not sent",
         "comments not answered",
         "comments not answered and others not sent",
+        "comments answered",
     ],
 )
 def test_what_an_open_pull_request_needs_says_what_the_owner_does(
@@ -1479,12 +1489,21 @@ def test_what_an_open_pull_request_needs_says_what_the_owner_does(
         ({"is_review_sent": False}, [TaskKind.REVIEW]),
         ({"is_review_sent": True, "unsent_comment_count": 2}, [TaskKind.REVIEW]),
         ({"is_review_sent": True, "open_thread_count": 2}, [TaskKind.BUILD]),
+        (
+            {
+                "is_review_sent": True,
+                "open_thread_count": 2,
+                "owner_turn": OwnerTurn.CONVERSATIONS_ANSWERED,
+            },
+            [TaskKind.REVIEW],
+        ),
     ],
     ids=[
         "sent",
         "a newer commit came",
         "further comments not sent",
         "its comments not answered",
+        "its comments answered",
     ],
 )
 @pytest.mark.parametrize("identifier", ["shelf", None])

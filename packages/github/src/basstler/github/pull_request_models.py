@@ -417,24 +417,39 @@ class ReviewThreadsPageResult(ValidatedJSONModel):
 # %% the review threads of every open pull request
 
 
-class ListedReviewThread(ReviewThreadState):
+class ListedThreadComment(ValidatedJSONModel):
     """
-    A review thread, with the state of its first comment as all that is read of them.
+    A comment of a review thread, read only for its name and state.
     """
 
-    first_comment_state: Annotated[
-        ReviewCommentState,
-        Field(validation_alias=AliasPath("comments", "nodes", 0, "state")),
-    ] = ReviewCommentState.SUBMITTED
+    identifier: Annotated[int | None, Field(alias="databaseId")] = None
     """
-    Whether the comment that opened the thread is submitted, and so the thread itself.
+    What other comments name it by, ``None`` when it was not read.
+    """
+
+    state: ReviewCommentState = ReviewCommentState.SUBMITTED
+    """
+    Whether it is submitted, which one read without a state is.
+    """
+
+
+class ListedReviewThread(ReviewThreadState):
+    """
+    A review thread, with its first comment as the only one that is read.
+    """
+
+    first_comment: Annotated[
+        ListedThreadComment, Field(validation_alias=AliasPath("comments", "nodes", 0))
+    ] = ListedThreadComment()
+    """
+    The comment that opened the thread, submitted when the thread itself is.
     """
 
     @property
     def is_unresolved(self) -> bool:
         """:return: Whether everyone can read the thread and it is not resolved."""
         return (
-            self.first_comment_state is ReviewCommentState.SUBMITTED
+            self.first_comment.state is ReviewCommentState.SUBMITTED
             and not self.is_resolved
         )
 
@@ -465,6 +480,20 @@ class ReviewThreadStatePage(ValidatedJSONModel):
         """
         count = sum(thread.is_unresolved for thread in self.threads)
         return None if count == 0 and self.has_next_page else count
+
+    @property
+    def unresolved_openings(self) -> tuple[int | None, ...] | None:
+        """
+        The comment that began each thread not resolved, ``None`` when more threads
+        follow.
+        """
+        if self.has_next_page:
+            return None
+        return tuple(
+            thread.first_comment.identifier
+            for thread in self.threads
+            if thread.is_unresolved
+        )
 
 
 class PullRequestReviewState(ValidatedJSONModel):

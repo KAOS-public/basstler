@@ -23,6 +23,7 @@ query OpenPullRequestThreads(
             isResolved
             comments(first: 1) {
               nodes {
+                databaseId
                 state
               }
             }

@@ -849,14 +849,16 @@ class GitHubPullRequestSource(PullRequestSource):
             reference
         )
         if review_state is None:
-            record.unresolved_review_thread_count = self.unresolved_thread_count(
-                reference=reference
+            openings = self.unresolved_thread_openings_of(reference=reference)
+            record.unresolved_thread_openings = openings
+            record.unresolved_review_thread_count = (
+                None if openings is None else len(openings)
             )
             return
+        thread_page = review_state.thread_page
         record.review_count = review_state.review_count
-        record.unresolved_review_thread_count = (
-            review_state.thread_page.unresolved_count
-        )
+        record.unresolved_review_thread_count = thread_page.unresolved_count
+        record.unresolved_thread_openings = thread_page.unresolved_openings
 
     def review_states_of(
         self, *, repository: Repository
@@ -871,11 +873,13 @@ class GitHubPullRequestSource(PullRequestSource):
             )
         return self.review_states[repository]
 
-    def unresolved_thread_count(self, *, reference: PullRequestReference) -> int | None:
+    def unresolved_thread_openings_of(
+        self, *, reference: PullRequestReference
+    ) -> tuple[int | None, ...] | None:
         """
         :param reference: A pull request of a repository that can be read.
-        :return: How many of its review threads are unresolved, ``None`` when its
-            threads cannot be read, which is reported.
+        :return: The comment that began each of its unresolved review threads, ``None``
+            when its threads cannot be read, which is reported.
         """
         path = reference.repository.review_threads_path(number=reference.number)
         answer = self.client.attempt_get(path=f"/{path}")
@@ -886,7 +890,7 @@ class GitHubPullRequestSource(PullRequestSource):
             )
             return None
         threads = [RestReviewThread.from_json(data=entry) for entry in answer.body]
-        return sum(not thread.is_resolved for thread in threads)
+        return tuple(thread.opening for thread in threads if not thread.is_resolved)
 
     def list_review_states_of(
         self, *, repository: Repository

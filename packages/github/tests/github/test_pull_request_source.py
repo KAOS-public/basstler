@@ -917,6 +917,67 @@ def test_github_source_reads_the_threads_of_one_pull_request_when_their_listing_
     assert record.review_count is None
 
 
+@pytest.mark.parametrize(
+    ("number", "openings"),
+    [(16, (102,)), (17, None)],
+    ids=["every thread is read", "more threads follow"],
+)
+def test_github_source_names_the_comment_that_began_each_open_thread(
+    number: int, openings: tuple[int, ...] | None
+):
+    """
+    Only when it knows every one.
+    """
+    reference = PullRequestReference(
+        repository=OPEN_PULL_REQUEST.repository, number=number
+    )
+    source = a_source_reading_review_threads(
+        reference, [RecordedRankedWorkAnswer.OPEN_PULL_REQUEST_THREADS_NAMING_COMMENTS]
+    )
+
+    record = source.pull_request(reference=reference)
+
+    assert record.unresolved_thread_openings == openings
+
+
+def test_the_listing_of_review_threads_asks_which_comment_began_each():
+    """
+    Without the answer to it, nobody knows who answered last.
+    """
+    _, _, asked_of_comments = (
+        GraphQLDocument.OPEN_PULL_REQUEST_THREADS.read().partition("comments(")
+    )
+
+    assert "databaseId" in asked_of_comments.split()
+
+
+def test_github_source_names_the_first_comment_of_threads_read_one_by_one():
+    """
+    As the listing does where it is not refused.
+    """
+    source = a_source_reading_review_threads(
+        OPEN_PULL_REQUEST, [RecordedRankedWorkAnswer.OPEN_PULL_REQUEST_THREADS_REFUSED]
+    )
+    repository, number = OPEN_PULL_REQUEST.repository, OPEN_PULL_REQUEST.number
+    source.client.responses = {
+        **source.client.responses,
+        f"/{repository.review_threads_path(number=number)}": [
+            {
+                "resolved": is_resolved,
+                "outdated": False,
+                "path": "shelf.py",
+                "line": 3,
+                "comment_ids": identifiers,
+            }
+            for is_resolved, identifiers in ((False, [1, 2]), (True, [3]), (False, [4]))
+        ],
+    }
+
+    record = source.pull_request(reference=OPEN_PULL_REQUEST)
+
+    assert record.unresolved_thread_openings == (1, 4)
+
+
 def test_github_source_reading_no_review_threads_sends_no_listing():
     """
     Reading review threads is off unless asked for.

@@ -10,7 +10,7 @@ from typing import Any
 import pytest
 
 from basstler.github.states import CombinedCheckState, RestPullRequestState
-from basstler.recommender.seen_pull_request import SeenPullRequest
+from basstler.recommender.seen_pull_request import OwnerTurn, SeenPullRequest
 from basstler.recommender.work_task import TaskKind
 
 from .ranked_work_builders import REPOSITORY
@@ -85,6 +85,28 @@ def test_the_words_name_only_what_was_read(fields: dict[str, Any], text: str) ->
             "7 open conversations of the review of pull request #12 wait for an answer",
             "Start a session with this command: it answers the 7 open conversations of "
             "the review.",
+        ),
+        (
+            {
+                "open_thread_count": 7,
+                "conflicts_with_base": True,
+                "owner_turn": OwnerTurn.CONVERSATIONS_ANSWERED,
+            },
+            TaskKind.REVIEW,
+            "every open conversation of the review of pull request #12 was answered and "
+            "waits for you",
+            "Read the answers on GitHub, resolve each conversation that is settled and "
+            "answer the others.",
+        ),
+        (
+            {
+                "open_thread_count": 2,
+                "checks": CombinedCheckState.FAILURE,
+                "owner_turn": OwnerTurn.REVIEW_REQUESTED,
+            },
+            TaskKind.REVIEW,
+            "pull request #12 waits for your review",
+            "Read the change on GitHub, write what you see and send the review.",
         ),
         (
             {"conflicts_with_base": True, "checks": CombinedCheckState.FAILURE},

@@ -230,6 +230,12 @@ class PullRequestRecord:
     while it is unknown whether any is.
     """
 
+    unresolved_thread_openings: tuple[int | None, ...] | None = None
+    """
+    The identifier of the comment that began each of those threads, ``None`` for a
+    comment not read, and as a whole while it is unknown which threads there are.
+    """
+
     author: GitHubAccount | None = None
     """
     The account that opened the pull request, ``None`` when the source it was read from
@@ -411,12 +417,21 @@ class PullRequestRecord:
         :return: Whether the pull request is open and was opened by that account, or
             asks it for a review.
         """
-        accounts = (
-            *(() if self.author is None else (self.author,)),
-            *(self.requested_reviewers or ()),
+        is_author = self.author is not None and self.author.is_same_account(
+            other=reviewer
         )
+        return self.is_open and (
+            is_author or self.asks_for_review_of(reviewer=reviewer)
+        )
+
+    def asks_for_review_of(self, *, reviewer: GitHubAccount) -> bool:
+        """
+        :param reviewer: An account.
+        :return: Whether the pull request is open and asks that account for a review.
+        """
         return self.is_open and any(
-            account.is_same_account(other=reviewer) for account in accounts
+            account.is_same_account(other=reviewer)
+            for account in self.requested_reviewers or ()
         )
 
     @property

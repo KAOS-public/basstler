@@ -19,7 +19,7 @@ from basstler.github.issue import DatedIssue
 from basstler.github.pull_request_source import PullRequestSource
 from basstler.github.pull_request_state import LivePullRequests, PullRequestRecord
 from basstler.github.constants import MergeableState
-from basstler.recommender.seen_pull_request import SeenPullRequest
+from basstler.recommender.seen_pull_request import OwnerTurn, SeenPullRequest
 from basstler.github.rest_models import WrittenReviewComment
 from basstler.github.repository import (
     IssueReference,
@@ -47,6 +47,7 @@ from basstler.plan_site.work_observation.landed_work import (
     LandingMap,
 )
 from basstler.plan_site.work_observation.listed_review import (
+    AnsweredConversations,
     ListedReview,
     SubmittedReviews,
 )
@@ -1530,8 +1531,30 @@ class StateGathering:
             open_thread_count=(
                 record.unresolved_review_thread_count if record.is_open else 0
             ),
+            owner_turn=self._owner_turn_of(reference=reference, record=record),
             merge_credit=self._merge_credit_of(reference=reference, record=record),
         )
+
+    def _owner_turn_of(
+        self, *, reference: PullRequestReference, record: PullRequestRecord
+    ) -> OwnerTurn | None:
+        """
+        :param reference: A pull request.
+        :param record: What GitHub says of it now.
+        :return: Why it waits for the owner, ``None`` when neither reason is seen.
+        """
+        if self._owner_account is None or not record.is_open:
+            return None
+        if record.asks_for_review_of(reviewer=self._owner_account):
+            return OwnerTurn.REVIEW_REQUESTED
+        conversations = AnsweredConversations(
+            source=self.pull_requests, account=self._owner_account
+        )
+        if conversations.are_answered_by_others(
+            reference=reference, openings=record.unresolved_thread_openings or ()
+        ):
+            return OwnerTurn.CONVERSATIONS_ANSWERED
+        return None
 
     @staticmethod
     def _head_commit_of(*, record: PullRequestRecord) -> GitCommit | None:

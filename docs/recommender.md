@@ -354,6 +354,13 @@ nobody or you are assigned to it, the oldest first, whether or not the shares ha
 it and anybody judged whom it helps. `gather-state` finds these issues in every repository
 it reads, and so does a Refresh of your hub page.
 
+An open pull request waits for you when it asks you for a review, or when somebody else
+answered last in each of its open conversations. Then its entry is a review, also while it
+conflicts or its checks fail. An answer a session posted under your account counts as
+somebody else's: it is told by its form, so a long answer of your own, or one that names a
+commit, counts as a session's too. With a conversation nobody answered yet, or where you
+spoke last, the entry is a session's to resume.
+
 `my_time` is what you did yourself: work you said is done, your notes, the reviews you sent
 (a quarter of the change, at least one point) and days with commits in a paper's repository
 (half a day each). A task your list gave you to do counts by itself, with its points on the

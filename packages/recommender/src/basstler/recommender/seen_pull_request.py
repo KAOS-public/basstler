@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date
+from enum import StrEnum
 from typing import Annotated
 
 from pydantic import AwareDatetime, Field
@@ -43,6 +44,25 @@ CHECK_WORDS: dict[CombinedCheckState | None, str] = {
 """
 What the page says of each verdict over the checks, ``None`` for one not read.
 """
+
+# %% when it waits for the owner
+
+
+class OwnerTurn(StrEnum):
+    """
+    Why an open pull request waits for the owner, whatever else holds it.
+    """
+
+    REVIEW_REQUESTED = "review-requested"
+    """
+    It asks them for a review.
+    """
+
+    CONVERSATIONS_ANSWERED = "conversations-answered"
+    """
+    Somebody else or a session of theirs answered last in every open conversation.
+    """
+
 
 # %% the sessions that settle what holds it
 
@@ -173,6 +193,11 @@ class SeenPullRequest(HasHeadCommit, PolicySection):
     be read.
     """
 
+    owner_turn: Annotated[OwnerTurn | None, UNSET_LEFT_OUT] = None
+    """
+    Why it waits for the owner, ``None`` when neither reason was seen.
+    """
+
     merge_credit: Annotated[MergeCredit | None, UNSET_LEFT_OUT] = None
     """
     Whose work it is once it was merged, ``None`` while that was not read.
@@ -204,10 +229,14 @@ class SeenPullRequest(HasHeadCommit, PolicySection):
     @property
     def has_comments_to_answer(self) -> bool:
         """
-        Whether comments everyone can read wait for an answer, and the owner began no
-        further ones.
+        Whether comments everyone can read wait for an answer of somebody else, and the
+        owner began no further ones.
         """
-        return bool(self.open_thread_count) and self.unsent_comment_count == 0
+        return (
+            bool(self.open_thread_count)
+            and self.unsent_comment_count == 0
+            and self.owner_turn is None
+        )
 
     @property
     def waits_for_others(self) -> bool:
@@ -217,16 +246,19 @@ class SeenPullRequest(HasHeadCommit, PolicySection):
         return (
             self.is_review_sent
             and self.unsent_comment_count == 0
+            and self.owner_turn is None
             and self.needed_task_kind is TaskKind.REVIEW
         )
 
     @property
     def needed_task_kind(self) -> TaskKind:
         """
-        What the owner does next with it while it is open: what they wrote is sent
-        first, then a session mends what is broken and answers what was asked, else it
-        is read.
+        What the owner does next with it while it is open: they send what they wrote and
+        read what waits for them, also where it is broken; else a session mends that and
+        answers what was asked, and what nothing holds is read.
         """
+        if self.owner_turn is not None:
+            return TaskKind.REVIEW
         is_broken = self.conflicts_with_base or (
             self.checks is not None and self.checks.failed
         )
@@ -265,7 +297,12 @@ class SeenPullRequest(HasHeadCommit, PolicySection):
                 f"{self._open_conversations_text} of the review of {name} wait for an "
                 "answer"
             )
-        if self.conflicts_with_base:
+        if self.owner_turn is OwnerTurn.CONVERSATIONS_ANSWERED:
+            return (
+                f"every open conversation of the review of {name} was answered and "
+                "waits for you"
+            )
+        if self.owner_turn is None and self.conflicts_with_base:
             return f"{name} conflicts with its base"
         if self.needed_task_kind is TaskKind.BUILD:
             return f"the checks of {name} fail"
@@ -287,6 +324,11 @@ class SeenPullRequest(HasHeadCommit, PolicySection):
             return (
                 f"Send the {self._unsent_comments_text} you wrote already: open the "
                 "changes on GitHub and finish your review."
+            )
+        if self.owner_turn is OwnerTurn.CONVERSATIONS_ANSWERED:
+            return (
+                "Read the answers on GitHub, resolve each conversation that is settled "
+                "and answer the others."
             )
         return "Read the change on GitHub, write what you see and send the review."
 

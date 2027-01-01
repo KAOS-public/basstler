@@ -61,7 +61,7 @@ from basstler.recommender.owner_identity import (
 )
 from basstler.recommender.owner_settings import OwnerSettings
 from basstler.recommender.private_inputs import SetAsideReason
-from basstler.recommender.seen_pull_request import SeenPullRequest
+from basstler.recommender.seen_pull_request import OwnerTurn, SeenPullRequest
 from basstler.recommender.shown_days import (
     ListedTask,
     ShownDay,
@@ -1510,6 +1510,132 @@ def comment_on(
         created_at=LOOK - timedelta(days=days_ago),
         pull_request_url=f"https://api.example/{FORK.pull_request_path(number=number)}",
     )
+
+
+OPENING = 51
+"""
+The comment of the owner that began a conversation.
+"""
+
+SESSION_ANSWER = "Renamed in 0123456789, as you asked."
+"""
+What an assistant posted under the owner's account.
+"""
+
+
+def conversation(
+    *answers: WrittenReviewComment, opening: int = OPENING
+) -> tuple[WrittenReviewComment, ...]:
+    """
+    :param answers: The answers, the oldest first.
+    :param opening: The identifier of the comment that began it.
+    :return: A conversation of pull request 7 the owner began, as GitHub lists its
+        comments.
+    """
+    return (
+        replace(comment_on(number=7, days_ago=9), identifier=opening),
+        *(replace(answer, answered_comment=opening) for answer in answers),
+    )
+
+
+OWNER_ASKS = comment_on(number=7, days_ago=8, body="And the handle?")
+"""
+A further question of the owner's own.
+"""
+
+SESSION_ANSWERS = comment_on(number=7, days_ago=7, body=SESSION_ANSWER)
+"""
+An assistant's answer, a day later.
+"""
+
+COLLEAGUE_ANSWERS = comment_on(number=7, days_ago=6, account=COLLEAGUE)
+"""
+A colleague's answer, a day after that.
+"""
+
+OWNER_ASKS_AGAIN = comment_on(number=7, days_ago=5, body="Still red?")
+"""
+What the owner says to all of it.
+"""
+
+
+@pytest.mark.parametrize(
+    ("fields", "comments", "expected"),
+    [
+        ({"requested_reviewers": [OWNER_ACCOUNT]}, (), OwnerTurn.REVIEW_REQUESTED),
+        ({"requested_reviewers": [COLLEAGUE]}, (), None),
+        (
+            {"unresolved_thread_openings": (OPENING,)},
+            conversation(OWNER_ASKS, SESSION_ANSWERS),
+            OwnerTurn.CONVERSATIONS_ANSWERED,
+        ),
+        (
+            {"unresolved_thread_openings": (OPENING,)},
+            conversation(SESSION_ANSWERS, COLLEAGUE_ANSWERS),
+            OwnerTurn.CONVERSATIONS_ANSWERED,
+        ),
+        (
+            {"unresolved_thread_openings": (OPENING,)},
+            conversation(SESSION_ANSWERS, OWNER_ASKS_AGAIN),
+            None,
+        ),
+        ({"unresolved_thread_openings": (OPENING,)}, conversation(), None),
+        (
+            {"unresolved_thread_openings": (OPENING, OPENING + 1)},
+            (*conversation(SESSION_ANSWERS), *conversation(opening=OPENING + 1)),
+            None,
+        ),
+        (
+            {"unresolved_thread_openings": (OPENING,)},
+            (*conversation(SESSION_ANSWERS), *conversation(opening=OPENING + 1)),
+            OwnerTurn.CONVERSATIONS_ANSWERED,
+        ),
+        ({"unresolved_thread_openings": ()}, (), None),
+        (
+            {"unresolved_thread_openings": None},
+            conversation(SESSION_ANSWERS),
+            None,
+        ),
+        (
+            {
+                "unresolved_thread_openings": (OPENING,),
+                "state": RestPullRequestState.CLOSED,
+            },
+            conversation(SESSION_ANSWERS),
+            None,
+        ),
+    ],
+    ids=[
+        "asked for their review",
+        "a colleague asked",
+        "a session answered under their name",
+        "a colleague answered",
+        "they answered last",
+        "nobody answered",
+        "one of two not answered",
+        "the one not answered is resolved",
+        "no open conversation",
+        "not every conversation known",
+        "closed",
+    ],
+)
+def test_a_pull_request_waits_for_the_owner_when_asked_or_once_all_is_answered(
+    fields: dict[str, Any],
+    comments: tuple[WrittenReviewComment, ...],
+    expected: OwnerTurn | None,
+    reviewing_world: ObservedWorld,
+):
+    """
+    A conversation they began waits for a session until it is answered.
+    """
+    reference = PullRequestReference(repository=FORK, number=7)
+    source = reviewing_world.pull_requests
+    source.records[reference] = replace(source.records[reference], **fields)
+    source.review_comments[FORK] = comments
+
+    observed = reviewing_world.observed(item_identifier="paint-door")
+
+    assert observed.pull_request.owner_turn is expected
 
 
 def test_a_review_the_owner_sent_is_seen_once_a_pull_request_and_day(

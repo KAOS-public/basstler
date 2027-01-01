@@ -1,10 +1,10 @@
 """
-The reviews the owner sent on pull requests their lists asked them to review.
+What the owner said on pull requests, and where others wait for them to say more.
 """
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Collection, Iterator
 from dataclasses import dataclass
 from datetime import date
 
@@ -12,7 +12,7 @@ from basstler.git.commit import GitCommit
 from basstler.github.account import GitHubAccount
 from basstler.github.pull_request_source import PullRequestSource
 from basstler.github.repository import PullRequestReference
-from basstler.github.rest_models import RestReview
+from basstler.github.rest_models import RestReview, WrittenReviewComment
 from basstler.github.states import ReviewState
 from basstler.plan_site.work_observation.typed_comment import TypedCommentRule
 
@@ -59,9 +59,10 @@ class ListedReview:
 
 
 @dataclass(frozen=True, kw_only=True)
-class SubmittedReviews:
+class AccountReading:
     """
-    Reads the reviews one account sent, without what an assistant posted under it.
+    Reads what was said on pull requests, telling what one account's owner said from
+    what an assistant posted under it.
     """
 
     source: PullRequestSource
@@ -77,6 +78,13 @@ class SubmittedReviews:
     rule: TypedCommentRule = TypedCommentRule()
     """
     Tells what an assistant posted.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class SubmittedReviews(AccountReading):
+    """
+    Reads the reviews the account's owner sent.
     """
 
     def read_listed_review(
@@ -128,3 +136,44 @@ class SubmittedReviews:
         for comment in self.source.review_comments_of(reference=reference):
             if comment.answered_comment is None and self.rule.is_typed(comment=comment):
                 yield comment.review_identifier
+
+
+@dataclass(frozen=True, kw_only=True)
+class AnsweredConversations(AccountReading):
+    """
+    Tells when a pull request's conversations wait for the account's owner.
+    """
+
+    def are_answered_by_others(
+        self, *, reference: PullRequestReference, openings: Collection[int | None]
+    ) -> bool:
+        """
+        :param reference: A pull request of a repository that can be read.
+        :param openings: The comment that began each of its open conversations.
+        :return: Whether there are any, and in each somebody else, or an assistant under
+            the account, answered last.
+        """
+        if not openings:
+            return False
+        comments = self.source.review_comments_of(reference=reference)
+        last_answers = {
+            comment.answered_comment: comment
+            for comment in sorted(comments, key=lambda comment: comment.sent_at)
+        }
+        return all(
+            opening is not None
+            and opening in last_answers
+            and not self._is_from_owner(comment=last_answers[opening])
+            for opening in openings
+        )
+
+    def _is_from_owner(self, *, comment: WrittenReviewComment) -> bool:
+        """
+        :param comment: A comment.
+        :return: Whether the account's owner seems to have typed it.
+        """
+        return (
+            comment.author is not None
+            and self.account.is_same_account(other=comment.author)
+            and self.rule.is_typed(comment=comment)
+        )

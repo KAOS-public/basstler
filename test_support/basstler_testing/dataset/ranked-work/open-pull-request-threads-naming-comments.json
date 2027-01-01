@@ -1,0 +1,48 @@
+{
+  "data": {
+    "repository": {
+      "pullRequests": {
+        "pageInfo": {"hasNextPage": false, "endCursor": null},
+        "nodes": [
+          {
+            "number": 16,
+            "reviews": {"totalCount": 1},
+            "reviewThreads": {
+              "nodes": [
+                {
+                  "id": "resolved-thread",
+                  "isResolved": true,
+                  "comments": {"nodes": [{"databaseId": 101, "state": "SUBMITTED"}]}
+                },
+                {
+                  "id": "open-thread",
+                  "isResolved": false,
+                  "comments": {"nodes": [{"databaseId": 102, "state": "SUBMITTED"}]}
+                },
+                {
+                  "id": "draft-thread",
+                  "isResolved": false,
+                  "comments": {"nodes": [{"databaseId": 103, "state": "PENDING"}]}
+                }
+              ]
+            }
+          },
+          {
+            "number": 17,
+            "reviews": {"totalCount": 1},
+            "reviewThreads": {
+              "pageInfo": {"hasNextPage": true},
+              "nodes": [
+                {
+                  "id": "one-of-many-threads",
+                  "isResolved": false,
+                  "comments": {"nodes": [{"databaseId": 104, "state": "SUBMITTED"}]}
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}
