@@ -215,6 +215,26 @@ class GitConfigurationKey(StrEnum):
     """
 
 
+# %% where settings come from
+
+
+class SharedConfigurationScope(StrEnum):
+    """
+    The settings every clone on a computer shares, as ``git config --show-scope``
+    names them.
+    """
+
+    SYSTEM = "system"
+    """
+    Those of the computer.
+    """
+
+    USER = "global"
+    """
+    Those of the computer's user.
+    """
+
+
 # %% settings kept for each name
 
 

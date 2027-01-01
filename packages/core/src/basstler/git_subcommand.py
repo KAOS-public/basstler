@@ -350,3 +350,8 @@ class GitLogicalVariable(StrEnum):
     """
     Who a commit made now would be authored by, and when.
     """
+
+    COMMITTER_IDENTITY = "GIT_COMMITTER_IDENT"
+    """
+    Who would commit it, and when.
+    """

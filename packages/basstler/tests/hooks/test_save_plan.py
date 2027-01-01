@@ -89,7 +89,11 @@ from basstler_testing.plan.deferred_plans import (
 )
 from basstler_testing.plan_dataset import LandedItemsPlan
 from basstler_testing.project_declaration import ProjectDeclaration
-from basstler_testing.scratch_repository import ScratchRepository
+from basstler_testing.scratch_repository import (
+    SCRATCH_IDENTITY,
+    IdentitySample,
+    ScratchRepository,
+)
 
 
 class DatasetPlan(StrEnum):
@@ -600,6 +604,45 @@ def saved_plan_directory(repository: ScratchRepository, plan_identifier: str) ->
         destination=repository.project_root.parent / "verify"
     )
     return checkout / ProjectLocation.PLANS / plan_identifier
+
+
+def test_a_save_from_a_fresh_clone_is_committed_as_the_recorded_identity(
+    save_plan_repository: ScratchRepository, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    The container's own identity is nobody's, so the one the notes record is taken.
+    """
+    save_plan_repository.record_git_identity(identity=IdentitySample.OWNER.value)
+    for name, value in save_plan_repository.leave_identity_to_the_computer().items():
+        monkeypatch.setenv(name, value)
+    assert SCRATCH_IDENTITY in save_plan_repository.latest_notes_commit()
+
+    result = save_dataset_plan(save_plan_repository)
+
+    assert result.returncode == 0, result.stderr
+    assert (
+        save_plan_repository.latest_notes_commit() == (IdentitySample.OWNER.value,) * 2
+    )
+    assert save_plan_repository.local_git_identity() is None
+
+
+def test_a_save_from_a_fresh_clone_goes_on_where_no_identity_is_recorded(
+    save_plan_repository: ScratchRepository, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    Nothing is recorded to take, so git decides as for any commit.
+    """
+    for name, value in save_plan_repository.leave_identity_to_the_computer().items():
+        monkeypatch.setenv(name, value)
+    assert SCRATCH_IDENTITY in save_plan_repository.latest_notes_commit()
+
+    result = save_dataset_plan(save_plan_repository)
+
+    assert result.returncode == 0, result.stderr
+    assert (
+        save_plan_repository.latest_notes_commit()
+        == (IdentitySample.COMPUTER.value,) * 2
+    )
 
 
 def test_a_save_drops_the_landed_items(save_plan_repository: ScratchRepository):
