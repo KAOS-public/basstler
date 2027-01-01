@@ -12,7 +12,6 @@ from datetime import UTC, datetime, timedelta
 from itertools import combinations, product
 from pathlib import Path
 from urllib.parse import urlsplit
-from zoneinfo import ZoneInfo
 
 import pytest
 from playwright.sync_api import Browser, Page
@@ -1043,16 +1042,22 @@ def test_the_robot_follows_the_hour_and_the_day(
 
 
 @pytest.mark.parametrize(
-    ("time_zone", "scenes", "hours"),
+    ("time_zone", "ahead_of_utc", "scenes", "hours"),
     [
-        ("UTC", {"review", "code"}, [12, 15, 19, 22, 6, 9]),
-        ("Asia/Tokyo", {"knitting", "write", "think"}, [22, 6, 9, 12, 15, 19]),
+        ("UTC", timedelta(), {"review", "code"}, [12, 15, 19, 22, 6, 9]),
+        (
+            "Asia/Tokyo",
+            timedelta(hours=9),
+            {"knitting", "write", "think"},
+            [22, 6, 9, 12, 15, 19],
+        ),
     ],
 )
 def test_the_robot_lives_by_the_clock_of_the_phone(
     phone: WidgetPhone,
     published: PhoneWidget,
     time_zone: str,
+    ahead_of_utc: timedelta,
     scenes: set[str],
     hours: list[int],
 ):
@@ -1066,9 +1071,7 @@ def test_the_robot_lives_by_the_clock_of_the_phone(
     [screen] = phone.show(visits=[look])
 
     assert screen.scene in scenes
-    assert [
-        change.astimezone(ZoneInfo(time_zone)).hour for change in screen.changes
-    ] == hours
+    assert [(change + ahead_of_utc).hour for change in screen.changes] == hours
 
 
 def test_every_picture_shown_exists_and_every_picture_is_shown(
