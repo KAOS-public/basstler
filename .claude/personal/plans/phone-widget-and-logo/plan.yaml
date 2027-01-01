@@ -22,7 +22,9 @@ items:
 - id: widget-summary-file
   title: The site build writes a small file with only what a phone widget shows
   track: widget
-  status: not started
+  status: in progress
+  branch: claude/widget-summary-file
+  pull_request_number: 768
   difficulty: routine
   kind: feature
   size: M
