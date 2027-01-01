@@ -47,7 +47,7 @@ class WidgetAction(WidgetLink):
 
 class WidgetTask(ValidatedJSONModel):
     """
-    One task of the day, in texts short enough for a phone.
+    One task of the day, in texts the widget fits into its own size.
     """
 
     title: str
@@ -179,12 +179,12 @@ class PhoneWidgetComposer:
     The most tasks shown.
     """
 
-    title_limit: TextLimit = TextLimit(maximum_length=50)
+    title_limit: TextLimit = TextLimit(maximum_length=100)
     """
     The room a task's title has.
     """
 
-    place_limit: TextLimit = TextLimit(maximum_length=14)
+    place_limit: TextLimit = TextLimit(maximum_length=40)
     """
     The room a repository's name has.
     """

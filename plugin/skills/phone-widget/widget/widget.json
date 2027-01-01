@@ -1,0 +1,33 @@
+{
+  "platform": "android",
+  "name": "Garden Robot Today",
+  "prompt": "A calm garden with a small robot that shows what to work on next from my plan site, with buttons that open each task there, and one funny line that changes through the day.",
+  "look": {
+    "level": 4,
+    "manner": true,
+    "style": "Small garden robot",
+    "idea": "What to work on next",
+    "hero": "The next piece of work in its own words",
+    "archetype": "picture",
+    "palette": "white, blue and green pastels, six more to pick",
+    "type": "default, title 15 to 22 bold, rest 12 to 16"
+  },
+  "hosts": [
+    "example.github.io",
+    "raw.githubusercontent.com"
+  ],
+  "connector": null,
+  "updates": [
+    {
+      "kind": "clock",
+      "origin": "inferred",
+      "every": 60
+    },
+    {
+      "kind": "poll",
+      "origin": "inferred",
+      "minutes": 60
+    }
+  ],
+  "harness": "2.8"
+}
