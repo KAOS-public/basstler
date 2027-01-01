@@ -462,7 +462,7 @@ class Item(PlannedWork):
             track=data[ManifestKey.TRACK.key],
             status=ItemStatus(data[ManifestKey.STATUS.key]),
             id=data.get(ManifestKey.IDENTIFIER.key),
-            pull_request_number=data.get(ManifestKey.PULL_REQUEST_NUMBER.key),
+            pull_request_number=PlanItem(content=data).pull_request_number,
             repository=data.get(ManifestKey.REPOSITORY.key),
             session=sanitize_http_url(data.get(ManifestKey.SESSION.key)),
             difficulty=PlanItem(content=data).difficulty,

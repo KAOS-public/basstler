@@ -124,6 +124,15 @@ def test_an_items_pull_request_number_is_the_number_the_manifest_declares(other_
     )
 
 
+def test_a_pull_request_number_written_in_quotes_is_read_as_the_number():
+    """
+    A hand-written ``"11"`` names the same pull request as ``11``.
+    """
+    item = PlanItem(content=manifest_item("a", pull_request_number="11"))
+
+    assert item.pull_request_number == 11
+
+
 def test_an_item_without_a_pull_request_has_no_pull_request_number(other_plan):
     """
     An item without a pull request has no pull request number.

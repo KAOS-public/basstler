@@ -373,6 +373,15 @@ def test_item_from_mapping_reads_required_and_optional_fields():
     assert item_instance.blockers == ["waiting on design review"]
 
 
+def test_item_from_mapping_reads_a_quoted_pull_request_number_as_the_number():
+    """
+    Item from mapping reads a quoted pull request number as the number.
+    """
+    quoted = Item.from_mapping(data=manifest_item("a", pull_request_number="11"))
+
+    assert quoted.pull_request_number == 11
+
+
 def test_item_from_mapping_defaults_every_optional_field_when_omitted():
     """
     Item from mapping defaults every optional field when omitted.

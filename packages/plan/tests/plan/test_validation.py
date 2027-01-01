@@ -4,6 +4,7 @@ Tests for :mod:`basstler.plan.validation`: every schema rule a plan.yaml must sa
 
 from __future__ import annotations
 
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -11,6 +12,7 @@ import pytest
 import yaml
 
 from basstler.plan.exceptions import (
+    BranchNotText,
     DependencyCycle,
     DuplicateItemId,
     InvalidBlockers,
@@ -38,6 +40,7 @@ from basstler.plan.exceptions import (
     UnknownDependency,
     UnknownDependencyPlan,
     UnknownManifestValue,
+    UnreadablePullRequestNumber,
     UnknownRecommendedModel,
     UnknownStatus,
     UnknownTrack,
@@ -380,6 +383,86 @@ def test_validation_rejects_a_difficulty_that_is_no_level():
             key=ManifestKey.DIFFICULTY, value="hard", item_identifier="a"
         )
     ]
+
+
+@pytest.mark.parametrize("branch", [12, 1.1, True, False, date(2026, 1, 1)])
+def test_validation_rejects_a_branch_yaml_read_as_no_text(branch: Any):
+    """
+    The name git knows is lost once YAML reads it as another value: 1.10 became 1.1.
+    """
+    items = [manifest_item("a", branch=branch)]
+
+    [problem] = PlanValidator(manifest=minimal_plan(items=items)).problems
+
+    assert problem == BranchNotText(item_identifier="a", branch=branch)
+    assert "'a'" in problem.error_message()
+    assert "quotes" in problem.error_message()
+    assert problem.suggest_correction() == ""
+
+
+def test_validation_accepts_a_branch_of_digits_written_in_quotes():
+    """
+    Git allows a branch named ``12``.
+    """
+    items = [manifest_item("a", branch="12")]
+
+    assert PlanValidator(manifest=minimal_plan(items=items)).problems == []
+
+
+def test_validation_rejects_branches_that_are_no_text_beside_duplicate_identifiers():
+    """
+    An item without an id is identified by its branch, whatever YAML read that as.
+    """
+    numbered = manifest_item("a", branch=12)
+    del numbered[ManifestKey.IDENTIFIER.key]
+    items = [numbered, numbered, manifest_item("b"), manifest_item("b", branch="c")]
+
+    assert PlanValidator(manifest=minimal_plan(items=items)).problems == [
+        DuplicateItemId(duplicate_identifiers=[12, "b"]),
+        BranchNotText(item_identifier=12, branch=12),
+        BranchNotText(item_identifier=12, branch=12),
+    ]
+
+
+def test_a_save_can_put_a_saved_branch_in_quotes_and_remove_an_item(tmp_path: Path):
+    """
+    A plan saved with a branch that is no text can be corrected.
+    """
+    validator = PlanValidator(
+        manifest=minimal_plan(items=[manifest_item("a", branch="12")]),
+        plan_directory=PlanDirectory(directory=tmp_path),
+        saved_item_identifiers=frozenset({12, "a", "removed"}),
+    )
+
+    assert validator.problems == []
+
+
+@pytest.mark.parametrize(
+    "number", ["", "0", "-3", "1.5", "²", "#11", "eleven", "9" * 5000]
+)
+def test_validation_rejects_a_pull_request_number_in_text_that_is_no_number(
+    number: str,
+):
+    """
+    Text that is no whole positive number names no pull request.
+    """
+    items = [manifest_item("a", pull_request_number=number)]
+
+    assert PlanValidator(manifest=minimal_plan(items=items)).problems == [
+        UnreadablePullRequestNumber(number=number, item_identifier="a")
+    ]
+
+
+@pytest.mark.parametrize("number", [11, "11"])
+def test_validation_accepts_a_pull_request_number_with_and_without_quotes(
+    number: int | str,
+):
+    """
+    Validation accepts a pull request number with and without quotes.
+    """
+    items = [manifest_item("a", pull_request_number=number)]
+
+    assert PlanValidator(manifest=minimal_plan(items=items)).problems == []
 
 
 def test_validation_accepts_an_item_with_no_difficulty():
