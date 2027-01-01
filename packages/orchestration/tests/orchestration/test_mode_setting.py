@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 
+from enum import Enum, StrEnum
 from pathlib import Path, PurePosixPath
 
 import pydantic
@@ -25,11 +26,9 @@ from basstler.orchestration.command_line import (
     show_mode,
 )
 from basstler.orchestration.delegation import (
-    CloudSession,
     Delegation,
 )
 from basstler.orchestration.mode import OrchestrationMode
-from basstler.orchestration.locations import OrchestrationProjectLocation
 from basstler.orchestration.exceptions import (
     ModeChangeRefusal,
     ModeLooserThanSetting,
@@ -38,6 +37,7 @@ from basstler.orchestration.exceptions import (
 from basstler.orchestration.mode_setting import (
     ModeSettingNotice,
     OrchestrationModeSetting,
+    OrchestrationModeStore,
 )
 from basstler.personal_notes.branch import (
     NotesBranchWriter,
@@ -50,43 +50,46 @@ from basstler.text_file import TextFile
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.github.path_answering_client import PathAnsweringClient
 from basstler_testing.scratch_repository import ScratchRepository
+from .test_delegation import ORCHESTRATOR
 
-ORCHESTRATOR = CloudSession(identifier="session_01orchestrator")
-"""
-The orchestrator session the user delegated to.
-"""
 
-SETTING_FILE = PurePosixPath(OrchestrationProjectLocation.MODE_SETTING)
-"""
-Where the mode setting sits on the notes branch.
-"""
+class NamedRepository(Enum):
+    """
+    The repositories the tests set modes for and keep notes on.
+    """
 
-PROJECT = Repository.parse(text="an-owner/a-project")
-"""
-The repository the scratch clone's ``origin`` names.
-"""
+    PROJECT = Repository.parse(text="an-owner/a-project")
+    """
+    The repository the scratch clone's ``origin`` names.
+    """
 
-OTHER_PROJECT = Repository.parse(text="an-owner/another-project")
-"""
-Another repository sharing the notes branch.
-"""
+    OTHER_PROJECT = Repository.parse(text="an-owner/another-project")
+    """
+    Another repository sharing the notes branch.
+    """
 
-NOTES = Repository.parse(text="an-owner/notes")
-"""
-The repository holding the notes branch.
-"""
+    NOTES = Repository.parse(text="an-owner/notes")
+    """
+    The repository holding the notes branch.
+    """
 
-COLLEAGUE = "a-colleague"
-"""
-The login of someone who shares :data:`NOTES` without owning it.
-"""
 
-MODES_RESERVED_TO_OWNER = [
-    mode for mode in OrchestrationMode if mode.is_reserved_to_owner
-]
-"""
-The modes only the notes repository's owner may set.
-"""
+class OtherAccount(StrEnum):
+    """
+    The logins of the accounts that do not own the notes repository.
+    """
+
+    COLLEAGUE = "a-colleague"
+    """
+    Someone who shares :attr:`NamedRepository.NOTES` without owning it.
+    """
+
+
+def modes_reserved_to_owner() -> list[OrchestrationMode]:
+    """
+    :return: The modes only the notes repository's owner may set.
+    """
+    return [mode for mode in OrchestrationMode if mode.is_reserved_to_owner]
 
 
 def work_as(
@@ -100,7 +103,7 @@ def work_as(
     :param monkeypatch: Replaces the client the commands ask GitHub with.
     :param login: The account's login, ``None`` when GitHub refuses to say.
     :param administers_notes: Whether GitHub reports the account as an admin of
-        :data:`NOTES`.
+        :attr:`NamedRepository.NOTES`.
     """
     answers = (
         {}
@@ -108,7 +111,7 @@ def work_as(
         else {str(GitHubPath.AUTHENTICATED_USER): {AccountField.LOGIN.value: login}}
     )
     if administers_notes:
-        answers[NOTES.api_path] = json.loads(
+        answers[NamedRepository.NOTES.value.api_path] = json.loads(
             TextFile(path=DatasetLocation.ADMINISTERED_REPOSITORY_RESOURCE).read()
         )
     monkeypatch.setattr(
@@ -124,17 +127,22 @@ def project(
     scratch_repository: ScratchRepository, monkeypatch: pytest.MonkeyPatch
 ) -> ScratchRepository:
     """
-    :return: A scratch repository of :data:`PROJECT`, entered, whose notes are on
-        :data:`NOTES`, worked on by the owner of :data:`NOTES` outside a cloud session.
+    :return: A scratch repository of :attr:`NamedRepository.PROJECT`, entered, whose
+        notes are on :attr:`NamedRepository.NOTES`, worked on by its owner outside a
+        cloud session.
     """
     monkeypatch.delenv(ClaudeCodeVariable.REMOTE, raising=False)
     scratch_repository.write(relative_path="README.md", content="scratch repo\n")
     scratch_repository.commit_everything(message="initial commit")
     scratch_repository.resolve_notes_remote_to()
-    scratch_repository.serve_notes_remote_as(clone_url=NOTES.clone_url)
-    scratch_repository.serve_origin_as(clone_url=PROJECT.clone_url)
+    scratch_repository.serve_notes_remote_as(
+        clone_url=NamedRepository.NOTES.value.clone_url
+    )
+    scratch_repository.serve_origin_as(
+        clone_url=NamedRepository.PROJECT.value.clone_url
+    )
     monkeypatch.chdir(scratch_repository.project_root)
-    work_as(monkeypatch, NOTES.owner)
+    work_as(monkeypatch, NamedRepository.NOTES.value.owner)
     return scratch_repository
 
 
@@ -154,14 +162,16 @@ def publish_notes_without_mode(project: ScratchRepository) -> None:
 def publish_mode(
     project: ScratchRepository,
     mode: OrchestrationMode,
-    repository: Repository = PROJECT,
+    repository: Repository = NamedRepository.PROJECT.value,
 ) -> None:
     """
     Push a notes branch whose mode setting puts *repository*, and only it, in *mode*.
     """
     project.publish_notes_branch(
         files={
-            SETTING_FILE: OrchestrationModeSetting(modes={repository: mode}).render()
+            OrchestrationModeStore.document_path: OrchestrationModeSetting(
+                modes={repository: mode}
+            ).render()
         }
     )
 
@@ -171,7 +181,7 @@ def published_setting(project: ScratchRepository) -> OrchestrationModeSetting:
     :return: The mode setting the notes remote carries now.
     """
     return OrchestrationModeSetting.from_yaml(
-        text=project.published_file(path=SETTING_FILE) or ""
+        text=project.published_file(path=OrchestrationModeStore.document_path) or ""
     )
 
 
@@ -184,7 +194,7 @@ def delegation_printed(capsys: pytest.CaptureFixture[str]) -> str:
 
 def delegation_text(mode: OrchestrationMode) -> str:
     """
-    :return: The delegation to :data:`ORCHESTRATOR` in *mode*, as printed.
+    :return: The delegation to the orchestrator in *mode*, as printed.
     """
     return Delegation(orchestrator=ORCHESTRATOR, mode=mode).system_prompt_text.strip()
 
@@ -205,7 +215,7 @@ def test_a_set_mode_is_pushed_to_the_notes_branch(
 
     assert (status, published_setting(project)) == (
         OrchestrationExitCode.SUCCESS,
-        OrchestrationModeSetting(modes={PROJECT: mode}),
+        OrchestrationModeSetting(modes={NamedRepository.PROJECT.value: mode}),
     )
 
 
@@ -213,14 +223,16 @@ def test_setting_a_mode_keeps_another_repository_s(project: ScratchRepository):
     """
     ``set-mode`` changes only the repository it is given.
     """
-    publish_mode(project, OrchestrationMode.AUTONOMOUS, OTHER_PROJECT)
+    publish_mode(
+        project, OrchestrationMode.AUTONOMOUS, NamedRepository.OTHER_PROJECT.value
+    )
 
-    set_mode(OrchestrationMode.SEMI_AUTONOMOUS, PROJECT)
+    set_mode(OrchestrationMode.SEMI_AUTONOMOUS, NamedRepository.PROJECT.value)
 
     assert published_setting(project) == OrchestrationModeSetting(
         modes={
-            OTHER_PROJECT: OrchestrationMode.AUTONOMOUS,
-            PROJECT: OrchestrationMode.SEMI_AUTONOMOUS,
+            NamedRepository.OTHER_PROJECT.value: OrchestrationMode.AUTONOMOUS,
+            NamedRepository.PROJECT.value: OrchestrationMode.SEMI_AUTONOMOUS,
         }
     )
 
@@ -232,9 +244,11 @@ def test_setting_a_mode_keeps_what_another_session_set_meanwhile(
     Another session may change another repository's mode after this one read the setting
     and before it writes.
     """
-    publish_mode(project, OrchestrationMode.AUTONOMOUS, OTHER_PROJECT)
+    publish_mode(
+        project, OrchestrationMode.AUTONOMOUS, NamedRepository.OTHER_PROJECT.value
+    )
     changed_meanwhile = OrchestrationModeSetting(
-        modes={OTHER_PROJECT: OrchestrationMode.PRODUCTION}
+        modes={NamedRepository.OTHER_PROJECT.value: OrchestrationMode.PRODUCTION}
     )
     write = NotesBranchWriter.write
 
@@ -245,16 +259,17 @@ def test_setting_a_mode_keeps_what_another_session_set_meanwhile(
         :return: What the write did, made once the other session has pushed its own.
         """
         project.update_notes_branch_file(
-            relative_path=SETTING_FILE, content=changed_meanwhile.render()
+            relative_path=OrchestrationModeStore.document_path,
+            content=changed_meanwhile.render(),
         )
         return write(writer, edit=edit, message=message)
 
     monkeypatch.setattr(NotesBranchWriter, "write", write_after_the_other_session)
 
-    set_mode(OrchestrationMode.SEMI_AUTONOMOUS, PROJECT)
+    set_mode(OrchestrationMode.SEMI_AUTONOMOUS, NamedRepository.PROJECT.value)
 
     assert published_setting(project) == changed_meanwhile.copy_with_repository_mode(
-        repository=PROJECT, mode=OrchestrationMode.SEMI_AUTONOMOUS
+        repository=NamedRepository.PROJECT.value, mode=OrchestrationMode.SEMI_AUTONOMOUS
     )
 
 
@@ -280,9 +295,11 @@ def test_the_mode_of_a_repository_given_is_shown(
     """
     ``show-mode`` prints the mode of the repository it is given, not the clone's.
     """
-    publish_mode(project, OrchestrationMode.AUTONOMOUS, OTHER_PROJECT)
+    publish_mode(
+        project, OrchestrationMode.AUTONOMOUS, NamedRepository.OTHER_PROJECT.value
+    )
 
-    show_mode(OTHER_PROJECT)
+    show_mode(NamedRepository.OTHER_PROJECT.value)
 
     assert capsys.readouterr().out.strip() == OrchestrationMode.AUTONOMOUS
 
@@ -303,8 +320,10 @@ def test_a_repository_that_set_no_mode_shows_production(
 # %% who may set a mode
 
 
-@pytest.mark.parametrize("login", [COLLEAGUE, None], ids=["a colleague", "unknown"])
-@pytest.mark.parametrize("mode", MODES_RESERVED_TO_OWNER, ids=str)
+@pytest.mark.parametrize(
+    "login", [OtherAccount.COLLEAGUE, None], ids=["a colleague", "unknown"]
+)
+@pytest.mark.parametrize("mode", modes_reserved_to_owner(), ids=str)
 def test_only_the_notes_owner_may_set_a_mode_past_production(
     project: ScratchRepository,
     monkeypatch: pytest.MonkeyPatch,
@@ -321,10 +340,10 @@ def test_only_the_notes_owner_may_set_a_mode_past_production(
     with pytest.raises(ModeReservedToOwner):
         set_mode(mode)
 
-    assert project.published_file(path=SETTING_FILE) is None
+    assert project.published_file(path=OrchestrationModeStore.document_path) is None
 
 
-@pytest.mark.parametrize("mode", MODES_RESERVED_TO_OWNER, ids=str)
+@pytest.mark.parametrize("mode", modes_reserved_to_owner(), ids=str)
 def test_an_admin_of_the_notes_repository_may_set_a_mode_past_production(
     project: ScratchRepository,
     monkeypatch: pytest.MonkeyPatch,
@@ -335,11 +354,13 @@ def test_an_admin_of_the_notes_repository_may_set_a_mode_past_production(
     for a repository an organisation owns.
     """
     publish_notes_without_mode(project)
-    work_as(monkeypatch, COLLEAGUE, administers_notes=True)
+    work_as(monkeypatch, OtherAccount.COLLEAGUE, administers_notes=True)
 
     set_mode(mode)
 
-    assert published_setting(project) == OrchestrationModeSetting(modes={PROJECT: mode})
+    assert published_setting(project) == OrchestrationModeSetting(
+        modes={NamedRepository.PROJECT.value: mode}
+    )
 
 
 def test_anyone_may_set_production(
@@ -349,16 +370,16 @@ def test_anyone_may_set_production(
     ``set-mode production`` is not reserved to the owner.
     """
     publish_mode(project, OrchestrationMode.AUTONOMOUS)
-    work_as(monkeypatch, COLLEAGUE)
+    work_as(monkeypatch, OtherAccount.COLLEAGUE)
 
     set_mode(OrchestrationMode.PRODUCTION)
 
     assert published_setting(project) == OrchestrationModeSetting(
-        modes={PROJECT: OrchestrationMode.PRODUCTION}
+        modes={NamedRepository.PROJECT.value: OrchestrationMode.PRODUCTION}
     )
 
 
-@pytest.mark.parametrize("mode", MODES_RESERVED_TO_OWNER, ids=str)
+@pytest.mark.parametrize("mode", modes_reserved_to_owner(), ids=str)
 def test_a_cloud_session_may_not_set_a_mode_past_production(
     project: ScratchRepository,
     monkeypatch: pytest.MonkeyPatch,
@@ -374,7 +395,10 @@ def test_a_cloud_session_may_not_set_a_mode_past_production(
     with pytest.raises(ModeReservedToOwner) as refusal:
         set_mode(mode)
 
-    assert (refusal.value.reason, project.published_file(path=SETTING_FILE)) == (
+    assert (
+        refusal.value.reason,
+        project.published_file(path=OrchestrationModeStore.document_path),
+    ) == (
         ModeChangeRefusal.CLOUD_SESSION,
         None,
     )
@@ -392,7 +416,7 @@ def test_a_cloud_session_may_set_production(
     set_mode(OrchestrationMode.PRODUCTION)
 
     assert published_setting(project) == OrchestrationModeSetting(
-        modes={PROJECT: OrchestrationMode.PRODUCTION}
+        modes={NamedRepository.PROJECT.value: OrchestrationMode.PRODUCTION}
     )
 
 
@@ -479,7 +503,7 @@ def test_an_option_looser_than_the_setting_is_refused(
     assert (refusal.value.setting, delegation_printed(capsys)) == (setting, "")
 
 
-@pytest.mark.parametrize("option", MODES_RESERVED_TO_OWNER, ids=str)
+@pytest.mark.parametrize("option", modes_reserved_to_owner(), ids=str)
 def test_an_option_past_production_is_refused_when_not_checked(
     project: ScratchRepository, option: OrchestrationMode
 ):
@@ -515,8 +539,12 @@ def test_a_mode_leaving_the_orchestrator_more_is_looser(
     )
 
 
-@pytest.mark.parametrize("mode", MODES_RESERVED_TO_OWNER, ids=str)
-@pytest.mark.parametrize("repository", [None, PROJECT, OTHER_PROJECT], ids=str)
+@pytest.mark.parametrize("mode", modes_reserved_to_owner(), ids=str)
+@pytest.mark.parametrize(
+    "repository",
+    [None, NamedRepository.PROJECT.value, NamedRepository.OTHER_PROJECT.value],
+    ids=str,
+)
 def test_a_mode_not_checked_is_production(
     project: ScratchRepository,
     mode: OrchestrationMode,
@@ -531,8 +559,11 @@ def test_a_mode_not_checked_is_production(
     """
     project.publish_notes_branch(
         files={
-            SETTING_FILE: OrchestrationModeSetting(
-                modes={PROJECT: mode, OTHER_PROJECT: mode}
+            OrchestrationModeStore.document_path: OrchestrationModeSetting(
+                modes={
+                    NamedRepository.PROJECT.value: mode,
+                    NamedRepository.OTHER_PROJECT.value: mode,
+                }
             ).render()
         }
     )
@@ -573,7 +604,7 @@ def test_showing_a_mode_says_that_an_unreachable_repository_was_not_checked(
     assert capsys.readouterr().err.strip() == ModeSettingNotice.NOT_CHECKED
 
 
-@pytest.mark.parametrize("mode", MODES_RESERVED_TO_OWNER, ids=str)
+@pytest.mark.parametrize("mode", modes_reserved_to_owner(), ids=str)
 def test_another_repository_s_mode_never_applies(
     project: ScratchRepository,
     mode: OrchestrationMode,
@@ -582,7 +613,7 @@ def test_another_repository_s_mode_never_applies(
     """
     A mode the notes branch sets for another repository leaves this one in production.
     """
-    publish_mode(project, mode, OTHER_PROJECT)
+    publish_mode(project, mode, NamedRepository.OTHER_PROJECT.value)
 
     print_delegation(ORCHESTRATOR.identifier)
 
@@ -596,7 +627,7 @@ def test_a_setting_naming_no_mode_is_refused(project: ScratchRepository):
     """
     project.publish_notes_branch(
         files={
-            SETTING_FILE: TextFile(
+            OrchestrationModeStore.document_path: TextFile(
                 path=DatasetLocation.ORCHESTRATION_MODE_UNKNOWN
             ).read()
         }

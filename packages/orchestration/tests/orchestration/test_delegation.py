@@ -33,13 +33,16 @@ PROJECT_RESERVED_DECISION = "a change to the published documentation"
 A decision a project reserves to the user beside the built-in ones.
 """
 
-MERGE_DECISIONS = (
-    ReservedDecision.MERGE_LOW_RISK_PULL_REQUEST,
-    ReservedDecision.MERGE_OTHER_PULL_REQUEST,
-)
-"""
-The built-in decisions that together cover merging a pull request.
-"""
+
+def merge_decisions() -> tuple[ReservedDecision, ...]:
+    """
+    :return: The built-in decisions that together cover merging a pull request.
+    """
+    return (
+        ReservedDecision.MERGE_LOW_RISK_PULL_REQUEST,
+        ReservedDecision.MERGE_OTHER_PULL_REQUEST,
+    )
+
 
 # %% the rendered delegation
 
@@ -132,13 +135,13 @@ def test_in_autonomous_mode_merging_is_left_to_the_orchestrator():
         orchestrator=ORCHESTRATOR, mode=OrchestrationMode.AUTONOMOUS
     )
 
-    assert not set(MERGE_DECISIONS) & set(delegation.reserved_decisions)
-    assert delegation.orchestrator_decisions == MERGE_DECISIONS
+    assert not set(merge_decisions()) & set(delegation.reserved_decisions)
+    assert delegation.orchestrator_decisions == merge_decisions()
 
 
 @pytest.mark.parametrize(
     "decision",
-    [decision for decision in ReservedDecision if decision not in MERGE_DECISIONS],
+    [decision for decision in ReservedDecision if decision not in merge_decisions()],
     ids=str,
 )
 @pytest.mark.parametrize(
