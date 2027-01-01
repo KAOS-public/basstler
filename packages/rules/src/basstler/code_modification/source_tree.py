@@ -10,6 +10,8 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from basstler.git.commit_tree import CommitTree
+
 # %% the tree
 
 
@@ -41,6 +43,21 @@ class SourceTree:
             files={path: (root / path).read_bytes() for path in paths},
             executable=frozenset(
                 path for path in paths if (root / path).stat().st_mode & stat.S_IXUSR
+            ),
+        )
+
+    @classmethod
+    def from_commit(cls, *, tree: CommitTree) -> SourceTree:
+        """
+        :param tree: A commit's files.
+        :return: The tree of every file the commit holds.
+        :raises GitCommandFailed: If git cannot read the commit.
+        """
+        files = tree.committed_files
+        return cls(
+            files={Path(path): file.content for path, file in files.items()},
+            executable=frozenset(
+                Path(path) for path, file in files.items() if file.is_executable
             ),
         )
 
@@ -81,6 +98,17 @@ class SourceTree:
             files={**files, **added},
             executable=(self.executable - removed_paths) | frozenset(executable),
         )
+
+    def changed_paths(self, *, changed: SourceTree) -> set[Path]:
+        """
+        :param changed: This tree changed.
+        :return: The files added, removed or given other content.
+        """
+        return {
+            path
+            for path in self.files.keys() | changed.files.keys()
+            if self.files.get(path) != changed.files.get(path)
+        }
 
     def write(self, *, root: Path, previous: SourceTree) -> None:
         """

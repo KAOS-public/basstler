@@ -23,12 +23,12 @@ from basstler.plan_site.plan_page import PlanPage
 from basstler.plan_site.workflows import PlanSiteSecret
 from basstler.stack.promotability import PromotionBlocker
 
-from basstler_testing.constants.site import SitePlan, SiteSampleText
+from basstler_testing.constants.site import SitePlan
 from basstler_testing.github.pull_request_api import rate_limited, refusal
 from basstler_testing.plan.first_plan import ELSEWHERE_PULL_REQUEST
 from basstler_testing.recorded_pull_requests import RecordedPullRequestSource
 
-from .plan_page_builders import item
+from .plan_page_builders import SampleSiteAssets, item
 from .test_plan_page_promotion import (
     FORK,
     LINEAGE,
@@ -81,7 +81,7 @@ def item_on_an_unreadable_repository(
         data=PlanSource.from_directory(directory=SitePlan.FIRST.directory).manifest
     )
     PlanPage(
-        stylesheet_url=SiteSampleText.SITE_URL,
+        site_assets=SampleSiteAssets.SAMPLE_SITE.value,
         plan=plan,
         roadmap_text="",
         live_pull_requests=LivePullRequests(

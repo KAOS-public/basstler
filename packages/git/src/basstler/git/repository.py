@@ -4,12 +4,14 @@ A git repository, the owner every branch belongs to.
 
 from __future__ import annotations
 
-from abc import ABC, abstractmethod
+from abc import abstractmethod
+
+from krrood.patterns.interface import Interface
 
 # %% the repository
 
 
-class GitRepository(ABC):
+class GitRepository(Interface):
     """
     A git repository, which every branch belongs to.
     """

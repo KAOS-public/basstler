@@ -13,6 +13,8 @@ from pathlib import Path
 
 import pytest
 
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand, WorktreeAction
 from basstler.locations import PluginLocation, ProjectLocation, WorktreeStateLocation
 from basstler.playbook.hook_event import HookEvent
 from basstler.text_file import TextFile
@@ -102,7 +104,9 @@ def state_path(repository: ScratchRepository, location: WorktreeStateLocation) -
     :param location: What session-start.sh keeps in the project's git directory.
     :return: Where that is, as git names it.
     """
-    git_directory = repository.run_git("rev-parse", "--absolute-git-dir").stdout.strip()
+    git_directory = repository.run_git(
+        GitSubcommand.REVISION_PARSE, GitOption.ABSOLUTE_GIT_DIRECTORY
+    ).stdout.strip()
     return Path(git_directory) / location
 
 
@@ -170,6 +174,31 @@ def test_a_copy_of_an_edited_file_is_kept_and_named(
     )
 
 
+def test_the_summary_says_which_branch_the_copied_progress_is_for(
+    session_repository: ScratchRepository,
+):
+    """
+    After a change of branch the copy holds the progress of the branch before, which
+    must not be put into the new one's section.
+    """
+    start_session(session_repository)
+    edited = TextFile(path=local_instructions(session_repository))
+    edited.write(
+        text=written_into(ClaudeLocalSection.PULL_REQUEST_PROGRESS)(edited.read())
+    )
+    session_repository.run_git(
+        GitSubcommand.SWITCH, GitOption.CREATE, "next-work-branch"
+    )
+
+    output = start_session(session_repository)
+
+    (copy,) = kept_copies(session_repository)
+    assert f"for branch '{ScratchBranch.WORK}'" in TextFile(path=copy).read()
+    assert "the branch the copy names" in summary_value(
+        output, SummaryLine.UNSAVED_EDITS
+    )
+
+
 def test_a_file_no_session_start_wrote_is_copied(session_repository: ScratchRepository):
     """
     Notes written by hand before the first session start are nowhere else.
@@ -213,7 +242,9 @@ def test_the_copy_of_a_linked_worktree_is_its_own(
     """
     start_session(session_repository)
     worktree = session_repository.project_root.parent / "worktree"
-    session_repository.run_git("worktree", "add", "--quiet", str(worktree))
+    session_repository.run_git(
+        GitSubcommand.WORKTREE, WorktreeAction.ADD, GitOption.QUIET, str(worktree)
+    )
     linked = replace(session_repository, project_root=worktree)
     TextFile(path=local_instructions(linked)).write(text=EDIT)
 

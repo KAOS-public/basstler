@@ -7,6 +7,7 @@ from __future__ import annotations
 import functools
 import importlib.metadata
 import json
+from dataclasses import dataclass
 from enum import StrEnum
 
 from basstler.class_property import classproperty
@@ -76,6 +77,7 @@ class BasstlerWorkflowInput(StrEnum):
     """
 
 
+@dataclass(frozen=True, kw_only=True)
 class BasstlerProject:
     """
     Where basstler is developed and released.

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import sys
 import tempfile
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from dataclasses import dataclass
 from enum import StrEnum
 from functools import cached_property
@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Annotated
 
 from cyclopts import App, Parameter
+from krrood.patterns.interface import Interface
 
 from basstler.command_line import plan_item_selection
 from basstler.plan.check_dependency_readiness import DependencyReadiness
@@ -44,7 +45,7 @@ This module's logger, which is also what its command prints through.
 # %% choosing the item
 
 
-class ItemSelection(ABC):
+class ItemSelection(Interface):
     """
     Which of a plan's items to brief.
     """

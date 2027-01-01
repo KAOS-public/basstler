@@ -10,6 +10,7 @@ from pathlib import Path, PurePosixPath
 import pytest
 import rustworkx
 
+from basstler.bash import LocatedProgram
 from basstler.exceptions import (
     InconsistentPackageMap,
     PackageMapInconsistency,
@@ -279,7 +280,7 @@ def test_a_cycle_within_a_layer_is_refused():
                 DistributionDeclaration(
                     distribution=Distribution.GIT,
                     layer=Layer.LOCAL_TOOLS,
-                    modules=("git",),
+                    modules=(LocatedProgram.GIT,),
                     dependencies=(Distribution.RULES,),
                 ),
                 DistributionDeclaration(
@@ -304,7 +305,7 @@ def test_a_dependency_on_an_undeclared_distribution_is_refused():
                 DistributionDeclaration(
                     distribution=Distribution.GIT,
                     layer=Layer.LOCAL_TOOLS,
-                    modules=("git",),
+                    modules=(LocatedProgram.GIT,),
                     dependencies=(Distribution.CORE,),
                 ),
             )

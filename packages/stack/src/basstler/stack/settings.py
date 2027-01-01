@@ -12,13 +12,14 @@ from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 
+from basstler.git.revision import UnresolvedRevision
 from basstler.github.repository import HasRepository, Repository
 from basstler.github.stack_configuration import (
     CommittedStackConfiguration,
     StackSetting,
 )
 from basstler.git.commands import GitCommandRunner
-from basstler.locations import PackageLocation, ProjectLocation
+from basstler.locations import PackageLocation, PluginLocation, ProjectLocation
 from basstler.git.personal_notes import PersonalNotesBranch
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.stack.checkout import CurrentCheckout
@@ -87,13 +88,24 @@ class LayeredStackSettings:
         """
         :return: The parsed contents of
             :attr:`ProjectLocation.PERSONAL_STACK_CONFIGURATION` on the personal-notes
-            branch, empty where the branch cannot be fetched or holds no such file.
+            branch, empty where there is no such file. Notes that cannot be read are
+            warned about.
         """
         branch = PersonalNotesBranch.from_clone(
             git=GitCommandRunner(working_directory=Path.cwd()), environment=os.environ
         )
-        if not self.has_fetched_notes and branch.fetch_if_present() is None:
-            return {}
+        if not self.has_fetched_notes:
+            fetch = branch.fetch_from_candidates()
+            if fetch.failure is not None:
+                logger.warning(
+                    "The personal notes could not be read, so the stack settings kept "
+                    "there are not applied. Run "
+                    f"{PluginLocation.SESSION_START_SCRIPT.path_under_exported_root}, which "
+                    "reads the notes or says how to reach them, then run this command "
+                    f"again. Git's answer: {fetch.failure.error_output}"
+                )
+            if fetch.remote is None:
+                return {}
         return tomllib.loads(
             branch.text_of(path=ProjectLocation.PERSONAL_STACK_CONFIGURATION) or ""
         )
@@ -464,16 +476,18 @@ class Configuration:
         return configuration.upstream_location
 
     @property
-    def upstream_base_reference(self) -> str:
+    def upstream_base_reference(self) -> UnresolvedRevision:
         """
         The upstream's base branch, as the checkout's tracking reference names it.
         """
-        return f"{self.upstream_remote}/{self.upstream_base}"
+        return UnresolvedRevision(
+            expression=f"{self.upstream_remote}/{self.upstream_base}"
+        )
 
-    def reference_on_fork(self, *, name: str) -> str:
+    def reference_on_fork(self, *, name: str) -> UnresolvedRevision:
         """:param name: A branch or parent name.
         :return: Its reference on the fork remote."""
-        return f"{self.fork_remote}/{name}"
+        return UnresolvedRevision(expression=f"{self.fork_remote}/{name}")
 
     def print_settings(self) -> None:
         """

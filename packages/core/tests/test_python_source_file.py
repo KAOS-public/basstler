@@ -7,6 +7,7 @@ from __future__ import annotations
 import ast
 import codecs
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -43,6 +44,20 @@ def test_a_loaded_module_is_named_after_its_file_and_left_unregistered():
     assert (module.__name__, module.__name__ in sys.modules) == (
         ProjectLocation.PLAYBOOK.stem,
         False,
+    )
+
+
+def test_a_file_is_run_once_however_often_it_is_loaded(tmp_path, monkeypatch):
+    """
+    Loading it again, by another spelling of its path, gives the same module.
+    """
+    playbook = PlaybookSnippet.EMPTY / ProjectLocation.PLAYBOOK
+    copied = PythonSourceFile(path=tmp_path / playbook.name)
+    copied.write(text=PythonSourceFile(path=playbook).read())
+    monkeypatch.chdir(tmp_path)
+
+    assert (
+        PythonSourceFile(path=Path(playbook.name)).load_module() is copied.load_module()
     )
 
 

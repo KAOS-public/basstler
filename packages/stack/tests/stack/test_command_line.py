@@ -12,7 +12,8 @@ import pytest
 import basstler.stack.__main__
 from basstler.environment import GitHubCredentialVariable
 from basstler.exit_codes import StackExitCode
-from basstler.git.command_options import GitOption
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.states import CombinedCheckState
 from basstler.locations import ProjectLocation
 from basstler.stack.__main__ import Command, CommandOption
@@ -353,12 +354,14 @@ def test_a_merge_git_cannot_try_is_unknown_for_the_reason_git_gives(
     What git says is shown without the session's token, here part of it.
     """
     monkeypatch.chdir(fork_checkout.git.working_directory)
-    fork_checkout.run_git("branch", StackBranch.FEATURE)
+    fork_checkout.run_git(GitSubcommand.BRANCH, StackBranch.FEATURE)
     fork_checkout.commit_on(
         branch=StackBranch.FEATURE, name="a-file", content="a change\n"
     )
     monkeypatch.setenv(GitHubCredentialVariable.GH_TOKEN, "unknown rev --write-tree")
-    refused = fork_checkout.git.attempt("merge-tree", GitOption.WRITE_TREE, "a", "b")
+    refused = fork_checkout.git.attempt(
+        GitSubcommand.MERGE_TREE, GitOption.WRITE_TREE, "a", "b"
+    )
 
     StackReport(stack=build([a_ready_branch_whose_checks_failed()])).print_check()
 

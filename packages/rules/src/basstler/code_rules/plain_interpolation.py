@@ -5,6 +5,8 @@ built from paths share.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 from libcst import matchers
 
 from basstler.class_property import classproperty
@@ -13,6 +15,7 @@ from basstler.code_modification.patterns import CodePattern
 # %% the pattern
 
 
+@dataclass(frozen=True, kw_only=True)
 class PlainInterpolation(CodePattern):
     """
     An f-string field interpolating a value as it is, unconverted and unformatted.

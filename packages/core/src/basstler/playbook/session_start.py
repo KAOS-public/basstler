@@ -2,7 +2,8 @@
 What runs when a session starts: the playbook's session-start steps, each answering one
 row of the session start's summary.
 
-Usage:
+Usage::
+
     "${BASSTLER_PYTHON}" -m basstler.playbook.session_start
 """
 

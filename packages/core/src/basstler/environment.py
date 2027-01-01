@@ -126,6 +126,50 @@ class GitBashVariable(EnvironmentVariable):
     """
 
 
+class GitCheckoutVariable(EnvironmentVariable):
+    """
+    What git sets for the commands it starts, a hook or an alias, to name the checkout
+    it was itself run in.
+    """
+
+    DIRECTORY = "GIT_DIR"
+    """
+    The git directory to use, in place of the one found from the current directory.
+    """
+
+    COMMON_DIRECTORY = "GIT_COMMON_DIR"
+    """
+    The git directory a repository's worktrees share, in place of the one
+    :attr:`DIRECTORY` names.
+    """
+
+    WORK_TREE = "GIT_WORK_TREE"
+    """
+    The directory whose files git works on, in place of the one found from the current
+    directory.
+    """
+
+    INDEX_FILE = "GIT_INDEX_FILE"
+    """
+    The index git reads and writes, in place of the checkout's own.
+    """
+
+    @classmethod
+    def environment_in(cls, *, working_directory: Path) -> dict[str, str]:
+        """
+        :param working_directory: The directory a git command is run in.
+        :return: This process's variables for the command, these among them only where
+            it runs in the directory this process works in, which they are about.
+        """
+        variables = dict(os.environ)
+        if (
+            variables.keys().isdisjoint(cls)
+            or working_directory.resolve() == Path.cwd().resolve()
+        ):
+            return variables
+        return {name: value for name, value in variables.items() if name not in cls}
+
+
 class GitHubCredentialVariable(CredentialOrigin, EnvironmentVariable):
     """
     The variables a GitHub token is read from, in the order they are tried.

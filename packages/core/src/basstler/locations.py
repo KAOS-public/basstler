@@ -30,8 +30,8 @@ class PathEnumeration(Path, ReprEnum):
 
     def __hash__(self) -> int:
         """
-        Hash as the path does, so a member and its path are one key; the enumeration's own
-        hash would tell them apart.
+        Hash as the path does, so a member and its path are one key; the enumeration's
+        own hash would tell them apart.
         """
         return hash(self.value)
 
@@ -40,7 +40,8 @@ class PathEnumeration(Path, ReprEnum):
         The value of the Enum should be equal to an equivalent Path instance.
 
         :param value: A Path instance to compare.
-        :return: True if the value is equal to an equivalent Path instance, False otherwise.
+        :return: True if the value is equal to an equivalent Path instance, False
+            otherwise.
         """
         return self.value == value
 
@@ -170,6 +171,11 @@ class WorkspaceLocation(PathEnumeration):
     The fixtures the tests of every distribution share, relative to the root.
     """
 
+    CODE_RULES = PACKAGES / "rules" / PACKAGE_SOURCE / "code_rules" / "rules"
+    """
+    The modules listing the rules ``AGENTS.md`` is generated from, relative to the root.
+    """
+
     SUITE_ENVIRONMENTS = Path(".venv") / "suites"
     """
     The environments each suite of tests runs in, one per distribution.
@@ -178,6 +184,40 @@ class WorkspaceLocation(PathEnumeration):
     GIT_DIRECTORY = Path(".git")
     """
     Git's own records of the repository, relative to the root, which no change holds.
+    """
+
+
+class PythonProjectDeclaration(PathEnumeration):
+    """
+    A file any Python project may declare itself in, relative to the project's
+    directory; any one of them makes the directory a project's.
+    """
+
+    PYPROJECT = Path("pyproject.toml")
+    """
+    The project metadata modern build backends read.
+    """
+
+    SETUP_SCRIPT = Path("setup.py")
+    """
+    The script a setuptools project declares itself in.
+    """
+
+    SETUP_CONFIGURATION = Path("setup.cfg")
+    """
+    The configuration a setuptools project declares itself in.
+    """
+
+
+class PythonProjectLocation(PathEnumeration):
+    """
+    Where any Python project keeps its parts, relative to the project's directory.
+    """
+
+    SOURCES = Path("src")
+    """
+    The directory a project of the ``src`` layout keeps its importable packages in,
+    itself put on the import path.
     """
 
 
@@ -282,8 +322,9 @@ class RepositoryStateLocation(RepositoryStateFile):
     PERSONAL_SETTINGS_SYNC_STAMP = DIRECTORY / "personal-settings-sync-hash"
     """
     The hash of the personal settings last synced into, or saved out of, this clone's
-    local settings. The shell configuration's ``PERSONAL_SETTINGS_SYNC_STAMP`` spells
-    the same name.
+    local settings.
+
+    The shell configuration's ``PERSONAL_SETTINGS_SYNC_STAMP`` spells the same name.
     """
 
     NOTES_REPOSITORY_RECORD = DIRECTORY / "notes-repository"
@@ -377,14 +418,20 @@ class PluginLocation(PluginFile):
 
     ENTRY_POINT_SCRIPT = HOOKS / "basstler.sh"
     """
-    Runs one module of the package once the package is ready to run, saying in one
-    line why when it cannot be.
+    Runs one module of the package once the package is ready to run, saying in one line
+    why when it cannot be.
     """
 
     SESSION_START_SCRIPT = HOOKS / "session-start.sh"
     """
     The session-start hook: sets up the package's environment and loads the personal
     notes.
+    """
+
+    REPOSITORY_ATTACHED_SCRIPT = HOOKS / "repository-attached.sh"
+    """
+    The hook that runs :attr:`SESSION_START_SCRIPT` for a repository attached while the
+    session runs.
     """
 
     SESSION_START_MESSAGES_SCRIPT = HOOKS / "session-start-messages.sh"
@@ -400,8 +447,8 @@ class PluginLocation(PluginFile):
 
     PERSONAL_NOTES_SAVING_SCRIPT = HOOKS / "save-personal-notes.sh"
     """
-    Saves the personal notes in the project's local instructions back to the
-    personal-notes branch.
+    Saves the personal notes in the project's local instructions back to the personal-
+    notes branch.
     """
 
     PULL_REQUEST_PROGRESS_SAVING_SCRIPT = HOOKS / "save-pr-progress.sh"
@@ -542,6 +589,11 @@ class ProjectFile(PathEnumeration):
 class ProjectLocation(ProjectFile):
     """
     The files several distributions read, run or write in a project.
+    """
+
+    AGENTS_INSTRUCTIONS = Path("AGENTS.md")
+    """
+    The instructions agents read, generated from the project's code rules.
     """
 
     CLAUDE_CODE_DIRECTORY = Path(".claude")
@@ -717,8 +769,8 @@ class ClaudeCodeVariable(EnvironmentVariable):
 
     REMOTE = "CLAUDE_CODE_REMOTE"
     """
-    :attr:`~basstler.environment.EnvironmentFlag.TRUE` in a Claude Code cloud session, whose proxy answers GitHub's REST API but
-    not its GraphQL API.
+    :attr:`~basstler.environment.EnvironmentFlag.TRUE` in a Claude Code cloud session,
+    whose proxy answers GitHub's REST API but not its GraphQL API.
     """
 
     EFFORT = "CLAUDE_EFFORT"

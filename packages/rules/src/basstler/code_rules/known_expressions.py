@@ -26,6 +26,7 @@ from basstler.code_rules.posix_path_text import PARENT_ATTRIBUTE, PATH_METHODS
 # %% names bound out of sight
 
 
+@dataclass(frozen=True, kw_only=True)
 class NameTakenInPlace(CodePattern):
     """
     A name bound by a pattern of a ``match`` statement or by ``:=``, which is saved as
@@ -195,6 +196,7 @@ The full name of the class of a path that reads and writes files.
 """
 
 
+@dataclass(frozen=True, kw_only=True)
 class NewPath(CodePattern):
     """
     A call that makes a :class:`pathlib.Path` of no other path.
@@ -220,6 +222,7 @@ class NewPath(CodePattern):
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class PathOfPath(CodePattern):
     """
     An expression that gives a path where it starts from one, which is saved as
@@ -251,6 +254,7 @@ class PathOfPath(CodePattern):
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class PathAnnotation(CodePattern):
     """
     A parameter or variable said to be a :class:`pathlib.Path`.

@@ -14,6 +14,7 @@ from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandRunner
 from basstler.git.remote import Remote
 from basstler.git.remote_branch import RemoteBranch
+from basstler.git_subcommand import RemoteSubcommand
 from basstler.github.client import GitHubClient
 from basstler.github.issue import Issue
 from basstler.github.post import GitHubPost, PostSection
@@ -24,7 +25,7 @@ from basstler.plan.handover import PlanHandover
 from basstler.plan.handover_originals import OriginalPullRequest
 from basstler.render_common import TemplatePage
 from basstler.plan.locations import PlanHandoverLocation
-from basstler.git.command_options import GitOption
+from basstler.git_option import GitOption
 
 # %% what was continued
 
@@ -140,8 +141,8 @@ class UnderwayWork:
         there as a draft unless one is open already.
 
         :param original: An unmerged pull request on another repository.
-        :raises GitCommandFailed: If the receiver's repository has the original's branch
-            at a commit the copy does not descend from.
+        :raises GitCommandFailed: If either repository cannot be read, or the receiver's
+            has the original's branch at a commit the copy does not descend from.
         :return: The continuation.
         """
         repository = self.repository
@@ -185,23 +186,26 @@ class UnderwayWork:
         :param replace: Whether to push it where the receiver's repository has it
             already; it is pushed without force either way, so a branch that moved
             elsewhere there is never overwritten.
-        :raises GitCommandFailed: If the receiver's branch is at a commit the pushed one
-            does not descend from.
+        :raises GitCommandFailed: If either repository cannot be read, *branch* is gone
+            from its own, or the receiver's is at a commit it does not descend from.
         """
         if (
             not replace
             and RemoteBranch(
                 repository=Remote(git=self.git, location=self.remote), name=branch.name
-            ).exists()
+            )
+            .listing_attempt()
+            .raise_if_failed()
+            .output
         ):
             return
         fetched = RemoteBranch(
             repository=Remote(git=self.git, location=branch.repository.clone_url),
             name=branch.name,
         )
-        fetched.fetch()
+        fetched.fetch_listed()
         self.git.run(
-            "push",
+            RemoteSubcommand.PUSH,
             GitOption.QUIET,
             GitOption.END_OF_OPTIONS,
             self.remote,

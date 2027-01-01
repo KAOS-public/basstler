@@ -5,17 +5,25 @@ generating ``AGENTS.md`` from them.
 
 from __future__ import annotations
 
+from enum import StrEnum
 from pathlib import Path
+from typing import Annotated
 
-from cyclopts import App
+from cyclopts import App, Group, Parameter
 from cyclopts.types import ExistingPath
+from cyclopts.validators import MutuallyExclusive
 
 from basstler.code_modification.source_file import EditablePythonSourceFile
-from basstler.code_rules.checker import CheckerSuite, StagedLines
+from basstler.code_rules.checker import (
+    CheckerSuite,
+    LinesChangedSince,
+    StagedLines,
+)
 from basstler.code_rules.commands import CodeRulesCommand
 from basstler.code_rules.exceptions import FixDoesNotConvergeError
 from basstler.code_rules.fixes import SourceFixer
 from basstler.code_rules.instructions import AgentsInstructions
+from basstler.code_rules.locations import CodeRulesProjectLocation
 from basstler.code_rules.package_boundaries import (
     PackageAtCommit,
     PackageBoundaryChecker,
@@ -23,7 +31,7 @@ from basstler.code_rules.package_boundaries import (
 from basstler.code_rules.ruleset import ProjectFiles
 from basstler.exit_codes import ExitCode
 from basstler.git.commands import GitCommandRunner
-from basstler.code_rules.locations import CodeRulesProjectLocation
+from basstler.git.revision import UnresolvedRevision
 from basstler.standard_streams import StandardStreamHandler
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
@@ -32,13 +40,18 @@ This module's logger, which is also what its commands print through.
 """
 
 
-NO_LINE_CHECKED_MESSAGE = (
-    "No line was checked: stage the change, or give --all-lines with the Python or "
-    "pyproject.toml files to check."
-)
-"""
-What ``check`` prints when it found no line to check.
-"""
+class CheckNotice(StrEnum):
+    """
+    What ``check`` prints besides the violations it found.
+    """
+
+    NO_LINE_CHECKED = (
+        "No line was checked: stage the change, name the revision it started from with "
+        "--since, or give --all-lines with the Python or pyproject.toml files to check."
+    )
+    """
+    There was no line to check.
+    """
 
 
 class CodeRulesExitCode(ExitCode):
@@ -70,31 +83,48 @@ The ``code-rules`` command group.
 """
 
 
+checked_lines = Group("Checked lines", validator=MutuallyExclusive())
+"""
+Which lines of the files are checked, at most one choice of them.
+"""
+
+
 @code_rules_app.command(name=CodeRulesCommand.CHECK)
 def check(
-    paths: list[ExistingPath] | None = None, *, all_lines: bool = False
+    paths: tuple[ExistingPath, ...] = (),
+    *,
+    all_lines: Annotated[bool, Parameter(group=checked_lines)] = False,
+    since: Annotated[str | None, Parameter(group=checked_lines)] = None,
 ) -> CodeRulesExitCode:
     """
     Report the code in *paths* that breaks a rule a checker enforces and the project
-    holding it chose.
+    holding it chose. Files a project excludes are left out.
 
     :param paths: The Python files and ``pyproject.toml`` files to check, the files the
-        staged change touches when none are given.
+        checked change touches when none are given.
     :param all_lines: Check every line of each file, not only those the staged change
         touches; *paths* still decides which files are checked.
+    :param since: Check the lines the working tree changes since this git revision,
+        staged or not, instead of those the staged change touches.
     """
-    staged = StagedLines(git=GitCommandRunner(working_directory=Path.cwd()))
+    git = GitCommandRunner(working_directory=Path.cwd())
+    change = (
+        StagedLines(git=git)
+        if since is None
+        else LinesChangedSince(git=git, revision=UnresolvedRevision(expression=since))
+    )
     suites = {
         project: CheckerSuite(
-            checkers=project.code_rules.checkers, staged=None if all_lines else staged
+            checkers=project.code_rules.checkers,
+            changed_lines=None if all_lines else change,
         )
-        for project in ProjectFiles.group_by_project(paths=paths or staged.files)
+        for project in ProjectFiles.group_by_project(paths=paths or change.files)
     }
     if not any(
         suite.has_lines_to_check(paths=project.paths)
         for project, suite in suites.items()
     ):
-        logger.info(NO_LINE_CHECKED_MESSAGE)
+        logger.info(CheckNotice.NO_LINE_CHECKED)
     exit_code = CodeRulesExitCode.SUCCESS
     for project, suite in suites.items():
         violations = suite.violations(paths=project.paths)
@@ -108,7 +138,7 @@ def check(
 
 
 @code_rules_app.command(name=CodeRulesCommand.FIX)
-def fix(paths: list[Path] | None = None) -> CodeRulesExitCode:
+def fix(paths: tuple[Path, ...] = ()) -> CodeRulesExitCode:
     """
     Rewrite each file in *paths* that breaks a rule with a fix its project chose,
     applying the fix to every place that breaks it; a file whose fixes do not come to an
@@ -125,7 +155,7 @@ def fix(paths: list[Path] | None = None) -> CodeRulesExitCode:
                 EditablePythonSourceFile(path=path) for path in project.paths
             )
         }
-        for project in ProjectFiles.group_by_project(paths=paths or [])
+        for project in ProjectFiles.group_by_project(paths=paths)
     }
     exit_code = CodeRulesExitCode.SUCCESS
     for project, fixes_by_file in module_fixes.items():
@@ -152,17 +182,18 @@ def fix(paths: list[Path] | None = None) -> CodeRulesExitCode:
 
 
 @code_rules_app.command(name=CodeRulesCommand.NEW_CROSSINGS)
-def report_new_crossings(base_commit: str) -> CodeRulesExitCode:
+def report_new_crossings(base: str) -> CodeRulesExitCode:
     """
-    Report each boundary crossing of the package that *base_commit* does not have.
+    Report each boundary crossing of the package that *base* does not have.
 
     The base is read under the package map its own distributions declare, so a
     crossing only a change of a distribution's metadata creates is new as well; a module
     moved since keeps the base's crossings.
 
-    :param base_commit: The commit the checked out package is compared with.
+    :param base: The branch or commit the checked out package is compared with.
     """
     git = GitCommandRunner(working_directory=Path.cwd())
+    base_commit = git.commit_at(revision=UnresolvedRevision(expression=base))
     checker = PackageBoundaryChecker()
     with PackageAtCommit(
         git=git, commit=base_commit, workspace_root=checker.workspace.root
@@ -170,7 +201,7 @@ def report_new_crossings(base_commit: str) -> CodeRulesExitCode:
         if base_checker is None:
             logger.info(
                 "%s holds no workspace of distributions, so nothing is compared",
-                base_commit,
+                base,
             )
             return CodeRulesExitCode.SUCCESS
         base_crossings = base_checker.package_crossings()

@@ -171,15 +171,12 @@ class Catalogue[EntryType: CatalogueEntry](TypeBinding, ABC):
         :raises PrivateCommentsInPublicNotesError: See
             :meth:`ensure_evidence_may_be_kept`.
         """
-        if (
-            branch.git.commit_or_none(reference=FetchedBranchReference.PERSONAL_NOTES)
-            is None
-        ):
+        if branch.git.commit_or_none(revision=branch.fetched_revision) is None:
             raise NotesBranchNotFetchedError(
                 reference=FetchedBranchReference.PERSONAL_NOTES
             )
         text = branch.git.file_at(
-            commit=FetchedBranchReference.PERSONAL_NOTES,
+            revision=branch.fetched_revision,
             path=cls.catalogue_file,
         )
         if text is None:

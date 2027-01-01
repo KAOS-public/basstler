@@ -8,16 +8,18 @@ from __future__ import annotations
 import os
 import subprocess
 import tempfile
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path, PurePosixPath
 from typing import Any
 
 import yaml
 
 from basstler.bash import Bash
-from basstler.credential_redaction import CredentialRedaction
 from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandResult, GitCommandRunner
+from basstler.git.commit import GitCommit
+from basstler.git.revision import UnresolvedRevision
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
 from basstler.plan.locations import PlanPluginLocation
@@ -82,20 +84,10 @@ class ProjectCheckout:
         :return: The finished command, its output stripped of its trailing newlines
             alone, so a document it shows keeps its first lines.
         """
-        finished = subprocess.run(
-            ["git", *arguments],
-            cwd=self.project_root,
-            capture_output=True,
-            encoding="utf-8",
+        finished = GitCommandRunner(working_directory=self.project_root).attempt(
+            *arguments, strip_output=False
         )
-        return GitCommandResult(
-            arguments=arguments,
-            exit_status=finished.returncode,
-            output=finished.stdout.rstrip("\n"),
-            error_output=CredentialRedaction.from_environment().redacted(
-                text=finished.stderr.strip()
-            ),
-        )
+        return replace(finished, output=finished.output.rstrip("\n"))
 
     def run_git(self, *arguments: str) -> str:
         """
@@ -141,7 +133,10 @@ class ProjectCheckout:
         """
         return list(
             GitCommandRunner(working_directory=self.project_root).paths_at(
-                directory, commit=FetchedBranchReference.PERSONAL_NOTES
+                directory,
+                revision=UnresolvedRevision(
+                    expression=FetchedBranchReference.PERSONAL_NOTES
+                ),
             )
         )
 
@@ -162,7 +157,8 @@ class ProjectCheckout:
             manifest.parent.mkdir(parents=True)
             TextFile(path=manifest).write(
                 text=self.run_git(
-                    "show", FetchedBranchReference.PERSONAL_NOTES.file_at(path=path)
+                    GitSubcommand.SHOW,
+                    FetchedBranchReference.PERSONAL_NOTES.file_at(path=path),
                 )
                 + "\n"
             )
@@ -238,7 +234,7 @@ class PlanDocuments:
     The roadmap's raw markdown.
     """
 
-    read_at: str
+    read_at: GitCommit
     """
     The personal-notes commit both documents were read at.
     """
@@ -276,7 +272,8 @@ class PlanDocuments:
         for document in PlanDocument:
             path = document.path_within_notes_branch(plan_identifier=plan_identifier)
             shown = checkout.attempt_git(
-                "show", FetchedBranchReference.PERSONAL_NOTES.file_at(path=path)
+                GitSubcommand.SHOW,
+                FetchedBranchReference.PERSONAL_NOTES.file_at(path=path),
             )
             if not shown.succeeded:
                 raise UnknownPlanError(
@@ -287,8 +284,10 @@ class PlanDocuments:
             plan_identifier=plan_identifier,
             manifest_text=contents[PlanDocument.MANIFEST],
             roadmap_text=contents[PlanDocument.ROADMAP],
-            read_at=checkout.run_git(
-                "rev-parse", FetchedBranchReference.PERSONAL_NOTES
+            read_at=GitCommit(
+                object_hash=checkout.run_git(
+                    GitSubcommand.REVISION_PARSE, FetchedBranchReference.PERSONAL_NOTES
+                )
             ),
         )
 
@@ -450,7 +449,7 @@ class PlanSaveScript:
     The plan's id.
     """
 
-    read_at: str
+    read_at: GitCommit
     """
     The personal-notes commit the edits are made against; a plan that commit lacks is
     saved whole.
@@ -478,7 +477,7 @@ class PlanSaveScript:
                     PlanSavingOption.ROADMAP,
                     str(scratch / PlanDocument.ROADMAP.value),
                     PlanSavingOption.READ_AT,
-                    self.read_at,
+                    str(self.read_at),
                 ),
                 cwd=project_root,
                 capture_output=True,

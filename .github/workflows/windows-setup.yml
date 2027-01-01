@@ -8,6 +8,8 @@ on:
     paths:
       - ".github/workflows/windows-setup.yml"
       - "plugin/hooks/**"
+      # No step runs a document, and the Linux tests read them.
+      - "!plugin/hooks/*.md"
       - "packages/notes/src/basstler/setup/**"
       - "packages/core/src/basstler/bash.py"
       - "packages/core/src/basstler/plugin_root.py"

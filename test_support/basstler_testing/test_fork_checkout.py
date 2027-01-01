@@ -10,8 +10,17 @@ from pathlib import Path
 
 import pytest
 
+from basstler.git.commands import GitCommandRunner
 from basstler.git.environment import GitVariable
+from basstler.git_configuration import GitConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git_subcommand import (
+    GitSubcommand,
+    RemoteAction,
+    RemoteSubcommand,
+)
 from basstler.text_file import TextFile
+from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.constants.stack import RemoteName
 from basstler_testing.fork_checkout import (
     UPSTREAM_BASE,
@@ -44,12 +53,38 @@ def copy(original: ForkCheckout, tmp_path: Path) -> ForkCheckout:
     return original.copy_into(parent_directory=tmp_path / "copy")
 
 
+def test_git_maintains_none_of_the_repositories(
+    original: ForkCheckout, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    Maintenance goes on in the background after a command ends, and would delete files
+    while a copy is made.
+    """
+    monkeypatch.setenv(
+        GitVariable.GLOBAL_CONFIGURATION,
+        DatasetLocation.SIGNING_WITH_UPKEEP_GIT_SETTINGS.value.as_posix(),
+    )
+
+    assert [
+        GitCommandRunner(working_directory=repository).run(
+            GitSubcommand.CONFIGURATION,
+            GitOption.GET,
+            GitConfigurationKey.AUTOMATIC_MAINTENANCE,
+        )
+        for repository in (
+            original.project_root,
+            original.fork_path,
+            original.upstream_path,
+        )
+    ] == ["false", "false", "false"]
+
+
 def test_a_copys_remotes_are_its_own_repositories(copy: ForkCheckout):
     """
     The copy addresses the two bare repositories copied with it.
     """
     assert [
-        copy.run_git("remote", "get-url", remote)
+        copy.run_git(GitSubcommand.REMOTE, RemoteAction.GET_URL, remote)
         for remote in (RemoteName.ORIGIN, RemoteName.UPSTREAM)
     ] == [copy.fork_path.as_uri(), copy.upstream_path.as_uri()]
 
@@ -80,9 +115,11 @@ def test_publishing_from_a_copy_leaves_the_original_as_it_was(
     """
     Every test may push and commit in its own copy.
     """
-    published = original.run_git("ls-remote", RemoteName.ORIGIN)
+    published = original.run_git(RemoteSubcommand.LIST_REMOTE, RemoteName.ORIGIN)
 
     commit = copy.branch_from(name="a-branch", start_point=UPSTREAM_BASE)
 
-    assert commit in copy.run_git("ls-remote", RemoteName.ORIGIN)
-    assert original.run_git("ls-remote", RemoteName.ORIGIN) == published
+    assert str(commit) in copy.run_git(RemoteSubcommand.LIST_REMOTE, RemoteName.ORIGIN)
+    assert (
+        original.run_git(RemoteSubcommand.LIST_REMOTE, RemoteName.ORIGIN) == published
+    )

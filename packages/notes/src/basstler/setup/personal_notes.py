@@ -26,6 +26,7 @@ from basstler.environment import GitHubCredentialVariable
 from basstler.exceptions import MalformedEmailAddressError
 from basstler.exit_codes import CommandFailure, PersonalNotesSetupExitCode
 from basstler.git.commands import GitCommandRunner, TransientGitSetting
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.client import GitHubRestClient
 from basstler.github.permission_level import PermissionLevel
 from basstler.github.repository_access import GitHubRepository
@@ -395,7 +396,9 @@ class PersonalNotesSetup:
         :raises GitCommandFailed: If git would not write it.
         """
         GitCommandRunner(working_directory=self.project_root).run(
-            "config", PersonalNotesSetting.REMOTE.git_config_key, self.request.remote
+            GitSubcommand.CONFIGURATION,
+            PersonalNotesSetting.REMOTE.git_config_key,
+            self.request.remote,
         )
         logger.info(
             CredentialRedaction.from_environment().redacted(

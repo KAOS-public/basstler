@@ -43,7 +43,20 @@ When the notes live in another repository than the checkout's, a cloud session r
 
 - For every pull request you create, keep the PR-progress section of `CLAUDE.local.md` (the block between the `BEGIN-PR-PROGRESS` and `END-PR-PROGRESS` markers, which the session start fills) current as three short lists - Plan, Done, Next. Start it with a short plan as soon as real work on the pull request begins, replace finished steps rather than accumulating them, and update it whenever the plan or your task list changes and before ending a turn that changed either.
 - Run `"${BASSTLER_PLUGIN_ROOT}/hooks/save-pr-progress.sh"` whenever it changes.
+- The section belongs to the branch the comment above it names, and is saved for no other. So before you edit it, open `CLAUDE.local.md`: the comment must name the branch checked out. Where it names the old name of a branch you renamed, save first, which keeps the progress under the new name. Where it names another branch, or there is no section, run `"${BASSTLER_PLUGIN_ROOT}/hooks/session-start.sh"`, which writes the section with what is saved for that branch, and edit it only once the comment names it.
+- While no branch is checked out, as during a rebase or a bisect, do not run `session-start.sh`, which would leave the section out. If all of the section is for the branch the comment names, save it with `--branch <that branch>`; otherwise save once a branch is checked out again. Before you check out a branch, finish what `git status` says is under way, such as a merge or a rebase: a checkout can undo it.
+- Save what you changed before you change branch or remove a worktree.
+- For a branch in a git worktree of its own, do all of this from inside that worktree: it gets a `CLAUDE.local.md` of its own. In every command, change into it and run `export CLAUDE_PROJECT_DIR="$(git rev-parse --show-toplevel)"` before the script, which otherwise may work on the project's root and its branch. Never save progress from another file with `--source`: a later save of the section would replace it.
 - Never write it into a file tracked on the pull request's branch: it lives on the personal-notes branch and is never merged.
+
+## An orchestrator's work can be continued by another session
+
+A session that starts, steers or lands the work of other sessions, or runs a plan, is an orchestrator. Another session, perhaps on another account, must be able to go on where it stops, and can read neither its conversation nor its files:
+
+- Its plan is a persistent plan (`/plan-create`, `"${BASSTLER_PLUGIN_ROOT}/hooks/save-plan.sh"`), and its progress is the status and notes of the plan's items and each branch's PR progress. Save them whenever an item starts, ends or is blocked, when the user decides or answers something (in their words, with the date), and before ending a turn that changed any of it.
+- Write down what the next session needs: each branch with the commit that was tested and its result, the next step, the sessions at work with what each was asked, and the questions still open.
+- Commit and push unfinished code to its own branch, and say that it is unfinished. What is only in a session's container is not saved.
+- Never save a secret, and never write anything of a private repository into a public one.
 
 ## An approved plan that spans several pull requests becomes a persistent plan, and the session stops there
 

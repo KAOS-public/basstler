@@ -121,7 +121,7 @@ basstler plan-handover remove <plan-id> [<plan-id>...]
 ```
 
 It removes the plans and their items' progress notes, and prints the git command that
-brings them back. The plans they depend on stay
+brings them back, with the repository and branch to run it on. The plans they depend on stay
 unless you name them too. A plan that another of your plans
 depends on is refused, naming the items that depend on it, until those dependencies are
 dropped or that plan is removed with it.
