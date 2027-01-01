@@ -14,4 +14,4 @@ choices:
     effort: medium
   open-ended:
     model: opus
-    effort: high
+    effort: medium
