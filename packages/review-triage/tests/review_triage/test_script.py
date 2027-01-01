@@ -22,7 +22,14 @@ from basstler.git.revision import UnresolvedRevision
 from basstler.git_configuration import GitConfigurationKey
 from basstler.git_option import GitOption
 from basstler.git_subcommand import GitSubcommand, RemoteAction
+from basstler.github.basstler_project import BasstlerProject
 from basstler.locations import PathEnumeration, WorkspaceLocation
+from basstler.regular_expression import (
+    CharacterClass,
+    CharacterRange,
+    CharacterSet,
+    RegularExpression,
+)
 from basstler.repository_address import NetworkScheme
 from basstler_testing.constants.environment import (
     FileMode,
@@ -190,6 +197,30 @@ def installed_triage(tmp_path: Path) -> InstalledTriage:
     :return: A home with basstler taken as installed.
     """
     return InstalledTriage.create(parent=tmp_path)
+
+
+# %% where it installs basstler from
+
+
+def test_every_address_of_basstler_the_script_gives_is_its_current_one():
+    """
+    The one it installs from by default, and those its header tells a user.
+    """
+    name_character = CharacterSet.any_of(CharacterClass.WORD_CHARACTER, "-")
+    basstler_in_an_account = RegularExpression.sequence(
+        RegularExpression.negative_lookbehind(
+            piece=CharacterSet.any_of(CharacterClass.WORD_CHARACTER, "-", ".", "$")
+        ),
+        CharacterSet.any_of(CharacterRange.ASCII_ALPHANUMERIC, "-").one_or_more(),
+        "/",
+        BasstlerProject.name,
+        RegularExpression.negative_lookahead(piece=name_character),
+    )
+    script = TextFile(path=RepositoryLocation.REVIEW_TRIAGE_SCRIPT).read()
+
+    assert set(basstler_in_an_account.compiled().findall(script)) == {
+        BasstlerProject.repository.full_name
+    }
 
 
 # %% naming the pull request
