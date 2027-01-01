@@ -432,6 +432,29 @@ def test_every_session_loads_the_session_rules(
     )
 
 
+class RepositoryRuleFile(StrEnum):
+    """
+    A file a repository states its rules in that no location of basstler's names.
+    """
+
+    CONTRIBUTING = "CONTRIBUTING.md"
+    """
+    How to contribute to the repository.
+    """
+
+
+def test_the_session_rules_say_where_a_repository_states_its_commit_rules():
+    """
+    Those rules hold against a reminder or hook asking for what they forbid.
+    """
+    rules = TextFile(
+        path=RepositoryLocation.HOOKS / PluginLocation.SESSION_RULES.name
+    ).read()
+
+    assert ProjectLocation.AGENTS_INSTRUCTIONS.as_posix() in rules
+    assert RepositoryRuleFile.CONTRIBUTING in rules
+
+
 def test_a_session_with_no_personal_notes_still_loads_the_session_rules(
     session_start_repository: ScratchRepository,
 ):

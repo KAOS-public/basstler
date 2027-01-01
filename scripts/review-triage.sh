@@ -11,7 +11,7 @@
 #   review-triage.sh <owner>/<name> [<pull request number>] [--mark-viewed] [--verbose] [-- <option>...]
 #
 #   or, without downloading it first:
-#   curl -fsSL https://raw.githubusercontent.com/KAOS-repositories/basstler/main/scripts/review-triage.sh \
+#   curl -fsSL https://raw.githubusercontent.com/KAOS-public/basstler/main/scripts/review-triage.sh \
 #       | bash -s -- https://github.com/<owner>/<name>/pull/<number> --mark-viewed -- --from-merge-base
 #
 #   To run an unmerged basstler branch, put its name in place of main in the URL and
@@ -33,7 +33,7 @@
 #   GH_TOKEN or GITHUB_TOKEN  the GitHub credential; `gh auth token` when neither is set
 #   BASSTLER_REF              the basstler branch, tag or commit to run (default: main)
 #   BASSTLER_REPOSITORY       the basstler repository to install it from, such as a fork
-#                             (default: KAOS-repositories/basstler on GitHub)
+#                             (default: KAOS-public/basstler on GitHub)
 #   BASSTLER_HOME             where the environment and clones are kept
 #                             (default: ~/.cache/basstler-review-triage)
 #   BASSTLER_GIT_PROTOCOL     ssh or https, how git reaches the repository to push the
@@ -41,7 +41,7 @@
 #                             over https git authenticates with the GitHub credential
 set -euo pipefail
 
-readonly basstler_repository="${BASSTLER_REPOSITORY:-https://github.com/KAOS-repositories/basstler}"
+readonly basstler_repository="${BASSTLER_REPOSITORY:-https://github.com/KAOS-public/basstler}"
 readonly minimum_python="3.12"
 
 fail() {
