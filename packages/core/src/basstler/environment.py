@@ -233,6 +233,11 @@ class GitHubActionsVariable(GitHubActionsRunnerVariable):
     :attr:`EnvironmentFlag.TRUE` in every step GitHub Actions runs.
     """
 
+    REPOSITORY_OWNER = "GITHUB_REPOSITORY_OWNER"
+    """
+    The owner of the repository the workflow runs in.
+    """
+
     STEP_SUMMARY = "GITHUB_STEP_SUMMARY"
     """
     The file a step appends its Markdown job summary to.

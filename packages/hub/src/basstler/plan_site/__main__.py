@@ -37,6 +37,7 @@ from typing import Any
 import yaml
 
 from basstler.class_property import classproperty
+from basstler.environment import GitHubActionsVariable
 
 from basstler.github.account import GitHubAccount
 from basstler.github.client import GitHubRestClient, ResponseStore
@@ -685,9 +686,18 @@ class HubSite(SiteSection[SiteSummary]):
     @cached_property
     def builder(self) -> GitHubAccount | None:
         """
-        The account the site is read from GitHub with, ``None`` when it is unknown.
+        The person the site is built for: the account it reads GitHub with, else, in
+        GitHub Actions, the person owning the repository it is published from.
         """
-        return self.pull_request_source.account()
+        account = self.pull_request_source.account()
+        owner = GitHubActionsVariable.REPOSITORY_OWNER.read()
+        if account is None and owner and GitHubActionsVariable.ACTIONS.is_true():
+            account = self.pull_request_source.personal_account(login=owner)
+        if account is None:
+            logger.warning(
+                "no issue counts as assigned to you: whom the site is for is unknown"
+            )
+        return account
 
     def build(self, *, output: Path) -> SiteSummary:
         """
