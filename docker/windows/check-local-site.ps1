@@ -34,6 +34,10 @@ function Uninstall-AndCheck {
     if ($LASTEXITCODE -eq 0) { throw "the Task Scheduler still knows $taskName" }
     if (Test-Path -LiteralPath $shortcut) { throw "a shortcut is left at $shortcut" }
     if (Test-SiteAnswers) { throw "a server still answers on port $Port" }
+    $again = python -m basstler.plan_site.local_commands uninstall-service | Out-String
+    Write-Output $again
+    if ($LASTEXITCODE -ne 0) { throw "a second uninstall-service failed with status $LASTEXITCODE" }
+    if ($again -notmatch 'nothing to remove') { throw "a second uninstall-service found something" }
     Write-Output "Uninstalled: no task, shortcut or server is left."
 }
 
@@ -42,7 +46,13 @@ schtasks /Query /TN $taskName
 if ($LASTEXITCODE -eq 0) { throw "$taskName is installed already; uninstall it first" }
 
 python -m basstler.plan_site.local_commands install-service --port $Port
-if ($LASTEXITCODE -ne 0) { throw "install-service failed with status $LASTEXITCODE" }
+if ($LASTEXITCODE -ne 0) {
+    $failure = "install-service failed with status $LASTEXITCODE"
+    # Said first, since the removal may fail too.
+    Write-Output "Failed: $failure"
+    Uninstall-AndCheck
+    throw $failure
+}
 
 schtasks /Query /TN $taskName /V /FO LIST
 if ($LASTEXITCODE -ne 0) { throw "the Task Scheduler does not know $taskName" }

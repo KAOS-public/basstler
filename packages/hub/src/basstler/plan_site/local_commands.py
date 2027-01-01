@@ -12,6 +12,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from datetime import timedelta
 from enum import Enum, StrEnum
+from itertools import pairwise
 from pathlib import Path
 from typing import Annotated
 
@@ -292,6 +293,18 @@ class ServeSettings:
             return cls()
         return cls.from_service_command(command=service.command)
 
+    @classmethod
+    def port_of_command(cls, *, command: ProgramCall | None) -> int:
+        """
+        :param command: A service's command, as installed or edited by hand since.
+        :return: The port it names, the default when it names none.
+        """
+        words = () if command is None else command.arguments
+        for option, value in pairwise(words):
+            if option == ServeOption.PORT and value.isdigit():
+                return int(value)
+        return cls.port
+
     def served_by(self, *, service: UserService) -> bool:
         """
         :return: Whether *service* runs now and serves :attr:`port`, so installing it
@@ -525,8 +538,15 @@ def uninstall_service() -> None:
     )
     has_files = any(file.is_file() for file in service.definition_files)
     if has_files or not service.is_known_unregistered():
+        port = settings.port_of_command(command=service.installed_command())
         service.uninstall()
-        logger.info("Removed the service.")
+        if LocalSiteServer.port_is_taken(port=port):
+            logger.warning(
+                f"Removed the service, but something still answers on port {port}. If "
+                "that is the plan site, restart the computer to end it."
+            )
+        else:
+            logger.info("Removed the service.")
     elif launcher.entry_path.is_file():
         logger.info(
             f"Removed the launcher {launcher.entry_path.as_posix()} alone: the files "

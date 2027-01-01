@@ -455,8 +455,8 @@ class SystemdUserService(UserService):
     @property
     def removal_by_hand(self) -> str:
         return (
-            "If the service never started, deleting "
-            f"{self.unit_path.as_posix()} removes it."
+            f"Or delete {self.unit_path.as_posix()}, restart the computer if the "
+            "service had started, and uninstall it again."
         )
 
     def ending_steps(self) -> tuple[ProgramCall, ...]:

@@ -247,6 +247,7 @@ def test_a_task_that_was_never_registered_can_be_uninstalled(
     A refused installation leaves its files, and no task for ``schtasks`` to delete.
     """
     refused_deletion[ScheduledTaskWord.QUERY] = ScheduledTaskExitCode.NO_SUCH_TASK
+    assert all(file.exists() for file in service.definition_files)
 
     service.uninstall()
 
@@ -265,10 +266,12 @@ def test_a_task_whose_deletion_is_refused_keeps_its_files(
     Whatever but "not found" the Task Scheduler answers, the task may still be there.
     """
     refused_deletion[ScheduledTaskWord.QUERY] = query_exit_code
+    assert all(file.exists() for file in service.definition_files)
 
-    with pytest.raises(UserServiceRemovalError, match="still registered.*verweigert"):
+    with pytest.raises(UserServiceRemovalError) as refused:
         service.uninstall()
 
+    assert refused.value.reason == "Zugriff verweigert"
     assert all(file.exists() for file in service.definition_files)
 
 
@@ -278,6 +281,8 @@ def test_a_refused_deletion_says_how_to_remove_the_task_not_its_files(
     """
     Without its files the task would still start at every login.
     """
+    assert service.definition_path.is_file()
+
     with pytest.raises(UserServiceRemovalError) as refused:
         service.uninstall()
 
@@ -310,6 +315,7 @@ def test_uninstalling_ends_the_running_server_before_deleting_its_task(
     """
     service.install()
     TextFile(path=schtasks_log).write(text="")
+    assert all(file.exists() for file in service.definition_files)
 
     service.uninstall()
 

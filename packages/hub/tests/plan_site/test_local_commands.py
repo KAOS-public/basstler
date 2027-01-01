@@ -4,9 +4,10 @@ Tests for the ``basstler plan-site`` commands' settings.
 
 from __future__ import annotations
 
-import socket
 from dataclasses import replace
 import subprocess
+import os
+import socket
 import sys
 import webbrowser
 from pathlib import Path
@@ -359,12 +360,14 @@ def test_uninstalling_the_service_removes_what_installing_it_added(
         [LocalSiteCommand.INSTALL_SERVICE, ServeOption.PORT, str(port)],
         result_action="return_value",
     )
-
-    plan_site_app([LocalSiteCommand.UNINSTALL_SERVICE], result_action="return_value")
-
     launcher = DesktopLauncher.from_current_user(
         url=LocalSiteServer.url_on_port(port=port)
     )
+    assert SystemdUserService.installed_for_current_user() is not None
+    assert launcher.entry_path.is_file()
+
+    plan_site_app([LocalSiteCommand.UNINSTALL_SERVICE], result_action="return_value")
+
     assert SystemdUserService.installed_for_current_user() is None
     assert not launcher.entry_path.exists()
 
@@ -414,6 +417,7 @@ def test_a_service_deleted_by_hand_leaves_no_launcher(
     The launcher goes, and the user is told that nothing was stopped.
     """
     launcher = DesktopLauncher.from_current_user(url="")
+    assert launcher.entry_path.is_file()
     installed_service.unit_path.unlink()
 
     uninstall_service()
@@ -434,6 +438,7 @@ def test_a_unit_edited_by_hand_can_be_uninstalled(
     unit = TextFile(path=installed_service.unit_path)
     edited = unit.read().replace("Environment=", 'Environment="A=1" ')
     unit.write(text=edited.replace(f'"{ServeOption.PORT}"', '"--unknown"'))
+    assert installed_service.unit_path.is_file()
 
     uninstall_service()
 
@@ -449,12 +454,48 @@ def test_only_what_is_left_is_named_as_left(
     """
     environment = ServiceEnvironment.from_current_user().directory
     environment.mkdir(parents=True)
+    assert installed_service.unit_path.is_file()
 
     uninstall_service()
 
     printed = capsys.readouterr().out
     assert environment.as_posix() in printed
     assert LocalBuildLocation.BUILDS.as_posix() not in printed
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_a_server_still_answering_after_the_removal_is_reported(
+    installed_service: SystemdUserService, capsys: pytest.CaptureFixture[str]
+):
+    """
+    A server nothing stopped, as one whose task was deleted by hand, keeps its port.
+    """
+    port = ServeSettings.from_installed_service().port
+    assert not LocalSiteServer.port_is_taken(port=port)
+    assert installed_service.unit_path.is_file()
+    with socket.create_server((LocalSiteServer.loopback_address, port)):
+        uninstall_service()
+
+    assert f"port {port}" in capsys.readouterr().err
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_the_builds_left_are_named(
+    installed_service: SystemdUserService, capsys: pytest.CaptureFixture[str]
+):
+    """
+    They hold private repositories' plans, so the user is told where they are.
+    """
+    builds = (
+        UserDirectoryVariable.CACHE_HOME.directory(environment=os.environ)
+        / LocalBuildLocation.BUILDS
+    )
+    builds.mkdir(parents=True, exist_ok=True)
+    assert builds.as_posix() not in capsys.readouterr().out
+
+    uninstall_service()
+
+    assert builds.as_posix() in capsys.readouterr().out
 
 
 # %% following the plugin's release
@@ -622,15 +663,17 @@ def test_uninstalling_on_windows_removes_the_logon_task_and_the_start_menu_short
     settings = ServeSettings(port=free_port())
     install_service(settings=settings)
     installed = LogonTaskService.installed_for_current_user()
+    shortcut = StartMenuShortcut.from_current_user(
+        url=LocalSiteServer.url_on_port(port=settings.port)
+    )
+    assert shortcut.entry_path.is_file()
+    assert all(file.is_file() for file in installed.definition_files)
 
     uninstall_service()
 
     assert TextFile(path=schtasks_log).read().splitlines()[-1] == (
         f"{ScheduledTaskWord.DELETE} {ScheduledTaskWord.TASK_NAME} "
         f"{installed.task_name} {ScheduledTaskWord.WITHOUT_ASKING}"
-    )
-    shortcut = StartMenuShortcut.from_current_user(
-        url=LocalSiteServer.url_on_port(port=settings.port)
     )
     assert not shortcut.entry_path.exists()
     assert not installed.definition_path.exists()
@@ -646,6 +689,7 @@ def test_a_logon_task_whose_files_are_gone_is_still_uninstalled(
     """
     install_service(settings=ServeSettings(port=free_port()))
     for file in LogonTaskService.installed_for_current_user().definition_files:
+        assert file.is_file()
         file.unlink()
 
     uninstall_service()

@@ -16,7 +16,7 @@ from basstler.plan_site.exceptions import (
     UserServiceInstallError,
     UserServiceRemovalError,
 )
-from basstler.plan_site.user_service import SystemdUserService
+from basstler.plan_site.user_service import SystemctlWord, SystemdUserService
 
 from basstler_testing.constants.environment import ServiceControllerStubVariable
 from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
@@ -195,11 +195,13 @@ def test_uninstalling_stops_the_service_for_good_and_removes_its_unit(
     The service is stopped now and no longer started at a login, and its unit is gone.
     """
     service.install()
+    assert service.installed_command() == service.command
 
     service.uninstall()
 
     assert TextFile(path=systemctl_log).read().splitlines()[-1] == (
-        f"--user disable --now {service.unit_name}"
+        f"{SystemctlWord.USER} {SystemctlWord.DISABLE} {SystemctlWord.NOW} "
+        f"{service.unit_name}"
     )
     assert service.installed_command() is None
 
@@ -213,6 +215,7 @@ def test_a_service_systemctl_refuses_to_stop_stays_installed(
     """
     service.install()
     monkeypatch.setenv(ServiceControllerStubVariable.EXIT_CODE, "1")
+    assert service.installed_command() == service.command
 
     with pytest.raises(UserServiceRemovalError):
         service.uninstall()
@@ -231,6 +234,7 @@ def test_a_unit_no_user_manager_can_remove_is_named(
     monkeypatch.setenv(ServiceControllerStubVariable.EXIT_CODE, "1")
     with pytest.raises(UserServiceInstallError):
         service.install()
+    assert service.unit_path.is_file()
 
     with pytest.raises(UserServiceRemovalError) as refused:
         service.uninstall()
@@ -246,6 +250,7 @@ def test_without_systemctl_a_service_is_not_uninstalled(
     """
     service.write_definition()
     monkeypatch.setenv(OperatingSystemVariable.EXECUTABLE_SEARCH_PATH, str(tmp_path))
+    assert service.installed_command() == service.command
 
     with pytest.raises(UserServiceRemovalError):
         service.uninstall()
