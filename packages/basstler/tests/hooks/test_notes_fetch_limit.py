@@ -6,7 +6,9 @@ stayed silent.
 from __future__ import annotations
 
 import random
+import shutil
 import sys
+from dataclasses import replace
 from datetime import timedelta
 from pathlib import Path
 from time import monotonic
@@ -57,6 +59,7 @@ from basstler_testing.silent_server import (
 )
 from basstler_testing.slow_remote import (
     SILENCE_PATIENCE,
+    PreparedUploadPack,
     SlowTransport,
     SlowUploadPack,
 )
@@ -734,20 +737,33 @@ def test_a_personal_limit_does_not_stop_a_remote_that_keeps_sending(
     """
     Not even one the remote stays below.
     """
-    upload_pack = SlowUploadPack(
+    upload_pack = PreparedUploadPack(
         repository=published_notes.notes_remote_path, bytes_before_silence=sys.maxsize
+    )
+    rehearsal = replace(
+        published_notes,
+        project_root=published_notes.project_root.with_name("rehearsal"),
     )
 
     with SlowTransport.HTTP.serve(
         upload_pack=upload_pack, reader=published_notes.git
     ) as address:
         configure_notes_remote(published_notes, address=address)
+        shutil.copytree(published_notes.project_root, rehearsal.project_root)
+        rehearsal.configuration_output(
+            command=ShellConfigurationFunction.FETCH_PERSONAL_NOTES_BRANCH
+        )
+        prepared = dict(upload_pack.answers)
+        started = monotonic()
         outcome = published_notes.configuration_output(
             command=LIMITED_FETCH_OUTCOME,
             **{GitVariable.HTTP_LOW_SPEED_LIMIT: "10000000"},
         )
+        elapsed = monotonic() - started
 
     assert outcome == "fetched\n"
+    assert upload_pack.answers == prepared
+    assert elapsed > 1
 
 
 def test_a_session_start_waits_for_notes_that_keep_arriving(
