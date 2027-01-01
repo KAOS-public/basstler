@@ -1756,7 +1756,7 @@ package_dependencies_report() {
 acquire_basstler_install_lock() {
   local waited=0 refused=0
   mkdir -p "${BASSTLER_INSTALL_LOCKS_DIRECTORY}" 2>/dev/null
-  until mkdir "${BASSTLER_INSTALL_LOCK}" 2>/dev/null; do
+  until mkdir "${BASSTLER_INSTALL_LOCK}" 2>/dev/null && claim_made_install_lock; do
     if [ ! -d "${BASSTLER_INSTALL_LOCK}" ]; then
       # Its holder may have released it in between, but not time after time.
       refused=$((refused + 1))
@@ -1784,6 +1784,15 @@ acquire_basstler_install_lock() {
     BASSTLER_PACKAGE_STATE=lock-unavailable
     return 1
   fi
+}
+
+# claim_made_install_lock: makes BASSTLER_INSTALL_MARKER in the lock mkdir said it made,
+# which only one process can: uutils' mkdir before 0.13, as on Ubuntu 26.04, also says so
+# of a directory another process made meanwhile. Fails where another process made the
+# marker or gave the lock back; where nobody can make it, writing to it fails next.
+claim_made_install_lock() {
+  (set -o noclobber; : > "${BASSTLER_INSTALL_MARKER}") 2>/dev/null && return
+  [ -d "${BASSTLER_INSTALL_LOCK}" ] && [ ! -e "${BASSTLER_INSTALL_MARKER}" ]
 }
 
 # basstler_install_lock_is_stale: whether whoever took the held lock is gone: the
