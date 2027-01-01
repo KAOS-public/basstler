@@ -186,14 +186,13 @@ items:
   difficulty: routine
   depends_on:
   - claim-derivation
-  - problems/problem-post
   status: not started
   recommended_model: sonnet
   kind: feature
   notes: >
-    The regression marker's problem reference links the claim to the problem's issue; the
-    failing base run is the click-through evidence the problems plan requires for proven, and
-    the passing head run for solved. The review graph's addresses link carries it.
+    The regression marker's problem reference (owner/repo#number) links the claim to the
+    problem's issue by its address, with no type behind it; the failing base run is the
+    click-through evidence that the problem is proven, the passing head run that it is solved. The review graph's addresses link carries it.
 - id: test-weakening
   size: L
   title: "Flag tests a pull request weakens, and judge the head with the base's copies of changed tests"
