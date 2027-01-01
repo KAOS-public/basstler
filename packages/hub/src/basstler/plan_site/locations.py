@@ -229,22 +229,6 @@ class SiteTemplate(PathEnumeration):
     """
 
 
-class SiteDirectory(PathEnumeration):
-    """
-    The directories of the site's pages showing what their address holds.
-    """
-
-    ARTIFACT_PAGE = Path("open")
-    """
-    Where the page linking an artifact is served.
-    """
-
-    COPY_PAGE = Path("copy")
-    """
-    Where the page showing a command to copy is served.
-    """
-
-
 class UserServiceLocation(PathEnumeration):
     """
     Where systemd reads a user's units from, relative to their configuration directory.

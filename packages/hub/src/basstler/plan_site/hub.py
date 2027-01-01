@@ -21,7 +21,6 @@ from datetime import datetime
 from enum import StrEnum
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
-from urllib.parse import quote
 
 import yaml
 
@@ -39,7 +38,7 @@ from basstler.git_subcommand import (
 from basstler.github.login_lending import GitHubLoginLendingRunner
 from basstler.github.repository import GitHubAddress, HasRepository, Repository
 from basstler.locations import ProjectLocation
-from basstler.plan_site.locations import SiteDirectory, SiteProjectLocation
+from basstler.plan_site.locations import SiteProjectLocation
 from basstler.plan.structure import Item
 from basstler.plan_site.exceptions import (
     MalformedHubEntryError,
@@ -139,14 +138,6 @@ class SiteAddress:
         :return: The address the hub opens on that tab from.
         """
         return f"{self.hub_url}#{tab}"
-
-    def copy_page_url(self, *, command: str) -> str:
-        """
-        :param command: The command to copy, whatever characters it holds.
-        :return: The address of the page showing it with a button copying it.
-        """
-        directory = SiteDirectory.COPY_PAGE.as_posix()
-        return f"{self.hub_url}{directory}/#{quote(command, safe='')}"
 
     def serves(self, *, page_url: str) -> bool:
         """

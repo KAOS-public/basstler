@@ -80,7 +80,7 @@ from basstler.plan_site.listed_repository_plans import ListedRepositoryPlans
 from basstler.plan_site.plan_page import PlanPage, RenderedPlanPage
 from basstler.plan_site.plan_page_header import PlanPageHeader
 from basstler.plan_site.published_plan_pages import PublishedPlanPages
-from basstler.plan_site.locations import SiteDirectory, SiteTemplate
+from basstler.plan_site.locations import SiteTemplate
 from basstler.plan_site.phone_widget import PhoneWidget, PhoneWidgetComposer
 from basstler.plan_site.publication_scope import (
     PublicationScope,
@@ -130,12 +130,12 @@ class SiteFile(PathEnumeration):
     The page a directory serves, for the hub, every index and every plan alike.
     """
 
-    ARTIFACT_PAGE = SiteDirectory.ARTIFACT_PAGE / "index.html"
+    ARTIFACT_PAGE = Path("open") / "index.html"
     """
     The :class:`~basstler.plan_site.artifact_page.ArtifactPage`, served at ``open/``.
     """
 
-    COPY_PAGE = SiteDirectory.COPY_PAGE / "index.html"
+    COPY_PAGE = Path("copy") / "index.html"
     """
     The :class:`~basstler.plan_site.copy_page.CopyPage`, served at ``copy/``.
     """

@@ -8,13 +8,12 @@ from __future__ import annotations
 import dataclasses
 import json
 from datetime import UTC, datetime
-from urllib.parse import quote, unquote, urlsplit
+from urllib.parse import urlsplit
 
 import pytest
 
 from basstler.github.repository import GitHubAddress
 from basstler.plan_site.hub import SiteAddress
-from basstler.plan_site.locations import SiteDirectory
 from basstler.plan_site.phone_widget import (
     PhoneWidgetComposer,
     TextLimit,
@@ -98,12 +97,21 @@ def plan_item(composer: PhoneWidgetComposer, issue: RecommendedTask) -> Recommen
     )
 
 
-def ranking(
-    *tasks: RecommendedTask, first_day: tuple[RecommendedTask, ...] | None = None
+def ranking(*tasks: RecommendedTask) -> Recommendations:
+    """
+    :param tasks: The ranked tasks.
+    :return: The ranking, whose diverse day holds every task and whose other day holds
+        them in reverse.
+    """
+    return ranking_with_day(tasks=tasks, diverse_day=tasks)
+
+
+def ranking_with_day(
+    *, tasks: tuple[RecommendedTask, ...], diverse_day: tuple[RecommendedTask, ...]
 ) -> Recommendations:
     """
     :param tasks: The ranked tasks.
-    :param first_day: The diverse day's tasks, ``None`` for every ranked one.
+    :param diverse_day: The diverse day's tasks.
     :return: The ranking, whose other day holds the tasks in reverse.
     """
     return Recommendations(
@@ -114,7 +122,7 @@ def ranking(
             DayQueue(
                 basis=DayQueueBasis.DIVERSE,
                 label="Diverse",
-                tasks=tasks if first_day is None else first_day,
+                tasks=diverse_day,
             ),
         ),
         maximum_point_budget_for_the_day=8,
@@ -143,10 +151,12 @@ def test_the_tasks_are_the_diverse_days_in_its_order(
     """
     The day's order is neither the ranking's nor the other day's.
     """
-    tasks = [
+    one, two, three = [
         dataclasses.replace(plan_item, title=title) for title in ("one", "two", "three")
     ]
-    recommendations = ranking(*tasks, first_day=(tasks[1], tasks[0], tasks[2]))
+    recommendations = ranking_with_day(
+        tasks=(one, two, three), diverse_day=(two, one, three)
+    )
 
     widget = composer.compose(recommendations=recommendations)
 
@@ -228,26 +238,7 @@ def test_a_plan_items_task_opens_its_card(
     )
 
 
-def test_a_task_without_a_page_on_the_site_opens_its_command_on_the_copy_page(
-    composer: PhoneWidgetComposer, issue: RecommendedTask, plan_item: RecommendedTask
-):
-    """
-    The fragment decodes to exactly the command.
-    """
-    command = "/plan-item-kickoff größe a#b?c&d=100% +%20 🌱"
-
-    [action] = only_task(
-        composer,
-        dataclasses.replace(plan_item, page_url=issue.page_url, command=command),
-    ).actions
-
-    page, _, fragment = action.url.partition("#")
-    assert page == f"{composer.address.hub_url}{SiteDirectory.COPY_PAGE.as_posix()}/"
-    assert unquote(fragment, errors="strict") == command
-    assert quote(fragment, safe="%") == fragment
-
-
-def test_a_task_with_neither_opens_the_hubs_recommended_tab(
+def test_a_task_without_a_page_on_the_site_opens_the_hubs_recommended_tab(
     composer: PhoneWidgetComposer, issue: RecommendedTask
 ):
     """
@@ -261,18 +252,23 @@ def test_a_task_with_neither_opens_the_hubs_recommended_tab(
     )
 
 
-def test_neither_github_nor_a_number_is_named(
+def test_no_button_opens_github(
     composer: PhoneWidgetComposer, issue: RecommendedTask, plan_item: RecommendedTask
 ):
     """
-    Both tasks' reasons name a number, and the issue's page is on GitHub.
+    The issue's own page is on GitHub, and it is the first thing ready to merge.
     """
-    widget = composer.compose(recommendations=ranking(issue, plan_item))
+    github = urlsplit(GitHubAddress.WEB).netloc
+    ready_issue = dataclasses.replace(issue, owner_step=OwnerStep.MERGE)
+    assert urlsplit(ready_issue.page_url).netloc == github
 
-    assert urlsplit(GitHubAddress.WEB).netloc not in json.dumps(widget.to_json())
-    assert [
-        task for task in widget.tasks if "#" in f"{task.title}{task.owner_step}"
-    ] == []
+    widget = composer.compose(recommendations=ranking(ready_issue, plan_item))
+
+    actions = [action for task in widget.tasks for action in task.actions]
+    addresses = [*actions, *widget.insight.actions, widget.see_all, widget.home]
+    assert {urlsplit(link.url).netloc for link in addresses} == {
+        urlsplit(composer.address.hub_url).netloc
+    }
 
 
 # %% what is said beside the tasks
@@ -304,7 +300,9 @@ def test_the_insight_counts_what_is_ready_to_merge_beyond_the_day(
     The day holds none of the two ready tasks; the first ranked of them is the tip.
     """
     second = dataclasses.replace(plan_item, title="ranked later")
-    recommendations = ranking(issue, plan_item, second, first_day=(issue,))
+    recommendations = ranking_with_day(
+        tasks=(issue, plan_item, second), diverse_day=(issue,)
+    )
 
     insight = composer.compose(recommendations=recommendations).insight
 

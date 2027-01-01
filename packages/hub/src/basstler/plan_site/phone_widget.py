@@ -257,11 +257,8 @@ class PhoneWidgetComposer:
     def site_url_of(self, *, task: RecommendedTask) -> str:
         """
         :param task: A published task.
-        :return: Its own page if the site serves it, else the copy page holding its
-            command, else the whole ranking.
+        :return: Its own page if the site serves it, else the whole ranking.
         """
         if self.address.serves(page_url=task.page_url):
             return task.page_url
-        if task.command is not None:
-            return self.address.copy_page_url(command=task.command)
         return self.ranking_url
