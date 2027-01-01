@@ -6,8 +6,11 @@ that separates their parts with ``\\`` on Windows.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 
+import libcst
+
+from basstler import locations, text_file
 from basstler.code_rules.checker import CheckerSuite, CodeRuleViolation
 from basstler.code_rules.posix_path_text import PosixPathTextChecker
 from basstler.text_file import TextFile
@@ -26,6 +29,44 @@ def test_text_that_is_no_known_path_is_not_reported():
         list(PosixPathTextChecker().violations(path=PosixPathTextSnippet.OTHER_TEXT))
         == []
     )
+
+
+# %% the modules read
+
+
+def test_only_the_modules_an_asked_name_leads_to_are_parsed(monkeypatch):
+    """
+    Telling whether a converted name is a path enumeration parses the module it comes
+    from, and no other module the checked file imports.
+    """
+    parsed_sources = []
+    parse_module = libcst.parse_module
+
+    def record_parse(source: str) -> libcst.Module:
+        """
+        Parse *source* and remember it.
+        """
+        parsed_sources.append(source)
+        return parse_module(source)
+
+    snippet, enumerations, unasked = (
+        TextFile(path=Path(path)).read()
+        for path in (
+            PosixPathTextSnippet.IMPORTED_PATH,
+            locations.__file__,
+            text_file.__file__,
+        )
+    )
+    checker = PosixPathTextChecker()
+    assert parsed_sources == []
+
+    with monkeypatch.context() as patched:
+        patched.setattr(libcst, "parse_module", record_parse)
+        violations = list(checker.violations(path=PosixPathTextSnippet.IMPORTED_PATH))
+
+    assert len(violations) == 1
+    assert unasked not in parsed_sources
+    assert parsed_sources == [snippet, enumerations]
 
 
 # %% this repository

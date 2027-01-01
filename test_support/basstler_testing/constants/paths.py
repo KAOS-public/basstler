@@ -2571,6 +2571,11 @@ class PosixPathTextSnippet(PathEnumeration):
     already written as POSIX text.
     """
 
+    IMPORTED_PATH = DIRECTORY / "imported-path.py"
+    """
+    One imported path turned into text, and an import no path's text depends on.
+    """
+
 
 class FileUriSnippet(PathEnumeration):
     """

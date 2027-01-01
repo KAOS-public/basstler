@@ -40,6 +40,19 @@ class RunCallWithArgument(CodePattern):
         )
 
 
+class AnyName(CodePattern):
+    """
+    A name.
+
+        >>> AnyName.sources_in(source="run(command)")
+        ['run', 'command']
+    """
+
+    @classproperty
+    def matcher(cls) -> matchers.Name:
+        return matchers.Name()
+
+
 def module() -> PositionedModule:
     """
     :return: The module of calls without arguments, with one, and with a trailing comma.
@@ -81,6 +94,33 @@ def test_an_occurrence_is_the_node_and_its_code_range():
 
     for occurrence in RunCallWithArgument.found_in(module=positioned):
         assert occurrence.location == positioned.positions[occurrence.node]
+
+
+def test_the_tree_is_walked_once_however_many_patterns_search_it(monkeypatch):
+    """
+    Every pattern searches the nodes one walk of the module collected.
+    """
+    walked = []
+    visit = libcst.Module.visit
+
+    def record_walk(tree: libcst.Module, visitor: libcst.CSTVisitor) -> libcst.Module:
+        """
+        Walk *tree* and remember it.
+        """
+        walked.append(tree)
+        return visit(tree, visitor)
+
+    positioned = module()
+    positions = positioned.positions
+    monkeypatch.setattr(libcst.Module, "visit", record_walk)
+    assert walked == []
+
+    calls = RunCallWithArgument.nodes_in(module=positioned)
+    names = AnyName.nodes_in(module=positioned)
+
+    assert len(calls) == 2
+    assert all(node in positions for node in (*calls, *names))
+    assert walked == [positioned.module]
 
 
 # %% matching

@@ -81,9 +81,12 @@ class CodePattern(ABC):
         :return: Every node of *module* with the shape of the pattern, in the order of
             the source.
         """
-        return matchers.findall(
-            module.module, cls.matcher, metadata_resolver=module.metadata
-        )
+        matcher, metadata = cls.matcher, module.metadata
+        return [
+            node
+            for node in module.nodes
+            if matchers.matches(node, matcher, metadata_resolver=metadata)
+        ]
 
     @classmethod
     def found_in(cls, *, module: PositionedModule) -> Iterator[Occurrence]:
