@@ -256,7 +256,7 @@ class FixableChecker[SpecificationType: Specification](CodeRuleChecker, ABC):
             source_file=source_file
         ):
             return
-        module = PositionedModule(module=source_file.parse())
+        module = PositionedModule.from_source(source=source_file.read())
         fixable = [
             CodeRuleViolation(
                 path=path,

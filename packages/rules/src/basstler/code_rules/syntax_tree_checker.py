@@ -39,5 +39,5 @@ class SyntaxTreeChecker(CodeRuleChecker, ABC):
         if not self.may_be_broken_in(source_file=source_file):
             return
         yield from self.violations_of_module(
-            path=path, module=PositionedModule(module=source_file.parse())
+            path=path, module=PositionedModule.from_source(source=source_file.read())
         )

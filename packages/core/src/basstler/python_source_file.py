@@ -8,7 +8,7 @@ import ast
 import importlib.util
 from collections.abc import Iterator
 from dataclasses import dataclass
-from functools import cache
+from functools import cache, lru_cache
 from pathlib import Path
 from types import ModuleType
 
@@ -30,8 +30,22 @@ class PythonSourceFile(TextFile):
     def syntax_tree(self) -> ast.Module:
         """
         :return: The syntax tree Python compiles the source from, without its comments.
+            Readers of the same content share it, so it must not be changed.
         """
-        return ast.parse(self.path.read_bytes(), filename=self.path.as_posix())
+        return self._parse_once(
+            source=self.path.read_bytes(), file_name=self.path.as_posix()
+        )
+
+    @staticmethod
+    @lru_cache(maxsize=1)
+    def _parse_once(*, source: bytes, file_name: str) -> ast.Module:
+        """
+        :param source: The content of a Python source file.
+        :param file_name: The name a syntax error gives the file.
+        :return: Its syntax tree, the same one until another file or content is asked
+            for.
+        """
+        return ast.parse(source, filename=file_name)
 
     def evaluated_strings(self) -> Iterator[str]:
         """
