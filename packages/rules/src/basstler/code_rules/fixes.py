@@ -23,6 +23,7 @@ from basstler.code_modification.actions import (
     AppliedAction,
     ImportInsertion,
     NodeReplacement,
+    NodeReplacements,
 )
 from basstler.code_modification.positions import PositionedModule
 from basstler.code_modification.source_file import EditablePythonSourceFile
@@ -74,6 +75,7 @@ class BehaviourDeclaration:
 # %% fixes
 
 
+@dataclass(frozen=True, kw_only=True)
 class CodeFix[SpecificationType: Specification](ABC):
     """
     The one change that removes a place a checker specifies.
@@ -121,6 +123,7 @@ class CallLackingKeywordArgument(Specification):
     """
 
 
+@dataclass(frozen=True, kw_only=True)
 class KeywordArgumentFix(CodeFix[CallLackingKeywordArgument], ABC):
     """
     Passes a call one keyword argument, in place of the argument it supersedes where
@@ -168,6 +171,7 @@ class UnfixablePlace:
     """
 
 
+@dataclass(frozen=True, kw_only=True)
 class FixableChecker[SpecificationType: Specification](CodeRuleChecker, ABC):
     """
     A checker whose fix changes the places it reports, but for the ones it leaves to a
@@ -247,9 +251,12 @@ class FixableChecker[SpecificationType: Specification](CodeRuleChecker, ABC):
         )
 
     def violations(self, *, path: Path) -> Iterator[CodeRuleViolation]:
-        if not self.checks(path=path):
+        source_file = EditablePythonSourceFile(path=path)
+        if not self.checks(path=path) or not self.may_be_broken_in(
+            source_file=source_file
+        ):
             return
-        module = PositionedModule(module=EditablePythonSourceFile(path=path).parse())
+        module = PositionedModule(module=source_file.parse())
         fixable = [
             CodeRuleViolation(
                 path=path,
@@ -295,7 +302,7 @@ class FixablePlace:
     """
 
     @property
-    def action(self) -> Action[libcst.Module]:
+    def action(self) -> NodeReplacement:
         """
         The action making the fix's change at the place.
         """
@@ -334,6 +341,12 @@ class SourceFixer:
     checkers: tuple[FixableChecker, ...]
     """
     The checkers whose fixes are applied.
+    """
+
+    leaves_inapplicable_fixes: bool = True
+    """
+    Whether a place is left as it is where :meth:`FixableChecker.fix_applies` says the
+    project on disk that holds the module cannot import what its fix needs.
     """
 
     def fix_module(
@@ -394,7 +407,7 @@ class SourceFixer:
         """
         :param path: The file *module* was parsed from.
         :return: Every place in *module* that one of :attr:`checkers` that checks *path*
-            reports and its fix applies to.
+            reports, without those :attr:`leaves_inapplicable_fixes` leaves.
         """
         positioned = PositionedModule(module=module)
         return [
@@ -402,16 +415,16 @@ class SourceFixer:
             for checker in self.checkers
             if checker.checks(path=path)
             for specification in checker.specifications_of_module(module=positioned)
-            if checker.fix_applies(specification=specification, path=path)
+            if not self.leaves_inapplicable_fixes
+            or checker.fix_applies(specification=specification, path=path)
         ]
 
     @staticmethod
-    def round_of_fixes(*, places: list[FixablePlace]) -> ActionPlan[libcst.Module]:
+    def round_of_fixes(*, places: list[FixablePlace]) -> NodeReplacements:
         """
         :param places: Places breaking a rule, some perhaps inside others.
         :return: The fixes of every place that overlaps no place before it, outermost
-            first, applied from the end of the module towards its start so that each
-            leaves the location of the next unchanged.
+            first, made at once.
         """
         chosen: list[FixablePlace] = []
         for place in sorted(
@@ -428,4 +441,4 @@ class SourceFixer:
                 for other in chosen
             ):
                 chosen.append(place)
-        return ActionPlan(actions=tuple(place.action for place in reversed(chosen)))
+        return NodeReplacements(replacements=tuple(place.action for place in chosen))

@@ -42,6 +42,7 @@ class DefaultBranchCatchUp(ChangingStep):
         catching_up = DefaultBranchSync.prepare_checkout(
             project_root=project_root,
             github=ReaderWithoutCredential.client_from_environment_or_this(),
+            has_fetched_notes=True,
         )
         return lambda: self.row_of(report=catching_up())
 

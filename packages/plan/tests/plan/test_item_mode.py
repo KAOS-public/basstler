@@ -15,6 +15,9 @@ import pytest
 import basstler.plan.item_mode
 from basstler.exit_codes import StackExitCode
 from basstler.git.commands import GitCommandFailed
+from basstler.git_option import GitOption
+from basstler.git_reference import SymbolicReference
+from basstler.git_subcommand import GitSubcommand
 from basstler.locations import PluginLocation, ProjectLocation
 from basstler.plan.locations import PlanPackageLocation, PlanProjectLocation
 from basstler.plan.item_mode import (
@@ -483,7 +486,12 @@ def notes_branch_commit_count(
     :return: How many commits the branch carries.
     """
     checkout = repository.clone_notes_branch(destination=tmp_path / checkout_name)
-    counted = repository.run_git("rev-list", "--count", "HEAD", cwd=checkout)
+    counted = repository.run_git(
+        GitSubcommand.REVISION_LIST,
+        GitOption.COUNT,
+        SymbolicReference.HEAD,
+        cwd=checkout,
+    )
     return int(counted.stdout.strip())
 
 

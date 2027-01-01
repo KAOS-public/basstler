@@ -22,8 +22,21 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import BinaryIO
 
+from basstler.bash import LocatedProgram
 from basstler.git.commands import GitCommandRunner
 from basstler.git.environment import GitVariable
+from basstler.git_configuration import (
+    GitConfigurationKey,
+    NamedConfigurationKey,
+)
+from basstler.git_subcommand import GitSubcommand
+
+SILENCE_PATIENCE = timedelta(seconds=90)
+"""
+How long a silent server of the tests lets a program wait before it hangs up: longer
+than anything tested waits, so a program that would wait for ever fails its test
+instead.
+"""
 
 # %% what the remote sends
 
@@ -64,7 +77,12 @@ class SlowUploadPack:
         :return: Whether some of the answer was left unsent.
         """
         upload_pack = subprocess.Popen(
-            ["git", "upload-pack", *options, self.repository.as_posix()],
+            [
+                LocatedProgram.GIT,
+                GitSubcommand.UPLOAD_PACK,
+                *options,
+                self.repository.as_posix(),
+            ],
             stdin=request,
             stdout=subprocess.PIPE,
             env={
@@ -96,6 +114,11 @@ class SlowHTTPRequestHandler(BaseHTTPRequestHandler):
     server: SlowHTTPServer
     """
     The server that received the request.
+    """
+
+    timeout = SILENCE_PATIENCE.total_seconds()
+    """
+    How long a silent remote lets git wait, in seconds, before it hangs up.
     """
 
     def do_GET(self) -> None:
@@ -195,12 +218,28 @@ class SlowTransport(StrEnum):
         path = upload_pack.repository.as_posix()
         match self:
             case SlowTransport.LOCAL:
-                reader.run("config", "remote.slow.url", path)
-                reader.run("config", "remote.slow.uploadPack", program)
+                reader.run(
+                    GitSubcommand.CONFIGURATION,
+                    NamedConfigurationKey.REMOTE_URL.key(name="slow"),
+                    path,
+                )
+                reader.run(
+                    GitSubcommand.CONFIGURATION,
+                    NamedConfigurationKey.REMOTE_UPLOAD_PACK.key(name="slow"),
+                    program,
+                )
                 yield "slow"
             case SlowTransport.SSH:
-                reader.run("config", "core.sshCommand", program)
-                reader.run("config", "ssh.variant", "simple")
+                reader.run(
+                    GitSubcommand.CONFIGURATION,
+                    GitConfigurationKey.SSH_COMMAND,
+                    program,
+                )
+                reader.run(
+                    GitSubcommand.CONFIGURATION,
+                    GitConfigurationKey.SSH_VARIANT,
+                    "simple",
+                )
                 yield f"host.invalid:{path}"
             case SlowTransport.HTTP:
                 with SlowHTTPServer(upload_pack=upload_pack) as server:
@@ -217,4 +256,4 @@ if __name__ == "__main__":
         bytes_before_silence=int(sys.argv[1]),
     )
     if slow.falls_silent(request=sys.stdin.buffer, answer=sys.stdout.buffer):
-        time.sleep(60)
+        time.sleep(SILENCE_PATIENCE.total_seconds())

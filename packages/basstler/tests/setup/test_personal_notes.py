@@ -18,6 +18,8 @@ import pytest
 from basstler.directory_tree import DirectoryTree
 from basstler.exceptions import MalformedEmailAddressError
 from basstler.exit_codes import PersonalNotesSetupExitCode, SetupCheckExitCode
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.github.client import GitHubClient, GitHubPath, GitHubResponse, GitHubWrite
 from basstler.github.label import NewLabel, RepositoryLabel
 from basstler.github.pull_request_record import (
@@ -246,7 +248,9 @@ def published_notes_commit(repository: ScratchRepository) -> str:
     :return: The commit the notes branch is at on the notes remote, empty if it has none.
     """
     return repository.run_git(
-        "ls-remote", str(repository.notes_remote_path), ScratchBranch.PERSONAL_NOTES
+        RemoteSubcommand.LIST_REMOTE,
+        str(repository.notes_remote_path),
+        ScratchBranch.PERSONAL_NOTES,
     ).stdout
 
 
@@ -355,21 +359,15 @@ def test_runs_every_hook_script_in_the_bash_claude_code_is_configured_with(
         ),
     )
     setup.run()
-    scripts_before_the_sync = [
-        SetupPluginLocation.SETUP_CHECK_SCRIPT,
-        PluginLocation.PERSONAL_NOTES_BRANCH_CREATION_SCRIPT,
-        PluginLocation.SESSION_START_SCRIPT,
-    ]
-    # session start's base-branch sync reads the stack configuration through
-    # ``bash -c``, before the setup's own report runs check-setup.sh: all in the
-    # configured bash
-    assert call_log.read_text(encoding="utf-8").splitlines() == [
-        *(
-            str(setup.plugin_root.path_of(location=script))
-            for script in scripts_before_the_sync
-        ),
-        "-c",
-        str(setup.plugin_root.path_of(location=SetupPluginLocation.SETUP_CHECK_SCRIPT)),
+
+    assert TextFile(path=call_log).read().splitlines() == [
+        str(setup.plugin_root.path_of(location=script))
+        for script in (
+            SetupPluginLocation.SETUP_CHECK_SCRIPT,
+            PluginLocation.PERSONAL_NOTES_BRANCH_CREATION_SCRIPT,
+            PluginLocation.SESSION_START_SCRIPT,
+            SetupPluginLocation.SETUP_CHECK_SCRIPT,
+        )
     ]
 
 
@@ -382,7 +380,9 @@ def test_points_the_notes_remote_at_the_one_it_was_given(
     setup_for(setup_repository, *identity_arguments(SCRATCH_IDENTITY)).run()
 
     configured = setup_repository.run_git(
-        "config", "--get", PersonalNotesSetting.REMOTE.git_config_key
+        GitSubcommand.CONFIGURATION,
+        GitOption.GET,
+        PersonalNotesSetting.REMOTE.git_config_key,
     )
     assert configured.stdout.strip() == str(setup_repository.notes_remote_path)
 
@@ -546,7 +546,9 @@ def test_a_failed_first_check_leaves_the_clone_s_git_config_unchanged(
         setup.run()
 
     unset = setup_repository.run_git_allowing_failure(
-        "config", "--get", PersonalNotesSetting.REMOTE.git_config_key
+        GitSubcommand.CONFIGURATION,
+        GitOption.GET,
+        PersonalNotesSetting.REMOTE.git_config_key,
     )
     assert unset.returncode != 0
 
@@ -592,7 +594,9 @@ def test_a_run_stopped_by_unread_notes_leaves_the_clone_s_git_config_unchanged(
         setup_for(setup_repository).run()
 
     unset = setup_repository.run_git_allowing_failure(
-        "config", "--get", PersonalNotesSetting.REMOTE.git_config_key
+        GitSubcommand.CONFIGURATION,
+        GitOption.GET,
+        PersonalNotesSetting.REMOTE.git_config_key,
     )
     assert unset.returncode != 0
 
@@ -742,7 +746,9 @@ def test_an_unreachable_remote_stops_a_project_without_the_checks(
         setup_for(repository_without_notes_checks, SetupOption.STARTER_NOTES).run()
 
     unset = repository_without_notes_checks.run_git_allowing_failure(
-        "config", "--get", PersonalNotesSetting.REMOTE.git_config_key
+        GitSubcommand.CONFIGURATION,
+        GitOption.GET,
+        PersonalNotesSetting.REMOTE.git_config_key,
     )
     assert {
         check_name: result.status for check_name, result in stopped.value.unread.items()
@@ -772,7 +778,9 @@ def test_refuses_a_remote_someone_else_owns_before_writing_anything(
     assert refusal.value.repository == SOMEONE_ELSE
     assert refusal.value.login == github.login
     unset = setup_repository.run_git_allowing_failure(
-        "config", "--get", PersonalNotesSetting.REMOTE.git_config_key
+        GitSubcommand.CONFIGURATION,
+        GitOption.GET,
+        PersonalNotesSetting.REMOTE.git_config_key,
     )
     assert unset.returncode != 0
     assert published_notes_commit(setup_repository) == ""

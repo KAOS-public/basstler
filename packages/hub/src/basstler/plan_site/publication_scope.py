@@ -4,8 +4,10 @@ Which of the repositories a hub file lists a site build may publish.
 
 from __future__ import annotations
 
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from dataclasses import dataclass, field
+
+from krrood.patterns.interface import Interface
 
 from basstler.github.client import GitHubAttemptReader
 from basstler.github.repository import Repository
@@ -15,7 +17,7 @@ from basstler.github.repository_visibility import (
 )
 
 
-class PublicationScope(ABC):
+class PublicationScope(Interface):
     """
     Decides, before a repository's notes are fetched, whether a build publishes it.
     """

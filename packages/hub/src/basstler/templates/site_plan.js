@@ -122,7 +122,11 @@ function planPageSelectModel(event, optionElement) {
 document.addEventListener("click", planPageCloseModelPickers);
 document.addEventListener("keydown", function (event) {
   if (event.key === "Escape") {
+    var openPicker = event.target.closest(".model-picker-open");
     planPageCloseModelPickers();
+    if (openPicker) {
+      openPicker.querySelector(".model-picker-toggle").focus();
+    }
   }
   if ((event.key !== "Enter" && event.key !== " ") || !event.target.closest(".model-picker")) {
     return;

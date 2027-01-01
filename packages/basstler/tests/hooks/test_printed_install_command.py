@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import os
 import subprocess
-import sys
 from pathlib import Path
 
 import pytest
@@ -33,18 +32,7 @@ from .test_session_start import (
 # %% a layout whose every path a shell misreads unless it is quoted
 
 
-@pytest.fixture(
-    params=[
-        "a user & (files)",
-        pytest.param(
-            "a user's files",
-            marks=pytest.mark.skipif(
-                sys.platform == "win32",
-                reason="Git Bash hands git a path holding a quote untranslated",
-            ),
-        ),
-    ]
-)
+@pytest.fixture(params=["a user & (files)", "a user's files"])
 def tmp_path(tmp_path: Path, request: pytest.FixtureRequest) -> Path:
     """
     :param tmp_path: pytest's per-test temporary directory.

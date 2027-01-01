@@ -474,6 +474,23 @@ def test_a_head_no_check_reported_on_is_not_clean():
     assert readings[LiveStateKey.CHECKS].verdict is BriefVerdict.NOT_FULLY_CHECKED
 
 
+def test_a_head_whose_every_check_was_skipped_or_neutral_is_not_clean():
+    """
+    Checks that all ended without passing or failing tested nothing, which is not to say
+    that the pull request passes.
+    """
+    readings = read(
+        review_state=pull_request_responses(
+            check_runs=RecordedRestResponse.CHECK_RUNS_NONE_TESTED,
+            status=RecordedRestResponse.STATUS_NONE,
+        )
+    ).readings
+
+    assert readings[LiveStateKey.CHECKS] == UncheckedSection(
+        reason=UncheckedReason.NO_CHECK_TESTED
+    )
+
+
 def test_only_unresolved_threads_are_listed():
     """
     Resolved threads are left out.

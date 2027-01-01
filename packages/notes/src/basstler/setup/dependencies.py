@@ -260,6 +260,7 @@ class Dependency:
         return next(iter(distributions(name=self.distribution_name)), None) is None
 
 
+@dataclass(frozen=True, kw_only=True)
 class RequirementSource(ABC):
     """
     Somewhere a package's requirements are stated: the package itself, then its
@@ -480,7 +481,7 @@ class WorkspaceDeclaration(RequirementSource):
                 DependencyDeclaration(path=path)
                 for path in sorted(
                     (self.root / WorkspaceLocation.PACKAGES).glob(
-                        f"*/{WorkspaceLocation.METADATA}"
+                        f"*/{WorkspaceLocation.METADATA.as_posix()}"
                     )
                 )
             )

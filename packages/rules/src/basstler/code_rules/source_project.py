@@ -135,14 +135,19 @@ class SourceProject:
         )
 
     @property
+    def tables(self) -> dict[str, Any]:
+        """
+        The tables of the project's ``pyproject.toml``, by name.
+        """
+        text = TextFile(path=self.directory / WorkspaceLocation.METADATA).read()
+        return tomllib.loads(text.removeprefix(BYTE_ORDER_MARK))
+
+    @property
     def metadata(self) -> ProjectMetadata:
         """
         What the project's ``pyproject.toml`` states.
         """
-        text = TextFile(path=self.directory / WorkspaceLocation.METADATA).read()
-        return ProjectMetadata.from_json(
-            data=tomllib.loads(text.removeprefix(BYTE_ORDER_MARK))
-        )
+        return ProjectMetadata.from_json(data=self.tables)
 
     @property
     def depends_on_basstler(self) -> bool:

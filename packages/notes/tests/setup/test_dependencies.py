@@ -95,7 +95,9 @@ def test_a_dependency_spelled_differently_from_its_installed_distribution_is_pre
     so a declaration need not spell a name the way the distribution itself does.
     """
     monkeypatch.syspath_prepend(DatasetLocation.INSTALLED_DISTRIBUTIONS)
-    (installed,) = distributions(path=[str(DatasetLocation.INSTALLED_DISTRIBUTIONS)])
+    (installed,) = distributions(
+        path=[DatasetLocation.INSTALLED_DISTRIBUTIONS.as_posix()]
+    )
     respelled = Dependency(specifier=f"{installed.name.upper().replace('_', '-')}>=1")
 
     assert not respelled.is_missing

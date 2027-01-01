@@ -165,6 +165,7 @@ class DayQueueBasis(StrEnum):
     """
 
 
+@dataclass(frozen=True, kw_only=True)
 class DayQueueChoice(ABC):
     """
     One way the owner may want to spend a day: which tasks its queue admits and which of
@@ -385,6 +386,7 @@ class QueueOfTheDay:
         :param slot: The source and how many slots of the day it fills.
         :param ranked_tasks: Every task, first ranked first.
         """
+        ranked_tasks = tuple(ranked_tasks)
         candidates = [
             ranked
             for ranked in ranked_tasks
@@ -392,8 +394,16 @@ class QueueOfTheDay:
             and self.choice.admits(ranked=ranked)
         ]
         while self.count_of(slot=slot) < slot.slot_count:
+            untaken = {
+                ranked.pull_request
+                for ranked in ranked_tasks
+                if ranked not in self.tasks
+            }
             fitting = [
-                ranked for ranked in candidates if self.has_room_for(ranked=ranked)
+                ranked
+                for ranked in candidates
+                if self.has_room_for(ranked=ranked)
+                and not ranked.base_pull_requests & untaken
             ]
             if not fitting:
                 return
@@ -415,7 +425,7 @@ class QueueOfTheDay:
 @dataclass(frozen=True, kw_only=True)
 class RankedWork:
     """
-    What to work on next across repositories, and what waits on someone else.
+    What to work on next across repositories, and what waits.
     """
 
     tasks: tuple[RankedTask, ...]
@@ -425,7 +435,7 @@ class RankedWork:
 
     waiting: tuple[WaitingWork, ...]
     """
-    The work that waits on someone else, which is never ranked.
+    The work that waits on someone else or is held by a blocker, which is never ranked.
     """
 
     day_queues: tuple[QueueOfTheDay, ...]
@@ -448,7 +458,7 @@ class WorkRanker:
     """
     Orders tasks by the policy: a task that takes no effort first, then the kind order,
     an open pull request before new work, reviewed work before unreviewed, the higher
-    leverage, the smaller size.
+    leverage, the smaller size. A stacked pull request follows those under it.
     """
 
     policy: PriorityPolicy
@@ -485,7 +495,7 @@ class WorkRanker:
         )
         tasks = tuple(
             RankedTask(associated_object=task, rank=rank)
-            for rank, task in enumerate(judged, start=1)
+            for rank, task in enumerate(self.move_bases_first(judged=judged), start=1)
         )
         waiting = tuple(
             waiting_work
@@ -538,6 +548,32 @@ class WorkRanker:
             for slot in daily_queue.slots:
                 queue.fill(slot=slot, ranked_tasks=tasks)
         return queues
+
+    @staticmethod
+    def move_bases_first(*, judged: list[JudgedTask]) -> list[JudgedTask]:
+        """
+        :param judged: Every task, as the policy orders them.
+        :return: The same order, with each task on a pull request under a stacked one
+            moved ahead of it.
+        """
+        ordered: dict[JudgedTask, None] = {}
+        placed: set[JudgedTask] = set()
+
+        def place(task: JudgedTask) -> None:
+            """
+            :param task: A task to append, after those under its pull request.
+            """
+            if task in placed:
+                return
+            placed.add(task)
+            for base in judged:
+                if base.pull_request in task.base_pull_requests:
+                    place(base)
+            ordered[task] = None
+
+        for task in judged:
+            place(task)
+        return list(ordered)
 
     def criteria_of(self, *, judged: JudgedTask) -> RankingCriteria:
         """

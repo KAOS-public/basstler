@@ -12,6 +12,7 @@ import sys
 import tempfile
 from abc import ABC, abstractmethod
 from collections.abc import Iterable, Iterator, Mapping
+from contextlib import ExitStack
 from dataclasses import dataclass, field
 from functools import cached_property
 from pathlib import Path
@@ -21,6 +22,9 @@ from basstler.class_property import classproperty
 from basstler.code_rules.checker import CodeRuleChecker, CodeRuleViolation
 from basstler.directory_tree import DirectoryTree
 from basstler.git.commands import GitCommandRunner
+from basstler.git.commit import GitCommit
+from basstler.git_reference import SymbolicReference
+from basstler.git_subcommand import GitSubcommand, WorktreeAction
 from basstler.locations import PackageLocation, WorkspaceLocation
 from basstler.python_module import PythonModule
 from basstler.python_source_file import PythonSourceFile
@@ -31,7 +35,7 @@ from basstler.regular_expression import (
     RegularExpression,
     Separator,
 )
-from basstler.git.command_options import GitOption
+from basstler.git_option import GitOption
 
 # %% imports
 
@@ -356,6 +360,22 @@ class InstalledLibraries:
         """
         return self.distributions_by_package.get(str(package), frozenset())
 
+    def distributions_providing_module(self, *, module: PythonModule) -> frozenset[str]:
+        """
+        :param module: A module of a package that several distributions may share.
+        :return: The distributions whose installed files hold it; none for one installed
+            from its source tree, which lists no files.
+        """
+        path = module.path
+        return frozenset(
+            self.canonical_distribution_name(name=distribution.metadata["Name"])
+            for distribution in importlib.metadata.distributions()
+            if any(
+                file.is_relative_to(path) or file == path.with_suffix(".py")
+                for file in distribution.files or ()
+            )
+        )
+
     def resolve_required_distributions(self, *, names: Iterable[str]) -> frozenset[str]:
         """
         :param names: Names of distributions, as a ``pyproject.toml`` spells them.
@@ -468,7 +488,7 @@ class PackageBoundaryChecker(CodeRuleChecker):
         )
 
     def module_renames(
-        self, *, git: GitCommandRunner, base_commit: str
+        self, *, git: GitCommandRunner, base_commit: GitCommit
     ) -> ModuleRenames:
         """
         :param git: The checkout of the package.
@@ -477,13 +497,13 @@ class PackageBoundaryChecker(CodeRuleChecker):
             *base_commit*.
         """
         listing = git.run(
-            "diff",
+            GitSubcommand.DIFF,
             GitOption.NAME_STATUS,
             GitOption.FIND_RENAMES,
             GitOption.RENAMES_ONLY,
             GitOption.RELATIVE,
-            base_commit,
-            "HEAD",
+            str(base_commit),
+            SymbolicReference.HEAD,
             GitOption.END_OF_OPTIONS,
             str(self.workspace.root / WorkspaceLocation.PACKAGES),
         )
@@ -620,7 +640,7 @@ class PackageAtCommit:
     The checkout the worktree is added to.
     """
 
-    commit: str
+    commit: GitCommit
     """
     The commit checked out.
     """
@@ -641,14 +661,17 @@ class PackageAtCommit:
             its distributions declare there; none when it holds no distributions.
         """
         self.directory = Path(tempfile.mkdtemp())
-        self.git.run(
-            "worktree",
-            "add",
-            GitOption.DETACH,
-            GitOption.QUIET,
-            str(self.directory),
-            self.commit,
-        )
+        with ExitStack() as removal_unless_added:
+            removal_unless_added.push(self)
+            self.git.run(
+                GitSubcommand.WORKTREE,
+                WorktreeAction.ADD,
+                GitOption.DETACH,
+                GitOption.QUIET,
+                self.directory.as_posix(),
+                str(self.commit),
+            )
+            removal_unless_added.pop_all()
         workspace = Workspace(
             root=self.directory
             / self.workspace_root.resolve().relative_to(
@@ -668,5 +691,10 @@ class PackageAtCommit:
         """
         Remove the worktree, whether or not the workspace was read.
         """
-        self.git.attempt("worktree", "remove", GitOption.FORCE, str(self.directory))
+        self.git.attempt(
+            GitSubcommand.WORKTREE,
+            WorktreeAction.REMOVE,
+            GitOption.FORCE,
+            str(self.directory),
+        )
         DirectoryTree(root=self.directory).remove()

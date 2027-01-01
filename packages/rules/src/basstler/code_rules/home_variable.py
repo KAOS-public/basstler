@@ -25,6 +25,7 @@ from basstler.environment import OperatingSystemVariable
 # %% the patterns
 
 
+@dataclass(frozen=True, kw_only=True)
 class HomeVariableName(CodePattern):
     """
     The literal name ``HOME``, or the member of
@@ -51,6 +52,7 @@ class HomeVariableName(CodePattern):
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class HomeVariableSetting(CodePattern):
     """
     Code setting ``HOME`` in this process: a call of a method named ``setenv``, as
@@ -112,6 +114,14 @@ class HomeVariableChecker(SyntaxTreeChecker):
     Finds code setting ``HOME`` to move the home directory: Windows reads
     ``USERPROFILE``, so there the code under test still reads the real home.
     """
+
+    @classproperty
+    @override
+    def required_texts(cls) -> tuple[str, ...]:
+        """
+        :attr:`CodeRuleChecker.required_texts`: the variable's name.
+        """
+        return (OperatingSystemVariable.HOME,)
 
     @override
     def violations_of_module(

@@ -13,6 +13,8 @@ from pathlib import Path
 import pytest
 
 from basstler.git.commands import GitCommandFailed, TransientGitSetting
+from basstler.git.revision import UnresolvedRevision
+from basstler.git_subcommand import GitSubcommand, RemoteAction
 from basstler.github.client import GitHubRestClient
 from basstler.github.exceptions import GitHubCredentialUnavailableError
 from basstler.github.repository import Repository
@@ -32,12 +34,16 @@ from basstler.plan_site.session_start_steps import SiteAccessCheck
 from basstler.plan_site.setup_checks import PlanSiteAccessCheck, PlanSiteCheck
 from basstler.plan_site.site_record import FetchedSiteRecord
 from basstler.plan_site.site_repository import SiteRepository
+from basstler.plan_site.user_steps import LocalSiteRecommendation
 from basstler.plan_site.workflows import DispatchWorkflow
-from basstler.setup.report import CheckResult, CheckStatus
+from basstler.plugin_root import PluginRoot
+from basstler.setup.report import CheckResult, CheckStatus, InspectedClone
 from basstler.shell_configuration import FetchedBranchReference
 
 from basstler_testing.constants.notes import ScratchBranch
-from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.constants.paths import DatasetLocation, RepositoryLocation
+from basstler_testing.constants.stack import RemoteName
+from basstler_testing.fork_checkout import ForkCheckout
 from basstler_testing.github.path_answering_client import PathAnsweringClient
 from basstler_testing.inspected_clone import clone_of
 from basstler_testing.lost_git_object import lose_file
@@ -166,6 +172,51 @@ def test_notes_without_a_site_say_how_to_publish(notes_repository: ScratchReposi
     )
 
 
+@pytest.mark.parametrize("is_listed", [False, True], ids=["no site", "listed"])
+def test_a_private_repository_without_the_workflow_is_pointed_at_the_local_site(
+    is_listed: bool, notes_repository: ScratchRepository
+):
+    """
+    The published site leaves its plans out, so publishing them is not proposed.
+    """
+    if is_listed:
+        list_site(notes_repository)
+    notes_repository.serve_notes_remote_as(clone_url=NOTES_REPOSITORY.clone_url)
+    client = PathAnsweringClient(
+        answers={
+            NOTES_REPOSITORY.api_path: json.loads(
+                TextFile(path=DatasetLocation.REPOSITORY_PRIVATE).read()
+            )
+        }
+    )
+
+    result = PlanSiteCheck(client=client).result(clone=clone_of(notes_repository))
+
+    assert result == CheckResult(
+        status=CheckStatus.INFORMATIONAL,
+        detail=LocalSiteRecommendation.advise_on_private(NOTES_REPOSITORY),
+    )
+
+
+@pytest.mark.parametrize("has_credential", [True, False], ids=["refused", "no token"])
+def test_a_repository_not_known_to_be_private_is_told_how_to_publish(
+    has_credential: bool,
+    notes_repository: ScratchRepository,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """
+    Without a token GitHub is not asked, and the row stays informational.
+    """
+    notes_repository.serve_notes_remote_as(clone_url=NOTES_REPOSITORY.clone_url)
+    monkeypatch.setattr(GitHubRestClient, "found_credential", None)
+    client = PathAnsweringClient() if has_credential else GitHubRestClient()
+
+    result = PlanSiteCheck(client=client).result(clone=clone_of(notes_repository))
+
+    assert result.status is CheckStatus.INFORMATIONAL
+    assert publication.__name__ in result.detail
+
+
 def test_a_listed_repository_without_the_workflow_is_told_which_site_it_misses(
     notes_repository: ScratchRepository,
 ):
@@ -178,6 +229,45 @@ def test_a_listed_repository_without_the_workflow_is_told_which_site_it_misses(
 
     assert result.status is CheckStatus.INFORMATIONAL
     assert result.detail.startswith(f"the plan site {SITE.site_url} exists, but ")
+
+
+def test_a_clone_without_a_notes_remote_has_no_site_to_reach(
+    clone_without_origin: ForkCheckout,
+):
+    """
+    It has no notes, so there is no site repository to give the session access to.
+    """
+    result = PlanSiteAccessCheck().result(
+        clone=InspectedClone(
+            project_root=clone_without_origin.project_root,
+            plugin_root=PluginRoot(directory=RepositoryLocation.PLUGIN.value),
+        )
+    )
+
+    assert result.status is CheckStatus.INFORMATIONAL
+    assert result.detail.startswith("not checked - the branch that would ")
+
+
+def test_the_access_check_does_not_say_there_is_no_plan_site_when_the_notes_are_unreachable(
+    fork_checkout: ForkCheckout, tmp_path: Path
+):
+    """
+    Notes that cannot be read may record a plan site, so git's error is the answer.
+    """
+    fork_checkout.run_git(
+        GitSubcommand.REMOTE,
+        RemoteAction.SET_URL,
+        RemoteName.ORIGIN,
+        (tmp_path / "unreachable").as_uri(),
+    )
+
+    with pytest.raises(GitCommandFailed):
+        PlanSiteAccessCheck().result(
+            clone=InspectedClone(
+                project_root=fork_checkout.project_root,
+                plugin_root=PluginRoot(directory=RepositoryLocation.PLUGIN.value),
+            )
+        )
 
 
 @pytest.mark.parametrize(
@@ -440,7 +530,7 @@ def test_a_hub_file_the_clone_lost_is_not_said_to_be_missing(
     notes = clone.fetched_notes()
     lose_file(
         git=notes.branch.git,
-        commit=FetchedBranchReference.PERSONAL_NOTES,
+        revision=UnresolvedRevision(expression=FetchedBranchReference.PERSONAL_NOTES),
         path=SiteProjectLocation.PLAN_HUB,
     )
 

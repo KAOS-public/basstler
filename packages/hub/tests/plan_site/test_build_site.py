@@ -17,6 +17,7 @@ from basstler.github.exceptions import GitHubRequestFailed
 from basstler.github.pull_request_record import (
     PullRequestField,
 )
+from basstler.github.client import GitHubRestClient
 from basstler.github.pull_request_source import GitHubPullRequestSource
 from basstler.github.pull_request_state import PullRequestRecord
 from basstler.github.states import CombinedCheckState, RestPullRequestState
@@ -39,9 +40,12 @@ from basstler.plan.model_scale import ModelScale
 from basstler.plan_site.hub import NotesBranch, PlanHub, SiteAddress
 from basstler.plan_site.hub_page import PlanSummary, SiteStylesheet, SkippedPage
 from basstler.plan_site.item_classifier import ItemClassifier
+from basstler.plan_site.locations import SiteTemplate
 from basstler.plan_site.publication_scope import EveryRepository
 from basstler.locations import ProjectLocation
 from basstler.shell_configuration import PersonalNotesSetting
+from basstler.recommender.priority_policy import DefaultPriorityPolicy
+from basstler.text_file import TextFile
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.plan_site.notes_remote import publish_notes
 from basstler_testing.constants.site import SitePlan, SiteRepository, SiteSampleText
@@ -357,7 +361,7 @@ def test_live_pull_requests_leave_out_a_number_the_repository_does_not_have(
         references=DependencyResolver(plan=FIRST_PLAN).pull_request_references
     )
     assert live_pull_requests.pull_requests_by_repository == {
-        str(PLAN_REPOSITORY): {
+        PLAN_REPOSITORY: {
             str(reference.number): pull_request_source.records[reference]
             for reference in (MERGED_PULL_REQUEST, OPEN_PULL_REQUEST)
         }
@@ -400,7 +404,28 @@ def test_every_page_links_the_site_stylesheet(site: RepositorySite, tmp_path: Pa
     """
     site.build(output=tmp_path)
     for plan in (None, *PUBLISHED_PLANS):
-        assert link_to(site.stylesheet_url) in page_of(tmp_path, plan)
+        assert link_to(site.site_assets.stylesheet_url) in page_of(tmp_path, plan)
+
+
+def assert_shows_logo(*, page: str, logo_url: str) -> None:
+    """
+    Assert that *page* has the logo at *logo_url* as its icon and in its masthead.
+    """
+    head, body = page.split("</head>")
+    assert f'<link rel="icon" type="image/svg+xml" {link_to(logo_url)}>' in head
+    masthead = body.split('<header class="masthead">')[1].split("</header>")[0]
+    assert f'src="{logo_url}" alt=""' in masthead
+
+
+def test_every_page_shows_the_site_logo(site: RepositorySite, tmp_path: Path):
+    """
+    A repository's index and each plan's page show the logo.
+    """
+    site.build(output=tmp_path)
+    for plan in (None, *PUBLISHED_PLANS):
+        assert_shows_logo(
+            page=page_of(tmp_path, plan), logo_url=site.site_assets.logo_url
+        )
 
 
 def test_a_plan_page_shows_the_ci_and_assignees_of_an_open_pull_request(
@@ -461,6 +486,7 @@ def hub_site(
         hub=hub,
         publication_scope=EveryRepository(),
         remote_root=str(dataset_remotes),
+        priority_policy=DefaultPriorityPolicy.read_shipped(),
     )
 
 
@@ -486,6 +512,30 @@ def test_the_hub_links_every_repository_and_reports_one_it_cannot_fetch(
     assert summary.reviewed == sum(repository.reviewed for repository in repositories)
     assert summary.progress_label in hub_page
     assert (tmp_path / "site" / SiteFile.NO_JEKYLL).exists()
+
+
+def test_a_site_with_no_repository_built_needs_no_token(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+):
+    """
+    Nothing is read from GitHub, not even for the ranking.
+    """
+    monkeypatch.setattr(GitHubRestClient, "found_credential", None)
+    site = HubSite(
+        address=SiteAddress(site_url=SiteSampleText.SITE_URL),
+        pull_request_source=GitHubPullRequestSource(client=GitHubRestClient()),
+        hub=PlanHub(
+            registry=str(NOTES_REPOSITORY),
+            repositories=[str(SiteRepository.MISSING.value)],
+        ),
+        publication_scope=EveryRepository(),
+        remote_root=str(tmp_path),
+        priority_policy=DefaultPriorityPolicy.read_shipped(),
+    )
+
+    site.build(output=tmp_path / "site")
+
+    assert (tmp_path / "site" / SiteFile.PAGE).exists()
 
 
 def test_the_site_reports_every_plan_and_repository_it_left_out(
@@ -525,9 +575,21 @@ def test_the_site_build_writes_the_stylesheet_its_pages_link(
     assert (output / SiteFile.STYLESHEET).read_text(
         encoding="utf-8"
     ) == SiteStylesheet().render()
-    assert link_to(hub_site.stylesheet_url) in (output / SiteFile.PAGE).read_text(
-        encoding="utf-8"
-    )
+    page = TextFile(path=output / SiteFile.PAGE).read()
+    assert link_to(hub_site.site_assets.stylesheet_url) in page
+
+
+def test_the_site_build_writes_the_logo_its_pages_show(
+    hub_site: HubSite, tmp_path: Path
+):
+    """
+    The site build writes the logo that the hub shows beside its name and as its icon.
+    """
+    output = tmp_path / "site"
+    hub_site.build(output=output)
+    assert (output / SiteFile.LOGO).read_bytes() == SiteTemplate.LOGO.read_bytes()
+    page = TextFile(path=output / SiteFile.PAGE).read()
+    assert_shows_logo(page=page, logo_url=hub_site.site_assets.logo_url)
 
 
 def test_the_site_build_writes_its_digest(hub_site: HubSite, tmp_path: Path):

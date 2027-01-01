@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import ast
 import shutil
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -21,6 +22,11 @@ from basstler.code_rules.package_boundaries import (
     PackageBoundaryChecker,
     PackageCrossings,
 )
+from basstler.git.commands import GitCommandFailed
+from basstler.git.commit import GitCommit
+from basstler.git.revision import UnresolvedRevision
+from basstler.git_reference import SymbolicReference
+from basstler.git_subcommand import GitSubcommand
 from basstler.locations import PackageLocation
 from basstler.python_module import PythonModule
 from basstler.python_source_file import PythonSourceFile
@@ -253,11 +259,13 @@ def moved_package(scratch_repository) -> tuple[PackageBoundaryChecker, str]:
     workspace = scratch_repository.project_root / PackageBoundarySnippet.DIRECTORY.name
     shutil.copytree(PackageBoundarySnippet.DIRECTORY.value, workspace)
     scratch_repository.commit_everything(message="add the workspace")
-    base_commit = scratch_repository.git.commit_at(reference="HEAD")
+    base_commit = scratch_repository.git.commit_at(revision=UnresolvedRevision.head)
     low = workspace / PackageBoundarySnippet.UNLISTED_IMPORT.relative_to(
         PackageBoundarySnippet.DIRECTORY
     )
-    scratch_repository.run_git("mv", str(low), str(low.with_name("moved.py")))
+    scratch_repository.run_git(
+        GitSubcommand.MOVE, str(low), str(low.with_name("moved.py"))
+    )
     scratch_repository.commit_everything(message="move the importing module")
     return PackageBoundaryChecker(workspace=Workspace(root=workspace)), base_commit
 
@@ -321,6 +329,27 @@ def test_the_package_at_a_commit_is_removed_on_exit(moved_package, scratch_repos
     assert not package_at_commit.directory.exists()
 
 
+def test_a_package_at_a_commit_git_refuses_leaves_no_directory_behind(
+    scratch_repository, tmp_path, monkeypatch
+):
+    """
+    A worktree that is never entered is never exited, so entering it cleans up itself.
+    """
+    temporary_directory = tmp_path / "temporary"
+    temporary_directory.mkdir()
+    monkeypatch.setattr(tempfile, "tempdir", temporary_directory.as_posix())
+    package_at_commit = PackageAtCommit(
+        git=scratch_repository.git,
+        commit=GitCommit(object_hash="no-such-commit"),
+        workspace_root=scratch_repository.project_root,
+    )
+
+    with pytest.raises(GitCommandFailed), package_at_commit:
+        pass
+
+    assert list(temporary_directory.iterdir()) == []
+
+
 def test_a_commit_holding_no_distributions_has_no_checker(scratch_repository):
     """
     A commit from before the distributions moved into a workspace has nothing to
@@ -331,7 +360,7 @@ def test_a_commit_holding_no_distributions_has_no_checker(scratch_repository):
 
     with PackageAtCommit(
         git=scratch_repository.git,
-        commit="HEAD",
+        commit=GitCommit(object_hash=SymbolicReference.HEAD),
         workspace_root=scratch_repository.project_root,
     ) as base_checker:
         assert base_checker is None

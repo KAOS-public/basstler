@@ -23,6 +23,11 @@ The id of the plan these tests render, which :attr:`ForeignItemId.DEPENDING_BACK
 to close a cross-plan cycle.
 """
 
+PLAN_UNDER_TEST_REPOSITORY = Repository(owner="owner", name="repo")
+"""
+The default repository of the plan these tests render.
+"""
+
 
 class FixturePlanId(StrEnum):
     """

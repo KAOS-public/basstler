@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from basstler.git.branch import Branch
 from basstler.git.remote_branch import RemoteBranch
 from basstler.git.repository import GitRepository
+from basstler.git_reference import ReferenceNamespace
 
 # %% a repository the branch belongs to
 
@@ -44,7 +45,7 @@ def test_reference_is_the_branch_under_the_heads_namespace() -> None:
     """
     assert (
         Branch(repository=REPOSITORY, name="feature/x").reference
-        == "refs/heads/feature/x"
+        == f"{ReferenceNamespace.BRANCHES}/feature/x"
     )
 
 

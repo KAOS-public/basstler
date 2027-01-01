@@ -9,12 +9,14 @@ from pathlib import Path
 
 import pytest
 
+from basstler.locations import FileSuffix
 from basstler.plan.dependencies import DependencyReference, ItemReference, PlanReference
 from basstler.plan.exceptions import (
     HandoverPlanCycleError,
     PlanOutsideHandoverError,
 )
 from basstler.plan.handover import HandoverGuide, HandoverPlan, PlanHandover
+from basstler.plan.locations import PlanHandoverLocation
 from basstler.plan.model import (
     ExternalDependency,
     HandoverRecord,
@@ -28,6 +30,11 @@ from basstler_testing.plan.handover import (
     RECEIVERS_FORK,
     HandedOverPlan,
 )
+
+NOT_TEXT = b"\x00\xff\xfe\x80"
+"""
+What a file that holds no text may hold.
+"""
 
 
 def left_out_upstream(handover: PlanHandover) -> dict[str, PlanManifest]:
@@ -338,6 +345,42 @@ def test_a_written_handover_reads_back_as_it_was_written(
     dataset_handover.write(directory=tmp_path)
 
     assert PlanHandover.from_directory(directory=tmp_path) == dataset_handover
+
+
+def test_files_a_file_manager_left_in_a_written_handover_are_not_read(
+    dataset_handover: PlanHandover, tmp_path: Path
+):
+    """
+    A file no handover holds changes nothing, wherever it lies and whatever is in it.
+    """
+    dataset_handover.write(directory=tmp_path)
+    plans = tmp_path / PlanHandoverLocation.PLANS
+    progress = tmp_path / PlanHandoverLocation.PULL_REQUEST_PROGRESS
+    for left_file in (
+        tmp_path / ".DS_Store",
+        plans / ".DS_Store",
+        plans / HandedOverPlan.UPSTREAM / ".DS_Store",
+        progress / ".DS_Store",
+        progress / f"._note{FileSuffix.MARKDOWN}",
+    ):
+        left_file.write_bytes(NOT_TEXT)
+
+    assert PlanHandover.from_directory(directory=tmp_path) == dataset_handover
+
+
+def test_every_file_of_a_written_handover_that_is_not_text_is_reported(
+    dataset_handover: PlanHandover, tmp_path: Path
+):
+    """
+    A broken file the handover does hold is never passed over.
+    """
+    for number, path in enumerate(dataset_handover.files):
+        directory = tmp_path / f"{number}"
+        dataset_handover.write(directory=directory)
+        (directory / path).write_bytes(NOT_TEXT)
+
+        with pytest.raises(UnicodeDecodeError):
+            PlanHandover.from_directory(directory=directory)
 
 
 def test_the_guide_gives_every_item_a_section_and_links_its_pull_request(

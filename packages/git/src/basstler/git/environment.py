@@ -4,7 +4,7 @@ The environment variables the git commands set.
 
 from __future__ import annotations
 
-from basstler.environment import EnvironmentVariable
+from basstler.environment import EnvironmentVariable, GitCheckoutVariable
 from basstler.locations import BasstlerShellVariable
 
 
@@ -13,7 +13,7 @@ class GitVariable(EnvironmentVariable):
     The variables git reads that this package, or its tests, set for the commands run.
     """
 
-    INDEX_FILE = "GIT_INDEX_FILE"
+    INDEX_FILE = GitCheckoutVariable.INDEX_FILE
     """
     The index git stages into, in place of the clone's own.
     """
@@ -44,15 +44,25 @@ class GitVariable(EnvironmentVariable):
     ``'key=value'`` with a space between them.
     """
 
-    DIRECTORY = "GIT_DIR"
+    DIRECTORY = GitCheckoutVariable.DIRECTORY
     """
     The git directory to use, in place of the one found from the current directory.
     """
 
-    COMMON_DIRECTORY = "GIT_COMMON_DIR"
+    COMMON_DIRECTORY = GitCheckoutVariable.COMMON_DIRECTORY
     """
     The git directory a repository's worktrees share, in place of the one
     :attr:`DIRECTORY` names.
+    """
+
+    HTTP_LOW_SPEED_LIMIT = "GIT_HTTP_LOW_SPEED_LIMIT"
+    """
+    The bytes per second below which git counts a web server as too slow.
+    """
+
+    HTTP_LOW_SPEED_TIME = "GIT_HTTP_LOW_SPEED_TIME"
+    """
+    How many seconds git waits for a web server that is too slow.
     """
 
     ASSUME_DIFFERENT_OWNER = "GIT_TEST_ASSUME_DIFFERENT_OWNER"
@@ -63,6 +73,16 @@ class GitVariable(EnvironmentVariable):
     TRACE = "GIT_TRACE"
     """
     The file git logs each of its own runs to.
+    """
+
+    TRACE_PROGRAMS = "GIT_TRACE2"
+    """
+    The file git notes the start and the end of each of its programs in.
+    """
+
+    AUTHOR_DATE = "GIT_AUTHOR_DATE"
+    """
+    The date git records as a new commit's author date, in place of the clock's.
     """
 
     COMMITTER_DATE = "GIT_COMMITTER_DATE"

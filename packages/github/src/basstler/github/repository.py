@@ -16,8 +16,14 @@ from pydantic import Field
 from basstler.credential_redaction import CredentialRedaction
 from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandRunner
+from basstler.git.commit import GitCommit
 from basstler.git.repository import GitRepository
-from basstler.git.command_options import GitOption
+from basstler.git_configuration import NamedConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git.revision import Revision
+from basstler.git_reference import ReferenceNamespace
+from basstler.git_subcommand import GitSubcommand, RemoteAction
+from basstler.github.account import GitHubAccount
 
 MAXIMUM_ANNOTATIONS_PER_PAGE = 50
 """
@@ -95,6 +101,23 @@ class NewTokenPage(StrEnum):
         return f"{GitHubAddress.WEB}/{self}"
 
 
+class ReviewerInvolvement(StrEnum):
+    """
+    How the credential's account takes part in reviewing a pull request, as the
+    qualifier GitHub's search finds such pull requests by.
+    """
+
+    REVIEW_REQUESTED = "review-requested"
+    """
+    Its review is requested, from it or from a team it belongs to.
+    """
+
+    REVIEWED = "reviewed-by"
+    """
+    It has submitted a review, after which GitHub no longer lists the request.
+    """
+
+
 @dataclass(kw_only=True)
 class MalformedRepositoryError(ValueError):
     """
@@ -147,6 +170,15 @@ class Repository(GitRepository):
         """
         return hash(self.full_name.casefold())
 
+    def has_same_owner(self, *, other: Repository) -> bool:
+        """
+        :param other: Another repository.
+        :return: Whether both belong to one account.
+        """
+        return GitHubAccount(login=self.owner).is_same_account(
+            other=GitHubAccount(login=other.owner)
+        )
+
     @classmethod
     def parse(cls, *, text: str) -> Repository:
         """
@@ -174,7 +206,9 @@ class Repository(GitRepository):
         """
         if name:
             return cls.parse(text=name)
-        return cls.from_remote_url(url=git.run("remote", "get-url", remote))
+        return cls.from_remote_url(
+            url=git.run(GitSubcommand.REMOTE, RemoteAction.GET_URL, remote)
+        )
 
     @classmethod
     def from_configured_remote(
@@ -187,7 +221,11 @@ class Repository(GitRepository):
             git's rewrite of that URL.
         """
         return cls.from_remote_url(
-            url=git.run("config", GitOption.GET, f"remote.{remote}.url")
+            url=git.run(
+                GitSubcommand.CONFIGURATION,
+                GitOption.GET,
+                NamedConfigurationKey.REMOTE_URL.key(name=remote),
+            )
         )
 
     @staticmethod
@@ -207,7 +245,7 @@ class Repository(GitRepository):
         :param url: The remote URL to split.
         :return: The path segments, which name a repository when there are two or more.
         """
-        reference = url.removesuffix(".git").rstrip("/")
+        reference = url.rstrip("/").removesuffix(".git")
         if "://" in reference:
             _, _, host_and_path = reference.partition("://")
             _, _, path = host_and_path.partition("/")
@@ -444,6 +482,17 @@ class Repository(GitRepository):
         query = urlencode({"head": f"{self.owner}:{branch}", "state": "open"}, safe=":")
         return f"{self.pull_requests_path}?{query}"
 
+    def reviewer_pull_request_search_path(
+        self, *, involvement: ReviewerInvolvement
+    ) -> str:
+        """
+        :param involvement: How the credential's account takes part in the review.
+        :return: The REST path of the search finding the repository's open pull
+            requests the account takes part in reviewing that way.
+        """
+        search = f"repo:{self.full_name} is:pr is:open {involvement}:@me"
+        return f"search/issues?{urlencode({'q': search})}"
+
     def compare_path(self, *, base: str) -> str:
         """
         :param base: What the head is compared with: a branch, or ``owner:branch`` for
@@ -515,14 +564,14 @@ class Repository(GitRepository):
         """
         return f"{self.api_path}/actions/secrets/{secret}"
 
-    def contents_path(self, *, file_path: str, revision: str | None = None) -> str:
+    def contents_path(self, *, file_path: str, revision: Revision | None = None) -> str:
         """
         :param file_path: The file's path from the repository's root.
         :param revision: The branch or commit to read it at, ``None`` to write it.
         :return: The REST path of the file's contents.
         """
         path = f"{self.api_path}/contents/{quote(file_path)}"
-        return path if revision is None else f"{path}?ref={quote(revision)}"
+        return path if revision is None else f"{path}?ref={quote(str(revision))}"
 
     @property
     def git_references_path(self) -> str:
@@ -611,6 +660,14 @@ class PullRequestReference(IssueReference):
         """
         return self.repository.pull_request_url(number=self.number)
 
+    def commit_url(self, *, commit: GitCommit) -> str:
+        """
+        :param commit: One of the pull request's commits.
+        :return: The page showing that commit's changes within the pull request, where
+            they are reviewed.
+        """
+        return f"{self.url}/commits/{commit}"
+
     @property
     def api_url(self) -> str:
         """
@@ -624,4 +681,4 @@ class PullRequestReference(IssueReference):
         The ref the repository keeps the pull request's head commit under, whichever
         repository its branch is on.
         """
-        return f"refs/pull/{self.number}/head"
+        return f"{ReferenceNamespace.PULL_REQUESTS}/{self.number}/head"

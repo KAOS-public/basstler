@@ -99,6 +99,26 @@ def test_a_compressed_file_is_text_only_where_its_mode_says_so():
     )
 
 
+def test_a_file_compressed_with_lzma_is_text_only_where_its_mode_says_so():
+    """
+    It is opened as the other compressed files are.
+    """
+    snippet = MarkedSnippet(path=LocaleEncodingSnippet.LZMA_FILES)
+    assert (
+        snippet.reported_lines(checker=LocaleEncodingChecker()) == snippet.marked_lines
+    )
+
+
+def test_a_function_whose_name_is_bound_again_around_its_call_is_resolved():
+    """
+    A class binding the name of a function calls the function until then.
+    """
+    snippet = MarkedSnippet(path=LocaleEncodingSnippet.REBOUND_FUNCTIONS)
+    assert (
+        snippet.reported_lines(checker=LocaleEncodingChecker()) == snippet.marked_lines
+    )
+
+
 # %% calls that are not of open
 
 

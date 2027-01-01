@@ -4,13 +4,16 @@ Reading one upstream pull request's checks and review state, through GraphQL or 
 
 from __future__ import annotations
 
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from dataclasses import dataclass, replace
 from enum import StrEnum
 from typing import Any
 from urllib.parse import urlencode
 
+from krrood.patterns.interface import Interface
+
 from basstler.class_property import classproperty
+from basstler.git.commit import GitCommit
 from basstler.github.account import GitHubAccount
 from basstler.github.client import GitHubReader, GitHubRestClient
 from basstler.github.graphql_listing import GraphQLListing
@@ -18,6 +21,7 @@ from basstler.github.pull_request_models import (
     CheckStatus,
     GraphQLCheckStatus,
     PullRequestForBranchResult,
+    ReviewDiscussion,
     ReviewThreadsPageResult,
     UpstreamPullRequestSnapshot,
 )
@@ -48,7 +52,7 @@ from basstler.upstream_reviews.exceptions import (
 # %% reading
 
 
-class PullRequestSource(ABC):
+class PullRequestSource(Interface):
     """
     Reads one upstream pull request's checks and review state, by whichever API the
     place it runs in can reach.
@@ -90,6 +94,16 @@ class PullRequestSource(ABC):
 
         :param pull_request_number: The upstream pull request's number.
         :return: Every review thread, in the order GitHub lists them.
+        """
+
+    @abstractmethod
+    def read_review_discussion(self, *, pull_request_number: int) -> ReviewDiscussion:
+        """
+        Read the submitted reviews on one upstream pull request and its review threads,
+        without the comments of a review that is not submitted.
+
+        :param pull_request_number: The upstream pull request's number.
+        :return: What its reviewers said.
         """
 
     @staticmethod
@@ -235,6 +249,9 @@ class UpstreamPullRequestReader(PullRequestSource):
     def read_review_threads(self, *, pull_request_number: int) -> list[ReviewThread]:
         return self.read_current_state(pull_request_number=pull_request_number).threads
 
+    def read_review_discussion(self, *, pull_request_number: int) -> ReviewDiscussion:
+        return self.read_current_state(pull_request_number=pull_request_number)
+
 
 @dataclass(frozen=True, kw_only=True)
 class UpstreamRestRoute(HasRepository):
@@ -297,24 +314,22 @@ class UpstreamRestRoute(HasRepository):
         """
         return f"{self.pull_request(number=number)}/ccr/review_threads"
 
-    def check_runs(self, *, sha: str) -> str:
+    def check_runs(self, *, commit: GitCommit) -> str:
         """
-        :param sha: The commit.
+        :param commit: The commit.
         :return: The check runs reported against it.
         """
         return (
-            f"{self.repository.api_path}/commits/{sha}/check-runs"
+            f"{self.repository.api_path}/commits/{commit}/check-runs"
             f"?per_page={self.page_size}"
         )
 
-    def commit_status(self, *, sha: str) -> str:
+    def commit_status(self, *, commit: GitCommit) -> str:
         """
-        :param sha: The commit.
+        :param commit: The commit.
         :return: The statuses posted against it.
         """
-        return (
-            f"{self.repository.api_path}/commits/{sha}/status?per_page={self.page_size}"
-        )
+        return f"{self.repository.api_path}/commits/{commit}/status?per_page={self.page_size}"
 
 
 @dataclass(kw_only=True)
@@ -365,22 +380,38 @@ class RestPullRequestReader(PullRequestSource):
                 path=self.route.pull_request(number=pull_request_number)
             )
         )
-        reviews = self._reviews(pull_request_number=pull_request_number)
+        discussion = self.read_review_discussion(
+            pull_request_number=pull_request_number
+        )
         return UpstreamPullRequestSnapshot(
             reference=PullRequestReference(
                 repository=self.route.repository, number=pull_request.number
             ),
             title=pull_request.title,
-            reviews=[review.review for review in reviews if review.review.is_submitted],
+            reviews=discussion.reviews,
+            threads=discussion.threads,
+            checks=self._checks(commit=pull_request.head.commit),
+        )
+
+    def read_review_discussion(self, *, pull_request_number: int) -> ReviewDiscussion:
+        # Comments first: every review sent by then is in the reviews listed after them.
+        comments = self._review_comments(pull_request_number=pull_request_number)
+        reviews = [
+            review
+            for review in self._reviews(pull_request_number=pull_request_number)
+            if review.review.is_submitted
+        ]
+        readable_identifiers = {None, *(review.identifier for review in reviews)}
+        return ReviewDiscussion(
+            reviews=[review.review for review in reviews],
             threads=self._threads(
                 pull_request_number=pull_request_number,
-                pending_review_identifiers=frozenset(
-                    review.identifier
-                    for review in reviews
-                    if review.identifier is not None and not review.review.is_submitted
-                ),
+                comments=[
+                    comment
+                    for comment in comments
+                    if comment.review_identifier in readable_identifiers
+                ],
             ),
-            checks=self._checks(sha=pull_request.head.commit),
         )
 
     def _reviews(self, *, pull_request_number: int) -> list[RestReview]:
@@ -399,53 +430,62 @@ class RestPullRequestReader(PullRequestSource):
     def read_review_threads(self, *, pull_request_number: int) -> list[ReviewThread]:
         return self._threads(
             pull_request_number=pull_request_number,
-            pending_review_identifiers=frozenset(),
+            comments=self._review_comments(pull_request_number=pull_request_number),
         )
 
+    def _review_comments(self, *, pull_request_number: int) -> list[RestReviewComment]:
+        """
+        :param pull_request_number: The pull request's number.
+        :return: Every review comment GitHub lists to the reader.
+        """
+        return [
+            RestReviewComment.from_json(data=entry)
+            for page in self.client.get_pages(
+                path=self.route.review_comments(number=pull_request_number)
+            )
+            for entry in page
+        ]
+
     def _threads(
-        self, *, pull_request_number: int, pending_review_identifiers: frozenset[int]
+        self, *, pull_request_number: int, comments: list[RestReviewComment]
     ) -> list[ReviewThread]:
         """
         :param pull_request_number: The pull request's number.
-        :param pending_review_identifiers: The reviews whose comments are left out.
+        :param comments: The review comments its threads may hold.
         :return: Every review thread with a comment left, in the order GitHub lists
             them.
         """
-        comments = {
-            comment.database_identifier: comment.comment
-            for comment in (
-                RestReviewComment.from_json(data=entry)
-                for page in self.client.get_pages(
-                    path=self.route.review_comments(number=pull_request_number)
-                )
-                for entry in page
-            )
-            if comment.review_identifier not in pending_review_identifiers
+        comment_by_identifier = {
+            comment.database_identifier: comment.comment for comment in comments
         }
         return self.submitted_threads(
             threads=[
-                RestReviewThread.from_json(data=entry).thread(comments=comments)
+                RestReviewThread.from_json(data=entry).thread(
+                    comments=comment_by_identifier
+                )
                 for entry in self.client.get(
                     path=self.route.review_threads(number=pull_request_number)
                 )
             ]
         )
 
-    def _checks(self, *, sha: str) -> CheckStatus | None:
+    def _checks(self, *, commit: GitCommit) -> CheckStatus | None:
         """
         Read the check runs and the commit statuses, which REST reports apart.
 
-        :param sha: The head commit.
+        :param commit: The head commit.
         :return: The checks, or ``None`` when nothing has reported.
         """
         runs = [
             run
-            for page in self.client.get_pages(path=self.route.check_runs(sha=sha))
+            for page in self.client.get_pages(path=self.route.check_runs(commit=commit))
             for run in RestCheckRunPage.from_json(data=page).check_runs
         ]
         statuses = [
             status
-            for page in self.client.get_pages(path=self.route.commit_status(sha=sha))
+            for page in self.client.get_pages(
+                path=self.route.commit_status(commit=commit)
+            )
             for status in RestCombinedStatusPage.from_json(data=page).statuses
         ]
         return CheckStatus.over(results=runs + statuses)

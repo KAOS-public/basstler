@@ -23,9 +23,20 @@ from types import ModuleType
 
 from basstler.directory_tree import DirectoryTree
 from basstler.environment import UserDirectoryVariable
-from basstler.bash import Bash
+from basstler.bash import Bash, LocatedProgram
 from basstler.git.commands import GitCommandRunner
-from basstler.locations import PackageLocation, PluginLocation
+from basstler.git_configuration import (
+    GitConfigurationKey,
+    NamedConfigurationKey,
+)
+from basstler.git_option import GitOption
+from basstler.git_reference import ReferenceNamespace
+from basstler.git_subcommand import (
+    GitSubcommand,
+    RemoteAction,
+    RemoteSubcommand,
+)
+from basstler.locations import ProjectLocation, PackageLocation, PluginLocation
 from basstler.package_map import Distribution
 from basstler.shell_configuration import (
     FetchedBranchReference,
@@ -45,6 +56,7 @@ from basstler_testing.constants.paths import (
     RepositoryLocation,
     SkillDirectory,
 )
+from basstler_testing.constants.stack import RemoteName
 from basstler_testing.exceptions import IncompleteSuiteEnvironmentError
 from basstler_testing.plugin_manifest import PluginManifest, PluginManifestKey
 from basstler_testing.script_runner import BashScriptRunner
@@ -174,7 +186,7 @@ class SetupPrerequisiteFile(StrEnum):
     The plugin's manifest, which names a version only once the plugin is released.
     """
 
-    PLAN_SCHEMA = str(SkillDirectory.PLAN_CREATE / "plan-schema.md")
+    PLAN_SCHEMA = (SkillDirectory.PLAN_CREATE / "plan-schema.md").as_posix()
     """
     The manifest field reference.
     """
@@ -214,8 +226,8 @@ class GitIdentity:
         :return: The identity it records.
         """
         return cls(
-            name=read_git_config_value(path, "user.name"),
-            email=read_git_config_value(path, "user.email"),
+            name=read_git_config_value(path, GitConfigurationKey.USER_NAME),
+            email=read_git_config_value(path, GitConfigurationKey.USER_EMAIL),
         )
 
 
@@ -228,7 +240,14 @@ def read_git_config_value(path: Path, key: str) -> str:
     :return: The value, stripped of its trailing newline.
     """
     result = subprocess.run(
-        ["git", "config", "--file", str(path), "--get", key],
+        [
+            LocatedProgram.GIT,
+            GitSubcommand.CONFIGURATION,
+            GitOption.FILE,
+            str(path),
+            GitOption.GET,
+            key,
+        ],
         capture_output=True,
         encoding="utf-8",
     )
@@ -254,11 +273,30 @@ def initialize_bare_repository(path: Path) -> Path:
     :return: The same path, for passing to git as a remote.
     """
     subprocess.run(
-        ["git", "init", "--quiet", "--bare", str(path)],
+        [
+            LocatedProgram.GIT,
+            GitSubcommand.INITIALIZE,
+            GitOption.QUIET,
+            GitOption.BARE,
+            str(path),
+        ],
         check=True,
         capture_output=True,
     )
+    turn_off_maintenance(git_directory=path)
     return path
+
+
+def turn_off_maintenance(*, git_directory: Path) -> None:
+    """
+    Keep git from tidying a repository in the background, which goes on after the
+    command that started it ends.
+
+    :param git_directory: The repository's git directory, already initialized.
+    """
+    # Written as text because a git run for each setting is slow on Windows.
+    settings = TextFile(path=git_directory / "config")
+    settings.write(text=f"{settings.read()}[maintenance]\n\tauto = false\n")
 
 
 def write_scratch_git_settings(checkout: Path) -> None:
@@ -268,14 +306,15 @@ def write_scratch_git_settings(checkout: Path) -> None:
 
     :param checkout: The repository's working tree, already initialized.
     """
+    git_directory = checkout / ".git"
+    turn_off_maintenance(git_directory=git_directory)
     # Written as text because a git run for each setting is slow on Windows. Signing would
-    # need a reachable signing service, and upkeep starts a program after every commit.
-    settings = TextFile(path=checkout / ".git" / "config")
+    # need a reachable signing service.
+    settings = TextFile(path=git_directory / "config")
     settings.write(
         text=f"{settings.read()}"
         f"[user]\n\tname = {SCRATCH_IDENTITY.name}\n\temail = {SCRATCH_IDENTITY.email}\n"
         "[commit]\n\tgpgsign = false\n"
-        "[maintenance]\n\tauto = false\n"
     )
 
 
@@ -384,7 +423,9 @@ class ScratchRepository(ScratchClone):
             ),
         )
         repository.run_git(
-            "init", "--quiet", f"--initial-branch={ScratchBranch.INITIAL}"
+            GitSubcommand.INITIALIZE,
+            GitOption.QUIET,
+            f"--initial-branch={ScratchBranch.INITIAL}",
         )
         write_scratch_git_settings(project_root)
         return repository
@@ -394,8 +435,12 @@ class ScratchRepository(ScratchClone):
         Remove the repository-local identity :meth:`create` sets, leaving the clone in
         the state a fresh one is really in.
         """
-        self.run_git("config", "--unset", "user.name")
-        self.run_git("config", "--unset", "user.email")
+        self.run_git(
+            GitSubcommand.CONFIGURATION, GitOption.UNSET, GitConfigurationKey.USER_NAME
+        )
+        self.run_git(
+            GitSubcommand.CONFIGURATION, GitOption.UNSET, GitConfigurationKey.USER_EMAIL
+        )
 
     def local_git_identity(self) -> GitIdentity | None:
         """
@@ -404,8 +449,10 @@ class ScratchRepository(ScratchClone):
         :return: The identity, or ``None`` if either half is unset.
         """
         values = []
-        for key in ("user.name", "user.email"):
-            result = self.run_git_allowing_failure("config", "--local", "--get", key)
+        for key in (GitConfigurationKey.USER_NAME, GitConfigurationKey.USER_EMAIL):
+            result = self.run_git_allowing_failure(
+                GitSubcommand.CONFIGURATION, GitOption.LOCAL, GitOption.GET, key
+            )
             if result.returncode != 0:
                 return None
             values.append(result.stdout.strip())
@@ -439,7 +486,7 @@ class ScratchRepository(ScratchClone):
         :param name: What to call the remote.
         :param url: Where it points.
         """
-        self.run_git("remote", "add", name, url)
+        self.run_git(GitSubcommand.REMOTE, RemoteAction.ADD, name, url)
 
     def run_git_allowing_failure(
         self, *arguments: str, cwd: Path | None = None
@@ -453,7 +500,7 @@ class ScratchRepository(ScratchClone):
         :return: The finished subprocess.
         """
         return subprocess.run(
-            ["git", *arguments],
+            [LocatedProgram.GIT, *arguments],
             cwd=cwd or self.project_root,
             capture_output=True,
             encoding="utf-8",
@@ -481,7 +528,9 @@ class ScratchRepository(ScratchClone):
         Have this clone ignore every file, as a person's own list of ignored files may
         ignore those of the notes branch.
         """
-        exclusions = self.run_git("rev-parse", "--git-path", "info/exclude").stdout
+        exclusions = self.run_git(
+            GitSubcommand.REVISION_PARSE, GitOption.GIT_PATH, "info/exclude"
+        ).stdout
         self.write(relative_path=exclusions.strip(), content="*\n")
 
     def install_git_hook(self, *, hook: GitHook, script: Path) -> None:
@@ -493,7 +542,9 @@ class ScratchRepository(ScratchClone):
         """
         hooks = (
             self.project_root
-            / self.run_git("rev-parse", "--git-path", "hooks").stdout.strip()
+            / self.run_git(
+                GitSubcommand.REVISION_PARSE, GitOption.GIT_PATH, "hooks"
+            ).stdout.strip()
         )
         hooks.mkdir(parents=True, exist_ok=True)
         shutil.copy(script, hooks / hook)
@@ -673,7 +724,7 @@ class ScratchRepository(ScratchClone):
         """
         :return: The variables that keep a run inside the scratch layout: the package's
             home and the user's configuration in it, and the project itself as the
-            repository releases are read from.
+            repository releases are read from; and no wait between two pushes.
         """
         return {
             ConfigurationVariable.HOME: str(self.basstler_home),
@@ -681,6 +732,7 @@ class ScratchRepository(ScratchClone):
                 self.user_configuration
             ),
             ConfigurationVariable.REPOSITORY_URL: str(self.project_root),
+            ConfigurationVariable.PUSH_WAIT_SECONDS: "0",
         }
 
     def runner_environment(self, **overrides: str) -> dict[str, str]:
@@ -764,8 +816,8 @@ class ScratchRepository(ScratchClone):
 
         :param message: The commit message.
         """
-        self.run_git("add", "--all")
-        self.run_git("commit", "--quiet", "-m", message)
+        self.run_git(GitSubcommand.ADD, GitOption.ALL_CHANGES)
+        self.run_git(GitSubcommand.COMMIT, GitOption.QUIET, GitOption.MESSAGE, message)
 
     def publish_notes_branch(
         self, *, files: Mapping[str | os.PathLike[str], str]
@@ -779,15 +831,28 @@ class ScratchRepository(ScratchClone):
 
         :param files: File contents, keyed by path relative to the project root.
         """
-        self.run_git("checkout", "--quiet", "-b", ScratchBranch.PERSONAL_NOTES)
+        self.run_git(
+            GitSubcommand.CHECKOUT,
+            GitOption.QUIET,
+            GitOption.NEW_BRANCH,
+            ScratchBranch.PERSONAL_NOTES,
+        )
         for relative_path, content in files.items():
             self.write(relative_path=relative_path, content=content)
         self.commit_everything(message="bootstrap personal-notes")
         self.run_git(
-            "push", "--quiet", str(self.notes_remote_path), ScratchBranch.PERSONAL_NOTES
+            RemoteSubcommand.PUSH,
+            GitOption.QUIET,
+            str(self.notes_remote_path),
+            ScratchBranch.PERSONAL_NOTES,
         )
 
-        self.run_git("checkout", "--quiet", "-b", ScratchBranch.WORK)
+        self.run_git(
+            GitSubcommand.CHECKOUT,
+            GitOption.QUIET,
+            GitOption.NEW_BRANCH,
+            ScratchBranch.WORK,
+        )
         for relative_path in files:
             (self.project_root / relative_path).unlink()
         self.commit_everything(message="drop the notes from the work branch")
@@ -801,13 +866,18 @@ class ScratchRepository(ScratchClone):
 
         :param relative_path: Path relative to the project root.
         """
-        self.run_git("checkout", "--quiet", ScratchBranch.PERSONAL_NOTES)
+        self.run_git(
+            GitSubcommand.CHECKOUT, GitOption.QUIET, ScratchBranch.PERSONAL_NOTES
+        )
         (self.project_root / relative_path).unlink()
         self.commit_everything(message=f"drop {relative_path}")
         self.run_git(
-            "push", "--quiet", str(self.notes_remote_path), ScratchBranch.PERSONAL_NOTES
+            RemoteSubcommand.PUSH,
+            GitOption.QUIET,
+            str(self.notes_remote_path),
+            ScratchBranch.PERSONAL_NOTES,
         )
-        self.run_git("checkout", "--quiet", ScratchBranch.WORK)
+        self.run_git(GitSubcommand.CHECKOUT, GitOption.QUIET, ScratchBranch.WORK)
 
     def clone_notes_branch(self, *, destination: Path) -> Path:
         """
@@ -818,9 +888,9 @@ class ScratchRepository(ScratchClone):
         :return: The checkout's path.
         """
         self.run_git(
-            "clone",
-            "--quiet",
-            "--branch",
+            RemoteSubcommand.CLONE,
+            GitOption.QUIET,
+            GitOption.BRANCH,
             ScratchBranch.PERSONAL_NOTES,
             str(self.notes_remote_path),
             str(destination),
@@ -856,10 +926,20 @@ class ScratchRepository(ScratchClone):
         destination = checkout / relative_path
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_text(content, encoding="utf-8")
-        self.run_git("add", relative_path, cwd=checkout)
-        self.run_git("commit", "--quiet", "-m", f"Set {relative_path}", cwd=checkout)
+        self.run_git(GitSubcommand.ADD, relative_path, cwd=checkout)
         self.run_git(
-            "push", "--quiet", "origin", ScratchBranch.PERSONAL_NOTES, cwd=checkout
+            GitSubcommand.COMMIT,
+            GitOption.QUIET,
+            GitOption.MESSAGE,
+            f"Set {relative_path}",
+            cwd=checkout,
+        )
+        self.run_git(
+            RemoteSubcommand.PUSH,
+            GitOption.QUIET,
+            RemoteName.ORIGIN,
+            ScratchBranch.PERSONAL_NOTES,
+            cwd=checkout,
         )
         DirectoryTree(root=checkout).remove()
 
@@ -871,20 +951,33 @@ class ScratchRepository(ScratchClone):
         :param new_notes: The file of the notes branch both states write.
         """
         self.update_notes_branch_file(relative_path=new_notes, content="first\n")
-        self.run_git("remote", "add", "notes", self.notes_remote_path.as_posix())
+        self.run_git(
+            GitSubcommand.REMOTE,
+            RemoteAction.ADD,
+            "notes",
+            self.notes_remote_path.as_posix(),
+        )
         self.resolve_notes_remote_to(remote=Path("notes"))
-        self.run_git("fetch", "--quiet", "notes")
+        self.run_git(RemoteSubcommand.FETCH, GitOption.QUIET, "notes")
         elsewhere = (
-            f"git --git-dir={(self.project_root / '.git').as_posix()} update-ref "
+            f"git --git-dir={(self.project_root / '.git').as_posix()} "
+            f"{GitSubcommand.UPDATE_REFERENCE} "
             f"{FetchedBranchReference.PERSONAL_NOTES} "
-            f"refs/remotes/notes/{ScratchBranch.PERSONAL_NOTES} &&"
+            f"{ReferenceNamespace.REMOTE_BRANCHES}/notes/{ScratchBranch.PERSONAL_NOTES} &&"
         )
         # The remote's side runs this hook in place of packing what the fetch lacks, and
         # a fetch that lacks nothing any more does not start it.
         self.run_git(
-            "config",
-            "remote.notes.uploadpack",
-            f"git -c {shlex.quote(f'uploadpack.packObjectsHook={elsewhere}')} upload-pack",
+            GitSubcommand.CONFIGURATION,
+            NamedConfigurationKey.REMOTE_UPLOAD_PACK.key(name="notes"),
+            shlex.join(
+                [
+                    LocatedProgram.GIT,
+                    GitOption.CONFIGURATION,
+                    f"{GitConfigurationKey.UPLOAD_PACK_OBJECTS_HOOK}={elsewhere}",
+                    GitSubcommand.UPLOAD_PACK,
+                ]
+            ),
         )
         self.update_notes_branch_file(relative_path=new_notes, content="second\n")
 
@@ -905,8 +998,8 @@ class ScratchRepository(ScratchClone):
         checkout = self.project_root.parent / "origin-notes-checkout"
         DirectoryTree(root=checkout).remove()
         self.run_git(
-            "init",
-            "--quiet",
+            GitSubcommand.INITIALIZE,
+            GitOption.QUIET,
             f"--initial-branch={ScratchBranch.PERSONAL_NOTES}",
             str(checkout),
         )
@@ -915,17 +1008,48 @@ class ScratchRepository(ScratchClone):
             destination = checkout / relative_path
             destination.parent.mkdir(parents=True, exist_ok=True)
             TextFile(path=destination).write(text=content)
-        self.run_git("add", "--all", cwd=checkout)
-        self.run_git("commit", "--quiet", "-m", "Publish origin's notes", cwd=checkout)
+        self.run_git(GitSubcommand.ADD, GitOption.ALL_CHANGES, cwd=checkout)
         self.run_git(
-            "push",
-            "--quiet",
-            "--force",
+            GitSubcommand.COMMIT,
+            GitOption.QUIET,
+            GitOption.MESSAGE,
+            "Publish origin's notes",
+            cwd=checkout,
+        )
+        self.run_git(
+            RemoteSubcommand.PUSH,
+            GitOption.QUIET,
+            GitOption.FORCE,
             str(self.work_remote_path),
             ScratchBranch.PERSONAL_NOTES,
             cwd=checkout,
         )
         DirectoryTree(root=checkout).remove()
+
+    def origin_notes_file(self, *, path: PurePosixPath) -> str:
+        """
+        :param path: The path of a file the notes branch of ``origin`` holds.
+        :return: Its text there.
+        """
+        return self.run_git(
+            GitSubcommand.SHOW,
+            f"{ScratchBranch.PERSONAL_NOTES}:{path.as_posix()}",
+            cwd=self.work_remote_path,
+        ).stdout
+
+    def point_origin_at(self, *, notes_repository: str) -> None:
+        """
+        Make ``origin``'s notes branch hold nothing but a pointer.
+
+        :param notes_repository: The repository the pointer is to name.
+        """
+        self.publish_origin_notes_branch(
+            files={
+                ProjectLocation.NOTES_REPOSITORY_POINTER: (
+                    self.notes_repository_pointer(repository=notes_repository)
+                )
+            }
+        )
 
     def notes_repository_pointer(self, *, repository: str) -> str:
         """
@@ -935,8 +1059,8 @@ class ScratchRepository(ScratchClone):
         pointer = self.project_root.parent / "notes-repository-pointer"
         pointer.unlink(missing_ok=True)
         self.run_git(
-            "config",
-            "--file",
+            GitSubcommand.CONFIGURATION,
+            GitOption.FILE,
             str(pointer),
             self.configuration_value(
                 variable_name=ConfigurationVariable.NOTES_REPOSITORY_POINTER_KEY
@@ -958,11 +1082,15 @@ class ScratchRepository(ScratchClone):
             self.work_remote_path = initialize_bare_repository(
                 self.project_root.parent / "work-remote.git"
             )
-            self.run_git("remote", "add", "origin", clone_url)
+            self.run_git(
+                GitSubcommand.REMOTE, RemoteAction.ADD, RemoteName.ORIGIN, clone_url
+            )
         else:
-            self.run_git("remote", "set-url", "origin", clone_url)
+            self.run_git(
+                GitSubcommand.REMOTE, RemoteAction.SET_URL, RemoteName.ORIGIN, clone_url
+            )
         self.run_git(
-            "config",
+            GitSubcommand.CONFIGURATION,
             self.url_rewriting_key(replacement=str(self.work_remote_path)),
             clone_url,
         )
@@ -975,7 +1103,11 @@ class ScratchRepository(ScratchClone):
         :param clone_url: The URL the notes remote is to name.
         """
         self.serve_url_from_notes_remote(clone_url=clone_url)
-        self.run_git("config", PersonalNotesSetting.REMOTE.git_config_key, clone_url)
+        self.run_git(
+            GitSubcommand.CONFIGURATION,
+            PersonalNotesSetting.REMOTE.git_config_key,
+            clone_url,
+        )
 
     def serve_url_from_notes_remote(self, *, clone_url: str) -> None:
         """
@@ -985,7 +1117,7 @@ class ScratchRepository(ScratchClone):
         :param clone_url: The URL.
         """
         self.run_git(
-            "config",
+            GitSubcommand.CONFIGURATION,
             self.url_rewriting_key(replacement=str(self.notes_remote_path)),
             clone_url,
         )
@@ -997,7 +1129,12 @@ class ScratchRepository(ScratchClone):
         :param relative_path: Where, from the project's root.
         """
         self.run_git(
-            *("clone", "--quiet", "--bare", str(self.notes_remote_path)),
+            *(
+                RemoteSubcommand.CLONE,
+                GitOption.QUIET,
+                GitOption.BARE,
+                str(self.notes_remote_path),
+            ),
             str(self.project_root / relative_path),
         )
 
@@ -1017,7 +1154,7 @@ class ScratchRepository(ScratchClone):
             repository's own notes remote.
         """
         self.run_git(
-            "config",
+            GitSubcommand.CONFIGURATION,
             PersonalNotesSetting.REMOTE.git_config_key,
             str(self.notes_remote_path if remote is None else remote),
         )
@@ -1027,8 +1164,13 @@ class ScratchRepository(ScratchClone):
         Make the current branch's upstream a second remote, ``fork``, that has the notes
         branch too.
         """
-        self.run_git("remote", "add", "fork", str(self.notes_remote_path))
-        self.run_git("push", "--quiet", "fork", ScratchBranch.WORK)
         self.run_git(
-            "branch", "--quiet", "--set-upstream-to", f"fork/{ScratchBranch.WORK}"
+            GitSubcommand.REMOTE, RemoteAction.ADD, "fork", str(self.notes_remote_path)
+        )
+        self.run_git(RemoteSubcommand.PUSH, GitOption.QUIET, "fork", ScratchBranch.WORK)
+        self.run_git(
+            GitSubcommand.BRANCH,
+            GitOption.QUIET,
+            GitOption.TRACKED_BRANCH,
+            f"fork/{ScratchBranch.WORK}",
         )

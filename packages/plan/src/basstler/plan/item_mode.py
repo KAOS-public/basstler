@@ -26,6 +26,7 @@ from typing import Annotated, Any
 
 from cyclopts import App, Parameter
 from krrood.exceptions import DataclassException
+from krrood.patterns.interface import Interface
 
 from basstler.bash import Bash
 from basstler.class_property import classproperty
@@ -39,7 +40,6 @@ from basstler.locations import (
 from basstler.git.personal_notes import PersonalNotesBranch
 from basstler.plan.locations import PlanPackageLocation, PlanProjectLocation
 from basstler.plugin_root import PluginRoot
-from basstler.shell_configuration import FetchedBranchReference
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
 
@@ -373,7 +373,7 @@ def personal_settings(project_root: Path) -> dict[str, Any]:
     if branch.fetch_unless_absent() is None:
         return {}
     settings = branch.git.read_file_at(
-        commit=FetchedBranchReference.PERSONAL_NOTES,
+        revision=branch.fetched_revision,
         path=PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES,
     )
     if settings is None:
@@ -455,7 +455,7 @@ class ReportKey(StrEnum):
     """
 
 
-class Report(ABC):
+class Report(Interface):
     """
     What an operation prints, and the status it exits with.
     """

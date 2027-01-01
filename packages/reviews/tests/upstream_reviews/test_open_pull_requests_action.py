@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 from dataclasses import replace
 
+from basstler.git.commit import GitCommit
 from basstler.github.pull_request_record import PullRequestHead
 from basstler.github.repository import Repository
 from basstler.github.repository_access import GitHubRepository
@@ -101,7 +102,9 @@ def test_a_fork_named_in_another_letter_case_finds_its_pull_requests():
         upstream=an_upstream(),
     )
     head = PullRequestHead(
-        branch=StackBranch.PARENT, repository=str(fork), commit=HeadCommit.CHECKED
+        branch=StackBranch.PARENT,
+        repository=str(fork),
+        commit=GitCommit(object_hash=HeadCommit.CHECKED),
     )
 
     assert (

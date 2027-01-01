@@ -23,6 +23,34 @@ class CommonDirectoryFile(PathEnumeration):
     """
 
 
+class WorktreeStateFile(PathEnumeration):
+    """
+    The files in which git names, a line each, the branches a worktree works on without
+    having them checked out, relative to the worktree's own git directory.
+    """
+
+    REBASED_BRANCH = Path("rebase-merge", "head-name")
+    """
+    The branch a rebase under way moves when it is done.
+    """
+
+    REBASED_BRANCH_FROM_PATCHES = Path("rebase-apply", "head-name")
+    """
+    The same for a rebase that applies the commits as patches.
+    """
+
+    BRANCHES_REBASED_ALONG = Path("rebase-merge", "update-refs")
+    """
+    The branches a rebase under way moves besides, among the commits they are moved
+    from and to.
+    """
+
+    BISECTED_BRANCH = Path("BISECT_START")
+    """
+    The branch a bisection under way returns to.
+    """
+
+
 class CommitScratchFile(PathEnumeration):
     """
     The files a commit built outside the working tree is staged through, relative to a

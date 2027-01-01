@@ -5,6 +5,8 @@ how the page renders it.
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 
 from basstler.github.pull_request_state import (
@@ -19,10 +21,11 @@ from basstler.plan.structure import Plan, Track, Wave
 from basstler.plan_site.plan_page import PlanPage
 from basstler_testing.fixture_plans import (
     PLAN_UNDER_TEST_ID,
+    PLAN_UNDER_TEST_REPOSITORY,
 )
 
 from .plan_page_builders import (
-    STYLESHEET_URL,
+    SampleSiteAssets,
     item,
     make_renderer,
 )
@@ -38,7 +41,7 @@ def test_action_is_start_now_for_a_not_started_item():
     page = renderer.render()
     action = page.cards_by_identifier["a"].action
     assert action.label == "Start now"
-    assert action.command == "/plan-item-kickoff test-plan a"
+    assert action.invocation.command_line == "/plan-item-kickoff test-plan a"
 
 
 def test_action_none_for_a_not_started_item_while_a_dependency_is_not_ready():
@@ -65,7 +68,8 @@ def test_action_set_once_every_dependency_is_ready():
     renderer = make_renderer(items)
     page = renderer.render()
     assert (
-        page.cards_by_identifier["b"].action.command == "/plan-item-kickoff test-plan b"
+        page.cards_by_identifier["b"].action.invocation.command_line
+        == "/plan-item-kickoff test-plan b"
     )
 
 
@@ -74,7 +78,7 @@ def test_action_set_when_dependency_is_open_and_ready_for_review():
     A dependency whose pull request is ready for review lets its dependent start.
     """
     pull_requests_by_repository = {
-        "owner/repo": {
+        PLAN_UNDER_TEST_REPOSITORY: {
             "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=False)
         }
     }
@@ -94,7 +98,7 @@ def test_action_none_for_a_not_started_item_when_dependency_is_still_a_draft():
     A dependency whose pull request is a draft holds its dependent's button back.
     """
     pull_requests_by_repository = {
-        "owner/repo": {
+        PLAN_UNDER_TEST_REPOSITORY: {
             "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
         }
     }
@@ -123,7 +127,8 @@ def test_action_ready_check_is_order_independent():
     renderer = make_renderer(items)
     page = renderer.render()
     assert (
-        page.cards_by_identifier["b"].action.command == "/plan-item-kickoff test-plan b"
+        page.cards_by_identifier["b"].action.invocation.command_line
+        == "/plan-item-kickoff test-plan b"
     )
 
 
@@ -144,7 +149,47 @@ def test_action_is_resolve_for_a_blocked_item():
     page = renderer.render()
     action = page.cards_by_identifier["a"].action
     assert action.label == "Resolve"
-    assert action.command == "/plan-item-resolve test-plan a"
+    assert action.invocation.command_line == "/plan-item-resolve test-plan a"
+
+
+@pytest.mark.parametrize("dependency_status", [ItemStatus.DONE, ItemStatus.IN_PROGRESS])
+def test_action_is_resolve_for_a_not_started_item_with_a_recorded_blocker(
+    dependency_status: ItemStatus,
+):
+    """
+    Its blocker is what to work on, whether or not its dependency is ready.
+    """
+    waiting = replace(
+        item("b", ItemStatus.NOT_STARTED, depends_on=["a"]),
+        blockers=["A release of a library that carries the fix."],
+    )
+    page = make_renderer([item("a", dependency_status), waiting]).render()
+    card = page.cards_by_identifier["b"]
+    assert card.action.invocation.command_line == "/plan-item-resolve test-plan b"
+    assert card.pending_start_action is None
+
+
+@pytest.mark.parametrize("dependency_status", [ItemStatus.DONE, ItemStatus.IN_PROGRESS])
+def test_action_is_resolve_for_a_not_started_item_with_an_open_pull_request(
+    dependency_status: ItemStatus,
+):
+    """
+    Its work is under way whatever its manifest says, so nothing offers to start it.
+    """
+    page = make_renderer(
+        [
+            item("a", dependency_status),
+            item("b", ItemStatus.NOT_STARTED, pull_request_number=1, depends_on=["a"]),
+        ],
+        pull_requests_by_repository={
+            PLAN_UNDER_TEST_REPOSITORY: {
+                "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
+            }
+        },
+    ).render()
+    card = page.cards_by_identifier["b"]
+    assert card.action.invocation.command_line == "/plan-item-resolve test-plan b"
+    assert card.pending_start_action is None
 
 
 def test_action_is_resume_for_an_in_progress_item():
@@ -155,7 +200,7 @@ def test_action_is_resume_for_an_in_progress_item():
     page = renderer.render()
     action = page.cards_by_identifier["a"].action
     assert action.label == "Resume"
-    assert action.command == "/plan-item-resolve test-plan a"
+    assert action.invocation.command_line == "/plan-item-resolve test-plan a"
 
 
 def test_action_is_reconsider_for_a_deferred_item():
@@ -166,7 +211,7 @@ def test_action_is_reconsider_for_a_deferred_item():
     page = renderer.render()
     action = page.cards_by_identifier["a"].action
     assert action.label == "Reconsider"
-    assert action.command == "/plan-item-resolve test-plan a"
+    assert action.invocation.command_line == "/plan-item-resolve test-plan a"
 
 
 # %% a plan handed over to someone else
@@ -196,7 +241,7 @@ def test_no_pending_start_for_an_item_of_a_handed_over_plan():
     Nor does the page offer to start an item once its draft dependency moves on.
     """
     pull_requests_by_repository = {
-        "owner/repo": {
+        PLAN_UNDER_TEST_REPOSITORY: {
             "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
         }
     }
@@ -246,7 +291,7 @@ def test_render_shows_start_now_button_for_a_not_started_item():
         items=[item("a", ItemStatus.NOT_STARTED)],
     )
     renderer = PlanPage(
-        stylesheet_url=STYLESHEET_URL,
+        site_assets=SampleSiteAssets.SAMPLE_SITE.value,
         plan=plan,
         roadmap_text="",
         live_pull_requests=LivePullRequests(),
@@ -274,7 +319,7 @@ def test_render_shows_resolve_resume_reconsider_buttons_for_underway_items():
         ],
     )
     renderer = PlanPage(
-        stylesheet_url=STYLESHEET_URL,
+        site_assets=SampleSiteAssets.SAMPLE_SITE.value,
         plan=plan,
         roadmap_text="",
         live_pull_requests=LivePullRequests(),
@@ -302,7 +347,7 @@ def test_render_omits_action_button_for_a_done_item():
         items=[item("a", ItemStatus.DONE)],
     )
     renderer = PlanPage(
-        stylesheet_url=STYLESHEET_URL,
+        site_assets=SampleSiteAssets.SAMPLE_SITE.value,
         plan=plan,
         roadmap_text="",
         live_pull_requests=LivePullRequests(),
@@ -336,7 +381,7 @@ def render_item_page(
     )
     return (
         PlanPage(
-            stylesheet_url=STYLESHEET_URL,
+            site_assets=SampleSiteAssets.SAMPLE_SITE.value,
             plan=plan,
             roadmap_text="",
             live_pull_requests=LivePullRequests(),

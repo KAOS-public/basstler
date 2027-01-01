@@ -62,6 +62,7 @@ class DirectoryTreeKeyword(StrEnum):
     """
 
 
+@dataclass(frozen=True, kw_only=True)
 class TreeRemovalCall(CodePattern):
     """
     A call to :func:`shutil.rmtree`, whichever way the file imports it.
@@ -81,6 +82,7 @@ class TreeRemovalCall(CodePattern):
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class ReplaceableTreeRemovalCall(CodePattern):
     """
     A call to :func:`shutil.rmtree` passing the directory by position and nothing else
@@ -91,17 +93,19 @@ class ReplaceableTreeRemovalCall(CodePattern):
         ['shutil.rmtree(a, ignore_errors=True)']
         >>> pattern.sources_in(source="import shutil; shutil.rmtree(a, onexc=handler)")
         []
+        >>> pattern.sources_in(source="import shutil; shutil.rmtree(a, True)")
+        ['shutil.rmtree(a, True)']
     """
 
     @classproperty
     def matcher(cls) -> matchers.Call:
+        by_position = matchers.Arg(keyword=None, star="")
+        ignored = matchers.Arg(keyword=matchers.Name(RemovalKeyword.IGNORE_ERRORS))
         return matchers.Call(
             func=TreeRemovalCall.matcher.func,
             args=[
-                matchers.Arg(keyword=None, star=""),
-                matchers.ZeroOrOne(
-                    matchers.Arg(keyword=matchers.Name(RemovalKeyword.IGNORE_ERRORS))
-                ),
+                by_position,
+                matchers.ZeroOrOne(matchers.OneOf(by_position, ignored)),
             ],
         )
 
@@ -109,6 +113,7 @@ class ReplaceableTreeRemovalCall(CodePattern):
 # %% the fix
 
 
+@dataclass(frozen=True, kw_only=True)
 class DirectoryTreeFix(CodeFix[Specification]):
     """
     Removes the directory through :class:`DirectoryTree`, which keeps ignoring errors
@@ -133,9 +138,13 @@ class DirectoryTreeFix(CodeFix[Specification]):
     def replacement(self, *, specification: Specification) -> libcst.BaseExpression:
         removal = libcst.ensure_type(specification.node, libcst.Call)
         path, *ignored = removal.args
+        equal = CallSyntax.keyword_argument(
+            keyword=DirectoryTreeKeyword.ROOT, value=path.value
+        ).equal
         renamed = [
             argument.with_changes(
-                keyword=libcst.Name(DirectoryTreeKeyword.IGNORE_NON_PERMISSION_ERRORS)
+                keyword=libcst.Name(DirectoryTreeKeyword.IGNORE_NON_PERMISSION_ERRORS),
+                equal=equal,
             )
             for argument in ignored
         ]
@@ -143,10 +152,7 @@ class DirectoryTreeFix(CodeFix[Specification]):
             call=removal.with_changes(
                 args=[
                     path.with_changes(
-                        keyword=libcst.Name(DirectoryTreeKeyword.ROOT),
-                        equal=CallSyntax.keyword_argument(
-                            keyword=DirectoryTreeKeyword.ROOT, value=path.value
-                        ).equal,
+                        keyword=libcst.Name(DirectoryTreeKeyword.ROOT), equal=equal
                     ),
                     *renamed,
                 ]
@@ -164,6 +170,14 @@ class DirectoryTreeRemovalChecker(FixableChecker[Specification]):
     Finds calls to :func:`shutil.rmtree` outside :mod:`basstler.directory_tree`; they
     stop at the read-only object files git leaves on Windows.
     """
+
+    @classproperty
+    @override
+    def required_texts(cls) -> tuple[str, ...]:
+        """
+        :attr:`CodeRuleChecker.required_texts`: the function's name.
+        """
+        return (shutil.rmtree.__name__,)
 
     @classproperty
     def fix(cls) -> CodeFix[Specification]:
@@ -202,6 +216,6 @@ class DirectoryTreeRemovalChecker(FixableChecker[Specification]):
             ):
                 yield UnfixablePlace(
                     location=occurrence.location,
-                    reason="it passes more than the directory and "
-                    f"{RemovalKeyword.IGNORE_ERRORS}",
+                    reason="the fix takes over only a directory passed by position and "
+                    f"{RemovalKeyword.IGNORE_ERRORS} after it",
                 )

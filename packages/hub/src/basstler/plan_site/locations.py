@@ -27,6 +27,11 @@ class SiteTemplate(PathEnumeration):
     The one stylesheet every page of the site links.
     """
 
+    LOGO = INSTALLED_PACKAGE.shipped(path=ShippedPath.TEMPLATES / "logo.svg")
+    """
+    basstler's logo as drawn for small sizes, in the colours of the reader's scheme.
+    """
+
     LAYOUT = INSTALLED_PACKAGE.shipped(path=ShippedPath.TEMPLATES / "site_layout.html")
     """
     The document every page of the site fills in.
@@ -55,7 +60,7 @@ class SiteTemplate(PathEnumeration):
     )
     """
     The hub's view of the ranking of what to work on next: the day's tasks, the ranked
-    list by kind and the work waiting on someone else.
+    list by kind, the items held by a blocker and the work waiting on someone else.
     """
 
     RANKING_SCRIPT = INSTALLED_PACKAGE.shipped(
@@ -70,6 +75,41 @@ class SiteTemplate(PathEnumeration):
     )
     """
     The script that copies a command to the clipboard and says whether it did.
+    """
+
+    ADDRESS_PAGE_SCRIPT = INSTALLED_PACKAGE.shipped(
+        path=ShippedPath.TEMPLATES / "site_address_page.js"
+    )
+    """
+    The script showing what stands after the ``#`` of a page's address.
+    """
+
+    ARTIFACT_PAGE = INSTALLED_PACKAGE.shipped(
+        path=ShippedPath.TEMPLATES / "site_artifact_page.html"
+    )
+    """
+    The page linking the Claude artifact its own address names.
+    """
+
+    ARTIFACT_PAGE_SCRIPT = INSTALLED_PACKAGE.shipped(
+        path=ShippedPath.TEMPLATES / "site_artifact_page.js"
+    )
+    """
+    The script of :attr:`ARTIFACT_PAGE` that builds the link.
+    """
+
+    COPY_PAGE = INSTALLED_PACKAGE.shipped(
+        path=ShippedPath.TEMPLATES / "site_copy_page.html"
+    )
+    """
+    The page showing the command its own address holds, with a button copying it.
+    """
+
+    COPY_PAGE_SCRIPT = INSTALLED_PACKAGE.shipped(
+        path=ShippedPath.TEMPLATES / "site_copy_page.js"
+    )
+    """
+    The script of :attr:`COPY_PAGE` that shows the command and copies it.
     """
 
     PLAN = INSTALLED_PACKAGE.shipped(path=ShippedPath.TEMPLATES / "site_plan.html")

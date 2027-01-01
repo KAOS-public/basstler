@@ -7,7 +7,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path, PurePath
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from krrood.exceptions import DataclassException
 
@@ -251,6 +251,60 @@ class MissingHubFileKeyError(DataclassException, KeyError):
 
     def suggest_correction(self) -> str:
         return f"add '{self.key}' to it on the notes branch"
+
+
+@dataclass(kw_only=True)
+class MalformedHubEntryError(DataclassException, ValueError):
+    """
+    Raised when a hub file lists something that is no repository.
+    """
+
+    hub_path: PurePath
+    """
+    The hub file, relative to the notes branch's root.
+    """
+
+    entry: Any
+    """
+    What it lists, as its YAML reads.
+    """
+
+    def error_message(self) -> str:
+        return CredentialRedaction.from_environment().redacted(
+            text=f"{self.hub_path.as_posix()} lists {self.entry!r}, which is no repository"
+        )
+
+    def suggest_correction(self) -> str:
+        return "write it as 'owner/name' on the notes branch, or remove it"
+
+
+@dataclass(kw_only=True)
+class MalformedHubListError(DataclassException, ValueError):
+    """
+    Raised when a hub file's repositories are written as something else than a list.
+    """
+
+    hub_path: PurePath
+    """
+    The hub file, relative to the notes branch's root.
+    """
+
+    listed: Any
+    """
+    What it holds in place of the list, as its YAML reads.
+    """
+
+    def error_message(self) -> str:
+        return CredentialRedaction.from_environment().redacted(
+            text=f"{self.hub_path.as_posix()} holds {self.listed!r} where it lists its "
+            "repositories, which is no list"
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "write each repository on a line of its own as '- owner/name' on the notes "
+            "branch"
+        )
 
 
 @dataclass(kw_only=True)

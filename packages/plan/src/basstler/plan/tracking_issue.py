@@ -7,6 +7,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Annotated
 
+from basstler.class_property import classproperty
 from basstler.github.client import GitHubClient
 from basstler.github.issue import (
     MAXIMUM_ISSUES_PER_PAGE,
@@ -80,8 +81,15 @@ class PlanChangePost(GitHubPost):
 class NewPlanTrackingIssue(NewIssue):
     """
     A plan's tracking issue to open, labelled :attr:`GitHubLabel.PLAN_TRACKING` and
-    titled with that label in brackets and the plan's id.
+    titled :attr:`title_start` and the plan's id.
     """
+
+    @classproperty
+    def title_start(cls) -> str:
+        """
+        What every tracking issue's title starts with, whether or not it is labelled.
+        """
+        return f"[{GitHubLabel.PLAN_TRACKING}] "
 
     @classmethod
     def from_plan(
@@ -95,7 +103,7 @@ class NewPlanTrackingIssue(NewIssue):
         """
         return cls(
             repository=repository,
-            title=f"[{GitHubLabel.PLAN_TRACKING}] {plan_identifier}",
+            title=f"{cls.title_start}{plan_identifier}",
             body=PlanTrackingPost(
                 purpose=(
                     f"The coordination record of the plan `{plan_identifier}`: every "

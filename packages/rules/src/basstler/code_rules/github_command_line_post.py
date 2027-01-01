@@ -86,6 +86,7 @@ class RepositoryOption(StrEnum):
 # %% the pattern
 
 
+@dataclass(frozen=True, kw_only=True)
 class CommandLineSequence(CodePattern):
     """
     A list or a tuple, the shapes a command line is written in.
@@ -99,6 +100,7 @@ class CommandLineSequence(CodePattern):
         return matchers.OneOf(matchers.List(), matchers.Tuple())
 
 
+@dataclass(frozen=True, kw_only=True)
 class WrittenOutString(CodePattern):
     """
     A string or an f-string, whole where it is written in several parts.
@@ -116,6 +118,7 @@ class WrittenOutString(CodePattern):
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class CommandLineExpression(CodePattern):
     """
     An expression a command line can be written as: a list, a tuple or a string.
@@ -268,26 +271,36 @@ class GitHubCommandLinePostChecker(SyntaxTreeChecker):
     subcommand, and strings that are such a command line.
     """
 
+    @classproperty
+    @override
+    def required_texts(cls) -> tuple[str, ...]:
+        """
+        :attr:`CodeRuleChecker.required_texts`: the last word of each subcommand.
+        """
+        return tuple(post.words[-1] for post in GitHubCommandLinePost)
+
     @override
     def violations_of_module(
         self, *, path: Path, module: PositionedModule
     ) -> Iterator[CodeRuleViolation]:
+        expressions = CommandLineExpression.nodes_in(module=module)
         parts = {
             part
-            for node in module.positions
+            for node in expressions
             if isinstance(node, libcst.ConcatenatedString)
             for part in (node.left, node.right)
         }
-        for occurrence in CommandLineExpression.found_in(module=module):
-            if occurrence.node in parts:
+        for node in expressions:
+            if node in parts:
                 continue
             for post in GitHubCommandLinePost:
-                if not self.runs(expression=occurrence.node, post=post):
+                if not self.runs(expression=node, post=post):
                     continue
+                location = module.positions[node]
                 yield CodeRuleViolation(
                     path=path,
-                    first_line=occurrence.location.start.line,
-                    last_line=occurrence.location.end.line,
+                    first_line=location.start.line,
+                    last_line=location.end.line,
                     description=f"posts through `{COMMAND_LINE} {post}`; send a NewIssue or "
                     "IssueComment built from a GitHubPost (basstler.github.post) instead",
                 )

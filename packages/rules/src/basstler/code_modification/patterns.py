@@ -38,6 +38,7 @@ class Occurrence:
 # %% patterns
 
 
+@dataclass(frozen=True, kw_only=True)
 class CodePattern(ABC):
     """
     A shape of code, which the nodes of a syntax tree either have or lack.
@@ -75,14 +76,21 @@ class CodePattern(ABC):
         return matchers.extract(node, cls.matcher, metadata_resolver=metadata)
 
     @classmethod
-    def found_in(cls, *, module: PositionedModule) -> Iterator[Occurrence]:
+    def nodes_in(cls, *, module: PositionedModule) -> Sequence[libcst.CSTNode]:
         """
         :return: Every node of *module* with the shape of the pattern, in the order of
             the source.
         """
-        for node in matchers.findall(
+        return matchers.findall(
             module.module, cls.matcher, metadata_resolver=module.metadata
-        ):
+        )
+
+    @classmethod
+    def found_in(cls, *, module: PositionedModule) -> Iterator[Occurrence]:
+        """
+        :return: Every node :meth:`nodes_in` gives, with where it lies in *module*.
+        """
+        for node in cls.nodes_in(module=module):
             yield Occurrence(node=node, location=module.positions[node])
 
     @classmethod

@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from enum import IntEnum, StrEnum
 
+from basstler.class_property import classproperty
 from basstler.environment import EnvironmentVariable
 from basstler.locations import ClaudeCodeVariable
 
@@ -53,6 +54,18 @@ class ScrubbedEnvironmentPrefix(StrEnum):
     """
     The committer git would otherwise take from the configuration.
     """
+
+    @classproperty
+    def claude_code_session(cls) -> tuple[ScrubbedEnvironmentPrefix, ...]:
+        """
+        Those of the variables naming what the running Claude Code session works on.
+        """
+        return (
+            cls.PERSONAL_NOTES,
+            cls.PROJECT_DIRECTORY,
+            cls.ENVIRONMENT_FILE,
+            cls.CLOUD_SESSION,
+        )
 
 
 class ConfigurationVariable(StrEnum):
@@ -109,6 +122,16 @@ class ConfigurationVariable(StrEnum):
     INSTALL_WAIT_SECONDS = "BASSTLER_INSTALL_WAIT_SECONDS"
     """
     How long a caller waits for an install another process holds the lock for.
+    """
+
+    PUSH_WAIT_SECONDS = "BASSTLER_PUSH_WAIT_SECONDS"
+    """
+    How long a save waits before it repeats a push refused by an unmoved notes branch.
+    """
+
+    SAVE_ATTEMPTS = "SAVE_ATTEMPTS"
+    """
+    How many pushes a save makes before it gives up.
     """
 
     PYTHON_REQUIREMENT = "BASSTLER_PYTHON_REQUIREMENT"
@@ -200,6 +223,17 @@ class TemporaryDirectoryVariable(EnvironmentVariable):
     """
 
 
+class ColourVariable(EnvironmentVariable):
+    """
+    The variables that make a program colour what it prints.
+    """
+
+    FORCE_COLOUR = "FORCE_COLOR"
+    """
+    Colours it even where no terminal reads it.
+    """
+
+
 class SearchPathVariable(EnvironmentVariable):
     """
     The search-path variables a test sets or reads for a subprocess.
@@ -276,6 +310,22 @@ class MeanwhileHookVariable(StrEnum):
     """
 
 
+class ScriptRunningHookVariable(StrEnum):
+    """
+    The variables ``dataset/script-running-hook.sh`` reads.
+    """
+
+    SCRIPT = "SCRIPT_THE_HOOK_RUNS"
+    """
+    The script it runs.
+    """
+
+    ARGUMENTS = "ARGUMENTS_OF_THE_SCRIPT"
+    """
+    What it gives the script, one argument on each line.
+    """
+
+
 class AnotherSessionStubVariable(StrEnum):
     """
     The variables ``dataset/stubs/git_with_another_session.sh`` reads.
@@ -308,6 +358,34 @@ class FailingFetchStubVariable(StrEnum):
     """
 
 
+class SilentRemoteStubVariable(StrEnum):
+    """
+    The variables ``dataset/stubs/git-remote-silent.sh`` reads.
+    """
+
+    CALL_LOG = "SILENT_REMOTE_CALL_LOG"
+    """
+    The file the stub adds a line to each time git asks the remote: how many seconds git
+    lets a web server send nothing, or ``without a limit``.
+    """
+
+    REASON = "SILENT_REMOTE_REASON"
+    """
+    Why git gave up on the remote, in git's words.
+    """
+
+
+class LingeringRemoteStubVariable(StrEnum):
+    """
+    The variables ``dataset/stubs/git-remote-lingering.sh`` reads.
+    """
+
+    PROCESS_ENDED = "LINGERING_PROCESS_ENDED"
+    """
+    The file the process the stub leaves behind creates when it ends.
+    """
+
+
 class BashStubVariable(StrEnum):
     """
     The variables ``dataset/stubs/bash.sh`` reads.
@@ -316,6 +394,59 @@ class BashStubVariable(StrEnum):
     CALL_LOG = "STUB_BASH_CALL_LOG"
     """
     The file every script the stub is asked to run is recorded in, one per line.
+    """
+
+
+class RecordingPythonStubVariable(StrEnum):
+    """
+    The variables ``dataset/stubs/recording_python.sh`` reads.
+    """
+
+    CALL_LOG = "STUB_PYTHON_CALL_LOG"
+    """
+    The file every argument the stub is given is recorded in, one per line.
+    """
+
+
+class RecordingUvStubVariable(StrEnum):
+    """
+    The variables ``dataset/stubs/recording_uv.sh`` reads.
+    """
+
+    CALL_LOG = "STUB_UV_CALL_LOG"
+    """
+    The file every argument the stub is given is recorded in, one per line.
+    """
+
+    PYTHON = "STUB_UV_PYTHON"
+    """
+    The interpreter a sync puts into the project environment.
+    """
+
+
+class ReviewTriageScriptVariable(StrEnum):
+    """
+    The variables ``scripts/review-triage.sh`` reads.
+    """
+
+    HOME = "BASSTLER_HOME"
+    """
+    Where the script keeps basstler's environment and the repositories' clones.
+    """
+
+    REFERENCE = "BASSTLER_REF"
+    """
+    The basstler branch, tag or commit the script runs.
+    """
+
+    SOURCE_REPOSITORY = "BASSTLER_REPOSITORY"
+    """
+    The repository the script installs basstler from.
+    """
+
+    GIT_PROTOCOL = "BASSTLER_GIT_PROTOCOL"
+    """
+    How git reaches the repository, ``ssh`` or ``https``.
     """
 
 

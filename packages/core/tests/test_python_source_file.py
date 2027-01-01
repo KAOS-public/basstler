@@ -7,10 +7,11 @@ from __future__ import annotations
 import ast
 import codecs
 import sys
+from pathlib import Path
 
 import pytest
 
-from basstler_testing.constants.paths import PlaybookSnippet
+from basstler_testing.constants.paths import DatasetLocation, PlaybookSnippet
 
 from basstler.locations import ProjectLocation
 from basstler.playbook.core_contribution import CoreContribution
@@ -46,6 +47,20 @@ def test_a_loaded_module_is_named_after_its_file_and_left_unregistered():
     )
 
 
+def test_a_file_is_run_once_however_often_it_is_loaded(tmp_path, monkeypatch):
+    """
+    Loading it again, by another spelling of its path, gives the same module.
+    """
+    playbook = PlaybookSnippet.EMPTY / ProjectLocation.PLAYBOOK
+    copied = PythonSourceFile(path=tmp_path / playbook.name)
+    copied.write(text=PythonSourceFile(path=playbook).read())
+    monkeypatch.chdir(tmp_path)
+
+    assert (
+        PythonSourceFile(path=Path(playbook.name)).load_module() is copied.load_module()
+    )
+
+
 # %% parsing
 
 
@@ -71,6 +86,29 @@ def test_a_file_that_is_not_python_is_named_in_the_error(tmp_path):
         source.syntax_tree()
 
     assert error.value.filename == source.path.as_posix()
+
+
+def test_a_string_is_read_as_python_evaluates_it():
+    """
+    Its parts are joined and its escapes resolved; an f-string gives the text around its
+    fields, and bytes are no text.
+    """
+    source = PythonSourceFile(path=DatasetLocation.STRINGS_WRITTEN_IN_PARTS)
+
+    assert sorted(source.evaluated_strings()) == sorted(
+        [
+            "\nStrings.\n",
+            "name",
+            "plain",
+            "split",
+            "escaped",
+            "continued",
+            "formatted ",
+            ">",
+            "width",
+            " text",
+        ]
+    )
 
 
 # %% the module a file holds
