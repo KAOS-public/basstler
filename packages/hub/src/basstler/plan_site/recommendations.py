@@ -12,15 +12,19 @@ from enum import StrEnum
 
 from krrood.exceptions import DataclassException
 
+import pydantic
+
 from basstler.json_model import ValidatedJSONModel
+from basstler.playbook.skill import SkillInvocation
 from basstler.plan.work_classification import WorkKind
 from basstler.plan_site.cards import (
     PlanItemAction,
     ItemCard,
+    PromotionButton,
     ResolveAction,
     ResolveLabel,
 )
-from basstler.recommender.priority_policy import SizeBucket
+from basstler.recommender.priority_policy import PriorityPolicy, SizeBucket
 from basstler.recommender.work_ranker import (
     DayQueueBasis,
     QueueOfTheDay,
@@ -29,6 +33,7 @@ from basstler.recommender.work_ranker import (
 )
 from basstler.recommender.work_task import (
     LinkedWork,
+    OwnerStep,
     PlanItemTask,
     WaitingReason,
     WaitingWork,
@@ -38,7 +43,7 @@ from basstler.recommender.work_task import (
 # %% where a task is taken up
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class TaskEntryPoint:
     """
     Where the owner takes one task up.
@@ -49,15 +54,30 @@ class TaskEntryPoint:
     The page showing the task's work: its item's card on the site, or its issue.
     """
 
-    action: PlanItemAction | None = None
-    """
-    What starts or resolves the task's plan item, ``None`` for a task no plan item
-    holds.
-    """
+    @property
+    def button_label(self) -> str | None:
+        """
+        What the task's button does, ``None`` for a task only its page takes up.
+        """
+        return None
 
-    @classmethod
+    @property
+    def invocation(self) -> SkillInvocation | None:
+        """
+        The skill run that starts or resolves the task's plan item, ``None`` for none.
+        """
+        return None
+
+    @property
+    def contribution_url(self) -> str | None:
+        """
+        The upstream's prefilled pull request form, ``None`` for a task opening none.
+        """
+        return None
+
+    @staticmethod
     def on_item_card(
-        cls, task: PlanItemTask, card: ItemCard, card_url: str
+        *, task: PlanItemTask, card: ItemCard, card_url: str
     ) -> TaskEntryPoint:
         """
         :param task: A task on a plan item.
@@ -66,17 +86,71 @@ class TaskEntryPoint:
         :return: The card with what it offers; a task moving a pull request on
             resolves the item, whatever status the item records.
         """
+        if task.opens_upstream_pull_request:
+            return ContributionEntryPoint(page_url=card_url, button=card.promotion)
         if task.starts_new_work or isinstance(card.action, ResolveAction):
-            return cls(card_url, card.action)
-        return cls(
-            card_url,
-            ResolveAction(
-                ResolveLabel.RESOLVE,
-                task.plan.id,
-                task.item.identifier,
+            return ActionEntryPoint(page_url=card_url, action=card.action)
+        return ActionEntryPoint(
+            page_url=card_url,
+            action=ResolveAction(
+                label=ResolveLabel.RESOLVE,
+                plan_id=task.plan.id,
+                item_identifier=task.item.identifier,
                 difficulty=task.item.difficulty,
             ),
         )
+
+
+@dataclass(frozen=True, kw_only=True)
+class ActionEntryPoint(TaskEntryPoint):
+    """
+    A task taken up by the command of its item's card.
+    """
+
+    action: PlanItemAction
+    """
+    What starts or resolves the task's plan item.
+    """
+
+    @property
+    def button_label(self) -> str:
+        """
+        :attr:`TaskEntryPoint.button_label`: the action's label.
+        """
+        return self.action.label
+
+    @property
+    def invocation(self) -> SkillInvocation:
+        """
+        :attr:`TaskEntryPoint.invocation`: the run the action offers.
+        """
+        return self.action.invocation
+
+
+@dataclass(frozen=True, kw_only=True)
+class ContributionEntryPoint(TaskEntryPoint):
+    """
+    A task taken up by the Contribute button of its item's card.
+    """
+
+    button: PromotionButton
+    """
+    The card's button opening the task's pull request upstream.
+    """
+
+    @property
+    def button_label(self) -> str:
+        """
+        :attr:`TaskEntryPoint.button_label`: the button's label.
+        """
+        return self.button.label
+
+    @property
+    def contribution_url(self) -> str | None:
+        """
+        :attr:`TaskEntryPoint.contribution_url`: the button's address.
+        """
+        return self.button.url
 
 
 # %% the published ranking
@@ -98,7 +172,7 @@ class RankingFinding(ValidatedJSONModel):
     """
 
     @classmethod
-    def from_exception(cls, exception: DataclassException) -> RankingFinding:
+    def from_exception(cls, *, exception: DataclassException) -> RankingFinding:
         """
         :param exception: What the ranking found wrong with a task.
         :return: The finding as published.
@@ -134,6 +208,11 @@ class RecommendedTask(LinkedWork):
     Why the owner can act on the task now.
     """
 
+    owner_step: OwnerStep
+    """
+    What the owner does next, in a few words.
+    """
+
     starts_new_work: bool
     """
     Whether taking the task up starts work not yet underway: true for a plan item not
@@ -148,6 +227,11 @@ class RecommendedTask(LinkedWork):
     leverage: int
     """
     How many committed plan items wait on the task's work.
+    """
+
+    freed_item_count: int
+    """
+    How many of them cannot start yet, and can once the task's work lands.
     """
 
     size_bucket: SizeBucket | None
@@ -167,7 +251,8 @@ class RecommendedTask(LinkedWork):
 
     action_label: str | None
     """
-    What the command does, as the item's card labels it; ``None`` without a command.
+    What the task's button does, as the item's card labels it; ``None`` without a
+    command or a :attr:`contribution_url`.
     """
 
     command: str | None
@@ -181,16 +266,21 @@ class RecommendedTask(LinkedWork):
     What the owner should fix about the task for the policy to rank it well.
     """
 
+    contribution_url: pydantic.HttpUrl | None = None
+    """
+    The upstream's prefilled pull request form, for a task that opens it.
+    """
+
     @classmethod
     def from_ranked_task(
-        cls, ranked: RankedTask, entry_point: TaskEntryPoint
+        cls, *, ranked: RankedTask, entry_point: TaskEntryPoint
     ) -> RecommendedTask:
         """
         :param ranked: A task at its place in the ranking.
         :param entry_point: Where the task is taken up.
         :return: The task as published.
         """
-        action = entry_point.action
+        invocation = entry_point.invocation
         return cls(
             repository=ranked.repository,
             title=ranked.title,
@@ -199,15 +289,21 @@ class RecommendedTask(LinkedWork):
             task_source_name=ranked.source_name,
             kind=ranked.kind,
             actionable_because=ranked.actionable_because,
+            owner_step=ranked.owner_step,
             starts_new_work=ranked.starts_new_work,
             was_reviewed=ranked.was_reviewed,
             leverage=ranked.leverage,
+            freed_item_count=ranked.freed_item_count,
             size_bucket=ranked.size_bucket,
             points=ranked.points,
             pull_request_url=ranked.pull_request_url,
-            action_label=None if action is None else action.label,
-            command=None if action is None else action.command,
-            findings=tuple(map(RankingFinding.from_exception, ranked.findings)),
+            action_label=entry_point.button_label,
+            command=None if invocation is None else invocation.command_line,
+            contribution_url=entry_point.contribution_url,
+            findings=tuple(
+                RankingFinding.from_exception(exception=finding)
+                for finding in ranked.findings
+            ),
         )
 
 
@@ -279,7 +375,7 @@ class Recommendations(ValidatedJSONModel):
 
     waiting: tuple[WaitingWork, ...]
     """
-    The work waiting on someone else, which is never ranked.
+    The work waiting on someone else or held by a blocker, which is never ranked.
     """
 
     awaiting_review_limit: int
@@ -288,26 +384,33 @@ class Recommendations(ValidatedJSONModel):
     starts.
     """
 
+    default_policy_notice: str | None = None
+    """
+    What tells the owner that the default policy ranked the work and how to replace it,
+    ``None`` when a policy of their own did.
+    """
+
     @classmethod
     def from_ranked_work(
         cls,
+        *,
         ranked_work: RankedWork,
         locate_entry_point: Callable[[WorkTask], TaskEntryPoint],
-        awaiting_review_limit: int,
+        policy: PriorityPolicy,
         built_at: datetime,
     ) -> Recommendations:
         """
         :param ranked_work: The ranking.
         :param locate_entry_point: Where a ranked task is taken up, given the task.
-        :param awaiting_review_limit: The policy's limit of pull requests awaiting
-            review.
+        :param policy: The policy the work was ranked by.
         :param built_at: When the site build ranked the work.
         :return: The ranking as published.
         """
         queue = ranked_work.diverse_day
         published = tuple(
             RecommendedTask.from_ranked_task(
-                ranked, locate_entry_point(ranked.root_persistent_entity)
+                ranked=ranked,
+                entry_point=locate_entry_point(ranked.root_persistent_entity),
             )
             for ranked in ranked_work.tasks
         )
@@ -315,17 +418,19 @@ class Recommendations(ValidatedJSONModel):
             built_at=built_at,
             tasks=published,
             day_queues=tuple(
-                cls.published_day(day, ranked_work, published)
+                cls.published_day(day=day, ranked_work=ranked_work, published=published)
                 for day in ranked_work.day_queues
             ),
             maximum_point_budget_for_the_day=queue.maximum_point_budget_for_the_day,
             slots_without_source=queue.slots_without_source,
             waiting=ranked_work.waiting,
-            awaiting_review_limit=awaiting_review_limit,
+            awaiting_review_limit=policy.awaiting_review_limit,
+            default_policy_notice=policy.default_policy_notice,
         )
 
     @staticmethod
     def published_day(
+        *,
         day: QueueOfTheDay,
         ranked_work: RankedWork,
         published: tuple[RecommendedTask, ...],
@@ -371,6 +476,24 @@ class Recommendations(ValidatedJSONModel):
         Each task of :attr:`tasks` that has a finding.
         """
         return tuple(task for task in self.tasks if task.findings)
+
+    @property
+    def held_by_blocker(self) -> tuple[WaitingWork, ...]:
+        """
+        Each plan item of :attr:`waiting` that only its blockers hold.
+        """
+        return tuple(
+            work for work in self.waiting if work.reason is WaitingReason.BLOCKER
+        )
+
+    @property
+    def waiting_on_others(self) -> tuple[WaitingWork, ...]:
+        """
+        The work of :attr:`waiting` that no blocker of its own holds.
+        """
+        return tuple(
+            work for work in self.waiting if work.reason is not WaitingReason.BLOCKER
+        )
 
     @property
     def awaiting_review_count(self) -> int:
@@ -474,11 +597,12 @@ class HubTab(StrEnum):
 
     RECOMMENDED = "recommended"
     """
-    Every ranked task by kind, the tasks to fix and the work waiting on someone else.
+    Every ranked task by kind, the tasks to fix, the items held by a blocker and the
+    work waiting on someone else.
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RankingPanel:
     """
     The hub's view of the ranking: the day's tasks beside the repositories, the ranked

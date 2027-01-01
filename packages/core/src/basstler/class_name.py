@@ -5,6 +5,9 @@ A class's own name, spelled the way a command line or a document spells it.
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
+
+from krrood.patterns.mixin import Mixin
 
 from basstler.class_property import classproperty
 from basstler.regular_expression import (
@@ -17,6 +20,7 @@ from basstler.regular_expression import (
 # %% hyphenating
 
 
+@dataclass(frozen=True, kw_only=True)
 class ClassNameWords:
     """
     The words a class name is spelled in.
@@ -32,7 +36,9 @@ class ClassNameWords:
         """
         acronym = RegularExpression.sequence(
             CharacterRange.ASCII_UPPERCASE_LETTER.one_or_more(),
-            RegularExpression.negative_lookahead(CharacterRange.ASCII_LOWERCASE_LETTER),
+            RegularExpression.negative_lookahead(
+                piece=CharacterRange.ASCII_LOWERCASE_LETTER
+            ),
         )
         capitalized_word = RegularExpression.sequence(
             CharacterRange.ASCII_UPPERCASE_LETTER,
@@ -43,7 +49,7 @@ class ClassNameWords:
         return RegularExpression.either(acronym, capitalized_word).compiled()
 
     @classmethod
-    def split(cls, name: str) -> list[str]:
+    def split(cls, *, name: str) -> list[str]:
         """
         :param name: A class name.
         :return: Its words, in order.
@@ -51,7 +57,7 @@ class ClassNameWords:
         return cls.pattern.findall(name)
 
 
-class HyphenatedClassName:
+class HyphenatedClassName(Mixin):
     """
     Gives a class the hyphenated, lower-case form of its own name.
     """
@@ -66,12 +72,12 @@ class HyphenatedClassName:
         ['Plan', 'Item']
         """
         return RegularExpression.sequence(
-            RegularExpression.negative_lookbehind(Anchor.TEXT_START),
-            RegularExpression.lookahead(CharacterRange.ASCII_UPPERCASE_LETTER),
+            RegularExpression.negative_lookbehind(piece=Anchor.TEXT_START),
+            RegularExpression.lookahead(piece=CharacterRange.ASCII_UPPERCASE_LETTER),
         ).compiled()
 
     @classmethod
-    def hyphenated_class_name(cls, suffix: str = "") -> str:
+    def hyphenated_class_name(cls, *, suffix: str = "") -> str:
         """
         :param suffix: A trailing part of the class name to leave out.
         :return: The class name in lower case, words joined by hyphens.

@@ -1,11 +1,6 @@
 """
-Tests for basstler.plan.item_mode, which resolves how a plan-item skill starts an item.
-
-Run against the local scratch repository fixture rather than a real notes branch, so
-nothing here needs network access or credentials.
-
-Every path and key asserted on comes from the module that owns it, so a test cannot pin
-a second, independently-drifting copy of the settings file's own vocabulary.
+Tests for basstler.plan.item_mode, which resolves how a plan-item skill starts an item,
+against a local scratch repository.
 """
 
 from __future__ import annotations
@@ -18,6 +13,10 @@ from pathlib import Path
 import pytest
 
 import basstler.plan.item_mode
+from basstler.git.personal_notes import PersonalNotesBranch
+from basstler.git_option import GitOption
+from basstler.git_reference import SymbolicReference
+from basstler.git_subcommand import GitSubcommand
 from basstler.locations import PluginLocation, ProjectLocation
 from basstler.plan.locations import PlanPackageLocation, PlanProjectLocation
 from basstler.plan.item_mode import (
@@ -26,13 +25,17 @@ from basstler.plan.item_mode import (
     MalformedModeSettingsError,
     ModeSetting,
     ModeSource,
+    PinnedModesUnreadableError,
     PlanItemModeExitCode,
     PlanItemSkill,
     ReportKey,
     Subcommand,
     UnknownModeError,
+    personal_settings,
+    write_mode,
 )
 
+from basstler_testing.lost_git_object import lose_file
 from basstler_testing.scratch_repository import ScratchRepository
 from basstler_testing.script_runner import PythonModuleRunner
 
@@ -65,10 +68,10 @@ def mode_repository(scratch_repository: ScratchRepository) -> ScratchRepository:
     """
     scratch_repository.install_hook_scripts(*BASH_ENTRY_POINTS)
     scratch_repository.install_package()
-    scratch_repository.write("README.md", "scratch repo\n")
-    scratch_repository.commit_everything("initial commit")
+    scratch_repository.write(relative_path="README.md", content="scratch repo\n")
+    scratch_repository.commit_everything(message="initial commit")
     scratch_repository.publish_notes_branch(
-        {ProjectLocation.PERSONAL_NOTES_DOCUMENT: "notes\n"}
+        files={ProjectLocation.PERSONAL_NOTES_DOCUMENT: "notes\n"}
     )
     scratch_repository.resolve_notes_remote_to()
     return scratch_repository
@@ -116,7 +119,7 @@ def published_settings(repository: ScratchRepository, tmp_path: Path) -> dict[st
     :param tmp_path: Somewhere to check the notes branch out into.
     :return: The parsed settings.
     """
-    checkout = repository.clone_notes_branch(tmp_path / "published")
+    checkout = repository.clone_notes_branch(destination=tmp_path / "published")
     return tomllib.loads(
         (checkout / PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES).read_text(
             encoding="utf-8"
@@ -149,8 +152,9 @@ def test_the_report_names_where_a_personal_setting_would_go(
     where to put one without deriving the path itself.
     """
     report = resolve(mode_repository, PlanItemSkill.KICKOFF)
-    assert report[ReportKey.PERSONAL_SETTING_PATH] == str(
-        PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES
+    assert (
+        report[ReportKey.PERSONAL_SETTING_PATH]
+        == PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES.as_posix()
     )
 
 
@@ -163,8 +167,8 @@ def test_an_unreachable_notes_branch_still_resolves_to_the_default(
     """
     scratch_repository.install_hook_scripts(*BASH_ENTRY_POINTS)
     scratch_repository.install_package()
-    scratch_repository.write("README.md", "scratch repo\n")
-    scratch_repository.commit_everything("initial commit")
+    scratch_repository.write(relative_path="README.md", content="scratch repo\n")
+    scratch_repository.commit_everything(message="initial commit")
 
     report = resolve(scratch_repository, PlanItemSkill.KICKOFF)
     assert report[ReportKey.MODE] == ExecutionMode.AUTO
@@ -184,8 +188,8 @@ def test_a_personal_setting_overrides_the_committed_default(
     Pinning one skill's mode changes that skill and leaves the other on the default.
     """
     mode_repository.update_notes_branch_file(
-        PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES,
-        f'{PlanItemSkill.KICKOFF.setting_key} = "{ExecutionMode.PLAN}"\n',
+        relative_path=PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES,
+        content=f'{PlanItemSkill.KICKOFF.setting_key} = "{ExecutionMode.PLAN}"\n',
     )
 
     kickoff = resolve(mode_repository, PlanItemSkill.KICKOFF)
@@ -204,8 +208,8 @@ def test_the_invocation_argument_beats_the_personal_setting(
     A mode asked for on the command line wins, so one run can depart from the setting.
     """
     mode_repository.update_notes_branch_file(
-        PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES,
-        f'{PlanItemSkill.KICKOFF.setting_key} = "{ExecutionMode.PLAN}"\n',
+        relative_path=PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES,
+        content=f'{PlanItemSkill.KICKOFF.setting_key} = "{ExecutionMode.PLAN}"\n',
     )
 
     report = resolve(
@@ -216,6 +220,146 @@ def test_the_invocation_argument_beats_the_personal_setting(
     )
     assert report[ReportKey.MODE] == ExecutionMode.ASK
     assert report[ReportKey.SOURCE] == ModeSource.INVOCATION_ARGUMENT
+
+
+@pytest.mark.usefixtures("session_in_another_project")
+def test_the_personal_settings_are_read_from_the_project_asked_about(
+    notes_repository: ScratchRepository,
+):
+    """
+    The settings are the ones on the notes branch of the project given, whichever
+    project the session runs in.
+    """
+    notes_repository.update_notes_branch_file(
+        relative_path=PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES,
+        content=f'{PlanItemSkill.KICKOFF.setting_key} = "{ExecutionMode.PLAN}"\n',
+    )
+
+    assert personal_settings(notes_repository.project_root) == {
+        PlanItemSkill.KICKOFF.setting_key: ExecutionMode.PLAN
+    }
+
+
+def test_no_personal_setting_is_read_from_notes_the_fetch_did_not_bring(
+    notes_repository: ScratchRepository,
+):
+    """
+    A setting an earlier fetch left in the clone may no longer be the one on the remote.
+    """
+    notes_repository.update_notes_branch_file(
+        relative_path=PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES,
+        content=f'{PlanItemSkill.KICKOFF.setting_key} = "{ExecutionMode.PLAN}"\n',
+    )
+    personal_settings(notes_repository.project_root)
+    notes_repository.resolve_notes_remote_to(
+        remote=notes_repository.project_root / "gone.git"
+    )
+
+    with pytest.raises(PinnedModesUnreadableError):
+        personal_settings(notes_repository.project_root)
+
+
+@pytest.fixture
+def unreachable_notes(mode_repository: ScratchRepository) -> ScratchRepository:
+    """
+    :param mode_repository: The repository whose notes hold the personal settings.
+    :return: It, pinned to asking before a kickoff, with a notes remote that cannot be
+        reached.
+    """
+    mode_repository.update_notes_branch_file(
+        relative_path=PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES,
+        content=f'{PlanItemSkill.KICKOFF.setting_key} = "{ExecutionMode.ASK}"\n',
+    )
+    report = resolve(mode_repository, PlanItemSkill.KICKOFF)
+    assert report[ReportKey.MODE] == ExecutionMode.ASK
+    mode_repository.resolve_notes_remote_to(
+        remote=mode_repository.project_root / "unreachable"
+    )
+    return mode_repository
+
+
+def test_no_mode_is_resolved_while_a_pinned_one_cannot_be_read(
+    unreachable_notes: ScratchRepository,
+):
+    """
+    Someone who pinned being asked is not worked for unasked because the notes gave no
+    answer: the refusal's own status tells the session to ask.
+    """
+    finished = run_mode(
+        unreachable_notes,
+        Subcommand.RESOLVE,
+        CommandLineOption.SKILL,
+        PlanItemSkill.KICKOFF,
+    )
+
+    assert (finished.returncode, finished.stdout) == (
+        PlanItemModeExitCode.PINNED_MODES_UNREADABLE,
+        "",
+    )
+
+
+def test_the_mode_the_user_answers_with_needs_no_notes(
+    unreachable_notes: ScratchRepository,
+):
+    """
+    The session goes on with the user's answer while the notes stay out of reach.
+    """
+    report = resolve(
+        unreachable_notes,
+        PlanItemSkill.KICKOFF,
+        CommandLineOption.REQUESTED,
+        ExecutionMode.PLAN,
+    )
+
+    assert report[ReportKey.MODE] == ExecutionMode.PLAN
+    assert report[ReportKey.SOURCE] == ModeSource.INVOCATION_ARGUMENT
+
+
+def test_notes_another_remote_serves_do_not_stand_in_for_the_configured_ones(
+    unreachable_notes: ScratchRepository,
+):
+    """
+    The pinned mode is kept on the configured remote, so what it says stays unknown.
+    """
+    unreachable_notes.track_notes_on_fork()
+
+    with pytest.raises(PinnedModesUnreadableError):
+        personal_settings(unreachable_notes.project_root)
+
+
+def test_a_settings_file_git_lists_and_cannot_read_is_refused(
+    mode_repository: ScratchRepository,
+):
+    """
+    A file the clone lost may pin a mode, so it is not read as an absent one.
+    """
+    mode_repository.update_notes_branch_file(
+        relative_path=PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES,
+        content=f'{PlanItemSkill.KICKOFF.setting_key} = "{ExecutionMode.ASK}"\n',
+    )
+    assert personal_settings(mode_repository.project_root) == {
+        PlanItemSkill.KICKOFF.setting_key: ExecutionMode.ASK
+    }
+    lose_file(
+        git=mode_repository.git,
+        revision=PersonalNotesBranch.fetched_revision,
+        path=PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES,
+    )
+
+    with pytest.raises(PinnedModesUnreadableError):
+        personal_settings(mode_repository.project_root)
+
+
+def test_pinning_one_mode_stops_while_the_other_cannot_be_read(
+    unreachable_notes: ScratchRepository,
+):
+    """
+    The settings file is written whole, so a mode that cannot be read would be lost.
+    """
+    with pytest.raises(PinnedModesUnreadableError):
+        write_mode(
+            [PlanItemSkill.RESOLVE], ExecutionMode.PLAN, unreachable_notes.project_root
+        )
 
 
 # %% refusals
@@ -229,8 +373,8 @@ def test_a_mode_the_enum_does_not_name_is_refused_in_the_personal_file(
     setting having worked.
     """
     mode_repository.update_notes_branch_file(
-        PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES,
-        f'{PlanItemSkill.KICKOFF.setting_key} = "atuo"\n',
+        relative_path=PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES,
+        content=f'{PlanItemSkill.KICKOFF.setting_key} = "atuo"\n',
     )
 
     finished = run_mode(
@@ -269,7 +413,8 @@ def test_a_personal_settings_file_that_will_not_parse_is_refused(
     Broken syntax is reported rather than read as an absent setting.
     """
     mode_repository.update_notes_branch_file(
-        PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES, "kickoff_mode = \n"
+        relative_path=PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES,
+        content="kickoff_mode = \n",
     )
 
     finished = run_mode(
@@ -298,6 +443,9 @@ def test_a_usage_error_exits_with_the_status_the_enum_reserves_for_it(
 
 
 def test_each_refusal_carries_its_own_exit_code():
+    """
+    Each refusal carries its own exit code.
+    """
     codes = {
         UnknownModeError: PlanItemModeExitCode.UNKNOWN_MODE,
         MalformedModeSettingsError: PlanItemModeExitCode.MALFORMED_MODE_SETTINGS,
@@ -307,6 +455,9 @@ def test_each_refusal_carries_its_own_exit_code():
 
 
 def test_a_refusal_composes_its_message_from_its_own_fields():
+    """
+    A refusal composes its message from its own fields.
+    """
     refusal = UnknownModeError(
         setting=ModeSetting(key=PlanItemSkill.KICKOFF.setting_key, value="go")
     )
@@ -336,8 +487,8 @@ def test_setting_one_mode_preserves_the_other(
     Writing one key must not clobber the key the user was not changing.
     """
     mode_repository.update_notes_branch_file(
-        PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES,
-        f'{PlanItemSkill.KICKOFF.setting_key} = "{ExecutionMode.PLAN}"\n',
+        relative_path=PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES,
+        content=f'{PlanItemSkill.KICKOFF.setting_key} = "{ExecutionMode.PLAN}"\n',
     )
 
     finished = run_mode(
@@ -390,8 +541,13 @@ def notes_branch_commit_count(
     :param checkout_name: A directory name not yet used in this test.
     :return: How many commits the branch carries.
     """
-    checkout = repository.clone_notes_branch(tmp_path / checkout_name)
-    counted = repository.run_git("rev-list", "--count", "HEAD", cwd=checkout)
+    checkout = repository.clone_notes_branch(destination=tmp_path / checkout_name)
+    counted = repository.run_git(
+        GitSubcommand.REVISION_LIST,
+        GitOption.COUNT,
+        SymbolicReference.HEAD,
+        cwd=checkout,
+    )
     return int(counted.stdout.strip())
 
 

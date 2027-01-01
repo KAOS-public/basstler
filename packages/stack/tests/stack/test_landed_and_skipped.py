@@ -27,14 +27,17 @@ from .dataset import (
 
 
 def test_restack_plan_reparents_child_of_a_landed_parent_with_no_open_pull_request():
+    """
+    Restack plan reparents child of a landed parent with no open pull request.
+    """
     # the board only carries OPEN pull requests, so a parent whose own PR was closed is
     # absent from it entirely - yet its commits are in the upstream base, so its child
     # must still be reparented onto that base rather than left on the landed branch.
     pull_requests = [
         PullRequest(
-            2,
-            StackBranch.CHILD,
-            StackBranch.LANDED_ELSEWHERE,
+            number=2,
+            head=StackBranch.CHILD,
+            base=StackBranch.LANDED_ELSEWHERE,
             draft=False,
             head_repository=StackRepository.FORK.value.full_name,
         )
@@ -50,13 +53,16 @@ def test_restack_plan_reparents_child_of_a_landed_parent_with_no_open_pull_reque
 
 
 def test_ready_child_blocked_when_its_only_parent_is_an_unlanded_off_board_branch():
+    """
+    Ready child blocked when its only parent is an unlanded off board branch.
+    """
     # an off-board parent is not evidence of a root branch: this one has not landed, so
     # the child is not promotable even though no PR describes the parent.
     pull_requests = [
         PullRequest(
-            2,
-            StackBranch.CHILD,
-            StackBranch.UNLANDED_ELSEWHERE,
+            number=2,
+            head=StackBranch.CHILD,
+            base=StackBranch.UNLANDED_ELSEWHERE,
             draft=False,
             head_repository=StackRepository.FORK.value.full_name,
         )
@@ -65,11 +71,14 @@ def test_ready_child_blocked_when_its_only_parent_is_an_unlanded_off_board_branc
 
 
 def test_ready_child_promotable_when_its_off_board_parent_has_landed():
+    """
+    Ready child promotable when its off board parent has landed.
+    """
     pull_requests = [
         PullRequest(
-            2,
-            StackBranch.CHILD,
-            StackBranch.LANDED_ELSEWHERE,
+            number=2,
+            head=StackBranch.CHILD,
+            base=StackBranch.LANDED_ELSEWHERE,
             draft=False,
             head_repository=StackRepository.FORK.value.full_name,
         )
@@ -93,18 +102,27 @@ def a_pull_request_with_its_head_in(
     :return: A ready pull request open on the fork.
     """
     return PullRequest(
-        2,
-        StackBranch.CHILD,
-        base,
+        number=2,
+        head=StackBranch.CHILD,
+        base=base,
         draft=False,
         head_repository=head_repository,
     )
 
 
-def test_a_branch_whose_head_is_on_the_fork_is_not_skipped():
-    stack = build(
-        [a_pull_request_with_its_head_in(StackRepository.FORK.value.full_name)]
-    )
+@pytest.mark.parametrize(
+    "head_repository",
+    [
+        StackRepository.FORK.value.full_name,
+        StackRepository.FORK.value.full_name.upper(),
+    ],
+)
+def test_a_branch_whose_head_is_on_the_fork_is_not_skipped(head_repository: str):
+    """
+    A branch whose head is on the fork is not skipped, in whatever letter case the fork
+    is named.
+    """
+    stack = build([a_pull_request_with_its_head_in(head_repository)])
 
     assert stack.branches[0].skipped_pull_request is None
 
@@ -122,12 +140,15 @@ def test_a_branch_whose_head_is_on_the_fork_is_not_skipped():
 def test_a_branch_whose_head_is_not_on_the_fork_is_skipped_with_its_reason(
     head_repository: str | None, reason: SkipReason
 ):
+    """
+    A branch whose head is not on the fork is skipped with its reason.
+    """
     pull_request = a_pull_request_with_its_head_in(head_repository)
 
     stack = build([pull_request])
 
     assert stack.branches[0].skipped_pull_request == SkippedPullRequest(
-        pull_request, reason
+        pull_request=pull_request, reason=reason
     )
 
 
@@ -176,10 +197,13 @@ def test_a_head_outside_the_fork_is_still_reparented_once_its_base_has_landed(
 
 
 def test_only_heads_outside_the_fork_are_listed_as_skipped():
+    """
+    Only heads outside the fork are listed as skipped.
+    """
     on_the_fork = PullRequest(
-        1,
-        StackBranch.PARENT,
-        StackBranch.BASE,
+        number=1,
+        head=StackBranch.PARENT,
+        base=StackBranch.BASE,
         draft=False,
         head_repository=StackRepository.FORK.value.full_name,
     )
@@ -189,13 +213,20 @@ def test_only_heads_outside_the_fork_are_listed_as_skipped():
 
     skipped = build([on_the_fork, elsewhere]).skipped_pull_requests()
 
-    assert skipped == [SkippedPullRequest(elsewhere, SkipReason.HEAD_ON_ANOTHER_FORK)]
+    assert skipped == [
+        SkippedPullRequest(
+            pull_request=elsewhere, reason=SkipReason.HEAD_ON_ANOTHER_FORK
+        )
+    ]
 
 
 # %% landed parents
 
 
 def test_a_child_of_a_landed_parent_is_named_with_the_base_it_should_get():
+    """
+    A child of a landed parent is named with the base it should get.
+    """
     stack = a_deep_stack_beside_an_independent_branch(landed={StackBranch.ENGINE})
 
     assert stack.reparents() == [
@@ -209,6 +240,9 @@ def test_a_child_of_a_landed_parent_is_named_with_the_base_it_should_get():
 
 
 def test_a_child_already_based_on_the_upstream_base_needs_no_reparent():
+    """
+    A child already based on the upstream base needs no reparent.
+    """
     assert a_deep_stack_beside_an_independent_branch().reparents() == []
 
 
@@ -220,9 +254,9 @@ def test_a_child_of_a_landed_parent_with_no_open_pull_request_is_still_named():
     orphaned = build(
         [
             PullRequest(
-                2,
-                StackBranch.ENGINE_UI,
-                StackBranch.ENGINE,
+                number=2,
+                head=StackBranch.ENGINE_UI,
+                base=StackBranch.ENGINE,
                 draft=True,
                 head_repository=StackRepository.FORK.value.full_name,
             )
@@ -236,10 +270,16 @@ def test_a_child_of_a_landed_parent_with_no_open_pull_request_is_still_named():
 
 
 def test_a_branch_that_has_landed_is_named_for_labelling_and_closing():
+    """
+    A branch that has landed is named for labelling and closing.
+    """
     stack = a_deep_stack_beside_an_independent_branch(landed={StackBranch.ENGINE})
 
     assert [branch.name for branch in stack.landed_branches()] == [StackBranch.ENGINE]
 
 
 def test_nothing_has_landed_while_the_whole_stack_is_still_open():
+    """
+    Nothing has landed while the whole stack is still open.
+    """
     assert a_deep_stack_beside_an_independent_branch().landed_branches() == []

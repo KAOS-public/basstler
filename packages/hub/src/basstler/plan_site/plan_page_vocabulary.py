@@ -25,7 +25,7 @@ from basstler.stack.promotability import PromotionBlocker
 # %% the vocabulary
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PlanPageVocabulary(LiveStateVocabulary):
     """
     The enumerations a plan page's HTML and its script share, so the page the build

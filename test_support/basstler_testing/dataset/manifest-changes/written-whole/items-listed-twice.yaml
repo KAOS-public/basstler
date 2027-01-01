@@ -1,0 +1,14 @@
+# Kept by hand.
+id: waiting-plan
+default_repository: owner/repo
+items:
+  - id: replaced
+    status: not_started
+items:
+  - id: first
+    status: in_progress # waits for review
+  - id: second
+    status: not_started
+    depends_on:
+      - other-plan/first
+      - first

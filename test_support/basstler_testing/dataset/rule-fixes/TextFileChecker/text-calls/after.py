@@ -8,6 +8,6 @@ from pathlib import Path
 from basstler.text_file import TextFile
 
 page = Path("page.html")
-TextFile(page).write("→")
-text = TextFile(page).read()
-TextFile(page.with_suffix(".txt")).write(text)
+TextFile(path=page).write(text="→")
+text = TextFile(path=page).read()
+TextFile(path=page.with_suffix(".txt")).write(text=text)

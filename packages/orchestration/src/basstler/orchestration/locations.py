@@ -13,7 +13,7 @@ class OrchestrationLocation(PathEnumeration):
     """
 
     DELEGATION_TEMPLATE = INSTALLED_PACKAGE.shipped(
-        ShippedPath.TEMPLATES / "orchestration_delegation.md.jinja"
+        path=ShippedPath.TEMPLATES / "orchestration_delegation.md.jinja"
     )
     """
     The user's delegation to an orchestrator session, as a child session's system prompt

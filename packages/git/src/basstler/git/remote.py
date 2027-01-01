@@ -8,11 +8,12 @@ from dataclasses import dataclass
 
 from basstler.git.commands import HasGitCommandRunner
 from basstler.git.repository import GitRepository
+from basstler.git_subcommand import GitSubcommand, RemoteAction
 
 # %% the remote
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Remote(HasGitCommandRunner, GitRepository):
     """
     The repository one remote of a clone points at, reached from :attr:`git`'s clone.
@@ -25,6 +26,6 @@ class Remote(HasGitCommandRunner, GitRepository):
 
     @property
     def url(self) -> str:
-        return self.git.attempt("remote", "get-url", self.location).output or (
-            self.location
-        )
+        return self.git.attempt(
+            GitSubcommand.REMOTE, RemoteAction.GET_URL, self.location
+        ).output or (self.location)

@@ -10,11 +10,11 @@ from dataclasses import dataclass
 from basstler.playbook.component import PlaybookComponent
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Ruleset[RuleType](PlaybookComponent, ABC):
     """
-    Rules of one kind that a project is held to; each kind of rule binds
-    ``RuleType`` in a subclass of its own.
+    Rules of one kind that a project is held to; each kind of rule binds ``RuleType`` in
+    a subclass of its own.
     """
 
     @property

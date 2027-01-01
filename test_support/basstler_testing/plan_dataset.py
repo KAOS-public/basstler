@@ -10,12 +10,12 @@ from dataclasses import dataclass
 from basstler.github.repository import PullRequestReference
 from basstler.plan.model import ItemStatus, PlanItem, PlanManifest
 
-from .constants.paths import DatasetLocation
+from basstler_testing.constants.paths import DatasetLocation
 
 # %% the plan with landed items
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class LandedItemsPlan:
     """
     :attr:`DatasetLocation.PLAN_WITH_LANDED_ITEMS`, read.
@@ -31,9 +31,11 @@ class LandedItemsPlan:
         """
         :return: The plan, read from the dataset.
         """
-        return cls(PlanManifest.from_file(DatasetLocation.PLAN_WITH_LANDED_ITEMS))
+        return cls(
+            manifest=PlanManifest.from_file(path=DatasetLocation.PLAN_WITH_LANDED_ITEMS)
+        )
 
-    def item_with_status(self, status: ItemStatus) -> PlanItem:
+    def item_with_status(self, *, status: ItemStatus) -> PlanItem:
         """
         :param status: The status of the item to return: done for the landed item, in
             progress for the one depending on it, not started for the one depending on
@@ -44,14 +46,15 @@ class LandedItemsPlan:
         return item
 
     def pull_request_of_item_with_status(
-        self, status: ItemStatus
+        self, *, status: ItemStatus
     ) -> PullRequestReference:
         """
         :param status: The status of the item whose pull request to name, as
             :meth:`item_with_status` picks it.
         :return: That item's pull request.
         """
-        item = self.item_with_status(status)
+        item = self.item_with_status(status=status)
         return PullRequestReference(
-            self.manifest.repository_of(item), item.pull_request_number
+            repository=self.manifest.repository_of(item=item),
+            number=item.pull_request_number,
         )

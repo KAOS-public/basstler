@@ -7,6 +7,8 @@ environment, so it lives with the tests of the distribution that installs every 
 
 from __future__ import annotations
 
+from basstler.git.revision import UnresolvedRevision
+from basstler.git_reference import ReferenceNamespace
 from basstler.locations import PluginLocation
 from basstler.maintenance.default_branch_sync import BaseOutcome, DefaultBranchReport
 
@@ -23,6 +25,9 @@ from basstler_testing.maintenance.forked_scratch_repository import (
 def test_session_start_reports_the_catching_up_and_still_starts(
     forked: ForkedScratchRepository,
 ):
+    """
+    Session start reports the catching up and still starts.
+    """
     repository = forked.repository
     repository.install_hook_scripts(
         PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT.name,
@@ -31,9 +36,11 @@ def test_session_start_reports_the_catching_up_and_still_starts(
     )
     repository.install_package()
     repository.install_package_environment()
-    upstream_tip = forked.advance_upstream(2)
+    upstream_tip = forked.advance_upstream(commit_count=2)
 
-    result = repository.run_hook_script(PluginLocation.SESSION_START_SCRIPT.name)
+    result = repository.run_hook_script(
+        script_name=PluginLocation.SESSION_START_SCRIPT.name
+    )
 
     assert result.returncode == 0, result.stderr
     assert forked.local_default_branch_tip() == upstream_tip
@@ -41,12 +48,18 @@ def test_session_start_reports_the_catching_up_and_still_starts(
     assert (
         line
         == DefaultBranchReport(
-            BaseOutcome.FAST_FORWARDED,
+            outcome=BaseOutcome.FAST_FORWARDED,
             base_branch=DEFAULT_BRANCH,
             upstream=forked.upstream.repository.full_name,
             commits_behind=2,
         ).outcome_line
     )
     assert summary_value(result.stdout, SummaryLine.PLAN_STATE_SHA).startswith(
-        forked.commit_at(f"refs/heads/{ScratchBranch.PERSONAL_NOTES}")
+        str(
+            forked.commit_at(
+                revision=UnresolvedRevision(
+                    expression=f"{ReferenceNamespace.BRANCHES}/{ScratchBranch.PERSONAL_NOTES}"
+                )
+            )
+        )
     )

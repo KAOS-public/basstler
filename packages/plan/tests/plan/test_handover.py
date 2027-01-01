@@ -9,12 +9,14 @@ from pathlib import Path
 
 import pytest
 
+from basstler.locations import FileSuffix
 from basstler.plan.dependencies import DependencyReference, ItemReference, PlanReference
 from basstler.plan.exceptions import (
     HandoverPlanCycleError,
     PlanOutsideHandoverError,
 )
 from basstler.plan.handover import HandoverGuide, HandoverPlan, PlanHandover
+from basstler.plan.locations import PlanHandoverLocation
 from basstler.plan.model import (
     ExternalDependency,
     HandoverRecord,
@@ -28,6 +30,11 @@ from basstler_testing.plan.handover import (
     RECEIVERS_FORK,
     HandedOverPlan,
 )
+
+NOT_TEXT = b"\x00\xff\xfe\x80"
+"""
+What a file that holds no text may hold.
+"""
 
 
 def left_out_upstream(handover: PlanHandover) -> dict[str, PlanManifest]:
@@ -69,7 +76,7 @@ def test_a_plan_detached_from_the_plans_it_depends_on_records_them_as_external(
 
     left_out = left_out_upstream(dataset_handover)
 
-    detached = downstream.detached_from_plans(left_out)
+    detached = downstream.detached_from_plans(left_out_plans=left_out)
 
     assert [
         (item.dependencies, item.external_dependencies)
@@ -79,18 +86,18 @@ def test_a_plan_detached_from_the_plans_it_depends_on_records_them_as_external(
             [
                 entry
                 for entry in item.dependencies
-                if DependencyReference.from_text(entry).plan_id
+                if DependencyReference.from_text(text=entry).plan_id
                 != HandedOverPlan.UPSTREAM
             ],
             [
                 ExternalDependency.from_item(
                     plan=left_out[reference.plan_id],
                     item=left_out[reference.plan_id].item_named(
-                        reference.item_identifier
+                        identifier=reference.item_identifier
                     ),
                 )
                 for entry in item.dependencies
-                for reference in [DependencyReference.from_text(entry)]
+                for reference in [DependencyReference.from_text(text=entry)]
                 if reference.plan_id == HandedOverPlan.UPSTREAM
             ],
         )
@@ -109,7 +116,7 @@ def downstream_depending_on_all_of_upstream(handover: PlanHandover) -> HandoverP
     whole_upstream = PlanReference(plan_id=HandedOverPlan.UPSTREAM).text
     return HandoverPlan(
         manifest=PlanManifest(
-            {
+            content={
                 **downstream.manifest.content,
                 ManifestKey.ITEMS.key: [
                     {**first.content, ManifestKey.DEPENDS_ON.key: [whole_upstream]},
@@ -133,7 +140,7 @@ def test_a_plan_detached_from_a_plan_it_depends_on_as_a_whole_records_every_item
 
     detached = downstream_depending_on_all_of_upstream(
         dataset_handover
-    ).detached_from_plans(left_out)
+    ).detached_from_plans(left_out_plans=left_out)
 
     first = detached.manifest.items[0]
     assert (first.dependencies, first.external_dependencies) == (
@@ -148,6 +155,9 @@ def test_a_plan_detached_from_a_plan_it_depends_on_as_a_whole_records_every_item
 def test_a_dependency_on_every_item_of_another_plan_links_that_plans_section(
     dataset_handover: PlanHandover,
 ):
+    """
+    A dependency on every item of another plan links that plans section.
+    """
     upstream = plan_named(dataset_handover, HandedOverPlan.UPSTREAM)
     downstream = plan_named(dataset_handover, HandedOverPlan.DOWNSTREAM)
 
@@ -168,7 +178,7 @@ def test_a_detached_plan_is_handed_over_without_the_plans_it_depended_on(
     """
     detached = plan_named(
         dataset_handover, HandedOverPlan.DOWNSTREAM
-    ).detached_from_plans(left_out_upstream(dataset_handover))
+    ).detached_from_plans(left_out_plans=left_out_upstream(dataset_handover))
 
     handover = PlanHandover(
         plans=(detached,), progress_notes={}, repository_rules=RepositoryRules()
@@ -186,7 +196,7 @@ def test_a_guide_names_the_external_dependencies_of_an_item(
     """
     detached = plan_named(
         dataset_handover, HandedOverPlan.DOWNSTREAM
-    ).detached_from_plans(left_out_upstream(dataset_handover))
+    ).detached_from_plans(left_out_plans=left_out_upstream(dataset_handover))
     handover = PlanHandover(
         plans=(detached,), progress_notes={}, repository_rules=RepositoryRules()
     )
@@ -233,7 +243,7 @@ def test_plans_depending_on_each_other_in_a_cycle_are_refused(
     }
     cyclic_upstream = HandoverPlan(
         manifest=PlanManifest(
-            {
+            content={
                 **upstream.manifest.content,
                 ManifestKey.ITEMS.key: [
                     depending_back,
@@ -295,7 +305,7 @@ def test_a_handed_over_plan_carries_no_handover_record_and_keeps_everything_else
     upstream = plan_named(dataset_handover, HandedOverPlan.UPSTREAM)
     recorded = HandoverPlan(
         manifest=PlanManifest(
-            {
+            content={
                 **upstream.manifest.content,
                 ManifestKey.HANDED_OVER.key: HandoverRecord(
                     receiver_login="receiver"
@@ -319,7 +329,7 @@ def test_a_dependency_on_another_plans_item_links_that_items_section(
     (dependency,) = downstream.manifest.items[0].dependencies
 
     assert downstream.item_anchor(reference_text=dependency) == upstream.item_anchor(
-        reference_text=DependencyReference.from_text(dependency).item_identifier
+        reference_text=DependencyReference.from_text(text=dependency).item_identifier
     )
 
 
@@ -332,9 +342,45 @@ def test_a_written_handover_reads_back_as_it_was_written(
     """
     Writing a handover and reading it back loses nothing.
     """
-    dataset_handover.write(tmp_path)
+    dataset_handover.write(directory=tmp_path)
 
-    assert PlanHandover.from_directory(tmp_path) == dataset_handover
+    assert PlanHandover.from_directory(directory=tmp_path) == dataset_handover
+
+
+def test_files_a_file_manager_left_in_a_written_handover_are_not_read(
+    dataset_handover: PlanHandover, tmp_path: Path
+):
+    """
+    A file no handover holds changes nothing, wherever it lies and whatever is in it.
+    """
+    dataset_handover.write(directory=tmp_path)
+    plans = tmp_path / PlanHandoverLocation.PLANS
+    progress = tmp_path / PlanHandoverLocation.PULL_REQUEST_PROGRESS
+    for left_file in (
+        tmp_path / ".DS_Store",
+        plans / ".DS_Store",
+        plans / HandedOverPlan.UPSTREAM / ".DS_Store",
+        progress / ".DS_Store",
+        progress / f"._note{FileSuffix.MARKDOWN}",
+    ):
+        left_file.write_bytes(NOT_TEXT)
+
+    assert PlanHandover.from_directory(directory=tmp_path) == dataset_handover
+
+
+def test_every_file_of_a_written_handover_that_is_not_text_is_reported(
+    dataset_handover: PlanHandover, tmp_path: Path
+):
+    """
+    A broken file the handover does hold is never passed over.
+    """
+    for number, path in enumerate(dataset_handover.files):
+        directory = tmp_path / f"{number}"
+        dataset_handover.write(directory=directory)
+        (directory / path).write_bytes(NOT_TEXT)
+
+        with pytest.raises(UnicodeDecodeError):
+            PlanHandover.from_directory(directory=directory)
 
 
 def test_the_guide_gives_every_item_a_section_and_links_its_pull_request(
@@ -353,8 +399,8 @@ def test_the_guide_gives_every_item_a_section_and_links_its_pull_request(
             )
             if item.pull_request_number is not None:
                 assert (
-                    plan.manifest.repository_of(item).pull_request_url(
-                        item.pull_request_number
+                    plan.manifest.repository_of(item=item).pull_request_url(
+                        number=item.pull_request_number
                     )
                     in guide
                 )
@@ -382,10 +428,10 @@ def test_a_plan_moved_to_another_repository_keeps_its_started_items_where_their_
     """
     upstream = plan_named(dataset_handover, HandedOverPlan.UPSTREAM)
 
-    moved = upstream.moved_to_repository(RECEIVERS_FORK).manifest
+    moved = upstream.moved_to_repository(repository=RECEIVERS_FORK).manifest
 
     assert moved.default_repository == RECEIVERS_FORK
-    assert [moved.repository_of(item) for item in moved.items] == [
+    assert [moved.repository_of(item=item) for item in moved.items] == [
         upstream.manifest.default_repository
         if item.branch or item.pull_request_number is not None
         else RECEIVERS_FORK
@@ -403,5 +449,6 @@ def test_a_plan_already_on_the_receivers_repository_is_not_moved(
     upstream = plan_named(dataset_handover, HandedOverPlan.UPSTREAM)
 
     assert (
-        upstream.moved_to_repository(upstream.manifest.default_repository) == upstream
+        upstream.moved_to_repository(repository=upstream.manifest.default_repository)
+        == upstream
     )

@@ -12,27 +12,31 @@ from basstler.plan.model import PlanDocument
 from basstler.plan.structure import Plan
 from basstler.text_file import TextFile
 
-from ..constants.site import SitePlan
+from basstler_testing.constants.site import SitePlan
 
 # %% the first plan and its pull requests
 
 FIRST_PLAN = Plan.from_mapping(
-    yaml.safe_load(TextFile(SitePlan.FIRST.directory / PlanDocument.MANIFEST).read())
+    data=yaml.safe_load(
+        TextFile(path=SitePlan.FIRST.directory / PlanDocument.MANIFEST).read()
+    )
 )
 """
 The dataset's first plan, whose items' pull requests and tracking issue the tests look
 up.
 """
 
-PLAN_REPOSITORY = Repository.parse(FIRST_PLAN.default_repository)
+PLAN_REPOSITORY = Repository.parse(text=FIRST_PLAN.default_repository)
 """
 The repository the first plan's items are opened on unless they name another.
 """
 
 MERGED_PULL_REQUEST, OPEN_PULL_REQUEST, ELSEWHERE_PULL_REQUEST = (
     PullRequestReference(
-        Repository.parse(item.repository or FIRST_PLAN.default_repository),
-        item.pull_request_number,
+        repository=Repository.parse(
+            text=item.repository or FIRST_PLAN.default_repository
+        ),
+        number=item.pull_request_number,
     )
     for item in FIRST_PLAN.items
 )

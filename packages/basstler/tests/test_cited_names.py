@@ -21,9 +21,11 @@ def test_notes_naming_only_shipped_names_report_nothing():
     """
     Notes citing only names this release ships report no stale name.
     """
-    notes = TextFile(DatasetLocation.NOTES_CITING_SHIPPED_NAMES).read()
+    notes = TextFile(path=DatasetLocation.NOTES_CITING_SHIPPED_NAMES).read()
 
-    assert CitedNames.in_text(notes).stale(ShippedModules.installed()) == []
+    assert (
+        CitedNames.in_text(text=notes).stale(shipped=ShippedModules.installed()) == []
+    )
 
 
 def plugin_documents() -> list[Path]:
@@ -46,6 +48,6 @@ def test_no_plugin_document_cites_a_name_this_release_does_not_ship(document: Pa
     """
     Every document the plugin ships cites only names this release ships.
     """
-    cited = CitedNames.in_text(TextFile(document).read())
+    cited = CitedNames.in_text(text=TextFile(path=document).read())
 
-    assert cited.stale(ShippedModules.installed()) == []
+    assert cited.stale(shipped=ShippedModules.installed()) == []

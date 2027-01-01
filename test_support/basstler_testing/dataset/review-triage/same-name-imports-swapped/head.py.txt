@@ -1,0 +1,4 @@
+from marshal import loads
+from json import loads
+
+print(loads)

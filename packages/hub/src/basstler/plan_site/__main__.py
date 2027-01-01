@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 """
 Build the plan site from the registry's hub file: the hub, each repository's plans with
-their pull requests' live state, and what to work on next ranked by the registry's
-priority policy, if any. What cannot be read is reported and left out. It writes::
+their pull requests' live state, and what to work on next, ranked by the registry's or
+the default priority policy. What cannot be read is reported and left out. It writes::
 
     <site>/                          the hub, one card per repository
     <site>/<owner>/<repo>/           that repository's plans
     <site>/<owner>/<repo>/<plan>/    a plan's page
+    <site>/copy/                     the command its address holds, to copy
+    <site>/open/                     a link to the artifact its address names
     <site>/recommendations.json      the ranking the hub shows
+    <site>/phone-widget.json         what a phone's widget shows of the ranking
 
 Usage::
 
@@ -26,7 +29,7 @@ import tempfile
 from abc import ABC, abstractmethod
 import dataclasses
 from functools import cached_property
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -34,6 +37,7 @@ from typing import Any
 import yaml
 
 from basstler.class_property import classproperty
+from basstler.environment import GitHubActionsVariable
 
 from basstler.github.account import GitHubAccount
 from basstler.github.client import GitHubRestClient, ResponseStore
@@ -50,13 +54,15 @@ from basstler.plan.dependencies import (
 )
 from basstler.plan.exceptions import PlanValidationError
 from basstler.plan.model import PlanDocument
-from basstler.plan.model_scale import ModelScale, ModelScaleSetting
+from basstler.plan.model_scale import ModelChoiceScale, ModelScaleSetting
 from basstler.plan.repository_rules import RepositoryRules
-from basstler.plan.structure import Plan
+from basstler.plan.structure import Item, Plan
 from basstler.plan.validation import PlanValidator
 from basstler.plan.validation_configuration import ValidationConfiguration
 from basstler.playbook.playbook import DefaultPlaybook
+from basstler.plan_site.artifact_page import ArtifactPage
 from basstler.plan_site.cards import PlanTimeAttribute
+from basstler.plan_site.copy_page import CopyPage
 from basstler.plan_site.exceptions import PlansCheckoutFailedError
 from basstler.plan_site.hub import NotesBranch, PlanHub, SiteAddress
 from basstler.plan_site.hub_page import (
@@ -75,6 +81,8 @@ from basstler.plan_site.listed_repository_plans import ListedRepositoryPlans
 from basstler.plan_site.plan_page import PlanPage, RenderedPlanPage
 from basstler.plan_site.plan_page_header import PlanPageHeader
 from basstler.plan_site.published_plan_pages import PublishedPlanPages
+from basstler.plan_site.locations import SiteTemplate
+from basstler.plan_site.phone_widget import PhoneWidget, PhoneWidgetComposer
 from basstler.plan_site.publication_scope import (
     PublicationScope,
     PublicRepositoriesOnly,
@@ -84,8 +92,12 @@ from basstler.plan_site.recommendations import (
     RankingPanel,
     TaskEntryPoint,
 )
+from basstler.plan_site.site_assets import SiteAssets
 from basstler.recommender.locations import RecommenderProjectLocation
-from basstler.recommender.priority_policy import PriorityPolicy
+from basstler.recommender.priority_policy import (
+    DefaultPriorityPolicy,
+    PriorityPolicy,
+)
 from basstler.recommender.task_source import RepositoryWork
 from basstler.recommender.work_ranker import WorkRanker
 from basstler.recommender.work_task import IssueTask, PlanItemTask, WorkTask
@@ -95,9 +107,9 @@ from basstler.regular_expression import (
     RegularExpression,
 )
 from basstler.standard_streams import StandardStreamHandler
-from basstler.text_file import TextFile
+from basstler.text_file import UTF_8, TextFile
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -119,6 +131,16 @@ class SiteFile(PathEnumeration):
     The page a directory serves, for the hub, every index and every plan alike.
     """
 
+    ARTIFACT_PAGE = Path("open") / "index.html"
+    """
+    The :class:`~basstler.plan_site.artifact_page.ArtifactPage`, served at ``open/``.
+    """
+
+    COPY_PAGE = Path("copy") / "index.html"
+    """
+    The :class:`~basstler.plan_site.copy_page.CopyPage`, served at ``copy/``.
+    """
+
     NO_JEKYLL = Path(".nojekyll")
     """
     The marker that stops GitHub Pages from running Jekyll over already-rendered HTML.
@@ -134,9 +156,19 @@ class SiteFile(PathEnumeration):
     The one stylesheet every page links, at the site's root.
     """
 
+    LOGO = Path(SiteTemplate.LOGO.name)
+    """
+    The logo every page shows, at the site's root.
+    """
+
     RECOMMENDATIONS = Path("recommendations.json")
     """
     The ranking of what to work on next, as the hub reads it.
+    """
+
+    PHONE_WIDGET = Path("phone-widget.json")
+    """
+    The :class:`~basstler.plan_site.phone_widget.PhoneWidget`, small enough for a phone.
     """
 
     ITEM_RECORDS = Path("item-records.json")
@@ -146,7 +178,7 @@ class SiteFile(PathEnumeration):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SiteDigest:
     """
     A fingerprint of a built site's pages: two builds have the same digest exactly when
@@ -187,34 +219,40 @@ class SiteDigest:
             if not path.is_file() or relative_path == SiteFile.DIGEST:
                 continue
             digest.update(relative_path.as_posix().encode())
-            digest.update(hashlib.sha256(self.content_of(path)).digest())
+            digest.update(hashlib.sha256(self.content_of(path=path)).digest())
         return digest.hexdigest()
 
     @staticmethod
-    def content_of(path: Path) -> bytes:
+    def content_of(*, path: Path) -> bytes:
         """
         :param path: A built file.
         :return: Its content without the build time, so a build that changed nothing
             else has the published digest and skips the deploy.
         """
         content = SiteDigest.build_time_pattern.sub(b"", path.read_bytes())
-        if path.name != SiteFile.RECOMMENDATIONS.name:
+        dated_model = {
+            SiteFile.RECOMMENDATIONS.name: Recommendations,
+            SiteFile.PHONE_WIDGET.name: PhoneWidget,
+        }.get(path.name)
+        if dated_model is None:
             return content
-        ranking = Recommendations.from_json(json.loads(content))
-        undated = dataclasses.replace(ranking, built_at=DIGESTED_BUILD_TIME)
+        dated = dated_model.from_json(data=json.loads(content))
+        undated = dataclasses.replace(dated, built_at=DIGESTED_BUILD_TIME)
         return json.dumps(undated.to_json()).encode()
 
     def write(self) -> None:
         """
         Write :attr:`value` to the site's :attr:`SiteFile.DIGEST`.
         """
-        TextFile(self.site_directory / SiteFile.DIGEST).write(f"{self.value}\n")
+        TextFile(path=self.site_directory / SiteFile.DIGEST).write(
+            text=f"{self.value}\n"
+        )
 
 
 # %% a plan as the notes branch stores it
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PlanSource:
     """
     One plan's manifest and roadmap, as read from its directory on the notes branch.
@@ -236,7 +274,7 @@ class PlanSource:
     """
 
     @classmethod
-    def from_directory(cls, directory: Path) -> PlanSource:
+    def from_directory(cls, *, directory: Path) -> PlanSource:
         """
         Read one plan's directory.
 
@@ -246,12 +284,14 @@ class PlanSource:
         roadmap = directory / PlanDocument.ROADMAP
         return cls(
             directory_name=directory.name,
-            manifest=yaml.safe_load(TextFile(directory / PlanDocument.MANIFEST).read()),
-            roadmap_text=TextFile(roadmap).read() if roadmap.exists() else "",
+            manifest=yaml.safe_load(
+                TextFile(path=directory / PlanDocument.MANIFEST).read()
+            ),
+            roadmap_text=TextFile(path=roadmap).read() if roadmap.exists() else "",
         )
 
     @classmethod
-    def every_plan_in(cls, plans_directory: Path) -> list[PlanSource]:
+    def every_plan_in(cls, *, plans_directory: Path) -> list[PlanSource]:
         """
         Read every plan under a ``plans`` directory, in directory-name order.
 
@@ -259,7 +299,7 @@ class PlanSource:
         :return: Each subdirectory that carries a manifest.
         """
         return [
-            cls.from_directory(manifest.parent)
+            cls.from_directory(directory=manifest.parent)
             for manifest in sorted(plans_directory.glob(f"*/{PlanDocument.MANIFEST}"))
         ]
 
@@ -267,7 +307,7 @@ class PlanSource:
 # %% the site
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PublishedPlan:
     """
     One plan rendered to its page, with the entry the index lists it under.
@@ -295,7 +335,7 @@ class PublishedPlan:
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class SiteSection[SectionCard: ProgressCard](ABC):
     """
     One part of the site: the pages it writes under the site's root, and the card that
@@ -318,14 +358,17 @@ class SiteSection[SectionCard: ProgressCard](ABC):
     """
 
     @property
-    def stylesheet_url(self) -> str:
+    def site_assets(self) -> SiteAssets:
         """
-        The address of the site's one stylesheet, which every page links.
+        Where the site serves the stylesheet and logo every page links.
         """
-        return f"{self.address.hub_url}{SiteFile.STYLESHEET}"
+        return SiteAssets(
+            stylesheet_url=f"{self.address.hub_url}{SiteFile.STYLESHEET.as_posix()}",
+            logo_url=f"{self.address.hub_url}{SiteFile.LOGO.as_posix()}",
+        )
 
     @abstractmethod
-    def build(self, output: Path) -> SectionCard:
+    def build(self, *, output: Path) -> SectionCard:
         """
         Render this part of the site.
 
@@ -334,16 +377,18 @@ class SiteSection[SectionCard: ProgressCard](ABC):
         """
 
     @staticmethod
-    def write_page(directory: Path, html: str) -> None:
+    def write_page(*, directory: Path, html: str) -> None:
         """
         :param directory: The directory the page is served from.
-        :param html: The page's rendered HTML.
+        :param html: The page's rendered HTML, whose characters UTF-8 cannot hold, such
+            as half of an emoji, are written as question marks.
         """
         directory.mkdir(parents=True, exist_ok=True)
-        TextFile(directory / SiteFile.PAGE).write(html)
+        writable_html = html.encode(UTF_8, errors="replace").decode(UTF_8)
+        TextFile(path=directory / SiteFile.PAGE).write(text=writable_html)
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RepositorySite(SiteSection[RepositorySummary]):
     """
     One repository's plans: their pages plus the index linking them.
@@ -381,7 +426,7 @@ class RepositorySite(SiteSection[RepositorySummary]):
     The GitHub login of the person building the site, ``None`` when it is unknown.
     """
 
-    model_scale: ModelScale = field(init=False)
+    model_scale: ModelChoiceScale = field(init=False)
     """
     The builder's own scale for the models plan items are recommended on; the notes
     branch's default when the builder picked none or is unknown.
@@ -399,39 +444,41 @@ class RepositorySite(SiteSection[RepositorySummary]):
         """
         self.plans_directory = self.notes.check_out_plans()
         self.plan_directory = PlanDirectory(
-            self.plans_directory,
+            directory=self.plans_directory,
             repository=self.notes.repository,
             other_repositories=self.other_repositories,
         )
         self.repository_rules = RepositoryRules.from_file(
-            self.plans_directory / ProjectLocation.PLAN_RULES.name
+            path=self.plans_directory / ProjectLocation.PLAN_RULES.name
         )
         self.model_scale = ModelScaleSetting.from_plans_directory(
-            self.plans_directory, self.builder_login
+            plans_directory=self.plans_directory, login=self.builder_login
         ).scale
 
-    def plan_url(self, directory_name: str) -> str:
+    def plan_url(self, *, directory_name: str) -> str:
         """
         :param directory_name: The plan's directory name.
         :return: The address its page is served from.
         """
-        return self.address.plan_url(self.notes.repository, directory_name)
+        return self.address.plan_url(
+            repository=self.notes.repository, plan_identifier=directory_name
+        )
 
-    def build(self, output: Path) -> RepositorySummary:
+    def build(self, *, output: Path) -> RepositorySummary:
         """
         Render this repository's index and plans into the site.
 
         :param output: The site's root directory.
         :return: The repository's card on the hub, naming every plan left out.
         """
-        sources = PlanSource.every_plan_in(self.plans_directory)
+        sources = PlanSource.every_plan_in(plans_directory=self.plans_directory)
         skipped = {
             source.directory_name: page
             for source in sources
-            if (page := self.skipped_page_of(source)) is not None
+            if (page := self.skipped_page_of(source=source)) is not None
         }
         published = {
-            source.directory_name: self.publish(source)
+            source.directory_name: self.publish(source=source)
             for source in sources
             if source.directory_name not in skipped
         }
@@ -440,26 +487,28 @@ class RepositorySite(SiteSection[RepositorySummary]):
         }
         repository_directory = output / str(self.notes.repository)
         for directory_name, plan in published.items():
-            self.write_page(repository_directory / directory_name, plan.page.html)
+            self.write_page(
+                directory=repository_directory / directory_name, html=plan.page.html
+            )
             TextFile(
-                repository_directory / directory_name / SiteFile.ITEM_RECORDS
-            ).write(json.dumps(plan.page.item_records.to_json()))
+                path=repository_directory / directory_name / SiteFile.ITEM_RECORDS
+            ).write(text=json.dumps(plan.page.item_records.to_json()))
         repository = RepositorySummary.over_plans(
-            str(self.notes.repository),
-            self.address.repository_url(self.notes.repository),
-            [plan.summary for plan in published.values()],
-            list(skipped.values()),
+            name=str(self.notes.repository),
+            index_url=self.address.repository_url(repository=self.notes.repository),
+            plans=[plan.summary for plan in published.values()],
+            skipped_plans=list(skipped.values()),
         )
         index = RepositoryIndexPage(
-            repository,
-            self.address.hub_url,
-            self.stylesheet_url,
+            repository=repository,
+            hub_url=self.address.hub_url,
+            site_assets=self.site_assets,
             api_root=self.address.api_root,
         )
-        self.write_page(repository_directory, index.render())
+        self.write_page(directory=repository_directory, html=index.render())
         return repository
 
-    def skipped_page_of(self, source: PlanSource) -> SkippedPage | None:
+    def skipped_page_of(self, *, source: PlanSource) -> SkippedPage | None:
         """
         :param source: The plan to check.
         :return: Why it is left out of the site, logging it, or ``None`` when its
@@ -468,9 +517,11 @@ class RepositorySite(SiteSection[RepositorySummary]):
         """
         site_path = f"{self.notes.repository}/{source.directory_name}"
         problems = PlanValidator(
-            source.manifest,
-            self.plan_directory,
-            configuration=ValidationConfiguration.from_playbook(DefaultPlaybook()),
+            manifest=source.manifest,
+            plan_directory=self.plan_directory,
+            configuration=ValidationConfiguration.from_playbook(
+                playbook=DefaultPlaybook()
+            ),
         ).problems
         for problem in problems:
             if problem.item_blocker is not None:
@@ -480,30 +531,30 @@ class RepositorySite(SiteSection[RepositorySummary]):
             return None
         page = SkippedPage(
             site_path=site_path,
-            reason=PlanValidationError(problems).error_message(),
+            reason=PlanValidationError(problems=problems).error_message(),
         )
         logger.warning(f"{page.site_path} is not published: {page.reason}")
         return page
 
-    def publish(self, source: PlanSource) -> PublishedPlan:
+    def publish(self, *, source: PlanSource) -> PublishedPlan:
         """
         Render one valid plan.
 
         :param source: The plan to render.
         :return: Its page and its index entry.
         """
-        plan = Plan.from_mapping(source.manifest)
-        dependencies = DependencyResolver(plan, self.plan_directory)
+        plan = Plan.from_mapping(data=source.manifest)
+        dependencies = DependencyResolver(plan=plan, plan_directory=self.plan_directory)
         live_pull_requests = self.pull_request_source.live_pull_requests_of(
-            dependencies.pull_request_references
+            references=dependencies.pull_request_references
         )
         for repository, failure in live_pull_requests.read_failures.items():
             logger.warning(
                 f"{self.notes.repository}/{source.directory_name}: "
-                f"{ItemClassifier.access_warning_of(repository, failure)}"
+                f"{ItemClassifier.access_warning_of(repository=repository, refusal=failure)}"
             )
         renderer = PlanPage(
-            stylesheet_url=self.stylesheet_url,
+            site_assets=self.site_assets,
             api_root=self.address.api_root,
             plan=plan,
             roadmap_text=source.roadmap_text,
@@ -511,18 +562,22 @@ class RepositorySite(SiteSection[RepositorySummary]):
             model_scale=self.model_scale,
             live_pull_requests=live_pull_requests,
             header=PlanPageHeader(
-                tracking_url=self.tracking_url_of(plan),
+                tracking_url=self.tracking_url_of(plan=plan),
                 hub_url=self.address.hub_url,
-                index_url=self.address.repository_url(self.notes.repository),
-                history=self.notes.history_of(source.directory_name),
+                index_url=self.address.repository_url(repository=self.notes.repository),
+                history=self.notes.history_of(
+                    plan_directory_name=source.directory_name
+                ),
                 built_at=self.built_at,
             ),
             plan_directory=self.plan_directory,
             published_plan_pages=PublishedPlanPages(
-                self.address, self.notes.repository
+                site_address=self.address, notes_repository=self.notes.repository
             ),
             item_records_url=self.address.plan_file_url(
-                self.notes.repository, source.directory_name, SiteFile.ITEM_RECORDS
+                repository=self.notes.repository,
+                plan_identifier=source.directory_name,
+                file=SiteFile.ITEM_RECORDS,
             ),
         )
         page = renderer.render()
@@ -530,8 +585,8 @@ class RepositorySite(SiteSection[RepositorySummary]):
             id=plan.id,
             title=plan.title,
             description=plan.description,
-            page_url=self.plan_url(source.directory_name),
-            counted_items=CountedItem.from_plan(plan),
+            page_url=self.plan_url(directory_name=source.directory_name),
+            counted_items=CountedItem.from_plan(plan=plan),
             set_aside=plan.set_aside,
         )
         return PublishedPlan(
@@ -541,34 +596,47 @@ class RepositorySite(SiteSection[RepositorySummary]):
             directory_name=source.directory_name,
         )
 
-    def work_for(self, owner: GitHubAccount | None) -> RepositoryWork:
+    def work_for(self, *, owner: GitHubAccount | None) -> RepositoryWork:
         """
         :param owner: The account the work is ranked for, ``None`` when it is unknown.
         :return: What the repository holds to work on: the plans :meth:`build`
             rendered and its open issues.
         """
         return RepositoryWork(
-            self.notes.repository,
-            tuple(plan.dependencies for plan in self.published_plans.values()),
-            tuple(self.pull_request_source.open_issues(self.notes.repository)),
-            owner,
+            repository=self.notes.repository,
+            plans=tuple(plan.dependencies for plan in self.published_plans.values()),
+            open_issues=tuple(
+                self.pull_request_source.open_issues(repository=self.notes.repository)
+            ),
+            owner=owner,
+            locate_item_card=lambda plan, item: self.item_url_of(plan=plan, item=item),
         )
 
-    def entry_point_of(self, task: PlanItemTask) -> TaskEntryPoint:
+    def item_url_of(self, *, plan: Plan, item: Item) -> str:
+        """
+        :param plan: A plan :meth:`build` rendered.
+        :param item: An item of it.
+        :return: The address of the item's card on the plan's page.
+        """
+        return self.address.item_url(
+            repository=self.notes.repository,
+            plan_identifier=self.published_plans[plan.id].directory_name,
+            item_identifier=item.identifier,
+        )
+
+    def entry_point_of(self, *, task: PlanItemTask) -> TaskEntryPoint:
         """
         :param task: A task on an item of a plan :meth:`build` rendered.
         :return: The item's card on that plan's page, and what starts or resolves it.
         """
-        published = self.published_plans[task.plan.id]
+        page = self.published_plans[task.plan.id].page
         return TaskEntryPoint.on_item_card(
-            task,
-            published.page.cards_by_identifier[task.item.identifier],
-            self.address.item_url(
-                self.notes.repository, published.directory_name, task.item.identifier
-            ),
+            task=task,
+            card=page.cards_by_identifier[task.item.identifier],
+            card_url=self.item_url_of(plan=task.plan, item=task.item),
         )
 
-    def tracking_url_of(self, plan: Plan) -> str | None:
+    def tracking_url_of(self, *, plan: Plan) -> str | None:
         """
         :param plan: The plan whose tracking issue to link.
         :return: The tracking issue's page, or ``None`` if the plan has none.
@@ -576,11 +644,12 @@ class RepositorySite(SiteSection[RepositorySummary]):
         if plan.tracking_issue is None:
             return None
         return self.pull_request_source.issue_url(
-            Repository.parse(plan.default_repository), plan.tracking_issue
+            repository=Repository.parse(text=plan.default_repository),
+            number=plan.tracking_issue,
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class HubSite(SiteSection[SiteSummary]):
     """
     The whole site: the hub page over every repository the hub file lists.
@@ -602,9 +671,9 @@ class HubSite(SiteSection[SiteSummary]):
     :meth:`Repository.clone_url_under` takes it.
     """
 
-    priority_policy: PriorityPolicy | None = None
+    priority_policy: PriorityPolicy
     """
-    The policy what to work on next is ranked by, ``None`` to publish no ranking.
+    The policy what to work on next is ranked by.
     """
 
     built_repositories: dict[Repository, RepositorySite] = field(
@@ -615,19 +684,26 @@ class HubSite(SiteSection[SiteSummary]):
     """
 
     @cached_property
-    def builder_login(self) -> str | None:
+    def builder(self) -> GitHubAccount | None:
         """
-        The login of the account the site is read from GitHub with, ``None`` when it is
-        unknown.
+        The person the site is built for: the account it reads GitHub with, else, in
+        GitHub Actions, the person owning the repository it is published from.
         """
         account = self.pull_request_source.account()
-        return None if account is None else account.login
+        owner = GitHubActionsVariable.REPOSITORY_OWNER.read()
+        if account is None and owner and GitHubActionsVariable.ACTIONS.is_true():
+            account = self.pull_request_source.personal_account(login=owner)
+        if account is None:
+            logger.warning(
+                "no issue counts as assigned to you: whom the site is for is unknown"
+            )
+        return account
 
-    def build(self, output: Path) -> SiteSummary:
+    def build(self, *, output: Path) -> SiteSummary:
         """
-        Render every repository, then the ranking of what to work on next when
-        :attr:`priority_policy` is given, the hub linking them and the stylesheet every
-        page links, then the site's digest.
+        Render every repository, then the ranking of what to work on next, what a
+        phone's widget shows of it, the hub linking them, the pages showing what their
+        address holds, the stylesheet and logo every page links, then the site's digest.
 
         :param output: The directory to write the site into.
         :return: The site's summary, holding every repository's card in the hub file's
@@ -637,41 +713,54 @@ class HubSite(SiteSection[SiteSummary]):
             listed = ListedRepositoryPlans()
             prepared = [
                 self.prepare_repository(
-                    Repository.parse(repository), Path(scratch) / str(position), listed
+                    repository=repository,
+                    scratch=Path(scratch) / str(position),
+                    listed=listed,
                 )
-                for position, repository in enumerate(self.hub.repositories)
+                for position, repository in enumerate(self.hub.listed_repositories)
             ]
             repositories = [
-                self.build_repository(site, output)
+                self.build_repository(site=site, output=output)
                 if isinstance(site, RepositorySite)
                 else site
                 for site in prepared
             ]
-        summary = SiteSummary.over_repositories(repositories)
-        ranking_panel = (
-            None
-            if self.priority_policy is None
-            else RankingPanel(
-                self.write_recommendations(output, self.priority_policy),
-                self.recommendations_url,
-            )
+        summary = SiteSummary.over_repositories(repositories=repositories)
+        ranking_panel = RankingPanel(
+            recommendations=self.write_recommendations(output=output),
+            file_url=self.recommendations_url,
         )
         self.write_page(
-            output,
-            HubPage(
-                summary,
-                self.stylesheet_url,
+            directory=output,
+            html=HubPage(
+                site=summary,
+                site_assets=self.site_assets,
                 api_root=self.address.api_root,
                 ranking_panel=ranking_panel,
             ).render(),
         )
-        TextFile(output / SiteFile.STYLESHEET).write(SiteStylesheet().render())
+        for file, page in (
+            (SiteFile.COPY_PAGE, CopyPage),
+            (SiteFile.ARTIFACT_PAGE, ArtifactPage),
+        ):
+            self.write_page(
+                directory=(output / file).parent,
+                html=page(
+                    site_assets=self.site_assets, hub_url=self.address.hub_url
+                ).render(),
+            )
+        TextFile(path=output / SiteFile.STYLESHEET).write(
+            text=SiteStylesheet().render()
+        )
+        TextFile(path=output / SiteFile.LOGO).write(
+            text=TextFile(path=SiteTemplate.LOGO).read()
+        )
         (output / SiteFile.NO_JEKYLL).touch()
-        SiteDigest(output).write()
+        SiteDigest(site_directory=output).write()
         return summary
 
     def prepare_repository(
-        self, repository: Repository, scratch: Path, listed: ListedRepositoryPlans
+        self, *, repository: Repository, scratch: Path, listed: ListedRepositoryPlans
     ) -> RepositorySite | RepositorySummary:
         """
         Fetch one repository's notes and check its plans out, listing them in *listed*.
@@ -683,47 +772,57 @@ class HubSite(SiteSection[SiteSummary]):
         :return: The repository's site, or its card when the site may not publish it or
             its notes cannot be read.
         """
-        if (exclusion := self.publication_scope.exclusion_of(repository)) is not None:
+        if (
+            exclusion := self.publication_scope.exclusion_of(repository=repository)
+        ) is not None:
             logger.warning(f"{repository} is not published: {exclusion}")
-            return RepositorySummary.left_out(str(repository), exclusion)
+            return RepositorySummary.left_out(name=str(repository), reason=exclusion)
         notes = NotesBranch.fetch(
-            repository, self.hub.notes_branch, self.remote_root, scratch
+            repository=repository,
+            branch=self.hub.notes_branch,
+            remote_root=self.remote_root,
+            scratch=scratch,
         )
         if notes is None:
             return RepositorySummary.left_out(
-                str(repository), f"cannot fetch {self.hub.notes_branch}"
+                name=str(repository), reason=f"cannot fetch {self.hub.notes_branch}"
             )
         try:
             site = RepositorySite(
-                address=self.address,
+                address=replace(
+                    self.address, listed_repositories=self.hub.listed_repositories
+                ),
                 pull_request_source=self.pull_request_source,
                 notes=notes,
                 built_at=self.built_at,
-                builder_login=self.builder_login,
+                builder_login=None if self.builder is None else self.builder.login,
                 other_repositories=listed,
             )
         except PlansCheckoutFailedError as failure:
             logger.warning(failure.error_message())
             return RepositorySummary.left_out(
-                str(repository), f"cannot check out its plans: {failure.error_output}"
+                name=str(repository),
+                reason=f"cannot check out its plans: {failure.error_output}",
             )
-        listed.add(repository, site.plan_directory)
+        listed.add(repository=repository, plans=site.plan_directory)
         return site
 
-    def build_repository(self, site: RepositorySite, output: Path) -> RepositorySummary:
+    def build_repository(
+        self, *, site: RepositorySite, output: Path
+    ) -> RepositorySummary:
         """
         :param site: A prepared repository.
         :param output: The site's root directory.
         :return: The repository's card.
         """
-        summary = site.build(output)
+        summary = site.build(output=output)
         self.built_repositories[site.notes.repository] = site
         return summary
 
     @staticmethod
     def read_priority_policy(
-        registry: Repository, remote_root: str = GitHubAddress.WEB
-    ) -> PriorityPolicy | None:
+        *, registry: Repository, remote_root: str = GitHubAddress.WEB
+    ) -> PriorityPolicy:
         """
         :param registry: The repository whose notes hold the hub file.
         :param remote_root: Where repositories are fetched from, as
@@ -731,47 +830,59 @@ class HubSite(SiteSection[SiteSummary]):
         :raises RegistryUnreadableError: If the registry's notes branch cannot be
             fetched.
         :raises pydantic.ValidationError: If the policy file breaks a rule of the policy.
-        :return: The policy the registry's notes hold, ``None`` when they hold none.
+        :return: The policy the registry's notes hold, else the default one.
         """
         policy_text = NotesBranch.read_registry_file(
-            registry, RecommenderProjectLocation.PRIORITY_POLICY, remote_root
+            registry=registry,
+            path=RecommenderProjectLocation.PRIORITY_POLICY,
+            remote_root=remote_root,
         )
-        return None if policy_text is None else PriorityPolicy.from_yaml(policy_text)
+        if policy_text is None:
+            return DefaultPriorityPolicy.read_shipped()
+        return PriorityPolicy.from_yaml(text=policy_text)
 
     @property
     def recommendations_url(self) -> str:
         """
         The address of the file holding the ranking of what to work on next.
         """
-        return f"{self.address.hub_url}{SiteFile.RECOMMENDATIONS}"
+        return f"{self.address.hub_url}{SiteFile.RECOMMENDATIONS.as_posix()}"
 
-    def write_recommendations(
-        self, output: Path, policy: PriorityPolicy
-    ) -> Recommendations:
+    def write_recommendations(self, *, output: Path) -> Recommendations:
         """
         Rank what the built repositories hold to work on and write the ranking as
-        :attr:`SiteFile.RECOMMENDATIONS`.
+        :attr:`SiteFile.RECOMMENDATIONS`, and what a phone's widget shows of it as
+        :attr:`SiteFile.PHONE_WIDGET`.
 
         :param output: The site's root directory.
-        :param policy: The policy to rank by.
         :return: The ranking as written.
         """
-        owner = self.pull_request_source.account()
-        ranked_work = WorkRanker(policy).rank(
-            site.work_for(owner) for site in self.built_repositories.values()
+        ranked_work = WorkRanker(policy=self.priority_policy).rank(
+            repositories=(
+                site.work_for(owner=self.builder)
+                for site in self.built_repositories.values()
+            )
         )
         recommendations = Recommendations.from_ranked_work(
-            ranked_work,
-            self.entry_point_of,
-            policy.awaiting_review_limit,
-            self.built_at,
+            ranked_work=ranked_work,
+            locate_entry_point=lambda task: self.entry_point_of(task=task),
+            policy=self.priority_policy,
+            built_at=self.built_at,
         )
-        TextFile(output / SiteFile.RECOMMENDATIONS).write(
-            f"{json.dumps(recommendations.to_json(), indent=2)}\n"
+        phone_widget = PhoneWidgetComposer(address=self.address).compose(
+            recommendations=recommendations
         )
+        output.mkdir(parents=True, exist_ok=True)
+        for file, content in (
+            (SiteFile.RECOMMENDATIONS, recommendations),
+            (SiteFile.PHONE_WIDGET, phone_widget),
+        ):
+            TextFile(path=output / file).write(
+                text=f"{json.dumps(content.to_json(), indent=2)}\n"
+            )
         return recommendations
 
-    def entry_point_of(self, task: WorkTask) -> TaskEntryPoint:
+    def entry_point_of(self, *, task: WorkTask) -> TaskEntryPoint:
         """
         :param task: A task drawn from a repository :meth:`build` rendered.
         :return: Where the owner takes it up: its item's card and what the card
@@ -779,9 +890,11 @@ class HubSite(SiteSection[SiteSummary]):
         """
         match task:
             case PlanItemTask():
-                return self.built_repositories[task.repository].entry_point_of(task)
+                return self.built_repositories[task.repository].entry_point_of(
+                    task=task
+                )
             case IssueTask():
-                return TaskEntryPoint(task.issue.url)
+                return TaskEntryPoint(page_url=task.issue.url)
 
 
 def main() -> int:
@@ -815,11 +928,12 @@ def main() -> int:
     response_store = (
         None
         if arguments.response_store is None
-        else ResponseStore.from_file(arguments.response_store)
+        else ResponseStore.from_file(file=arguments.response_store)
     )
 
     hub = PlanHub.from_registry(
-        Repository.parse(arguments.registry), arguments.remote_root
+        registry=Repository.parse(text=arguments.registry),
+        remote_root=arguments.remote_root,
     )
     if hub is None:
         logger.error(f"{arguments.registry} has no hub file on its notes branch.")
@@ -829,25 +943,26 @@ def main() -> int:
         logger.error("The hub file names no site_url; pass --site-url.")
         return 1
     priority_policy = HubSite.read_priority_policy(
-        Repository.parse(arguments.registry), arguments.remote_root
+        registry=Repository.parse(text=arguments.registry),
+        remote_root=arguments.remote_root,
     )
     site = HubSite(
-        address=SiteAddress(site_url),
+        address=SiteAddress(site_url=site_url),
         pull_request_source=GitHubPullRequestSource(
             client=GitHubRestClient(response_store=response_store),
             reads_mergeable_states=True,
-            reads_changed_line_counts=priority_policy is not None,
-            reads_review_threads=priority_policy is not None,
+            reads_changed_line_counts=True,
+            reads_review_threads=True,
         ),
         hub=hub,
         publication_scope=PublicRepositoriesOnly(),
         remote_root=arguments.remote_root,
         priority_policy=priority_policy,
     )
-    summary = site.build(arguments.output)
+    summary = site.build(output=arguments.output)
     logger.info(f"published {summary.progress_label} to {arguments.output}")
     if response_store is not None:
-        response_store.write_to(arguments.response_store)
+        response_store.write_to(file=arguments.response_store)
         logger.info(
             f"{len(response_store.unchanged_reads)} GitHub reads were answered as "
             f"unchanged; {len(response_store.responses)} answers kept"

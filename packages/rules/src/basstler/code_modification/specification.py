@@ -10,7 +10,7 @@ import libcst
 from libcst.metadata import CodeRange
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Specification:
     """
     One place in a module that has to change, as an analysis found it; a subclass adds
@@ -27,7 +27,7 @@ class Specification:
     The node that has to change.
     """
 
-    def overlaps(self, other: Specification) -> bool:
+    def overlaps(self, *, other: Specification) -> bool:
         """
         :return: Whether this place and *other* share any character, so that changing
             one changes the other.

@@ -1,13 +1,7 @@
 #!/usr/bin/env python3
 """
-Shared support for plan-updates-since.sh: the CLI option name, every user-facing message
-string, and how tracking-issue comments are printed.
-
-Kept as a real, testable module rather than inline ``python3 -c`` snippets in the
-shell script (mirrors plan/manifest_tools.py's own reasoning for save-plan.sh), and
-defined here exactly once so the shell script prints these strings by calling into
-this module instead of embedding its own copy, and the test suite imports the same
-constants instead of hardcoding a second copy of them.
+Shared support for plan-updates-since.sh: the command-line option, every message it
+prints and how tracking-issue comments are printed, which the script calls into.
 """
 
 from __future__ import annotations
@@ -21,7 +15,7 @@ from cyclopts import App
 from basstler.github.issue import PostedIssueComment
 from basstler.standard_streams import StandardStreamHandler
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -85,7 +79,8 @@ def format_issue_comments(comments_json: str) -> str:
         :attr:`PlanUpdatesSinceMessage.NO_NEW_COMMENTS` if the array is empty.
     """
     comments = [
-        PostedIssueComment.from_json(comment) for comment in json.loads(comments_json)
+        PostedIssueComment.from_json(data=comment)
+        for comment in json.loads(comments_json)
     ]
     if not comments:
         return PlanUpdatesSinceMessage.NO_NEW_COMMENTS.value

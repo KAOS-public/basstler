@@ -5,6 +5,7 @@ The patterns several tests read the plugin's documents with.
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 from enum import StrEnum
 
 from basstler.class_property import classproperty
@@ -32,6 +33,7 @@ class DocumentGroup(StrEnum):
 # %% shell names
 
 
+@dataclass(frozen=True, kw_only=True)
 class ShellPattern:
     """
     The patterns that read shell names out of a document.
@@ -60,13 +62,14 @@ class ShellPattern:
         """
         return RegularExpression.sequence(
             "${",
-            cls.variable_name.captured_as(DocumentGroup.VARIABLE),
+            cls.variable_name.captured_as(group=DocumentGroup.VARIABLE),
         ).compiled()
 
 
 # %% Markdown links
 
 
+@dataclass(frozen=True, kw_only=True)
 class MarkdownLinkPattern:
     """
     The patterns that read Markdown links out of a document.
@@ -85,6 +88,6 @@ class MarkdownLinkPattern:
             "](",
             CharacterSet.any_except(")", *refused)
             .one_or_more()
-            .captured_as(DocumentGroup.LINK_TARGET),
+            .captured_as(group=DocumentGroup.LINK_TARGET),
             ")",
         )

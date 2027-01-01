@@ -30,7 +30,10 @@ raw-options = {root = "../.."}
 family = "basstler"
 dependencies = [
     "cyclopts>=5.3",
+    "krrood-core>=26.12.1",
     "libcst>=1.8",
+    "pydantic>=2.12",
+    "ruff>=0.17.2",
     "basstler-core",
     "basstler-git",
 ]
@@ -43,6 +46,18 @@ packages = ["src/basstler"]
 [tool.hatch.build.targets.sdist.force-include]
 "../../LICENSE" = "LICENSE"
 "../../NOTICE" = "NOTICE"
+
+# What this distribution's tests read in the repository besides its own areas;
+# `basstler.affected_tests join-reads` names a recorded read none of these covers.
+[tool.basstler.suite-reads]
+paths = [
+    "AGENTS.md",
+    "basstler_playbook.py",
+    "packages",
+    "scripts",
+    "tests",
+]
+git = true
 
 # What this distribution's tests need besides itself.
 [dependency-groups]

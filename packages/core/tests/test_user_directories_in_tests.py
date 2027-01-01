@@ -18,6 +18,6 @@ def test_every_user_directory_is_inside_the_tests_own_directory(tmp_path: Path):
     entries and site builds only in its own directory, never in the user's.
     """
     assert [
-        variable.directory(os.environ).is_relative_to(tmp_path)
+        variable.directory(environment=os.environ).is_relative_to(tmp_path)
         for variable in UserDirectoryVariable
     ] == [True] * len(UserDirectoryVariable)

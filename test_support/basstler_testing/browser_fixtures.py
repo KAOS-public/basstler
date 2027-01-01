@@ -30,7 +30,7 @@ class WebScheme(StrEnum):
     """
 
     @classmethod
-    def is_scheme_of(cls, address: str) -> bool:
+    def is_scheme_of(cls, *, address: str) -> bool:
         """
         :param address: An address a page requests.
         :return: Whether it has one of these schemes, so requesting it reaches the
@@ -67,6 +67,9 @@ def browser_page(browser: Browser) -> Iterator[Page]:
     """
     page = browser.new_page()
     page.set_default_timeout(PAGE_TIMEOUT_MILLISECONDS)
-    page.route(WebScheme.is_scheme_of, lambda route: route.abort())
+    page.route(
+        lambda address: WebScheme.is_scheme_of(address=address),
+        lambda route: route.abort(),
+    )
     yield page
     page.close()

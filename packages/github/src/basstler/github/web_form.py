@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections.abc import Mapping
+from dataclasses import dataclass
 from enum import StrEnum
 from urllib.parse import quote, urlencode
 
@@ -22,6 +23,7 @@ class UrlQueryParameter(StrEnum):
 # %% the form
 
 
+@dataclass(frozen=True, kw_only=True)
 class PrefilledForm(ABC):
     """
     A GitHub page opened with its fields filled in from its address.
@@ -46,9 +48,9 @@ class PrefilledForm(ABC):
         """
         The page's address with every field of :attr:`filled_fields` filled in.
         """
-        return self.url_filling(self.filled_fields)
+        return self.url_filling(fields=self.filled_fields)
 
-    def url_filling(self, fields: Mapping[UrlQueryParameter, str]) -> str:
+    def url_filling(self, *, fields: Mapping[UrlQueryParameter, str]) -> str:
         """
         :param fields: The fields to fill in, with their values.
         :return: The page's address filling them in, each value percent-encoded.

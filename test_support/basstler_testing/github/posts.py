@@ -16,12 +16,12 @@ class SummaryAndDetailsPost(GitHubPost):
     A post with one section it always holds and one it may leave out.
     """
 
-    summary: Annotated[str, PostSection("Summary")]
+    summary: Annotated[str, PostSection(label="Summary")]
     """
     The section every post holds.
     """
 
-    details: Annotated[str | None, PostSection("Details")] = None
+    details: Annotated[str | None, PostSection(label="Details")] = None
     """
     The section a post may leave out.
     """
@@ -35,7 +35,7 @@ class OtherKindPost(GitHubPost):
     A post of another kind with the same section as :class:`SummaryAndDetailsPost`.
     """
 
-    summary: Annotated[str, PostSection("Summary")]
+    summary: Annotated[str, PostSection(label="Summary")]
     """
     The section the two kinds share.
     """

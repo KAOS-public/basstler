@@ -20,7 +20,7 @@ from basstler.json_model import ObjectReader, RawValueReader, ValidatedJSONModel
 # %% the repository a fork was forked from
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ForkParent:
     """
     The repository a fork was forked from, as the fork's resource describes it.
@@ -38,6 +38,7 @@ class ForkParent:
     """
 
 
+@dataclass(frozen=True, kw_only=True)
 class ForkParentForm(WireForm[ForkParent], ObjectReader):
     """
     A fork's parent, written as the repository resource that names it.
@@ -47,14 +48,14 @@ class ForkParentForm(WireForm[ForkParent], ObjectReader):
     def read_keys(self) -> frozenset[str]:
         return RepositoryDefaultBranch().read_keys | {"private"}
 
-    def read(self, value: Any, read: HasRepository | None) -> ForkParent:
+    def read(self, *, value: Any, read: HasRepository | None) -> ForkParent:
         return ForkParent(
-            default_branch=RepositoryDefaultBranch().read(value, read),
+            default_branch=RepositoryDefaultBranch().read(value=value, read=read),
             is_private=value.get("private"),
         )
 
-    def write(self, owned: ForkParent) -> dict[str, Any]:
-        written = RepositoryDefaultBranch().write(owned.default_branch)
+    def write(self, *, owned: ForkParent) -> dict[str, Any]:
+        written = RepositoryDefaultBranch().write(owned=owned.default_branch)
         if owned.is_private is None:
             return written
         return written | {"private": owned.is_private}
@@ -63,13 +64,14 @@ class ForkParentForm(WireForm[ForkParent], ObjectReader):
 # %% the repository resource
 
 
+@dataclass(frozen=True, kw_only=True)
 class ContentsAccess(RawValueReader):
     """
     Reads the requesting account's role in a repository, as its resource gives it, as
     the :class:`PermissionLevel` it has on the repository's contents.
     """
 
-    def read(self, value: dict[str, bool]) -> PermissionLevel | None:
+    def read(self, *, value: dict[str, bool]) -> PermissionLevel | None:
         if value.get("push"):
             return PermissionLevel.WRITE
         if value.get("pull"):
@@ -127,7 +129,7 @@ class RepositoryDetails(ValidatedJSONModel):
 # %% reading it
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RepositoryDetailsRead(RepositoryRead[RepositoryDetails]):
     """
     Reads a repository's own resource.

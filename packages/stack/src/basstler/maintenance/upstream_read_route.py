@@ -27,7 +27,7 @@ class UpstreamReadRoute(StrEnum):
     """
 
     @classmethod
-    def for_this_session(cls) -> UpstreamReadRoute:
+    def from_this_session(cls) -> UpstreamReadRoute:
         """
         :return: :attr:`ACTION` in a Claude Code cloud session, whose proxy refuses the
             upstream's API until the upstream is attached; :attr:`DIRECT` elsewhere.

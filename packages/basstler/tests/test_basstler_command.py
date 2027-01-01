@@ -34,6 +34,9 @@ running the tests.
     ids=["console-script", "module-runner"],
 )
 def test_the_command_reports_the_installed_package_version(invocation):
+    """
+    The command reports the installed package version.
+    """
     result = subprocess.run(
         [*invocation, "--version"], capture_output=True, encoding="utf-8", check=False
     )

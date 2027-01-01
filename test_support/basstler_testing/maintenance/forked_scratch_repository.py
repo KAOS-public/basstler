@@ -1,15 +1,6 @@
 """
-The scratch fork, its upstream, and the operations that move their copies of the default
-branch apart.
-
-Testing a step that catches a fork's default branch up needs three copies of that branch
-that can genuinely disagree: this clone's, the fork's and the upstream's. All three are
-built locally here, laid out under ``<owner>/<name>.git`` so their URLs name a repository
-the way GitHub does - which is what lets the stacked-PR configuration resolve which remote
-is which, with no network access and no test-only seam in the code under test.
-
-Kept apart from :mod:`basstler_testing.scratch_repository` rather than in it: every other
-hook test builds on that plain clone, and none of them has a fork.
+The scratch fork, its upstream, and the operations that move their copies of the
+default branch apart, all built locally under ``<owner>/<name>.git``.
 """
 
 from __future__ import annotations
@@ -19,6 +10,17 @@ from pathlib import Path
 
 import pytest
 
+from basstler.git.commands import GitCommandRunner
+from basstler.git.commit import GitCommit
+from basstler.git.revision import Revision, UnresolvedRevision
+from basstler.git_configuration import NamedConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git_reference import ReferenceNamespace, SymbolicReference
+from basstler.git_subcommand import (
+    GitSubcommand,
+    RemoteAction,
+    RemoteSubcommand,
+)
 from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
 from basstler_testing.constants.notes import ScratchBranch
@@ -28,12 +30,12 @@ from basstler_testing.scratch_repository import (
     initialize_bare_repository,
 )
 
-FORK_REPOSITORY = Repository("a-fork-owner", "a-project")
+FORK_REPOSITORY = Repository(owner="a-fork-owner", name="a-project")
 """
 The repository the scratch clone's own remote points at.
 """
 
-UPSTREAM_REPOSITORY = Repository("an-upstream-owner", "a-project")
+UPSTREAM_REPOSITORY = Repository(owner="an-upstream-owner", name="a-project")
 """
 The repository the fork is forked from.
 """
@@ -76,7 +78,7 @@ fast-forward over.
 """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class GitHubRepositoryStandIn:
     """
     A bare repository standing in for a GitHub repository, named the way GitHub names it.
@@ -94,16 +96,16 @@ class GitHubRepositoryStandIn:
 
     @classmethod
     def created_under(
-        cls, root: Path, repository: Repository
+        cls, *, root: Path, repository: Repository
     ) -> GitHubRepositoryStandIn:
         """
         :param root: The directory standing in for GitHub.
         :param repository: The repository to stand in for.
         :return: The stand-in, at ``<root>/<owner>/<name>.git``.
         """
-        path = Path(repository.clone_url_under(str(root)))
+        path = Path(repository.clone_url_under(root=str(root)))
         path.parent.mkdir(parents=True, exist_ok=True)
-        return cls(repository, initialize_bare_repository(path))
+        return cls(repository=repository, path=initialize_bare_repository(path))
 
     @property
     def url(self) -> str:
@@ -117,10 +119,10 @@ class GitHubRepositoryStandIn:
         """
         :return: The git setting that makes the stand-in's GitHub URL resolve to it.
         """
-        return ScratchRepository.url_rewriting_key(self.url)
+        return ScratchRepository.url_rewriting_key(replacement=self.url)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ForkedScratchRepository:
     """
     A scratch clone of a fork whose default branch, fork and upstream all sit at one commit,
@@ -143,7 +145,7 @@ class ForkedScratchRepository:
     """
 
     @classmethod
-    def laid_out_in(cls, repository: ScratchRepository) -> ForkedScratchRepository:
+    def laid_out_in(cls, *, repository: ScratchRepository) -> ForkedScratchRepository:
         """
         Commit the settings naming the upstream onto the default branch, publish it to the
         fork and the upstream, then publish the notes branch and check a work branch out.
@@ -151,27 +153,37 @@ class ForkedScratchRepository:
         :param repository: The scratch repository, committed to or not.
         :return: The laid-out fork.
         """
-        repository.run_git("checkout", "--quiet", "-B", DEFAULT_BRANCH)
-        repository.write(SHARED_FILE, "the shared base\n")
-        repository.write(
-            ProjectLocation.PROJECT_STACK_CONFIGURATION, STACK_CONFIGURATION
+        repository.run_git(
+            GitSubcommand.CHECKOUT,
+            GitOption.QUIET,
+            GitOption.MOVE_AND_CHECK_OUT,
+            DEFAULT_BRANCH,
         )
-        repository.commit_everything("the shared base")
+        repository.write(relative_path=SHARED_FILE, content="the shared base\n")
+        repository.write(
+            relative_path=ProjectLocation.PROJECT_STACK_CONFIGURATION,
+            content=STACK_CONFIGURATION,
+        )
+        repository.commit_everything(message="the shared base")
         github = repository.project_root.parent / "github"
         forked = cls(
-            repository,
-            GitHubRepositoryStandIn.created_under(github, FORK_REPOSITORY),
-            GitHubRepositoryStandIn.created_under(github, UPSTREAM_REPOSITORY),
+            repository=repository,
+            fork=GitHubRepositoryStandIn.created_under(
+                root=github, repository=FORK_REPOSITORY
+            ),
+            upstream=GitHubRepositoryStandIn.created_under(
+                root=github, repository=UPSTREAM_REPOSITORY
+            ),
         )
-        repository.add_remote(FORK_REMOTE, forked.fork.url)
+        repository.add_remote(name=FORK_REMOTE, url=forked.fork.url)
         forked.reach_by_github_url()
-        forked.publish_default_branch_to(FORK_REMOTE)
-        forked.publish_default_branch_to(forked.upstream.url)
-        repository.run_git("fetch", "--quiet", FORK_REMOTE)
+        forked.publish_default_branch_to(destination=FORK_REMOTE)
+        forked.publish_default_branch_to(destination=forked.upstream.url)
+        repository.run_git(RemoteSubcommand.FETCH, GitOption.QUIET, FORK_REMOTE)
         repository.publish_notes_branch(
-            {
+            files={
                 ProjectLocation.PERSONAL_NOTES_DOCUMENT: "personal notes\n",
-                ProjectLocation.GIT_IDENTITY: SCRATCH_IDENTITY.as_git_config_file(),
+                ProjectLocation.GIT_IDENTITY: SCRATCH_IDENTITY.to_git_config_file(),
             }
         )
         repository.resolve_notes_remote_to()
@@ -179,7 +191,7 @@ class ForkedScratchRepository:
 
     # %% moving the three copies apart
 
-    def advance_upstream(self, commit_count: int) -> str:
+    def advance_upstream(self, *, commit_count: int) -> GitCommit:
         """
         Add commits to the upstream's default branch that neither this clone nor the fork
         has, leaving both where they were and the work branch checked out.
@@ -187,9 +199,11 @@ class ForkedScratchRepository:
         :param commit_count: How many commits to add.
         :return: The upstream's new tip.
         """
-        return self.advance_default_branch_of(self.upstream.url, commit_count)
+        return self.advance_default_branch_of(
+            destination=self.upstream.url, commit_count=commit_count
+        )
 
-    def advance_fork(self, commit_count: int) -> str:
+    def advance_fork(self, *, commit_count: int) -> GitCommit:
         """
         Add commits to the fork's default branch that this clone does not have, as another
         clone pushing to it does.
@@ -197,9 +211,13 @@ class ForkedScratchRepository:
         :param commit_count: How many commits to add.
         :return: The fork's new tip.
         """
-        return self.advance_default_branch_of(FORK_REMOTE, commit_count)
+        return self.advance_default_branch_of(
+            destination=FORK_REMOTE, commit_count=commit_count
+        )
 
-    def advance_default_branch_of(self, destination: str, commit_count: int) -> str:
+    def advance_default_branch_of(
+        self, *, destination: str, commit_count: int
+    ) -> GitCommit:
         """
         Add commits to a remote's default branch that this clone does not have, leaving
         this clone's own copy where it was and the work branch checked out.
@@ -211,15 +229,22 @@ class ForkedScratchRepository:
         starting_point = self.local_default_branch_tip()
         self.check_out_default_branch()
         for index in range(commit_count):
-            self.repository.write(SHARED_FILE, f"a revision from elsewhere ({index})\n")
-            self.repository.commit_everything(f"a commit from elsewhere ({index})")
+            self.repository.write(
+                relative_path=SHARED_FILE,
+                content=f"a revision from elsewhere ({index})\n",
+            )
+            self.repository.commit_everything(
+                message=f"a commit from elsewhere ({index})"
+            )
         tip = self.local_default_branch_tip()
-        self.publish_default_branch_to(destination)
-        self.repository.run_git("checkout", "--quiet", ScratchBranch.WORK)
-        self.set_local_default_branch_to(starting_point)
+        self.publish_default_branch_to(destination=destination)
+        self.repository.run_git(
+            GitSubcommand.CHECKOUT, GitOption.QUIET, ScratchBranch.WORK
+        )
+        self.set_local_default_branch_to(commit=starting_point)
         return tip
 
-    def advance_local_default_branch(self) -> str:
+    def advance_local_default_branch(self) -> GitCommit:
         """
         Commit onto this clone's default branch alone, the one state a fast-forward cannot
         reconcile.
@@ -227,31 +252,44 @@ class ForkedScratchRepository:
         :return: The commit the default branch now points at.
         """
         self.check_out_default_branch()
-        self.repository.write("a-local-only-change.txt", "only here\n")
-        self.repository.commit_everything("a commit the upstream does not have")
-        self.repository.run_git("checkout", "--quiet", ScratchBranch.WORK)
+        self.repository.write(
+            relative_path="a-local-only-change.txt", content="only here\n"
+        )
+        self.repository.commit_everything(message="a commit the upstream does not have")
+        self.repository.run_git(
+            GitSubcommand.CHECKOUT, GitOption.QUIET, ScratchBranch.WORK
+        )
         return self.local_default_branch_tip()
 
-    def set_local_default_branch_to(self, commit: str) -> None:
+    def set_local_default_branch_to(self, *, commit: GitCommit) -> None:
         """
         Move this clone's default branch without touching the fork's.
 
         :param commit: The commit to move it to.
         """
-        self.repository.run_git("update-ref", f"refs/heads/{DEFAULT_BRANCH}", commit)
+        self.repository.run_git(
+            GitSubcommand.UPDATE_REFERENCE,
+            f"{ReferenceNamespace.BRANCHES}/{DEFAULT_BRANCH}",
+            str(commit),
+        )
 
     def delete_local_default_branch(self) -> None:
         """
         Leave this clone with no copy of the default branch, as a clone checked out
         straight onto a work branch has.
         """
-        self.repository.run_git("branch", "--quiet", "-D", DEFAULT_BRANCH)
+        self.repository.run_git(
+            GitSubcommand.BRANCH,
+            GitOption.QUIET,
+            GitOption.FORCE_DELETE,
+            DEFAULT_BRANCH,
+        )
 
     def check_out_default_branch(self) -> None:
         """
         Put the working tree on the default branch, as a session doing trunk work is.
         """
-        self.repository.run_git("checkout", "--quiet", DEFAULT_BRANCH)
+        self.repository.run_git(GitSubcommand.CHECKOUT, GitOption.QUIET, DEFAULT_BRANCH)
 
     def start_a_session_branch(self) -> None:
         """
@@ -259,7 +297,11 @@ class ForkedScratchRepository:
         is started on one with no commits of its own.
         """
         self.repository.run_git(
-            "checkout", "--quiet", "-B", SESSION_BRANCH, DEFAULT_BRANCH
+            GitSubcommand.CHECKOUT,
+            GitOption.QUIET,
+            GitOption.MOVE_AND_CHECK_OUT,
+            SESSION_BRANCH,
+            DEFAULT_BRANCH,
         )
 
     def track_the_session_branch_without_publishing_it(self) -> None:
@@ -268,34 +310,43 @@ class ForkedScratchRepository:
         it, as a cloud session's setup does for a branch the fork does not have yet.
         """
         self.repository.run_git(
-            "update-ref", self.session_branch_tracking_reference, "HEAD"
+            GitSubcommand.UPDATE_REFERENCE,
+            self.session_branch_tracking_reference,
+            SymbolicReference.HEAD,
         )
 
-    def commit_on_the_session_branch(self) -> str:
+    def commit_on_the_session_branch(self) -> GitCommit:
         """
         Commit work onto the checked-out session branch that neither the base nor the
         fork has.
 
         :return: The commit.
         """
-        self.repository.write("a-session-change.txt", "unpushed work\n")
-        self.repository.commit_everything("work only this session has")
-        return self.commit_at("HEAD")
+        self.repository.write(
+            relative_path="a-session-change.txt", content="unpushed work\n"
+        )
+        self.repository.commit_everything(message="work only this session has")
+        return self.commit_at(revision=UnresolvedRevision.head)
 
     def publish_the_session_branch(self) -> None:
         """
         Push the session branch to the fork, which records its tracking ref too.
         """
-        self.repository.run_git("push", "--quiet", FORK_REMOTE, SESSION_BRANCH)
+        self.repository.run_git(
+            RemoteSubcommand.PUSH, GitOption.QUIET, FORK_REMOTE, SESSION_BRANCH
+        )
 
-    def publish_default_branch_to(self, destination: str) -> None:
+    def publish_default_branch_to(self, *, destination: str) -> None:
         """
         Push this clone's default branch to a remote or a URL.
 
         :param destination: The remote name or URL to publish to.
         """
         self.repository.run_git(
-            "push", "--quiet", destination, f"{DEFAULT_BRANCH}:{DEFAULT_BRANCH}"
+            RemoteSubcommand.PUSH,
+            GitOption.QUIET,
+            destination,
+            f"{DEFAULT_BRANCH}:{DEFAULT_BRANCH}",
         )
 
     # %% which routes are open
@@ -306,7 +357,7 @@ class ForkedScratchRepository:
         URL rewriting - the case of a clone that never added the upstream remote.
         """
         self.repository.run_git(
-            "config",
+            GitSubcommand.CONFIGURATION,
             self.upstream.url_rewriting_key,
             self.upstream.repository.clone_url,
         )
@@ -315,14 +366,18 @@ class ForkedScratchRepository:
         """
         Cut off the upstream's GitHub URL, leaving a named upstream that cannot be fetched.
         """
-        self.repository.run_git("config", "--unset", self.upstream.url_rewriting_key)
+        self.repository.run_git(
+            GitSubcommand.CONFIGURATION,
+            GitOption.UNSET,
+            self.upstream.url_rewriting_key,
+        )
 
     def reach_the_upstream_only_through_its_remote(self) -> None:
         """
         Register the upstream as a remote and cut off its GitHub URL, so the only route left
         to it is the remote - the clone of a contributor who added it.
         """
-        self.repository.add_remote(UPSTREAM_REMOTE, self.upstream.url)
+        self.repository.add_remote(name=UPSTREAM_REMOTE, url=self.upstream.url)
         self.make_the_upstream_unreachable()
 
     def refuse_pushes_to_the_fork(self) -> None:
@@ -331,8 +386,8 @@ class ForkedScratchRepository:
         refuses a push to the default branch leaves it.
         """
         self.repository.run_git(
-            "config",
-            f"remote.{FORK_REMOTE}.pushurl",
+            GitSubcommand.CONFIGURATION,
+            NamedConfigurationKey.REMOTE_PUSH_URL.key(name=FORK_REMOTE),
             str(self.repository.project_root.parent / "nowhere.git"),
         )
 
@@ -348,7 +403,7 @@ class ForkedScratchRepository:
         """
         Remove the fork remote, leaving a clone with no remote to catch up with.
         """
-        self.repository.run_git("remote", "remove", FORK_REMOTE)
+        self.repository.run_git(GitSubcommand.REMOTE, RemoteAction.REMOVE, FORK_REMOTE)
 
     # %% reading the copies back
 
@@ -357,29 +412,33 @@ class ForkedScratchRepository:
         """
         :return: The ref this clone keeps the fork's copy of the session branch under.
         """
-        return f"refs/remotes/{FORK_REMOTE}/{SESSION_BRANCH}"
+        return f"{ReferenceNamespace.REMOTE_BRANCHES}/{FORK_REMOTE}/{SESSION_BRANCH}"
 
-    def commit_at(self, reference: str) -> str:
+    def commit_at(self, *, revision: Revision) -> GitCommit:
         """
-        :param reference: Any reference the clone can resolve.
+        :param revision: Any revision the clone can resolve.
         :return: The commit it names.
         """
-        return self.repository.run_git("rev-parse", reference).stdout.strip()
+        return self.repository.git.commit_at(revision=revision)
 
-    def local_default_branch_tip(self) -> str:
+    def local_default_branch_tip(self) -> GitCommit:
         """
         :return: The commit this clone's default branch points at.
         """
-        return self.commit_at(f"refs/heads/{DEFAULT_BRANCH}")
+        return self.commit_at(
+            revision=UnresolvedRevision(
+                expression=f"{ReferenceNamespace.BRANCHES}/{DEFAULT_BRANCH}"
+            )
+        )
 
-    def fork_default_branch_tip(self) -> str:
+    def fork_default_branch_tip(self) -> GitCommit:
         """
         :return: The commit the fork's own default branch points at, read from the fork
             rather than from what this clone last saw of it.
         """
-        return self.repository.run_git(
-            "rev-parse", DEFAULT_BRANCH, cwd=self.fork.path
-        ).stdout.strip()
+        return GitCommandRunner(working_directory=self.fork.path).commit_at(
+            revision=UnresolvedRevision(expression=DEFAULT_BRANCH)
+        )
 
 
 # %% the fixture
@@ -387,7 +446,7 @@ class ForkedScratchRepository:
 
 @pytest.fixture
 def forked(
-    scratch_repository: ScratchRepository, monkeypatch
+    scratch_repository: ScratchRepository, monkeypatch: pytest.MonkeyPatch
 ) -> ForkedScratchRepository:
     """
     :param scratch_repository: The initialized scratch repository and notes remote.
@@ -396,4 +455,4 @@ def forked(
     :return: A fork, its upstream and a clone of it, all at one commit.
     """
     monkeypatch.chdir(scratch_repository.project_root)
-    return ForkedScratchRepository.laid_out_in(scratch_repository)
+    return ForkedScratchRepository.laid_out_in(repository=scratch_repository)

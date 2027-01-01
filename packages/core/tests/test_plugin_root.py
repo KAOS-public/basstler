@@ -29,7 +29,9 @@ def test_the_plugin_root_is_the_one_the_configuration_exports(tmp_path: Path):
     plugin's scripts wherever the package itself is installed.
     """
     assert (
-        PluginRoot.locate({BasstlerVariable.PLUGIN_ROOT: str(tmp_path)}).directory
+        PluginRoot.locate(
+            environment={BasstlerVariable.PLUGIN_ROOT: str(tmp_path)}
+        ).directory
         == tmp_path
     )
 
@@ -39,7 +41,10 @@ def test_the_suite_runs_this_checkouts_plugin_whatever_the_session_exports():
     A session running the plugin exports its synced copy as the plugin root; the suite
     still tests this checkout's hooks, not the release that session synced.
     """
-    assert PluginRoot.locate(os.environ).directory == RepositoryLocation.PLUGIN.value
+    assert (
+        PluginRoot.locate(environment=os.environ).directory
+        == RepositoryLocation.PLUGIN.value
+    )
 
 
 @pytest.mark.parametrize(
@@ -51,7 +56,9 @@ def test_a_plugin_file_is_found_under_the_root(tmp_path: Path, location: PluginF
     """
     Each of the plugin's files is named relative to its root, and found under it.
     """
-    assert PluginRoot(tmp_path).path_of(location) == tmp_path / location
+    assert (
+        PluginRoot(directory=tmp_path).path_of(location=location) == tmp_path / location
+    )
 
 
 # %% refusing a root that names no plugin
@@ -62,7 +69,7 @@ def test_refuses_an_unset_plugin_root():
     An installed package has no plugin beside it to fall back to.
     """
     with pytest.raises(PluginRootUnsetError):
-        PluginRoot.locate({})
+        PluginRoot.locate(environment={})
 
 
 def test_refuses_an_empty_plugin_root():
@@ -70,7 +77,7 @@ def test_refuses_an_empty_plugin_root():
     An exported but empty root names no plugin either.
     """
     with pytest.raises(PluginRootUnsetError):
-        PluginRoot.locate({BasstlerVariable.PLUGIN_ROOT: ""})
+        PluginRoot.locate(environment={BasstlerVariable.PLUGIN_ROOT: ""})
 
 
 @pytest.mark.parametrize("make_file", [True, False], ids=["a file", "missing"])
@@ -83,7 +90,7 @@ def test_refuses_a_plugin_root_that_is_not_a_directory(tmp_path: Path, make_file
     if make_file:
         root.touch()
     with pytest.raises(PluginRootNotADirectoryError):
-        PluginRoot.locate({BasstlerVariable.PLUGIN_ROOT: str(root)})
+        PluginRoot.locate(environment={BasstlerVariable.PLUGIN_ROOT: str(root)})
 
 
 def test_the_package_imports_without_a_plugin_root():

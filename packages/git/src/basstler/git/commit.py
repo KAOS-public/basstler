@@ -6,11 +6,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from basstler.git.revision import Revision
+
 # %% the commit
 
 
-@dataclass(frozen=True)
-class GitCommit:
+@dataclass(frozen=True, kw_only=True)
+class GitCommit(Revision):
     """
     One commit of a git repository.
     """
@@ -19,3 +21,6 @@ class GitCommit:
     """
     The commit's full object hash.
     """
+
+    def __str__(self) -> str:
+        return self.object_hash

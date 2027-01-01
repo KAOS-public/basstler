@@ -11,7 +11,7 @@ from basstler.github.permission_level import PermissionLevel
 from basstler.github.repository import Repository
 from basstler.github.repository_details import RepositoryDetailsRead
 
-REPOSITORY = Repository("an-owner", "a-project")
+REPOSITORY = Repository(owner="an-owner", name="a-project")
 """
 The repository the resources in these tests are read from.
 """
@@ -36,15 +36,23 @@ The fields of a repository's resource every answer carries.
 def test_the_account_s_role_is_read_as_its_access_to_the_contents(
     role: dict[str, bool], access: PermissionLevel | None
 ):
-    details = RepositoryDetailsRead(REPOSITORY).parse(
-        {**REPOSITORY_RESOURCE, "permissions": role}
+    """
+    The account s role is read as its access to the contents.
+    """
+    details = RepositoryDetailsRead(repository=REPOSITORY).parse(
+        body={**REPOSITORY_RESOURCE, "permissions": role}
     )
 
     assert details.contents_access is access
 
 
 def test_an_anonymous_answer_grants_no_access():
+    """
+    An anonymous answer grants no access.
+    """
     assert (
-        RepositoryDetailsRead(REPOSITORY).parse(REPOSITORY_RESOURCE).contents_access
+        RepositoryDetailsRead(repository=REPOSITORY)
+        .parse(body=REPOSITORY_RESOURCE)
+        .contents_access
         is None
     )

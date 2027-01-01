@@ -6,7 +6,7 @@ every :class:`~basstler.plan.exceptions.ValidationProblem` it carries at once.
 from __future__ import annotations
 
 from collections import Counter
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import cached_property
 from typing import Any
 
@@ -27,6 +27,7 @@ from basstler.plan.exceptions import (
     InvalidManifestRoot,
     InvalidSchemaVersion,
     ItemDependsOnOwnPlan,
+    ItemWithoutIdentifier,
     MalformedDependencyReference,
     MalformedExperiment,
     MalformedHandoverRecord,
@@ -43,6 +44,7 @@ from basstler.plan.exceptions import (
 )
 from basstler.plan.item_checks import (
     BlockersCheck,
+    BranchCheck,
     DependsOnCheck,
     DifficultyCheck,
     ExperimentCheck,
@@ -51,6 +53,7 @@ from basstler.plan.item_checks import (
     ItemFocusCheck,
     KindCheck,
     NewItemRequirementCheck,
+    PullRequestNumberCheck,
     RecommendedModelCheck,
     SizeCheck,
     SourcesCheck,
@@ -65,7 +68,7 @@ from basstler.plan.validation_configuration import ValidationConfiguration
 # %% the validator
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PlanValidator:
     """
     Checks one freshly loaded plan.yaml against the schema rules plan-create is required
@@ -112,8 +115,10 @@ class PlanValidator:
         The rules each item follows, in the order their problems are reported.
         """
         return tuple(
-            check(self)
+            check(validator=self)
             for check in (
+                BranchCheck,
+                PullRequestNumberCheck,
                 TrackCheck,
                 StatusCheck,
                 DifficultyCheck,
@@ -141,7 +146,7 @@ class PlanValidator:
         """
         problems = self.problems
         if problems:
-            raise PlanValidationError(problems)
+            raise PlanValidationError(problems=problems)
 
     @property
     def problems(self) -> list[ValidationProblem]:
@@ -149,17 +154,22 @@ class PlanValidator:
         Every rule the manifest violates, empty when it passes validation.
         """
         if not isinstance(self.manifest, dict):
-            return [InvalidManifestRoot(self.manifest)]
+            return [InvalidManifestRoot(actual_value=self.manifest)]
         return [
             *self.schema_version_problems(),
             *self.landed_item_count_problems(),
+            *self.missing_identifier_problems(),
             *self.duplicate_identifier_problems(),
             *self.shared_branch_problems(),
             *self.removed_item_problems(),
             *self.plan_focus_problems(),
             *self.plan_experiment_problems(),
             *self.handover_record_problems(),
-            *(problem for item in self.items for problem in self.item_problems(item)),
+            *(
+                problem
+                for item in self.items
+                for problem in self.item_problems(item=item)
+            ),
             *self.cycle_problems(),
             *self.wave_problems(),
             *self.repository_problems(),
@@ -177,14 +187,14 @@ class PlanValidator:
         """
         The manifest's items, as loaded.
         """
-        return self.manifest.get(ManifestKey.ITEMS.key, [])
+        return self.manifest.get(ManifestKey.ITEMS.key) or []
 
     @cached_property
     def item_identifiers(self) -> list[str]:
         """
         Every item's effective id, in manifest order, duplicates included.
         """
-        return [self.identifier_of(item) for item in self.items]
+        return [self.identifier_of(item=item) for item in self.items]
 
     @cached_property
     def track_identifiers(self) -> set[str]:
@@ -206,7 +216,7 @@ class PlanValidator:
             for wave in self.manifest.get(ManifestKey.WAVES.key, [])
         }
 
-    def identifier_of(self, item: dict[str, Any]) -> str:
+    def identifier_of(self, *, item: dict[str, Any]) -> str:
         """
         One item's effective id: its ``id``, else its ``branch``.
 
@@ -221,7 +231,7 @@ class PlanValidator:
         schema_version = self.manifest.get(ManifestKey.SCHEMA_VERSION.key)
         if schema_version == InvalidSchemaVersion.supported_version:
             return []
-        return [InvalidSchemaVersion(schema_version)]
+        return [InvalidSchemaVersion(actual_value=schema_version)]
 
     def landed_item_count_problems(self) -> list[ValidationProblem]:
         """
@@ -234,20 +244,38 @@ class PlanValidator:
             and landed_item_count >= 0
         ):
             return []
-        return [InvalidLandedItemCount(landed_item_count)]
+        return [InvalidLandedItemCount(actual_value=landed_item_count)]
+
+    def missing_identifier_problems(self) -> list[ValidationProblem]:
+        """
+        One problem per item that has neither an id nor a branch.
+        """
+        return [
+            ItemWithoutIdentifier(
+                plan_identifier=self.plan_id,
+                position=position,
+                title=item.get(ManifestKey.TITLE.key),
+            )
+            for position, item in enumerate(self.items, start=1)
+            if not self.identifier_of(item=item)
+        ]
 
     def duplicate_identifier_problems(self) -> list[ValidationProblem]:
         """
         The problem of two items sharing an effective id, if any.
         """
+        # A branch YAML read as a number identifies its item where there is no id.
         duplicate_identifiers = sorted(
-            identifier
-            for identifier, count in Counter(self.item_identifiers).items()
-            if count > 1
+            (
+                identifier
+                for identifier, count in Counter(self.item_identifiers).items()
+                if identifier and count > 1
+            ),
+            key=str,
         )
         if not duplicate_identifiers:
             return []
-        return [DuplicateItemId(duplicate_identifiers)]
+        return [DuplicateItemId(duplicate_identifiers=duplicate_identifiers)]
 
     def shared_branch_problems(self) -> list[ValidationProblem]:
         """
@@ -258,7 +286,9 @@ class PlanValidator:
         for item in self.items:
             branch = item.get(ManifestKey.BRANCH.key)
             if isinstance(branch, str) and branch:
-                claiming_items.setdefault(branch, []).append(self.identifier_of(item))
+                claiming_items.setdefault(branch, []).append(
+                    self.identifier_of(item=item)
+                )
         references_by_branch = (
             self.plan_directory.references_by_branch if self.plan_directory else {}
         )
@@ -271,7 +301,9 @@ class PlanValidator:
             ]
             if len(identifiers) + len(other_plans_items) > 1:
                 problems.append(
-                    SharedBranch(branch, [*identifiers, *other_plans_items])
+                    SharedBranch(
+                        branch=branch, claiming_items=[*identifiers, *other_plans_items]
+                    )
                 )
         return problems
 
@@ -283,38 +315,88 @@ class PlanValidator:
         if self.saved_item_identifiers is None or self.plan_directory is None:
             return []
         problems: list[ValidationProblem] = []
-        for identifier in sorted(
-            self.saved_item_identifiers - set(self.item_identifiers)
-        ):
+        # Nothing can still name a saved item that had neither an id nor a branch. Another
+        # plan names an item by text, whatever YAML read its branch as.
+        removed_identifiers = set(map(str, filter(None, self.saved_item_identifiers)))
+        removed_identifiers -= set(map(str, self.item_identifiers))
+        for identifier in sorted(removed_identifiers):
             reference = ItemReference(
                 item_identifier=identifier, plan_id=self.plan_id
             ).text
-            named_by = self.plan_directory.items_naming(reference)
+            named_by = self.plan_directory.items_naming(reference_text=reference)
             if named_by:
-                problems.append(RemovedItemStillNamed(reference, named_by))
+                problems.append(
+                    RemovedItemStillNamed(reference_text=reference, named_by=named_by)
+                )
         return problems
 
-    def is_new_item(self, item_identifier: str) -> bool:
+    def is_new_item(self, *, item: dict[str, Any]) -> bool:
         """
-        :param item_identifier: An item's effective id.
+        :param item: An item, as loaded.
         :return: Whether a save is being checked and the saved plan lacks that item.
         """
         return (
             self.saved_item_identifiers is not None
-            and item_identifier not in self.saved_item_identifiers
+            and self.identifier_of(item=item) not in self.saved_item_identifiers
+            and self.saved_item_of(item=item) is None
         )
 
-    def item_problems(self, item: dict[str, Any]) -> list[ValidationProblem]:
+    def saved_item_of(self, *, item: dict[str, Any]) -> dict[str, Any] | None:
+        """
+        :param item: An item, as loaded.
+        :return: The same item in the plan's saved copy: the one with its effective id,
+            else the one of its title whose branch YAML read as no text, if no other item
+            has that title or that branch is written the same. ``None`` if there is none.
+        """
+        saved = self.of_saved_copy
+        if saved is None:
+            return None
+        for saved_item in saved.items:
+            if self.identifier_of(item=saved_item) == self.identifier_of(item=item):
+                return saved_item
+        branch = item.get(ManifestKey.BRANCH.key)
+        if not isinstance(branch, str):
+            return None
+        title = item.get(ManifestKey.TITLE.key)
+        namesakes = saved.items_titled(title=title)
+        is_only_one = len(namesakes) == len(self.items_titled(title=title)) == 1
+        for namesake in namesakes:
+            saved_identifier = self.identifier_of(item=namesake)
+            if isinstance(saved_identifier, str) or saved_identifier is None:
+                continue
+            if is_only_one or str(saved_identifier) == branch:
+                return namesake
+        return None
+
+    def items_titled(self, *, title: Any) -> list[dict[str, Any]]:
+        """
+        :param title: An item's title, as loaded.
+        :return: The manifest's items with that title.
+        """
+        return [item for item in self.items if item.get(ManifestKey.TITLE.key) == title]
+
+    @cached_property
+    def of_saved_copy(self) -> PlanValidator | None:
+        """
+        The validator of the plan as :attr:`plan_directory` holds it, ``None`` when it
+        holds none.
+        """
+        if self.plan_directory is None or not isinstance(self.plan_id, str):
+            return None
+        saved = self.plan_directory.manifest(plan_id=self.plan_id)
+        return None if saved is None else replace(self, manifest=saved.content)
+
+    def item_problems(self, *, item: dict[str, Any]) -> list[ValidationProblem]:
         """
         Every problem one item carries, under each of :attr:`item_checks`.
 
         :param item: The item, as loaded.
         """
-        item_identifier = self.identifier_of(item)
+        item_identifier = self.identifier_of(item=item)
         return [
             problem
             for check in self.item_checks
-            for problem in check.problems(item, item_identifier)
+            for problem in check.problems(item=item, item_identifier=item_identifier)
         ]
 
     def plan_focus_problems(self) -> list[ValidationProblem]:
@@ -326,7 +408,7 @@ class PlanValidator:
             return []
         if isinstance(focus, list) and all(isinstance(entry, str) for entry in focus):
             return []
-        return [InvalidFocus(focus, None)]
+        return [InvalidFocus(value=focus, item_identifier=None)]
 
     def plan_experiment_problems(self) -> list[ValidationProblem]:
         """
@@ -335,7 +417,9 @@ class PlanValidator:
         experiment = self.manifest.get(ManifestKey.EXPERIMENT.key)
         if experiment is None:
             return []
-        problem = MalformedExperiment.from_experiment(experiment, None)
+        problem = MalformedExperiment.from_experiment(
+            experiment=experiment, item_identifier=None
+        )
         return [] if problem is None else [problem]
 
     def handover_record_problems(self) -> list[ValidationProblem]:
@@ -343,31 +427,32 @@ class PlanValidator:
         :return: A problem for a ``handed_over`` that is no :class:`HandoverRecord`.
         """
         handed_over = self.manifest.get(ManifestKey.HANDED_OVER.key)
-        if handed_over is None or HandoverRecord.is_readable(handed_over):
+        if handed_over is None or HandoverRecord.is_readable(content=handed_over):
             return []
-        return [MalformedHandoverRecord(handed_over)]
+        return [MalformedHandoverRecord(value=handed_over)]
 
-    def names_experiment(self, entry: str) -> bool:
+    def names_experiment(self, *, entry: str) -> bool:
         """
         :param entry: A ``depends_on`` entry, as the manifest wrote it.
         :return: Whether it names an item or a plan marked as an experiment.
         """
-        reference = DependencyReference.from_text(entry)
+        reference = DependencyReference.from_text(text=entry)
         if not reference.names_another_plan:
             return any(
-                self.identifier_of(item) == entry
+                self.identifier_of(item=item) == entry
                 and MalformedExperiment.from_experiment(
-                    item.get(ManifestKey.EXPERIMENT.key), None
+                    experiment=item.get(ManifestKey.EXPERIMENT.key),
+                    item_identifier=None,
                 )
                 is None
                 for item in self.items
             )
         if self.plan_directory is None:
             return False
-        return self.plan_directory.resolve(reference).names_experiment
+        return self.plan_directory.resolve(reference=reference).names_experiment
 
     def dependency_problem(
-        self, item_identifier: str, entry: Any
+        self, *, item_identifier: str, entry: Any
     ) -> ValidationProblem | None:
         """
         Check one ``depends_on`` entry.
@@ -377,28 +462,46 @@ class PlanValidator:
         :return: The problem the entry carries, or ``None`` if it resolves.
         """
         if not isinstance(entry, str):
-            return UnknownDependency(item_identifier, entry)
-        reference = DependencyReference.from_text(entry)
+            return UnknownDependency(
+                item_identifier=item_identifier, dependency_identifier=entry
+            )
+        reference = DependencyReference.from_text(text=entry)
         if not reference.is_well_formed:
-            return MalformedDependencyReference(item_identifier, entry)
+            return MalformedDependencyReference(
+                item_identifier=item_identifier, dependency_identifier=entry
+            )
         if not reference.names_another_plan:
             if entry in self.item_identifiers:
                 return None
-            return UnknownDependency(item_identifier, entry)
+            return UnknownDependency(
+                item_identifier=item_identifier, dependency_identifier=entry
+            )
         if self.plan_directory is not None:
-            reference = reference.relative_to(self.plan_directory.repository)
+            reference = reference.relative_to(
+                notes_repository=self.plan_directory.repository
+            )
         if reference.plan_id == self.plan_id and not reference.names_another_repository:
             if isinstance(reference, PlanReference):
-                return ItemDependsOnOwnPlan(item_identifier, entry)
-            return SelfPlanReference(item_identifier, entry)
+                return ItemDependsOnOwnPlan(
+                    item_identifier=item_identifier, dependency_identifier=entry
+                )
+            return SelfPlanReference(
+                item_identifier=item_identifier, dependency_identifier=entry
+            )
         if self.plan_directory is None:
-            return MissingPlanDirectory(item_identifier, entry)
-        resolved = self.plan_directory.resolve(reference)
+            return MissingPlanDirectory(
+                item_identifier=item_identifier, dependency_identifier=entry
+            )
+        resolved = self.plan_directory.resolve(reference=reference)
         if not isinstance(resolved, UnresolvedDependency):
             return None
-        if self.plan_directory.plan_named(reference) is None:
-            return UnknownDependencyPlan(item_identifier, entry)
-        return UnknownDependency(item_identifier, entry)
+        if self.plan_directory.plan_named(reference=reference) is None:
+            return UnknownDependencyPlan(
+                item_identifier=item_identifier, dependency_identifier=entry
+            )
+        return UnknownDependency(
+            item_identifier=item_identifier, dependency_identifier=entry
+        )
 
     def cycle_problems(self) -> list[ValidationProblem]:
         """
@@ -406,8 +509,8 @@ class PlanValidator:
         from this plan's items does.
         """
         references_by_identifier = {
-            self.identifier_of(item): [
-                DependencyReference.from_text(entry)
+            self.identifier_of(item=item): [
+                DependencyReference.from_text(text=entry)
                 for entry in item.get(ManifestKey.DEPENDS_ON.key) or []
                 if isinstance(entry, str)
             ]
@@ -415,11 +518,13 @@ class PlanValidator:
             if isinstance(item.get(ManifestKey.DEPENDS_ON.key) or [], list)
         }
         cycle = DependencyGraph.reachable_from(
-            self.plan_id, references_by_identifier, self.plan_directory
+            plan_id=self.plan_id,
+            references_by_identifier=references_by_identifier,
+            plan_directory=self.plan_directory,
         ).find_cycle()
         if cycle is None:
             return []
-        return [DependencyCycle(cycle)]
+        return [DependencyCycle(cycle_identifiers=cycle)]
 
     def wave_problems(self) -> list[ValidationProblem]:
         """
@@ -427,7 +532,8 @@ class PlanValidator:
         """
         return [
             UnknownWave(
-                track[ManifestKey.IDENTIFIER.key], track.get(ManifestKey.WAVE.key)
+                track_identifier=track[ManifestKey.IDENTIFIER.key],
+                wave=track.get(ManifestKey.WAVE.key),
             )
             for track in self.manifest.get(ManifestKey.TRACKS.key, [])
             if track.get(ManifestKey.WAVE.key) not in self.wave_identifiers
@@ -442,18 +548,16 @@ class PlanValidator:
         if (
             self.checkout_repository is None
             or not isinstance(default_repository, str)
-            or not Repository.is_full_name(default_repository)
+            or not Repository.is_full_name(text=default_repository)
         ):
             return []
-        if (
-            default_repository.casefold()
-            == self.checkout_repository.full_name.casefold()
-        ):
+        repository = Repository.parse(text=default_repository)
+        if repository == self.checkout_repository:
             return []
         return [
             PlanInAnotherRepository(
-                self.plan_id,
-                Repository.parse(default_repository),
-                self.checkout_repository,
+                plan_identifier=self.plan_id,
+                default_repository=repository,
+                checkout_repository=self.checkout_repository,
             )
         ]

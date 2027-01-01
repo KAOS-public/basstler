@@ -75,7 +75,7 @@ class CredentialProvider(CredentialOrigin, StrEnum):
 # %% the token
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class GitHubCredential:
     """
     A token the client authenticates with, and where it came from.

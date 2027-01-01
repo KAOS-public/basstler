@@ -13,7 +13,7 @@ from basstler.plan.structure import Item, Plan
 # %% next steps
 
 
-@dataclass
+@dataclass(kw_only=True)
 class NextSteps:
     """
     The items a plan's page lists as next steps.
@@ -21,12 +21,19 @@ class NextSteps:
 
     ready_to_start: list[Item]
     """
-    Not-started items not set aside whose dependencies are all ready to build on.
+    Items not set aside that are free to start and whose dependencies are all ready to
+    build on.
     """
 
     blocker_maybe_cleared: list[Item]
     """
-    Blocked items with at least one dependency ready to build on.
+    Blocked items not set aside with at least one dependency ready to build on.
+    """
+
+    held_by_blocker: list[Item]
+    """
+    Blocked items not set aside that depend on nothing, so no dependency hints that
+    their blocker may be cleared.
     """
 
     ready_to_review: list[Item]
@@ -36,7 +43,7 @@ class NextSteps:
     """
 
     @classmethod
-    def of_plan(cls, plan: Plan, dependencies: DependencyResolver) -> NextSteps:
+    def from_plan(cls, *, plan: Plan, dependencies: DependencyResolver) -> NextSteps:
         """
         :param plan: A plan whose items' live state is filled in.
         :param dependencies: The resolver of the plan's dependencies.
@@ -46,26 +53,30 @@ class NextSteps:
             ready_to_start=[
                 item
                 for item in plan.items_worked_on
-                if item.status is ItemStatus.NOT_STARTED
-                and dependencies.dependencies_are_ready(item)
+                if dependencies.is_ready_to_start(item=item)
             ],
             blocker_maybe_cleared=[
                 item
-                for item in plan.items
-                if item.status is ItemStatus.BLOCKED
+                for item in plan.items_worked_on
+                if item.is_blocked
                 and any(
                     dependency.is_ready_to_unblock_dependents()
-                    for dependency in dependencies.dependencies_of(item)
+                    for dependency in dependencies.dependencies_of(item=item)
                 )
+            ],
+            held_by_blocker=[
+                item
+                for item in plan.items_worked_on
+                if item.is_blocked and not item.depends_on
             ],
             ready_to_review=[
                 item
                 for item in plan.items
                 if item.needs_review
-                and item.status is not ItemStatus.BLOCKED
+                and not item.is_blocked
                 and all(
                     dependency.is_ready_for_dependent_review()
-                    for dependency in dependencies.dependencies_of(item)
+                    for dependency in dependencies.dependencies_of(item=item)
                 )
             ],
         )
@@ -74,7 +85,7 @@ class NextSteps:
 # %% the overview
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PlanOverview:
     """
     A plan's state as its page shows it: how many items stand where, and which need
@@ -101,13 +112,18 @@ class PlanOverview:
     Titles of :attr:`NextSteps.blocker_maybe_cleared`.
     """
 
+    held_by_blocker: list[str]
+    """
+    Titles of :attr:`NextSteps.held_by_blocker`.
+    """
+
     ready_to_review: list[str]
     """
     Titles of :attr:`NextSteps.ready_to_review`.
     """
 
     @classmethod
-    def of_plan(cls, plan: Plan, next_steps: NextSteps) -> PlanOverview:
+    def from_plan(cls, *, plan: Plan, next_steps: NextSteps) -> PlanOverview:
         """
         :param plan: A plan whose items' live state is filled in.
         :param next_steps: The plan's next steps.
@@ -124,5 +140,6 @@ class PlanOverview:
             blocker_maybe_cleared=[
                 item.title for item in next_steps.blocker_maybe_cleared
             ],
+            held_by_blocker=[item.title for item in next_steps.held_by_blocker],
             ready_to_review=[item.title for item in next_steps.ready_to_review],
         )

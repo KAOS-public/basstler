@@ -13,7 +13,7 @@ from basstler.github.branch_pull_request import BranchPullRequest
 from basstler.stack.model import Stack
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ForkPullRequestAction(ABC):
     """
     An action that reads the derived stack and writes to its fork pull requests.

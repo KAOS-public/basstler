@@ -9,6 +9,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field as dataclasses_field
 from enum import StrEnum
 
+from basstler.git.commit import GitCommit
 from basstler.github.pull_request_record import (
     CommitChecks,
     PullRequestField,
@@ -18,8 +19,8 @@ from basstler.github.repository import Repository
 from basstler.github.repository_access import PullRequestReader
 from basstler.github.states import CombinedCheckState
 
-from ..fork_checkout import UPSTREAM_BASE
-from .pull_request_samples import PullRequestHeadRepository
+from basstler_testing.fork_checkout import UPSTREAM_BASE
+from basstler_testing.github.pull_request_samples import PullRequestHeadRepository
 
 # %% the commits a head points at, and their checks
 
@@ -40,7 +41,7 @@ class HeadCommit(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ChecksReportedOn(CommitChecks):
     """
     Answers each commit's check verdict from a fixed table rather than from GitHub.
@@ -53,8 +54,8 @@ class ChecksReportedOn(CommitChecks):
     The verdict over each commit's checks; a commit absent here has no checks.
     """
 
-    def check_state(self, commit: str) -> CombinedCheckState:
-        return self.state_by_commit.get(commit, CombinedCheckState.NOT_REPORTED)
+    def check_state(self, *, commit: GitCommit) -> CombinedCheckState:
+        return self.state_by_commit.get(str(commit), CombinedCheckState.NOT_REPORTED)
 
 
 # %% pull request records
@@ -105,7 +106,7 @@ def an_api_record(
 # %% a repository listing them
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ListedRepository(ChecksReportedOn, PullRequestReader):
     """
     A repository answering its open pull requests and its commits' checks from fixed
@@ -120,7 +121,7 @@ class ListedRepository(ChecksReportedOn, PullRequestReader):
     def open_pull_requests(self) -> list[dict]:
         return list(self.records)
 
-    def pull_request(self, number: int) -> dict:
+    def pull_request(self, *, number: int) -> dict:
         return next(
             record
             for record in self.records

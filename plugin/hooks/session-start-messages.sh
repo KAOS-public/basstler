@@ -21,7 +21,29 @@ notes_line_not_reached() {
   printf 'not loaded - this session cannot reach the notes repository yet'
 }
 
-# %% the notes repository line, printed only when origin's notes branch holds a pointer
+# notes_line_no_answer: a remote sent nothing for that many seconds, and CLAUDE.local.md
+# holds no notes.
+notes_line_no_answer() {
+  local seconds="$1"
+  printf 'not checked - no answer within %s s; this session starts without them' "${seconds}"
+}
+
+# notes_line_no_answer_earlier_notes: the same, where CLAUDE.local.md holds the notes an
+# earlier session start read.
+notes_line_no_answer_earlier_notes() {
+  local seconds="$1"
+  printf 'not checked - no answer within %s s; CLAUDE.local.md holds the notes of an earlier session start, which may have changed since' "${seconds}"
+}
+
+# %% the notes repository line, printed only when origin's notes branch holds a pointer or
+# origin did not answer
+
+# notes_repository_line_not_checked: origin sent nothing for that many seconds, so the
+# notes come from elsewhere or not at all.
+notes_repository_line_not_checked() {
+  local seconds="$1"
+  printf "not checked - no answer from origin within %s s; it may hold newer notes, or a pointer to another notes repository" "${seconds}"
+}
 
 # notes_repository_line_followed: the notes are read from the repository the pointer
 # on origin's notes branch names.
@@ -33,13 +55,14 @@ notes_repository_line_followed() {
 # notes_repository_line_names_origin: the pointer names origin itself, a cycle.
 notes_repository_line_names_origin() {
   local repository="$1"
-  printf "origin's pointer names origin itself ('%s') - refused, so the notes stay on origin; point it at the notes repository or remove it" "${repository}"
+  printf "origin's pointer names origin itself ('%s') - not followed, so the notes stay on origin; point it at the notes repository or remove it" "${repository}"
 }
 
-# notes_repository_line_unreadable: the pointer names no repository.
+# notes_repository_line_unreadable: the pointer names no repository, or one of origin's
+# name at another address, so where the notes are kept is not known.
 notes_repository_line_unreadable() {
   local pointer_path="$1"
-  printf "origin's pointer (%s) names no repository - refused, so the notes stay on origin; fix or remove it" "${pointer_path}"
+  printf "origin's pointer (%s) names no repository, or one of origin's name at another address - refused: the notes are read from origin, and nothing is saved until it is corrected or removed" "${pointer_path}"
 }
 
 # notes_repository_line_second_pointer: the notes repository points on again, which is
@@ -47,6 +70,33 @@ notes_repository_line_unreadable() {
 notes_repository_line_second_pointer() {
   local repository="$1"
   printf "'%s', named by origin's pointer, holds a pointer of its own - not followed, since a pointer is followed one hop; remove that one" "${repository}"
+}
+
+# notes_repository_line_credential_in_pointer: listed below the line when the pointer's
+# URL holds a credential.
+notes_repository_line_credential_in_pointer() {
+  local pointer_path="$1"
+  printf "origin's pointer (%s) holds a credential, which is stored on that branch and stays in its history - remove it from the pointer, revoke it and use a new one" "${pointer_path}"
+}
+
+# %% the unsaved edits line, printed only when CLAUDE.local.md may have held some
+
+# unsaved_edits_line_copied: a copy of the old CLAUDE.local.md was kept.
+unsaved_edits_line_copied() {
+  local copy="$1"
+  printf "the CLAUDE.local.md this session start replaced may hold unsaved edits; a copy is kept at '%s' - put back what was not saved yet, its PR progress only into the section of the branch the copy names, even if renamed since, then save it" "${copy}"
+}
+
+# unsaved_edits_line_not_copied: it could not be copied, so it was not replaced.
+unsaved_edits_line_not_copied() {
+  local copy="$1"
+  printf "CLAUDE.local.md may hold unsaved edits and could not be copied to '%s', so it was left as it is - save the edits, then run session-start.sh again" "${copy}"
+}
+
+# unsaved_edits_line_not_recorded: what this session start wrote could not be recorded.
+unsaved_edits_line_not_recorded() {
+  local written_hash_file="$1"
+  printf "what CLAUDE.local.md holds now could not be recorded in '%s', so a later session start may keep a copy of it although nobody edited it - make that a file this session can write" "${written_hash_file}"
 }
 
 # %% the plan line
@@ -130,47 +180,14 @@ recommended_models_line_unset() {
   printf "'%s' items without one: %s - run /plan-recommend-models %s" "${plan_id}" "${item_identifiers}" "${plan_id}"
 }
 
-# %% the hub line
-
-# hub_line_not_registered: the notes branch has no hub file.
-hub_line_not_registered() {
-  local notes_branch="$1"
-  printf "none on '%s' - /setup-personal-notes registers this repository on your plan site" \
-    "${notes_branch}"
-}
-
-# merge_workflow_removal_line_failed: the check for a plan site merge workflow an earlier
-# release installed could not run, so one may still fail on every pull request.
-merge_workflow_removal_line_failed() {
-  local error="$1"
-  local command="$2"
-  printf "could not check for a merge workflow to remove (%s) - run: %s" "${error}" "${command}"
-}
-
-# site_workflow_refresh_line_failed: the check that the plan site's workflow is current
-# could not run, so its builds may fail.
-site_workflow_refresh_line_failed() {
-  local error="$1"
-  local command="$2"
-  printf "could not check that the site workflow is current (%s) - run: %s" "${error}" "${command}"
-}
-
-# service_update_line_failed: the local site's service could not be moved onto this
-# session's release, so it may serve an older one.
-service_update_line_failed() {
-  local error="$1"
-  local command="$2"
-  printf "could not move the local site's service onto this release (%s) - run: %s" "${error}" "${command}"
-}
-
-# hub_line_registered: the plan site, and where this session's work sits on it.
-hub_line_registered() {
-  local site_url="$1"
-  local position="$2"
-  printf '%s - this session: %s' "${site_url:-not published yet}" "${position}"
-}
-
 # %% the git identity line
+
+# git_identity_line_not_checked: the module that tells whose identity applies did not
+# run, so none was written.
+git_identity_line_not_checked() {
+  local module="$1"
+  printf 'not checked - %s did not run, so none was written' "${module}"
+}
 
 # git_identity_line_not_recorded: the notes branch carries no identity at all,
 # so there is nothing to write into this clone.
@@ -206,55 +223,16 @@ git_identity_line_written() {
   printf "set from '%s' (%s): %s" "${notes_branch}" "${identity_path}" "${identity}"
 }
 
-# %% the default branch line
-
-# default_branch_line_not_synced: the module that catches the default branch
-# up could not run at all, so there is no outcome to report rather than a
-# clean one. Every outcome it can reach is worded by the module itself.
-default_branch_line_not_synced() {
-  local module="$1"
-  printf 'not synced - %s did not run' "${module}"
-}
-
 # %% the setup line
 
-# setup_line_not_checked: check-setup.sh is not in this plugin, so there is
-# no verdict to report rather than a passing one.
+# setup_line_not_checked: no step of the session start gave the setup verdict. $1 is the
+# command that gives it.
 setup_line_not_checked() {
-  local check_setup_script="$1"
-  printf 'not checked - %s is missing' "${check_setup_script}"
-}
-
-# setup_line_ok: every check passed.
-setup_line_ok() {
-  printf 'ok'
-}
-
-# setup_line_needs_setup: the heading above the indented needs-setup and
-# unverified rows, which check-setup.sh itself words.
-setup_line_needs_setup() {
-  local needs_setup_count="$1"
-  printf '%s check(s) need setup or could not be verified - run /setup-personal-notes:' "${needs_setup_count}"
+  local command="$1"
+  printf 'not checked - run: %s' "${command}"
 }
 
 # %% the cited names line
-
-# cited_names_line_no_notes: there are no personal notes to read.
-cited_names_line_no_notes() {
-  printf 'not applicable (no personal notes)'
-}
-
-# cited_names_line_current: every module and skill the notes name is shipped.
-cited_names_line_current() {
-  printf 'every module and skill the notes name is shipped'
-}
-
-# cited_names_line_stale: the heading above the indented rows naming each
-# module or skill the notes cite that this release no longer ships.
-cited_names_line_stale() {
-  local stale_count="$1"
-  printf '%s name(s) in the notes are no longer shipped - correct them between the notes markers in CLAUDE.local.md, then run save-personal-notes.sh:' "${stale_count}"
-}
 
 # cited_names_line_not_checked: the module that reads the notes did not run.
 cited_names_line_not_checked() {
@@ -334,144 +312,40 @@ dependencies_line_release_not_named() {
     "${plugin_root}"
 }
 
-# %% the release line
+# %% the session-start steps line
 
-# release_line_checkout: the plugin and the package are both the source of the
-# checkout the plugin sits in.
-release_line_checkout() {
-  local checkout="$1"
-  printf 'plugin and package both run from the checkout %s' "${checkout}"
-}
-
-# release_line_matching: the package is the plugin's own release.
-release_line_matching() {
-  local release="$1"
-  printf 'plugin and package both at %s' "${release}"
-}
-
-# release_line_mismatched: the package is another release than the plugin's,
-# so a hook may pass it what it does not accept.
-release_line_mismatched() {
-  local plugin_release="$1"
-  local package_version="$2"
-  local package_source="$3"
-  printf "the plugin is %s but the package is %s - its hooks may pass what this package does not accept; start a new session, or install '%s'" \
-    "${plugin_release}" "${package_version}" "${package_source}"
-}
-
-# release_line_not_named: the plugin names no release, so nothing pins the
-# package to it.
-release_line_not_named() {
-  local package_version="$1"
-  printf 'the plugin names no release, so nothing pins package %s to it - reinstall the plugin from the marketplace' \
-    "${package_version}"
-}
-
-# release_line_package_not_read: the installed package's version could not be
-# read, as when it is not installed.
-release_line_package_not_read() {
-  printf "could not read the installed package's version - see the dependencies line"
-}
-
-# plugin_updates_line_failed: whether the plugin updates itself could not be read.
-plugin_updates_line_failed() {
+# session_start_steps_line_not_run: a run of the session-start steps failed, so the rows
+# it would have printed are missing. $1 is its error's last line, $2 the command.
+session_start_steps_line_not_run() {
   local error="$1"
-  printf 'could not read whether the plugin updates itself (%s)' "${error}"
+  local command="$2"
+  printf 'not run (%s) - run: %s' "${error}" "${command}"
 }
 
-# %% the environments line
-
-# environments_line_none_removed: every other package environment still has
-# its project.
-environments_line_none_removed() {
-  printf 'none removed'
+# session_start_step_line_not_checked: the runner of the session-start steps printed no
+# row for a step whose row is never left out.
+session_start_step_line_not_checked() {
+  printf 'not checked - no session-start step reported it'
 }
 
-# environments_line_removed: the package environments of projects that are gone
-# were removed.
-environments_line_removed() {
-  local removed="$1"
-  printf 'removed %s - their projects are gone' "${removed}"
+# %% the rows of the session-start steps
+
+# session_start_rows_labelled: of the rows $2 the runner printed, the one labelled $1
+# with the lines listed below it; nothing where there is none.
+session_start_rows_labelled() {
+  printf '%s\n' "$2" \
+    | awk -v label="  $1:" '/^  [^ ]/ { labelled = index($0, label) == 1 } labelled'
 }
 
-# %% the Actions usage line
-
-# actions_usage_line_not_checked: the usage could not be measured.
-actions_usage_line_not_checked() {
-  printf 'not checked - could not read the repository'"'"'s workflow runs'
+# session_start_row_as_listed: the row labelled $1 of the rows $2, as a line listed below
+# another row; it keeps its label only where it says that nothing was checked.
+session_start_row_as_listed() {
+  session_start_rows_labelled "$1" "$2" \
+    | sed -e "s/^  $1: *not checked - /    $1: not checked - /" -e "s/^  $1: */    /"
 }
 
-# actions_usage_line_within_budget: no workflow is near a daily ceiling.
-actions_usage_line_within_budget() {
-  printf 'no workflow is near a daily ceiling'
-}
-
-# actions_usage_line_flagged: some workflows are near or over a daily ceiling.
-# $1 is the flagged workflows, one per line.
-actions_usage_line_flagged() {
-  local flagged="$1"
-  printf 'near or over a daily ceiling:\n%s' "$(printf '%s\n' "${flagged}" | sed 's/^/    /')"
-}
-
-# %% the main tests line
-
-# main_tests_line_not_checked: the repository's issues could not be read.
-main_tests_line_not_checked() {
-  printf "not checked - could not read the repository's issues"
-}
-
-# main_tests_line_passing: no issue reports the default branch's tests failing.
-main_tests_line_passing() {
-  printf 'no open issue reports them failing'
-}
-
-# main_tests_line_failing: $1 is the open issue reporting them failing.
-main_tests_line_failing() {
-  printf 'failing - fix them first: %s' "$1"
-}
-
-# %% the upstream-reviews Action line
-
-# upstream_reviews_action_line_not_read: the fork's branches could not be read,
-# so whether it has the Action is unknown.
-upstream_reviews_action_line_not_read() {
-  local remote="$1"
-  printf "not checked - could not read the fork's branches on '%s'" "${remote}"
-}
-
-# upstream_reviews_action_line_release_not_named: the plugin names no release
-# for the Action to run, so it was not checked.
-upstream_reviews_action_line_release_not_named() {
-  printf 'not checked - the plugin names no release for it to run; see the dependencies line'
-}
-
-# upstream_reviews_action_line_not_installed: the fork has no Action branch.
-# Installing one is setup's decision, so a session start never does.
-upstream_reviews_action_line_not_installed() {
-  printf 'not installed on the fork - /setup-personal-notes installs it once an upstream is named'
-}
-
-# upstream_reviews_action_line_current: the Action already runs this release.
-upstream_reviews_action_line_current() {
-  local release="$1"
-  printf 'runs %s, the release this session runs' "${release}"
-}
-
-# upstream_reviews_action_line_updated: the Action ran another release, and
-# now runs this session's.
-upstream_reviews_action_line_updated() {
-  local previous_release="$1"
-  local release="$2"
-  printf 'brought from %s to %s, the release this session runs' \
-    "${previous_release}" "${release}"
-}
-
-# upstream_reviews_action_line_update_failed: the Action runs another release,
-# and bringing it to this session's failed; the run carries on.
-upstream_reviews_action_line_update_failed() {
-  local previous_release="$1"
-  local release="$2"
-  local install_command="$3"
-  printf 'runs %s, not %s, and could not be updated - run: %s' \
-    "${previous_release}" "${release}" "${install_command}"
+# session_start_rows_not_labelled: the rows $2 without the one labelled $1.
+session_start_rows_not_labelled() {
+  printf '%s\n' "$2" \
+    | awk -v label="  $1:" '/^  [^ ]/ { labelled = index($0, label) == 1 } !labelled'
 }

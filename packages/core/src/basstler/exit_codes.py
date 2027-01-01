@@ -1,28 +1,21 @@
 """
-The exit statuses the package's commands end with, and the errors that carry their own.
-
-Every command's table of statuses extends :class:`ExitCode`, so a status reads the same
-way, and is typed the same way, whichever command it comes from.
-
-An error a command reports to its caller declares the status it ends the command with,
-as :attr:`CommandFailure.exit_code`. A command's entry point then catches
-:class:`CommandFailure` once and returns ``error.exit_code``, instead of each entry point
-keeping its own table from error to status - two tables that can disagree about the same
-error. The error is the thing that knows what went wrong, so it is the one that says how a
-caller is told.
-
-The stacked-pull-request tools - ``basstler.stack`` and ``basstler.maintenance`` - share
-:class:`StackExitCode`, so a caller acting on either one's status never has to remember
-which produced it.
+The exit statuses the package's commands end with, each table extending
+:class:`ExitCode`, and :class:`CommandFailure`, the errors that carry their own status.
 """
 
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from enum import IntEnum
+from enum import IntEnum, unique
+from signal import SIGINT
 
 from basstler.class_property import classproperty
+
+INTERRUPTED_EXIT_STATUS = 128 + SIGINT
+"""
+The status of a command Ctrl-C ended, as shells report it.
+"""
 
 
 class ExitCode(IntEnum):
@@ -127,6 +120,12 @@ class StackExitCode(ExitCode):
     The two branches compared conflict; the report names every conflicting path.
     """
 
+    HISTORY_INCOMPLETE = 14
+    """
+    The clone, and the remote where it was asked, may lack history without which it is
+    not known whether two branches conflict or one contains the other.
+    """
+
     @property
     def name_for_a_caller(self) -> str:
         """
@@ -186,6 +185,7 @@ class SetupCheckExitCode(ExitCode):
         return frozenset({cls.SUCCESS, cls.SETUP_INCOMPLETE})
 
 
+@unique
 class PersonalNotesSetupExitCode(ExitCode):
     """
     What the personal-notes setup's exit status tells a caller.
@@ -224,6 +224,11 @@ class PersonalNotesSetupExitCode(ExitCode):
     package cannot read; its standard error is in the setup's own.
     """
 
+    NOTES_UNREADABLE = 6
+    """
+    What the notes hold could not be read, so nothing was written.
+    """
+
 
 class ManifestToolsExitCode(ExitCode):
     """
@@ -247,8 +252,8 @@ class ManifestToolsExitCode(ExitCode):
 
     CHANGED_SINCE_READ = 3
     """
-    Another writer changed a part of the plan the session also changed, or removed the
-    plan, since the session read it.
+    Since the session read the plan, a part the session also changed was changed, the
+    plan was removed, or what the save would remove with the plan was changed.
     """
 
     MERGE_DISAGREES = 4
@@ -300,7 +305,7 @@ class ScopeOverlapExitCode(ExitCode):
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class CommandFailure(Exception, ABC):
     """
     An error a command reports to its caller by an exit status of its own.

@@ -38,7 +38,7 @@ from .components import (
     ReviewPart,
 )
 
-DATASET_PLUGIN = PluginRoot(PlaybookSnippet.PLUGIN)
+DATASET_PLUGIN = PluginRoot(directory=PlaybookSnippet.PLUGIN)
 """
 The dataset plugin, which ships the instructions of :class:`DeclaredSkill`.
 """
@@ -60,8 +60,9 @@ def test_a_skill_directory_is_named_after_the_skill():
     """
     A skill's directory under the plugin's skills carries its name.
     """
-    assert DeclaredSkill().directory(DATASET_PLUGIN) == (
-        DATASET_PLUGIN.path_of(PluginSkillLocation.SKILLS) / DeclaredSkill.skill_name
+    assert DeclaredSkill().directory(plugin_root=DATASET_PLUGIN) == (
+        DATASET_PLUGIN.path_of(location=PluginSkillLocation.SKILLS)
+        / DeclaredSkill.skill_name
     )
 
 
@@ -72,12 +73,13 @@ def test_the_instructions_put_the_frontmatter_and_title_above_the_body():
     """
     The generated ``SKILL.md`` is the dataset's, built from the class and its body.
     """
-    instructions = SkillInstructions(DATASET_PLUGIN, DeclaredSkill())
+    instructions = SkillInstructions(plugin_root=DATASET_PLUGIN, skill=DeclaredSkill())
 
     assert (
         instructions.text
         == TextFile(
-            DeclaredSkill().directory(DATASET_PLUGIN) / SkillLocation.INSTRUCTIONS
+            path=DeclaredSkill().directory(plugin_root=DATASET_PLUGIN)
+            / SkillLocation.INSTRUCTIONS
         ).read()
     )
 
@@ -92,14 +94,19 @@ def test_the_instructions_keep_the_body_and_replace_what_is_generated(
     Built from instructions whose frontmatter and title are outdated or absent, the text
     is the dataset plugin's: the class's frontmatter and title above the same body.
     """
-    instructions = SkillInstructions(PluginRoot(plugin_directory), DeclaredSkill())
+    instructions = SkillInstructions(
+        plugin_root=PluginRoot(directory=plugin_directory), skill=DeclaredSkill()
+    )
 
-    assert instructions.text == SkillInstructions(DATASET_PLUGIN, DeclaredSkill()).text
+    assert (
+        instructions.text
+        == SkillInstructions(plugin_root=DATASET_PLUGIN, skill=DeclaredSkill()).text
+    )
 
 
 # %% skills extending one another
 
-EXTENDING_PLUGIN = PluginRoot(PlaybookSnippet.EXTENDING_PLUGIN)
+EXTENDING_PLUGIN = PluginRoot(directory=PlaybookSnippet.EXTENDING_PLUGIN)
 """
 The dataset plugin of :class:`ProcedureSkill`, the skills extending it and their parts.
 """
@@ -118,6 +125,9 @@ The dataset plugin of :class:`ProcedureSkill`, the skills extending it and their
 def test_a_skill_extends_the_nearest_concrete_skill_it_subclasses(
     skill: type[Skill], base_skill: type[Skill] | None
 ):
+    """
+    A skill extends the nearest concrete skill it subclasses.
+    """
     assert skill.base_skill is base_skill
 
 
@@ -132,10 +142,16 @@ def test_a_skill_extends_the_nearest_concrete_skill_it_subclasses(
 def test_the_root_of_a_skill_is_the_end_of_the_chain_it_extends(
     skill: type[Skill], root_skill: type[Skill]
 ):
+    """
+    The root of a skill is the end of the chain it extends.
+    """
     assert skill.root_skill is root_skill
 
 
 def test_an_extension_allows_its_bases_tools_and_then_its_own():
+    """
+    An extension allows its bases tools and then its own.
+    """
     assert ExtensionSkill.allowed_tools == (
         *ProcedureSkill.allowed_tools,
         *ExtensionSkill.added_tools,
@@ -143,10 +159,16 @@ def test_an_extension_allows_its_bases_tools_and_then_its_own():
 
 
 def test_an_extension_adding_no_tool_allows_exactly_its_bases():
+    """
+    An extension adding no tool allows exactly its bases.
+    """
     assert MisplacedExtensionSkill.allowed_tools == ProcedureSkill.allowed_tools
 
 
 def test_a_skill_allows_the_tools_its_parts_require():
+    """
+    A skill allows the tools its parts require.
+    """
     assert ReviewedExtensionSkill.allowed_tools == (
         *ProcedureSkill.allowed_tools,
         *ReviewPart.required_tools,
@@ -165,17 +187,26 @@ def test_a_skill_allows_the_tools_its_parts_require():
 def test_a_skill_mixes_in_the_parts_its_base_does_not(
     skill: type[Skill], parts: tuple[type[SkillPart], ...]
 ):
+    """
+    A skill mixes in the parts its base does not.
+    """
     assert skill.parts == parts
 
 
 def test_a_part_is_named_after_its_class():
-    assert ReviewPart.document_path(EXTENDING_PLUGIN) == (
-        EXTENDING_PLUGIN.path_of(PluginSkillLocation.SKILLS) / "review.md"
+    """
+    A part is named after its class.
+    """
+    assert ReviewPart.document_path(plugin_root=EXTENDING_PLUGIN) == (
+        EXTENDING_PLUGIN.path_of(location=PluginSkillLocation.SKILLS) / "review.md"
     )
 
 
 def test_a_parts_sections_are_its_documents_level_two_headings():
-    assert ReviewPart.document_sections(EXTENDING_PLUGIN) == (
+    """
+    A parts sections are its documents level two headings.
+    """
+    assert ReviewPart.document_sections(plugin_root=EXTENDING_PLUGIN) == (
         ProcedureStep.CARRYING_OUT,
     )
 
@@ -189,22 +220,30 @@ def test_the_instructions_of_an_extension_are_the_datasets(skill: type[Skill]):
     The dataset's ``SKILL.md`` links the base below the title, then each part at the
     number its step has in the root skill.
     """
-    instructions = SkillInstructions(EXTENDING_PLUGIN, skill())
+    instructions = SkillInstructions(plugin_root=EXTENDING_PLUGIN, skill=skill())
 
-    assert instructions.text == TextFile(instructions.path).read()
+    assert instructions.text == TextFile(path=instructions.path).read()
 
 
 def test_a_part_is_placed_at_its_step_of_the_root():
+    """
+    A part is placed at its step of the root.
+    """
     assert SkillInstructions(
-        EXTENDING_PLUGIN, ReviewedExtensionSkill()
+        plugin_root=EXTENDING_PLUGIN, skill=ReviewedExtensionSkill()
     ).part_sections == (
-        SkillPartSection(ReviewPart, ProcedureStep.CARRYING_OUT, ProcedureSkill),
+        SkillPartSection(
+            part=ReviewPart, step=ProcedureStep.CARRYING_OUT, root_skill=ProcedureSkill
+        ),
     )
 
 
 def test_a_part_section_is_numbered_by_its_place_among_the_root_steps():
+    """
+    A part section is numbered by its place among the root steps.
+    """
     part_section = SkillPartSection(
-        ReviewPart, ProcedureStep.CARRYING_OUT, ProcedureSkill
+        part=ReviewPart, step=ProcedureStep.CARRYING_OUT, root_skill=ProcedureSkill
     )
 
     assert part_section.step_number == (
@@ -218,7 +257,7 @@ def test_a_part_at_a_step_the_root_lacks_is_not_placed():
     :class:`MissectionedPart` adds to carrying the work out.
     """
     part_sections = SkillInstructions(
-        EXTENDING_PLUGIN, FaultyPartsExtensionSkill()
+        plugin_root=EXTENDING_PLUGIN, skill=FaultyPartsExtensionSkill()
     ).part_sections
 
     assert [part_section.part for part_section in part_sections] == [MissectionedPart]
@@ -232,7 +271,7 @@ def test_the_body_of_an_extension_leaves_out_the_generated_lines(skill: type[Ski
     Read back, the body starts at the extension's first section, so a build does not
     repeat the generated lines linking the base and the parts.
     """
-    body = SkillInstructions(EXTENDING_PLUGIN, skill()).body
+    body = SkillInstructions(plugin_root=EXTENDING_PLUGIN, skill=skill()).body
 
     assert body.startswith(MarkdownMarkup.SECTION_MARKER)
 
@@ -248,6 +287,9 @@ def test_the_body_of_an_extension_leaves_out_the_generated_lines(skill: type[Ski
     ],
 )
 def test_a_numbered_heading_names_a_step(heading: str, step_number: int | None):
+    """
+    A numbered heading names a step.
+    """
     match = SkillInstructions.step_number_pattern.search(heading)
 
     assert (int(match[StepHeadingGroup.STEP_NUMBER]) if match else None) == step_number
@@ -266,22 +308,36 @@ def test_a_numbered_heading_names_a_step(heading: str, step_number: int | None):
 def test_an_extension_heading_names_the_root_step_it_adds_to(
     heading: str, step_number: int | None
 ):
+    """
+    An extension heading names the root step it adds to.
+    """
     match = SkillInstructions.extended_step_number_pattern.search(heading)
 
     assert (int(match[StepHeadingGroup.STEP_NUMBER]) if match else None) == step_number
 
 
 def test_the_steps_of_a_skill_are_its_numbered_headings():
-    assert SkillInstructions(EXTENDING_PLUGIN, ProcedureSkill()).step_numbers == {1, 2}
+    """
+    The steps of a skill are its numbered headings.
+    """
+    assert SkillInstructions(
+        plugin_root=EXTENDING_PLUGIN, skill=ProcedureSkill()
+    ).step_numbers == {1, 2}
 
 
 def test_the_steps_an_extension_adds_to_are_named_by_its_headings():
+    """
+    The steps an extension adds to are named by its headings.
+    """
     assert SkillInstructions(
-        EXTENDING_PLUGIN, ExtensionSkill()
+        plugin_root=EXTENDING_PLUGIN, skill=ExtensionSkill()
     ).extended_step_numbers == {1}
 
 
 def test_a_section_replacing_a_step_is_not_additive():
+    """
+    A section replacing a step is not additive.
+    """
     assert SkillInstructions(
-        EXTENDING_PLUGIN, ReplacingExtensionSkill()
+        plugin_root=EXTENDING_PLUGIN, skill=ReplacingExtensionSkill()
     ).non_additive_headings == ("## Instead of step 2: a plan",)

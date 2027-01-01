@@ -9,7 +9,7 @@ from pathlib import Path
 
 from basstler.github.repository import Repository
 
-from .paths import DatasetLocation
+from basstler_testing.constants.paths import DatasetLocation
 
 
 class SitePlan(StrEnum):
@@ -46,22 +46,22 @@ class SiteRepository(Enum):
     The repositories the plan site suites list in a hub file.
     """
 
-    NOTES = Repository("owner", "notes")
+    NOTES = Repository(owner="owner", name="notes")
     """
     The repository whose notes the dataset's plans stand in for.
     """
 
-    MISSING = Repository("owner", "missing")
+    MISSING = Repository(owner="owner", name="missing")
     """
     A listed repository with no notes branch to fetch.
     """
 
-    PROJECT = Repository("owner", "project")
+    PROJECT = Repository(owner="owner", name="project")
     """
     A project repository whose notes are kept in :attr:`NOTES`.
     """
 
-    PRIVATE = Repository("owner", "private-notes")
+    PRIVATE = Repository(owner="owner", name="private-notes")
     """
     A private repository whose notes hold :attr:`DatasetLocation.SITE_PRIVATE_PLANS`.
     """

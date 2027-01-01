@@ -1,10 +1,12 @@
 """
 Build the locally served plan site once, private repositories in full, ranking what to
-work on next when the registry's notes hold a priority policy.
+work on next.
 
-Usage:
+Usage::
+
     "${BASSTLER_PYTHON}" -m basstler.plan_site.local_build --output <directory> \\
-        --site-url <url> [--registry <owner/name>] [--repository <owner/name> ...]
+        --site-url <url> [--registry <owner/name>] \\
+        [--repository <owner/name> ...]
 """
 
 from __future__ import annotations
@@ -18,6 +20,7 @@ from pathlib import Path
 from cyclopts import App
 
 from basstler.git.commands import TransientGitSetting
+from basstler.git_configuration import NamedConfigurationKey
 from basstler.github.client import GitHubRestClient, GitHubWriter
 from basstler.github.login_lending import GitHubLoginLendingRunner
 from basstler.github.pull_request_source import (
@@ -51,19 +54,18 @@ def build_local_site(
     address: SiteAddress,
     pull_request_source: PullRequestSource,
     output: Path,
+    priority_policy: PriorityPolicy,
     github: GitHubWriter | None = None,
-    priority_policy: PriorityPolicy | None = None,
 ) -> None:
     """
     :param selection: Which repositories to publish.
     :param address: The address the site is served from.
     :param pull_request_source: Where the live pull request state comes from.
     :param output: The directory to write the site into.
+    :param priority_policy: The policy to rank what to work on next by.
     :param github: What lists the viewer's repositories.
-    :param priority_policy: The policy to rank what to work on next by, ``None`` to
-        rank nothing.
     """
-    hub = selection.hub(github or GitHubRestClient(), address.site_url)
+    hub = selection.hub(github=github or GitHubRestClient(), site_url=address.site_url)
     HubSite(
         address=address,
         pull_request_source=pull_request_source,
@@ -71,10 +73,10 @@ def build_local_site(
         publication_scope=EveryRepository(),
         remote_root=selection.remote_root,
         priority_policy=priority_policy,
-    ).build(output)
+    ).build(output=output)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SubprocessSiteBuild(SiteBuild):
     """
     Builds the site in a process of its own, with ``gh``'s login lent to its git, so a
@@ -91,11 +93,11 @@ class SubprocessSiteBuild(SiteBuild):
     How many lines from the end of a failed build's error output are reported.
     """
 
-    def build(self, output: Path) -> str | None:
+    def build(self, *, output: Path) -> str | None:
         lent = TransientGitSetting(
-            f"credential.{GitHubAddress.WEB}.helper",
-            GitHubLoginLendingRunner.credential_helper,
-        ).variables(os.environ)
+            key=NamedConfigurationKey.CREDENTIAL_HELPER.key(name=GitHubAddress.WEB),
+            value=GitHubLoginLendingRunner.credential_helper,
+        ).variables(environment=os.environ)
         completed = subprocess.run(
             [*self.command, LocalBuildOption.OUTPUT, str(output)],
             capture_output=True,
@@ -133,18 +135,19 @@ def build(
     :param repository: The only repositories to publish, every one when none is named.
     """
     selection = RepositorySelection(registry=registry, narrowed_to=repository)
-    priority_policy = selection.priority_policy()
-    ranks = priority_policy is not None
     build_local_site(
         selection,
-        SiteAddress(site_url, LocalSiteServer.api_root_under(site_url)),
+        SiteAddress(
+            site_url=site_url,
+            api_root=LocalSiteServer.api_root_under(site_url=site_url),
+        ),
         GitHubPullRequestSource.from_environment(
             reads_mergeable_states=True,
-            reads_changed_line_counts=ranks,
-            reads_review_threads=ranks,
+            reads_changed_line_counts=True,
+            reads_review_threads=True,
         ),
         output,
-        priority_policy=priority_policy,
+        priority_policy=selection.priority_policy(),
     )
 
 

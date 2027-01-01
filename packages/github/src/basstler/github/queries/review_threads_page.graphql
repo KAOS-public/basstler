@@ -4,6 +4,7 @@ query ReviewThreadsPage(
   $number: Int!
   $threadCursor: String
   $reviewCursor: String
+  $checkCursor: String
 ) {
   repository(owner: $owner, name: $name) {
     pullRequest(number: $number) {
@@ -15,7 +16,11 @@ query ReviewThreadsPage(
           commit {
             statusCheckRollup {
               state
-              contexts(first: 100) {
+              contexts(first: 100, after: $checkCursor) {
+                pageInfo {
+                  hasNextPage
+                  endCursor
+                }
                 nodes {
                   __typename
                   ... on CheckRun {
@@ -65,6 +70,7 @@ query ReviewThreadsPage(
               author {
                 login
               }
+              state
               body
               diffHunk
               createdAt

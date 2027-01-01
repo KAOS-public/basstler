@@ -13,7 +13,7 @@ from basstler.stack.model import BranchStatus, Stack, StackBranch
 # %% the overview
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CheckOverview:
     """
     How many open branches' checks pass, run or fail, naming the ones that do not pass.
@@ -40,7 +40,7 @@ class CheckOverview:
             if branch.status is not BranchStatus.MERGED
         ]
 
-    def branches_in(self, state: CombinedCheckState) -> list[StackBranch]:
+    def branches_in(self, *, state: CombinedCheckState) -> list[StackBranch]:
         """
         :param state: A verdict.
         :return: The open branches whose checks have that verdict.
@@ -49,12 +49,14 @@ class CheckOverview:
             branch for branch in self.open_branches() if branch.check_state == state
         ]
 
-    def as_lines(self) -> list[str]:
+    def to_lines(self) -> list[str]:
         """
         :return: One line counting every verdict, then one line per verdict other than
             success naming its branches.
         """
-        counted = {state: len(self.branches_in(state)) for state in CombinedCheckState}
+        counted = {
+            state: len(self.branches_in(state=state)) for state in CombinedCheckState
+        }
         counts = ", ".join(
             f"{count} {state}" for state, count in counted.items() if count
         )
@@ -62,16 +64,16 @@ class CheckOverview:
         for state in CombinedCheckState:
             if state is CombinedCheckState.SUCCESS or not counted[state]:
                 continue
-            lines.append(f"{state}: {self.named(state)}")
+            lines.append(f"{state}: {self.named(state=state)}")
         return lines
 
-    def named(self, state: CombinedCheckState) -> str:
+    def named(self, *, state: CombinedCheckState) -> str:
         """
         :param state: A verdict.
         :return: The first :attr:`entries_per_state` branches with it, by pull request
             and name, and a count of the rest.
         """
-        branches = self.branches_in(state)
+        branches = self.branches_in(state=state)
         named = ", ".join(
             f"#{branch.pull_request_number} `{branch.name}`"
             for branch in branches[: self.entries_per_state]

@@ -18,7 +18,7 @@ from basstler.plan_site.live_state_display import LiveStateDisplay
 # %% the vocabulary
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class LiveStateVocabulary:
     """
     The enumerations a site page's script reads a pull request's live state with, so the

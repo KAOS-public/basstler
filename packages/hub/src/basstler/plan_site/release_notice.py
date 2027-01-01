@@ -15,7 +15,7 @@ from basstler.setup.plugin_updates import SessionPluginRecord
 # %% the notice
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ReleaseNotice:
     """
     The release serving the site, and the newest one seen published.
@@ -64,10 +64,10 @@ class ReleaseNotice:
         """
         if self.plugin_record is None:
             return None
-        return SessionPluginRecord.read(self.plugin_record)
+        return SessionPluginRecord.read(path=self.plugin_record)
 
     def plugin_behind(
-        self, release: ReleaseVersion | None
+        self, *, release: ReleaseVersion | None
     ) -> SessionPluginRecord | None:
         """
         :param release: A release the site runs or may update to.

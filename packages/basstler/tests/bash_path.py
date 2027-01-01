@@ -16,11 +16,11 @@ from basstler_testing.constants.paths import DatasetLocation
 # %% the path bash prints
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class BashPath:
     """
-    A path as a hook script prints it: Git Bash on Windows writes the temporary directory
-    as ``/tmp``, so a script's output names a path differently from Python.
+    A path as a hook script prints it: Git Bash on Windows writes the temporary
+    directory as ``/tmp``, so a script's output names a path differently from Python.
     """
 
     path: Path
@@ -34,7 +34,7 @@ class BashPath:
         :return: The path as bash writes it.
         """
         return subprocess.run(
-            Bash.locate(os.environ).command(
+            Bash.locate(environment=os.environ).command(
                 DatasetLocation.BASH_PATH_SCRIPT, self.path
             ),
             capture_output=True,

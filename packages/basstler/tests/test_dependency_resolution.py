@@ -8,10 +8,15 @@ from __future__ import annotations
 from enum import StrEnum
 
 import pytest
+import yaml
+from cyclopts import default_name_transform
 from packaging.requirements import Requirement
+
+from basstler.affected_tests import Resolution
 
 from basstler.locations import PackageLocation
 from basstler.package_map import Distribution, Workspace
+from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import RepositoryLocation
 from basstler_testing.development_requirements import DevelopmentRequirements
@@ -19,36 +24,10 @@ from basstler_testing.workflow_definition import (
     ExpressionDelimiter,
     Workflow,
     WorkflowJob,
+    WorkflowKey,
 )
 
 # %% vocabulary
-
-
-class UvCommand(StrEnum):
-    """
-    The uv commands the tests workflow runs.
-    """
-
-    SYNC = "uv sync"
-    """
-    Installs a distribution and what it requires into an environment.
-    """
-
-
-class SyncOptions(StrEnum):
-    """
-    The ways a run of the suites resolves what it installs.
-    """
-
-    LOCKED = "--frozen"
-    """
-    The versions the lock names, as every install of a release takes.
-    """
-
-    LOWEST_ALLOWED = "--resolution lowest-direct"
-    """
-    The lowest version each requirement allows.
-    """
 
 
 class LowerBoundOperator(StrEnum):
@@ -98,9 +77,9 @@ class MatrixVariable(StrEnum):
     The variables of the suite job's matrix these tests read.
     """
 
-    SYNC_OPTIONS = "sync-options"
+    RESOLUTION = "resolution"
     """
-    How a run of the suites resolves what it installs.
+    The versions a run of the suites installs.
     """
 
     PYTHON_VERSION = "python-version"
@@ -111,17 +90,32 @@ class MatrixVariable(StrEnum):
 
 # %% the tests workflow
 
-TESTS = Workflow.read(RepositoryLocation.TESTS_WORKFLOW.value)
+TESTS = Workflow.read(path=RepositoryLocation.TESTS_WORKFLOW.value)
 """
 The workflow running the lint and the suites on every push.
 """
 
 
+LINUX_TESTS = Workflow.read(path=RepositoryLocation.LINUX_TESTS_WORKFLOW.value)
+"""
+The workflow running every suite on one Python.
+"""
+
+
 def suite_job() -> WorkflowJob:
     """
-    :return: The job running each distribution's tests.
+    :return: The job running each distribution's tests once per Python.
     """
     return TESTS.jobs[WorkflowJobKey.SUITE]
+
+
+def declared_suite_job() -> dict:
+    """
+    :return: The same job as the workflow file writes it.
+    """
+    return yaml.safe_load(
+        TextFile(path=RepositoryLocation.TESTS_WORKFLOW.value).read()
+    )[WorkflowKey.JOBS][WorkflowJobKey.SUITE]
 
 
 def test_the_suites_run_from_the_lock_and_at_the_lowest_versions_allowed():
@@ -129,9 +123,9 @@ def test_the_suites_run_from_the_lock_and_at_the_lowest_versions_allowed():
     A requirement's lower bound is only true if the suites pass at it.
     """
     assert {
-        SyncOptions(combination[MatrixVariable.SYNC_OPTIONS])
+        combination[MatrixVariable.RESOLUTION]
         for combination in suite_job().matrix_includes
-    } == set(SyncOptions)
+    } == {default_name_transform(resolution.name) for resolution in Resolution}
 
 
 def test_each_python_version_runs_the_suites_once():
@@ -146,24 +140,32 @@ def test_each_python_version_runs_the_suites_once():
     assert len(versions) == len(set(versions))
 
 
-def test_each_run_syncs_with_its_own_options():
+def test_each_run_installs_at_its_own_resolution():
     """
-    The options its matrix combination names reach the sync of every distribution.
+    The resolution its matrix combination names reaches the run of every suite.
     """
-    options = (
-        f"{ExpressionDelimiter.OPENING} matrix.{MatrixVariable.SYNC_OPTIONS} "
+    passed_on = (
+        f"{ExpressionDelimiter.OPENING} matrix.{MatrixVariable.RESOLUTION} "
         f"{ExpressionDelimiter.CLOSING}"
     )
-
-    assert any(
-        f"{UvCommand.SYNC} {options}" in (step.command or "")
-        for step in suite_job().steps
+    received = (
+        f"--{MatrixVariable.RESOLUTION} "
+        f'"{ExpressionDelimiter.OPENING} inputs.{MatrixVariable.RESOLUTION} '
+        f'{ExpressionDelimiter.CLOSING}"'
     )
+
+    assert (
+        declared_suite_job()[WorkflowKey.INPUTS][MatrixVariable.RESOLUTION],
+        any(
+            received in (step.command or "")
+            for step in LINUX_TESTS.jobs[WorkflowJobKey.SUITE].steps
+        ),
+    ) == (passed_on, True)
 
 
 # %% lower bounds
 
-WORKSPACE = Workspace(PackageLocation.SOURCE_TREE.value)
+WORKSPACE = Workspace(root=PackageLocation.SOURCE_TREE.value)
 """
 This checkout's workspace.
 """
@@ -193,7 +195,7 @@ def test_every_library_the_tests_need_has_a_lower_bound(directory):
     requirements = (
         Requirement(specifier)
         for specifier in DevelopmentRequirements.read(
-            directory
+            directory=directory
         ).dependency_groups.development
     )
 

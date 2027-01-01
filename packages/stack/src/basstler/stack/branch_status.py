@@ -33,7 +33,7 @@ class BranchStatus(StrEnum):
     """
 
     @classmethod
-    def derive(cls, draft: bool, merged: bool, in_review: bool) -> BranchStatus:
+    def derive(cls, *, draft: bool, merged: bool, in_review: bool) -> BranchStatus:
         """
         Map a pull request's raw facts to a lifecycle status.
 

@@ -4,6 +4,7 @@ The web address GitHub shows a REST resource at, and links GitHub may report as 
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Annotated
 
 from pydantic import Field
@@ -13,12 +14,13 @@ from basstler.json_model import RawValueReader, ValidatedJSONModel
 # %% links
 
 
+@dataclass(frozen=True, kw_only=True)
 class AbsentAsEmpty(RawValueReader):
     """
     Reads a text GitHub reports as null as empty text.
     """
 
-    def read(self, value: str | None) -> str:
+    def read(self, *, value: str | None) -> str:
         return value or ""
 
 

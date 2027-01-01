@@ -38,4 +38,32 @@ def test_a_check_holds_the_pull_request_back_unless_it_passed_or_was_set_aside(
     """
     check = CheckResult(name="a check", outcome=outcome, target_url="")
 
-    assert CheckStatus.over([check]).holding_back == ([check] if holds_back else [])
+    assert CheckStatus.over(results=[check]).holding_back == (
+        [check] if holds_back else []
+    )
+
+
+# %% whether any check tested the commit
+
+
+@pytest.mark.parametrize(
+    ("outcome", "tested_nothing"),
+    [
+        (outcome, outcome in {CheckOutcome.NEUTRAL, CheckOutcome.SKIPPED})
+        for outcome in CheckOutcome
+    ],
+)
+def test_checks_tested_nothing_only_when_each_was_skipped_or_neutral(
+    outcome: CheckOutcome, tested_nothing: bool
+):
+    """
+    One check with any other outcome, beside a skipped one, did test the commit or will.
+    """
+    checks = CheckStatus.over(
+        results=[
+            CheckResult(name="a check", outcome=beside, target_url="")
+            for beside in (CheckOutcome.SKIPPED, outcome)
+        ]
+    )
+
+    assert checks.tested_nothing is tested_nothing

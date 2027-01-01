@@ -11,11 +11,11 @@ from packaging.utils import canonicalize_name
 # %% the family
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class DistributionFamily:
     """
-    The distributions named for one project: the project's own name, alone or followed by
-    a hyphen and a part.
+    The distributions named for one project: the project's own name, alone or followed
+    by a hyphen and a part.
     """
 
     family_name: str
@@ -23,7 +23,7 @@ class DistributionFamily:
     The name every distribution of the family starts with.
     """
 
-    def includes_distribution(self, distribution_name: str) -> bool:
+    def includes_distribution(self, *, distribution_name: str) -> bool:
         """
         :param distribution_name: The name of a distribution.
         :return: Whether it is the family's own distribution or one of its parts.

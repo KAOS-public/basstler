@@ -15,6 +15,7 @@ from basstler.plan.exceptions import UnknownManifestValue
 from basstler.plan.model import ManifestKey, PlanDocument, PlanManifest
 from basstler.plan_site.contribution import HubContribution
 from basstler.plan_site.exceptions import (
+    MalformedHubEntryError,
     NoRegistryNamed,
     RegistryFileMissing,
     RegistryUnreadableError,
@@ -31,7 +32,10 @@ from basstler.plan_site.recommender_command import (
 )
 from basstler.playbook.command_group import CommandGroup
 from basstler.recommender.locations import RecommenderProjectLocation
-from basstler.recommender.priority_policy import PriorityPolicy
+from basstler.recommender.priority_policy import (
+    DefaultPriorityPolicy,
+    PriorityPolicy,
+)
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import DatasetLocation, PriorityPolicyFile
@@ -42,17 +46,17 @@ from basstler_testing.manifest_builders import (
 )
 from basstler_testing.plan_site.notes_remote import publish_notes
 
-REGISTRY = Repository("owner", "registry")
+REGISTRY = Repository(owner="owner", name="registry")
 """
 The repository whose notes hold the policy and the hub file under test.
 """
 
-POLICY_TEXT = TextFile(PriorityPolicyFile.EVERY_SECTION.value).read()
+POLICY_TEXT = TextFile(path=PriorityPolicyFile.EVERY_SECTION.value).read()
 """
 A policy file declaring focus areas.
 """
 
-POLICY = PriorityPolicy.from_yaml(POLICY_TEXT)
+POLICY = PriorityPolicy.from_yaml(text=POLICY_TEXT)
 """
 The policy :data:`POLICY_TEXT` holds.
 """
@@ -63,7 +67,11 @@ A hub file listing the registry itself as its one repository.
 """
 
 
-def publish_registry(remote_root: Path, plan_overrides: dict | None = None) -> None:
+def publish_registry(
+    remote_root: Path,
+    plan_overrides: dict | None = None,
+    policy_text: str | None = POLICY_TEXT,
+) -> None:
     """
     Publish the registry's notes: the policy, and, given a plan, :data:`HUB` and that
     one plan.
@@ -71,8 +79,11 @@ def publish_registry(remote_root: Path, plan_overrides: dict | None = None) -> N
     :param remote_root: The directory standing in for GitHub.
     :param plan_overrides: Keys replacing :func:`minimal_plan`'s, ``None`` for notes
         with neither a hub file nor a plan.
+    :param policy_text: The policy file, ``None`` for an owner who has written none.
     """
-    files = {Path(RecommenderProjectLocation.PRIORITY_POLICY.name): POLICY_TEXT}
+    files = {}
+    if policy_text is not None:
+        files[Path(RecommenderProjectLocation.PRIORITY_POLICY.name)] = policy_text
     if plan_overrides is not None:
         files[Path(SiteProjectLocation.PLAN_HUB.name)] = HUB.to_text()
         files[Path(PLAN_UNDER_TEST_ID) / PlanDocument.MANIFEST] = yaml.safe_dump(
@@ -100,30 +111,53 @@ def test_the_policy_is_printed_as_it_renders(
     )
 
 
-def test_a_registry_without_a_policy_is_refused_for_the_missing_file(tmp_path: Path):
+def test_a_registry_without_a_policy_shows_the_default_and_how_to_replace_it(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+):
     """
-    A registry whose owner has written no policy yet.
+    The policy alone is on the standard output, so it can be saved as the owner's file.
     """
-    publish_notes(tmp_path, REGISTRY, {})
+    publish_registry(tmp_path, {}, policy_text=None)
 
-    with pytest.raises(RegistryFileMissing) as refused:
-        show_policy(REGISTRY, str(tmp_path))
+    status = show_policy(REGISTRY, str(tmp_path))
 
-    assert refused.value == RegistryFileMissing(
-        REGISTRY, RecommenderProjectLocation.PRIORITY_POLICY
+    printed = capsys.readouterr()
+    default_policy = DefaultPriorityPolicy.read_shipped()
+    assert (status, printed.out.strip(), printed.err.strip()) == (
+        RecommenderExitCode.SUCCESS,
+        default_policy.render().strip(),
+        default_policy.default_policy_notice,
     )
 
 
-def test_a_checkout_naming_no_registry_is_refused_for_that(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+def test_the_default_policy_is_shown_where_no_registry_is_named(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
 ):
     """
     Outside any checkout there are no notes to name a registry.
     """
     monkeypatch.chdir(tmp_path)
 
+    status = show_policy()
+
+    assert (status, capsys.readouterr().out.strip()) == (
+        RecommenderExitCode.SUCCESS,
+        DefaultPriorityPolicy.read_shipped().render().strip(),
+    )
+
+
+def test_the_focus_check_is_refused_where_no_registry_is_named(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    With no registry no plan is checked, which is not a pass.
+    """
+    monkeypatch.chdir(tmp_path)
+
     with pytest.raises(NoRegistryNamed) as refused:
-        show_policy()
+        check_focus()
 
     assert refused.value.working_directory == tmp_path
 
@@ -133,21 +167,25 @@ def test_a_registry_whose_notes_cannot_be_fetched_is_refused(tmp_path: Path):
     A registry with no notes branch fails as the hub file's read does.
     """
     with pytest.raises(RegistryUnreadableError) as refused:
-        HubPriorityPolicy.from_registry(REGISTRY, str(tmp_path))
+        HubPriorityPolicy.from_registry(registry=REGISTRY, remote_root=str(tmp_path))
 
     assert refused.value.registry == REGISTRY
 
 
-def test_a_registry_without_a_hub_file_shows_no_policy(tmp_path: Path):
+def test_a_registry_without_a_hub_file_shows_its_policy(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+):
     """
-    Notes holding a policy but no hub file are not a registry's.
+    The policy can be written and checked before the hub file is.
     """
     publish_registry(tmp_path)
 
-    with pytest.raises(RegistryFileMissing) as refused:
-        show_policy(REGISTRY, str(tmp_path))
+    status = show_policy(REGISTRY, str(tmp_path))
 
-    assert refused.value == RegistryFileMissing(REGISTRY, SiteProjectLocation.PLAN_HUB)
+    assert (status, capsys.readouterr().out.strip()) == (
+        RecommenderExitCode.SUCCESS,
+        POLICY.render().strip(),
+    )
 
 
 # %% checking the plans' focus
@@ -170,12 +208,16 @@ def test_a_plan_and_an_item_serving_undeclared_areas_are_named_by_plan(
     """
     items = [manifest_item("a", focus="side-work")]
     publish_registry(tmp_path, {"focus": ["hobby"], "items": items})
-    hub_policy = HubPriorityPolicy(HUB, POLICY)
+    hub_policy = HubPriorityPolicy(hub=HUB, policy=POLICY)
 
-    assert hub_policy.undeclared_focus_for_hub_plans(str(tmp_path)) == {
+    assert hub_policy.undeclared_focus_for_hub_plans(remote_root=str(tmp_path)) == {
         f"{REGISTRY}/{PLAN_UNDER_TEST_ID}": (
-            UnknownManifestValue(ManifestKey.FOCUS, "hobby", None),
-            UnknownManifestValue(ManifestKey.FOCUS, "side-work", "a"),
+            UnknownManifestValue(
+                key=ManifestKey.FOCUS, value="hobby", item_identifier=None
+            ),
+            UnknownManifestValue(
+                key=ManifestKey.FOCUS, value="side-work", item_identifier="a"
+            ),
         )
     }
 
@@ -194,9 +236,23 @@ def test_a_plan_that_is_not_valid_is_left_out_of_the_focus_check(tmp_path: Path)
     A plan whose ``focus`` has the wrong shape is plan validation's to report.
     """
     publish_registry(tmp_path, {"focus": "hobby"})
-    hub_policy = HubPriorityPolicy(HUB, POLICY)
+    hub_policy = HubPriorityPolicy(hub=HUB, policy=POLICY)
 
-    assert hub_policy.undeclared_focus_for_hub_plans(str(tmp_path)) == {}
+    assert hub_policy.undeclared_focus_for_hub_plans(remote_root=str(tmp_path)) == {}
+
+
+def test_an_entry_that_names_no_repository_ends_the_focus_check(tmp_path: Path):
+    """
+    A repository left out would pass a check none of its plans went through.
+    """
+    publish_registry(tmp_path, {})
+    hub_policy = HubPriorityPolicy(
+        hub=PlanHub(registry=str(REGISTRY), repositories=[str(REGISTRY), "oops"]),
+        policy=POLICY,
+    )
+
+    with pytest.raises(MalformedHubEntryError):
+        hub_policy.undeclared_focus_for_hub_plans(remote_root=str(tmp_path))
 
 
 def test_a_registry_without_a_hub_file_is_refused_by_the_focus_check(tmp_path: Path):
@@ -208,7 +264,18 @@ def test_a_registry_without_a_hub_file_is_refused_by_the_focus_check(tmp_path: P
     with pytest.raises(RegistryFileMissing) as refused:
         check_focus(REGISTRY, str(tmp_path))
 
-    assert refused.value == RegistryFileMissing(REGISTRY, SiteProjectLocation.PLAN_HUB)
+    assert refused.value == RegistryFileMissing(
+        registry=REGISTRY, path=SiteProjectLocation.PLAN_HUB
+    )
+
+
+def test_no_focus_fails_the_focus_check_of_a_registry_without_a_policy(tmp_path: Path):
+    """
+    The default policy declares no areas, which is no reason to correct a plan.
+    """
+    publish_registry(tmp_path, {"focus": ["hobby"]}, policy_text=None)
+
+    assert check_focus(REGISTRY, str(tmp_path)) == RecommenderExitCode.SUCCESS
 
 
 # %% checking one plan's focus
@@ -231,9 +298,11 @@ def test_one_plans_undeclared_focus_fails_its_check_and_is_named(
     """
     The plan serves an area the policy does not declare, which is named under its id.
     """
-    plan = PlanManifest.from_file(DatasetLocation.PLAN_WITH_UNDECLARED_FOCUS.value)
+    plan = PlanManifest.from_file(path=DatasetLocation.PLAN_WITH_UNDECLARED_FOCUS.value)
     undeclared = UnknownManifestValue(
-        ManifestKey.FOCUS, plan.content[ManifestKey.FOCUS.key][0], None
+        key=ManifestKey.FOCUS,
+        value=plan.content[ManifestKey.FOCUS.key][0],
+        item_identifier=None,
     )
 
     status = check_plan_focus(
@@ -255,4 +324,4 @@ def test_the_hub_adds_the_recommender_commands_to_the_default_playbook():
     """
     Installing basstler mounts ``basstler recommender`` with no playbook opt-in.
     """
-    assert CommandGroup(recommender_app) in HubContribution.playbook_components
+    assert CommandGroup(app=recommender_app) in HubContribution.playbook_components

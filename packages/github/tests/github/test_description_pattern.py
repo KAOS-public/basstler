@@ -35,7 +35,7 @@ def test_the_session_link_is_read_off_a_description(
     """
     Each description is listed beside the link found in it.
     """
-    assert DescriptionPattern.SESSION_LINK.first_in(description) == link
+    assert DescriptionPattern.SESSION_LINK.first_in(text=description) == link
 
 
 # %% a heading
@@ -58,7 +58,7 @@ def test_a_heading_line_starts_with_one_to_six_markers_and_a_space(
     """
     Each text is listed beside the start of the heading line found in it.
     """
-    assert DescriptionPattern.HEADING.first_in(description) == heading_start
+    assert DescriptionPattern.HEADING.first_in(text=description) == heading_start
 
 
 # %% a link target
@@ -80,4 +80,4 @@ def test_the_target_of_a_markdown_link_is_read_without_its_brackets(
     """
     Each text is listed beside the link target found in it.
     """
-    assert DescriptionPattern.LINK_TARGET.first_in(description) == target
+    assert DescriptionPattern.LINK_TARGET.first_in(text=description) == target

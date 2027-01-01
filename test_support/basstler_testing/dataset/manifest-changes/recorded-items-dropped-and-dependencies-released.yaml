@@ -1,0 +1,28 @@
+# Kept by hand: read the roadmap before changing the order.
+schema_version: 1
+id: waiting-plan
+title: "Waiting Plan"
+default_repository: owner/repo   # a fork
+landed_item_count: 3
+items:
+  - id: some-dependencies-land
+    pull_request_number: 3
+    status: not_started
+    depends_on:
+
+      # Still being written.
+      - other-plan/third
+      # Nothing else is known.
+    # The size is a guess.
+    difficulty: hard
+
+  - id: dependencies-on-one-line
+    pull_request_number: 4
+    status: not_started
+    depends_on: ["other-plan/third"] # see the roadmap
+  - id: list-beside-its-key
+    pull_request_number: 6
+    status: not_started
+    depends_on : []
+    notes: Its list stands no deeper than the key.
+# The end.

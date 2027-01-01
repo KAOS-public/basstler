@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from basstler.stack.exceptions import ContradictoryLabelWriteError
 from basstler.standard_streams import StandardStreamHandler
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -18,7 +18,7 @@ This module's logger, which is also what its command prints through.
 # %% label writes
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class LabelWrite:
     """
     The complete label set a pull request has to be written back with.
@@ -37,6 +37,7 @@ class LabelWrite:
     @classmethod
     def replacing(
         cls,
+        *,
         current: Iterable[str],
         added: Iterable[str] = (),
         removed: Iterable[str] = (),
@@ -53,9 +54,9 @@ class LabelWrite:
         added, removed = tuple(added), tuple(removed)
         contradictory = tuple(label for label in added if label in removed)
         if contradictory:
-            raise ContradictoryLabelWriteError(contradictory)
+            raise ContradictoryLabelWriteError(labels=contradictory)
         kept = [label for label in current if label not in removed]
-        return cls(tuple(kept + [label for label in added if label not in kept]))
+        return cls(labels=tuple(kept + [label for label in added if label not in kept]))
 
     def print_labels(self) -> None:
         """

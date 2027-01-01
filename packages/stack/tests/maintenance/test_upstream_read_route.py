@@ -44,7 +44,7 @@ def test_a_cloud_session_reads_through_the_action(monkeypatch):
     """
     monkeypatch.setenv(ClaudeCodeVariable.REMOTE, "true")
 
-    assert UpstreamReadRoute.for_this_session() is UpstreamReadRoute.ACTION
+    assert UpstreamReadRoute.from_this_session() is UpstreamReadRoute.ACTION
 
 
 def test_anywhere_else_reads_directly(monkeypatch):
@@ -53,4 +53,4 @@ def test_anywhere_else_reads_directly(monkeypatch):
     """
     monkeypatch.delenv(ClaudeCodeVariable.REMOTE, raising=False)
 
-    assert UpstreamReadRoute.for_this_session() is UpstreamReadRoute.DIRECT
+    assert UpstreamReadRoute.from_this_session() is UpstreamReadRoute.DIRECT

@@ -1,0 +1,4 @@
+if __debug__:
+    import os
+    print(1)
+print(os.sep)

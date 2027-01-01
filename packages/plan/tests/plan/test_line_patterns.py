@@ -1,6 +1,6 @@
 """
-Tests for the patterns the plan tooling reads a ``plan.yaml``, a roadmap or a prose block
-with: which lines have which shape, and how a block's text breaks into paragraphs.
+Tests for the patterns the plan tooling reads a ``plan.yaml``, a roadmap or a prose
+block with: which lines have which shape, and how a block's text breaks into paragraphs.
 """
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ def test_a_roadmap_line_has_the_shape_its_start_gives_it(
     """
     Each line is listed beside the one shape it has.
     """
-    shapes = [candidate for candidate in RoadmapLine if candidate.matches(line)]
+    shapes = [candidate for candidate in RoadmapLine if candidate.matches(line=line)]
 
     assert shapes == ([shape] if shape else [])
 
@@ -62,7 +62,9 @@ def test_a_manifest_line_is_matched_by_the_patterns_of_the_shape_it_has(
     """
     Each ``plan.yaml`` line is listed beside every shape it has.
     """
-    matching = {pattern for pattern in ManifestLinePattern if pattern.matches(line)}
+    matching = {
+        pattern for pattern in ManifestLinePattern if pattern.matches(line=line)
+    }
 
     assert matching == shapes
 
@@ -107,4 +109,4 @@ def test_prose_breaks_into_paragraphs_and_closes_up_a_wrapped_hyphen(
     """
     Each text is listed beside the paragraphs it breaks into.
     """
-    assert Prose(text).paragraphs == paragraphs
+    assert Prose(text=text).paragraphs == paragraphs

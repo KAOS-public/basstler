@@ -17,7 +17,7 @@ from basstler.playbook.skill import MarkdownMarkup, StepHeading
 from basstler.plugin_root import PluginRoot
 from basstler.standard_streams import StandardStreamHandler
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its commands print through.
 """
@@ -60,8 +60,10 @@ def build(*, check: bool = False) -> SkillsExitCode:
     """
     project_root = Path.cwd()
     plugin = PluginFiles.from_playbook(
-        PluginRoot(project_root / BasstlerRepositoryLocation.PLUGIN),
-        PlaybookFile(project_root).read(),
+        plugin_root=PluginRoot(
+            directory=project_root / BasstlerRepositoryLocation.PLUGIN
+        ),
+        playbook=PlaybookFile(project_root=project_root).read(),
     )
     exit_code = SkillsExitCode.SUCCESS
     problems = [
@@ -72,7 +74,7 @@ def build(*, check: bool = False) -> SkillsExitCode:
         ),
         *(
             f"The playbook declares the skill {skill.skill_name}, but "
-            f"{skill.instructions_path(plugin.plugin_root)} does not exist."
+            f"{skill.instructions_path(plugin_root=plugin.plugin_root)} does not exist."
             for skill in plugin.missing_skills
         ),
         *(
@@ -110,7 +112,7 @@ def build(*, check: bool = False) -> SkillsExitCode:
             for part in plugin.parts_adding_to_no_step
         ),
         *(
-            f"{part.document_path(plugin.plugin_root)} does not hold one section per "
+            f"{part.document_path(plugin_root=plugin.plugin_root)} does not hold one section per "
             f"step {part.__name__} adds to, headed "
             f"{', '.join(repr(step.value) for step in part.extended_steps)}."
             for part in plugin.missectioned_parts

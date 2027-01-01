@@ -29,7 +29,8 @@ def test_a_suffix_is_left_out_of_the_hyphenated_name():
     The suffix named is dropped before the words are split.
     """
     assert (
-        PlanItemKickoffExample.hyphenated_class_name("Example") == "plan-item-kickoff"
+        PlanItemKickoffExample.hyphenated_class_name(suffix="Example")
+        == "plan-item-kickoff"
     )
 
 
@@ -77,4 +78,4 @@ def test_the_words_of_a_class_name_start_at_each_capital_and_keep_an_acronym_who
     """
     Each name is listed beside the words it is spelled in.
     """
-    assert ClassNameWords.split(name) == words
+    assert ClassNameWords.split(name=name) == words

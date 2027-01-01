@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from basstler.playbook.component import PlaybookComponent
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class FeatureHint(PlaybookComponent):
     """
     One line telling a user a feature is now theirs to use, shown among Claude Code's

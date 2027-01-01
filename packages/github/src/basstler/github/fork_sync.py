@@ -37,8 +37,8 @@ class ForkFastForward(SettingWrite[ExistingBranch], GitObject):
 
     @property
     def path(self) -> str:
-        return self.repository.branch_update_path(self.branch)
+        return self.repository.branch_update_path(branch=self.branch)
 
     @property
     def manual_step(self) -> UserStep:
-        return SyncFork(self.repository)
+        return SyncFork(fork=self.repository)

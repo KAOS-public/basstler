@@ -15,21 +15,31 @@ from basstler.github.workflows import (
     Workflow,
 )
 
+import pytest
+
+from basstler_testing import suite_shard, workflow_definition
 from basstler_testing.constants.paths import RepositoryLocation
 
-WINDOWS_TESTS = Workflow.at(RepositoryLocation.WINDOWS_TESTS_WORKFLOW.value)
+WINDOWS_TESTS = Workflow.at(path=RepositoryLocation.WINDOWS_TESTS_WORKFLOW.value)
 """
 The workflow running the suite on Windows.
 """
 
 PULL_REQUEST_TESTS = Workflow.at(
-    RepositoryLocation.WINDOWS_PULL_REQUEST_TESTS_WORKFLOW.value
+    path=RepositoryLocation.WINDOWS_PULL_REQUEST_TESTS_WORKFLOW.value
 )
 """
 The workflow choosing what a pull request tests on Windows, and running it.
 """
 
-TESTS = Workflow.at(RepositoryLocation.TESTS_WORKFLOW.value)
+WINDOWS_SUITE_JOB = workflow_definition.Workflow.read(
+    path=RepositoryLocation.WINDOWS_TESTS_WORKFLOW.value
+).jobs["test"]
+"""
+The job running the suite on Windows, with its steps.
+"""
+
+TESTS = Workflow.at(path=RepositoryLocation.TESTS_WORKFLOW.value)
 """
 The workflow whose run on main the release waits for.
 """
@@ -52,6 +62,26 @@ The job choosing the distributions a pull request's changes can affect.
 SUITE_JOB = "test"
 """
 The job running the suite on Windows, in either workflow.
+"""
+
+SELECTION = "selection"
+"""
+The input through which a workflow tells each shard how to choose its suites.
+"""
+
+PLAYWRIGHT_VERSION_STEP = "playwright"
+"""
+The step reading the locked Playwright version.
+"""
+
+BROWSER_CACHE_STEP = "browser-cache"
+"""
+The step restoring the browser Playwright installs.
+"""
+
+CACHE = "actions/cache"
+"""
+The action keeping files between runs.
 """
 
 
@@ -115,7 +145,7 @@ def pull_request_trigger() -> Trigger:
     """
     :return: The pull-request workflow's trigger.
     """
-    return PULL_REQUEST_TESTS.trigger(TriggerEvent.PULL_REQUEST)
+    return PULL_REQUEST_TESTS.trigger(event=TriggerEvent.PULL_REQUEST)
 
 
 def test_a_pull_request_runs_the_suite_of_the_windows_workflow():
@@ -165,6 +195,34 @@ def test_a_pull_request_affecting_no_distribution_skips_the_suite():
     )
 
 
+def test_a_pull_request_chooses_its_windows_suites_as_its_linux_ones():
+    """
+    The suites its changes can affect run on both, and all of them under the label that
+    asks for every suite.
+    """
+    windows, linux = (
+        workflow_definition.Workflow.read(path=workflow.value).jobs[SUITE_JOB].inputs
+        for workflow in (
+            RepositoryLocation.WINDOWS_PULL_REQUEST_TESTS_WORKFLOW,
+            RepositoryLocation.TESTS_WORKFLOW,
+        )
+    )
+
+    assert windows[SELECTION] == linux[SELECTION]
+
+
+def test_a_push_to_main_chooses_no_windows_suites():
+    """
+    Passing no choice runs every suite, so what a pull request skipped still runs before
+    the release.
+    """
+    tests = workflow_definition.Workflow.read(
+        path=RepositoryLocation.TESTS_WORKFLOW.value
+    )
+
+    assert SELECTION not in tests.jobs[calling_job().identifier].inputs
+
+
 def test_a_pull_request_marked_ready_runs_the_workflow():
     """
     Marking a draft ready is a run of its own, so its last draft push is tested too.
@@ -188,6 +246,61 @@ def test_the_suite_skips_a_draft_pull_request():
     ] == [True, True]
 
 
+# %% the command every shard runs
+
+
+SELECTION_INPUT = f"${{{{ inputs.{SELECTION} }}}}"
+"""
+The words choosing the suites a change can affect, which the caller passes; none runs
+every suite.
+"""
+
+
+def shard_command() -> str:
+    """
+    :return: The shell a Windows shard runs the suites with.
+    """
+    (command,) = (
+        step.command
+        for step in WINDOWS_SUITE_JOB.steps
+        if step.command and affected_tests.__name__ in step.command
+    )
+    return command
+
+
+def test_a_windows_shard_runs_the_suites_with_the_command_linux_runs():
+    """
+    Each suite in an environment of its own, the shared helpers' own tests among them;
+    and a suite collecting no test fails, as on Linux, while a shard the split left
+    empty passes.
+    """
+    assert f"python -m {affected_tests.__name__} run" in shard_command()
+
+
+@pytest.mark.parametrize(
+    "fragment",
+    [
+        f"-p {suite_shard.__name__}",
+        f'{suite_shard.SuiteShardOption.INDEX} "${{{{ strategy.job-index }}}}"',
+        f'{suite_shard.SuiteShardOption.COUNT} "${{{{ strategy.job-total }}}}"',
+    ],
+)
+def test_each_windows_shard_runs_only_its_share_of_every_suite(fragment):
+    """
+    The shard's index and the count come from the matrix, so the two never disagree.
+    """
+    assert fragment in shard_command()
+
+
+def test_a_windows_shard_passes_the_callers_choice_before_pytests_arguments():
+    """
+    After ``--`` the words would reach pytest.
+    """
+    command = shard_command()
+
+    assert command.index(SELECTION_INPUT) < command.index(" -- ")
+
+
 # %% speed
 
 
@@ -196,3 +309,18 @@ def test_the_suite_runs_in_several_shards_at_once():
     One Windows runner takes over half an hour for the suite, so it is split.
     """
     assert (job_of(WINDOWS_TESTS, SUITE_JOB).instances or 0) > 1
+
+
+# %% cached browser
+
+
+def test_the_browser_is_kept_until_the_locked_playwright_changes():
+    """
+    Each Playwright release downloads a browser of its own.
+    """
+    cache = WINDOWS_SUITE_JOB.step_identified_as(identifier=BROWSER_CACHE_STEP)
+
+    assert (
+        cache.action,
+        f"steps.{PLAYWRIGHT_VERSION_STEP}.outputs.version" in cache.inputs["key"],
+    ) == (CACHE, True)

@@ -12,7 +12,7 @@ from basstler.github.repository import Repository
 # %% the ends
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PullRequestEnds:
     """
     The branch a pull request merges into and the branch it proposes.
@@ -34,13 +34,13 @@ class PullRequestEnds:
         The page comparing :attr:`head` with :attr:`base`, from which the pull request
         is opened.
         """
-        return self.base.repository.compare_url(self.base, self.head)
+        return self.base.repository.compare_url(base=self.base, head=self.head)
 
 
 # %% what a pull request is opened with
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PullRequestOpening(PullRequestEnds):
     """
     What a pull request is opened with: the branches it joins, its title and its

@@ -29,8 +29,8 @@ def project_with_empty_playbook(tmp_path, monkeypatch):
     shutil.copytree(
         PlaybookSnippet.PLUGIN, tmp_path / BasstlerRepositoryLocation.PLUGIN
     )
-    TextFile(tmp_path / ProjectLocation.PLAYBOOK).write(
-        TextFile(PlaybookSnippet.EMPTY / ProjectLocation.PLAYBOOK).read()
+    TextFile(path=tmp_path / ProjectLocation.PLAYBOOK).write(
+        text=TextFile(path=PlaybookSnippet.EMPTY / ProjectLocation.PLAYBOOK).read()
     )
     monkeypatch.chdir(tmp_path)
     return tmp_path
@@ -41,7 +41,7 @@ def registrations_of(project_root):
     :return: The text of the project's plugin hook registrations.
     """
     return TextFile(
-        project_root
+        path=project_root
         / BasstlerRepositoryLocation.PLUGIN
         / PluginLocation.HOOK_REGISTRATIONS
     ).read()
@@ -66,7 +66,7 @@ def test_a_build_writes_the_playbooks_registrations(project_with_empty_playbook)
     A build writes the registrations of the project's own playbook.
     """
     plugin_root = PluginRoot(
-        project_with_empty_playbook / BasstlerRepositoryLocation.PLUGIN
+        directory=project_with_empty_playbook / BasstlerRepositoryLocation.PLUGIN
     )
 
     build()
@@ -74,7 +74,10 @@ def test_a_build_writes_the_playbooks_registrations(project_with_empty_playbook)
     assert (
         registrations_of(project_with_empty_playbook)
         == HookRegistrationsFile(
-            plugin_root, PluginFiles(plugin_root, (), ()).hook_registrations
+            plugin_root=plugin_root,
+            registrations=PluginFiles(
+                plugin_root=plugin_root, skills=(), hooks=()
+            ).hook_registrations,
         ).text
     )
 

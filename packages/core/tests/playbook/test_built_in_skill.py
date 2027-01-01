@@ -33,7 +33,7 @@ def test_a_code_review_runs_on_its_pull_request_with_its_fixes_applied():
     """
     By default the review runs at medium effort and applies its findings.
     """
-    assert CodeReviewInvocation(335).command_line == (
+    assert CodeReviewInvocation(pull_request_number=335).command_line == (
         f"/{CodeReviewSkill.skill_name} {ReviewEffort.MEDIUM} {CodeReviewFlag.FIX} 335"
     )
 
@@ -42,7 +42,9 @@ def test_a_code_review_can_leave_its_findings_unapplied_at_another_effort():
     """
     Each argument is a field of its own, changed without touching the others.
     """
-    review = CodeReviewInvocation(335, ReviewEffort.MEDIUM, applies_fixes=False)
+    review = CodeReviewInvocation(
+        pull_request_number=335, effort=ReviewEffort.MEDIUM, applies_fixes=False
+    )
     assert review.arguments == (ReviewEffort.MEDIUM, "335")
 
 

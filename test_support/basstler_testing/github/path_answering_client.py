@@ -29,7 +29,7 @@ def refusal(status: HTTPStatus, method: HttpMethod, path: str) -> GitHubResponse
     :return: GitHub's answer refusing the call.
     """
     return GitHubResponse(
-        None,
+        body=None,
         failure=GitHubRequestFailed(
             status=status,
             detail="",
@@ -40,7 +40,7 @@ def refusal(status: HTTPStatus, method: HttpMethod, path: str) -> GitHubResponse
     )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PathAnsweringClient(GitHubAttemptClient):
     """
     Answers each path read with its canned body, refusing a path it has no answer for,
@@ -77,17 +77,17 @@ class PathAnsweringClient(GitHubAttemptClient):
     Every write sent, oldest first.
     """
 
-    def attempt_get(self, path: str) -> GitHubResponse:
+    def attempt_get(self, *, path: str) -> GitHubResponse:
         if path in self.forbidden:
             return refusal(HTTPStatus.FORBIDDEN, HttpMethod.GET, path)
         if path in self.answers:
-            return GitHubResponse(self.answers[path])
+            return GitHubResponse(body=self.answers[path])
         return refusal(HTTPStatus.NOT_FOUND, HttpMethod.GET, path)
 
-    def attempt_send(self, write: GitHubWrite) -> GitHubResponse:
+    def attempt_send(self, *, write: GitHubWrite) -> GitHubResponse:
         self.sent.append(write)
         if write.path in self.refused_writes:
             return refusal(HTTPStatus.FORBIDDEN, write.method, write.path)
         if self.write_refusal is not None:
             return refusal(self.write_refusal, write.method, write.path)
-        return GitHubResponse(self.write_answers.get(write.path))
+        return GitHubResponse(body=self.write_answers.get(write.path))

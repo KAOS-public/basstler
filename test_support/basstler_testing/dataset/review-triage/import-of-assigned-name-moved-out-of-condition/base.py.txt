@@ -1,0 +1,5 @@
+pi = 3
+if False:
+    from math import pi
+
+    AVAILABLE = True

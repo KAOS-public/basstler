@@ -1,0 +1,39 @@
+{
+  "repository": {
+    "pullRequest": {
+      "number": 513,
+      "title": "[DevTools] Even more scripted and Less agentic stacked PRs maintenance",
+      "url": "https://github.com/example-upstream/example-repo/pull/513",
+      "commits": {
+        "nodes": [
+          {
+            "commit": {
+              "statusCheckRollup": {
+                "state": "FAILURE",
+                "contexts": {
+                  "pageInfo": {"hasNextPage": true, "endCursor": "CHECKS_CURSOR_PAGE_ONE"},
+                  "nodes": [
+                    {
+                      "__typename": "CheckRun",
+                      "name": "test (krrood)",
+                      "conclusion": "SUCCESS",
+                      "detailsUrl": "https://github.com/example-upstream/example-repo/actions/runs/1/job/21"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      "reviews": {
+        "pageInfo": {"hasNextPage": false, "endCursor": null},
+        "nodes": []
+      },
+      "reviewThreads": {
+        "pageInfo": {"hasNextPage": false, "endCursor": null},
+        "nodes": []
+      }
+    }
+  }
+}

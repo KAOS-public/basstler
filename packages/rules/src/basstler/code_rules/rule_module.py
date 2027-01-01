@@ -14,7 +14,7 @@ from basstler.code_rules.fixes import FixableChecker
 from basstler.code_rules.rule import Section
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RuleModule:
     """
     A module, or a package with all of its modules, declaring sections of ``AGENTS.md``.
@@ -59,16 +59,31 @@ class RuleModule:
         return sorted(sections, key=lambda section: section.title)
 
     @property
-    def checkers(self) -> tuple[CodeRuleChecker, ...]:
+    def checked_rules(self) -> tuple[Section, ...]:
         """
-        The checker of every rule in :attr:`sections` and the sections nested in them.
+        Every rule in :attr:`sections` and the sections nested in them that has a
+        checker.
         """
         return tuple(
-            rule.checker
-            for top_level_section in self.sections
-            for section in top_level_section.descendants
-            for rule in section
-            if rule.checker is not None
+            rule for section in self.sections for rule in section.checked_rules
+        )
+
+    @property
+    def checkers(self) -> tuple[CodeRuleChecker, ...]:
+        """
+        The checker of every rule in :attr:`checked_rules`.
+        """
+        return tuple(rule.checker for rule in self.checked_rules)
+
+    @property
+    def fixable_rules(self) -> tuple[Section, ...]:
+        """
+        The rules among :attr:`checked_rules` whose checker has a fix.
+        """
+        return tuple(
+            rule
+            for rule in self.checked_rules
+            if isinstance(rule.checker, FixableChecker)
         )
 
     @property
@@ -76,6 +91,4 @@ class RuleModule:
         """
         The checkers among :attr:`checkers` whose rule has a fix.
         """
-        return tuple(
-            checker for checker in self.checkers if isinstance(checker, FixableChecker)
-        )
+        return tuple(rule.checker for rule in self.fixable_rules)

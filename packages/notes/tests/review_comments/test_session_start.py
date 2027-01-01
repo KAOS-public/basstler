@@ -16,6 +16,6 @@ def test_a_session_start_collects_the_review_comments():
     The notes contribute the collection as a session-start hook.
     """
     assert (
-        SessionStartHook(PackageModuleCommand(basstler.review_comments))
+        SessionStartHook(command=PackageModuleCommand(module=basstler.review_comments))
         in NotesContribution.playbook_components
     )

@@ -27,8 +27,11 @@ set -uo pipefail
 #   STUB_UV_ENVIRONMENT_INTERPRETER - where in the environment the interpreter
 #                      is written, default bin/python; Scripts/python.exe stands
 #                      in for Windows
+#   FORCE_COLOR      - colours the error of `venv` and `sync`, unless NO_COLOR is set
 #   STUB_UV_WATCHED_FILE - a file whose content, as it is while the stub runs,
 #                      is copied to STUB_UV_WATCHED_FILE_COPY
+#   STUB_UV_WORKSPACE_CHANGES - file `sync` writes what git finds changed in the
+#                      workspace to, which the package's build puts in its version
 #
 # Exits 64 on an unrecognized invocation for the same reason gh.sh does: a
 # changed call must fail a test rather than pass by accident.
@@ -43,14 +46,28 @@ fi
 
 STATUS="${STUB_UV_STATUS:-0}"
 
+# report_error: prints $1 as uv's error line, coloured where uv would colour it.
+report_error() {
+  local mark="error:"
+  if [ -n "${FORCE_COLOR:-}" ] && [ -z "${NO_COLOR:-}" ]; then
+    mark=$'\e[31merror\e[0m:'
+  fi
+  echo "${mark} $1" >&2
+}
+
 if [ "${1:-}" = "sync" ] && [ "${2:-}" = "--frozen" ] && [ "${3:-}" = "--package" ] \
     && [ "${4:-}" = "basstler" ] && [ "${5:-}" = "--no-dev" ] \
     && [ "${6:-}" = "--project" ] && [ -n "${7:-}" ]; then
   if [ "${STATUS}" != "0" ]; then
-    echo "error: stub uv refused to install $7" >&2
+    report_error "stub uv refused to install $7"
+    echo "  Caused by: stub uv was told to fail" >&2
+    printf '\nhint: stub uv ends with a hint, as uv does\n' >&2
     exit "${STATUS}"
   fi
-  echo "Installed $7"
+  if [ -n "${STUB_UV_WORKSPACE_CHANGES:-}" ]; then
+    git -C "$7" status --porcelain > "${STUB_UV_WORKSPACE_CHANGES}"
+  fi
+  echo "Installed $7 into ${UV_PROJECT_ENVIRONMENT:-}"
   exit 0
 fi
 
@@ -75,7 +92,8 @@ if [ "${1:-}" != "venv" ] || [ "${2:-}" != "--no-project" ] \
 fi
 
 if [ "${STATUS}" != "0" ]; then
-  echo "error: stub uv found no interpreter satisfying $4" >&2
+  report_error "stub uv found no interpreter satisfying $4"
+  printf '\nhint: stub uv ends with a hint, as uv does\n' >&2
   exit "${STATUS}"
 fi
 

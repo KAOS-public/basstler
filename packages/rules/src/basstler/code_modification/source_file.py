@@ -13,7 +13,7 @@ from basstler.python_source_file import PythonSourceFile
 # %% the file
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class EditablePythonSourceFile(PythonSourceFile):
     """
     A Python source file read as the syntax tree a code modification edits.

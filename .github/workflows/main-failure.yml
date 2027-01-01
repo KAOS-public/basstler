@@ -16,6 +16,7 @@ concurrency:
 permissions:
   contents: read
   actions: read
+  checks: read
   issues: write
 
 jobs:
@@ -25,9 +26,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      # The tested commit and its parent: the changes a pull request's selection would
+      # have chosen from, to name each failed suite it would have skipped.
       - uses: actions/checkout@v4
         with:
           path: basstler
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 2
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -42,6 +47,21 @@ jobs:
           UV_PROJECT_ENVIRONMENT="$(python -c 'import sys; print(sys.prefix)')" \
             uv sync --frozen --package basstler --no-dev --project basstler
 
+      # Each failed suite a pull request's selection would have skipped. Whatever goes
+      # wrong here, the run is still recorded, only without these.
+      - name: Name the candidate escapes
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          python -m basstler.github.main_failure escapes
+          --repository "${{ github.repository }}"
+          --run "${{ github.event.workflow_run.id }}"
+          --commit "${{ github.event.workflow_run.head_sha }}"
+          --conclusion "${{ github.event.workflow_run.conclusion }}"
+          --workspace basstler
+          --output "${{ runner.temp }}/candidate-escapes.txt"
+
       - name: Record the run
         env:
           GH_TOKEN: ${{ github.token }}
@@ -51,3 +71,4 @@ jobs:
           --run "${{ github.event.workflow_run.id }}"
           --commit "${{ github.event.workflow_run.head_sha }}"
           --conclusion "${{ github.event.workflow_run.conclusion }}"
+          --escapes "${{ runner.temp }}/candidate-escapes.txt"

@@ -68,10 +68,10 @@ class PlanSiteSecret(ActionsSecret):
             typed.
         """
         if not sys.stdin.isatty():
-            raise PlanSiteTokenNotEnteredError(self, terminal=False)
+            raise PlanSiteTokenNotEnteredError(secret=self, terminal=False)
         value = getpass.getpass(f"{self}: ").strip()
         if not value:
-            raise PlanSiteTokenNotEnteredError(self, terminal=True)
+            raise PlanSiteTokenNotEnteredError(secret=self, terminal=True)
         return value
 
 
@@ -216,7 +216,7 @@ class WorkflowKey(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class WorkflowStep(JSONModel):
     """
     One step of a job that runs a shell command.
@@ -233,15 +233,18 @@ class WorkflowStep(JSONModel):
     """
 
     @classmethod
-    def from_json(cls, data: dict[str, Any]) -> WorkflowStep:
+    def from_json(cls, *, data: dict[str, Any]) -> WorkflowStep:
         """
         :param data: One step.
         :return: The parsed step.
         """
-        return cls(data[WorkflowKey.COMMAND], data.get(WorkflowKey.ENVIRONMENT, {}))
+        return cls(
+            command=data[WorkflowKey.COMMAND],
+            environment=data.get(WorkflowKey.ENVIRONMENT, {}),
+        )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class WorkflowJob(JSONModel):
     """
     One job of a workflow: either it calls a reusable workflow or it runs steps.
@@ -273,21 +276,24 @@ class WorkflowJob(JSONModel):
     """
 
     @classmethod
-    def from_json(cls, data: dict[str, Any]) -> WorkflowJob:
+    def from_json(cls, *, data: dict[str, Any]) -> WorkflowJob:
         """
         :param data: One job.
         :return: The parsed job.
         """
         return cls(
-            data.get(WorkflowKey.CONDITION),
-            data.get(WorkflowKey.CALLED_WORKFLOW),
-            data.get(WorkflowKey.INPUTS, {}),
-            [WorkflowStep.from_json(step) for step in data.get(WorkflowKey.STEPS, [])],
-            data.get(WorkflowKey.SECRETS, {}),
+            condition=data.get(WorkflowKey.CONDITION),
+            called_workflow=data.get(WorkflowKey.CALLED_WORKFLOW),
+            inputs=data.get(WorkflowKey.INPUTS, {}),
+            steps=[
+                WorkflowStep.from_json(data=step)
+                for step in data.get(WorkflowKey.STEPS, [])
+            ],
+            secrets=data.get(WorkflowKey.SECRETS, {}),
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class WorkflowFile(JSONModel):
     """
     What a written workflow file says about when it runs and what its jobs do.
@@ -304,24 +310,24 @@ class WorkflowFile(JSONModel):
     """
 
     @classmethod
-    def from_yaml(cls, workflow_text: str) -> WorkflowFile:
+    def from_yaml(cls, *, workflow_text: str) -> WorkflowFile:
         """
         :param workflow_text: The workflow file's text.
         :return: The parsed workflow, every value read as text.
         """
-        return cls.from_json(yaml.load(workflow_text, Loader=yaml.BaseLoader))
+        return cls.from_json(data=yaml.load(workflow_text, Loader=yaml.BaseLoader))
 
     @classmethod
-    def from_json(cls, data: dict[str, Any]) -> WorkflowFile:
+    def from_json(cls, *, data: dict[str, Any]) -> WorkflowFile:
         """
         :param data: The whole workflow file.
         :return: The parsed workflow.
         """
         push = data[WorkflowKey.TRIGGERS].get(TriggerEvent.PUSH, {})
         return cls(
-            push.get(WorkflowKey.BRANCHES, []),
-            {
-                job: WorkflowJob.from_json(job_data)
+            pushed_branches=push.get(WorkflowKey.BRANCHES, []),
+            jobs={
+                job: WorkflowJob.from_json(data=job_data)
                 for job, job_data in data[WorkflowKey.JOBS].items()
             },
         )
@@ -330,7 +336,7 @@ class WorkflowFile(JSONModel):
 # %% the workflows publishing writes
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PlanSiteWorkflow(ABC):
     """
     A workflow file publishing writes, rendered from its template.
@@ -363,7 +369,7 @@ class PlanSiteWorkflow(ABC):
         return self.template.render(**self.template_values)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SiteWorkflow(PlanSiteWorkflow):
     """
     The site repository's workflow, which calls basstler's build.
@@ -388,15 +394,19 @@ class SiteWorkflow(PlanSiteWorkflow):
         return PlanSiteTemplate.SITE_WORKFLOW
 
     @classmethod
-    def from_yaml(cls, workflow_text: str) -> SiteWorkflow:
+    def from_yaml(cls, *, workflow_text: str) -> SiteWorkflow:
         """
         :param workflow_text: A site workflow as written on the site repository.
         :return: The workflow it is.
         """
-        inputs = WorkflowFile.from_yaml(workflow_text).jobs[PlanSiteJob.BUILD].inputs
+        inputs = (
+            WorkflowFile.from_yaml(workflow_text=workflow_text)
+            .jobs[PlanSiteJob.BUILD]
+            .inputs
+        )
         return cls(
-            inputs[BasstlerWorkflowInput.BRANCH_OR_TAG],
-            Repository.parse(inputs[BuildInput.REGISTRY]),
+            branch_or_tag=inputs[BasstlerWorkflowInput.BRANCH_OR_TAG],
+            registry=Repository.parse(text=inputs[BuildInput.REGISTRY]),
         )
 
     @property
@@ -417,7 +427,7 @@ class SiteWorkflow(PlanSiteWorkflow):
         }
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class DispatchWorkflow(PlanSiteWorkflow):
     """
     The notes branch's workflow that starts the site workflow on every push to it.

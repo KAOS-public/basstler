@@ -15,7 +15,7 @@ from basstler.orchestration.delegation import (
 )
 from basstler.standard_streams import StandardStreamHandler
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its commands print through.
 """
@@ -64,7 +64,9 @@ def print_delegation(
     """
     logger.info(
         Delegation(
-            CloudSession(orchestrator_session), reserved_decision, mode=mode
+            orchestrator=CloudSession(identifier=orchestrator_session),
+            project_reserved_decisions=reserved_decision,
+            mode=mode,
         ).system_prompt_text
     )
     return OrchestrationExitCode.SUCCESS

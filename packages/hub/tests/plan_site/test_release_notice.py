@@ -14,7 +14,7 @@ from basstler.plan_site.release_notice import ReleaseNotice
 # %% the newer release
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class FixedReleases(PublishedReleases):
     """
     Published releases whose latest is fixed, without reaching any repository.
@@ -35,7 +35,10 @@ def notice_after_one_check(
     """
     :return: A notice for a site serving *served*, having seen *newest* published.
     """
-    notice = ReleaseNotice(served, FixedReleases(None, "", newest))
+    notice = ReleaseNotice(
+        served_release=served,
+        published=FixedReleases(git=None, remote="", newest=newest),
+    )
     notice.check()
     return notice
 
@@ -43,10 +46,18 @@ def notice_after_one_check(
 @pytest.mark.parametrize(
     ("served", "newest", "newer"),
     [
-        (ReleaseVersion(4, 7, 0), ReleaseVersion(4, 8, 0), ReleaseVersion(4, 8, 0)),
-        (ReleaseVersion(4, 8, 0), ReleaseVersion(4, 8, 0), None),
-        (ReleaseVersion(4, 8, 0), None, None),
-        (None, ReleaseVersion(4, 8, 0), None),
+        (
+            ReleaseVersion(major=4, minor=7, patch=0),
+            ReleaseVersion(major=4, minor=8, patch=0),
+            ReleaseVersion(major=4, minor=8, patch=0),
+        ),
+        (
+            ReleaseVersion(major=4, minor=8, patch=0),
+            ReleaseVersion(major=4, minor=8, patch=0),
+            None,
+        ),
+        (ReleaseVersion(major=4, minor=8, patch=0), None, None),
+        (None, ReleaseVersion(major=4, minor=8, patch=0), None),
     ],
     ids=["behind", "current", "unreachable", "not a release"],
 )
@@ -65,6 +76,9 @@ def test_before_the_first_check_no_newer_release_is_named():
     """
     Until the releases are read, nothing is said.
     """
-    notice = ReleaseNotice(ReleaseVersion(4, 7, 0), FixedReleases(None, "", None))
+    notice = ReleaseNotice(
+        served_release=ReleaseVersion(major=4, minor=7, patch=0),
+        published=FixedReleases(git=None, remote="", newest=None),
+    )
 
     assert notice.newer_release is None

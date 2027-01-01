@@ -2,7 +2,8 @@
 Prove the plan site's token by starting the site's build with it, then store it in every
 repository the site publishes.
 
-Usage:
+Usage::
+
     "${BASSTLER_PYTHON}" -m basstler.plan_site.token_storage
 
 It asks for the token at a hidden terminal prompt and stores it with the user's ``gh``.
@@ -13,12 +14,13 @@ from __future__ import annotations
 import os
 import shutil
 import subprocess
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from cyclopts import App
+from krrood.patterns.interface import Interface
 
 from basstler.git.remote import Remote
 from basstler.git.commands import GitCommandRunner
@@ -27,7 +29,7 @@ from basstler.github.client import GitHubAttemptClient, GitHubRestClient
 from basstler.github.constants import GitHubExecutable
 from basstler.github.repository import HasRepository, Repository
 from basstler.locations import ClaudeCodeVariable
-from basstler.personal_notes.branch import PersonalNotesLocation
+from basstler.git.personal_notes import PersonalNotesLocation
 from basstler.plan_site.build_start import BuildStart
 from basstler.plan_site.exceptions import (
     NotesRepositoryUnresolvedError,
@@ -39,7 +41,7 @@ from basstler.plan_site.workflows import GitHubCommandLineOption, PlanSiteSecret
 from basstler.setup.steps import resolve_repository
 from basstler.standard_streams import StandardStreamHandler
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -47,13 +49,15 @@ This module's logger, which is also what its command prints through.
 # %% storing the secret
 
 
-class SecretStore(ABC):
+class SecretStore(Interface):
     """
     Where a repository's Actions secrets are set.
     """
 
     @abstractmethod
-    def store(self, repository: Repository, secret: PlanSiteSecret, value: str) -> str:
+    def store(
+        self, *, repository: Repository, secret: PlanSiteSecret, value: str
+    ) -> str:
         """
         :param repository: The repository.
         :param secret: The secret's name.
@@ -62,7 +66,7 @@ class SecretStore(ABC):
         """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class GitHubCommandLineSecretStore(SecretStore):
     """
     Sets secrets with ``gh secret set``, which encrypts each value with its repository's
@@ -74,7 +78,9 @@ class GitHubCommandLineSecretStore(SecretStore):
     The ``gh`` executable, as found on ``PATH``.
     """
 
-    def store(self, repository: Repository, secret: PlanSiteSecret, value: str) -> str:
+    def store(
+        self, *, repository: Repository, secret: PlanSiteSecret, value: str
+    ) -> str:
         if shutil.which(self.executable) is None:
             return f"{self.executable} is not installed"
         completed = subprocess.run(
@@ -98,7 +104,7 @@ class GitHubCommandLineSecretStore(SecretStore):
 # %% one repository's result
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class StorageResult(HasRepository):
     """
     What storing the token in one repository came to.
@@ -122,7 +128,7 @@ class StorageResult(HasRepository):
 # %% proving and storing
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class StorageReport:
     """
     What proving the token and storing it in every repository came to.
@@ -164,7 +170,7 @@ class StorageReport:
         ]
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class TokenStorage:
     """
     Proves the plan site's token by starting the site's build with it, then stores it in
@@ -187,7 +193,7 @@ class TokenStorage:
     """
 
     def store(
-        self, repositories: Sequence[Repository], client: GitHubAttemptClient
+        self, *, repositories: Sequence[Repository], client: GitHubAttemptClient
     ) -> StorageReport:
         """
         :param repositories: The repositories to store the token in.
@@ -195,15 +201,19 @@ class TokenStorage:
         :return: The build started, and the result in each repository in the same
             order, none when the build did not start.
         """
-        build_start = BuildStart.attempt(self.site, client)
+        build_start = BuildStart.attempt(site=self.site, client=client)
         if not build_start.started:
-            return StorageReport(build_start)
+            return StorageReport(build_start=build_start)
         return StorageReport(
-            build_start,
-            [
+            build_start=build_start,
+            results=[
                 StorageResult(
-                    repository,
-                    self.secrets.store(repository, PlanSiteSecret.TOKEN, self.token),
+                    repository=repository,
+                    refusal=self.secrets.store(
+                        repository=repository,
+                        secret=PlanSiteSecret.TOKEN,
+                        value=self.token,
+                    ),
                 )
                 for repository in repositories
             ],
@@ -232,20 +242,28 @@ def store_token() -> int:
     project_root = Path(
         os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
     )
-    location = PersonalNotesLocation.resolve(project_root, os.environ)
+    location = PersonalNotesLocation.resolve(
+        project_root=project_root, environment=os.environ
+    )
     notes_repository = resolve_repository(project_root, location.remote)
     if notes_repository is None:
-        raise NotesRepositoryUnresolvedError(location.remote)
+        raise NotesRepositoryUnresolvedError(notes_remote=location.remote)
     notes_branch = RemoteBranch(
-        Remote(GitCommandRunner(project_root), location.remote), location.branch
+        repository=Remote(
+            git=GitCommandRunner(working_directory=project_root),
+            location=location.remote,
+        ),
+        name=location.branch,
     )
-    site = SiteRepository.recorded_on(notes_branch)
+    site = SiteRepository.recorded_on(notes_branch=notes_branch)
     if site is None:
-        raise PlanSiteUnrecordedError(location.branch)
-    repositories = PlanHub.published_repositories(notes_branch, notes_repository)
+        raise PlanSiteUnrecordedError(notes_branch=location.branch)
+    repositories = PlanHub.published_repositories(
+        notes_branch=notes_branch, notes_repository=notes_repository
+    )
     token = PlanSiteSecret.TOKEN.read_value()
-    report = TokenStorage(token, site).store(
-        repositories, GitHubRestClient(token=token)
+    report = TokenStorage(token=token, site=site).store(
+        repositories=repositories, client=GitHubRestClient(token=token)
     )
     for line in report.describe():
         logger.info(line)

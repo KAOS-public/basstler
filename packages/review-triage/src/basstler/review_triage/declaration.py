@@ -64,7 +64,7 @@ class TriageDeclaration(ValidatedJSONModel):
         return "="
 
     @classmethod
-    def from_description(cls, description: str) -> TriageDeclaration:
+    def from_description(cls, *, description: str) -> TriageDeclaration:
         """
         :param description: A pull request's description.
         :return: Its declaration, empty when it holds no declaration comment.
@@ -74,7 +74,9 @@ class TriageDeclaration(ValidatedJSONModel):
         match = cls.comment_pattern().search(description)
         if match is None:
             return cls()
-        return cls.from_json(yaml.safe_load(match[DeclarationGroup.DECLARATION]) or {})
+        return cls.from_json(
+            data=yaml.safe_load(match[DeclarationGroup.DECLARATION]) or {}
+        )
 
     @classmethod
     def comment_pattern(cls) -> re.Pattern[str]:
@@ -91,13 +93,13 @@ class TriageDeclaration(ValidatedJSONModel):
             Separator.WHITESPACE.zero_or_more(),
             Separator.LINE_BREAK,
             Wildcard.ANY_CHARACTER.zero_or_more(shortest=True).captured_as(
-                DeclarationGroup.DECLARATION
+                group=DeclarationGroup.DECLARATION
             ),
         ).compiled()
 
     @classmethod
     def from_arguments(
-        cls, renames: tuple[str, ...], rejected_renames: tuple[str, ...]
+        cls, *, renames: tuple[str, ...], rejected_renames: tuple[str, ...]
     ) -> TriageDeclaration:
         """
         :param renames: Each rename as ``old=new``.
@@ -106,7 +108,7 @@ class TriageDeclaration(ValidatedJSONModel):
         :raises ValueError: If a rename lacks the separator.
         """
         pairs = (rename.split(cls.rename_separator, 1) for rename in renames)
-        return cls(dict(pairs), rejected_renames)
+        return cls(renames=dict(pairs), rejected_renames=rejected_renames)
 
     def comment(self) -> str:
         """
@@ -116,21 +118,24 @@ class TriageDeclaration(ValidatedJSONModel):
         document = yaml.safe_dump(self.to_json(), sort_keys=False)
         return f"<!-- {self.marker}\n{document}-->"
 
-    def decisions(self, found_by: RenameSource) -> RenameDecisions:
+    def decisions(self, *, found_by: RenameSource) -> RenameDecisions:
         """
         :param found_by: The source this declaration came through.
         :return: The renames it declares and the ones it rejects.
         """
         return RenameDecisions(
-            tuple(Rename(old, new, found_by) for old, new in self.renames.items()),
-            frozenset(self.rejected_renames),
+            accepted=tuple(
+                Rename(old=old, new=new, found_by=found_by)
+                for old, new in self.renames.items()
+            ),
+            rejected=frozenset(self.rejected_renames),
         )
 
 
 # %% the rename sources
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class DescriptionDeclaration(RenameSource):
     """
     Takes the renames the pull request's description declares and rejects.
@@ -140,13 +145,13 @@ class DescriptionDeclaration(RenameSource):
     def label(cls) -> str:
         return "description"
 
-    def decisions(self, changes: PullRequestChanges) -> RenameDecisions:
+    def decisions(self, *, changes: PullRequestChanges) -> RenameDecisions:
         return TriageDeclaration.from_description(
-            changes.pull_request.description
-        ).decisions(self)
+            description=changes.pull_request.description
+        ).decisions(found_by=self)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ArgumentDeclaration(RenameSource):
     """
     Takes the renames given on the command line.
@@ -161,5 +166,5 @@ class ArgumentDeclaration(RenameSource):
     def label(cls) -> str:
         return "arguments"
 
-    def decisions(self, changes: PullRequestChanges) -> RenameDecisions:
-        return self.declaration.decisions(self)
+    def decisions(self, *, changes: PullRequestChanges) -> RenameDecisions:
+        return self.declaration.decisions(found_by=self)

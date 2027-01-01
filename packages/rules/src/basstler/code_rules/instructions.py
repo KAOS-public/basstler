@@ -8,17 +8,17 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from basstler.code_rules.commands import CodeRulesCommand
+from basstler.code_rules.locations import (
+    CodeRulesInstructionsTemplate,
+    CodeRulesProjectLocation,
+)
 from basstler.code_rules.rule import Section
 from basstler.code_rules.ruleset import ProjectCodeRules
-from basstler.code_rules.locations import (
-    CodeRulesProjectLocation,
-    CodeRulesInstructionsTemplate,
-)
 from basstler.render_common import create_template_environment
 from basstler.text_file import TextFile
 
 
-@dataclass
+@dataclass(kw_only=True)
 class AgentsInstructions:
     """
     The ``AGENTS.md`` of one repository, listing the rules of the given sections.
@@ -34,15 +34,23 @@ class AgentsInstructions:
     The top-level sections the file lists, each with the sections nested under it.
     """
 
+    disabled_rules: tuple[Section, ...] = ()
+    """
+    The rules of :attr:`sections` the file leaves out.
+    """
+
     @classmethod
-    def of_repository(cls, repository_root: Path) -> AgentsInstructions:
+    def from_repository(cls, *, repository_root: Path) -> AgentsInstructions:
         """
         :param repository_root: The directory holding the repository's ``AGENTS.md``.
         :return: The file listing the sections of the code rulesets the repository's
-            playbook holds.
+            playbook holds, without the rules it disables.
         """
+        code_rules = ProjectCodeRules.from_project(project_root=repository_root)
         return cls(
-            repository_root, ProjectCodeRules.of_project(repository_root).sections
+            repository_root=repository_root,
+            sections=code_rules.sections,
+            disabled_rules=code_rules.disabled_rules,
         )
 
     @property
@@ -62,7 +70,12 @@ class AgentsInstructions:
             CodeRulesInstructionsTemplate.AGENTS.name
         )
         return template.render(
-            sections=self.sections,
+            sections=[
+                section
+                for section in self.sections
+                if section.has_enabled_rules(disabled_rules=self.disabled_rules)
+            ],
+            disabled_rules=self.disabled_rules,
             generate_command=CodeRulesCommand.AGENTS_MD.invocation,
             check_command=CodeRulesCommand.CHECK.invocation,
         )
@@ -73,10 +86,10 @@ class AgentsInstructions:
         """
         if not self.path.is_file():
             return False
-        return TextFile(self.path).read() == self.text
+        return TextFile(path=self.path).read() == self.text
 
     def write(self) -> None:
         """
         Write ``AGENTS.md``, replacing whatever it held.
         """
-        TextFile(self.path).write(self.text)
+        TextFile(path=self.path).write(text=self.text)

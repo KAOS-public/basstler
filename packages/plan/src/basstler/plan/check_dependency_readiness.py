@@ -11,13 +11,8 @@ from typing import Any
 
 from basstler.github.pull_request_state import LivePullRequests
 from basstler.plan.dependencies import Dependency, DependencyResolver, PlanDirectory
+from basstler.plan.item_bootstrap.exceptions import UnknownItemError
 from basstler.plan.structure import Plan
-
-
-class UnknownItemError(ValueError):
-    """
-    Raised when the requested item id doesn't exist in the plan.
-    """
 
 
 class ReadinessField(StrEnum):
@@ -31,7 +26,7 @@ class ReadinessField(StrEnum):
     IS_READY = "is_ready"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class DependencyReadiness:
     """
     One ``depends_on`` entry, and whether it is safe to build on.
@@ -57,8 +52,9 @@ class DependencyReadiness:
         }
 
     @classmethod
-    def of_item(
+    def from_item(
         cls,
+        *,
         plan: Plan,
         item_identifier: str,
         live_pull_requests: LivePullRequests,
@@ -79,8 +75,13 @@ class DependencyReadiness:
         """
         item = plan.items_by_identifier.get(item_identifier)
         if item is None:
-            raise UnknownItemError(f"no item {item_identifier!r} in plan {plan.id!r}")
+            raise UnknownItemError(
+                plan_identifier=plan.id, item_identifier=item_identifier
+            )
 
         resolver = DependencyResolver(plan=plan, plan_directory=plan_directory)
-        resolver.classify_live_states(live_pull_requests)
-        return [cls(dependency) for dependency in resolver.dependencies_of(item)]
+        resolver.classify_live_states(live_pull_requests=live_pull_requests)
+        return [
+            cls(dependency=dependency)
+            for dependency in resolver.dependencies_of(item=item)
+        ]

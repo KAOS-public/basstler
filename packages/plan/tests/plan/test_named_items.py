@@ -10,7 +10,8 @@ import yaml
 
 from basstler.plan.dependencies import ItemReference, PlanDirectory
 from basstler.plan.exceptions import RemovedItemStillNamed
-from basstler.plan.model import ManifestKey, PlanDocument
+from basstler.plan.manifest_tools import PlanManifest as CheckedPlanManifest
+from basstler.plan.model import ManifestKey, PlanDocument, PlanManifest
 from basstler.plan.validation import PlanValidator
 
 from basstler_testing.manifest_builders import (
@@ -86,23 +87,57 @@ def save_problems(plans_directory: Path) -> list:
         minimal_plan(items=[manifest_item(KEPT_ITEM), manifest_item(REMOVED_ITEM)]),
     )
     return PlanValidator(
-        minimal_plan(items=[manifest_item(KEPT_ITEM)]),
-        PlanDirectory(plans_directory),
+        manifest=minimal_plan(items=[manifest_item(KEPT_ITEM)]),
+        plan_directory=PlanDirectory(directory=plans_directory),
         saved_item_identifiers=frozenset({KEPT_ITEM, REMOVED_ITEM}),
     ).problems
+
+
+# %% a save that removes an item nothing names
+
+
+def test_a_save_removes_a_nameless_item_together_with_another_one(tmp_path: Path):
+    """
+    A plan saved before every item had to have an id or a branch may hold one with
+    neither.
+    """
+    nameless = {
+        **manifest_item("nameless", branch=None),
+        ManifestKey.IDENTIFIER.key: None,
+    }
+    write_manifest(
+        tmp_path,
+        minimal_plan(
+            items=[manifest_item(KEPT_ITEM), manifest_item(REMOVED_ITEM), nameless]
+        ),
+    )
+    edited_path = tmp_path / PlanDocument.MANIFEST
+    PlanManifest(content=minimal_plan(items=[manifest_item(KEPT_ITEM)])).write(
+        path=edited_path
+    )
+    edited = CheckedPlanManifest(path=edited_path)
+
+    edited.validate(
+        plan_directory=PlanDirectory(directory=tmp_path),
+        saved_item_identifiers=edited.saved_item_identifiers(plans_directory=tmp_path),
+    )  # must not raise
 
 
 # %% a save that removes a named item
 
 
 class TestRemovingANamedItem:
-    def test_a_save_refuses_removing_an_item_another_plan_depends_on(self, tmp_path):
+    """
+    Removing an item another plan names.
+    """
+
+    def test_a_save_refuses_removing_an_item_another_plan_depends_on(self, *, tmp_path):
         write_dependent_plan(tmp_path, [removed_reference()])
 
         assert save_problems(tmp_path) == [
             RemovedItemStillNamed(
-                removed_reference(),
-                [
+                reference_text=removed_reference(),
+                named_by=[
                     ItemReference(
                         item_identifier=DEPENDENT_ITEM, plan_id=DEPENDENT_PLAN
                     ).text
@@ -110,7 +145,7 @@ class TestRemovingANamedItem:
             )
         ]
 
-    def test_a_save_removes_an_item_nothing_names(self, tmp_path):
+    def test_a_save_removes_an_item_nothing_names(self, *, tmp_path):
         write_dependent_plan(tmp_path, [])
 
         assert save_problems(tmp_path) == []

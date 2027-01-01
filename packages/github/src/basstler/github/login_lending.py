@@ -14,12 +14,13 @@ from basstler.git.commands import (
     GitCommandRunner,
     TransientGitSetting,
 )
+from basstler.git_configuration import NamedConfigurationKey
 from basstler.github.repository import GitHubAddress
 
 # %% the runner
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class GitHubLoginLendingRunner(GitCommandRunner):
     """
     Runs git in one checkout, answering its request for a GitHub credential over HTTPS
@@ -34,13 +35,21 @@ class GitHubLoginLendingRunner(GitCommandRunner):
         return "!gh auth git-credential"
 
     def attempt(
-        self, *arguments: str, environment: Mapping[str, str] | None = None
+        self,
+        *arguments: str,
+        environment: Mapping[str, str] | None = None,
+        strip_output: bool = True,
     ) -> GitCommandResult:
         """
         :meth:`GitCommandRunner.attempt`, with :attr:`credential_helper` consulted for
         GitHub after every helper git is already configured with.
         """
         lent = TransientGitSetting(
-            f"credential.{GitHubAddress.WEB}.helper", self.credential_helper
-        ).variables(os.environ)
-        return super().attempt(*arguments, environment={**lent, **(environment or {})})
+            key=NamedConfigurationKey.CREDENTIAL_HELPER.key(name=GitHubAddress.WEB),
+            value=self.credential_helper,
+        ).variables(environment=os.environ)
+        return super().attempt(
+            *arguments,
+            environment={**lent, **(environment or {})},
+            strip_output=strip_output,
+        )

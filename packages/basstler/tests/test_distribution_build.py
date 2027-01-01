@@ -15,6 +15,9 @@ from pathlib import Path
 
 import pytest
 from basstler.bash import Bash
+from basstler.git_configuration import GitConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.environment import GitHubActionsOutputVariable
 from basstler.git.commands import GitCommandRunner
 from basstler.packaging.publish_workflow import (
@@ -30,6 +33,11 @@ from packaging.utils import canonicalize_name
 from basstler_testing.constants.paths import RepositoryLocation
 
 from .publish_jobs import PublishJobName, PublishStepId
+
+pytestmark = pytest.mark.xdist_group("built release")
+"""
+Keeps these tests in one shard, since each shard holding one builds a release.
+"""
 
 # %% vocabulary
 
@@ -88,20 +96,20 @@ def built_release(tmp_path_factory: pytest.TempPathFactory) -> BuiltRelease:
         shutil.copy(root / part, scratch / part)
     for release_file in ReleaseFile:
         shutil.copy(root / release_file, scratch / release_file)
-    git = GitCommandRunner(scratch)
-    git.run("init", "--quiet")
-    git.run("add", "--all")
+    git = GitCommandRunner(working_directory=scratch)
+    git.run(GitSubcommand.INITIALIZE, GitOption.QUIET)
+    git.run(GitSubcommand.ADD, GitOption.ALL_CHANGES)
     git.run(
-        "-c",
-        "user.name=release",
-        "-c",
-        "user.email=release@example.com",
-        "commit",
-        "--quiet",
-        "--message",
+        GitOption.CONFIGURATION,
+        f"{GitConfigurationKey.USER_NAME}=release",
+        GitOption.CONFIGURATION,
+        f"{GitConfigurationKey.USER_EMAIL}=release@example.com",
+        GitSubcommand.COMMIT,
+        GitOption.QUIET,
+        GitOption.MESSAGE,
         "release",
     )
-    git.run("tag", RELEASE_TAG)
+    git.run(GitSubcommand.TAG, RELEASE_TAG)
     out = scratch / "dist"
     subprocess.run(
         ["uv", "build", "--all-packages", "--out-dir", str(out)],
@@ -110,7 +118,7 @@ def built_release(tmp_path_factory: pytest.TempPathFactory) -> BuiltRelease:
         capture_output=True,
         encoding="utf-8",
     )
-    return BuiltRelease(out)
+    return BuiltRelease(directory=out)
 
 
 # %% what one release contains
@@ -185,7 +193,7 @@ def test_every_source_distribution_carries_the_release_files(
     The files sit at the root of the source distribution, not outside it.
     """
     for name, source in built_release.source_distributions_by_distribution_name.items():
-        assert source.carries_file_at_root(release_file), name
+        assert source.carries_file_at_root(release_file=release_file), name
 
 
 # %% how the publish workflow splits it
@@ -196,7 +204,7 @@ def publish_workflow() -> PublishWorkflow:
     """
     The publish workflow file, parsed.
     """
-    return PublishWorkflow.read(RepositoryLocation.PUBLISH_WORKFLOW)
+    return PublishWorkflow.read(path=RepositoryLocation.PUBLISH_WORKFLOW)
 
 
 def run_step(script: str, directory: Path, environment: dict[str, str]) -> None:
@@ -206,7 +214,7 @@ def run_step(script: str, directory: Path, environment: dict[str, str]) -> None:
     :param environment: The variables it reads besides the process's own.
     """
     subprocess.run(
-        Bash.locate(os.environ).command("-c", script),
+        Bash.locate(environment=os.environ).command("-c", script),
         cwd=directory,
         env=os.environ | environment,
         check=True,
@@ -222,7 +230,7 @@ def test_the_build_lists_every_distribution_it_built(
     The list is what the publish job's matrix runs over, so none is left unpublished.
     """
     build = publish_workflow.jobs[PublishJobName.BUILD]
-    step = build.identified_step(PublishStepId.LIST_DISTRIBUTIONS)
+    step = build.identified_step(step_id=PublishStepId.LIST_DISTRIBUTIONS)
     output = tmp_path / "output"
     output.touch()
 
@@ -232,7 +240,7 @@ def test_the_build_lists_every_distribution_it_built(
         {GitHubActionsOutputVariable.OUTPUT: str(output)},
     )
 
-    name, _, value = TextFile(output).read().strip().partition("=")
+    name, _, value = TextFile(path=output).read().strip().partition("=")
     assert list(build.outputs.values()) == [
         f"${{{{ steps.{PublishStepId.LIST_DISTRIBUTIONS}.outputs.{name} }}}}"
     ]
@@ -246,11 +254,11 @@ def test_each_publish_job_keeps_exactly_its_own_distribution_files(
     A job uploads only the files its environment's trusted publisher may publish.
     """
     publish = publish_workflow.jobs[PublishJobName.PUBLISH]
-    step = publish.identified_step(PublishStepId.KEEP_OWN_FILES)
-    downloaded = publish.step_using(PublishAction.DOWNLOAD).action_inputs_by_name[
-        ArtifactActionInput.PATH
-    ]
-    published = publish.step_using(PublishAction.PUBLISH).action_inputs_by_name[
+    step = publish.identified_step(step_id=PublishStepId.KEEP_OWN_FILES)
+    downloaded = publish.step_using(
+        action=PublishAction.DOWNLOAD
+    ).action_inputs_by_name[ArtifactActionInput.PATH]
+    published = publish.step_using(action=PublishAction.PUBLISH).action_inputs_by_name[
         PublishActionInput.PACKAGES_DIRECTORY
     ]
 

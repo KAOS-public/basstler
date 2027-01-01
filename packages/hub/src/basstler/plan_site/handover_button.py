@@ -12,7 +12,7 @@ from basstler.plan.handover_options import PlanHandoverCommand
 # %% the button
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class HandoverButton:
     """
     Copies :attr:`command` with the receiver typed beside the button, run in a checkout

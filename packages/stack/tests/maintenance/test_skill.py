@@ -1,17 +1,14 @@
 """
-The one thing about the maintenance skill worth asserting from code.
-
-The skill is instructions, so most of what it says can only be checked by reading it.
-The exception is what it must *not* say: it runs on whichever fork invoked it, so a
-repository named in it is an instruction to operate on somebody else's. That is an
-absence, computed from this checkout's own remotes rather than from a string written
-here, which is what makes it worth a test where a prose assertion would not be.
+The maintenance skill names no repository, which would make it operate on somebody
+else's fork; computed from this checkout's own remotes.
 """
 
 from __future__ import annotations
 
 import subprocess
 
+from basstler.bash import LocatedProgram
+from basstler.git_subcommand import GitSubcommand, RemoteAction
 from basstler.github.repository import Repository
 from basstler.github.stack_configuration import CommittedStackConfiguration
 
@@ -30,11 +27,8 @@ The instructions a maintenance pass follows.
 def candidate_forks() -> set[Repository]:
     """
     Every repository this checkout could be operating on: the ones its remotes name,
-    minus the upstream that is the same for everybody.
-
-    Read from the remotes rather than from the resolved ``fork_repository`` so the check
-    still has something to assert on a clone nobody has run setup on - which is every
-    fresh CI checkout.
+    minus the upstream, read from the remotes so a checkout nobody set up still has
+    some.
 
     :return: The candidate forks, empty if the checkout has no repository remote at all.
     """
@@ -47,11 +41,14 @@ def candidate_forks() -> set[Repository]:
         else set()
     )
     listed = subprocess.run(
-        ["git", "remote"], capture_output=True, encoding="utf-8", check=True
+        [LocatedProgram.GIT, GitSubcommand.REMOTE],
+        capture_output=True,
+        encoding="utf-8",
+        check=True,
     ).stdout.split()
     urls = (
         subprocess.run(
-            ["git", "remote", "get-url", name],
+            [LocatedProgram.GIT, GitSubcommand.REMOTE, RemoteAction.GET_URL, name],
             capture_output=True,
             encoding="utf-8",
             check=True,
@@ -59,9 +56,9 @@ def candidate_forks() -> set[Repository]:
         for name in listed
     )
     named = {
-        Repository.from_remote_url(url)
+        Repository.from_remote_url(url=url)
         for url in urls
-        if Repository.names_a_repository(url)
+        if Repository.names_a_repository(url=url)
     }
     return named - upstreams
 

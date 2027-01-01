@@ -27,6 +27,8 @@ def test_the_family_is_its_name_and_the_hyphenated_parts(
     Each name beside whether it belongs to the family.
     """
     assert (
-        DistributionFamily("sample").includes_distribution(distribution_name)
+        DistributionFamily(family_name="sample").includes_distribution(
+            distribution_name=distribution_name
+        )
         is included
     )

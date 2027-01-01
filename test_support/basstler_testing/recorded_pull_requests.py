@@ -37,7 +37,7 @@ A pull request GitHub reports still open.
 # %% recorded pull request state
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RecordedPullRequestSource(PullRequestSource):
     """
     Pull request state answered from a fixed record, noting every lookup made.
@@ -63,6 +63,11 @@ class RecordedPullRequestSource(PullRequestSource):
     What each repository that is a fork was forked from.
     """
 
+    upstream_listings: dict[Repository, dict[str, int]] = field(default_factory=dict)
+    """
+    The upstream's open pull requests of each fork whose upstream is read, by branch.
+    """
+
     issues: dict[Repository, list[AuthoredIssue]] = field(default_factory=dict)
     """
     The open issues of each repository that has any.
@@ -73,25 +78,49 @@ class RecordedPullRequestSource(PullRequestSource):
     The account GitHub is read with, ``None`` when it is unknown.
     """
 
+    personal_accounts: dict[str, GitHubAccount] = field(default_factory=dict)
+    """
+    The account of each login that belongs to a person and can be read.
+    """
+
     looked_up: list[PullRequestReference] = field(default_factory=list)
     """
     Every pull request asked for, in order.
     """
 
-    def pull_request(self, reference: PullRequestReference) -> PullRequestRecord | None:
+    def pull_request(
+        self, *, reference: PullRequestReference
+    ) -> PullRequestRecord | None:
         self.looked_up.append(reference)
         return self.records.get(reference)
 
-    def issue_url(self, repository: Repository, number: int) -> str | None:
-        return self.issue_urls.get(PullRequestReference(repository, number))
+    def issue_url(self, *, repository: Repository, number: int) -> str | None:
+        return self.issue_urls.get(
+            PullRequestReference(repository=repository, number=number)
+        )
 
-    def read_failure_of(self, repository: Repository) -> GitHubCallFailed | None:
+    def read_failure_of(self, *, repository: Repository) -> GitHubCallFailed | None:
+        """
+        :meth:`PullRequestSource.read_failure_of`, answered from :attr:`read_failures`.
+        """
         return self.read_failures.get(repository)
 
-    def fork_lineage_of(self, repository: Repository) -> ForkLineage | None:
+    def fork_lineage_of(self, *, repository: Repository) -> ForkLineage | None:
+        """
+        :meth:`PullRequestSource.fork_lineage_of`, answered from :attr:`fork_lineages`.
+        """
         return self.fork_lineages.get(repository)
 
-    def open_issues(self, repository: Repository) -> list[AuthoredIssue]:
+    def upstream_pull_requests_of(
+        self, *, fork: Repository, lineage: ForkLineage
+    ) -> dict[str, int] | None:
+        """
+        :meth:`PullRequestSource.upstream_pull_requests_of`, answered from
+        :attr:`upstream_listings`.
+        """
+        return self.upstream_listings.get(fork)
+
+    def open_issues(self, *, repository: Repository) -> list[AuthoredIssue]:
         """
         :meth:`PullRequestSource.open_issues`, answered from :attr:`issues`.
         """
@@ -103,11 +132,18 @@ class RecordedPullRequestSource(PullRequestSource):
         """
         return self.reading_account
 
+    def personal_account(self, *, login: str) -> GitHubAccount | None:
+        """
+        :meth:`PullRequestSource.personal_account`, answered from
+        :attr:`personal_accounts`.
+        """
+        return self.personal_accounts.get(login)
+
 
 # %% an unreachable GitHub
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UnreachablePullRequestSource(PullRequestSource):
     """
     A source whose every read gets no answer from GitHub.
@@ -118,8 +154,10 @@ class UnreachablePullRequestSource(PullRequestSource):
     What every read raises.
     """
 
-    def pull_request(self, reference: PullRequestReference) -> PullRequestRecord | None:
+    def pull_request(
+        self, *, reference: PullRequestReference
+    ) -> PullRequestRecord | None:
         raise self.failure
 
-    def issue_url(self, repository: Repository, number: int) -> str | None:
+    def issue_url(self, *, repository: Repository, number: int) -> str | None:
         raise self.failure

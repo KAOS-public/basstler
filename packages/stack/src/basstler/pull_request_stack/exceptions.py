@@ -15,7 +15,7 @@ from basstler.stack.exceptions import StackError
 # %% reading a stack
 
 
-@dataclass
+@dataclass(kw_only=True)
 class BranchWithoutOpenPullRequestError(StackError, LookupError):
     """
     Raised when a stack is asked for by a branch no open pull request is opened from.
@@ -43,7 +43,7 @@ class BranchWithoutOpenPullRequestError(StackError, LookupError):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class CyclicBasesError(StackError, ValueError):
     """
     Raised when following pull request bases down from a branch reaches one branch

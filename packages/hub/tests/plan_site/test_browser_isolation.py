@@ -25,7 +25,7 @@ def test_a_request_no_test_answers_is_refused(browser_page: Page):
     An answer from the real GitHub would make a test depend on the network.
     """
     answered = browser_page.evaluate(
-        TextFile(FETCH_IS_ANSWERED).read(), MERGED_PULL_REQUEST.api_url
+        TextFile(path=FETCH_IS_ANSWERED).read(), MERGED_PULL_REQUEST.api_url
     )
 
     assert answered is False

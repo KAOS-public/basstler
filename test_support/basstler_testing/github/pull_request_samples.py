@@ -53,12 +53,12 @@ class PullRequestHeadRepository(Enum):
     The repositories a board entry's head branch can live in.
     """
 
-    FORK = Repository("a-fork-owner", "a-fork")
+    FORK = Repository(owner="a-fork-owner", name="a-fork")
     """
     The fork the pass maintains, which a scratch checkout's fork remote points at.
     """
 
-    ANOTHER_CONTRIBUTORS_FORK = Repository("another-contributor", "a-fork")
+    ANOTHER_CONTRIBUTORS_FORK = Repository(owner="another-contributor", name="a-fork")
     """
     Another contributor's fork, which the pass cannot push to.
     """
@@ -106,29 +106,29 @@ class PromotionSampleText(StrEnum):
     """
 
 
-UPSTREAM_REPOSITORY = Repository("an-upstream-owner", "a-project")
+UPSTREAM_REPOSITORY = Repository(owner="an-upstream-owner", name="a-project")
 """
 The upstream a scratch fork checkout's fork was made from.
 """
 
 
 OPEN_PULL_REQUEST = PullRequestReference(
-    UPSTREAM_REPOSITORY, StackPullRequestNumber.CHILD
+    repository=UPSTREAM_REPOSITORY, number=StackPullRequestNumber.CHILD
 )
 """
 A pull request the tests read back as open.
 """
 
 MERGED_PULL_REQUEST = PullRequestReference(
-    UPSTREAM_REPOSITORY, StackPullRequestNumber.PARENT
+    repository=UPSTREAM_REPOSITORY, number=StackPullRequestNumber.PARENT
 )
 """
 A pull request the tests read back as merged.
 """
 
 ELSEWHERE_PULL_REQUEST = PullRequestReference(
-    PullRequestHeadRepository.ANOTHER_CONTRIBUTORS_FORK.value,
-    StackPullRequestNumber.ON_ANOTHER_FORK,
+    repository=PullRequestHeadRepository.ANOTHER_CONTRIBUTORS_FORK.value,
+    number=StackPullRequestNumber.ON_ANOTHER_FORK,
 )
 """
 A pull request on a repository other than :data:`UPSTREAM_REPOSITORY`.

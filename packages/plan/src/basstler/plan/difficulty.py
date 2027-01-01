@@ -48,7 +48,7 @@ class ItemDifficulty(StrEnum):
     """
 
     @classmethod
-    def from_recommended_model(cls, recommended_model: ModelAlias) -> ItemDifficulty:
+    def from_recommended_model(cls, *, recommended_model: ModelAlias) -> ItemDifficulty:
         """
         :param recommended_model: The model an item recorded before items recorded a
             difficulty.
