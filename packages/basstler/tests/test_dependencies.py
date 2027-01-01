@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import tomllib
 
+from basstler.bash import LocatedProgram
 from basstler.locations import PackageLocation
 from basstler.package_map import Distribution, DistributionMetadata, Workspace
 from basstler.setup.dependencies import (
@@ -68,7 +69,7 @@ def test_an_installed_distribution_requires_what_its_metadata_and_its_siblings_l
     """
     git, core = (
         PackageLocation.SOURCE_TREE.value / "packages" / part / "pyproject.toml"
-        for part in ("git", "core")
+        for part in (LocatedProgram.GIT, "core")
     )
 
     assert installed_requirement_names(Distribution.GIT.value) == [

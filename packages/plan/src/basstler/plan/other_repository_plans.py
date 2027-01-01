@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from basstler.git.branch import Branch
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.github.login_lending import GitHubLoginLendingRunner
 from basstler.github.repository import GitHubAddress, Repository
 from basstler.plan.dependencies import PlanDirectory, RepositoryPlansReader
@@ -17,7 +18,7 @@ from basstler.personal_notes.access import NotesRepositoryAccess
 from basstler.plan.locations import OtherRepositoryNotesLocation
 from basstler.shell_configuration import FetchedBranchReference, PersonalNotesSetting
 from basstler.standard_streams import StandardStreamHandler
-from basstler.git.command_options import GitOption
+from basstler.git_option import GitOption
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
@@ -84,9 +85,9 @@ class NotesBranchPlansReader(RepositoryPlansReader):
         checkout = notes / OtherRepositoryNotesLocation.CLONE
         checkout.mkdir(parents=True, exist_ok=True)
         git = GitHubLoginLendingRunner(working_directory=checkout)
-        git.run("init", GitOption.QUIET)
+        git.run(GitSubcommand.INITIALIZE, GitOption.QUIET)
         fetched = git.attempt(
-            "fetch",
+            RemoteSubcommand.FETCH,
             GitOption.QUIET,
             GitOption.NO_TAGS,
             GitOption.LATEST_COMMIT_ONLY,

@@ -16,6 +16,7 @@ from basstler.plan_site.local_build import (
 )
 from basstler.plan_site.local_repositories import RepositorySelection
 from basstler.plan_site.local_server import LocalSiteServer
+from basstler.recommender.priority_policy import DefaultPriorityPolicy
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.site import SitePlan, SiteRepository, SiteSampleText
@@ -42,6 +43,7 @@ def test_the_local_build_renders_every_valid_plan_of_the_selected_repositories(
         SiteAddress(site_url=SiteSampleText.SITE_URL.value),
         RecordedPullRequestSource(),
         output,
+        priority_policy=DefaultPriorityPolicy.read_shipped(),
     )
 
     plan_page = output / str(SiteRepository.NOTES.value) / SitePlan.FIRST
@@ -69,6 +71,7 @@ def test_every_page_of_the_local_build_reads_github_through_the_server(
         address,
         RecordedPullRequestSource(),
         output,
+        priority_policy=DefaultPriorityPolicy.read_shipped(),
     )
 
     repository = output / str(SiteRepository.NOTES.value)

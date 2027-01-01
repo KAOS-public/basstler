@@ -9,12 +9,17 @@ import argparse
 import json
 import logging
 import shutil
-from dataclasses import asdict
+from dataclasses import asdict, replace
 
 import pytest
 
 from basstler.exceptions import UnresolvableReferenceError
 from basstler.exit_codes import StackExitCode
+from basstler.git.commit import GitCommit
+from basstler.git.revision import UnresolvedRevision
+from basstler.git_option import GitOption
+from basstler.git_reference import ReferenceNamespace
+from basstler.git_subcommand import GitSubcommand, RemoteAction
 from basstler.github.repository import Repository
 from basstler.stack.locations import StackStateLocation
 from basstler.maintenance.board import BoardExport
@@ -35,6 +40,7 @@ from basstler.maintenance.restack_steps import (
     BranchOutcome,
     RestackOutcome,
 )
+from basstler.pull_request_stack.restack import UnmovedLocalCopy
 from basstler.stack.checkout import ForkRefresh
 from basstler.stack.model import PullRequest, SkippedPullRequest, SkipReason, Stack
 from basstler.git.commands import GitCommandRunner, IntegrationStrategy
@@ -96,6 +102,35 @@ def test_the_report_serialises_every_command_s_outcome(fork_checkout: ForkChecko
     assert document["reparents"] == []
 
 
+def test_the_report_names_a_pushed_commit_by_its_hash(fork_checkout: ForkCheckout):
+    """
+    A scheduled run reads the commit as git prints it.
+    """
+    a_parent_and_child(fork_checkout)
+    fork_checkout.commit_on(
+        branch=StackBranch.PARENT,
+        name=fork_checkout.own_file(branch=StackBranch.PARENT),
+        content="the parent moved\n",
+    )
+    stack = a_stack(fork_checkout, the_board())
+    report = MaintenanceReport.from_pass(
+        stack=stack,
+        fast_forward_report=fast_forward(
+            make_configuration(), fork_checkout.git, client_seeing_a_public_upstream()
+        ),
+        restacked=restack(stack, fork_checkout.git, RecordingPullRequests()),
+    )
+
+    pushed = {
+        entry["branch"]: entry["pushed_commit"]
+        for entry in json.loads(report.to_json_text())["restacked"]
+    }
+
+    assert pushed[StackBranch.CHILD] == str(
+        fork_checkout.commit_on_the_fork(branch=StackBranch.CHILD)
+    )
+
+
 def test_a_refused_push_is_printed_with_the_address_git_named_alone(
     fork_checkout: ForkCheckout, capsys: pytest.CaptureFixture[str]
 ):
@@ -114,7 +149,9 @@ def test_a_refused_push_is_printed_with_the_address_git_named_alone(
         fork_checkout.fork_path / "hooks" / "pre-receive",
     )
     GitCommandRunner(working_directory=fork_checkout.fork_path).run(
-        "config", "refusal.message", f"refused by 'https://{token}@github.com'"
+        GitSubcommand.CONFIGURATION,
+        "refusal.message",
+        f"refused by 'https://{token}@github.com'",
     )
     stack = a_stack(fork_checkout, the_board())
 
@@ -186,7 +223,9 @@ def test_loading_the_stack_still_refreshes_the_fork_s_own_branches(
         content="moved\n",
     )
     fork_checkout.run_git(
-        "update-ref", f"refs/remotes/{RemoteName.ORIGIN}/{StackBranch.PARENT}", stale
+        GitSubcommand.UPDATE_REFERENCE,
+        f"{ReferenceNamespace.REMOTE_BRANCHES}/{RemoteName.ORIGIN}/{StackBranch.PARENT}",
+        str(stale),
     )
     board = BoardExport(
         pull_requests=tuple(
@@ -250,9 +289,9 @@ def test_loading_the_stack_fetches_a_base_no_open_pull_request_has_as_its_head(
         name=StackBranch.PARENT, start_point=StackBranch.LONG_LIVED_BASE
     )
     fork_checkout.run_git(
-        "update-ref",
-        "-d",
-        f"refs/remotes/{RemoteName.ORIGIN}/{StackBranch.LONG_LIVED_BASE}",
+        GitSubcommand.UPDATE_REFERENCE,
+        GitOption.DELETE_REFERENCE,
+        f"{ReferenceNamespace.REMOTE_BRANCHES}/{RemoteName.ORIGIN}/{StackBranch.LONG_LIVED_BASE}",
     )
     board = BoardExport(
         pull_requests=(
@@ -356,7 +395,10 @@ def test_comparing_against_a_reference_git_cannot_resolve_names_that_reference(
 
     with pytest.raises(UnresolvableReferenceError) as raised:
         fork_checkout.git.adds_only_merges(
-            missing, candidate=f"{RemoteName.ORIGIN}/{StackBranch.PARENT}"
+            UnresolvedRevision(expression=missing),
+            candidate=UnresolvedRevision(
+                expression=f"{RemoteName.ORIGIN}/{StackBranch.PARENT}"
+            ),
         )
 
     assert raised.value.reference == missing
@@ -468,7 +510,7 @@ def a_report(
             outcome=fast_forward_outcome,
             upstream_reference="upstream/main",
             fork_reference="origin/main",
-            commit="a-commit",
+            commit=GitCommit(object_hash="a-commit"),
         ),
         restacked=(
             BranchOutcome(
@@ -530,6 +572,27 @@ def test_a_branch_left_unpublished_is_never_reported_as_a_clean_pass(
     )
 
 
+def test_a_printed_restack_tells_of_a_local_copy_it_left(
+    capsys: pytest.CaptureFixture[str],
+):
+    """
+    The line of a published branch shows its commit, so the copy gets a line of its own.
+    """
+    report = a_report()
+    (pushed,) = report.restacked
+    copy = UnmovedLocalCopy(
+        reason="a reason", moving_command=(GitSubcommand.REBASE, pushed.branch)
+    )
+
+    replace(
+        report, restacked=(replace(pushed, unmoved_local_copy=copy),)
+    ).print_restack()
+
+    lines = capsys.readouterr().out.splitlines()
+    assert [line for line in lines if line.endswith(copy.explanation)] == lines[1:]
+    assert len(lines) == 2
+
+
 def test_every_status_names_itself_distinctly():
     """
     The name is derived from the member rather than written beside it, so a status
@@ -566,7 +629,9 @@ def test_a_non_zero_status_says_what_it_means_on_the_way_out(
     """
     A caller reading a bare number has to look it up; the executor already knows.
     """
-    fork_checkout.run_git("remote", "remove", RemoteName.UPSTREAM)
+    fork_checkout.run_git(
+        GitSubcommand.REMOTE, RemoteAction.REMOVE, RemoteName.UPSTREAM
+    )
 
     result = run_maintenance(fork_checkout, RestackCommand())
 

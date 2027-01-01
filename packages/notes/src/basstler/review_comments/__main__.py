@@ -3,7 +3,8 @@ Keep the clone's review threads, reviews and pull request comments in its person
 notes: by default, as a session-start hook, those of pull requests updated since the
 last collection that no resolve read since; or save and print one pull request's.
 
-Usage:
+Usage::
+
     "${BASSTLER_PYTHON}" -m basstler.review_comments
     "${BASSTLER_PYTHON}" -m basstler.review_comments save --pull-request <number>
 """

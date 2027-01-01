@@ -63,6 +63,17 @@ def test_a_repository_no_plan_site_lists_is_left_alone(
     assert (exit_code, capsys.readouterr().out) == (StackExitCode.SUCCESS, "")
 
 
+def test_a_clone_without_a_notes_remote_is_left_alone(
+    clone_without_origin: ForkCheckout, capsys: pytest.CaptureFixture[str]
+):
+    """
+    It has no notes, so no plan site lists it.
+    """
+    exit_code = refresh_site_workflow()
+
+    assert (exit_code, capsys.readouterr().out) == (StackExitCode.SUCCESS, "")
+
+
 # %% a source build older than the latest release
 
 

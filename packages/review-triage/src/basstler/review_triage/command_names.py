@@ -28,6 +28,11 @@ class ReviewTriageCommand(BasstlerCommand):
     """
     Mark a pull request's mechanical files viewed for the logged-in account.
     """
+    MARK_VIEWED_IN_REVIEWS = "mark-viewed-in-reviews"
+    """
+    Mark the mechanical files of every open pull request the logged-in account reviews
+    viewed.
+    """
     DECLARE = "declare"
     """
     Print the description comment declaring renames.
@@ -39,4 +44,9 @@ class ReviewTriageCommand(BasstlerCommand):
     SET_UP_MARK_VIEWED = "set-up-mark-viewed"
     """
     Set a repository's Actions up to mark files viewed, listing the steps left.
+    """
+    SPLIT_MECHANICAL = "split-mechanical"
+    """
+    Replace a pull request's commits with one making its mechanical changes and one
+    making every other change.
     """

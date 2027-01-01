@@ -63,6 +63,11 @@ class RecordedPullRequestSource(PullRequestSource):
     What each repository that is a fork was forked from.
     """
 
+    upstream_listings: dict[Repository, dict[str, int]] = field(default_factory=dict)
+    """
+    The upstream's open pull requests of each fork whose upstream is read, by branch.
+    """
+
     issues: dict[Repository, list[AuthoredIssue]] = field(default_factory=dict)
     """
     The open issues of each repository that has any.
@@ -100,6 +105,15 @@ class RecordedPullRequestSource(PullRequestSource):
         :meth:`PullRequestSource.fork_lineage_of`, answered from :attr:`fork_lineages`.
         """
         return self.fork_lineages.get(repository)
+
+    def upstream_pull_requests_of(
+        self, *, fork: Repository, lineage: ForkLineage
+    ) -> dict[str, int] | None:
+        """
+        :meth:`PullRequestSource.upstream_pull_requests_of`, answered from
+        :attr:`upstream_listings`.
+        """
+        return self.upstream_listings.get(fork)
 
     def open_issues(self, *, repository: Repository) -> list[AuthoredIssue]:
         """

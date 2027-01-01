@@ -22,6 +22,7 @@ from pathlib import Path
 
 import pytest
 
+from basstler.git_reference import ReferenceNamespace
 from basstler.github.basstler_project import BasstlerWorkflowInput
 from basstler.bash import Bash
 from basstler.class_property import classproperty
@@ -551,7 +552,7 @@ def test_the_shell_keeps_progress_notes_where_the_package_reads_them():
     "argument",
     [
         f"{FetchedBranchReference.PERSONAL_NOTES}:{SiteProjectLocation.PLAN_HUB.as_posix()}",
-        f"+refs/heads/{PersonalNotesSetting.BRANCH.default}:"
+        f"+{ReferenceNamespace.BRANCHES}/{PersonalNotesSetting.BRANCH.default}:"
         f"{FetchedBranchReference.PERSONAL_NOTES}",
     ],
 )

@@ -17,6 +17,8 @@ import yaml
 
 import basstler.plan.item_bootstrap
 from basstler.directory_tree import DirectoryTree
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.github.pull_request import NewPullRequest
 from basstler.github.repository import PullRequestReference
 from basstler.plan.item_bootstrap.exceptions import PullRequestRefusedError
@@ -45,6 +47,7 @@ from basstler.plan.size_limits import (
 
 from basstler_testing.constants.notes import ScratchBranch
 from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.constants.stack import RemoteName
 from basstler_testing.scratch_repository import ScratchRepository
 
 # %% the scenario
@@ -400,8 +403,10 @@ def publish_new_branch(repository: ScratchRepository) -> None:
 
     :param repository: The scratch repository to publish from.
     """
-    repository.run_git("checkout", "-b", NEW_BRANCH)
-    repository.run_git("push", "--quiet", "origin", NEW_BRANCH)
+    repository.run_git(GitSubcommand.CHECKOUT, GitOption.NEW_BRANCH, NEW_BRANCH)
+    repository.run_git(
+        RemoteSubcommand.PUSH, GitOption.QUIET, RemoteName.ORIGIN, NEW_BRANCH
+    )
 
 
 def entry_wrapping_across(unbreakable: str) -> str:

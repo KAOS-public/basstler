@@ -20,7 +20,13 @@ from basstler.code_modification.file_actions import (
     FileMove,
 )
 from basstler.code_modification.source_tree import SourceTree
+from basstler.git.commands import GitCommandRunner
+from basstler.git.commit_tree import CommitTree
 
+from basstler.git.revision import UnresolvedRevision
+from basstler.git_configuration import GitConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler_testing.constants.paths import RelocationTree
 from basstler_testing.executable_stubs import NEEDS_EXECUTABLE_BIT
 
@@ -171,3 +177,32 @@ def test_a_deleted_executable_is_created_executable_again(tmp_path):
     applied = FileDeletion(path=script, content=b"").apply(target=tree)
 
     assert applied.inverse.apply(target=applied.result).result == tree
+
+
+# %% reading a tree from a commit
+
+
+def test_a_tree_read_from_a_commit_is_the_tree_committed(before, tmp_path):
+    """
+    Every file comes back with its content, and an executable one as executable.
+    """
+    script = Path("run.sh")
+    committed = before.change_files(added={script: b"echo run\n"}, executable=(script,))
+    committed.write(root=tmp_path, previous=SourceTree(files={}))
+    git = GitCommandRunner(working_directory=tmp_path)
+    git.run(GitSubcommand.INITIALIZE, GitOption.QUIET)
+    git.run(GitSubcommand.ADD, GitOption.ALL_CHANGES)
+    git.run(GitSubcommand.UPDATE_INDEX, GitOption.MAKE_EXECUTABLE, script.as_posix())
+    git.run(
+        GitOption.CONFIGURATION,
+        f"{GitConfigurationKey.USER_NAME}=Test Author",
+        GitOption.CONFIGURATION,
+        f"{GitConfigurationKey.USER_EMAIL}=author@example.com",
+        GitSubcommand.COMMIT,
+        GitOption.QUIET,
+        GitOption.MESSAGE,
+        "Commit the tree",
+    )
+
+    tree = CommitTree(git=git, commit=git.commit_at(revision=UnresolvedRevision.head))
+    assert SourceTree.from_commit(tree=tree) == committed

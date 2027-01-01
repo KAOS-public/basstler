@@ -19,7 +19,11 @@ from basstler.class_property import classproperty
 from basstler.github.constants import MergeableState
 from basstler.github.issue import AuthoredIssue
 from basstler.github.pull_request_state import PullRequestRecord
-from basstler.github.repository import HasRepository, Repository
+from basstler.github.repository import (
+    HasRepository,
+    PullRequestReference,
+    Repository,
+)
 from basstler.github.stack_configuration import (
     CommittedStackConfiguration,
     StackSetting,
@@ -33,6 +37,60 @@ from basstler.plan.structure import Item, Plan
 from basstler.plan.work_classification import WorkKind
 from basstler.recommender.exceptions import ItemLacksRankingKey, ItemServesNoFocusArea
 from basstler.recommender.priority_policy import PriorityPolicy, SizeBucket
+
+# %% what the owner does next
+
+
+class OwnerStep(StrEnum):
+    """
+    What a task asks of its owner, in at most three words.
+    """
+
+    RESOLVE_CONFLICTS = "resolve conflicts"
+    """
+    The pull request conflicts with its base.
+    """
+
+    FIX_CHECKS = "fix checks"
+    """
+    A check on the pull request failed.
+    """
+
+    ANSWER_REVIEW = "answer review"
+    """
+    A review thread is unresolved.
+    """
+
+    CONTRIBUTE = "contribute it"
+    """
+    The pull request can be opened on the upstream.
+    """
+
+    REVIEW_DRAFT = "review it"
+    """
+    The owner has not reviewed the draft yet.
+    """
+
+    TEST_AND_MERGE = "test and merge"
+    """
+    Only merging is left, and no check tested the pull request.
+    """
+
+    MERGE = "merge it"
+    """
+    Only merging is left.
+    """
+
+    START_ITEM = "start it"
+    """
+    The plan item is not started.
+    """
+
+    TAKE_ISSUE = "take the issue"
+    """
+    Nobody works on the issue yet.
+    """
+
 
 # %% an open pull request's stage
 
@@ -54,6 +112,13 @@ class PullRequestStage(SpecificityRankedAlternative, ABC):
 
     @classproperty
     @abstractmethod
+    def owner_step(cls) -> OwnerStep:
+        """
+        :attr:`owner_action` in a few words.
+        """
+
+    @classproperty
+    @abstractmethod
     def outranked_stage(cls) -> type[PullRequestStage] | None:
         """
         The stage this one is due right before, ``None`` for the stage due last.
@@ -71,6 +136,13 @@ class PullRequestStage(SpecificityRankedAlternative, ABC):
     def takes_no_effort(cls) -> bool:
         """
         Whether the owner's action is one click that changes no code.
+        """
+        return False
+
+    @classproperty
+    def opens_upstream_pull_request(cls) -> bool:
+        """
+        Whether the owner's action is opening the pull request on the upstream.
         """
         return False
 
@@ -130,6 +202,10 @@ class ReadyToMerge(NothingHoldsMerge):
         return "merge it"
 
     @classproperty
+    def owner_step(cls) -> OwnerStep:
+        return OwnerStep.MERGE
+
+    @classproperty
     def outranked_stage(cls) -> type[PullRequestStage] | None:
         return None
 
@@ -156,6 +232,10 @@ class ReadyButUntested(NothingHoldsMerge):
         return "test it yourself and merge it, as no check tested it"
 
     @classproperty
+    def owner_step(cls) -> OwnerStep:
+        return OwnerStep.TEST_AND_MERGE
+
+    @classproperty
     def outranked_stage(cls) -> type[PullRequestStage] | None:
         return ReadyToMerge
 
@@ -171,6 +251,49 @@ class ReadyButUntested(NothingHoldsMerge):
         )
 
 
+class ReadyToPromote(PullRequestStage):
+    """
+    The pull request of a fork can be opened on the upstream, which lists none for it,
+    with its reviewers read and no check running.
+    """
+
+    @classproperty
+    def owner_action(cls) -> str:
+        return "contribute it upstream"
+
+    @classproperty
+    def owner_step(cls) -> OwnerStep:
+        return OwnerStep.CONTRIBUTE
+
+    @classproperty
+    def opens_upstream_pull_request(cls) -> bool:
+        """
+        :attr:`PullRequestStage.opens_upstream_pull_request`: that is the action.
+        """
+        return True
+
+    @classproperty
+    def outranked_stage(cls) -> type[PullRequestStage] | None:
+        return ReadyButUntested
+
+    @classproperty
+    def takes_no_effort(cls) -> bool:
+        """
+        :attr:`PullRequestStage.takes_no_effort`: opening the prefilled form takes none.
+        """
+        return True
+
+    @classmethod
+    def is_due_on(cls, *, record: PullRequestRecord) -> bool:
+        return (
+            record.is_promotable
+            and record.is_under_review_upstream is False
+            and record.check_state is not None
+            and not record.check_state.is_running
+            and record.requested_reviewers is not None
+        )
+
+
 class DraftToReview(PullRequestStage):
     """
     The pull request is a draft, which it stays until its author has reviewed it.
@@ -181,8 +304,12 @@ class DraftToReview(PullRequestStage):
         return "review it yourself and mark it ready"
 
     @classproperty
+    def owner_step(cls) -> OwnerStep:
+        return OwnerStep.REVIEW_DRAFT
+
+    @classproperty
     def outranked_stage(cls) -> type[PullRequestStage] | None:
-        return ReadyButUntested
+        return ReadyToPromote
 
     @classmethod
     def is_due_on(cls, *, record: PullRequestRecord) -> bool:
@@ -197,6 +324,10 @@ class ThreadsUnresolved(PullRequestStage):
     @classproperty
     def owner_action(cls) -> str:
         return "answer its unresolved review threads"
+
+    @classproperty
+    def owner_step(cls) -> OwnerStep:
+        return OwnerStep.ANSWER_REVIEW
 
     @classproperty
     def outranked_stage(cls) -> type[PullRequestStage] | None:
@@ -217,6 +348,10 @@ class ChecksFailed(PullRequestStage):
         return "fix its failing checks"
 
     @classproperty
+    def owner_step(cls) -> OwnerStep:
+        return OwnerStep.FIX_CHECKS
+
+    @classproperty
     def outranked_stage(cls) -> type[PullRequestStage] | None:
         return ThreadsUnresolved
 
@@ -233,6 +368,10 @@ class ConflictsWithBase(PullRequestStage):
     @classproperty
     def owner_action(cls) -> str:
         return "resolve its conflicts with its base"
+
+    @classproperty
+    def owner_step(cls) -> OwnerStep:
+        return OwnerStep.RESOLVE_CONFLICTS
 
     @classproperty
     def outranked_stage(cls) -> type[PullRequestStage] | None:
@@ -267,6 +406,13 @@ class WorkTask(HasRepository, HyphenatedClassName, ABC):
     How many of them cannot start yet, and can once the task's work lands.
     """
 
+    base_pull_requests: frozenset[PullRequestReference] = field(
+        default=frozenset(), kw_only=True
+    )
+    """
+    Each open pull request the task's own is stacked on, directly or through others.
+    """
+
     @classproperty
     def source_name(cls) -> str:
         """
@@ -296,11 +442,25 @@ class WorkTask(HasRepository, HyphenatedClassName, ABC):
         return False
 
     @property
-    def pull_request_url(self) -> str | None:
+    def pull_request(self) -> PullRequestReference | None:
         """
-        The page of the open pull request holding the task's work, ``None`` without one.
+        The open pull request holding the task's work, ``None`` without one.
         """
         return None
+
+    @property
+    def pull_request_url(self) -> str | None:
+        """
+        The page of :attr:`pull_request`, ``None`` without one.
+        """
+        return None if self.pull_request is None else self.pull_request.url
+
+    @property
+    def opens_upstream_pull_request(self) -> bool:
+        """
+        Whether the task is opening its pull request on the upstream.
+        """
+        return False
 
     @property
     @abstractmethod
@@ -328,6 +488,13 @@ class WorkTask(HasRepository, HyphenatedClassName, ABC):
     def actionable_because(self) -> str:
         """
         Why the owner can act on the task now.
+        """
+
+    @property
+    @abstractmethod
+    def owner_step(self) -> OwnerStep:
+        """
+        What the owner does next, in a few words.
         """
 
     @abstractmethod
@@ -439,15 +606,8 @@ class PlanItemTask(WorkTask, ABC):
         """
         if self.size_bucket_in(policy=policy) is not None:
             return ()
-        estimate = self.item.size_estimate
-        if estimate is not None:
-            return (
-                UnknownManifestValue(
-                    key=ManifestKey.SIZE,
-                    value=estimate,
-                    item_identifier=self.item.identifier,
-                ),
-            )
+        if self.item.size_estimate is not None:
+            return policy.unknown_size_of_item(item=self.item)
         return (
             ItemLacksRankingKey(
                 item_identifier=self.item.identifier,
@@ -470,6 +630,10 @@ class StartableItemTask(PlanItemTask):
     @property
     def actionable_because(self) -> str:
         return "not started, and everything it depends on is ready to build on"
+
+    @property
+    def owner_step(self) -> OwnerStep:
+        return OwnerStep.START_ITEM
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -503,11 +667,18 @@ class PullRequestStageTask(PlanItemTask):
         return bool(self.item.pull_request_record.review_count)
 
     @property
-    def pull_request_url(self) -> str | None:
+    def pull_request(self) -> PullRequestReference:
         """
-        :attr:`WorkTask.pull_request_url`: the item's pull request.
+        :attr:`WorkTask.pull_request`: the item's pull request.
         """
-        return self.item.pull_request_reference.url
+        return self.item.pull_request_reference
+
+    @property
+    def opens_upstream_pull_request(self) -> bool:
+        """
+        :meth:`WorkTask.opens_upstream_pull_request`, which the stage decides.
+        """
+        return self.stage.opens_upstream_pull_request
 
     @property
     def actionable_because(self) -> str:
@@ -515,6 +686,10 @@ class PullRequestStageTask(PlanItemTask):
             f"pull request #{self.item.pull_request_number} needs you to "
             f"{self.stage.owner_action}"
         )
+
+    @property
+    def owner_step(self) -> OwnerStep:
+        return self.stage.owner_step
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -547,6 +722,10 @@ class IssueTask(WorkTask):
             f"issue #{self.issue.number}, opened by {self.issue.author.login}, is "
             f"{assigned}"
         )
+
+    @property
+    def owner_step(self) -> OwnerStep:
+        return OwnerStep.TAKE_ISSUE
 
     def size_bucket_in(self, *, policy: PriorityPolicy) -> SizeBucket | None:
         return None
@@ -623,10 +802,7 @@ class WaitingReason(StrEnum):
         :param record: An open pull request at no :class:`PullRequestStage`.
         :return: What it waits on.
         """
-        if record.check_state in (
-            CombinedCheckState.PENDING,
-            CombinedCheckState.EXPECTED,
-        ):
+        if record.check_state is not None and record.check_state.is_running:
             return cls.CHECKS_RUNNING
         if (
             record.merges_into_default_branch is False
@@ -635,6 +811,7 @@ class WaitingReason(StrEnum):
             return cls.STACKED
         if (
             record.is_under_review_upstream is None
+            and not record.requested_reviewers
             and PullRequestStage.most_applicable(
                 record=replace(record, is_listed_upstream=False)
             )

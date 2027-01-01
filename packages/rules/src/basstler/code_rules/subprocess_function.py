@@ -6,6 +6,7 @@ output share.
 from __future__ import annotations
 
 import subprocess
+from dataclasses import dataclass
 
 from libcst import matchers
 
@@ -16,6 +17,7 @@ from basstler.code_modification.references import ReferenceTo
 # %% the pattern
 
 
+@dataclass(frozen=True, kw_only=True)
 class SubprocessFunction(CodePattern):
     """
     A function of :mod:`subprocess`, whichever way the file imports it, the module

@@ -3,7 +3,8 @@ Print where on the personal-notes branch this session's git identity is recorded
 owner's at :attr:`ProjectLocation.GIT_IDENTITY`, a collaborator's under
 :attr:`PersonalNotesProjectLocation.CONTRIBUTOR_GIT_IDENTITIES`, named by their login.
 
-Usage:
+Usage::
+
     "${BASSTLER_PYTHON}" -m basstler.personal_notes.git_identity
 """
 
@@ -18,8 +19,10 @@ from tempfile import TemporaryDirectory
 from cyclopts import App
 
 from basstler.exit_codes import StackExitCode
-from basstler.git.command_options import GitOption
+from basstler.git_configuration import GitConfigurationKey
+from basstler.git_option import GitOption
 from basstler.git.commands import GitCommandRunner
+from basstler.git_subcommand import GitLogicalVariable, GitSubcommand
 from basstler.github.client import GitHubAttemptClient, GitHubPath, GitHubRestClient
 from basstler.github.pull_request_record import AccountField
 from basstler.github.repository import Repository
@@ -69,7 +72,7 @@ class CommitAuthor:
         :return: Who the commit would be authored by, whatever sets it, ``None`` where
             git cannot tell.
         """
-        author = git.attempt("var", "GIT_AUTHOR_IDENT")
+        author = git.attempt(GitSubcommand.VARIABLE, GitLogicalVariable.AUTHOR_IDENTITY)
         if not author.succeeded:
             return None
         # The line ends in when the commit would be made, after the address.
@@ -92,9 +95,16 @@ class CommitAuthor:
             TextFile(path=file).write(text=f"{configuration}\n")
             settings = [
                 git.attempt(
-                    "config", GitOption.FILE, file.as_posix(), GitOption.GET, key
+                    GitSubcommand.CONFIGURATION,
+                    GitOption.FILE,
+                    file.as_posix(),
+                    GitOption.GET,
+                    key,
                 )
-                for key in ("user.name", "user.email")
+                for key in (
+                    GitConfigurationKey.USER_NAME,
+                    GitConfigurationKey.USER_EMAIL,
+                )
             ]
         for setting in settings:
             if setting.exit_status != UNSET_KEY_STATUS:

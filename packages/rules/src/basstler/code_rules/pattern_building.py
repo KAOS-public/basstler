@@ -84,6 +84,7 @@ class PatternFunction(StrEnum):
 # %% the checker
 
 
+@dataclass(frozen=True, kw_only=True)
 class PatternTextCall(CodePattern):
     """
     A call of a :class:`PatternFunction`, whichever way the file imports :mod:`re`.

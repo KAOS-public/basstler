@@ -38,6 +38,7 @@ class ForkParent:
     """
 
 
+@dataclass(frozen=True, kw_only=True)
 class ForkParentForm(WireForm[ForkParent], ObjectReader):
     """
     A fork's parent, written as the repository resource that names it.

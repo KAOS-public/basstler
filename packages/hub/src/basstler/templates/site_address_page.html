@@ -1,0 +1,17 @@
+{% extends "site_layout.html" %}
+{% from "site_parts.html" import site_logo with context %}
+{% block title %}{{ self.page_name() }}{% endblock %}
+{% block page_class %}page-narrow{% endblock %}
+{% block content %}
+  <header class="masthead">
+    <p class="crumbs"><a href="{{ hub_url }}">All repositories</a> › {% block page_name %}{% endblock %}</p>
+    {{ site_logo() }}<p class="eyebrow">Plan Hub</p>
+    <h1>{{ self.page_name() }}</h1>
+  </header>
+
+  <p class="empty" {{ address_page_attribute.NOTHING_TO_SHOW }}>{% block nothing_to_show %}{% endblock %}</p>
+  <div {{ address_page_attribute.PLACE }}></div>
+  <template {{ address_page_attribute.PLACE_TEMPLATE }}>
+    {% block place %}{% endblock %}
+  </template>
+{% endblock %}

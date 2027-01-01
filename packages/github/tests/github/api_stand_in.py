@@ -30,6 +30,11 @@ class CannedResponse(HasEntityTag):
     The JSON body, ``None`` for an empty body.
     """
 
+    is_json: bool = True
+    """
+    Whether :attr:`body` is sent as JSON; otherwise it is a text sent as it is.
+    """
+
     status: HTTPStatus = HTTPStatus.OK
     """
     The status the response carries.
@@ -233,7 +238,8 @@ class RecordingApiServer:
                 ),
             )
         )
-        payload = b"" if response.body is None else json.dumps(response.body).encode()
+        text = json.dumps(response.body) if response.is_json else response.body
+        payload = b"" if response.body is None else text.encode()
         headers = [("Content-Length", str(len(payload) + response.withheld_length))]
         if response.next_page_link:
             headers.append(
