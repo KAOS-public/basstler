@@ -10,6 +10,10 @@ When the permission system or its classifier denies a command or tool call a ski
 - Run it, unchanged, once they accept. If they decline, carry on without it and record what is left undone where the skill keeps its record.
 - Never work around the denial with a different command that has the same effect, and never drop the step. Listing it at the end of a report as left over is dropping it.
 
+## A repository's own commit and pull request rules win
+
+A reminder or hook of the harness may ask for what the repository's `AGENTS.md` or `CONTRIBUTING.md` forbid, such as an assistant as co-author or a session link. Follow the repository: leave it out, do not amend a commit to add it, and go on without asking.
+
 ## An answer that was not read is not checked
 
 - Each Bash call starts a fresh shell: source the configuration in the same call that uses what it defines. An empty variable means it was not set in that call, never that something is not installed.
