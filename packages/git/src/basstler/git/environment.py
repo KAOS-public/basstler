@@ -95,6 +95,37 @@ class GitVariable(EnvironmentVariable):
     Where git copies the pack it receives from a remote to.
     """
 
+    TERMINAL_PROMPT = "GIT_TERMINAL_PROMPT"
+    """
+    Set to ``0`` to have git fail instead of asking in the terminal.
+    """
+
+    ASKPASS = "GIT_ASKPASS"
+    """
+    The program git asks for a user name or a password with, none at all when empty.
+    """
+
+    SSH_COMMAND = "GIT_SSH_COMMAND"
+    """
+    The shell command git connects over ssh with, before ``core.sshCommand`` and
+    :attr:`SSH_PROGRAM`.
+    """
+
+    SSH_PROGRAM = "GIT_SSH"
+    """
+    The program git connects over ssh with, given no option of the user's.
+    """
+
+    SSH_ASKPASS_USE = "SSH_ASKPASS_REQUIRE"
+    """
+    Set to ``never`` to have ssh open no window asking for a passphrase.
+    """
+
+    CREDENTIAL_MANAGER_QUESTIONS = "GCM_INTERACTIVE"
+    """
+    Set to ``never`` to have Git Credential Manager open no window to log in with.
+    """
+
 
 class GitBasstlerVariable(BasstlerShellVariable):
     """

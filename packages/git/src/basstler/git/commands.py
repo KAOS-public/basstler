@@ -15,18 +15,19 @@ from collections.abc import Collection, Mapping
 from dataclasses import dataclass, replace
 from datetime import timedelta
 from enum import IntEnum, StrEnum
+from functools import cached_property
 from pathlib import Path, PurePath, PurePosixPath
 from typing import IO, Self
 
-from basstler.credential_redaction import CredentialRedaction
 from basstler.class_property import classproperty
+from basstler.credential_redaction import CredentialRedaction
 from basstler.environment import GitCheckoutVariable
-from basstler.git.environment import GitBasstlerVariable, GitVariable
 from basstler.exceptions import ExternalCallFailed, UnresolvableReferenceError
 from basstler.exit_codes import CommandFailure, ExitCode, StackExitCode
 from basstler.git.command_options import GitCommandSetting, GitOption
 from basstler.git.command_output import CommandOutputFile
 from basstler.git.commit import GitCommit
+from basstler.git.environment import GitBasstlerVariable, GitVariable
 from basstler.git.exceptions import SettingKeyWithEqualsSign
 from basstler.git.locations import (
     CommitScratchFile,
@@ -39,6 +40,7 @@ from basstler.git.remote_traffic import (
     PipedRemoteTraffic,
     RemoteTraffic,
 )
+from basstler.git.unattended_ssh import UnattendedSSH
 from basstler.interruption import InterruptibleThreads
 from basstler.locations import RepositoryStateFile
 from basstler.network_timeout import NETWORK_TIMEOUT
@@ -503,6 +505,12 @@ class GitCommandRunner:
     The settings in force for every command, taking precedence over the configuration.
     """
 
+    is_attended: bool = True
+    """
+    Whether somebody is there to answer what git or a program it starts asks; where
+    nobody is, a command lacking a user name or a password fails at once and says so.
+    """
+
     @classmethod
     def build_with_network_timeout(cls, *, working_directory: Path) -> Self:
         """
@@ -626,6 +634,23 @@ class GitCommandRunner:
             variables.pop(GitCheckoutVariable.INDEX_FILE, None)
         return variables
 
+    @cached_property
+    def _unattended_environment(self) -> dict[str, str]:
+        """
+        What keeps git, ssh and Git Credential Manager from asking anything.
+        """
+        attended = replace(self, is_attended=True)
+        ssh = UnattendedSSH(
+            configured_command=attended.attempt("config", "core.sshCommand").output
+        )
+        return {
+            GitVariable.TERMINAL_PROMPT: "0",
+            GitVariable.ASKPASS: "",
+            GitVariable.SSH_ASKPASS_USE: "never",
+            GitVariable.CREDENTIAL_MANAGER_QUESTIONS: "never",
+            **ssh.variables(environment=os.environ),
+        }
+
     def _start(
         self,
         *arguments: str,
@@ -645,7 +670,11 @@ class GitCommandRunner:
         :param has_own_session: Whether it can be stopped with every process it starts.
         :return: The running command.
         """
-        variables = {**self._inherited_environment(arguments=arguments), **environment}
+        variables = {
+            **self._inherited_environment(arguments=arguments),
+            **({} if self.is_attended else self._unattended_environment),
+            **environment,
+        }
         for setting in self.settings:
             variables |= setting.variables(environment=variables)
         return subprocess.Popen(
