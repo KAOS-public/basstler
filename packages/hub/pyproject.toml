@@ -63,6 +63,7 @@ packages = ["src/basstler"]
 paths = [
     ".claude/basstler",
     ".github/workflows",
+    "assets/phone-widget",
     "node_modules",
     "plugin/hooks",
     "plugin/skills",

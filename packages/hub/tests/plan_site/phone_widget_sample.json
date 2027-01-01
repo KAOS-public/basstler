@@ -1,0 +1,56 @@
+{
+  "at": "2026-05-04T05:30:00Z",
+  "tasks": [
+    {
+      "title": "Teach the kite to read the wind before it leaves the hand of the child who holds it",
+      "place": "the_very_long_kite_workshop_repository",
+      "time": "resolve conflicts",
+      "actions": [
+        { "label": "Resolve", "url": "https://example.github.io/plan-site/meadow/kites/#item-wind" }
+      ]
+    },
+    {
+      "title": "Paint the lighthouse door",
+      "place": "harbour",
+      "time": "review it",
+      "actions": [
+        { "label": "Resume", "url": "https://example.github.io/plan-site/meadow/harbour/#item-door" }
+      ]
+    },
+    {
+      "title": "Bug: every umbrella in the cloakroom answers to the same name",
+      "place": "umbrella-cloakroom",
+      "time": "start it",
+      "actions": [
+        { "label": "Start now", "url": "https://example.github.io/plan-site/meadow/coats/#item-names" }
+      ]
+    },
+    {
+      "title": "Count the teaspoons again, and put the eleventh one back where it was found",
+      "place": "tea_house",
+      "time": "answer review",
+      "actions": [
+        { "label": "Resume", "url": "https://example.github.io/plan-site/meadow/tea/#item-spoons" }
+      ]
+    },
+    {
+      "title": "Ask the snail for directions",
+      "place": "garden",
+      "time": "start it",
+      "actions": [
+        { "label": "Open", "url": "https://example.github.io/plan-site/#recommended" }
+      ]
+    }
+  ],
+  "waiting": 7,
+  "more": { "label": "See all", "url": "https://example.github.io/plan-site/#recommended" },
+  "home": { "url": "https://example.github.io/plan-site/#recommended" },
+  "insight": {
+    "big": "3",
+    "text": "ready to merge",
+    "tip": "Hang the lanterns along the pier before the evening",
+    "actions": [
+      { "label": "Merge", "url": "https://example.github.io/plan-site/meadow/harbour/#item-lanterns" }
+    ]
+  }
+}

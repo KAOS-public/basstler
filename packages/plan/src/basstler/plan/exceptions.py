@@ -11,6 +11,7 @@ from pathlib import Path, PurePath
 from typing import TYPE_CHECKING, Any
 
 from krrood.exceptions import DataclassException
+from krrood.patterns.mixin import Mixin
 from krrood.patterns.specificity_ranking import SpecificityRule
 
 from basstler.class_property import classproperty
@@ -1454,4 +1455,85 @@ class PlanStillNamedError(DataclassException, ValueError):
         return (
             "Drop those dependencies, or remove the plans holding them together with "
             "it."
+        )
+
+
+# %% model scale tables
+
+
+@dataclass(kw_only=True)
+class HasOwnScaleName(Mixin):
+    """
+    Adds the name a setting picks a person's own scale by.
+    """
+
+    own_scale_name: str
+    """
+    The value of ``scale`` that stands beside a table.
+    """
+
+
+@dataclass(kw_only=True)
+class ChoicesWithoutValueError(DataclassException, ValueError):
+    """
+    Raised when a scale setting writes ``choices`` without a table.
+    """
+
+    def error_message(self) -> str:
+        return "choices has no value: write the table under it"
+
+    def suggest_correction(self) -> str:
+        return ""
+
+
+@dataclass(kw_only=True)
+class DifficultyWithoutChoiceError(DataclassException, ValueError):
+    """
+    Raised when a person's own model table leaves a difficulty out.
+    """
+
+    difficulties: tuple[ItemDifficulty, ...]
+    """
+    Every difficulty the table has no model and effort for.
+    """
+
+    def error_message(self) -> str:
+        return f"no model and effort for: {', '.join(self.difficulties)}"
+
+    def suggest_correction(self) -> str:
+        return ""
+
+
+@dataclass(kw_only=True)
+class ChoicesNotMatchingScaleError(HasOwnScaleName, DataclassException, ValueError):
+    """
+    Raised when a scale setting gives a table beside a named scale, or picks its own
+    scale without giving one.
+    """
+
+    def error_message(self) -> str:
+        return f"choices must be given exactly when scale is {self.own_scale_name}"
+
+    def suggest_correction(self) -> str:
+        return ""
+
+
+@dataclass(kw_only=True)
+class ModelScaleTableMissingError(HasOwnScaleName, DataclassException, ValueError):
+    """
+    Raised when a file given as a person's own model table holds no table.
+    """
+
+    table_file: Path
+    """
+    The file that was given.
+    """
+
+    def error_message(self) -> str:
+        return f"{self.table_file} holds no table of your own"
+
+    def suggest_correction(self) -> str:
+        return (
+            f"Write `scale: {self.own_scale_name}` and, under `choices:`, a `model` "
+            "and an `effort` for every difficulty."
         )

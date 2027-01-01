@@ -30,7 +30,7 @@ If the item's branch already exists, build on it.
 ## 2. Resolve the mode
 
 Follow [`execution-modes.md`](../plan-item-mode/execution-modes.md) with
-`--skill kickoff`, passing `--requested <mode>` only when the invocation named one.
+`--skill kickoff`.
 
 ## 3. Draft the plan
 
