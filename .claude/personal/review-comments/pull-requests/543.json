@@ -1,13 +1,13 @@
 {
   "number": 543,
-  "read_at": "2027-01-01T09:03:06.426761Z",
+  "read_at": "2027-01-01T09:46:03.277471Z",
   "threads": {
     "5115657538": {
       "id": "5115657538",
       "isResolved": false,
-      "isOutdated": false,
+      "isOutdated": true,
       "path": "packages/rules/src/basstler/code_rules/environment_variable_setting.py",
-      "line": 75,
+      "line": null,
       "comments": [
         {
           "databaseId": 5115657538,
@@ -36,9 +36,9 @@
     "5115660588": {
       "id": "5115660588",
       "isResolved": false,
-      "isOutdated": false,
+      "isOutdated": true,
       "path": "packages/rules/src/basstler/code_rules/environment_variable_setting.py",
-      "line": 94,
+      "line": null,
       "comments": [
         {
           "databaseId": 5115660588,
@@ -69,7 +69,7 @@
       "isResolved": false,
       "isOutdated": false,
       "path": "packages/rules/src/basstler/code_rules/environment_variable_setting.py",
-      "line": 114,
+      "line": 72,
       "comments": [
         {
           "databaseId": 5115664945,
