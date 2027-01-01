@@ -22,17 +22,17 @@ items:
 - id: widget-program
   title: The phone widget's program, reading the small file of any plan site
   track: widget
-  status: not started
+  status: in progress
+  branch: claude/phone-widget-program
   difficulty: intricate
   kind: feature
   size: XL
   depends_on: []
-  notes: Next, as of 1 January 2027. Start from the owner's own widget once an insight's button
-    shows only with what it is for, and a task without a row is named under the rows or not at all;
-    leave out its data, prompt and addresses. It shows no weekly points, so it needs only the robot
-    pictures without the moods of the week; give them a place on main. The branch
-    experiment/work-recommender-widget-art stays, as the owner's widget reads it. Split into
-    several pull requests.
+  notes: Built and committed as c77e17229 on claude/phone-widget-program, in a container and not
+    yet pushed. Next are a judging by a fresh agent, the affected suites and two pull requests, the
+    robot's pictures in assets/phone-widget first and the widget with its tests second. Merge only
+    when judged and green. The branch experiment/work-recommender-widget-art stays, as the owner's
+    widget reads it.
 - id: phone-widget-skill
   title: A skill that makes a user's own private widget from their plan site
   track: widget
