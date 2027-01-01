@@ -38,6 +38,60 @@ from basstler.plan.work_classification import WorkKind
 from basstler.recommender.exceptions import ItemLacksRankingKey, ItemServesNoFocusArea
 from basstler.recommender.priority_policy import PriorityPolicy, SizeBucket
 
+# %% what the owner does next
+
+
+class OwnerStep(StrEnum):
+    """
+    What a task asks of its owner, in at most three words.
+    """
+
+    RESOLVE_CONFLICTS = "resolve conflicts"
+    """
+    The pull request conflicts with its base.
+    """
+
+    FIX_CHECKS = "fix checks"
+    """
+    A check on the pull request failed.
+    """
+
+    ANSWER_REVIEW = "answer review"
+    """
+    A review thread is unresolved.
+    """
+
+    CONTRIBUTE = "contribute it"
+    """
+    The pull request can be opened on the upstream.
+    """
+
+    REVIEW_DRAFT = "review it"
+    """
+    The owner has not reviewed the draft yet.
+    """
+
+    TEST_AND_MERGE = "test and merge"
+    """
+    Only merging is left, and no check tested the pull request.
+    """
+
+    MERGE = "merge it"
+    """
+    Only merging is left.
+    """
+
+    START_ITEM = "start it"
+    """
+    The plan item is not started.
+    """
+
+    TAKE_ISSUE = "take the issue"
+    """
+    Nobody works on the issue yet.
+    """
+
+
 # %% an open pull request's stage
 
 
@@ -54,6 +108,13 @@ class PullRequestStage(SpecificityRankedAlternative, ABC):
     def owner_action(cls) -> str:
         """
         What the owner does at the stage, completing "needs you to".
+        """
+
+    @classproperty
+    @abstractmethod
+    def owner_step(cls) -> OwnerStep:
+        """
+        :attr:`owner_action` in a few words.
         """
 
     @classproperty
@@ -141,6 +202,10 @@ class ReadyToMerge(NothingHoldsMerge):
         return "merge it"
 
     @classproperty
+    def owner_step(cls) -> OwnerStep:
+        return OwnerStep.MERGE
+
+    @classproperty
     def outranked_stage(cls) -> type[PullRequestStage] | None:
         return None
 
@@ -167,6 +232,10 @@ class ReadyButUntested(NothingHoldsMerge):
         return "test it yourself and merge it, as no check tested it"
 
     @classproperty
+    def owner_step(cls) -> OwnerStep:
+        return OwnerStep.TEST_AND_MERGE
+
+    @classproperty
     def outranked_stage(cls) -> type[PullRequestStage] | None:
         return ReadyToMerge
 
@@ -191,6 +260,10 @@ class ReadyToPromote(PullRequestStage):
     @classproperty
     def owner_action(cls) -> str:
         return "contribute it upstream"
+
+    @classproperty
+    def owner_step(cls) -> OwnerStep:
+        return OwnerStep.CONTRIBUTE
 
     @classproperty
     def opens_upstream_pull_request(cls) -> bool:
@@ -231,6 +304,10 @@ class DraftToReview(PullRequestStage):
         return "review it yourself and mark it ready"
 
     @classproperty
+    def owner_step(cls) -> OwnerStep:
+        return OwnerStep.REVIEW_DRAFT
+
+    @classproperty
     def outranked_stage(cls) -> type[PullRequestStage] | None:
         return ReadyToPromote
 
@@ -247,6 +324,10 @@ class ThreadsUnresolved(PullRequestStage):
     @classproperty
     def owner_action(cls) -> str:
         return "answer its unresolved review threads"
+
+    @classproperty
+    def owner_step(cls) -> OwnerStep:
+        return OwnerStep.ANSWER_REVIEW
 
     @classproperty
     def outranked_stage(cls) -> type[PullRequestStage] | None:
@@ -267,6 +348,10 @@ class ChecksFailed(PullRequestStage):
         return "fix its failing checks"
 
     @classproperty
+    def owner_step(cls) -> OwnerStep:
+        return OwnerStep.FIX_CHECKS
+
+    @classproperty
     def outranked_stage(cls) -> type[PullRequestStage] | None:
         return ThreadsUnresolved
 
@@ -283,6 +368,10 @@ class ConflictsWithBase(PullRequestStage):
     @classproperty
     def owner_action(cls) -> str:
         return "resolve its conflicts with its base"
+
+    @classproperty
+    def owner_step(cls) -> OwnerStep:
+        return OwnerStep.RESOLVE_CONFLICTS
 
     @classproperty
     def outranked_stage(cls) -> type[PullRequestStage] | None:
@@ -399,6 +488,13 @@ class WorkTask(HasRepository, HyphenatedClassName, ABC):
     def actionable_because(self) -> str:
         """
         Why the owner can act on the task now.
+        """
+
+    @property
+    @abstractmethod
+    def owner_step(self) -> OwnerStep:
+        """
+        What the owner does next, in a few words.
         """
 
     @abstractmethod
@@ -535,6 +631,10 @@ class StartableItemTask(PlanItemTask):
     def actionable_because(self) -> str:
         return "not started, and everything it depends on is ready to build on"
 
+    @property
+    def owner_step(self) -> OwnerStep:
+        return OwnerStep.START_ITEM
+
 
 @dataclass(frozen=True, kw_only=True)
 class PullRequestStageTask(PlanItemTask):
@@ -587,6 +687,10 @@ class PullRequestStageTask(PlanItemTask):
             f"{self.stage.owner_action}"
         )
 
+    @property
+    def owner_step(self) -> OwnerStep:
+        return self.stage.owner_step
+
 
 @dataclass(frozen=True, kw_only=True)
 class IssueTask(WorkTask):
@@ -618,6 +722,10 @@ class IssueTask(WorkTask):
             f"issue #{self.issue.number}, opened by {self.issue.author.login}, is "
             f"{assigned}"
         )
+
+    @property
+    def owner_step(self) -> OwnerStep:
+        return OwnerStep.TAKE_ISSUE
 
     def size_bucket_in(self, *, policy: PriorityPolicy) -> SizeBucket | None:
         return None

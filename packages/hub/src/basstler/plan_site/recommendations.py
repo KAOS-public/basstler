@@ -33,6 +33,7 @@ from basstler.recommender.work_ranker import (
 )
 from basstler.recommender.work_task import (
     LinkedWork,
+    OwnerStep,
     PlanItemTask,
     WaitingReason,
     WaitingWork,
@@ -207,6 +208,11 @@ class RecommendedTask(LinkedWork):
     Why the owner can act on the task now.
     """
 
+    owner_step: OwnerStep
+    """
+    What the owner does next, in a few words.
+    """
+
     starts_new_work: bool
     """
     Whether taking the task up starts work not yet underway: true for a plan item not
@@ -283,6 +289,7 @@ class RecommendedTask(LinkedWork):
             task_source_name=ranked.source_name,
             kind=ranked.kind,
             actionable_because=ranked.actionable_because,
+            owner_step=ranked.owner_step,
             starts_new_work=ranked.starts_new_work,
             was_reviewed=ranked.was_reviewed,
             leverage=ranked.leverage,

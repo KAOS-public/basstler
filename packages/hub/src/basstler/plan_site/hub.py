@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import yaml
 
@@ -52,6 +52,9 @@ from basstler.shell_configuration import PersonalNotesSetting
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import NamedTextStream, TextFile
 from basstler.git_option import GitOption
+
+if TYPE_CHECKING:
+    from basstler.plan_site.recommendations import HubTab
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
@@ -128,6 +131,20 @@ class SiteAddress:
         The hub's address, which every page links back up to.
         """
         return f"{self.site_url.rstrip('/')}/"
+
+    def hub_tab_url(self, *, tab: HubTab) -> str:
+        """
+        :param tab: One of the hub's tabs.
+        :return: The address the hub opens on that tab from.
+        """
+        return f"{self.hub_url}#{tab}"
+
+    def serves(self, *, page_url: str) -> bool:
+        """
+        :param page_url: The address of any page.
+        :return: Whether the page is one of the site's.
+        """
+        return page_url.startswith(self.hub_url)
 
     def repository_url(self, *, repository: Repository | str) -> str:
         """
