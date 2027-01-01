@@ -149,7 +149,7 @@ items:
   title: Flag every check and dependency a pull request changes that is meant to judge it
   track: guards
   depends_on: []
-  status: deferred
+  status: not started
   difficulty: routine
   kind: feature
   size: M
@@ -166,7 +166,7 @@ items:
   title: Start no builder while the run's pull requests wait for review or its budget is nearly spent
   track: guards
   depends_on: []
-  status: deferred
+  status: not started
   difficulty: routine
   kind: feature
   size: M

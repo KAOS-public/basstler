@@ -9,4 +9,4 @@
 - A guard is a hook or is computed from the diff, never an instruction alone.
 - Child sessions may push claude/* branches, open drafts and stack on unmerged ones.
 - What the two old plans held and this one leaves out, with why: https://github.com/KAOS-public/basstler/blob/claude/personal-notes/.claude/personal/research/agent-loops/not-carried-over.md.
-- Every item is deferred until the verdict of the running experiment (the owner, 2026-12-11).
+- Every item is deferred until the verdict of the running experiment (the owner, 2026-12-11), except protected-changes and run-limits, which may start from 1 January 2027, one after the other (the owner, 2026-12-27).
