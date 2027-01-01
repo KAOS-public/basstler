@@ -17,21 +17,8 @@ tracks:
 - id: widget
   name: The phone widget
   wave: present
-landed_item_count: 4
+landed_item_count: 5
 items:
-- id: widget-summary-file
-  title: The site build writes a small file with only what a phone widget shows
-  track: widget
-  status: in progress
-  branch: claude/widget-summary-file
-  pull_request_number: 768
-  difficulty: routine
-  kind: feature
-  size: M
-  depends_on: []
-  notes: The published ranking is too near the 512 KB a widget may fetch. The small file holds the
-    day's tasks with a title short enough for a phone, their links and counts. The published site
-    ranks public repositories only.
 - id: widget-program
   title: The phone widget's program, reading the small file of any plan site
   track: widget
@@ -39,10 +26,13 @@ items:
   difficulty: intricate
   kind: feature
   size: XL
-  depends_on: [widget-summary-file]
-  notes: Drawn robot, colour palettes, and buttons opening a task's plan item or the copy page. Checked at
-    337 x 584, 337 x 376, 337 x 180, 179 x 419 and 179 x 204, light and dark. Jokes and insights are
-    about the work, never the person. Split into several pull requests of about 400 lines.
+  depends_on: []
+  notes: Next, as of 1 January 2027. Start from the owner's own widget once an insight's button
+    shows only with what it is for, and a task without a row is named under the rows or not at all;
+    leave out its data, prompt and addresses. It shows no weekly points, so it needs only the robot
+    pictures without the moods of the week; give them a place on main. The branch
+    experiment/work-recommender-widget-art stays, as the owner's widget reads it. Split into
+    several pull requests.
 - id: phone-widget-skill
   title: A skill that makes a user's own private widget from their plan site
   track: widget
