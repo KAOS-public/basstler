@@ -31,6 +31,7 @@ from basstler.plan_site.private_day.offered_answers import (
     OfferedAnswer,
 )
 from basstler.plan_site.private_day.private_task import PrivateTask, PrivateTaskMaker
+from basstler.recommender.day_plan import ListingReason
 from basstler.recommender.assessed_task import AssessedTask
 from basstler.recommender.benefit_order import BenefitOrder
 from basstler.recommender.page_words import WORDS_BY_NO_ANSWER_REASON
@@ -393,7 +394,10 @@ class PrivateDayMaker:
         :return: The entry as the page shows it.
         """
         return self.task_maker.task_from(
-            task=task, is_question=entry.question is not None, goal=entry.goal
+            task=task,
+            is_question=entry.question is not None,
+            goal=entry.goal,
+            keeps_goal_moving=entry.listed_because is ListingReason.NEXT_GOAL,
         )
 
     def _by_area(self, *, tasks: list[AssessedTask]) -> tuple[AreaTasks, ...]:

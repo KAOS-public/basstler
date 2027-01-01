@@ -42,6 +42,7 @@ class UnknownBasis(StrEnum):
 
 
 TEXT_BY_LISTING_REASON: dict[ListingReason, str] = {
+    ListingReason.NEXT_GOAL: "One place a day keeps the goal after the first moving.",
     ListingReason.HALF_FINISHED: "You began it, and this brings it closer to its end.",
     ListingReason.IDEA_ADMITTED: IdeaAdmission.PIECE_ENDED,
     ListingReason.ABOUT_EXISTING_WORK: IdeaAdmission.ABOUT_EXISTING_WORK,

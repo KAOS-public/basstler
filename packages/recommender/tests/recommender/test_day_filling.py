@@ -2568,3 +2568,172 @@ def test_what_the_list_says_of_itself_is_true_on_days_nobody_chose():
         )
         for day in days
     ]
+
+
+# %% one place for the next goal
+
+FIRST_STEPS = tuple(f"first-{number}" for number in range(1, 6))
+"""
+The steps of the goal due first, which alone fill a day's five places.
+"""
+
+
+def first_goal(**fields: Any) -> Goal:
+    """
+    :param fields: What else is said of it.
+    :return: The goal due first.
+    """
+    return goal(*FIRST_STEPS, identifier="first", **fields)
+
+
+def next_goal(*works: str, days: int = 30, **fields: Any) -> Goal:
+    """
+    :param works: The items it takes.
+    :param days: In how many days it is due.
+    :param fields: What else is said of it.
+    :return: A goal due after :func:`first_goal`.
+    """
+    return goal(
+        *works, identifier="next", deadline=MONDAY + timedelta(days=days), **fields
+    )
+
+
+def day_of_goals(
+    *goals: Goal, sizes: dict[str, str] | None = None, **inputs: Any
+) -> DayPlan:
+    """
+    :param goals: What the owner aims at besides :func:`first_goal`.
+    :param sizes: The size bucket of each item that is not small.
+    :param inputs: The owner's other private inputs.
+    :return: The day's list.
+    """
+    others = (work.item_identifier for aimed in goals for work in aimed.works)
+    names = tuple(dict.fromkeys((*FIRST_STEPS, *others)))
+    return plan_day(
+        *(item(name, size=(sizes or {}).get(name, "S")) for name in names),
+        knowledge=knowing(*names, goals=Goals(goals=(first_goal(), *goals)), **inputs),
+    )
+
+
+def test_one_place_of_a_full_day_goes_to_the_next_goal():
+    """
+    Its first step takes the place of the last one of the goal due first.
+    """
+    plan = day_of_goals(next_goal("next-1", "next-2"))
+
+    assert listed(plan) == [
+        *((name, ListingReason.GOAL_STEP) for name in FIRST_STEPS[:4]),
+        ("next-1", ListingReason.NEXT_GOAL),
+    ]
+
+
+def test_the_place_goes_to_the_nearest_of_the_later_goals_that_has_ready_work():
+    """
+    No third goal gets one too.
+    """
+    plan = day_of_goals(
+        next_goal(days=28),
+        goal("later-1", identifier="later", deadline=MONDAY + timedelta(days=29)),
+        goal("last-1", identifier="last", deadline=MONDAY + timedelta(days=30)),
+    )
+
+    assert [title for title, _ in listed(plan)] == [*FIRST_STEPS[:4], "later-1"]
+
+
+@pytest.mark.parametrize(
+    "others",
+    [
+        (next_goal("next-1", days=60),),
+        (next_goal("next-1", state=GoalState.DROPPED),),
+        (next_goal("first-1", "next-1"),),
+    ],
+    ids=["starts late", "dropped", "shares a listed step"],
+)
+def test_no_place_is_kept_for_a_goal_that_needs_none(others: tuple[Goal, ...]):
+    """
+    One that can wait, one the owner gave up, and one that the day moves already.
+    """
+    plan = day_of_goals(*others)
+
+    assert [title for title, _ in listed(plan)] == list(FIRST_STEPS)
+
+
+@pytest.mark.parametrize(
+    "inputs",
+    [
+        {"held": HeldWorks(held=(held_until_answered("next-1"),))},
+        {"snoozed": put_off_since_yesterday(item_reference("next-1"))},
+    ],
+    ids=["held", "put off"],
+)
+def test_the_kept_place_never_goes_to_work_that_is_not_ready(inputs: dict[str, Any]):
+    """
+    The step after it is taken instead.
+    """
+    plan = day_of_goals(next_goal("next-1", "next-2"), **inputs)
+
+    assert listed(plan)[-1] == ("next-2", ListingReason.NEXT_GOAL)
+
+
+def test_begun_work_never_gives_its_place():
+    """
+    The last step that nobody began does, and the day keeps the first step.
+    """
+    plan = day_of_goals(next_goal("next-1"), observations=begun(*FIRST_STEPS[2:]))
+    unmoved = day_of_goals(next_goal("next-1"), observations=begun(*FIRST_STEPS[1:]))
+
+    assert [title for title, _ in listed(plan)] == [
+        "first-1",
+        "first-3",
+        "first-4",
+        "first-5",
+        "next-1",
+    ]
+    assert [title for title, _ in listed(unmoved)] == list(FIRST_STEPS)
+
+
+def test_the_kept_place_never_goes_past_the_points_of_the_day():
+    """
+    A day of six points: a step of two fits for the one of one it replaces, a step of
+    four does not, and the smaller step after it is taken.
+    """
+    plans = [
+        day_of_goals(next_goal("next-1", "next-2"), sizes={"next-1": size})
+        for size in ("M", "L")
+    ]
+
+    assert [listed(plan)[-1][0] for plan in plans] == ["next-1", "next-2"]
+
+
+def test_a_list_made_again_during_the_day_moves_nothing_for_the_next_goal():
+    """
+    What the owner saw stays, and a task of the next goal that they finished today was
+    that goal's one.
+    """
+    goals = Goals(goals=(first_goal(), next_goal("next-1", "next-2")))
+    names = (*FIRST_STEPS, "next-1", "next-2")
+    knowledge = knowing(*names, goals=goals)
+    seen = plan_day(*map(item, FIRST_STEPS), knowledge=knowledge)
+    standing = tuple(StandingEntry.of_entry(entry=entry) for entry in seen.entries)
+
+    again = plan_day(*map(item, names), knowledge=knowledge, standing=standing)
+    after_one = plan_day(
+        *map(item, names),
+        knowledge=replace(
+            knowledge,
+            work_log=WorkLog(
+                work_done=(
+                    WorkDone(
+                        work=item_reference("next-1"),
+                        focus_area_name="teaching",
+                        day=MONDAY,
+                        points=1,
+                    ),
+                )
+            ),
+        ),
+        standing=standing[:3],
+    )
+
+    assert listed(again) == listed(seen)
+    assert ListingReason.NEXT_GOAL not in dict(map(reversed, listed(after_one)))

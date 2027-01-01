@@ -217,6 +217,13 @@ class ListedGoal(ValidatedJSONModel):
     Whether what is known to be open fits at the planned pace.
     """
 
+    @property
+    def name(self) -> str:
+        """
+        What it is called, without what its title says of it after a colon.
+        """
+        return self.title.partition(":")[0]
+
     @classmethod
     def from_outlook(cls, *, outlook: GoalOutlook) -> ListedGoal:
         """

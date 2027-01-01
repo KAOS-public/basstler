@@ -276,6 +276,14 @@ entries one by one:
 8. Then more steps, more half-finished pieces, and last new ideas, as many as the setting
    `new_work` lets in.
 
+One place a day keeps a second goal of the same area moving, so that it does not starve
+behind the first: where a task of your area's first goal is in the day, and the last day to
+start another goal of that area is at most four weeks away or past, that goal's first step
+that is ready gets a place. In a full day the last task of the first goal gives way, never
+its first, one you began or a priority issue; without such a task, or without room in the
+day's points, nothing changes. Nobody gives way once you answered on the day's list. The
+reason says "Keeps “…” moving.", or names the work that waits for it.
+
 An area served by 2, 4 or 5 gives what is due soon first, then what you aim at, then what is
 half finished, and a new idea only without any of them. In all of them the order decides
 between equals. The benefit order adds up a weighted value for each beneficiary, a near

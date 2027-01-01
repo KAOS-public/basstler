@@ -2104,6 +2104,24 @@ class OwnerKnowledge:
             ),
         )
 
+    def names_worked_on(self, *, day: date) -> frozenset[str]:
+        """
+        :param day: A day.
+        :return: The name of each piece of work the owner did something for then, by
+            their log or a review they sent.
+        """
+        return frozenset(
+            name
+            for name, days in self.work_log.days_by_work_name.items()
+            if day in days
+        ).union(
+            *(
+                review.names
+                for review in self.observations.sent_reviews
+                if review.day == day
+            )
+        )
+
     def _was_step_done_lately(self, *, step: WorkStep, day: date) -> bool:
         """
         :param step: A step.

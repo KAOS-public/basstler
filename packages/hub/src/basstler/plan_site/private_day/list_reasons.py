@@ -242,9 +242,12 @@ class ListReasonsMaker:
         """
         word = self.facts.areas.word_of(area_name=entry.focus_area_name)
         reasons = [entry.listed_because.replace("its area", word)]
-        if entry.placed_because is PlacingReason.NEXT_STEP and entry.goal is not None:
-            goal_name, *_ = entry.goal.title.split(":")
-            reasons.append(f"{self._short(words=goal_name)} first")
+        if (
+            entry.placed_because is PlacingReason.NEXT_STEP
+            and entry.listed_because is not ListingReason.NEXT_GOAL
+            and entry.goal is not None
+        ):
+            reasons.append(f"{self._short(words=entry.goal.name)} first")
         if entry.is_judged_by_plan:
             reasons.append("judged by its plan")
         return " ".join(self._sentence(words=reason) for reason in reasons)

@@ -651,17 +651,23 @@ class GoalReview:
         return tuple(outlooks)
 
     @cached_property
+    def in_order_of_need(self) -> tuple[GoalOutlook, ...]:
+        """
+        :attr:`outlooks`, those within reach first and of these the aim due first.
+        """
+        return tuple(
+            sorted(self.outlooks, key=lambda outlook: not outlook.is_within_reach)
+        )
+
+    @cached_property
     def outlook_by_work_name(self) -> dict[str, GoalOutlook]:
         """
         For each step of an aim, the outlook of the aim due first of those within reach,
         else of all.
         """
-        first_last = sorted(
-            reversed(self.outlooks), key=lambda outlook: outlook.is_within_reach
-        )
         return {
             work_name: outlook
-            for outlook in first_last
+            for outlook in reversed(self.in_order_of_need)
             for work_name in outlook.aim.step_names
         }
 

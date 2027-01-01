@@ -209,11 +209,13 @@ class PrivateTaskMaker:
         task: AssessedTask,
         is_question: bool = False,
         goal: ListedGoal | None = None,
+        keeps_goal_moving: bool = False,
     ) -> PrivateTask:
         """
         :param task: What is known of a task.
         :param is_question: Whether the owner is only asked if it is still wanted.
         :param goal: How what it is a step of stands, ``None`` without any.
+        :param keeps_goal_moving: Whether it has the place kept for that goal.
         :return: The task as the page shows it.
         """
         links = WorkLinks(facts=self.facts)
@@ -238,6 +240,8 @@ class PrivateTaskMaker:
         written = self.short_texts.text_for(task=task)
         title = task.plain_title if written is None else written.title
         reason = self._reason_of(task=task) if written is None else written.reason
+        if keeps_goal_moving and goal is not None:
+            reason = self._moving_reason_of(goal=goal)
         if task.work_freed:
             reason = self._waiting_reason_of(freed=task.work_freed[0])
         if task.priority_issue is not None:
@@ -348,6 +352,16 @@ class PrivateTaskMaker:
         if minutes_over:
             return f"{task.minutes} min"
         return CountedNoun(count=hours, singular="hour").text
+
+    def _moving_reason_of(self, *, goal: ListedGoal) -> str:
+        """
+        :param goal: How a goal stands.
+        :return: That a task keeps it moving, as short as a reason has to be.
+        """
+        opening, ending = "Keeps", "moving."
+        room = self.limits.most_reason_words - len((opening, ending))
+        name = QuotedWords(words=goal.name, most_words=room)
+        return f"{opening} {name.text} {ending}"
 
     def _waiting_reason_of(self, *, freed: UsefulWaitingWork) -> str:
         """

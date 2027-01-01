@@ -121,6 +121,7 @@ class ListingReason(StrEnum):
     AREA_WAITED_LONGEST = "its area waited too long"
     AREA_BEHIND_LEAST_SHARE = "its area is furthest behind"
     GOAL_STEP = "it is the next step of what you aim at"
+    NEXT_GOAL = "one place a day keeps the goal after it moving"
     HALF_FINISHED = "it brings something begun closer to its end"
     ABOUT_EXISTING_WORK = "it is a decision or a review about work that exists already"
     REVIEW_BEGUN = "you began a review of it and never sent it"
@@ -697,11 +698,7 @@ class DayPlanDraft:
         :param order: The order proposing the task.
         :return: Whether any task was left that fits and may be listed.
         """
-        fitting = [
-            task
-            for task in self.unlisted
-            if self.fits_day(task=task) and self.fits_week(task=task)
-        ]
+        fitting = self._fitting
         awake = [task for task in fitting if self._is_awake(task=task)]
         resting = [task for task in fitting if task not in awake]
         choice = self._choice_of_priority_issue() or self._choice_among(
@@ -711,6 +708,68 @@ class DayPlanDraft:
             choice = self._choice_among(fitting=self._longest_resting(tasks=resting))
         if choice is None:
             return False
+        self._list_first_of(choice=choice, order=order, awake=awake)
+        return True
+
+    def add_step_of(self, *, outlook: GoalOutlook, order: WorkOrder) -> bool:
+        """
+        List the first step of a goal that comes after the day's first one.
+
+        :param outlook: How the goal stands.
+        :param order: The order proposing the step.
+        :return: Whether any is ready that fits, does not rest and may be listed.
+        """
+        awake = [task for task in self._fitting if self._is_awake(task=task)]
+        steps = [
+            task
+            for task in awake
+            if task.work_name in outlook.aim.step_names and self._lets_in(task=task)
+        ]
+        if not steps:
+            return False
+        self._list_first_of(
+            choice=ListingChoice(
+                listed_because=ListingReason.NEXT_GOAL,
+                tasks=steps,
+                are_goal_steps=True,
+            ),
+            order=order,
+            awake=awake,
+        )
+        return True
+
+    def without(self, *, entry: DayPlanEntry) -> DayPlanDraft:
+        """
+        :param entry: One of :attr:`entries`, no new idea.
+        :return: The list without it, whose task may be listed again.
+        """
+        others = [listed for listed in self.entries if listed is not entry]
+        return replace(
+            self,
+            ledger=self._ledger_holding(entries=others),
+            unlisted=[*self.unlisted, entry.task],
+            entries=others,
+        )
+
+    @property
+    def _fitting(self) -> list[AssessedTask]:
+        """
+        The tasks not listed that fit the day and the week.
+        """
+        return [
+            task
+            for task in self.unlisted
+            if self.fits_day(task=task) and self.fits_week(task=task)
+        ]
+
+    def _list_first_of(
+        self, *, choice: ListingChoice, order: WorkOrder, awake: list[AssessedTask]
+    ) -> None:
+        """
+        :param choice: The tasks the next entry comes from.
+        :param order: The order proposing one of them.
+        :param awake: The tasks that fit and do not rest.
+        """
         task, *others = (
             self.review.next_steps_among(tasks=choice.tasks)
             if choice.are_goal_steps
@@ -752,7 +811,6 @@ class DayPlanDraft:
                 idea_case=idea_case,
             )
         )
-        return True
 
     def keep(self, *, standing: StandingEntry) -> None:
         """
@@ -786,10 +844,22 @@ class DayPlanDraft:
         self.entries.append(entry)
         if task.is_new_idea and not task.is_about_existing_work and self.ideas_left:
             self.ideas_left -= 1
-        for area_name, points in task.points_by_area.items():
-            self.ledger = self.ledger.with_planned(
-                area_name=area_name, points=points, task_kind=task.task_kind
-            )
+        self.ledger = self._ledger_holding(entries=self.entries)
+
+    def _ledger_holding(self, *, entries: list[DayPlanEntry]) -> WeeklyLedger:
+        """
+        :param entries: What a list holds.
+        :return: The week's work done before the day, with theirs.
+        """
+        ledger = self.review.ledger
+        for entry in entries:
+            for area_name, points in entry.task.points_by_area.items():
+                ledger = ledger.with_planned(
+                    area_name=area_name,
+                    points=points,
+                    task_kind=entry.task.task_kind,
+                )
+        return ledger
 
     def _choice_of_priority_issue(self) -> ListingChoice | None:
         """
@@ -1118,6 +1188,124 @@ class DayPlanDraft:
 
 
 @dataclass(frozen=True, kw_only=True)
+class NextGoalPlace:
+    """
+    Keeps one place a day of each area for the goal after the one that fills the others.
+    """
+
+    draft: DayPlanDraft
+    """
+    The filled list.
+    """
+
+    order: WorkOrder
+    """
+    The order proposing what takes the place.
+    """
+
+    most_entries: int
+    """
+    The most entries the list holds.
+    """
+
+    lead: timedelta
+    """
+    How long before its last day to start a goal gets a place.
+    """
+
+    may_replace: bool
+    """
+    Whether an entry may give way where the list has no room.
+    """
+
+    @property
+    def filled_draft(self) -> DayPlanDraft:
+        """
+        The list with a step of the next goal of each area that has one ready.
+        """
+        draft = self.draft
+        for area_name in draft.ledger.policy.focus_area_names:
+            draft = replace(self, draft=draft)._filled_for(area_name=area_name)
+        return draft
+
+    def _filled_for(self, *, area_name: str) -> DayPlanDraft:
+        """
+        :param area_name: An area.
+        :return: The list with a step of the area's next goal, as it was where the day
+            moves no goal of the area, or more than one already.
+        """
+        review = self.draft.review
+        goals = [
+            outlook
+            for outlook in review.in_order_of_need
+            if outlook.aim.goal is not None and outlook.aim.focus_area_name == area_name
+        ]
+        names_moved = review.knowledge.names_worked_on(day=review.ledger.day) | {
+            entry.task.work_name for entry in self.draft.entries
+        }
+        moved = [
+            outlook
+            for outlook in goals
+            if not names_moved.isdisjoint(outlook.aim.step_names)
+        ]
+        if len(moved) != 1:
+            return self.draft
+        [first] = moved
+        last_start = review.ledger.day + self.lead
+        drafts = tuple(self._drafts_with_room(first=first))
+        for outlook in goals[goals.index(first) + 1 :]:
+            if outlook.start_by is None or outlook.start_by > last_start:
+                continue
+            for draft in drafts:
+                if draft.add_step_of(outlook=outlook, order=self.order):
+                    return draft
+        return self.draft
+
+    def _drafts_with_room(self, *, first: GoalOutlook) -> Iterator[DayPlanDraft]:
+        """
+        :param first: The goal that fills the area's places.
+        :return: A copy of the list while it has a place left, then one without the last
+            entry of the goal that may give way; its first one and begun work never do.
+        """
+        if len(self.draft.entries) < self.most_entries:
+            yield replace(
+                self.draft,
+                entries=[*self.draft.entries],
+                unlisted=[*self.draft.unlisted],
+            )
+        if not self.may_replace:
+            return
+        steps = [
+            entry
+            for entry in self.draft.entries
+            if entry.task.work_name in first.aim.step_names
+        ]
+        replaceable = [
+            entry
+            for entry in steps[1:]
+            if entry.listed_because is not ListingReason.PRIORITY_ISSUE
+            and not self._is_begun(task=entry.task)
+        ]
+        if replaceable:
+            yield self.draft.without(entry=replaceable[-1])
+
+    def _is_begun(self, *, task: AssessedTask) -> bool:
+        """
+        :param task: A listed task.
+        :return: Whether the owner began it: a review by writing comments, any other
+            task once its work is.
+        """
+        if task.task_kind is TaskKind.REVIEW:
+            return task.unsent_comment_count > 0
+        observed = self.draft.review.knowledge.observations.work_by_name.get(
+            task.work_name
+        )
+        return not task.starts_new_work or (
+            observed is not None and observed.is_started
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
 class AreaShortOfLeastShare:
     """
     An area that misses points of its least share before the day's list, with the work
@@ -1273,6 +1461,12 @@ class DayPlanner:
     fallback: ExtraWork | None = None
     """
     What a list holds that would be empty, ``None`` to leave it empty.
+    """
+
+    next_goal_lead: timedelta = timedelta(weeks=4)
+    """
+    How long before its last day to start the goal after the first one of its area gets
+    one place a day.
     """
 
     time_until_asked_again: timedelta = timedelta(weeks=8)
@@ -1636,10 +1830,24 @@ class DayPlanner:
         )
         for entry in self.standing:
             draft.keep(standing=entry)
+        self._fill(draft=draft)
+        draft = NextGoalPlace(
+            draft=draft,
+            order=self.orders[0],
+            most_entries=self.most_tasks_a_day,
+            lead=self.next_goal_lead,
+            may_replace=not self.standing,
+        ).filled_draft
+        self._fill(draft=draft)
+        return draft
+
+    def _fill(self, *, draft: DayPlanDraft) -> None:
+        """
+        :param draft: A list, which takes what the orders propose until it is full.
+        """
         for position in range(len(draft.entries), self.most_tasks_a_day):
             if not draft.add_next(order=self.orders[position % len(self.orders)]):
-                break
-        return draft
+                return
 
     def _last_shown_by_resting_name(
         self, *, listable: list[AssessedTask], review: GoalReview

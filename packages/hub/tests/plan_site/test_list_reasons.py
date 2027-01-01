@@ -5,6 +5,7 @@ Tests for why the day's list is as it is, as the page says it in few words.
 from __future__ import annotations
 
 from dataclasses import replace
+from datetime import timedelta
 from pathlib import Path
 
 import pytest
@@ -13,6 +14,7 @@ from basstler.github.account import GitHubAccount
 from basstler.plan_site.private_day.list_reasons import ListReasons
 from basstler.plan_site.private_ranking_command import write_daily_list
 from basstler.github.repository import Repository
+from basstler.recommender.goals import Goals
 from basstler.recommender.observations import (
     Observations,
     ObservedSource,
@@ -35,6 +37,11 @@ FIGURE_SCRIPT = WorkReferenceText().read(
 )
 """
 The dataset's next step of the defence.
+"""
+
+CALENDAR_EXPORT = WorkReferenceText().read(value="owner/repo#4", read=None)
+"""
+An idea for the owner's tools that helps somewhat.
 """
 
 THESIS = PlanReferenceText().read(value="owner/repo:thesis", read=None)
@@ -88,6 +95,34 @@ def test_each_line_says_what_the_run_recorded(morning: PrivateMorning):
         "Make the build\u2026: Put off by you.",
         "Calendar export loses\u2026: Your rule keeps new ideas back.",
     ]
+
+
+def test_the_task_that_keeps_the_next_goal_moving_says_so(morning: PrivateMorning):
+    """
+    On its card and in the reasons of the list, with the name the goal has before the
+    colon of its title.
+    """
+    folder = morning.private_folder
+    goals = Goals.read_from(folder=folder)
+    defence, *_ = goals.goals
+    talk = replace(
+        defence,
+        identifier="talk",
+        title="the talk: ten slides",
+        deadline=MONDAY + timedelta(days=21),
+        works=(CALENDAR_EXPORT,),
+    )
+    earlier = replace(defence, deadline=MONDAY + timedelta(days=20))
+    replace(goals, goals=(earlier, talk)).write_to(folder=folder)
+    rewrite_list(morning=morning)
+
+    day = morning.day_with_answers
+    [moving] = [task for task in day.today if task.work == CALENDAR_EXPORT]
+
+    assert moving.reason == "Keeps \u201cthe talk\u201d moving."
+    assert "One place a day keeps the goal after it moving." in {
+        line.text for line in day.list_reasons.listed
+    }
 
 
 def test_a_task_known_to_help_only_by_its_plan_says_so(morning: PrivateMorning):
