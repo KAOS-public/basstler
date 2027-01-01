@@ -5,6 +5,9 @@ A class's own name, spelled the way a command line or a document spells it.
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
+
+from krrood.patterns.mixin import Mixin
 
 from basstler.class_property import classproperty
 from basstler.regular_expression import (
@@ -17,6 +20,7 @@ from basstler.regular_expression import (
 # %% hyphenating
 
 
+@dataclass(frozen=True, kw_only=True)
 class ClassNameWords:
     """
     The words a class name is spelled in.
@@ -53,7 +57,7 @@ class ClassNameWords:
         return cls.pattern.findall(name)
 
 
-class HyphenatedClassName:
+class HyphenatedClassName(Mixin):
     """
     Gives a class the hyphenated, lower-case form of its own name.
     """

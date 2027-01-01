@@ -4,6 +4,7 @@ A GitHub repository given on the command line as ``owner/name``.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Annotated
 
 from cyclopts import Parameter, Token
@@ -14,6 +15,7 @@ from basstler.github.repository import Repository
 # %% converting the value
 
 
+@dataclass(frozen=True, kw_only=True)
 class RepositoryConverter:
     """
     Converts what the command line was given for a repository option into repositories.

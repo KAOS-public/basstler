@@ -1,7 +1,8 @@
 name: Windows tests of a pull request
 
 # A pull request ready for review runs the Windows suites its changes can affect, chosen
-# as on Linux; one changing only prose outside the distributions runs none.
+# as on Linux; one changing only prose outside the distributions, or only the texts of
+# the code rules, runs none.
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
@@ -40,12 +41,9 @@ jobs:
 
       - name: Choose from the changed files
         id: choose
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
-          directories="$(git diff --name-only "${BASE}...${HEAD}" | python -m basstler.affected_tests)"
-          echo "Windows suites to run: $([ -n "${directories}" ] && echo "those the changes affect" || echo none)" >> "${GITHUB_STEP_SUMMARY}"
+          directories="$(python -m basstler.affected_tests --changed-since HEAD^1)"
+          echo "Windows suites to run: $([ -n "${directories}" ] && echo "those the changes affect" || echo "none, as only prose or the texts of rules changed")" >> "${GITHUB_STEP_SUMMARY}"
           echo "directories=${directories}" >> "${GITHUB_OUTPUT}"
 
       # The options are those the shards choose their suites with, below. Without an
@@ -59,13 +57,15 @@ jobs:
           one_shard="$(python -m basstler.affected_tests fits-one-shard --changed-since HEAD^1 --unread-file runs-no-suite)" || true
           echo "one_shard=${one_shard}" >> "${GITHUB_OUTPUT}"
 
-  # Prose alone skips Windows; when the choice did not finish, Windows runs.
+  # Prose alone, or the texts of rules, skip Windows; when the choice did not finish, or
+  # the pull request carries the full-tests label, Windows runs.
   test:
     name: Windows
     needs: select
     if: >-
       !cancelled() && !github.event.pull_request.draft &&
-      (needs.select.result != 'success' || needs.select.outputs.directories != '')
+      (needs.select.result != 'success' || needs.select.outputs.directories != ''
+      || contains(github.event.pull_request.labels.*.name, 'full-tests'))
     uses: ./.github/workflows/windows-tests.yml
     with:
       # Without the basstler suite, one shard stays well within its time limit.

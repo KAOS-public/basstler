@@ -6,12 +6,14 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 from functools import cached_property
+from io import StringIO
 from pathlib import PurePosixPath
 
-from basstler.git.command_options import GitOption
+from basstler.git_option import GitOption
 from basstler.git.commands import GitCommandRunner, GitOutputMarker
 from basstler.git.commit import GitCommit
 from basstler.git.commit_tree import CommitTree
+from basstler.git_subcommand import GitSubcommand
 from basstler.text_file import UTF_8
 
 # %% one file's change
@@ -74,6 +76,18 @@ class FileVersions(FileChange):
     UTF-8.
     """
 
+    @staticmethod
+    def decoded_text(*, content: bytes) -> str | None:
+        """
+        :param content: A file's bytes.
+        :return: The text a version of the file holds for them, ``None`` when they are
+            not UTF-8.
+        """
+        text = content.decode(UTF_8, errors="ignore")
+        if text.encode(UTF_8) != content:
+            return None
+        return StringIO(text, newline=None).getvalue().removesuffix("\n")
+
 
 # %% the changed files
 
@@ -104,14 +118,14 @@ class CommitRange:
         """
         The files of :attr:`base_commit`.
         """
-        return CommitTree(git=self.git, commit=self.base_commit.object_hash)
+        return CommitTree(git=self.git, commit=self.base_commit)
 
     @cached_property
     def head_tree(self) -> CommitTree:
         """
         The files of :attr:`head_commit`.
         """
-        return CommitTree(git=self.git, commit=self.head_commit.object_hash)
+        return CommitTree(git=self.git, commit=self.head_commit)
 
     def file_changes(self) -> tuple[FileChange, ...]:
         """
@@ -119,12 +133,12 @@ class CommitRange:
         """
         listing = iter(
             self.git.run(
-                "diff",
+                GitSubcommand.DIFF,
                 GitOption.NUMSTAT,
                 GitOption.NUL_TERMINATED,
                 GitOption.FIND_RENAMES,
-                self.base_commit.object_hash,
-                self.head_commit.object_hash,
+                str(self.base_commit),
+                str(self.head_commit),
             ).split(GitOutputMarker.PATH_TERMINATOR)
         )
         changes: list[FileChange] = []
@@ -157,12 +171,12 @@ class CommitRange:
             ``-`` or ``+``, in diff order and without line numbers or context.
         """
         diff = self.git.run(
-            "diff",
+            GitSubcommand.DIFF,
             GitOption.NO_CONTEXT,
             GitOption.NO_COLOR,
             GitOption.NO_EXTERNAL_DIFF,
-            self.base_commit.object_hash,
-            self.head_commit.object_hash,
+            str(self.base_commit),
+            str(self.head_commit),
             GitOption.END_OF_OPTIONS,
             str(path),
         )
@@ -211,7 +225,7 @@ class CommitRange:
         :return: The file's text, ``None`` when the commit has no such file or the file
             is not UTF-8.
         """
-        text = self.git.file_at(commit=commit.object_hash, path=path)
-        if text is None or text.encode(UTF_8, errors="ignore").decode(UTF_8) != text:
+        content = self.git.object_stream.content(name=f"{commit}:{path.as_posix()}")
+        if content is None:
             return None
-        return text
+        return FileVersions.decoded_text(content=content)

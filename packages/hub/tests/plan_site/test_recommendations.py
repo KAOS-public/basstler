@@ -14,8 +14,10 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from http import HTTPMethod, HTTPStatus
 from pathlib import Path
+from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
+import pydantic
 import pytest
 import yaml
 from playwright.sync_api import Locator, Page, Route, expect
@@ -26,12 +28,17 @@ from basstler.github.pull_request_description import (
     UpstreamPullRequestLink,
 )
 from basstler.github.pull_request_record import PullRequestField
-from basstler.github.pull_request_state import PullRequestRecord
+from basstler.github.pull_request_state import ForkLineage, PullRequestRecord
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.github.states import CombinedCheckState, RestPullRequestState
 from basstler.locations import ProjectLocation
 from basstler.plan.dependencies import ItemReference
-from basstler.plan.model import ItemStatus, ManifestKey, PlanDocument
+from basstler.plan.model import (
+    HandoverRecord,
+    ItemStatus,
+    ManifestKey,
+    PlanDocument,
+)
 from basstler.plan.structure import Plan
 from basstler.plan.work_classification import WorkKind
 from basstler.plan_site.__main__ import HubSite, PlanSource, SiteDigest, SiteFile
@@ -43,6 +50,7 @@ from basstler.plan_site.local_repositories import RepositorySelection
 from basstler.plan_site.local_server import BuiltPage
 from basstler.plan_site.local_site import LocalBuildAttribute
 from basstler.plan_site.locations import SiteProjectLocation, SiteTemplate
+from basstler.plan_site.phone_widget import PhoneWidgetComposer
 from basstler.plan_site.publication_scope import (
     EveryRepository,
     PublicRepositoriesOnly,
@@ -57,7 +65,10 @@ from basstler.plan_site.recommendations import (
     Recommendations,
 )
 from basstler.recommender.locations import RecommenderProjectLocation
-from basstler.recommender.priority_policy import PriorityPolicy
+from basstler.recommender.priority_policy import (
+    DefaultPriorityPolicy,
+    PriorityPolicy,
+)
 from basstler.recommender.work_ranker import WorkRanker
 from basstler.recommender.work_task import (
     IssueTask,
@@ -86,6 +97,9 @@ from basstler_testing.plan.other_repository_notes import item_in_other_repositor
 from basstler_testing.plan_site.notes_remote import publish_notes
 from basstler_testing.recorded_pull_requests import RecordedPullRequestSource
 
+from .browser_script import BrowserScript
+from .plan_page_builders import SampleSiteAssets
+
 NOTES_REPOSITORY = SiteRepository.NOTES.value
 """
 The repository whose notes hold the dataset's plans, the hub file and the policy.
@@ -99,11 +113,6 @@ A policy giving daily slots to every task source the ranking has.
 RANKING_FILE_URL = f"{SiteSampleText.SITE_URL}{SiteFile.RECOMMENDATIONS.as_posix()}"
 """
 Where the site under test serves the ranking's file.
-"""
-
-STYLESHEET_URL = f"{SiteSampleText.SITE_URL}{SiteFile.STYLESHEET.as_posix()}"
-"""
-Where the site under test serves its stylesheet.
 """
 
 OPEN_ITEM = FIRST_PLAN.items[1]
@@ -274,7 +283,9 @@ def test_the_registrys_policy_is_read_from_its_notes(registry_remotes: Path):
     assert policy == PriorityPolicy.from_yaml(text=POLICY_TEXT)
 
 
-def test_a_registry_without_a_policy_file_has_no_policy(dataset_remotes: Path):
+def test_a_registry_without_a_policy_file_gives_the_default_policy(
+    dataset_remotes: Path,
+):
     """
     The dataset's notes hold plans and no policy.
     """
@@ -282,8 +293,28 @@ def test_a_registry_without_a_policy_file_has_no_policy(dataset_remotes: Path):
         HubSite.read_priority_policy(
             registry=NOTES_REPOSITORY, remote_root=str(dataset_remotes)
         )
-        is None
+        == DefaultPriorityPolicy.read_shipped()
     )
+
+
+def test_a_registrys_invalid_policy_is_refused(tmp_path: Path):
+    """
+    The default never stands in for a file that breaks a rule.
+    """
+    publish_notes(
+        tmp_path,
+        NOTES_REPOSITORY,
+        {
+            Path(RecommenderProjectLocation.PRIORITY_POLICY.name): TextFile(
+                path=PriorityPolicyFile.REPEATED_KIND.value
+            ).read()
+        },
+    )
+
+    with pytest.raises(pydantic.ValidationError):
+        HubSite.read_priority_policy(
+            registry=NOTES_REPOSITORY, remote_root=str(tmp_path)
+        )
 
 
 # %% the published ranking
@@ -319,7 +350,7 @@ def test_a_plan_items_task_links_its_card_and_gives_the_cards_command(
             item_identifier=OPEN_ITEM.identifier,
         ),
         action.label,
-        action.command,
+        action.invocation.command_line,
     )
 
 
@@ -351,7 +382,10 @@ def test_a_stage_of_an_item_whose_status_still_says_not_started_gives_the_resolv
         item_identifier=OPEN_ITEM.identifier,
         difficulty=OPEN_ITEM.difficulty,
     )
-    assert (task.action_label, task.command) == (action.label, action.command)
+    assert (task.action_label, task.command) == (
+        action.label,
+        action.invocation.command_line,
+    )
 
 
 def test_a_task_links_the_page_its_plan_is_published_under(
@@ -392,6 +426,24 @@ def test_an_issues_task_links_the_issue_and_gives_no_command(
         None,
         None,
     )
+
+
+def test_an_issue_title_cut_inside_an_emoji_ends_in_a_question_mark(
+    hub_site: HubSite,
+    pull_request_source: RecordedPullRequestSource,
+    tmp_path: Path,
+):
+    """
+    JSON can hold half of a character pair, which no page written as UTF-8 can.
+    """
+    cut_title = "Cut here "
+    pull_request_source.issues[NOTES_REPOSITORY] = [
+        dataclasses.replace(UNASSIGNED_ISSUE, title=f"{cut_title}\ud83d")
+    ]
+
+    hub_site.build(output=tmp_path / "site")
+
+    assert f"{cut_title}?" in TextFile(path=tmp_path / "site" / SiteFile.PAGE).read()
 
 
 def test_a_pull_requests_task_links_its_pull_request(
@@ -485,6 +537,70 @@ def test_the_days_point_budget_is_the_policys(recommendations: Recommendations):
     assert (
         recommendations.maximum_point_budget_for_the_day
         == policy.daily_queue.maximum_point_budget_for_the_day
+    )
+
+
+@pytest.mark.parametrize(
+    ("changed_plan", "plan_fields", "item_fields", "reason"),
+    [
+        pytest.param(
+            SitePlan.SECOND,
+            {},
+            {
+                ManifestKey.DEPENDS_ON.key: [],
+                ManifestKey.BLOCKERS.key: ["Which of the two layouts to keep."],
+            },
+            WaitingReason.BLOCKER,
+            id="held by a blocker",
+        ),
+        pytest.param(
+            SitePlan.FIRST,
+            {
+                ManifestKey.HANDED_OVER.key: HandoverRecord(
+                    receiver_login="receiver"
+                ).manifest_entry
+            },
+            {},
+            WaitingReason.HANDED_OVER,
+            id="waiting on work handed over without a pull request",
+        ),
+    ],
+)
+def test_a_plan_item_that_waits_links_its_card(
+    changed_plan: SitePlan,
+    plan_fields: dict[str, Any],
+    item_fields: dict[str, Any],
+    reason: WaitingReason,
+    tmp_path: Path,
+    pull_request_source: RecordedPullRequestSource,
+):
+    """
+    The second plan's one item depends on the first plan's open item, unless its fields
+    say otherwise.
+    """
+    plans = dataset_plans()
+    manifest_path = Path(changed_plan) / PlanDocument.MANIFEST
+    manifest = yaml.safe_load(plans[manifest_path]) | plan_fields
+    for item in manifest[ManifestKey.ITEMS.key]:
+        item.update(item_fields)
+    plans[manifest_path] = yaml.safe_dump(manifest)
+    [waiting_item] = yaml.safe_load(
+        plans[Path(SitePlan.SECOND) / PlanDocument.MANIFEST]
+    )[ManifestKey.ITEMS.key]
+    site = hub_site_over(
+        publish_registry(tmp_path / "remotes", plans), pull_request_source
+    )
+    site.build(output=tmp_path / "site")
+
+    [waiting] = published_recommendations(tmp_path / "site").waiting
+
+    assert (waiting.reason, waiting.page_url) == (
+        reason,
+        site.address.item_url(
+            repository=NOTES_REPOSITORY,
+            plan_identifier=SitePlan.SECOND,
+            item_identifier=waiting_item[ManifestKey.IDENTIFIER.key],
+        ),
     )
 
 
@@ -790,6 +906,47 @@ def test_the_hub_shows_every_task_with_why_it_is_actionable_and_its_command(
     assert [text for text in expected if html.escape(text) not in page] == []
 
 
+def test_a_pull_request_to_open_upstream_offers_the_cards_contribute_button(
+    tmp_path: Path, pull_request_source: RecordedPullRequestSource
+):
+    """
+    A ready pull request in a fork is taken up by the button its item's card opens the
+    upstream's form with, not by a command.
+    """
+    pull_request_source.fork_lineages[PLAN_REPOSITORY] = ForkLineage(
+        upstream_repository=Repository(owner="an-upstream-owner", name="a-project"),
+        upstream_default_branch="main",
+        fork_default_branch="main",
+    )
+    pull_request_source.upstream_listings[PLAN_REPOSITORY] = {}
+    pull_request_source.records[OPEN_PULL_REQUEST] = PullRequestRecord(
+        state=RestPullRequestState.OPEN,
+        base="main",
+        merges_into_default_branch=True,
+        check_state=CombinedCheckState.SUCCESS,
+        requested_reviewers=[],
+    )
+    site = hub_site_over(
+        publish_registry(tmp_path / "remotes", dataset_plans()), pull_request_source
+    )
+    site.build(output=tmp_path / "site")
+
+    [task] = [
+        task
+        for task in published_recommendations(tmp_path / "site").tasks
+        if task.title == OPEN_ITEM.title
+    ]
+    plan = site.built_repositories[NOTES_REPOSITORY].published_plans[SitePlan.FIRST]
+    button = plan.page.cards_by_identifier[OPEN_ITEM.identifier].promotion
+    assert (str(task.contribution_url), task.action_label, task.command) == (
+        button.url,
+        button.label,
+        None,
+    )
+    page = TextFile(path=tmp_path / "site" / SiteFile.PAGE).read()
+    assert f'href="{html.escape(button.url)}"' in page
+
+
 @pytest.mark.parametrize(("freed_item_count", "is_shown"), [(1, True), (0, False)])
 def test_the_hub_shows_how_many_items_can_start_once_a_task_lands(
     built: SiteSummary,
@@ -812,7 +969,7 @@ def test_the_hub_shows_how_many_items_can_start_once_a_task_lands(
     )
     page = HubPage(
         site=built,
-        stylesheet_url=STYLESHEET_URL,
+        site_assets=SampleSiteAssets.SAMPLE_SITE.value,
         ranking_panel=RankingPanel(
             recommendations=with_waiting_items, file_url=RANKING_FILE_URL
         ),
@@ -842,7 +999,7 @@ def test_the_hub_lists_an_item_held_by_a_blocker_apart_from_what_waits_on_others
 
     page = HubPage(
         site=built,
-        stylesheet_url=STYLESHEET_URL,
+        site_assets=SampleSiteAssets.SAMPLE_SITE.value,
         ranking_panel=RankingPanel(recommendations=ranking, file_url=RANKING_FILE_URL),
     ).render()
 
@@ -867,7 +1024,7 @@ def test_the_hub_shows_a_finding_with_how_to_fix_it(
     )
     page = HubPage(
         site=built,
-        stylesheet_url=STYLESHEET_URL,
+        site_assets=SampleSiteAssets.SAMPLE_SITE.value,
         ranking_panel=RankingPanel(
             recommendations=with_finding, file_url=RANKING_FILE_URL
         ),
@@ -893,6 +1050,17 @@ def test_the_ranking_has_no_page_of_its_own(built_site: Path):
     assert not (built_site / "recommendations.html").exists()
 
 
+def test_the_phone_widgets_file_is_composed_of_the_published_ranking(
+    hub_site: HubSite, built_site: Path, recommendations: Recommendations
+):
+    """
+    Both files are written from one ranking, so they agree.
+    """
+    written = json.loads(TextFile(path=built_site / SiteFile.PHONE_WIDGET).read())
+    composer = PhoneWidgetComposer(address=hub_site.address)
+    assert written == composer.compose(recommendations=recommendations).to_json()
+
+
 def test_builds_at_different_times_of_the_same_ranking_have_the_same_digest(
     hub_site: HubSite, tmp_path: Path
 ):
@@ -910,24 +1078,36 @@ def test_builds_at_different_times_of_the_same_ranking_have_the_same_digest(
     )
 
 
-def test_a_build_without_a_policy_publishes_no_ranking(
+def test_a_build_ranking_by_the_default_policy_says_so(
     hub_site: HubSite, registry_remotes: Path, tmp_path: Path
 ):
     """
-    The file is not written, and the hub shows no ranking.
+    The file and the hub both say that the default ranks and how to replace it.
     """
-    output = tmp_path / "site-without-ranking"
+    output = tmp_path / "site-ranked-by-default"
     HubSite(
         address=hub_site.address,
         pull_request_source=hub_site.pull_request_source,
         hub=hub_site.hub,
         publication_scope=EveryRepository(),
         remote_root=str(registry_remotes),
+        priority_policy=DefaultPriorityPolicy.read_shipped(),
     ).build(output=output)
-    assert not (output / SiteFile.RECOMMENDATIONS).exists()
-    assert (
-        hub_site.recommendations_url not in TextFile(path=output / SiteFile.PAGE).read()
-    )
+    notice = DefaultPriorityPolicy.default_policy_notice
+    assert published_recommendations(output).default_policy_notice == notice
+    page = TextFile(path=output / SiteFile.PAGE).read()
+    assert notice in html.unescape(page)
+
+
+def test_a_build_by_the_owners_policy_shows_no_notice_of_the_default(
+    built_site: Path, recommendations: Recommendations
+):
+    """
+    The registry's notes hold a policy of their own.
+    """
+    assert recommendations.default_policy_notice is None
+    page = TextFile(path=built_site / SiteFile.PAGE).read()
+    assert DefaultPriorityPolicy.default_policy_notice not in html.unescape(page)
 
 
 # %% the local site and private repositories
@@ -943,11 +1123,13 @@ def test_the_local_selection_reads_the_registrys_policy(registry_remotes: Path):
     assert selection.priority_policy() == PriorityPolicy.from_yaml(text=POLICY_TEXT)
 
 
-def test_a_local_selection_without_a_registry_has_no_policy():
+def test_a_local_selection_without_a_registry_ranks_by_the_default_policy():
     """
     Without a registry there are no notes to read a policy from.
     """
-    assert RepositorySelection().priority_policy() is None
+    assert RepositorySelection().priority_policy() == (
+        DefaultPriorityPolicy.read_shipped()
+    )
 
 
 @pytest.fixture
@@ -997,14 +1179,16 @@ def test_the_local_site_ranks_the_work_of_private_repositories(
     assert PRIVATE_ITEM_TITLE in titles
 
 
+@pytest.mark.parametrize("file", [SiteFile.RECOMMENDATIONS, SiteFile.PHONE_WIDGET])
 def test_the_public_site_never_ranks_the_work_of_a_private_repository(
+    file: Path,
     private_registry_remotes: Path,
     pull_request_source: RecordedPullRequestSource,
     tmp_path: Path,
 ):
     """
     The private repository is not published, so its item's title is nowhere in the
-    ranking.
+    ranking, nor in what a phone's widget shows of it.
     """
     site = dataclasses.replace(
         hub_site_over(private_registry_remotes, pull_request_source),
@@ -1015,14 +1199,9 @@ def test_the_public_site_never_ranks_the_work_of_a_private_repository(
         ),
     )
     site.build(output=tmp_path / "site")
-    ranking = TextFile(path=tmp_path / "site" / SiteFile.RECOMMENDATIONS).read()
-    assert PRIVATE_ITEM_TITLE not in ranking
+    published = TextFile(path=tmp_path / "site" / file).read()
+    assert PRIVATE_ITEM_TITLE not in published
 
-
-CLIPBOARD_RECORDER = Path(__file__).with_name("clipboard_recorder.js")
-"""
-The script standing in for the browser's clipboard, recording what is copied.
-"""
 
 PAGE_FITS_ITS_WIDTH = Path(__file__).with_name("page_fits_its_width.js")
 """
@@ -1112,7 +1291,9 @@ def write_hub(site_directory: Path, summary: SiteSummary, panel: RankingPanel) -
     """
     TextFile(path=site_directory / SiteFile.PAGE).write(
         text=HubPage(
-            site=summary, stylesheet_url=STYLESHEET_URL, ranking_panel=panel
+            site=summary,
+            site_assets=SampleSiteAssets.SAMPLE_SITE.value,
+            ranking_panel=panel,
         ).render()
     )
 
@@ -1222,7 +1403,7 @@ def test_a_tasks_action_button_copies_its_command(
     The open item's pull request stage leads the day's queue; its action copies its
     command.
     """
-    served.page.add_init_script(path=CLIPBOARD_RECORDER)
+    served.page.add_init_script(path=BrowserScript.CLIPBOARD_RECORDER)
     served.open_page()
     served.page.locator(".do-now .task-actions .action-button:visible").click()
     assert served.page.evaluate("window.copiedTexts") == [
@@ -1439,15 +1620,3 @@ def test_the_day_comes_first_and_nothing_overflows_at_phone_width(
     tabs = served.page.locator(".hub-tabs").bounding_box()
     assert today["y"] + today["height"] <= tabs["y"]
     assert served.page.evaluate(TextFile(path=PAGE_FITS_ITS_WIDTH).read())
-
-
-def test_a_hub_site_without_a_policy_has_no_panel(
-    hub_site: HubSite, browser_page: Page, tmp_path: Path
-):
-    """
-    The hub shows only its repositories.
-    """
-    output = tmp_path / "site-without-ranking"
-    dataclasses.replace(hub_site, priority_policy=None).build(output=output)
-    ServedSite(page=browser_page, site_directory=output).open_page()
-    expect(browser_page.locator(".today")).to_have_count(0)

@@ -5,6 +5,10 @@ repository's plans and issues, and what it reports as waiting on someone else.
 
 from __future__ import annotations
 
+from dataclasses import replace
+
+from typing import Any
+
 import pytest
 import yaml
 
@@ -17,6 +21,7 @@ from basstler.github.repository import PullRequestReference, Repository
 from basstler.github.states import CombinedCheckState
 from basstler.plan.dependencies import PlanDirectory
 from basstler.plan.model import HandoverRecord, ItemStatus, ManifestKey, PlanDocument
+from basstler.plan.tracking_issue import NewPlanTrackingIssue
 from basstler.recommender.task_source import (
     IssueSource,
     PullRequestStageSource,
@@ -28,9 +33,11 @@ from basstler.recommender.work_task import (
     ConflictsWithBase,
     DraftToReview,
     IssueTask,
+    OwnerStep,
     PullRequestStageTask,
     ReadyButUntested,
     ReadyToMerge,
+    ReadyToPromote,
     StartableItemTask,
     ThreadsUnresolved,
     WaitingReason,
@@ -106,6 +113,27 @@ def plan_with_an_open_pull_request(
         ({**ONLY_MERGING_LEFT, "check_state": CombinedCheckState.PENDING}, None),
         ({**ONLY_MERGING_LEFT, "merges_into_default_branch": False}, None),
         ({**ONLY_MERGING_LEFT, "merges_into_default_branch": None}, None),
+        ({**ONLY_MERGING_LEFT, "is_promotable": True}, ReadyToPromote),
+        (
+            {"is_promotable": True, "unresolved_review_thread_count": 2},
+            ThreadsUnresolved,
+        ),
+        ({"is_promotable": True, "is_listed_upstream": None}, None),
+        ({"is_promotable": True, "check_state": CombinedCheckState.PENDING}, None),
+        ({"is_promotable": True, "check_state": CombinedCheckState.EXPECTED}, None),
+        (
+            {
+                **ONLY_MERGING_LEFT,
+                "is_promotable": True,
+                "requested_reviewers": [GitHubAccount(login="a-reviewer")],
+            },
+            ReadyToPromote,
+        ),
+        ({**ONLY_MERGING_LEFT, "is_promotable": True, "check_state": None}, None),
+        (
+            {**ONLY_MERGING_LEFT, "is_promotable": True, "requested_reviewers": None},
+            None,
+        ),
         ({}, None),
     ],
 )
@@ -310,6 +338,53 @@ def test_a_pull_request_no_check_tested_is_its_owners_to_test_and_merge():
     assert stage_source().waiting_work_in(work=work) == []
 
 
+@pytest.mark.parametrize("step", OwnerStep)
+def test_a_step_of_the_owner_is_named_in_at_most_three_words(step: OwnerStep):
+    """
+    A surface without room for a task's reason shows the step alone.
+    """
+    assert len(step.split()) <= 3
+
+
+@pytest.mark.parametrize(
+    ("record_fields", "step"),
+    [
+        ({"mergeable_state": MergeableState.DIRTY}, OwnerStep.RESOLVE_CONFLICTS),
+        ({"check_state": CombinedCheckState.FAILURE}, OwnerStep.FIX_CHECKS),
+        ({"unresolved_review_thread_count": 2}, OwnerStep.ANSWER_REVIEW),
+        ({"draft": True}, OwnerStep.REVIEW_DRAFT),
+        ({**ONLY_MERGING_LEFT, "is_promotable": True}, OwnerStep.CONTRIBUTE),
+        (
+            {**ONLY_MERGING_LEFT, "check_state": CombinedCheckState.NOT_REPORTED},
+            OwnerStep.TEST_AND_MERGE,
+        ),
+        (ONLY_MERGING_LEFT, OwnerStep.MERGE),
+    ],
+)
+def test_a_pull_requests_task_names_what_it_needs_of_its_owner(
+    record_fields: dict[str, Any], step: OwnerStep
+):
+    """
+    One pull request for each stage.
+    """
+    plan = plan_with_an_open_pull_request(**record_fields)
+
+    [task] = stage_source().tasks_in(work=repository_work(plan))
+
+    assert task.owner_step is step
+
+
+def test_a_startable_item_is_to_be_started():
+    """
+    The item depends on nothing.
+    """
+    work = repository_work(resolved_plan(manifest_item("a")))
+
+    [task] = StartableItemSource().tasks_in(work=work)
+
+    assert task.owner_step is OwnerStep.START_ITEM
+
+
 def test_an_untested_pull_request_is_to_be_tested_before_it_is_merged():
     """
     The instruction names the testing ahead of the merging a tested one asks for.
@@ -413,6 +488,15 @@ def test_a_pull_request_under_review_upstream_waits_for_that_review(
             },
             WaitingReason.REVIEW,
             id="a reviewer is asked",
+        ),
+        pytest.param(
+            {
+                **ONLY_MERGING_LEFT,
+                "is_promotable": True,
+                "requested_reviewers": [GitHubAccount(login="a-reviewer")],
+            },
+            WaitingReason.REVIEW,
+            id="a reviewer is asked for a fork's pull request",
         ),
         pytest.param(
             {**ONLY_MERGING_LEFT, "upstream_link": UPSTREAM_PULL_REQUEST.url},
@@ -729,6 +813,34 @@ def test_an_issue_nobody_else_is_assigned_to_is_a_task():
         IssueTask(repository=REPOSITORY, issue=issues.unassigned),
         IssueTask(repository=REPOSITORY, issue=issues.assigned_to_owner),
     ]
+
+
+def test_an_issue_is_to_be_taken():
+    """
+    Each issue offered as a task asks the same of its owner.
+    """
+    _, work = issue_work()
+
+    tasks = IssueSource().tasks_in(work=work)
+
+    assert {task.owner_step for task in tasks} == {OwnerStep.TAKE_ISSUE}
+
+
+def test_the_tracking_issue_of_a_plan_no_longer_kept_is_no_task():
+    """
+    A plan whose every item landed is removed from the notes while its tracking issue,
+    which is no work item, stays open.
+    """
+    own = RecordedIssues.read().opened_by_owner
+    left_open = replace(
+        own,
+        title=NewPlanTrackingIssue.from_plan(
+            repository=REPOSITORY,
+            plan_identifier="landed",
+            plan_address=REPOSITORY.url,
+        ).title,
+    )
+    assert IssueSource().tasks_in(work=repository_work(issues=(left_open,))) == []
 
 
 def test_the_owners_own_issue_no_plan_is_tracked_in_is_a_task():

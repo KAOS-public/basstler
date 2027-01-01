@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import subprocess
 
+from basstler.bash import LocatedProgram
+from basstler.git_subcommand import GitSubcommand, RemoteAction
 from basstler.github.repository import Repository
 from basstler.github.stack_configuration import CommittedStackConfiguration
 
@@ -39,11 +41,14 @@ def candidate_forks() -> set[Repository]:
         else set()
     )
     listed = subprocess.run(
-        ["git", "remote"], capture_output=True, encoding="utf-8", check=True
+        [LocatedProgram.GIT, GitSubcommand.REMOTE],
+        capture_output=True,
+        encoding="utf-8",
+        check=True,
     ).stdout.split()
     urls = (
         subprocess.run(
-            ["git", "remote", "get-url", name],
+            [LocatedProgram.GIT, GitSubcommand.REMOTE, RemoteAction.GET_URL, name],
             capture_output=True,
             encoding="utf-8",
             check=True,

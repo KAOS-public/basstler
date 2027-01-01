@@ -11,7 +11,9 @@ from http import HTTPStatus
 
 import pytest
 
+from basstler.git.commit import GitCommit
 from basstler.github.constants import MergeableState
+from basstler.github.states import CombinedCheckState
 from basstler.github.pull_request_description import (
     PullRequestDescription,
     UpstreamPullRequestLink,
@@ -538,7 +540,7 @@ def test_from_api_reads_the_head_commit():
             {PullRequestField.HEAD: {PullRequestHeadKey.COMMIT: commit}},
         )
     )
-    assert record.head_commit == commit
+    assert record.head_commit == GitCommit(object_hash=commit)
 
 
 def test_from_api_without_a_head_reads_no_head_commit():
@@ -569,3 +571,21 @@ def test_from_api_reads_the_assignee_logins():
         )
     )
     assert record.assignees == logins
+
+
+@pytest.mark.parametrize(
+    ("check_state", "running"),
+    [
+        (CombinedCheckState.PENDING, True),
+        (CombinedCheckState.EXPECTED, True),
+        (CombinedCheckState.SUCCESS, False),
+        (CombinedCheckState.FAILURE, False),
+        (CombinedCheckState.ERROR, False),
+        (CombinedCheckState.NOT_REPORTED, False),
+    ],
+)
+def test_checks_are_running_until_every_one_has_reported(check_state, running):
+    """
+    Only a check still to finish or to report counts as running.
+    """
+    assert check_state.is_running is running

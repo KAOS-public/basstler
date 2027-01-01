@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import dataclasses
 import re
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from enum import IntEnum, StrEnum
 from functools import cache
 from typing import Any
@@ -16,6 +16,7 @@ from urllib.parse import urlsplit
 import jinja2
 import markdown as markdown_library
 import nh3
+from krrood.patterns.interface import Interface
 
 from basstler.class_property import classproperty
 from basstler.locations import INSTALLED_PACKAGE, ShippedPath
@@ -135,7 +136,7 @@ def create_template_environment() -> jinja2.Environment:
     return environment
 
 
-class TemplatePage(ABC):
+class TemplatePage(Interface):
     """
     A page rendered from one of the package's Jinja2 templates.
 

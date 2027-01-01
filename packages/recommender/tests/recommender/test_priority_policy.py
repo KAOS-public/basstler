@@ -25,7 +25,11 @@ from basstler.recommender.exceptions import (
     SizeWithoutBucket,
     UndeclaredFocusArea,
 )
-from basstler.recommender.priority_policy import PriorityPolicy
+from basstler.recommender.priority_policy import (
+    DefaultPriorityPolicy,
+    PriorityPolicy,
+)
+from basstler.recommender.work_ranker import WorkRanker
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import PriorityPolicyFile
@@ -103,6 +107,84 @@ def test_a_rendered_policy_reads_back_as_the_same_policy(
     policy = read_policy(policy_file)
 
     assert PriorityPolicy.from_yaml(text=policy.render()) == policy
+
+
+# %% the default policy
+
+
+@pytest.fixture
+def default_policy() -> DefaultPriorityPolicy:
+    """
+    The policy the recommender ships.
+    """
+    return DefaultPriorityPolicy.read_shipped()
+
+
+def test_the_default_policy_sets_nothing_only_one_owner_could_want(
+    default_policy: DefaultPriorityPolicy,
+):
+    """
+    Areas, targets, topics and documents are each owner's own to name.
+    """
+    assert (
+        default_policy.focus_areas,
+        default_policy.weekly_targets,
+        default_policy.topics,
+        default_policy.writing_projects,
+    ) == ((), (), (), ())
+
+
+def test_the_default_policy_gives_slots_to_every_task_source_the_ranking_has(
+    default_policy: DefaultPriorityPolicy,
+):
+    """
+    No slot stays empty for want of a source, and no source is left out of the day.
+    """
+    assert {slots.task_source_name for slots in default_policy.daily_queue.slots} == {
+        source.task_source_name for source in WorkRanker(policy=default_policy).sources
+    }
+
+
+def test_a_focus_is_never_undeclared_under_the_default_policy(
+    default_policy: DefaultPriorityPolicy,
+):
+    """
+    A plan and an item each name an area; the default leaves declaring them to the
+    owner's own policy.
+    """
+    items = [manifest_item("a", focus="side-work")]
+    plan = Plan.from_mapping(data=minimal_plan(focus=["hobby"], items=items))
+
+    assert (
+        default_policy.undeclared_focus_of(plan=plan),
+        default_policy.undeclared_focus_of_item(item=plan.items[0]),
+    ) == ((), ())
+
+
+def test_a_size_naming_no_bucket_is_never_unknown_under_the_default_policy(
+    default_policy: DefaultPriorityPolicy,
+):
+    """
+    The owner chose none of the default's buckets, so no estimate is a mistake.
+    """
+    items = [manifest_item("a", size="XXL")]
+    plan = Plan.from_mapping(data=minimal_plan(items=items))
+
+    assert default_policy.unknown_size_of_item(item=plan.items[0]) == ()
+
+
+def test_an_owners_policy_declaring_no_area_still_reports_a_focus():
+    """
+    Only the default leaves a focus unreported, not every policy without areas.
+    """
+    policy = read_policy(PriorityPolicyFile.REQUIRED_SECTIONS)
+    plan = Plan.from_mapping(data=minimal_plan(focus=["hobby"]))
+
+    assert policy.undeclared_focus_of(plan=plan) == (
+        UnknownManifestValue(
+            key=ManifestKey.FOCUS, value="hobby", item_identifier=None
+        ),
+    )
 
 
 # %% a policy breaking a rule

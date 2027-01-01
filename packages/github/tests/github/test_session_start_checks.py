@@ -13,6 +13,8 @@ import pytest
 
 from basstler.environment import GitHubCredentialVariable
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand, RemoteAction
 from basstler.github.actions_budget import ActionsBudget, WorkflowLimits
 from basstler.github.actions_usage import UsageReport
 from basstler.github.contribution import GitHubContribution
@@ -37,6 +39,7 @@ from basstler.playbook.session_start import (
 )
 from basstler.text_file import TextFile
 from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.constants.stack import RemoteName
 from basstler_testing.github.recorded_client import RecordedGitHubClient
 
 from .test_actions_usage import CannedResponseClient
@@ -63,7 +66,7 @@ def clone(tmp_path: Path) -> GitCommandRunner:
     :return: A clone with no remote.
     """
     git = GitCommandRunner(working_directory=tmp_path)
-    git.run("init", "--quiet")
+    git.run(GitSubcommand.INITIALIZE, GitOption.QUIET)
     return git
 
 
@@ -72,7 +75,7 @@ def clone_of_repository(clone: GitCommandRunner) -> GitCommandRunner:
     """
     :return: A clone whose origin is :data:`REPOSITORY`.
     """
-    clone.run("remote", "add", "origin", REPOSITORY.url)
+    clone.run(GitSubcommand.REMOTE, RemoteAction.ADD, RemoteName.ORIGIN, REPOSITORY.url)
     return clone
 
 
@@ -229,7 +232,12 @@ def test_a_remote_s_credential_never_reaches_the_row(
     """
     for variable in GitHubCredentialVariable:
         monkeypatch.delenv(variable, raising=False)
-    clone.run("remote", "add", "origin", f"https://user:{TOKEN}@github.com/project")
+    clone.run(
+        GitSubcommand.REMOTE,
+        RemoteAction.ADD,
+        RemoteName.ORIGIN,
+        f"https://user:{TOKEN}@github.com/project",
+    )
 
     (row,) = SessionStart(playbook=Playbook(components=(check,))).run(
         project_root=clone.working_directory, deadline_seconds=DEADLINE_SECONDS

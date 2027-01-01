@@ -9,6 +9,8 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import Any, get_args, get_origin
 
+from krrood.patterns.mixin import Mixin
+
 from basstler.class_property import classproperty
 from basstler.github.client import GitHubAttemptReader, GitHubResponse, RepositoryWrite
 from basstler.github.exceptions import UnboundTypeArgumentError
@@ -19,7 +21,7 @@ from basstler.json_model import ValidatedJSONModel
 # %% the type a read or a write is bound to
 
 
-class TypeBinding:
+class TypeBinding(Mixin):
     """
     A class whose subclasses each bind a generic base's parameter to the type they
     handle.

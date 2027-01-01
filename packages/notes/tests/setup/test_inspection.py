@@ -17,6 +17,8 @@ import basstler.setup.inspection
 from basstler.class_property import classproperty
 from basstler.exit_codes import SetupCheckExitCode
 from basstler.git.commands import GitCommandRunner
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.locations import ClaudeCodeVariable
 from basstler.playbook.session_start import NOT_CHECKED_PREFIX, SummaryRow
 from basstler.plugin_root import PluginRoot
@@ -204,7 +206,9 @@ def test_other_repositories_have_rows_only_with_the_check_that_found_them(
     shutil.copytree(
         PlaybookSnippet.SETUP_CHECK_OTHER_REPOSITORIES, tmp_path, dirs_exist_ok=True
     )
-    GitCommandRunner(working_directory=tmp_path).run("init", "--quiet")
+    GitCommandRunner(working_directory=tmp_path).run(
+        GitSubcommand.INITIALIZE, GitOption.QUIET
+    )
     monkeypatch.setenv(ClaudeCodeVariable.PROJECT_DIRECTORY, str(tmp_path))
 
     exit_code = print_report(

@@ -10,10 +10,14 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path, PurePath
 
+from basstler.class_property import classproperty
 from basstler.credential_redaction import CredentialRedaction
-from basstler.git.command_options import GitOption
+from basstler.git_option import GitOption
 from basstler.git.commands import GitCommandResult, GitCommandRunner
 from basstler.git.exceptions import NotesBranchMissingError
+from basstler.git.revision import UnresolvedRevision
+from basstler.git_reference import ReferenceNamespace, RevisionSuffix
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.shell_configuration import (
     FetchedBranchReference,
     NotesSourceReference,
@@ -81,6 +85,24 @@ class PersonalNotesLocation:
 
 
 @dataclass(frozen=True, kw_only=True)
+class NotesBranchFetch:
+    """
+    What fetching the notes branch from the candidate remotes came to.
+    """
+
+    remote: str | None = None
+    """
+    The remote that served the branch, ``None`` when none did.
+    """
+
+    failure: GitCommandResult | None = None
+    """
+    The failed command that leaves unknown whether a remote asked before :attr:`remote`,
+    or any where none served the branch, has it; ``None`` when each said it has not.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
 class PersonalNotesBranch:
     """
     The personal-notes branch, as one clone reaches it.
@@ -112,6 +134,13 @@ class PersonalNotesBranch:
             git=git,
         )
 
+    @classproperty
+    def fetched_revision(cls) -> UnresolvedRevision:
+        """
+        The branch as the clone last fetched it.
+        """
+        return UnresolvedRevision(expression=FetchedBranchReference.PERSONAL_NOTES)
+
     def candidate_remotes(self) -> list[str]:
         """
         :return: The configured remote, then the current branch's upstream remote when
@@ -119,10 +148,10 @@ class PersonalNotesBranch:
         """
         remotes = [self.location.remote]
         upstream = self.git.attempt(
-            "rev-parse",
+            GitSubcommand.REVISION_PARSE,
             GitOption.ABBREVIATED_REFERENCE,
             GitOption.FULL_REFERENCE_NAME,
-            "@{upstream}",
+            RevisionSuffix.UPSTREAM_BRANCH,
         )
         upstream_remote = upstream.output.split("/", 1)[0] if upstream.succeeded else ""
         if upstream_remote and upstream_remote not in remotes:
@@ -154,22 +183,49 @@ class PersonalNotesBranch:
         :raises GitCommandFailed: If no remote served the branch and one of them cannot
             be read, or has the branch and did not serve it.
         """
+        fetch = self.fetch_from_candidates()
+        if fetch.remote is None and fetch.failure is not None:
+            fetch.failure.raise_if_failed()
+        return fetch.remote
+
+    def fetch_from_candidates(self) -> NotesBranchFetch:
+        """
+        :meth:`fetch_unless_absent`, with the failure answered instead of raised, also
+        where a later remote served the branch.
+        """
         failures: dict[str, GitCommandResult] = {}
         for remote in self.candidate_remotes():
             fetched = self.fetch_attempt(remote=remote)
             if fetched.succeeded:
-                return remote
+                return NotesBranchFetch(
+                    remote=remote, failure=self.unexplained_failure(failures=failures)
+                )
             failures[remote] = fetched
+        return NotesBranchFetch(failure=self.unexplained_failure(failures=failures))
+
+    def unexplained_failure(
+        self, *, failures: Mapping[str, GitCommandResult]
+    ) -> GitCommandResult | None:
+        """
+        :param failures: The failed fetch of the branch from each remote.
+        :return: The first failed command that is not explained by its remote having no
+            such branch, ``None`` when each is.
+        """
         for remote, failure in failures.items():
             if self.git.is_unknown_remote_name(remote=remote):
                 continue
-            if failure.timed_out or self.git.run(
-                "ls-remote",
+            if failure.timed_out:
+                return failure
+            listing = self.git.attempt(
+                RemoteSubcommand.LIST_REMOTE,
                 GitOption.END_OF_OPTIONS,
                 remote,
-                f"refs/heads/{self.location.branch}",
-            ):
-                failure.raise_if_failed()
+                f"{ReferenceNamespace.BRANCHES}/{self.location.branch}",
+            )
+            if not listing.succeeded:
+                return listing
+            if listing.output:
+                return failure
         return None
 
     def fetch_attempt(self, *, remote: str) -> GitCommandResult:
@@ -178,21 +234,20 @@ class PersonalNotesBranch:
         :return: The fetch of the branch from it, into the references
             :meth:`fetch_if_present` names, whether or not it succeeded.
         """
-        reference = FetchedBranchReference.PERSONAL_NOTES
-        before = self.git.commit_or_none(reference=reference)
+        before = self.git.commit_or_none(revision=self.fetched_revision)
         fetched = self.git.attempt(
-            "fetch",
+            RemoteSubcommand.FETCH,
             GitOption.QUIET,
             GitOption.NO_WRITE_FETCH_HEAD,
             GitOption.END_OF_OPTIONS,
             remote,
-            f"+refs/heads/{self.location.branch}:"
+            f"+{ReferenceNamespace.BRANCHES}/{self.location.branch}:"
             f"{FetchedBranchReference.PERSONAL_NOTES}",
         )
         # Git refuses to move a reference another session of the clone moved meanwhile.
         if (
             not fetched.succeeded
-            and self.git.commit_or_none(reference=reference) != before
+            and self.git.commit_or_none(revision=self.fetched_revision) != before
         ):
             return self.fetch_attempt(remote=remote)
         if fetched.succeeded:
@@ -207,7 +262,11 @@ class PersonalNotesBranch:
         :param reference: Where that copy is kept.
         :param remote: The candidate it was fetched from.
         """
-        self.git.run("update-ref", FetchedBranchReference.PERSONAL_NOTES, reference)
+        self.git.run(
+            GitSubcommand.UPDATE_REFERENCE,
+            FetchedBranchReference.PERSONAL_NOTES,
+            reference,
+        )
         self._keep_source(remote=remote)
 
     def _keep_source(self, *, remote: str) -> None:
@@ -221,7 +280,9 @@ class PersonalNotesBranch:
             self.address_reference(remote=remote),
         ):
             self.git.attempt(
-                "update-ref", reference, FetchedBranchReference.PERSONAL_NOTES
+                GitSubcommand.UPDATE_REFERENCE,
+                reference,
+                FetchedBranchReference.PERSONAL_NOTES,
             )
 
     def fetch(self) -> str:
@@ -245,7 +306,7 @@ class PersonalNotesBranch:
         :return: Its text without the final newline on the branch as last fetched,
             ``None`` where that holds no such file.
         """
-        return self.git.file_at(commit=FetchedBranchReference.PERSONAL_NOTES, path=path)
+        return self.git.file_at(revision=self.fetched_revision, path=path)
 
     def source_reference(self, *, remote: str) -> str:
         """
@@ -281,7 +342,7 @@ class PersonalNotesBranch:
             Where none counts, the configured one is named until the next fetch.
         """
         sources = self.git.attempt(
-            "for-each-ref",
+            GitSubcommand.FOR_EACH_REFERENCE,
             GitOption.REFERENCE_NAME_FORMAT,
             f"{GitOption.POINTS_AT}={FetchedBranchReference.PERSONAL_NOTES}",
             NotesSourceReference.CONFIGURED_REMOTE,

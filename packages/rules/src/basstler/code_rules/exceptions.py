@@ -5,6 +5,7 @@ The errors raised while checking and fixing code against the rules.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 
 from krrood.exceptions import DataclassException
 
@@ -32,3 +33,55 @@ class FixDoesNotConvergeError(DataclassException, RuntimeError):
             "A fix whose replacement still breaks its rule needs correcting; its "
             "examples' tests show which."
         )
+
+
+@dataclass(kw_only=True)
+class RuffCheckFailed(DataclassException, RuntimeError):
+    """
+    Raised when ruff exits with an error instead of reporting what it found in a file.
+    """
+
+    path: Path
+    """
+    The file ruff was asked to check.
+    """
+
+    standard_error: str
+    """
+    What ruff printed to its error stream.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"ruff failed to check {self.path.as_posix()}: "
+            f"{self.standard_error.strip()}"
+        )
+
+    def suggest_correction(self) -> str:
+        return "Install the ruff version basstler-rules requires."
+
+
+@dataclass(kw_only=True)
+class UnknownDisabledRules(DataclassException, ValueError):
+    """
+    Raised when a project disables rules that no checker enforces or that do not exist.
+    """
+
+    unknown_names: tuple[str, ...]
+    """
+    The names it lists that belong to no checked rule.
+    """
+
+    checked_names: tuple[str, ...]
+    """
+    The names of the rules it can disable.
+    """
+
+    def error_message(self) -> str:
+        return (
+            "`disabled-rules` in `[tool.basstler.code-rules]` names no rule that "
+            f"is checked: {', '.join(self.unknown_names)}"
+        )
+
+    def suggest_correction(self) -> str:
+        return f"Name only checked rules: {', '.join(self.checked_names)}."

@@ -113,6 +113,7 @@ class ItemClassifier(HasPublishedPlanPages):
             item.pull_request_record.is_listed_upstream = self._is_listed_upstream(
                 item=item
             )
+            item.pull_request_record.is_promotable = self._is_promotable(item=item)
         item.drift_description = (
             None
             if self.plan.handover_record is not None
@@ -130,6 +131,28 @@ class ItemClassifier(HasPublishedPlanPages):
         item.needs_review = (
             item.live_state is LiveState.OPEN_DRAFT
             and self.plan.set_aside_of(item=item) is None
+        )
+
+    def _is_promotable(self, *, item: Item) -> bool:
+        """
+        :return: :attr:`PullRequestRecord.is_promotable` of the item's pull request.
+        """
+        lineage = self._lineage_to_promote_to(item=item)
+        return lineage is not None and not (
+            self._readiness_of(
+                item=item, record=item.pull_request_record, lineage=lineage
+            ).blockers
+        )
+
+    def _lineage_to_promote_to(self, *, item: Item) -> ForkLineage | None:
+        """
+        :return: What the item's open pull request's fork was forked from, ``None`` when
+            it is not open in a fork or its plan was handed over.
+        """
+        if self.plan.handover_record is not None or not item.has_open_pull_request:
+            return None
+        return self.live_pull_requests.fork_lineages.get(
+            self.plan.repository_of(item=item)
         )
 
     def _is_listed_upstream(self, *, item: Item) -> bool | None:
@@ -150,13 +173,11 @@ class ItemClassifier(HasPublishedPlanPages):
             the fork it is in, ``None`` when it is not open in a fork or its plan was
             handed over.
         """
-        if self.plan.handover_record is not None:
+        lineage = self._lineage_to_promote_to(item=item)
+        record = item.pull_request_record
+        if lineage is None or record is None:
             return None
         fork = self.plan.repository_of(item=item)
-        lineage = self.live_pull_requests.fork_lineages.get(fork)
-        record = item.pull_request_record
-        if lineage is None or record is None or not item.has_open_pull_request:
-            return None
         blockers = self._readiness_of(
             item=item, record=record, lineage=lineage
         ).blockers
@@ -225,15 +246,15 @@ class ItemClassifier(HasPublishedPlanPages):
     def _action_for(self, *, item: Item) -> PlanItemAction | None:
         """
         One item's action button: none for an item of a plan handed over, whose receiver
-        acts on it, for a done item, or for an unblocked not-started item until its
-        dependencies are ready to build on.
+        acts on it, for a done item, or for an item free to start until its dependencies
+        are ready to build on.
         """
         if self.plan.handover_record is not None:
             return None
         match item.status:
             case ItemStatus.DONE:
                 return None
-            case ItemStatus.NOT_STARTED if not item.is_blocked:
+            case ItemStatus.NOT_STARTED if item.is_free_to_start:
                 if not self.dependencies.dependencies_are_ready(item=item):
                     return None
                 return self._start_action_for(item=item)

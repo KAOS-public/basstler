@@ -14,6 +14,24 @@ basstler review-triage mark-viewed <number>   # mark the mechanical files viewed
 Run them in a checkout of the project. `--repository <owner>/<name>` names the pull
 request's repository when it is not the checkout's `origin`.
 
+## Recorded code modification plans
+
+A commit that applied a code modification plan says so in a trailer of its message,
+naming the plan and the basstler release that applied it:
+
+```text
+Code-Modification-Plan: workspace-packages basstler==3.25.2
+```
+
+The triage rebuilds that plan on the pull request's base, replays it, and judges each
+file the plan changed against the replayed tree instead. A file is mechanical only when
+the replay reproduces it, so a trailer on a commit edited by hand proves nothing. For a
+commit that predates the trailer, name the plan on the command line, as often as needed:
+
+```bash
+basstler review-triage report <number> --plan <commit>=workspace-packages
+```
+
 ## In a Claude Code session, automatically
 
 A session with the basstler plugin marks the mechanical files of the pull request its
@@ -23,6 +41,34 @@ session can, and asks a repository's Actions to where it cannot, as in a cloud s
 set that route up as in [route 2](#route-2-from-a-repositorys-actions-from-anywhere).
 A push made outside a session is not marked until the next one, or until you run
 `mark-viewed`.
+
+## For every reviewer, from their own repository
+
+The workflow above marks files for one account only, the token's owner. On a team, each
+reviewer marks their own: a scheduled workflow in a repository *they* own, such as their
+notes repository, holding their own token, marks every open pull request on the team's
+repository that asks them for a review or that they reviewed. In a checkout of their own
+repository, each reviewer runs:
+
+```bash
+basstler review-triage set-up-mark-viewed --repository <team-owner>/<name> \
+    --in-reviews-schedule "17 7-19 * * 1-5"
+```
+
+The schedule is a cron expression in UTC; the one above runs hourly in weekday working
+hours. Each run costs Actions minutes on the reviewer's repository, so pick one that
+fits its budget. The command lists the steps left as above. The token is created for the
+team repository's owner, with *Pull requests: write* and *Contents: read*, and stored on
+the reviewer's own repository, so no reviewer's token sits where others can reach it.
+
+A file viewed as it is now is left out. A run in Actions keeps no record of the commit a
+file was viewed at, so it judges a file changed since then from the merge base.
+
+The same marking runs once, from your own computer, with:
+
+```bash
+basstler review-triage mark-viewed-in-reviews --repository <team-owner>/<name>
+```
 
 ## Marking files viewed: pick a route
 

@@ -10,9 +10,14 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import StrEnum
+from typing import Annotated
 
 from basstler.git.commands import GitCommandRunner, ProposedPush
+from basstler.git.commit import GitCommit
+from basstler.git.revision import UnresolvedRevision
+from basstler.git_reference import ReferenceNamespace
 from basstler.github.client import GitHubAttemptReader
+from basstler.github.wire_form import CommitObjectHash
 from basstler.maintenance.push_visibility import PushVisibilityGuard
 from basstler.stack.settings import Configuration
 
@@ -85,7 +90,7 @@ class FastForwardReport:
     The fork ref that was to be moved.
     """
 
-    commit: str | None
+    commit: Annotated[GitCommit | None, CommitObjectHash()]
     """
     The commit the fork's base points at now, absent when the fork has no such branch.
     """
@@ -132,13 +137,13 @@ class ForkBaseFastForward:
     """
 
     @property
-    def fork_reference(self) -> str:
+    def fork_reference(self) -> UnresolvedRevision:
         """
         :return: The tracking ref the fork's copy of the base is fetched into.
         """
-        return f"{self.fork_remote}/{self.base_branch}"
+        return UnresolvedRevision(expression=f"{self.fork_remote}/{self.base_branch}")
 
-    def onto(self, *, upstream_reference: str) -> FastForwardReport:
+    def onto(self, *, upstream_reference: UnresolvedRevision) -> FastForwardReport:
         """
         Move the fork's base onto the commit an upstream ref names.
 
@@ -147,13 +152,13 @@ class ForkBaseFastForward:
         :raises GitCommandFailed: If the fork rejects the push and
             :attr:`refused_push` is :attr:`RefusedPushHandling.RAISED`.
         """
-        upstream_commit = self.git.commit_at(reference=upstream_reference)
+        upstream_commit = self.git.commit_at(revision=upstream_reference)
         self.git.fetch_branch(
             location=self.fork_remote,
             branch=self.base_branch,
             tracking_remote=self.fork_remote,
         )
-        fork_commit = self.git.commit_or_none(reference=self.fork_reference)
+        fork_commit = self.git.commit_or_none(revision=self.fork_reference)
 
         if fork_commit == upstream_commit:
             return self.report(
@@ -184,7 +189,7 @@ class ForkBaseFastForward:
         pushed = self.git.push(
             proposed=ProposedPush(
                 remote=self.fork_remote,
-                refspec=f"{upstream_commit}:refs/heads/{self.base_branch}",
+                refspec=f"{upstream_commit}:{ReferenceNamespace.BRANCHES}/{self.base_branch}",
             )
         )
         if self.refused_push is RefusedPushHandling.RAISED:
@@ -211,8 +216,8 @@ class ForkBaseFastForward:
         self,
         *,
         outcome: FastForwardOutcome,
-        upstream_reference: str,
-        commit: str | None,
+        upstream_reference: UnresolvedRevision,
+        commit: GitCommit | None,
         explanation: str | None = None,
     ) -> FastForwardReport:
         """
@@ -224,8 +229,8 @@ class ForkBaseFastForward:
         """
         return FastForwardReport(
             outcome=outcome,
-            upstream_reference=upstream_reference,
-            fork_reference=self.fork_reference,
+            upstream_reference=str(upstream_reference),
+            fork_reference=str(self.fork_reference),
             commit=commit,
             explanation=explanation,
         )
@@ -262,6 +267,4 @@ def fast_forward(
             target=configuration.fork_repository,
         ),
         refused_push=RefusedPushHandling.RAISED,
-    ).onto(
-        upstream_reference=f"{configuration.upstream_remote}/{configuration.upstream_base}"
-    )
+    ).onto(upstream_reference=configuration.upstream_base_reference)

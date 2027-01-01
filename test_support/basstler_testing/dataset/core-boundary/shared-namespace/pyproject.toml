@@ -1,0 +1,9 @@
+# A distribution whose packages lie in the namespace of basstler's own distributions, with
+# basstler-core as the only one of them core may load.
+[project]
+name = "mimic-namespace-distribution"
+version = "0.0.0"
+
+[tool.basstler.core-boundary]
+core = ["basstler.mimic_part"]
+dependencies = ["basstler-core"]
