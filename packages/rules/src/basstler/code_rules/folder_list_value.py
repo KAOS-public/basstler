@@ -14,12 +14,10 @@ from krrood.patterns.specificity_ranking import concrete_subclasses
 from libcst import matchers
 
 from basstler.class_property import classproperty
+from basstler.code_modification.code_shapes import KeyedValuePart
 from basstler.code_modification.patterns import CodePattern
 from basstler.code_modification.positions import PositionedModule
-from basstler.code_rules.environment_variable_setting import (
-    EnvironmentSettingPart,
-    EnvironmentVariableSetting,
-)
+from basstler.code_rules.environment_variable_setting import EnvironmentVariableSetting
 from basstler.environment import EnvironmentVariable
 
 # %% the variables
@@ -80,12 +78,8 @@ class FolderListTextFinder:
         for shape in concrete_subclasses(EnvironmentVariableSetting):
             for setting in shape.found_in(module=self.module):
                 parts = shape.captures(node=setting.node)
-                if FolderListVariableName.matches(
-                    node=parts[EnvironmentSettingPart.VARIABLE]
-                ):
-                    yield from self.text_nodes_of(
-                        node=parts[EnvironmentSettingPart.VALUE]
-                    )
+                if FolderListVariableName.matches(node=parts[KeyedValuePart.KEY]):
+                    yield from self.text_nodes_of(node=parts[KeyedValuePart.VALUE])
 
     @classmethod
     def text_nodes_of(cls, *, node: libcst.CSTNode) -> Iterator[libcst.CSTNode]:

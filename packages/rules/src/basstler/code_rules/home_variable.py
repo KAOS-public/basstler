@@ -15,6 +15,7 @@ from typing import override
 from libcst import matchers
 
 from basstler.class_property import classproperty
+from basstler.code_modification.code_shapes import AttributeCall, ItemAssignment
 from basstler.code_modification.patterns import CodePattern
 from basstler.code_modification.positions import PositionedModule
 from basstler.code_modification.references import ReferenceTo
@@ -76,26 +77,14 @@ class HomeVariableSetting(CodePattern):
         variable = HomeVariableName.matcher
         return matchers.OneOf(
             SetenvCall.matcher_of_variable(variable=variable),
-            matchers.Call(
-                func=matchers.Attribute(attr=matchers.Name("setitem")),
-                args=[
-                    matchers.Arg(value=environment),
-                    matchers.Arg(value=variable),
-                    matchers.ZeroOrMore(),
-                ],
+            AttributeCall.matcher_of_attribute(
+                attribute_name="setitem", first_arguments=[environment, variable]
             ),
             matchers.Assign(
                 targets=[
                     matchers.ZeroOrMore(),
-                    matchers.AssignTarget(
-                        target=matchers.Subscript(
-                            value=environment,
-                            slice=[
-                                matchers.SubscriptElement(
-                                    slice=matchers.Index(value=variable)
-                                )
-                            ],
-                        )
+                    ItemAssignment.matcher_of_target(
+                        key=variable, container=environment
                     ),
                     matchers.ZeroOrMore(),
                 ]
