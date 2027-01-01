@@ -359,7 +359,7 @@ else
     [ "${WROTE_ANYTHING}" = "1" ] && printf '\n' >> "${OUTPUT_FILE}"
     # `|| true`: a plan without tracking_issue must not kill the hook.
     TRACKING_ISSUE="$(git show "${PERSONAL_NOTES_REFERENCE}:${PLAN_MANIFEST_PATH}" 2>/dev/null \
-      | grep -oE '^tracking_issue:[[:space:]]*[0-9]+' | head -1 \
+      | grep -oE "^tracking_issue:[[:space:]]*[\"']?[0-9]+" | head -1 \
       | grep -oE '[0-9]+$' || true)"
     if [ -n "${TRACKING_ISSUE}" ]; then
       TRACKING_ISSUE_NOTE="Structural changes (a wave, a deferral, a split, a reprioritization) are

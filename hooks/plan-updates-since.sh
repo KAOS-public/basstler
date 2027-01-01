@@ -147,7 +147,7 @@ fi
 echo
 
 TRACKING_ISSUE="$(git show "${PERSONAL_NOTES_REFERENCE}:${MANIFEST_PATH}" \
-  | grep -oE '^tracking_issue:[[:space:]]*[0-9]+' | head -1 | grep -oE '[0-9]+$' || true)"
+  | grep -oE "^tracking_issue:[[:space:]]*[\"']?[0-9]+" | head -1 | grep -oE '[0-9]+$' || true)"
 
 if [ -z "${TRACKING_ISSUE}" ]; then
   echo "=== Tracking issue ==="
