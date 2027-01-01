@@ -257,10 +257,10 @@ Run it by hand to catch a long-running session's clone up mid-session:
 ### The fork's upstream-reviews Action
 
 A fork that has the `basstler/upstream-reviews` branch (installed by `/setup-personal-notes`) runs
-the Action at one basstler release, which has to be the release the session replaying its result
-runs. Every session start therefore brings an Action at another release to this session's, pushing
-only to that branch; the summary's `reviews Action` line says what it did. A fork without the
-branch is left without it.
+the Action at one basstler release. Every session start brings an Action at an older release to this
+session's, pushing only to that branch; the summary's `reviews Action` line says what it did. An
+Action at a newer release is left as it is, so a session that slept through an update does not undo
+it. A fork without the branch is left without it.
 
 ## Plans (multi-PR initiatives)
 
@@ -286,6 +286,10 @@ the narrative that doesn't belong in structured data.
 - Unblock a pull request no plan tracks → `/pull-request-resolve <pull-request-number>`.
   `/plan-item-resolve` extends it: it follows the same steps and adds the item's plan to
   what it reads and records.
+- Review a pull request, reading only the files whose change is not proven mechanical →
+  `/pull-request-review <pull-request-number>`. Kickoff and both resolve skills prepare for that:
+  they end by [splitting the mechanical changes](../skills/mechanical-split.md) into a commit of
+  their own.
 - Decide where a new piece of work goes → `/add-plan-item <description>`. It runs the shared scope
   check in [`scope-decision.md`](../skills/add-plan-item/scope-decision.md) — the rule all four plan
   skills defer to for "is this new work, or a change to work already in flight?"
@@ -329,9 +333,17 @@ regenerates from every manifest on each save, so it can't drift.
 
 Any other label is preserved but not interpreted.
 
+## A repository attached mid-session
+
+A `PostToolUse` hook on `mcp__claude-code-remote__register_repo_root` ([`repository-attached.sh`](./repository-attached.sh))
+runs `session-start.sh` for the clone that call names, so it gets your notes, your git identity and the package
+as a repository the session started in does. A clone that has an identity of its own keeps it. A session
+started outside any repository finds `$BASSTLER_PYTHON` once the first repository is set up. A clone never
+registered is not set up: run `session-start.sh` from its top before committing there.
+
 ## Attaching your plan repositories without a prompt
 
-A `PreToolUse` hook on `mcp__claude-code-remote__add_repo` ([`basstler.plan_site.attach_approval`](../../src/basstler/plan_site/attach_approval.py))
+A `PreToolUse` hook on `mcp__claude-code-remote__add_repo` ([`basstler.plan_site.attach_approval`](../../packages/hub/src/basstler/plan_site/attach_approval.py))
 allows an attach of the plan site repository and of the personal-notes repository, both read from the clone's
 notes settings, without asking. Any other repository, and any other tool, gets no answer from it, so Claude Code
 asks as before. Whether Claude Code's permission classifier still has the last word over a hook's `allow` is
@@ -339,7 +351,7 @@ Claude Code's own behaviour, not something the hook controls.
 
 ## Running basstler commands without a prompt
 
-A second `PreToolUse` hook, on `Bash` ([`basstler.plan_site.entry_point_approval`](../../src/basstler/plan_site/entry_point_approval.py)),
+A second `PreToolUse` hook, on `Bash` ([`basstler.plan_site.entry_point_approval`](../../packages/hub/src/basstler/plan_site/entry_point_approval.py)),
 allows `basstler.sh <module> [arguments...]` without asking, however the skill spells the plugin root. It may
 follow `cd <directory> &&` (or `;`) and be followed by `; echo "<plain text> $?"`, the status report the setup
 gate's skills append. Anything else chained, piped, redirected or substituted (`;`, `&&`, `|`, `<`, `>`, `$(...)`,
