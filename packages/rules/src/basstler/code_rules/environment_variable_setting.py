@@ -26,8 +26,8 @@ from basstler.code_modification.code_shapes import (
 @dataclass(frozen=True, kw_only=True)
 class EnvironmentVariableSetting(KeyedValue, ABC):
     """
-    A shape of code that gives a variable its value where its key names one, which the
-    shape does not check; each subclass is one shape.
+    A shape of code that can set an environment variable; whether its key names one is
+    not checked. Each subclass is one shape.
 
         >>> [
         ...     shape.__name__
@@ -41,7 +41,7 @@ class EnvironmentVariableSetting(KeyedValue, ABC):
 @dataclass(frozen=True, kw_only=True)
 class EnvironmentVariableDictionaryEntry(DictionaryEntry, EnvironmentVariableSetting):
     """
-    An entry of a dictionary holding an environment.
+    An entry of a dictionary, which can set a variable in an environment.
 
         >>> EnvironmentVariableDictionaryEntry.sources_in(source="{**b, 'PATH': a}")
         ["'PATH': a"]
@@ -51,7 +51,7 @@ class EnvironmentVariableDictionaryEntry(DictionaryEntry, EnvironmentVariableSet
 @dataclass(frozen=True, kw_only=True)
 class EnvironmentVariableKeywordArgument(KeywordArgument, EnvironmentVariableSetting):
     """
-    An argument whose keyword is the variable.
+    An argument passed by keyword, which can set the variable its keyword names.
 
         >>> EnvironmentVariableKeywordArgument.sources_in(source="dict(a, PATH=b)")
         ['PATH=b']
@@ -61,7 +61,7 @@ class EnvironmentVariableKeywordArgument(KeywordArgument, EnvironmentVariableSet
 @dataclass(frozen=True, kw_only=True)
 class EnvironmentVariableItemAssignment(ItemAssignment, EnvironmentVariableSetting):
     """
-    An assignment to one item of an environment.
+    An assignment to one item, which can set a variable in an environment.
 
         >>> EnvironmentVariableItemAssignment.sources_in(source="environ['PATH'] = a")
         ["environ['PATH'] = a"]
@@ -71,8 +71,8 @@ class EnvironmentVariableItemAssignment(ItemAssignment, EnvironmentVariableSetti
 @dataclass(frozen=True, kw_only=True)
 class SetenvCall(EnvironmentVariableSetting):
     """
-    An :class:`~basstler.code_modification.code_shapes.AttributeCall` of ``setenv``, as
-    a call of :meth:`pytest.MonkeyPatch.setenv` is.
+    A call of an attribute named ``setenv``, as of :meth:`pytest.MonkeyPatch.setenv`,
+    whose matcher :class:`~basstler.code_modification.code_shapes.AttributeCall` builds.
 
         >>> SetenvCall.sources_in(source="patch.setenv('PATH', a); patch.delenv('PATH')")
         ["patch.setenv('PATH', a)"]

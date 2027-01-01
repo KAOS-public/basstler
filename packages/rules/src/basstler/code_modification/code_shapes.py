@@ -98,7 +98,7 @@ class KeywordArgument(KeyedValue):
 @dataclass(frozen=True, kw_only=True)
 class ItemAssignment(KeyedValue):
     """
-    An assignment to one item and nothing else.
+    An assignment to one item and nothing else; a starred index counts as an item.
 
         >>> ItemAssignment.sources_in(source="a['colour'] = b\\na = b\\na[0] = c = b")
         ["a['colour'] = b"]
@@ -152,7 +152,8 @@ class AttributeCall(CodePattern):
         first_arguments: Sequence[ExpressionMatcher],
     ) -> matchers.Call:
         """
-        :param first_arguments: Match the values of the first arguments, in order.
+        :param first_arguments: Match the values of the first arguments, in order,
+            whether passed by position, by keyword or starred.
         :return: The matcher of a call of *attribute_name* with such arguments, whatever
             follows them.
         """
