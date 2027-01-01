@@ -9,6 +9,8 @@ from dataclasses import dataclass, field
 from http import HTTPStatus
 from pathlib import PurePosixPath
 
+import pytest
+
 from basstler.github.client import (
     GitHubAttemptClient,
     GitHubPath,
@@ -21,10 +23,17 @@ from basstler.github.exceptions import GitHubRequestFailed
 from basstler.github.pull_request_record import AccountField
 from basstler.github.repository import Repository
 from basstler.personal_notes.locations import PersonalNotesProjectLocation
-from basstler.personal_notes.git_identity import GitIdentityRecord
+from basstler.personal_notes.branch import NotesBranchWriter, NotesFileChanges
+from basstler.personal_notes.git_identity import CommitAuthor, GitIdentityRecord
+from basstler.git.commands import GitCommandRunner
+from basstler.git.personal_notes import PersonalNotesBranch
 from basstler.locations import ProjectLocation
 
-from basstler_testing.scratch_repository import ScratchRepository
+from basstler_testing.scratch_repository import (
+    SCRATCH_IDENTITY,
+    IdentitySample,
+    ScratchRepository,
+)
 
 SHARED_NOTES = Repository.parse(text="an-owner/a-team-project")
 """
@@ -180,3 +189,62 @@ def test_a_refused_account_read_leaves_the_login_unknown(
     )
 
     assert record.login is None
+
+
+# %% whose identity a notes commit takes
+
+
+@pytest.mark.parametrize(
+    ("is_their_own_recorded", "expected"),
+    [(True, IdentitySample.COLLEAGUE), (False, IdentitySample.COMPUTER)],
+)
+def test_a_colleague_s_notes_commit_takes_only_their_own_identity(
+    notes_repository: ScratchRepository,
+    monkeypatch: pytest.MonkeyPatch,
+    is_their_own_recorded: bool,
+    expected: IdentitySample,
+):
+    """
+    A colleague's commit is theirs, or whoever git names, but not another contributor's.
+    """
+    notes_repository.record_git_identity(identity=IdentitySample.OWNER.value)
+    if is_their_own_recorded:
+        notes_repository.record_git_identity(
+            identity=IdentitySample.COLLEAGUE.value,
+            path=GitIdentityRecord(notes_repository=SHARED_NOTES, login=COLLEAGUE).path,
+        )
+    notes_repository.serve_notes_remote_as(clone_url=SHARED_NOTES.clone_url)
+    for name, value in notes_repository.leave_identity_to_the_computer().items():
+        monkeypatch.setenv(name, value)
+    assert notes_repository.latest_notes_commit() == (SCRATCH_IDENTITY,) * 2
+
+    NotesBranchWriter(
+        branch=PersonalNotesBranch.from_clone(
+            git=GitCommandRunner(working_directory=notes_repository.project_root),
+            environment={},
+        ),
+        client=AccountReadingClient(login=COLLEAGUE),
+    ).write(
+        edit=NotesFileChanges(changes={PurePosixPath("a-note.md"): "- a note\n"}),
+        message="Save a note",
+    )
+
+    assert notes_repository.latest_notes_commit() == (expected.value,) * 2
+
+
+def test_a_clone_with_its_own_identity_asks_github_nothing(
+    notes_repository: ScratchRepository,
+):
+    """
+    Whose session it is matters only where the recorded identity is needed.
+    """
+    notes_repository.serve_notes_remote_as(clone_url=SHARED_NOTES.clone_url)
+    client = AccountReadingClient(login=COLLEAGUE)
+
+    author = CommitAuthor.recorded_for_notes_commit(
+        checkout=notes_repository.git, client=client
+    )
+
+    assert notes_repository.local_git_identity() == SCRATCH_IDENTITY
+    assert author is None
+    assert client.reads == []

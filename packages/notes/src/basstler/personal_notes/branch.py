@@ -44,6 +44,8 @@ from basstler.personal_notes.exceptions import (
 from basstler.git.commands import GitCommandResult, GitCommandRunner
 from basstler.git.exceptions import NotesBranchMissingError
 from basstler.git.personal_notes import PersonalNotesBranch
+from basstler.github.client import GitHubAttemptClient, GitHubRestClient
+from basstler.personal_notes.git_identity import CommitAuthor
 from basstler.personal_notes.pointer import (
     NotesRepositoryPointer,
     PointerState,
@@ -461,6 +463,11 @@ class NotesBranchWriter:
     those.
     """
 
+    client: GitHubAttemptClient = field(default_factory=GitHubRestClient)
+    """
+    Asks GitHub whose recorded identity a commit takes.
+    """
+
     def write(self, *, edit: NotesEdit, message: str) -> NotesWriteOutcome:
         """
         Apply *edit* to the latest notes branch in one commit, push it to the remote it
@@ -492,14 +499,7 @@ class NotesBranchWriter:
                     GitSubcommand.DIFF, GitOption.STAGED, GitOption.QUIET
                 ).succeeded:
                     return NotesWriteOutcome.UNCHANGED
-                worktree.run(
-                    GitOption.CONFIGURATION,
-                    GitCommandSetting.NO_HOOKS,
-                    GitSubcommand.COMMIT,
-                    GitOption.QUIET,
-                    GitOption.MESSAGE,
-                    message,
-                )
+                self._commit(worktree=worktree, message=message)
                 push = self._push(worktree=worktree, remote=fetched.remote)
                 if push.succeeded:
                     notes.keep(
@@ -528,6 +528,27 @@ class NotesBranchWriter:
             branch=self.branch.location.branch,
             attempts=self.push_attempts,
             push_error_output=push_error_output,
+        )
+
+    def _commit(self, *, worktree: GitCommandRunner, message: str) -> None:
+        """
+        Commit what is staged in *worktree*, as the identity the notes record where the
+        person set none.
+
+        :param worktree: The checkout holding the edit.
+        :param message: The commit message.
+        """
+        author = CommitAuthor.recorded_for_notes_commit(
+            checkout=worktree, client=self.client
+        )
+        settings = () if author is None else author.transient_settings
+        replace(worktree, settings=(*worktree.settings, *settings)).run(
+            GitOption.CONFIGURATION,
+            GitCommandSetting.NO_HOOKS,
+            GitSubcommand.COMMIT,
+            GitOption.QUIET,
+            GitOption.MESSAGE,
+            message,
         )
 
     def _push(self, *, worktree: GitCommandRunner, remote: str) -> GitCommandResult:
