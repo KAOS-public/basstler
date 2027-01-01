@@ -82,7 +82,7 @@ class ChipTone(StrEnum):
                 return cls.BAD
             case LiveState.NO_PULL_REQUEST:
                 return cls.IDLE
-            case LiveState.REPOSITORY_UNREADABLE:
+            case LiveState.REPOSITORY_UNREADABLE | LiveState.NOT_CHECKED:
                 return cls.WARNING
 
     @classmethod

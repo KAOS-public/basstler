@@ -9,6 +9,7 @@ from krrood.adapters.json_serializer import to_json
 
 from basstler.git.commit import GitCommit
 from basstler.github.repository import PullRequestReference
+from basstler.github.repository_access import PullRequestListState
 from basstler.pull_request_stack.exceptions import (
     BranchWithoutOpenPullRequestError,
     CyclicBasesError,
@@ -116,7 +117,9 @@ def test_a_base_that_merged_into_the_root_leaves_its_child_building_on_the_root(
     """
     listed = ListedPullRequests()
     landed = listed.merged(
-        head=StackBranch.ENGINE, base=StackBranch.BASE, head_commit="1" * 40
+        head=StackBranch.ENGINE,
+        base=StackBranch.BASE,
+        head_commit=GitCommit(object_hash="1" * 40),
     )
     listed.open(head=StackBranch.ENGINE_UI, base=StackBranch.ENGINE)
 
@@ -128,7 +131,7 @@ def test_a_base_that_merged_into_the_root_leaves_its_child_building_on_the_root(
         stack.root.name,
         stack.pull_requests[0].parent.name,
         stack.pull_requests[0].work_start,
-    ) == (StackBranch.BASE, StackBranch.BASE, GitCommit(object_hash=landed.head.commit))
+    ) == (StackBranch.BASE, StackBranch.BASE, landed.head.commit)
 
 
 def test_a_base_that_merged_into_an_open_branch_leaves_its_child_on_that_branch():
@@ -138,7 +141,9 @@ def test_a_base_that_merged_into_an_open_branch_leaves_its_child_on_that_branch(
     listed = ListedPullRequests()
     listed.open(head=StackBranch.ENGINE, base=StackBranch.BASE)
     landed = listed.merged(
-        head=StackBranch.ENGINE_UI, base=StackBranch.ENGINE, head_commit="2" * 40
+        head=StackBranch.ENGINE_UI,
+        base=StackBranch.ENGINE,
+        head_commit=GitCommit(object_hash="2" * 40),
     )
     listed.open(head=StackBranch.ENGINE_DOCS, base=StackBranch.ENGINE_UI)
 
@@ -158,7 +163,7 @@ def test_a_base_that_merged_into_an_open_branch_leaves_its_child_on_that_branch(
         (
             StackBranch.ENGINE_DOCS,
             StackBranch.ENGINE,
-            GitCommit(object_hash=landed.head.commit),
+            landed.head.commit,
         ),
     ]
 
@@ -186,6 +191,28 @@ def test_a_pull_request_from_another_repository_is_listed_apart_and_not_followed
         [pull_request.head.name for pull_request in stack.pull_requests],
         [pull_request.number for pull_request in stack.other_repository_pull_requests],
     ) == ([StackBranch.ENGINE], [foreign.number])
+
+
+def test_a_pull_request_whose_repository_was_deleted_is_left_out():
+    """
+    GitHub names no repository for the head of a pull request whose fork was deleted.
+    """
+    listed = ListedPullRequests()
+    listed.open_chain(StackBranch.BASE, StackBranch.ENGINE, StackBranch.ENGINE_UI)
+    client = listed.client()
+    onto_engine = PullRequestListState.OPEN.path_onto(
+        base=stack_branch(StackBranch.ENGINE)
+    )
+    client.pages[onto_engine][0][0]["head"]["repo"] = None
+
+    stack = PullRequestStackReader(
+        client=client, repository=STACK_REPOSITORY
+    ).read_from_branch(branch=stack_branch(StackBranch.ENGINE))
+
+    assert (
+        [pull_request.head.name for pull_request in stack.pull_requests],
+        list(stack.other_repository_pull_requests),
+    ) == ([StackBranch.ENGINE], [])
 
 
 # %% how the stack is named
@@ -242,7 +269,11 @@ def test_a_branch_that_lives_on_after_its_pull_request_merged_has_not_landed():
     not a base that landed in the release branch.
     """
     listed = ListedPullRequests()
-    listed.merged(head=StackBranch.BASE, base=RELEASE_BRANCH, head_commit="1" * 40)
+    listed.merged(
+        head=StackBranch.BASE,
+        base=RELEASE_BRANCH,
+        head_commit=GitCommit(object_hash="1" * 40),
+    )
     listed.branch_tips[StackBranch.BASE] = "2" * 40
     listed.open(head=StackBranch.ENGINE, base=StackBranch.BASE)
 
@@ -263,9 +294,11 @@ def test_a_kept_branch_still_at_its_merged_head_has_landed():
     """
     listed = ListedPullRequests()
     landed = listed.merged(
-        head=StackBranch.ENGINE, base=StackBranch.BASE, head_commit="1" * 40
+        head=StackBranch.ENGINE,
+        base=StackBranch.BASE,
+        head_commit=GitCommit(object_hash="1" * 40),
     )
-    listed.branch_tips[StackBranch.ENGINE] = landed.head.commit
+    listed.branch_tips[StackBranch.ENGINE] = landed.head.commit.object_hash
     listed.open(head=StackBranch.ENGINE_UI, base=StackBranch.ENGINE)
 
     stack = PullRequestStackReader(
@@ -282,7 +315,11 @@ def test_merged_pull_requests_onto_the_stack_from_a_living_branch_add_nothing():
     """
     listed = ListedPullRequests()
     listed.open(head=StackBranch.ENGINE, base=StackBranch.BASE)
-    listed.merged(head=StackBranch.BASE, base=StackBranch.ENGINE, head_commit="1" * 40)
+    listed.merged(
+        head=StackBranch.BASE,
+        base=StackBranch.ENGINE,
+        head_commit=GitCommit(object_hash="1" * 40),
+    )
     listed.branch_tips[StackBranch.BASE] = "2" * 40
     listed.open(head=StackBranch.PARSER, base=StackBranch.BASE)
 

@@ -9,12 +9,16 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+import tempfile
 from abc import ABC, abstractmethod
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from basstler.bash import Bash
+from basstler.bash import Bash, LocatedProgram
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.locations import PluginLocation
 
 from basstler_testing.constants.paths import RepositoryLocation
@@ -43,6 +47,11 @@ class ScriptRunner(ABC):
     set_variables: Mapping[str, str] = field(default_factory=dict)
     """
     Variables every run of this runner sets, ahead of what a single call sets.
+    """
+
+    standard_input: str | None = None
+    """
+    What every run reads on standard input, this process's own when ``None``.
     """
 
     @property
@@ -76,6 +85,7 @@ class ScriptRunner(ABC):
         return subprocess.run(
             [*self.command, *arguments],
             cwd=self.project_root,
+            input=self.standard_input,
             capture_output=True,
             encoding="utf-8",
             env=self.environment(overrides=environment_overrides),
@@ -141,22 +151,38 @@ class BashCommandRunner(ScriptRunner):
         )
 
 
+@contextmanager
+def empty_repository() -> Iterator[Path]:
+    """
+    Make a git repository holding nothing, for a run whose result depends on no project.
+
+    :return: Its root, removed afterwards.
+    """
+    with tempfile.TemporaryDirectory() as directory:
+        subprocess.run(
+            [LocatedProgram.GIT, GitSubcommand.INITIALIZE, GitOption.QUIET, directory],
+            check=True,
+        )
+        yield Path(directory)
+
+
 def configuration_value(variable_name: str) -> str:
     """
     :param variable_name: A variable the shell configuration assigns.
     :return: Its value once this repository's plugin's shell configuration is sourced
-        from the repository root.
+        from an empty repository.
     """
-    return subprocess.run(
-        Bash.locate(environment=os.environ).command(
-            "-c",
-            'source "$0" && printf "%s" "${!1}"',
-            RepositoryLocation.HOOKS
-            / PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT.value.name,
-            variable_name,
-        ),
-        cwd=RepositoryLocation.ROOT.value,
-        capture_output=True,
-        encoding="utf-8",
-        check=True,
-    ).stdout
+    with empty_repository() as project_root:
+        return subprocess.run(
+            Bash.locate(environment=os.environ).command(
+                "-c",
+                'source "$0" && printf "%s" "${!1}"',
+                RepositoryLocation.HOOKS
+                / PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT.value.name,
+                variable_name,
+            ),
+            cwd=project_root,
+            capture_output=True,
+            encoding="utf-8",
+            check=True,
+        ).stdout

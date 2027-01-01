@@ -16,10 +16,12 @@ from pydantic import Field
 
 from basstler.class_property import classproperty
 from basstler.github.account import GitHubAccount
-from basstler.github.client import HttpMethod, RepositoryWrite
+from basstler.github.client import GitHubReader, HttpMethod, RepositoryWrite
 from basstler.github.post import GitHubPost, PostMarkdown
+from basstler.github.repository import PullRequestReference
+from basstler.github.review_models import Author
 from basstler.github.web_url import HasWebUrl
-from basstler.json_model import JSONModel, ValidatedJSONModel
+from basstler.json_model import JSONModel, RawValueReader, ValidatedJSONModel
 
 MAXIMUM_ISSUES_PER_PAGE = 100
 """
@@ -78,17 +80,27 @@ class Issue(ValidatedJSONModel):
     """
 
 
+@dataclass(frozen=True, kw_only=True)
+class NullAsEmptyList(RawValueReader):
+    """
+    Reads a null in place of a list as an empty one.
+    """
+
+    def read(self, *, value: Any) -> Any:
+        return [] if value is None else value
+
+
 class AuthoredIssue(Issue):
     """
     One issue of a repository, with who opened it and who it is assigned to.
     """
 
-    author: Annotated[GitHubAccount, Field(alias="user")]
+    author: Annotated[Author, Field(alias="user")]
     """
-    The account that opened it.
+    Who opened it.
     """
 
-    assignees: tuple[GitHubAccount, ...]
+    assignees: Annotated[tuple[GitHubAccount, ...], NullAsEmptyList()]
     """
     The accounts it is assigned to.
     """
@@ -107,6 +119,17 @@ class AuthoredIssue(Issue):
         :return: Whether the issue has assignees and that account is none of them.
         """
         return bool(self.assignees) and account not in self.assignees
+
+
+class AuthoredIssuePage(ValidatedJSONModel):
+    """
+    One page of a listing of issues, which GitHub answers as a bare list.
+    """
+
+    issues: tuple[AuthoredIssue, ...]
+    """
+    The issues and pull requests on the page.
+    """
 
 
 # %% what is sent to GitHub
@@ -229,7 +252,8 @@ class PostedIssueComment(JSONModel):
 
     author_login: str
     """
-    The GitHub login of whoever posted the comment.
+    The GitHub login of whoever posted the comment, :attr:`Author.unknown_login` when
+    the account is gone.
     """
 
     created_at: str
@@ -241,9 +265,27 @@ class PostedIssueComment(JSONModel):
     def from_json(cls, *, data: dict[str, Any]) -> PostedIssueComment:
         return cls(
             body=data["body"],
-            author_login=data["user"]["login"],
+            author_login=Author.from_json(data=data["user"]).login,
             created_at=data["created_at"],
         )
+
+    @classmethod
+    def read_all_on(
+        cls, *, pull_request: PullRequestReference, github: GitHubReader
+    ) -> list[PostedIssueComment]:
+        """
+        :param pull_request: The pull request to read.
+        :param github: Lists its comments.
+        :return: Every comment on the pull request itself, oldest first.
+        """
+        return [
+            cls.from_json(data=entry)
+            for entry in github.get_entries(
+                path=pull_request.repository.issue_comments_path(
+                    number=pull_request.number
+                )
+            )
+        ]
 
     def to_json(self) -> dict[str, Any]:
         """

@@ -9,19 +9,30 @@ from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 from typing import Annotated
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import quote, urlencode, urlsplit
 
 from pydantic import Field
 
 from basstler.credential_redaction import CredentialRedaction
 from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandRunner
+from basstler.git.commit import GitCommit
 from basstler.git.repository import GitRepository
-from basstler.git.command_options import GitOption
+from basstler.git_configuration import NamedConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git.revision import Revision
+from basstler.git_reference import ReferenceNamespace
+from basstler.git_subcommand import GitSubcommand, RemoteAction
+from basstler.github.account import GitHubAccount
 
 MAXIMUM_ANNOTATIONS_PER_PAGE = 50
 """
 The most annotations GitHub lists on one page of a check run's.
+"""
+
+ADDRESS_SEPARATORS = "/:"
+"""
+The characters of an ``owner:branch`` label that an address holds as they are.
 """
 
 
@@ -90,6 +101,23 @@ class NewTokenPage(StrEnum):
         return f"{GitHubAddress.WEB}/{self}"
 
 
+class ReviewerInvolvement(StrEnum):
+    """
+    How the credential's account takes part in reviewing a pull request, as the
+    qualifier GitHub's search finds such pull requests by.
+    """
+
+    REVIEW_REQUESTED = "review-requested"
+    """
+    Its review is requested, from it or from a team it belongs to.
+    """
+
+    REVIEWED = "reviewed-by"
+    """
+    It has submitted a review, after which GitHub no longer lists the request.
+    """
+
+
 @dataclass(kw_only=True)
 class MalformedRepositoryError(ValueError):
     """
@@ -113,7 +141,8 @@ class MalformedRepositoryError(ValueError):
 @dataclass(frozen=True, kw_only=True)
 class Repository(GitRepository):
     """
-    A GitHub repository, identified the way GitHub itself writes it.
+    A GitHub repository, identified the way GitHub itself writes it. Two are equal
+    whatever the letter case of their names, which GitHub ignores.
     """
 
     owner: str
@@ -125,6 +154,30 @@ class Repository(GitRepository):
     """
     The repository's own name.
     """
+
+    def __eq__(self, other: object) -> bool:
+        """
+        :param other: Anything.
+        :return: Whether it is the repository GitHub finds under this one's name.
+        """
+        if not isinstance(other, Repository):
+            return NotImplemented
+        return self.full_name.casefold() == other.full_name.casefold()
+
+    def __hash__(self) -> int:
+        """
+        :return: A hash that is the same for every spelling of the repository's name.
+        """
+        return hash(self.full_name.casefold())
+
+    def has_same_owner(self, *, other: Repository) -> bool:
+        """
+        :param other: Another repository.
+        :return: Whether both belong to one account.
+        """
+        return GitHubAccount(login=self.owner).is_same_account(
+            other=GitHubAccount(login=other.owner)
+        )
 
     @classmethod
     def parse(cls, *, text: str) -> Repository:
@@ -153,7 +206,9 @@ class Repository(GitRepository):
         """
         if name:
             return cls.parse(text=name)
-        return cls.from_remote_url(url=git.run("remote", "get-url", remote))
+        return cls.from_remote_url(
+            url=git.run(GitSubcommand.REMOTE, RemoteAction.GET_URL, remote)
+        )
 
     @classmethod
     def from_configured_remote(
@@ -166,7 +221,11 @@ class Repository(GitRepository):
             git's rewrite of that URL.
         """
         return cls.from_remote_url(
-            url=git.run("config", GitOption.GET, f"remote.{remote}.url")
+            url=git.run(
+                GitSubcommand.CONFIGURATION,
+                GitOption.GET,
+                NamedConfigurationKey.REMOTE_URL.key(name=remote),
+            )
         )
 
     @staticmethod
@@ -186,7 +245,7 @@ class Repository(GitRepository):
         :param url: The remote URL to split.
         :return: The path segments, which name a repository when there are two or more.
         """
-        reference = url.removesuffix(".git").rstrip("/")
+        reference = url.rstrip("/").removesuffix(".git")
         if "://" in reference:
             _, _, host_and_path = reference.partition("://")
             _, _, path = host_and_path.partition("/")
@@ -300,7 +359,7 @@ class Repository(GitRepository):
         :param file_path: The file's path from the repository's root.
         :return: The file's page, rendered.
         """
-        return f"{self.url}/blob/{branch.name}/{file_path}"
+        return f"{self.url}/blob/{quote(branch.name)}/{quote(file_path)}"
 
     def compare_url(self, *, base: Branch[Repository], head: Branch[Repository]) -> str:
         """
@@ -308,7 +367,8 @@ class Repository(GitRepository):
         :param head: A branch of this repository or of a fork of it.
         :return: The page comparing *head* with *base*.
         """
-        return f"{self.url}/compare/{base.name}...{self.head_name(head=head)}"
+        head_name = quote(self.head_name(head=head), safe=ADDRESS_SEPARATORS)
+        return f"{self.url}/compare/{quote(base.name)}...{head_name}"
 
     def head_name(self, *, head: Branch[Repository]) -> str:
         """
@@ -407,6 +467,13 @@ class Repository(GitRepository):
         """
         return f"{self.pull_requests_path}/{number}"
 
+    def pull_request_reviews_path(self, *, number: int) -> str:
+        """
+        :param number: The pull request's number.
+        :return: The REST path listing that pull request's reviews, oldest first.
+        """
+        return f"{self.pull_request_path(number=number)}/reviews"
+
     def open_pull_requests_from_branch_path(self, *, branch: str) -> str:
         """
         :param branch: A branch of this repository itself.
@@ -415,13 +482,31 @@ class Repository(GitRepository):
         query = urlencode({"head": f"{self.owner}:{branch}", "state": "open"}, safe=":")
         return f"{self.pull_requests_path}?{query}"
 
+    def reviewer_pull_request_search_path(
+        self, *, involvement: ReviewerInvolvement
+    ) -> str:
+        """
+        :param involvement: How the credential's account takes part in the review.
+        :return: The REST path of the search finding the repository's open pull
+            requests the account takes part in reviewing that way.
+        """
+        search = f"repo:{self.full_name} is:pr is:open {involvement}:@me"
+        return f"search/issues?{urlencode({'q': search})}"
+
     def compare_path(self, *, base: str) -> str:
         """
         :param base: What the head is compared with: a branch, or ``owner:branch`` for
             one in another repository of the same network.
         :return: The REST path of the comparison, which the head follows after ``...``.
         """
-        return f"{self.api_path}/compare/{base}"
+        return f"{self.api_path}/compare/{quote(base, safe=ADDRESS_SEPARATORS)}"
+
+    def workflow_run_listing_path(self, *, query: str) -> str:
+        """
+        :param query: Which runs to list, as an encoded query string.
+        :return: The REST path listing them, newest first.
+        """
+        return f"{self.api_path}/actions/runs?{query}"
 
     def workflow_run_path(self, *, run: int) -> str:
         """
@@ -479,14 +564,14 @@ class Repository(GitRepository):
         """
         return f"{self.api_path}/actions/secrets/{secret}"
 
-    def contents_path(self, *, file_path: str, revision: str | None = None) -> str:
+    def contents_path(self, *, file_path: str, revision: Revision | None = None) -> str:
         """
         :param file_path: The file's path from the repository's root.
         :param revision: The branch or commit to read it at, ``None`` to write it.
         :return: The REST path of the file's contents.
         """
-        path = f"{self.api_path}/contents/{file_path}"
-        return path if revision is None else f"{path}?ref={revision}"
+        path = f"{self.api_path}/contents/{quote(file_path)}"
+        return path if revision is None else f"{path}?ref={quote(str(revision))}"
 
     @property
     def git_references_path(self) -> str:
@@ -500,7 +585,9 @@ class Repository(GitRepository):
         :param branch: A branch of the repository.
         :return: The REST path of its git reference.
         """
-        return f"{self.api_path}/git/ref/{branch.reference.removeprefix('refs/')}"
+        return (
+            f"{self.api_path}/git/ref/{quote(branch.reference.removeprefix('refs/'))}"
+        )
 
     def matching_branch_references_path(self, *, branch: Branch) -> str:
         """
@@ -508,14 +595,14 @@ class Repository(GitRepository):
         :return: The REST path listing the git references of the repository's branches
             whose names start with its name.
         """
-        return f"{self.api_path}/git/matching-refs/{branch.reference.removeprefix('refs/')}"
+        return f"{self.api_path}/git/matching-refs/{quote(branch.reference.removeprefix('refs/'))}"
 
     def branch_update_path(self, *, branch: Branch) -> str:
         """
         :param branch: A branch of the repository.
         :return: The REST path that moves its git reference.
         """
-        return f"{self.git_references_path}/{branch.reference.removeprefix('refs/')}"
+        return f"{self.git_references_path}/{quote(branch.reference.removeprefix('refs/'))}"
 
     def git_requirement(self, *, distribution: str, reference: str) -> str:
         """
@@ -573,6 +660,14 @@ class PullRequestReference(IssueReference):
         """
         return self.repository.pull_request_url(number=self.number)
 
+    def commit_url(self, *, commit: GitCommit) -> str:
+        """
+        :param commit: One of the pull request's commits.
+        :return: The page showing that commit's changes within the pull request, where
+            they are reviewed.
+        """
+        return f"{self.url}/commits/{commit}"
+
     @property
     def api_url(self) -> str:
         """
@@ -586,4 +681,4 @@ class PullRequestReference(IssueReference):
         The ref the repository keeps the pull request's head commit under, whichever
         repository its branch is on.
         """
-        return f"refs/pull/{self.number}/head"
+        return f"{ReferenceNamespace.PULL_REQUESTS}/{self.number}/head"

@@ -6,7 +6,8 @@ session read it, one top-level field, item and roadmap at a time.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from collections.abc import Callable
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from functools import cached_property
 from pathlib import Path
@@ -20,7 +21,7 @@ from basstler.plan.exceptions import (
     PlanRemovedSinceReadError,
 )
 from basstler.plan.item_bootstrap.manifest_text import ManifestText
-from basstler.plan.model import ManifestKey, PlanDocument
+from basstler.plan.model import ManifestKey, PlanDocument, PlanItem, PlanManifest
 from basstler.text_file import TextFile
 
 # %% one plan's documents at one point in time
@@ -81,6 +82,16 @@ class PlanVersion:
             roadmap_text=texts[PlanDocument.ROADMAP],
         )
 
+    def copy_with_edited_manifest(
+        self, *, edit: Callable[[ManifestText], str]
+    ) -> PlanVersion:
+        """
+        :param edit: What to change in the manifest, returning its new text.
+        :return: A copy of this version with the manifest edited.
+        """
+        manifest = ManifestText.from_text(manifest_text=self.manifest_text)
+        return replace(self, manifest_text=edit(manifest))
+
     def write(self, *, directory: Path) -> None:
         """
         Write each document this version holds into *directory*, by its
@@ -112,8 +123,8 @@ class PlanVersion:
         The manifest's items keyed by their id, in manifest order.
         """
         return {
-            item[ManifestKey.IDENTIFIER.key]: item
-            for item in self.manifest_content.get(ManifestKey.ITEMS.key) or []
+            item.identifier: item.content
+            for item in PlanManifest(content=self.manifest_content).items
         }
 
 
@@ -157,6 +168,14 @@ class PlanPart(ABC):
             where the part has no fields or either version lacks it.
         """
         return ()
+
+    def is_edited(self, *, before: PlanVersion, after: PlanVersion) -> bool:
+        """
+        :param before: The plan before the change.
+        :param after: The plan after it.
+        :return: Whether somebody edited the part between the versions.
+        """
+        return self.value_in(version=before) != self.value_in(version=after)
 
     @property
     @abstractmethod
@@ -232,11 +251,10 @@ class ManifestFieldPart(PlanPart):
         onto_section = onto_text.top_level_section(key=self.key)
         if onto_section is None:
             onto_section = (len(onto_text.lines), len(onto_text.lines))
-        return PlanVersion(
-            manifest_text=onto_text.replace_lines(
+        return onto.copy_with_edited_manifest(
+            edit=lambda manifest: manifest.replace_lines(
                 bounds=onto_section, replacement=section_lines
-            ),
-            roadmap_text=onto.roadmap_text,
+            )
         )
 
 
@@ -285,6 +303,22 @@ class ItemPart(PlanPart):
             if old.get(key, Absence.ABSENT) != new.get(key, Absence.ABSENT)
         )
 
+    def is_edited(self, *, before: PlanVersion, after: PlanVersion) -> bool:
+        """
+        :meth:`PlanPart.is_edited`, where an item and dependencies that went away are no
+        edit: a save drops both as work lands.
+        """
+        old, new = self.value_in(version=before), self.value_in(version=after)
+        if old is Absence.ABSENT or new is Absence.ABSENT:
+            return new is not Absence.ABSENT
+        changed = self.changed_fields(before=before, after=after)
+        if changed != (ManifestKey.DEPENDS_ON.key,):
+            return bool(changed)
+        added = {*PlanItem(content=new).dependencies} - {
+            *PlanItem(content=old).dependencies
+        }
+        return bool(added)
+
     def copied_from(self, *, session: PlanVersion, onto: PlanVersion) -> PlanVersion:
         session_text = ManifestText.from_text(manifest_text=session.manifest_text)
         session_block = session_text.item_block_named(
@@ -293,18 +327,25 @@ class ItemPart(PlanPart):
         onto_text = ManifestText.from_text(manifest_text=onto.manifest_text)
         onto_block = onto_text.item_block_named(item_identifier=self.item_identifier)
         if session_block is None:
-            manifest_text = ManifestText.from_text(
-                manifest_text=onto_text.replace_lines(bounds=onto_block, replacement=[])
-            ).write_out_empty_items()
-        elif onto_block is None:
-            block = "\n".join(session_text.lines[session_block[0] : session_block[1]])
-            manifest_text = onto_text.add_item(block=block.rstrip("\n") + "\n")
-        else:
-            manifest_text = onto_text.replace_lines(
-                bounds=onto_block,
-                replacement=session_text.lines[session_block[0] : session_block[1]],
+            return onto.copy_with_edited_manifest(
+                edit=lambda manifest: manifest.replace_lines(
+                    bounds=onto_block, replacement=[]
+                )
+            ).copy_with_edited_manifest(edit=ManifestText.write_out_empty_items)
+        item_lines = session_text.item_lines(
+            block=session_block,
+            indentation=onto_text.item_indentation(block=onto_block),
+        )
+        if onto_block is None:
+            block = "\n".join(item_lines).rstrip("\n") + "\n"
+            return onto.copy_with_edited_manifest(
+                edit=lambda manifest: manifest.add_item(block=block)
             )
-        return PlanVersion(manifest_text=manifest_text, roadmap_text=onto.roadmap_text)
+        return onto.copy_with_edited_manifest(
+            edit=lambda manifest: manifest.replace_lines(
+                bounds=onto_block, replacement=item_lines
+            )
+        )
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -331,9 +372,7 @@ class RoadmapPart(PlanPart):
         return version.roadmap_text.strip()
 
     def copied_from(self, *, session: PlanVersion, onto: PlanVersion) -> PlanVersion:
-        return PlanVersion(
-            manifest_text=onto.manifest_text, roadmap_text=session.roadmap_text
-        )
+        return replace(onto, roadmap_text=session.roadmap_text)
 
 
 # %% merging
@@ -445,6 +484,21 @@ class PlanMerge:
             part
             for part, resolution in self.resolutions.items()
             if resolution is not PartResolution.KEEP_LATEST
+        )
+
+    @property
+    def edits_since_read(self) -> tuple[PlanPart, ...]:
+        """
+        Every part edited since the session read the plan, to a value the session's edit
+        does not hold.
+        """
+        return tuple(
+            part
+            for part in PlanPart.every_part_of(self.latest, self.read)
+            if all(
+                part.is_edited(before=version, after=self.latest)
+                for version in (self.read, self.session)
+            )
         )
 
     @cached_property

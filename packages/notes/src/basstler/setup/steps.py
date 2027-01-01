@@ -4,10 +4,13 @@ Prints the setup steps held by a service rather than a file, filled in for the f
 clone points at, and performs the two a script can: naming the upstream, and installing
 ``/upstream-reviews``' Action on the fork.
 
-Usage:
+Usage::
+
     "${BASSTLER_PYTHON}" -m basstler.setup.steps
-    "${BASSTLER_PYTHON}" -m basstler.setup.steps configure-upstream --repository <owner>/<name>
-    "${BASSTLER_PYTHON}" -m basstler.setup.steps install-upstream-reviews-action --branch-or-tag <branch or tag>
+    "${BASSTLER_PYTHON}" -m basstler.setup.steps configure-upstream \\
+        --repository <owner>/<name>
+    "${BASSTLER_PYTHON}" -m basstler.setup.steps install-upstream-reviews-action \\
+        --branch-or-tag <branch or tag>
 """
 
 from __future__ import annotations
@@ -27,11 +30,15 @@ from basstler.git.remote_branch import RemoteBranch
 from basstler.bash import Bash
 from basstler.class_property import classproperty
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
+from basstler.git_subcommand import GitSubcommand, RemoteAction
 from basstler.github.remote import GitHubRemote
 from basstler.github.repository import HasRepository, Repository
 from basstler.github.stack_configuration import StackSetting
 from basstler.github.tooling_labels import GitHubLabel
 from basstler.locations import ClaudeCodeVariable, PluginLocation, ProjectLocation
+from basstler.git.personal_notes import PersonalNotesBranch
+from basstler.personal_notes.access import NotesRepositoryAccess
+from basstler.personal_notes.branch import NotesToSave
 from basstler.playbook.playbook import PlaybookFile
 from basstler.playbook.setup_steps import (
     RepositoryCheckout,
@@ -41,12 +48,7 @@ from basstler.playbook.setup_steps import (
 )
 from basstler.plugin_root import PluginRoot
 from basstler.regular_expression import Anchor, RegularExpression, Separator, Wildcard
-from basstler.shell_configuration import (
-    FetchedBranchReference,
-    PersonalNotesSetting,
-    ShellConfigurationFunction,
-    git_value,
-)
+from basstler.shell_configuration import PersonalNotesSetting, git_value
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
 from basstler.upstream_reviews.action.branch import ActionBranch, ActionInstallation
@@ -141,7 +143,9 @@ def resolve_repository(project_root: Path, notes_remote: str) -> Repository | No
     :return: The repository, or ``None`` when no remote resolves to a GitHub URL, so
         nothing is guessed from another host's path.
     """
-    remote_url = git_value(project_root, "remote", "get-url", notes_remote)
+    remote_url = git_value(
+        project_root, GitSubcommand.REMOTE, RemoteAction.GET_URL, notes_remote
+    )
     for candidate in (remote_url, notes_remote):
         if candidate is None:
             continue
@@ -434,32 +438,33 @@ class PersonalUpstream(HasRepository):
         """
         :param project_root: The clone to fetch the personal-notes branch from.
         :return: The personal ``stack.toml`` on that branch, empty when there is none.
+        :raises PersonalNotesWriteRefusedError: If the branch the writer would push to
+            cannot be read.
         """
-        fetched = ShellConfigurationFunction.FETCH_PERSONAL_NOTES_BRANCH.run(
-            project_root=project_root
+        git = GitCommandRunner(working_directory=project_root)
+        fetch = NotesToSave(
+            branch=PersonalNotesBranch.from_clone(git=git, environment=os.environ)
+        ).attempt_fetch()
+        if fetch.refusal is not None:
+            missing_access = NotesRepositoryAccess.missing_in_this_session(
+                project_root=project_root, retry_command="this command again"
+            )
+            raise PersonalNotesWriteRefusedError(
+                detail=missing_access or f"{fetch.refusal}"
+            )
+        settings = git.read_file_at(
+            revision=fetch.notes.commit,
+            path=ProjectLocation.PERSONAL_STACK_CONFIGURATION,
         )
-        if fetched.returncode != 0:
-            return ""
-        shown = subprocess.run(
-            [
-                "git",
-                "show",
-                FetchedBranchReference.PERSONAL_NOTES.file_at(
-                    path=ProjectLocation.PERSONAL_STACK_CONFIGURATION
-                ),
-            ],
-            cwd=project_root,
-            capture_output=True,
-            encoding="utf-8",
-        )
-        return shown.stdout if shown.returncode == 0 else ""
+        return settings or ""
 
     def save(self, *, project_root: Path) -> None:
         """
         Push the personal ``stack.toml`` naming this upstream to the notes branch.
 
         :param project_root: The clone to save from.
-        :raises PersonalNotesWriteRefusedError: If the writer would not push it.
+        :raises PersonalNotesWriteRefusedError: If the settings it has to keep cannot be
+            read, or the writer would not push it.
         """
         with tempfile.TemporaryDirectory() as scratch_directory:
             scratch_file = Path(scratch_directory) / "stack.toml"
@@ -532,7 +537,9 @@ def _parse_arguments(argv: list[str] | None) -> argparse.Namespace:
     :param argv: The arguments to parse, defaulting to the process's own.
     :return: The parsed arguments, with no command when the checklist is wanted.
     """
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     commands = parser.add_subparsers(dest="command")
     configure_upstream = commands.add_parser(
         SetupCommand.CONFIGURE_UPSTREAM,

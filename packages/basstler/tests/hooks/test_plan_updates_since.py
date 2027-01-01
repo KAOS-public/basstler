@@ -12,7 +12,12 @@ from pathlib import Path
 
 import pytest
 
+from basstler.bash import LocatedProgram
 from basstler.directory_tree import DirectoryTree
+from basstler.git_configuration import GitConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git_reference import SymbolicReference
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.github.constants import GitHubExecutable
 from basstler.github.issue import PostedIssueComment
 from basstler.locations import PluginLocation, ProjectLocation, RepositoryStateLocation
@@ -27,6 +32,7 @@ from basstler_testing.constants.environment import (
 )
 from basstler_testing.constants.notes import ScratchBranch
 from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.constants.stack import RemoteName
 from basstler_testing.executable_stubs import (
     NEEDS_STUB_AHEAD_OF_GIT_TOOLS,
     ExecutableStubDirectory,
@@ -50,6 +56,11 @@ PLAN_MANIFEST_TRACKING_ISSUE_NO_REPOSITORY = (
 PLAN_ROADMAP = (DatasetLocation.DIRECTORY / "roadmap.md").read_text(encoding="utf-8")
 
 PLAN_ID = "test-plan"
+
+OTHER_PLAN_ID = "other-plan"
+"""
+A second plan on the notes branch, for what checking one plan leaves of the others.
+"""
 
 TRACKING_ISSUE_REPOSITORY = "octo-org/octo-repo"
 """
@@ -78,7 +89,7 @@ def _run_git(*arguments: str, cwd: Path) -> subprocess.CompletedProcess[str]:
     Run git with *arguments* in *cwd*, failing the test if it reports an error.
     """
     result = subprocess.run(
-        ["git", *arguments], cwd=cwd, capture_output=True, encoding="utf-8"
+        [LocatedProgram.GIT, *arguments], cwd=cwd, capture_output=True, encoding="utf-8"
     )
     assert result.returncode == 0, result.stderr
     return result
@@ -143,24 +154,44 @@ def write_plan_commit(
     )
     DirectoryTree(root=checkout).remove()
     _run_git(
-        "clone",
-        "--quiet",
-        "--branch",
+        RemoteSubcommand.CLONE,
+        GitOption.QUIET,
+        GitOption.BRANCH,
         ScratchBranch.PERSONAL_NOTES,
         str(repository.notes_remote_path),
         str(checkout),
         cwd=repository.project_root.parent,
     )
-    _run_git("config", "user.name", "Scratch Repo", cwd=checkout)
-    _run_git("config", "user.email", "scratch-repo@example.com", cwd=checkout)
+    _run_git(
+        GitSubcommand.CONFIGURATION,
+        GitConfigurationKey.USER_NAME,
+        "Scratch Repo",
+        cwd=checkout,
+    )
+    _run_git(
+        GitSubcommand.CONFIGURATION,
+        GitConfigurationKey.USER_EMAIL,
+        "scratch-repo@example.com",
+        cwd=checkout,
+    )
     plan_directory = checkout / ProjectLocation.PLANS / plan_id
     plan_directory.mkdir(parents=True, exist_ok=True)
     (plan_directory / "plan.yaml").write_text(manifest, encoding="utf-8")
     (plan_directory / "roadmap.md").write_text(roadmap, encoding="utf-8")
-    _run_git("add", str(plan_directory), cwd=checkout)
-    _run_git("commit", "--quiet", "-m", message, cwd=checkout)
-    _run_git("push", "--quiet", "origin", ScratchBranch.PERSONAL_NOTES, cwd=checkout)
-    sha = _run_git("rev-parse", "HEAD", cwd=checkout).stdout.strip()
+    _run_git(GitSubcommand.ADD, str(plan_directory), cwd=checkout)
+    _run_git(
+        GitSubcommand.COMMIT, GitOption.QUIET, GitOption.MESSAGE, message, cwd=checkout
+    )
+    _run_git(
+        RemoteSubcommand.PUSH,
+        GitOption.QUIET,
+        RemoteName.ORIGIN,
+        ScratchBranch.PERSONAL_NOTES,
+        cwd=checkout,
+    )
+    sha = _run_git(
+        GitSubcommand.REVISION_PARSE, SymbolicReference.HEAD, cwd=checkout
+    ).stdout.strip()
     DirectoryTree(root=checkout).remove()
     return sha
 
@@ -282,6 +313,36 @@ def test_no_changes_since_the_baseline_prints_a_clear_message(
     assert PlanUpdatesSinceMessage.NO_CHANGES in result.stdout
 
 
+@pytest.mark.parametrize(
+    ("setting", "value"),
+    [
+        (GitConfigurationKey.DIFF_EXTERNAL, "true"),
+        (GitConfigurationKey.COLOR, "always"),
+    ],
+)
+def test_a_change_is_printed_plainly_however_git_shows_a_diff(
+    scratch_repo: ScratchRepository, setting: str, value: str
+):
+    """
+    A person's settings for the diffs they read neither hide a plan's change nor colour
+    it.
+    """
+    sha_before = write_plan_commit(
+        scratch_repo, PLAN_ID, PLAN_MANIFEST_NOT_STARTED, PLAN_ROADMAP, "v1"
+    )
+    write_plan_commit(
+        scratch_repo, PLAN_ID, PLAN_MANIFEST_IN_PROGRESS, PLAN_ROADMAP, "v2"
+    )
+    scratch_repo.run_git(GitSubcommand.CONFIGURATION, setting, value)
+
+    result = run_plan_updates_since(
+        scratch_repo, PLAN_ID, PlanUpdatesSinceOption.SINCE, sha_before
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert "+    status: in_progress" in result.stdout.splitlines()
+
+
 # %% the recheck stamp
 
 
@@ -332,6 +393,72 @@ def test_stamp_is_updated_after_running(scratch_repo: ScratchRepository):
     second_result = run_plan_updates_since(scratch_repo, PLAN_ID)
     assert second_result.returncode == 0, second_result.stderr
     assert PlanUpdatesSinceMessage.NO_CHANGES in second_result.stdout
+
+
+@pytest.mark.parametrize(
+    "baseline_is_recorded", [True, False], ids=["recorded", "given"]
+)
+def test_checking_one_plan_keeps_the_updates_of_another(
+    scratch_repo: ScratchRepository, baseline_is_recorded: bool
+):
+    """
+    Another plan is still compared with the baseline the first check started from,
+    whether that was recorded or given.
+    """
+    write_plan_commit(
+        scratch_repo, PLAN_ID, PLAN_MANIFEST_NOT_STARTED, PLAN_ROADMAP, "v1"
+    )
+    baseline = write_plan_commit(
+        scratch_repo, OTHER_PLAN_ID, PLAN_MANIFEST_NOT_STARTED, PLAN_ROADMAP, "other v1"
+    )
+    if baseline_is_recorded:
+        scratch_repo.configuration_output(
+            command="fetch_personal_notes_branch && record_plan_state_sync_stamp"
+        )
+    write_plan_commit(
+        scratch_repo,
+        OTHER_PLAN_ID,
+        PLAN_MANIFEST_IN_PROGRESS,
+        PLAN_ROADMAP,
+        "other v2",
+    )
+
+    first_result = run_plan_updates_since(
+        scratch_repo,
+        PLAN_ID,
+        *([] if baseline_is_recorded else [PlanUpdatesSinceOption.SINCE, baseline]),
+    )
+    result = run_plan_updates_since(scratch_repo, OTHER_PLAN_ID)
+
+    assert first_result.returncode == 0, first_result.stderr
+    assert result.returncode == 0, result.stderr
+    assert "+    status: in_progress" in result.stdout
+
+
+def test_a_session_start_replaces_the_baseline_of_a_checked_plan(
+    scratch_repo: ScratchRepository,
+):
+    """
+    What session start has read is not reported again for a plan checked before it.
+    """
+    baseline = write_plan_commit(
+        scratch_repo, PLAN_ID, PLAN_MANIFEST_NOT_STARTED, PLAN_ROADMAP, "v1"
+    )
+    first_result = run_plan_updates_since(
+        scratch_repo, PLAN_ID, PlanUpdatesSinceOption.SINCE, baseline
+    )
+    write_plan_commit(
+        scratch_repo, PLAN_ID, PLAN_MANIFEST_IN_PROGRESS, PLAN_ROADMAP, "v2"
+    )
+    scratch_repo.configuration_output(
+        command="fetch_personal_notes_branch && record_plan_state_sync_stamp"
+    )
+
+    result = run_plan_updates_since(scratch_repo, PLAN_ID)
+
+    assert first_result.returncode == 0, first_result.stderr
+    assert result.returncode == 0, result.stderr
+    assert PlanUpdatesSinceMessage.NO_CHANGES in result.stdout
 
 
 # %% tracking-issue comments
@@ -413,6 +540,37 @@ def test_prints_tracking_issue_comments_via_the_gh_backend(
         in logged_call
     )
     assert "since=" in logged_call
+
+
+def test_prints_tracking_issue_comments_where_git_shows_signatures(
+    scratch_repo: ScratchRepository,
+    stub_bin: ExecutableStubDirectory,
+    signed_commits_shown: None,
+):
+    """
+    The baseline's date is read without what git says about its signature.
+    """
+    stub_bin.install(executable_name=GitHubExecutable.COMMAND_LINE)
+    baseline = write_plan_commit(
+        scratch_repo, PLAN_ID, PLAN_MANIFEST_WITH_TRACKING_ISSUE, PLAN_ROADMAP, "v1"
+    )
+    comment = PostedIssueComment(
+        author_login="octocat", created_at="2026-08-01T00:00:00Z", body="Looks good"
+    )
+
+    result = run_plan_updates_since(
+        scratch_repo,
+        PLAN_ID,
+        PlanUpdatesSinceOption.SINCE,
+        baseline,
+        env={
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path(),
+            "STUB_GH_ISSUE_COMMENTS_JSON": json.dumps([comment.to_json()]),
+        },
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert comment.formatted() in result.stdout
 
 
 @NEEDS_STUB_AHEAD_OF_GIT_TOOLS

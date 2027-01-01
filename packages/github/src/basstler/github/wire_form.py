@@ -6,6 +6,7 @@ request - each read into the model of what it names and written back from it.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from dataclasses import dataclass
 from types import UnionType
 from typing import Any, Union, get_args, get_origin
 
@@ -13,6 +14,8 @@ from pydantic import GetCoreSchemaHandler, ValidationInfo
 from pydantic_core import core_schema
 
 from basstler.git.branch import Branch
+from basstler.git.commit import GitCommit
+from basstler.git_reference import ReferenceNamespace
 from basstler.github.exceptions import RepositoryUnknown
 from basstler.github.repository import HasRepository, PullRequestReference, Repository
 from basstler.json_model import ObjectReader
@@ -25,6 +28,7 @@ What a union type, ``X | None`` included, reports as its origin.
 # %% the form
 
 
+@dataclass(frozen=True, kw_only=True)
 class WireForm[ValueType](ABC):
     """
     A field annotation reading a repository or a thing it owns from the form a payload
@@ -81,6 +85,7 @@ class WireForm[ValueType](ABC):
 # %% a branch of the repository read
 
 
+@dataclass(frozen=True, kw_only=True)
 class ReadRepositoryBranchForm(WireForm[Branch[Repository]], ABC):
     """
     A form naming a branch of the repository the payload was read from, by text alone.
@@ -100,6 +105,7 @@ class ReadRepositoryBranchForm(WireForm[Branch[Repository]], ABC):
         return Branch(repository=read.repository, name=name)
 
 
+@dataclass(frozen=True, kw_only=True)
 class BranchName(ReadRepositoryBranchForm):
     """
     A branch written as its bare name, ``main``.
@@ -112,13 +118,14 @@ class BranchName(ReadRepositoryBranchForm):
         return owned.name
 
 
+@dataclass(frozen=True, kw_only=True)
 class BranchFullReference(ReadRepositoryBranchForm):
     """
     A branch written as the full reference it is kept under, ``refs/heads/main``.
     """
 
     def name_in(self, *, text: str) -> str:
-        return text.removeprefix(f"{Branch.namespace}/")
+        return text.removeprefix(f"{ReferenceNamespace.BRANCHES}/")
 
     def write(self, *, owned: Branch[Repository]) -> str:
         return owned.reference
@@ -127,6 +134,7 @@ class BranchFullReference(ReadRepositoryBranchForm):
 # %% a branch of a repository the payload names
 
 
+@dataclass(frozen=True, kw_only=True)
 class RepositoryDefaultBranch(WireForm[Branch[Repository]], ObjectReader):
     """
     A repository's default branch, written as the repository resource that names it.
@@ -152,6 +160,7 @@ class RepositoryDefaultBranch(WireForm[Branch[Repository]], ObjectReader):
 # %% a pull request of the repository read
 
 
+@dataclass(frozen=True, kw_only=True)
 class PullRequestNumber(WireForm[PullRequestReference]):
     """
     A pull request of the repository the payload was read from, written as its number.
@@ -169,6 +178,7 @@ class PullRequestNumber(WireForm[PullRequestReference]):
 # %% a repository named by its full name
 
 
+@dataclass(frozen=True, kw_only=True)
 class RepositoryFullName(WireForm[Repository]):
     """
     A repository written as its full name, ``owner/name``.
@@ -179,3 +189,19 @@ class RepositoryFullName(WireForm[Repository]):
 
     def write(self, *, owned: Repository) -> str:
         return owned.full_name
+
+
+# %% a commit named by its object hash
+
+
+@dataclass(frozen=True, kw_only=True)
+class CommitObjectHash(WireForm[GitCommit]):
+    """
+    A commit written as its full object hash.
+    """
+
+    def read(self, *, value: Any, read: HasRepository | None) -> GitCommit:
+        return GitCommit(object_hash=value)
+
+    def write(self, *, owned: GitCommit) -> str:
+        return owned.object_hash

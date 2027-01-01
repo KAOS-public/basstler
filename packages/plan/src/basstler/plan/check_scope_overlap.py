@@ -13,7 +13,6 @@ Prints one line of JSON::
 from __future__ import annotations
 
 import json
-import subprocess
 import sys
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -23,11 +22,14 @@ from typing import Annotated, Any
 
 from cyclopts import App, Parameter
 
+from basstler.bash import LocatedProgram
 from basstler.class_property import classproperty
 from basstler.exit_codes import CommandFailure, ExitCode, ScopeOverlapExitCode
-from basstler.git.commands import GitCommandRunner
+from basstler.git.commands import GitCommandRunner, GitOutputMarker
+from basstler.git.revision import UnresolvedRevision
+from basstler.git_subcommand import GitSubcommand
 from basstler.standard_streams import StandardStreamHandler
-from basstler.git.command_options import GitOption
+from basstler.git_option import GitOption
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
@@ -260,18 +262,15 @@ def run_git(repository_path: Path, *arguments: str) -> str:
     :raises UnknownBranchError: If git reports a revision it cannot resolve.
     :return: Git's standard output, stripped of the trailing newline.
     """
-    result = subprocess.run(
-        ["git", *arguments],
-        cwd=repository_path,
-        capture_output=True,
-        encoding="utf-8",
+    result = GitCommandRunner(working_directory=repository_path).attempt(
+        *arguments, strip_output=False
     )
-    if result.returncode != 0:
+    if not result.succeeded:
         raise UnknownBranchError(
             git_command=f"git {' '.join(arguments)}",
-            result_stderr=result.stderr.strip(),
+            result_stderr=result.error_output,
         )
-    return result.stdout.rstrip("\n")
+    return result.output.rstrip("\n")
 
 
 def paths_present_on(
@@ -287,13 +286,13 @@ def paths_present_on(
     :return: The subset of *paths* that exist there.
     """
     git = GitCommandRunner(working_directory=repository_path)
-    commit = git.commit_or_none(reference=branch)
+    commit = git.commit_or_none(revision=UnresolvedRevision(expression=branch))
     if commit is None:
         raise UnknownBranchError(
-            git_command=f"git rev-parse --verify {branch}",
+            git_command=f"{LocatedProgram.GIT} {GitSubcommand.REVISION_PARSE} {GitOption.VERIFY} {branch}",
             result_stderr=f"{branch!r} names no commit",
         )
-    found = [file.as_posix() for file in git.paths_at(*paths, commit=commit)]
+    found = [file.as_posix() for file in git.paths_at(*paths, revision=commit)]
     return {
         path
         for path in paths
@@ -314,13 +313,18 @@ def changed_paths_since_base(
     :param base_branch: The branch the work ultimately targets.
     :param branch: The candidate branch.
     :raises UnknownBranchError: If either branch doesn't resolve.
-    :return: The changed paths, in git's own order.
+    :return: The changed paths, in git's own order; a renamed file is both its paths.
     """
-    merge_base = run_git(repository_path, "merge-base", base_branch, branch)
+    merge_base = run_git(repository_path, GitSubcommand.MERGE_BASE, base_branch, branch)
     listing = run_git(
-        repository_path, "diff", GitOption.NAME_ONLY, f"{merge_base}..{branch}"
+        repository_path,
+        GitSubcommand.DIFF,
+        GitOption.NAME_ONLY,
+        GitOption.NO_RENAMES,
+        GitOption.NUL_TERMINATED,
+        f"{merge_base}..{branch}",
     )
-    return [line for line in listing.splitlines() if line]
+    return [path for path in listing.split(GitOutputMarker.PATH_TERMINATOR) if path]
 
 
 # %% the report

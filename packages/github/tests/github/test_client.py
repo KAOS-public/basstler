@@ -5,11 +5,13 @@ refusals and where its credential comes from.
 
 from __future__ import annotations
 
+import time
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from enum import StrEnum
 from http import HTTPStatus
+from http.client import InvalidURL
 from typing import Any
 
 import pytest
@@ -24,12 +26,14 @@ from basstler.github.client import (
     ResponseStore,
     RetryPolicy,
     UnauthenticatedGitHubRestClient,
+    ResponseHeader,
 )
 from basstler.github.constants import GitHubExecutable
 from basstler.github.credential import CredentialProvider, GitHubCredential
 from basstler.github.exceptions import (
     GitHubCredentialRejected,
     GitHubCredentialUnavailableError,
+    GitHubRateLimitReached,
     GitHubRepositoryMoved,
     GitHubRequestFailed,
     GitHubRequestTimedOut,
@@ -147,6 +151,24 @@ def test_paging_asks_for_each_page_by_number_until_no_next_page_is_linked(
         LISTING.page(number=1).target,
         LISTING.page(number=2).target,
     ]
+
+
+def test_attempted_paging_ends_at_the_page_github_refuses(api_server, client):
+    """
+    The pages before the refused one are answered as they were read.
+    """
+    first = [{"number": 1}]
+    api_server.responses[str(LISTING.page(number=1))] = CannedResponse(
+        body=first, next_page_link=True
+    )
+    api_server.responses[str(LISTING.page(number=2))] = CannedResponse(
+        body=None, status=HTTPStatus.FORBIDDEN
+    )
+
+    answered, refused = client.attempt_pages(path=LISTING.target)
+
+    assert (answered.body, answered.failure) == (first, None)
+    assert refused.is_forbidden
 
 
 def test_paging_a_path_with_no_query_adds_the_page_as_the_only_parameter(
@@ -304,6 +326,19 @@ def test_a_response_store_whose_file_is_missing_starts_empty(tmp_path):
     assert ResponseStore.from_file(file=tmp_path / "missing.json") == ResponseStore()
 
 
+@pytest.mark.parametrize("body", [None, "moved"])
+def test_a_tagged_answer_of_no_object_or_list_is_not_stored(
+    body, api_server, storing_client
+):
+    """
+    A store holds objects and lists only, and another answer is still returned.
+    """
+    api_server.responses[str(USER)] = CannedResponse(body=body, entity_tag=ENTITY_TAG)
+
+    assert storing_client.attempt_get(path=USER.target).body == body
+    assert storing_client.response_store == ResponseStore()
+
+
 # %% writing
 
 
@@ -400,6 +435,67 @@ def test_a_read_that_keeps_failing_is_asked_again_only_as_often_as_the_policy_al
     assert len(api_server.requests) == 1 + quick_client.retry_policy.retries
 
 
+def test_a_read_whose_answer_is_cut_short_is_asked_again(api_server, quick_client):
+    """
+    A connection that drops in the middle of the answer is as passing as one that drops
+    before it.
+    """
+    body = {"login": "a-login"}
+    api_server.queued_responses[str(USER)] = [
+        CannedResponse(body=body, withheld_length=1)
+    ]
+    api_server.responses[str(USER)] = CannedResponse(body=body)
+
+    assert quick_client.get(path=USER.target) == body
+    assert len(api_server.requests) == 2
+
+
+def test_an_answer_that_keeps_being_cut_short_is_no_answer(api_server, quick_client):
+    """
+    A caller told GitHub was not read never takes the part that arrived for the whole.
+    """
+    api_server.responses[str(USER)] = CannedResponse(
+        body={"login": "a-login"}, withheld_length=1
+    )
+
+    response = quick_client.attempt_get(path=USER.target)
+
+    assert type(response.failure) is GitHubUnreachableError
+
+
+def test_an_answer_that_is_no_json_is_no_answer(api_server, quick_client):
+    """
+    A page a proxy puts in GitHub's place holds nothing GitHub said.
+    """
+    api_server.responses[str(USER)] = CannedResponse(
+        body="<html></html>", is_json=False
+    )
+
+    response = quick_client.attempt_get(path=USER.target)
+
+    assert type(response.failure) is GitHubUnreachableError
+
+
+def test_a_text_holding_half_a_character_pair_is_read(api_server, quick_client):
+    """
+    A title cut in the middle of an emoji costs nobody the answer that holds it.
+    """
+    body = {"login": "\ud83d"}
+    api_server.responses[str(USER)] = CannedResponse(body=body)
+
+    assert quick_client.attempt_get(path=USER.target).body == body
+
+
+def test_a_path_no_request_can_carry_is_no_network_problem(api_server, quick_client):
+    """
+    Asking again cannot help, so the mistake reaches the caller as what it is.
+    """
+    with pytest.raises(InvalidURL):
+        quick_client.attempt_get(path="repos/owner/a name with spaces")
+
+    assert api_server.requests == []
+
+
 def test_a_read_asked_again_reports_each_wait(api_server, quick_client):
     """
     A read that kept failing reports the wait before each time it was asked again.
@@ -409,6 +505,22 @@ def test_a_read_asked_again_reports_each_wait(api_server, quick_client):
     response = quick_client.attempt_get(path=USER.target)
 
     assert response.waits == tuple(quick_client.retry_policy.delays())
+
+
+def test_a_read_asked_again_waits_as_long_as_the_policy_says(
+    api_server, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    Each wait is made, not only reported.
+    """
+    api_server.responses[str(USER)] = CannedResponse.bad_gateway()
+    client = GitHubRestClient(token=TOKEN, api_root=api_server.root)
+    waited: list[float] = []
+    monkeypatch.setattr(time, "sleep", waited.append)
+
+    client.attempt_get(path=USER.target)
+
+    assert waited == [delay.total_seconds() for delay in client.retry_policy.delays()]
 
 
 def test_a_read_answered_at_once_reports_no_wait(api_server, quick_client):
@@ -619,6 +731,119 @@ def test_a_rejected_credential_is_its_own_failure(api_server, client):
 
     with pytest.raises(GitHubCredentialRejected):
         client.get(path="/user")
+
+
+def limit_reached(
+    api_server: RecordingApiServer, answer: CannedResponse
+) -> GitHubRequestFailed:
+    """
+    :param api_server: The stand-in that refuses the read.
+    :param answer: What it refuses the read with.
+    :return: The failure of the read.
+    """
+    api_server.responses[str(USER)] = answer
+    client = GitHubRestClient(token=TOKEN, api_root=api_server.root)
+    return client.attempt_get(path=USER.target).failure
+
+
+@pytest.mark.parametrize(
+    ("status", "message"),
+    [
+        (HTTPStatus.FORBIDDEN, "API rate limit exceeded for user ID 1."),
+        (HTTPStatus.FORBIDDEN, "You have exceeded a secondary rate limit."),
+        (HTTPStatus.TOO_MANY_REQUESTS, "Too many requests."),
+    ],
+)
+def test_a_call_over_the_rate_limit_is_its_own_failure(
+    api_server, status: HTTPStatus, message: str
+):
+    """
+    GitHub tells it from a missing permission by its message alone, or by the status.
+    """
+    failure = limit_reached(
+        api_server,
+        CannedResponse.rate_limited(status=status, message=message, headers={}),
+    )
+
+    assert type(failure) is GitHubRateLimitReached
+    assert failure.retry_time is None
+
+
+def test_a_missing_permission_is_not_the_rate_limit(api_server):
+    """
+    The last call the limit allows can be refused for another reason.
+    """
+    failure = limit_reached(
+        api_server,
+        CannedResponse.rate_limited(
+            message="Resource not accessible by personal access token",
+            headers={ResponseHeader.REMAINING_CALLS: "0"},
+        ),
+    )
+
+    assert type(failure) is GitHubRequestFailed
+
+
+def test_a_used_up_limit_says_when_it_is_renewed(api_server):
+    """
+    The time is the one the answer's header gives.
+    """
+    renewal = datetime(2027, 1, 1, 12, 30, tzinfo=UTC)
+
+    failure = limit_reached(
+        api_server,
+        CannedResponse.rate_limited(
+            headers={
+                ResponseHeader.REMAINING_CALLS: "0",
+                ResponseHeader.LIMIT_RENEWAL: str(int(renewal.timestamp())),
+            }
+        ),
+    )
+
+    assert failure.retry_time == renewal
+
+
+@pytest.mark.parametrize(
+    "headers",
+    [
+        {
+            ResponseHeader.REMAINING_CALLS: "7",
+            ResponseHeader.LIMIT_RENEWAL: str(
+                int(datetime(2027, 1, 1, tzinfo=UTC).timestamp())
+            ),
+        },
+        {ResponseHeader.REMAINING_CALLS: "0", ResponseHeader.LIMIT_RENEWAL: "9" * 14},
+        {ResponseHeader.RETRY_AFTER: "9" * 20},
+    ],
+    ids=["limit not used up", "renewal beyond any date", "wait beyond any date"],
+)
+def test_a_refusal_naming_no_time_to_call_again_says_none(
+    api_server, headers: dict[ResponseHeader, str]
+):
+    """
+    A limit that is not used up is not what refused the call, and a number too large
+    gives no time.
+    """
+    failure = limit_reached(api_server, CannedResponse.rate_limited(headers=headers))
+
+    assert failure.retry_time is None
+
+
+def test_a_wait_asked_for_is_counted_from_the_answer(api_server):
+    """
+    ``Retry-After`` goes before the renewal of a limit that is not used up.
+    """
+    wait = timedelta(seconds=90)
+    asked = datetime.now(UTC)
+
+    failure = limit_reached(
+        api_server,
+        CannedResponse.rate_limited(
+            headers={ResponseHeader.RETRY_AFTER: str(int(wait.total_seconds()))}
+        ),
+    )
+
+    assert asked + wait <= failure.retry_time <= datetime.now(UTC) + wait
 
 
 def test_a_read_of_a_moved_repository_raises_that_it_moved(api_server, client):

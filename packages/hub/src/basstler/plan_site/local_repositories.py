@@ -24,7 +24,10 @@ from basstler.locations import ProjectLocation
 from basstler.plan_site.__main__ import HubSite
 from basstler.plan_site.hub import PlanHub
 from basstler.plan_site.locations import SiteTemplate
-from basstler.recommender.priority_policy import PriorityPolicy
+from basstler.recommender.priority_policy import (
+    DefaultPriorityPolicy,
+    PriorityPolicy,
+)
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
@@ -279,15 +282,16 @@ class RepositorySelection:
     Where repositories are fetched from, as :meth:`Repository.clone_url_under` takes it.
     """
 
-    def priority_policy(self) -> PriorityPolicy | None:
+    def priority_policy(self) -> PriorityPolicy:
         """
         :raises RegistryUnreadableError: If the registry's notes branch cannot be
             fetched.
-        :return: The policy the registry's notes hold, ``None`` without a registry or a
-            policy.
+        :raises pydantic.ValidationError: If the policy file breaks a rule of the policy.
+        :return: The policy the registry's notes hold, the default one without a
+            registry or a policy.
         """
         if self.registry is None:
-            return None
+            return DefaultPriorityPolicy.read_shipped()
         return HubSite.read_priority_policy(
             registry=self.registry, remote_root=self.remote_root
         )
@@ -308,16 +312,18 @@ class RepositorySelection:
             if registry_hub is not None
             else PersonalNotesSetting.BRANCH.default
         )
-        listed = [str(repository) for repository in self.narrowed_to]
+        listed = list(self.narrowed_to)
         if not listed:
             discovery = PlanRepositoryDiscovery(
                 github=github, notes_branch=notes_branch
             )
-            listed = [str(repository) for repository in discovery.repositories()]
-            listed += registry_hub.repositories if registry_hub is not None else []
+            listed = [
+                *discovery.repositories(),
+                *(registry_hub.listed_repositories if registry_hub else ()),
+            ]
         return PlanHub(
             registry=str(self.registry) if self.registry is not None else None,
-            repositories=list(dict.fromkeys(listed)),
+            repositories=[str(repository) for repository in dict.fromkeys(listed)],
             site_url=site_url,
             notes_branch=notes_branch,
         )

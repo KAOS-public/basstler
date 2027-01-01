@@ -12,8 +12,11 @@ from pathlib import Path
 
 import pytest
 
+from basstler.git_option import GitOption
+from basstler.git_reference import SymbolicReference
+from basstler.git_subcommand import RemoteSubcommand
 from basstler.github.repository import Repository
-from basstler.locations import PackageLocation, ProjectLocation
+from basstler.locations import PackageLocation, PluginLocation, ProjectLocation
 from basstler.github.stack_configuration import StackSetting
 from basstler.stack.exceptions import (
     AmbiguousForkRemoteError,
@@ -22,6 +25,7 @@ from basstler.stack.exceptions import (
 )
 from basstler.stack.settings import (
     Configuration,
+    LayeredStackSettings,
     PrintedConfiguration,
     Remote,
     RemoteResolution,
@@ -184,6 +188,218 @@ def test_load_configuration_takes_the_fork_from_a_personal_notes_override(
 
     assert configuration.fork_repository == StackRepository.SOMEBODY_ELSES_FORK.value
     assert configuration.fork_remote == RemoteName.THEIRS
+
+
+def test_notes_that_cannot_be_reached_leave_the_defaults_with_a_warning(
+    scratch_repository: ScratchRepository,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+):
+    """
+    Personal settings that are not applied are said to be missing, so the defaults are
+    not taken for them.
+    """
+    configuration_path = _committed_configuration_path(scratch_repository)
+    unreachable = scratch_repository.project_root / "gone.git"
+    scratch_repository.resolve_notes_remote_to(remote=unreachable)
+    monkeypatch.chdir(scratch_repository.project_root)
+
+    configuration = Configuration.load(path=configuration_path)
+
+    warning, *_ = capsys.readouterr().err.splitlines()
+    assert configuration.upstream_remote == RemoteName.UPSTREAM
+    assert str(unreachable) in warning
+
+
+def test_the_warning_about_unread_settings_names_the_way_to_read_them(
+    scratch_repository: ScratchRepository,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+):
+    """
+    The session start reads the notes or says how to reach them.
+    """
+    _committed_configuration_path(scratch_repository)
+    scratch_repository.resolve_notes_remote_to(
+        remote=scratch_repository.project_root / "gone.git"
+    )
+    monkeypatch.chdir(scratch_repository.project_root)
+
+    LayeredStackSettings().values()
+
+    assert (
+        PluginLocation.SESSION_START_SCRIPT.path_under_exported_root
+        in capsys.readouterr().err
+    )
+
+
+def test_a_reachable_remote_without_notes_is_no_warning(
+    scratch_repository: ScratchRepository,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+):
+    """
+    A project without personal notes misses no setting.
+    """
+    configuration_path = _committed_configuration_path(scratch_repository)
+    scratch_repository.resolve_notes_remote_to()
+    monkeypatch.chdir(scratch_repository.project_root)
+
+    Configuration.load(path=configuration_path)
+
+    assert capsys.readouterr().err == ""
+
+
+@pytest.fixture
+def checkout_tracking_a_notes_pointer(
+    scratch_repository: ScratchRepository, monkeypatch: pytest.MonkeyPatch
+) -> ScratchRepository:
+    """
+    Run in a checkout whose notes are kept in a separate repository, on a branch
+    tracking ``origin``, whose own notes branch holds only the pointer to it.
+    """
+    _committed_configuration_path(scratch_repository)
+    scratch_repository.write(
+        relative_path=StackSampleText.UNRELATED_FILE,
+        content=StackSampleText.UNRELATED_CONTENT,
+    )
+    scratch_repository.commit_everything(message="Start the project")
+    scratch_repository.point_origin_at(
+        notes_repository=str(scratch_repository.notes_remote_path)
+    )
+    scratch_repository.run_git(
+        RemoteSubcommand.PUSH,
+        GitOption.QUIET,
+        GitOption.SET_UPSTREAM,
+        RemoteName.ORIGIN,
+        SymbolicReference.HEAD,
+    )
+    scratch_repository.resolve_notes_remote_to()
+    monkeypatch.chdir(scratch_repository.project_root)
+    return scratch_repository
+
+
+def test_separate_notes_that_cannot_be_reached_are_warned_about(
+    checkout_tracking_a_notes_pointer: ScratchRepository,
+    capsys: pytest.CaptureFixture[str],
+):
+    """
+    The notes branch of the tracked remote does not stand in for them unsaid.
+    """
+    unreachable = checkout_tracking_a_notes_pointer.project_root / "gone.git"
+    checkout_tracking_a_notes_pointer.resolve_notes_remote_to(remote=unreachable)
+
+    LayeredStackSettings().values()
+
+    warning, *_ = capsys.readouterr().err.splitlines()
+    assert str(unreachable) in warning
+
+
+def test_separate_notes_repository_without_the_branch_is_no_warning(
+    checkout_tracking_a_notes_pointer: ScratchRepository,
+    capsys: pytest.CaptureFixture[str],
+):
+    """
+    It answered, so no setting kept there is missed.
+    """
+    LayeredStackSettings().values()
+
+    assert capsys.readouterr().err == ""
+
+
+# %% when the notes are asked for
+
+
+@pytest.fixture
+def checkout_naming_its_remote_in_the_notes(
+    scratch_repository: ScratchRepository, monkeypatch: pytest.MonkeyPatch
+) -> Path:
+    """
+    Run in a checkout whose personal notes name the upstream's remote.
+
+    :return: The path :meth:`Configuration.load` should be pointed at.
+    """
+    configuration_path = _committed_configuration_path(scratch_repository)
+    scratch_repository.publish_notes_branch(
+        files={
+            ProjectLocation.PERSONAL_STACK_CONFIGURATION: a_setting_line(
+                StackSetting.UPSTREAM_REMOTE, RemoteName.PERSONAL_UPSTREAM
+            )
+        }
+    )
+    scratch_repository.resolve_notes_remote_to()
+    monkeypatch.chdir(scratch_repository.project_root)
+    return configuration_path
+
+
+def fetches_among(git_calls: list[tuple[str, ...]]) -> list[tuple[str, ...]]:
+    """
+    :return: The git commands that ask a remote for a branch.
+    """
+    return [call for call in git_calls if call[0] == RemoteSubcommand.FETCH]
+
+
+def test_one_load_asks_for_the_notes_once(
+    checkout_naming_its_remote_in_the_notes: Path, git_calls: list[tuple[str, ...]]
+):
+    """
+    The settings are read once, though both the configuration and the remotes come from
+    them.
+    """
+    Configuration.load(path=checkout_naming_its_remote_in_the_notes)
+
+    assert len(fetches_among(git_calls)) == 1
+
+
+def test_finding_where_a_branch_is_current_asks_for_the_notes_once(
+    checkout_naming_its_remote_in_the_notes: Path, git_calls: list[tuple[str, ...]]
+):
+    """
+    Whether the project names an upstream and which base it has come from one reading of
+    the settings.
+    """
+    configuration = Configuration.load(path=checkout_naming_its_remote_in_the_notes)
+    git_calls.clear()
+
+    location = Configuration.location_of(
+        branch=configuration.upstream_base,
+        fork_location=configuration.fork_remote,
+        path=checkout_naming_its_remote_in_the_notes,
+    )
+
+    assert location == configuration.upstream_location
+    assert len(fetches_among(git_calls)) == 1
+
+
+def test_notes_fetched_just_before_are_read_without_asking_a_remote(
+    checkout_naming_its_remote_in_the_notes: Path, git_calls: list[tuple[str, ...]]
+):
+    """
+    The settings the notes hold still apply.
+    """
+    Configuration.load(path=checkout_naming_its_remote_in_the_notes)
+    git_calls.clear()
+
+    configuration = Configuration.load(
+        path=checkout_naming_its_remote_in_the_notes, has_fetched_notes=True
+    )
+
+    assert configuration.upstream_remote == RemoteName.PERSONAL_UPSTREAM
+    assert fetches_among(git_calls) == []
+
+
+def test_a_clone_holding_no_notes_after_the_fetch_runs_on_the_defaults(
+    checkout_naming_its_remote_in_the_notes: Path, git_calls: list[tuple[str, ...]]
+):
+    """
+    A fetch that brought no notes is not tried again.
+    """
+    configuration = Configuration.load(
+        path=checkout_naming_its_remote_in_the_notes, has_fetched_notes=True
+    )
+
+    assert configuration.upstream_remote == RemoteName.UPSTREAM
+    assert fetches_among(git_calls) == []
 
 
 # %% resolving which remote is the fork

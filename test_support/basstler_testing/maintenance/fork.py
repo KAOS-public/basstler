@@ -11,6 +11,7 @@ from enum import StrEnum
 
 import basstler.maintenance.__main__
 import basstler.maintenance.restack_procedure
+from basstler.git.revision import UnresolvedRevision
 from basstler.stack.commit_move import BranchAncestry
 from basstler.github.pull_request_record import (
     CommitChecks,
@@ -128,7 +129,9 @@ def a_stack(
 
     def is_merged(name: str) -> bool:
         """:return: Whether *name* is merged into the upstream base."""
-        return ancestry.is_ancestor(candidate=name, descendant=upstream)
+        return ancestry.is_ancestor(
+            candidate=name, descendant=UnresolvedRevision(expression=upstream)
+        )
 
     def is_contained_by(candidate: str, container: str) -> bool:
         """:return: Whether *candidate* is an ancestor of *container* on the fork."""

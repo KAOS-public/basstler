@@ -4,6 +4,7 @@ Tests for :mod:`basstler.plan.validation`: every schema rule a plan.yaml must sa
 
 from __future__ import annotations
 
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -11,6 +12,7 @@ import pytest
 import yaml
 
 from basstler.plan.exceptions import (
+    BranchNotText,
     DependencyCycle,
     DuplicateItemId,
     InvalidBlockers,
@@ -25,6 +27,7 @@ from basstler.plan.exceptions import (
     ExperimentQuestionNotText,
     ExperimentWithoutQuestions,
     ItemDependsOnOwnPlan,
+    ItemWithoutIdentifier,
     MalformedDependencyReference,
     MalformedExperiment,
     MalformedHandoverRecord,
@@ -37,6 +40,7 @@ from basstler.plan.exceptions import (
     UnknownDependency,
     UnknownDependencyPlan,
     UnknownManifestValue,
+    UnreadablePullRequestNumber,
     UnknownRecommendedModel,
     UnknownStatus,
     UnknownTrack,
@@ -92,6 +96,15 @@ def test_validation_accepts_a_well_formed_manifest():
     PlanValidator(manifest=minimal_plan()).validate()  # must not raise
 
 
+def test_validation_accepts_items_left_empty():
+    """
+    YAML reads a bare ``items:`` as nothing, which is a plan without items.
+    """
+    manifest = minimal_plan(**{ManifestKey.ITEMS.key: None})
+
+    assert PlanValidator(manifest=manifest).problems == []
+
+
 def test_validation_rejects_wrong_schema_version():
     """
     Validation rejects wrong schema version.
@@ -141,6 +154,48 @@ def test_validation_rejects_duplicate_item_ids():
         p for p in error.value.problems if isinstance(p, DuplicateItemId)
     ]
     assert duplicate_problems == [DuplicateItemId(duplicate_identifiers=["a"])]
+
+
+def test_validation_names_the_place_of_every_item_with_neither_id_nor_branch():
+    """
+    Nothing else can name such an item, so the problem says which one of the list it is.
+    """
+    named = manifest_item("a")
+    nameless = manifest_item("b", branch=None)
+    del nameless[ManifestKey.IDENTIFIER.key]
+    manifest = minimal_plan(
+        items=[
+            named,
+            nameless,
+            {**nameless, ManifestKey.IDENTIFIER.key: None},
+            {
+                **nameless,
+                ManifestKey.IDENTIFIER.key: "",
+                ManifestKey.BRANCH.key: None,
+            },
+        ]
+    )
+
+    assert PlanValidator(manifest=manifest).problems == [
+        ItemWithoutIdentifier(
+            plan_identifier=PLAN_UNDER_TEST_ID,
+            position=position,
+            title=nameless[ManifestKey.TITLE.key],
+        )
+        for position in (2, 3, 4)
+    ]
+
+
+@pytest.mark.parametrize("empty_identifier", [None, ""])
+def test_validation_accepts_an_item_with_an_empty_id_and_a_branch(
+    empty_identifier: str | None,
+):
+    """
+    An id left empty defaults to the branch, as one that is not there does.
+    """
+    item = {**manifest_item("a"), ManifestKey.IDENTIFIER.key: empty_identifier}
+
+    assert PlanValidator(manifest=minimal_plan(items=[item])).problems == []
 
 
 def test_validation_rejects_unknown_track():
@@ -328,6 +383,86 @@ def test_validation_rejects_a_difficulty_that_is_no_level():
             key=ManifestKey.DIFFICULTY, value="hard", item_identifier="a"
         )
     ]
+
+
+@pytest.mark.parametrize("branch", [12, 1.1, True, False, date(2026, 1, 1)])
+def test_validation_rejects_a_branch_yaml_read_as_no_text(branch: Any):
+    """
+    The name git knows is lost once YAML reads it as another value: 1.10 became 1.1.
+    """
+    items = [manifest_item("a", branch=branch)]
+
+    [problem] = PlanValidator(manifest=minimal_plan(items=items)).problems
+
+    assert problem == BranchNotText(item_identifier="a", branch=branch)
+    assert "'a'" in problem.error_message()
+    assert "quotes" in problem.error_message()
+    assert problem.suggest_correction() == ""
+
+
+def test_validation_accepts_a_branch_of_digits_written_in_quotes():
+    """
+    Git allows a branch named ``12``.
+    """
+    items = [manifest_item("a", branch="12")]
+
+    assert PlanValidator(manifest=minimal_plan(items=items)).problems == []
+
+
+def test_validation_rejects_branches_that_are_no_text_beside_duplicate_identifiers():
+    """
+    An item without an id is identified by its branch, whatever YAML read that as.
+    """
+    numbered = manifest_item("a", branch=12)
+    del numbered[ManifestKey.IDENTIFIER.key]
+    items = [numbered, numbered, manifest_item("b"), manifest_item("b", branch="c")]
+
+    assert PlanValidator(manifest=minimal_plan(items=items)).problems == [
+        DuplicateItemId(duplicate_identifiers=[12, "b"]),
+        BranchNotText(item_identifier=12, branch=12),
+        BranchNotText(item_identifier=12, branch=12),
+    ]
+
+
+def test_a_save_can_put_a_saved_branch_in_quotes_and_remove_an_item(tmp_path: Path):
+    """
+    A plan saved with a branch that is no text can be corrected.
+    """
+    validator = PlanValidator(
+        manifest=minimal_plan(items=[manifest_item("a", branch="12")]),
+        plan_directory=PlanDirectory(directory=tmp_path),
+        saved_item_identifiers=frozenset({12, "a", "removed"}),
+    )
+
+    assert validator.problems == []
+
+
+@pytest.mark.parametrize(
+    "number", ["", "0", "-3", "1.5", "²", "#11", "eleven", "9" * 5000]
+)
+def test_validation_rejects_a_pull_request_number_in_text_that_is_no_number(
+    number: str,
+):
+    """
+    Text that is no whole positive number names no pull request.
+    """
+    items = [manifest_item("a", pull_request_number=number)]
+
+    assert PlanValidator(manifest=minimal_plan(items=items)).problems == [
+        UnreadablePullRequestNumber(number=number, item_identifier="a")
+    ]
+
+
+@pytest.mark.parametrize("number", [11, "11"])
+def test_validation_accepts_a_pull_request_number_with_and_without_quotes(
+    number: int | str,
+):
+    """
+    Validation accepts a pull request number with and without quotes.
+    """
+    items = [manifest_item("a", pull_request_number=number)]
+
+    assert PlanValidator(manifest=minimal_plan(items=items)).problems == []
 
 
 def test_validation_accepts_an_item_with_no_difficulty():
@@ -861,6 +996,64 @@ def test_validation_rejects_a_verdict_depending_on_a_plan_that_is_no_experiment(
             manifest=plan, plan_directory=PlanDirectory(directory=tmp_path)
         ).validate()
     assert error.value.problems == [VerdictWithoutExperiment(item_identifier="a")]
+
+
+def saved_beside(plan: PlanManifest, plans_directory: Path) -> PlanDirectory:
+    """
+    :param plan: A plan.
+    :param plans_directory: An empty directory to save it in.
+    :return: The plans of that directory, holding *plan* alone.
+    """
+    manifest_path = plans_directory / plan.identifier / PlanDocument.MANIFEST
+    manifest_path.parent.mkdir()
+    plan.write(path=manifest_path)
+    return PlanDirectory(directory=plans_directory)
+
+
+def test_validation_accepts_a_saved_verdict_whose_experiment_landed(tmp_path: Path):
+    """
+    A verdict left without its experiment by the save that removed the landed experiment
+    is no mistake of whoever saves the plan next.
+    """
+    saved = PlanManifest(
+        content=minimal_plan(
+            items=[
+                manifest_item(
+                    "trial",
+                    experiment=experiment_plan_questions(),
+                    status=ItemStatus.DONE.value,
+                ),
+                manifest_item("decision", verdict=True, depends_on=["trial"]),
+            ]
+        )
+    ).without_landed_items()
+
+    validator = PlanValidator(
+        manifest=saved.content, plan_directory=saved_beside(saved, tmp_path)
+    )
+
+    assert validator.problems == []
+
+
+def test_validation_rejects_an_edit_dropping_a_saved_verdicts_experiment(
+    tmp_path: Path,
+):
+    """
+    A verdict saved with an experiment still has to name one.
+    """
+    trial = manifest_item("trial", experiment=experiment_plan_questions())
+    saved = PlanManifest(
+        content=minimal_plan(
+            items=[trial, manifest_item("a", verdict=True, depends_on=["trial"])]
+        )
+    )
+
+    validator = PlanValidator(
+        manifest=minimal_plan(items=[trial, manifest_item("a", verdict=True)]),
+        plan_directory=saved_beside(saved, tmp_path),
+    )
+
+    assert validator.problems == [VerdictWithoutExperiment(item_identifier="a")]
 
 
 def test_validation_rejects_an_item_verdict_mark_that_is_no_boolean():

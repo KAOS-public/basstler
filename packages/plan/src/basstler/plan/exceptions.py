@@ -11,6 +11,7 @@ from pathlib import Path, PurePath
 from typing import TYPE_CHECKING, Any
 
 from krrood.exceptions import DataclassException
+from krrood.patterns.mixin import Mixin
 from krrood.patterns.specificity_ranking import SpecificityRule
 
 from basstler.class_property import classproperty
@@ -19,7 +20,11 @@ from basstler.exit_codes import CommandFailure, ManifestToolsExitCode
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.handover_options import PlanHandoverOption
-from basstler.plan.model import DependencyReferenceSyntax, ManifestKey
+from basstler.plan.model import (
+    DependencyReferenceSyntax,
+    ManifestKey,
+    PlanDocument,
+)
 
 if TYPE_CHECKING:
     from basstler.plan.merge import PlanPart
@@ -90,6 +95,41 @@ class PlanRemovedSinceReadError(CommandFailure, DataclassException, RuntimeError
 
 
 @dataclass(kw_only=True)
+class PlanEditedSinceReadError(CommandFailure, DataclassException, RuntimeError):
+    """
+    Raised when a save would remove a plan with its last item, and with it what was
+    changed in the plan since the session read it.
+    """
+
+    @classproperty
+    def exit_code(cls) -> ManifestToolsExitCode:
+        """:return: The status this kind of error ends a command with."""
+        return ManifestToolsExitCode.CHANGED_SINCE_READ
+
+    plan_identifier: str
+    """
+    The plan being saved.
+    """
+    parts: tuple[PlanPart, ...]
+    """
+    Every part changed since, in the order the plan holds them.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"no item of plan {self.plan_identifier!r} is left, so this save would "
+            "remove the plan, and with it what changed in it since it was read: "
+            f"{', '.join(part.description for part in self.parts)}"
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "Read the plan again and move what must outlive it elsewhere, or add the "
+            "item it is for; saving what you then read removes the plan."
+        )
+
+
+@dataclass(kw_only=True)
 class MergeDisagreesError(CommandFailure, DataclassException, RuntimeError):
     """
     Raised when the merged manifest does not read back as the merge decided, so writing
@@ -121,6 +161,32 @@ class MergeDisagreesError(CommandFailure, DataclassException, RuntimeError):
             "Save from a fresh read of the plan, so there is nothing to merge, and "
             "report the manifest that failed to merge."
         )
+
+
+# %% a plan nothing was added to
+
+
+@dataclass(kw_only=True)
+class NewPlanWithoutItemsError(CommandFailure, DataclassException, ValueError):
+    """
+    Raised when a plan the notes branch does not hold is saved without any item.
+    """
+
+    @classproperty
+    def exit_code(cls) -> ManifestToolsExitCode:
+        """:return: The status this kind of error ends a command with."""
+        return ManifestToolsExitCode.INVALID_MANIFEST
+
+    plan_identifier: str
+    """
+    The plan being saved.
+    """
+
+    def error_message(self) -> str:
+        return f"the new plan {self.plan_identifier!r} has no items"
+
+    def suggest_correction(self) -> str:
+        return "Add its first item to plan.yaml, then save it."
 
 
 # %% the repository's rules
@@ -358,11 +424,49 @@ class DuplicateItemId(ValidationProblem):
 
     duplicate_identifiers: list[str]
     """
-    Every identifier that occurred more than once.
+    Every identifier that occurred more than once, in order.
     """
 
     def error_message(self) -> str:
-        return f"duplicate item id(s): {sorted(self.duplicate_identifiers)}"
+        return f"duplicate item id(s): {self.duplicate_identifiers}"
+
+
+@dataclass(kw_only=True)
+class ItemWithoutIdentifier(ValidationProblem):
+    """
+    An item has neither an id nor a branch to be identified by.
+    """
+
+    plan_identifier: Any
+    """
+    The id of the plan holding the item, as loaded.
+    """
+
+    position: int
+    """
+    The item's place in the plan's list of items, the first being 1.
+    """
+
+    title: Any
+    """
+    The item's title, as loaded.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"{PlanDocument.MANIFEST} of plan {self.plan_identifier!r}: item "
+            f"{self.position} of its items, titled {self.title!r}, has neither an id "
+            f"nor a branch"
+        )
+
+    def suggest_correction(self) -> str:
+        """
+        :meth:`ValidationProblem.suggest_correction`, for an item nothing names.
+        """
+        return (
+            "Give the item an id, name the branch its work happens on, or remove the "
+            "item."
+        )
 
 
 @dataclass(kw_only=True)
@@ -397,6 +501,54 @@ class SharedBranch(ValidationProblem):
             "Keep the branch on the one item that owns it; fold each other item into "
             "it, or leave the branch off that item and say in its notes that it lands "
             "there."
+        )
+
+
+@dataclass(kw_only=True)
+class BranchNotText(ValidationProblem):
+    """
+    An item's ``branch`` is written without quotes and YAML read it as another value,
+    such as a number, which no longer tells the name git knows.
+    """
+
+    item_identifier: Any
+    """
+    The offending item's effective id, as loaded.
+    """
+
+    branch: Any
+    """
+    What YAML read the branch as.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"item {self.item_identifier!r} has a branch that YAML read as "
+            f"{self.branch!r}, not as text: write it in quotes, exactly as git names "
+            f'it, such as {ManifestKey.BRANCH.key}: "1.10"'
+        )
+
+
+@dataclass(kw_only=True)
+class UnreadablePullRequestNumber(ValidationProblem):
+    """
+    An item's ``pull_request_number`` is text that is no whole positive number.
+    """
+
+    item_identifier: str
+    """
+    The offending item's effective id.
+    """
+
+    number: str
+    """
+    The text written as the number.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"item {self.item_identifier!r} has {ManifestKey.PULL_REQUEST_NUMBER.key} "
+            f"{self.number!r}: write the number alone, such as 11"
         )
 
 
@@ -1351,4 +1503,85 @@ class PlanStillNamedError(DataclassException, ValueError):
         return (
             "Drop those dependencies, or remove the plans holding them together with "
             "it."
+        )
+
+
+# %% model scale tables
+
+
+@dataclass(kw_only=True)
+class HasOwnScaleName(Mixin):
+    """
+    Adds the name a setting picks a person's own scale by.
+    """
+
+    own_scale_name: str
+    """
+    The value of ``scale`` that stands beside a table.
+    """
+
+
+@dataclass(kw_only=True)
+class ChoicesWithoutValueError(DataclassException, ValueError):
+    """
+    Raised when a scale setting writes ``choices`` without a table.
+    """
+
+    def error_message(self) -> str:
+        return "choices has no value: write the table under it"
+
+    def suggest_correction(self) -> str:
+        return ""
+
+
+@dataclass(kw_only=True)
+class DifficultyWithoutChoiceError(DataclassException, ValueError):
+    """
+    Raised when a person's own model table leaves a difficulty out.
+    """
+
+    difficulties: tuple[ItemDifficulty, ...]
+    """
+    Every difficulty the table has no model and effort for.
+    """
+
+    def error_message(self) -> str:
+        return f"no model and effort for: {', '.join(self.difficulties)}"
+
+    def suggest_correction(self) -> str:
+        return ""
+
+
+@dataclass(kw_only=True)
+class ChoicesNotMatchingScaleError(HasOwnScaleName, DataclassException, ValueError):
+    """
+    Raised when a scale setting gives a table beside a named scale, or picks its own
+    scale without giving one.
+    """
+
+    def error_message(self) -> str:
+        return f"choices must be given exactly when scale is {self.own_scale_name}"
+
+    def suggest_correction(self) -> str:
+        return ""
+
+
+@dataclass(kw_only=True)
+class ModelScaleTableMissingError(HasOwnScaleName, DataclassException, ValueError):
+    """
+    Raised when a file given as a person's own model table holds no table.
+    """
+
+    table_file: Path
+    """
+    The file that was given.
+    """
+
+    def error_message(self) -> str:
+        return f"{self.table_file} holds no table of your own"
+
+    def suggest_correction(self) -> str:
+        return (
+            f"Write `scale: {self.own_scale_name}` and, under `choices:`, a `model` "
+            "and an `effort` for every difficulty."
         )

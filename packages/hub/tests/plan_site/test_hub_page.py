@@ -5,19 +5,31 @@ Tests for plan_site/hub_page.py's cards: a plan's progress on its repository's i
 from __future__ import annotations
 
 import dataclasses
+from datetime import UTC, datetime
 
 from basstler.plan.model import Deferral, HandoverRecord, ItemStatus, ManifestKey
 from basstler.plan_site.hub_page import (
     CountedItem,
+    HubPage,
     PlanSummary,
     RepositoryIndexPage,
     RepositorySummary,
     SetAsidePlanAttribute,
+    SiteSummary,
     StageShare,
 )
 from basstler.plan.structure import Plan, ProgressStage
 
+from basstler.plan_site.recommendations import (
+    RankingPanel,
+    Recommendations,
+    TaskEntryPoint,
+)
+from basstler.recommender.priority_policy import DefaultPriorityPolicy
+from basstler.recommender.work_ranker import WorkRanker
 from basstler_testing.manifest_builders import manifest_item, minimal_plan
+
+from .plan_page_builders import SampleSiteAssets
 
 
 def summary(
@@ -265,7 +277,7 @@ def test_an_index_hides_a_handed_over_plan_behind_a_checkbox():
     html = RepositoryIndexPage(
         repository=repository,
         hub_url="https://example.org/",
-        stylesheet_url="https://example.org/site.css",
+        site_assets=SampleSiteAssets.SAMPLE_SITE.value,
     ).render()
 
     hidden_card = html.split(f"<div {SetAsidePlanAttribute.PLAN} hidden>")[1]
@@ -287,7 +299,7 @@ def test_an_index_without_a_handed_over_plan_has_no_checkbox():
     html = RepositoryIndexPage(
         repository=repository,
         hub_url="https://example.org/",
-        stylesheet_url="https://example.org/site.css",
+        site_assets=SampleSiteAssets.SAMPLE_SITE.value,
     ).render()
 
     assert SetAsidePlanAttribute.TOGGLE not in html
@@ -304,3 +316,35 @@ def test_a_deferred_plan_is_hidden_like_a_handed_over_one():
         skipped_plans=[],
     )
     assert (len(repository.plans_worked_on), len(repository.set_aside_plans)) == (1, 1)
+
+
+# %% a repository the build left out
+
+
+def test_the_card_of_a_repository_left_out_says_why_and_counts_nothing():
+    """
+    Its plans were not read, which is not the same as having none.
+    """
+    left_out = RepositorySummary.left_out(
+        name="owner/repo", reason="cannot fetch its notes"
+    )
+    policy = DefaultPriorityPolicy.read_shipped()
+
+    html = HubPage(
+        site=SiteSummary.over_repositories(repositories=[left_out]),
+        site_assets=SampleSiteAssets.SAMPLE_SITE.value,
+        ranking_panel=RankingPanel(
+            recommendations=Recommendations.from_ranked_work(
+                ranked_work=WorkRanker(policy=policy).rank(repositories=()),
+                locate_entry_point=lambda task: TaskEntryPoint(page_url=""),
+                policy=policy,
+                built_at=datetime.now(tz=UTC),
+            ),
+            file_url="",
+        ),
+    ).render()
+
+    card = html.split(f"<h2>{left_out.name}</h2>")[1].split('<div class="bar">')[0]
+    without_plans = dataclasses.replace(left_out, left_out_reason=None)
+    assert without_plans.progress_label not in card
+    assert f'<p class="card-error">{left_out.left_out_reason}</p>' in card

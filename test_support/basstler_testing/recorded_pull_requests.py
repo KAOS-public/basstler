@@ -63,6 +63,11 @@ class RecordedPullRequestSource(PullRequestSource):
     What each repository that is a fork was forked from.
     """
 
+    upstream_listings: dict[Repository, dict[str, int]] = field(default_factory=dict)
+    """
+    The upstream's open pull requests of each fork whose upstream is read, by branch.
+    """
+
     issues: dict[Repository, list[AuthoredIssue]] = field(default_factory=dict)
     """
     The open issues of each repository that has any.
@@ -71,6 +76,11 @@ class RecordedPullRequestSource(PullRequestSource):
     reading_account: GitHubAccount | None = None
     """
     The account GitHub is read with, ``None`` when it is unknown.
+    """
+
+    personal_accounts: dict[str, GitHubAccount] = field(default_factory=dict)
+    """
+    The account of each login that belongs to a person and can be read.
     """
 
     looked_up: list[PullRequestReference] = field(default_factory=list)
@@ -101,6 +111,15 @@ class RecordedPullRequestSource(PullRequestSource):
         """
         return self.fork_lineages.get(repository)
 
+    def upstream_pull_requests_of(
+        self, *, fork: Repository, lineage: ForkLineage
+    ) -> dict[str, int] | None:
+        """
+        :meth:`PullRequestSource.upstream_pull_requests_of`, answered from
+        :attr:`upstream_listings`.
+        """
+        return self.upstream_listings.get(fork)
+
     def open_issues(self, *, repository: Repository) -> list[AuthoredIssue]:
         """
         :meth:`PullRequestSource.open_issues`, answered from :attr:`issues`.
@@ -112,6 +131,13 @@ class RecordedPullRequestSource(PullRequestSource):
         :meth:`PullRequestSource.account`, answered from :attr:`reading_account`.
         """
         return self.reading_account
+
+    def personal_account(self, *, login: str) -> GitHubAccount | None:
+        """
+        :meth:`PullRequestSource.personal_account`, answered from
+        :attr:`personal_accounts`.
+        """
+        return self.personal_accounts.get(login)
 
 
 # %% an unreachable GitHub

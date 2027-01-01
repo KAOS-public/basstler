@@ -35,11 +35,18 @@ class SuiteShardOption(StrEnum):
 
 # %% the shard
 
+GROUP_MARKER = "xdist_group"
+"""
+The mark of pytest-xdist naming the group of a test, whose tests share something costly
+to prepare.
+"""
+
 
 @dataclass(frozen=True, kw_only=True)
 class SuiteShard:
     """
-    One of :attr:`count` shards of the suite; every test falls in exactly one.
+    One of :attr:`count` shards of the suite; every test falls in exactly one, and a
+    group's tests all in the same.
     """
 
     index: int
@@ -72,10 +79,21 @@ class SuiteShard:
 
     def holds(self, *, test_identifier: str) -> bool:
         """
-        :param test_identifier: A test's node id.
+        :param test_identifier: A test's node id, or the name of its group.
         :return: Whether the test falls in this shard, the same in every process.
         """
         return zlib.crc32(test_identifier.encode("utf-8")) % self.count == self.index
+
+    def holds_item(self, *, item: pytest.Item) -> bool:
+        """
+        :param item: A collected test.
+        :return: Whether it, or the group it is marked with, falls in this shard.
+        """
+        group = item.get_closest_marker(GROUP_MARKER)
+        if group is None:
+            return self.holds(test_identifier=item.nodeid)
+        (group_name,) = (*group.args, *group.kwargs.values())
+        return self.holds(test_identifier=group_name)
 
 
 # %% the shard of the suite this run takes
@@ -111,8 +129,8 @@ def pytest_collection_modifyitems(
     :param items: The collected tests, narrowed in place.
     """
     shard = SuiteShard.from_options(config=config)
-    held = [item for item in items if shard.holds(test_identifier=item.nodeid)]
-    left_out = [item for item in items if not shard.holds(test_identifier=item.nodeid)]
+    held = [item for item in items if shard.holds_item(item=item)]
+    left_out = [item for item in items if not shard.holds_item(item=item)]
     if left_out:
         config.hook.pytest_deselected(items=left_out)
         items[:] = held

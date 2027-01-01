@@ -76,6 +76,21 @@ def test_a_post_reads_back_from_its_markdown(post: SummaryAndDetailsPost):
     assert SummaryAndDetailsPost.from_markdown(markdown=post.markdown) == post
 
 
+@pytest.mark.parametrize("repeated_section", ["summary", "details"])
+def test_a_section_quoting_a_heading_already_read_reads_back_whole(
+    repeated_section: str,
+):
+    """
+    Text quoted from elsewhere may hold a line that reads like a heading of the post.
+    """
+    heading = SummaryAndDetailsPost.sections[repeated_section].heading
+    post = SummaryAndDetailsPost(
+        summary="The tests failed.", details=f"- `unit`\n\n{heading}\n- `lint`"
+    )
+
+    assert SummaryAndDetailsPost.from_markdown(markdown=post.markdown) == post
+
+
 def test_a_post_of_another_kind_is_refused():
     """
     A body opening with another kind's marker is not read as this kind.

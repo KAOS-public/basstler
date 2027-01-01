@@ -33,6 +33,15 @@ def test_plan_indexes_its_items_by_identifier():
     assert plan.items_by_identifier == {item.identifier: item for item in plan.items}
 
 
+def test_a_plan_whose_items_are_left_empty_has_none():
+    """
+    YAML reads a bare ``items:`` as nothing.
+    """
+    data = minimal_plan(**{ManifestKey.ITEMS.key: None})
+
+    assert Plan.from_mapping(data=data).items == []
+
+
 def test_item_from_mapping_accepts_an_item_with_no_branch():
     """
     Item from mapping accepts an item with no branch.
@@ -266,6 +275,17 @@ def test_plan_from_mapping_defaults_missing_wave_description_to_none():
     assert plan.waves[0].description is None
 
 
+def test_plan_from_mapping_reads_how_many_items_landed_and_were_dropped():
+    """
+    The manifest keeps only a count of them, which the plan's progress is drawn from.
+    """
+    manifest = minimal_plan(landed_item_count=2)
+
+    plan = Plan.from_mapping(data=manifest)
+
+    assert plan.landed_item_count == manifest[ManifestKey.LANDED_ITEM_COUNT.key]
+
+
 def test_plan_from_mapping_ignores_an_unexpected_wave_key_instead_of_crashing():
     """
     Plan from mapping ignores an unexpected wave key instead of crashing.
@@ -351,6 +371,15 @@ def test_item_from_mapping_reads_required_and_optional_fields():
     assert item_instance.notes == "some notes"
     assert item_instance.depends_on == ["b"]
     assert item_instance.blockers == ["waiting on design review"]
+
+
+def test_item_from_mapping_reads_a_quoted_pull_request_number_as_the_number():
+    """
+    Item from mapping reads a quoted pull request number as the number.
+    """
+    quoted = Item.from_mapping(data=manifest_item("a", pull_request_number="11"))
+
+    assert quoted.pull_request_number == 11
 
 
 def test_item_from_mapping_defaults_every_optional_field_when_omitted():

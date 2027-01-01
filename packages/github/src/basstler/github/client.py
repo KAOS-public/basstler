@@ -18,15 +18,17 @@ import urllib.request
 from abc import ABC, abstractmethod
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
+from email.message import Message
 from enum import StrEnum
 from functools import cached_property
 from http import HTTPStatus
-from http.client import HTTPResponse
+from http.client import BadStatusLine, HTTPResponse, IncompleteRead
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, Self
 
-from pydantic import Field
+from krrood.patterns.interface import Interface
+from pydantic import BeforeValidator, Field
 
 from basstler.class_property import classproperty
 from basstler.credential_origin import CredentialOrigin
@@ -70,7 +72,7 @@ class GitHubPath(StrEnum):
     """
 
 
-class GitHubReader(ABC):
+class GitHubReader(Interface):
     """
     Reading REST resources.
 
@@ -100,7 +102,7 @@ class GitHubReader(ABC):
         return [entry for page in self.get_pages(path=path) for entry in page]
 
 
-class GitHubAttemptReader(ABC):
+class GitHubAttemptReader(Interface):
     """
     Reading a REST resource that may be refused, such as one that may not exist.
     """
@@ -111,6 +113,20 @@ class GitHubAttemptReader(ABC):
         Like :meth:`GitHubReader.get`, but a refusal or a call that got no answer is
         returned on the answer instead of raised.
         """
+
+    @property
+    def has_credential(self) -> bool:
+        """
+        Whether the reader holds what a request needs to be sent at all.
+        """
+        return True
+
+
+class GitHubFullReader(GitHubReader, GitHubAttemptReader, Interface):
+    """
+    Reading REST resources, with a refusal raised or returned on the answer as the
+    caller chooses.
+    """
 
 
 class GitHubWrite(ValidatedJSONModel, ABC):
@@ -141,7 +157,7 @@ class RepositoryWrite(GitHubWrite, HasRepository, ABC):
     """
 
 
-class GitHubWriter(ABC):
+class GitHubWriter(Interface):
     """
     Writing REST resources.
     """
@@ -163,23 +179,34 @@ class GitHubWriter(ABC):
         return self.attempt_send(write=write).raise_if_failed()
 
 
-class GitHubAttemptClient(GitHubAttemptReader, GitHubWriter, ABC):
+class GitHubAttemptClient(GitHubAttemptReader, GitHubWriter, Interface):
     """
     Reading and writing REST resources, with a refusal returned on the answer.
     """
 
 
-class GitHubClient(GitHubReader, GitHubWriter, ABC):
+class GitHubClient(GitHubReader, GitHubWriter, Interface):
     """
     Reading and writing REST resources.
     """
 
 
-class GitHubFullClient(GitHubClient, GitHubAttemptClient, ABC):
+class GitHubFullClient(GitHubClient, GitHubAttemptClient, GitHubFullReader, Interface):
     """
     Reading and writing REST resources, with a refusal raised or returned on the answer
     as the caller chooses.
     """
+
+    @abstractmethod
+    def attempt_pages(self, *, path: str) -> tuple[GitHubResponse, ...]:
+        """
+        :param path: The listing's path, without a page number.
+        :return: The answer to each page, first page first, ending at the first one
+            refused, whose answer carries the refusal.
+        """
+
+    def get_pages(self, *, path: str) -> list[Any]:
+        return [page.raise_if_failed() for page in self.attempt_pages(path=path)]
 
 
 # %% the implementation
@@ -196,6 +223,12 @@ class PageParameter(StrEnum):
     """
 
 
+EPOCH_SECONDS_DIGITS = 10
+"""
+How many digits a time in seconds since the epoch has, until the year 2286.
+"""
+
+
 class ResponseHeader(StrEnum):
     """
     The response headers the client reads.
@@ -210,6 +243,46 @@ class ResponseHeader(StrEnum):
     """
     The tag of the answered version of the resource.
     """
+
+    RETRY_AFTER = "Retry-After"
+    """
+    How many seconds to wait before calling again.
+    """
+
+    REMAINING_CALLS = "X-RateLimit-Remaining"
+    """
+    How many calls the rate limit still allows.
+    """
+
+    LIMIT_RENEWAL = "X-RateLimit-Reset"
+    """
+    When the rate limit starts anew, in seconds since the epoch.
+    """
+
+    @classmethod
+    def retry_time(cls, *, headers: Message) -> datetime | None:
+        """
+        :param headers: The headers of an answer.
+        :return: When they say to call again, ``None`` when they do not.
+        """
+        waiting_seconds = cls.seconds_in(text=headers.get(cls.RETRY_AFTER, ""))
+        if waiting_seconds is not None:
+            return datetime.now(UTC) + timedelta(seconds=waiting_seconds)
+        renewal = cls.seconds_in(text=headers.get(cls.LIMIT_RENEWAL, ""))
+        if headers.get(cls.REMAINING_CALLS) == "0" and renewal is not None:
+            return datetime.fromtimestamp(renewal, UTC)
+        return None
+
+    @staticmethod
+    def seconds_in(*, text: str) -> int | None:
+        """
+        :param text: The value of a header that counts seconds.
+        :return: The seconds, ``None`` where it holds no number of them that gives a
+            time.
+        """
+        if not text.isdecimal() or len(text) > EPOCH_SECONDS_DIGITS:
+            return None
+        return int(text)
 
 
 class RequestHeader(StrEnum):
@@ -371,6 +444,16 @@ class GitHubResponse(HasEntityTag):
             and self.failure.status == HTTPStatus.NOT_FOUND
         )
 
+    @property
+    def is_forbidden(self) -> bool:
+        """
+        :return: Whether GitHub answered 403: the credential may not read the resource.
+        """
+        return (
+            isinstance(self.failure, GitHubRequestFailed)
+            and self.failure.status == HTTPStatus.FORBIDDEN
+        )
+
     def raise_if_failed(self) -> Any:
         """
         :return: :attr:`body`.
@@ -463,13 +546,28 @@ class ResponseStore(ValidatedJSONModel):
                 has_next_page=stored.has_next_page,
                 waits=response.waits,
             )
-        if response.failure is None and response.entity_tag is not None:
+        if (
+            response.failure is None
+            and response.entity_tag is not None
+            and isinstance(response.body, (dict, list))
+        ):
             self.responses[path] = StoredResponse(
                 entity_tag=response.entity_tag,
                 body=response.body,
                 has_next_page=response.has_next_page,
             )
         return response
+
+
+class JSONDocument(ValidatedJSONModel):
+    """
+    A JSON text.
+    """
+
+    content: Annotated[Any, BeforeValidator(json.loads)]
+    """
+    What the text holds.
+    """
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -529,16 +627,14 @@ class GitHubHttpClient(GitHubFullClient, ABC):
     def attempt_get(self, *, path: str) -> GitHubResponse:
         return self._read(path=path)
 
-    def get_pages(self, *, path: str) -> list[Any]:
-        pages: list[Any] = []
+    def attempt_pages(self, *, path: str) -> tuple[GitHubResponse, ...]:
+        pages: list[GitHubResponse] = []
         for page_number in itertools.count(1):
-            response = self._read(
-                path=self._page_path(path=path, page_number=page_number)
-            )
-            pages.append(response.raise_if_failed())
-            if not response.has_next_page:
+            page = self._read(path=self._page_path(path=path, page_number=page_number))
+            pages.append(page)
+            if not page.has_next_page:
                 break
-        return pages
+        return tuple(pages)
 
     def attempt_send(self, *, write: GitHubWrite) -> GitHubResponse:
         return self._exchange(
@@ -600,7 +696,7 @@ class GitHubHttpClient(GitHubFullClient, ABC):
         return self.response_store.answer(path=path, response=response)
 
     @staticmethod
-    def _is_timeout(*, error: OSError) -> bool:
+    def _is_timeout(*, error: OSError | BadStatusLine | IncompleteRead) -> bool:
         """
         :param error: What stopped a request.
         :return: Whether the request waited longer than allowed, whether for the
@@ -650,7 +746,8 @@ class GitHubHttpClient(GitHubFullClient, ABC):
                 raw_body = response.read()
                 links = response.headers.get(ResponseHeader.LINK) or ""
                 entity_tag = response.headers.get(ResponseHeader.ENTITY_TAG)
-        except OSError as error:
+                retry_time = ResponseHeader.retry_time(headers=response.headers)
+        except (OSError, BadStatusLine, IncompleteRead) as error:
             failure_type = (
                 GitHubRequestTimedOut
                 if self._is_timeout(error=error)
@@ -671,10 +768,19 @@ class GitHubHttpClient(GitHubFullClient, ABC):
                     method=method,
                     path=path,
                     credential_origin=self.credential_origin,
+                    retry_time=retry_time,
+                ),
+            )
+        document = JSONDocument.from_json_if_valid(data={"content": raw_body or "null"})
+        if document is None:
+            return GitHubResponse(
+                body=None,
+                failure=GitHubUnreachableError(
+                    method=method, path=path, reason="what answered sent no JSON"
                 ),
             )
         return GitHubResponse(
-            body=json.loads(raw_body) if raw_body else None,
+            body=document.content,
             has_next_page=NEXT_PAGE_RELATION in links,
             entity_tag=entity_tag,
         )
@@ -691,6 +797,13 @@ class GitHubRestClient(GitHubHttpClient):
     The credential the requests authenticate with; ``None`` reads it, at the first
     request, from the first token variable set, else from ``gh``'s login.
     """
+
+    @classmethod
+    def asking_once(cls) -> Self:
+        """
+        :return: A client for a read whose answer is not worth a wait.
+        """
+        return cls(retry_policy=RetryPolicy(retries=0))
 
     @cached_property
     def found_credential(self) -> GitHubCredential | None:
@@ -715,6 +828,13 @@ class GitHubRestClient(GitHubHttpClient):
         return GitHubCredential(
             token=login.stdout.strip(), origin=CredentialProvider.GH_LOGIN
         )
+
+    @property
+    def has_credential(self) -> bool:
+        """
+        Whether the caller, the environment or ``gh`` gives a token.
+        """
+        return self.found_credential is not None
 
     @property
     def credential(self) -> GitHubCredential:

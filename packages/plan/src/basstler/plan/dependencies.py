@@ -11,7 +11,7 @@ from dataclasses import dataclass, field, replace
 from functools import cached_property
 from pathlib import Path
 
-import yaml
+from krrood.patterns.interface import Interface
 
 from basstler.class_property import classproperty
 from basstler.github.pull_request_state import LivePullRequests, LiveState
@@ -25,7 +25,6 @@ from basstler.plan.model import (
     SetAside,
 )
 from basstler.plan.structure import Item, Plan, PlannedWork
-from basstler.text_file import TextFile
 
 # %% references
 
@@ -168,11 +167,7 @@ class DependencyReference(ABC):
         :return: This reference as those notes write it: naming no repository when it
             names theirs.
         """
-        if self.notes_repository is None or notes_repository is None:
-            return self
-        if self.notes_repository.full_name.casefold() != (
-            notes_repository.full_name.casefold()
-        ):
+        if notes_repository is None or self.notes_repository != notes_repository:
             return self
         return replace(self, notes_repository=None)
 
@@ -408,14 +403,22 @@ class Dependency(ABC):
         return self.target is not None and self.target.is_ready_for_dependent_review()
 
     @abstractmethod
+    def is_ready_once_landed(self, *, landed: ItemReference) -> bool:
+        """
+        :param landed: An item, its reference naming its plan.
+        :return: Whether a dependent item can start stacking its own branch on this
+            dependency once that item landed; never for an entry nothing resolves.
+        """
+
+    @abstractmethod
     def classify_live_state(
         self,
         *,
         live_pull_requests: LivePullRequests,
     ) -> None:
         """
-        Fill in the live GitHub state of every item this dependency names, against the
-        repository that item's own plan uses.
+        Fill in the live GitHub state and the pull request of every item this dependency
+        names, against the repository that item's own plan uses.
 
         :param live_pull_requests: What was read of the plans' repositories.
         """
@@ -479,6 +482,12 @@ class ItemDependency(Dependency):
             )
         ]
 
+    def is_ready_once_landed(self, *, landed: ItemReference) -> bool:
+        return (
+            self.item.is_ready_to_unblock_dependents()
+            or self.reference.qualified_in(plan_id=self.plan.id) == landed
+        )
+
     @property
     def draft_pull_request(self) -> PullRequestReference | None:
         """
@@ -501,8 +510,16 @@ class ItemDependency(Dependency):
     ) -> None:
         self.item.live_state = LiveState.classify(
             pull_request_number=self.item.pull_request_number,
-            repository=self.repository.full_name,
+            repository=self.repository,
             live_pull_requests=live_pull_requests,
+        )
+        if self.item.pull_request_number is None:
+            return
+        [self.item.pull_request_reference] = self.pull_request_references
+        self.item.pull_request_record = (
+            live_pull_requests.pull_requests_by_repository.get(self.repository, {}).get(
+                str(self.item.pull_request_number)
+            )
         )
 
 
@@ -556,6 +573,17 @@ class PlanDependency(Dependency):
             for reference in dependency.pull_request_references
         ]
 
+    def is_ready_once_landed(self, *, landed: ItemReference) -> bool:
+        return (
+            self.plan.has_held_items
+            and not self.is_deferred
+            and all(
+                dependency.is_ready_once_landed(landed=landed)
+                for dependency in self.item_dependencies
+                if not dependency.is_deferred
+            )
+        )
+
     def classify_live_state(
         self,
         *,
@@ -596,6 +624,9 @@ class DependencyWithoutTarget(Dependency, ABC):
     def pull_request_references(self) -> list[PullRequestReference]:
         return []
 
+    def is_ready_once_landed(self, *, landed: ItemReference) -> bool:
+        return False
+
     def classify_live_state(
         self,
         *,
@@ -634,7 +665,7 @@ class UnverifiedDependency(DependencyWithoutTarget):
 # %% reading another repository's plans
 
 
-class RepositoryPlansReader(ABC):
+class RepositoryPlansReader(Interface):
     """
     Reads the plans another repository's notes hold.
     """
@@ -698,14 +729,22 @@ class PlanDirectory:
             return None
         if plan_id in self.plans_by_id:
             return self.plans_by_id[plan_id]
+        manifest = self.manifest(plan_id=plan_id)
+        if manifest is None:
+            return None
+        plan = Plan.from_mapping(data=manifest.content)
+        self.plans_by_id[plan_id] = plan
+        return plan
+
+    def manifest(self, *, plan_id: str) -> PlanManifest | None:
+        """
+        :param plan_id: A plan's own ``id``, which is also its directory's name.
+        :return: Its manifest as loaded, or ``None`` if the directory doesn't hold it.
+        """
         manifest_path = self.directory / plan_id / PlanDocument.MANIFEST
         if not manifest_path.is_file():
             return None
-        plan = Plan.from_mapping(
-            data=yaml.safe_load(TextFile(path=manifest_path).read())
-        )
-        self.plans_by_id[plan_id] = plan
-        return plan
+        return PlanManifest.from_file(path=manifest_path)
 
     @cached_property
     def references_by_branch(self) -> dict[str, list[ItemReference]]:
@@ -924,6 +963,22 @@ class DependencyResolver:
             for dependency in self.dependencies_of(item=item)
         )
 
+    def is_ready_to_start(self, *, item: Item) -> bool:
+        """
+        :param item: The item to start.
+        :return: Whether the item is free to start and has only dependencies that are
+            ready to build on.
+        """
+        return item.is_free_to_start and self.dependencies_are_ready(item=item)
+
+    def is_held_only_by_blockers(self, *, item: Item) -> bool:
+        """
+        :param item: The item that may be held.
+        :return: Whether the item is blocked and has only dependencies that are ready to
+            build on.
+        """
+        return item.is_blocked and self.dependencies_are_ready(item=item)
+
     def handover_waited_on(self, *, item: Item) -> HandoverRecord | None:
         """
         :param item: The depending item.
@@ -946,8 +1001,8 @@ class DependencyResolver:
         live_pull_requests: LivePullRequests,
     ) -> None:
         """
-        Fill in the live GitHub state of every item some entry here names, each against
-        its own plan's repository.
+        Fill in the live GitHub state and the pull request of every item some entry here
+        names, each against its own plan's repository.
 
         :param live_pull_requests: What was read of the plans' repositories.
         """

@@ -11,10 +11,16 @@ import os
 import subprocess
 import sys
 from dataclasses import replace
+from importlib.metadata import entry_points
 
 import pytest
 
+import basstler.git
+import basstler.plan
 import basstler.playbook.turn_end
+from basstler.git_option import GitOption
+from basstler.git_reference import ReferenceNamespace, SymbolicReference
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.locations import ClaudeCodeVariable, ProjectLocation
 from basstler.text_file import TextFile
 
@@ -32,6 +38,7 @@ from basstler.playbook.built_in_skill import (
     ReviewEffort,
     ReviewEffortBounds,
 )
+from basstler.playbook.contribution import ContributionEntryPointGroup
 from basstler.playbook.playbook import DefaultPlaybook
 from basstler.playbook.turn_end import (
     ContinuedTurn,
@@ -43,6 +50,7 @@ from basstler.review_triage.stop_hook import MarkViewedStep
 
 from basstler_testing.constants.notes import ScratchBranch
 from basstler_testing.constants.paths import DatasetLocation, PlaybookSnippet
+from basstler_testing.imported_modules import ImportListingRunner, imported_modules
 from basstler_testing.plugin_hooks import ending_turn
 from basstler_testing.scratch_repository import ScratchRepository
 from .bootstrap_scenario import (
@@ -69,7 +77,9 @@ def opened_repository(
     """
     monkeypatch.delenv(ClaudeCodeVariable.EFFORT, raising=False)
     opener = WorkOpener(project_root=bootstrap_repository.project_root)
-    bootstrap_repository.run_git("push", "--quiet", opener.remote, ScratchBranch.WORK)
+    bootstrap_repository.run_git(
+        RemoteSubcommand.PUSH, GitOption.QUIET, opener.remote, ScratchBranch.WORK
+    )
     opener.open(
         request=open_request(),
         pull_request_opener=RecordingPullRequestOpener(number=PULL_REQUEST_NUMBER),
@@ -108,7 +118,7 @@ def push_work(repository: ScratchRepository) -> None:
     """
     Push the checked-out branch to its upstream.
     """
-    repository.run_git("push", "--quiet")
+    repository.run_git(RemoteSubcommand.PUSH, GitOption.QUIET)
 
 
 def owed_review(
@@ -130,15 +140,22 @@ def advance_published_base(repository: ScratchRepository) -> None:
     """
     Publish a commit on the base that the checkout's own copy of the base lacks.
     """
-    repository.run_git("switch", "--quiet", ScratchBranch.WORK)
+    repository.run_git(GitSubcommand.SWITCH, GitOption.QUIET, ScratchBranch.WORK)
     repository.write(
         relative_path="upstream.txt", content="work merged into the base meanwhile"
     )
     repository.commit_everything(message="Land other work")
     remote = WorkOpener(project_root=repository.project_root).remote
-    repository.run_git("push", "--quiet", remote, ScratchBranch.WORK)
-    repository.run_git("reset", "--quiet", "--hard", "HEAD~1")
-    repository.run_git("switch", "--quiet", NEW_BRANCH)
+    repository.run_git(
+        RemoteSubcommand.PUSH, GitOption.QUIET, remote, ScratchBranch.WORK
+    )
+    repository.run_git(
+        GitSubcommand.RESET,
+        GitOption.QUIET,
+        GitOption.HARD,
+        f"{SymbolicReference.HEAD}~1",
+    )
+    repository.run_git(GitSubcommand.SWITCH, GitOption.QUIET, NEW_BRANCH)
 
 
 # %% what opening records
@@ -254,6 +271,49 @@ def test_the_stop_hook_run_as_its_module_asks_for_the_review(
         json.loads(completed.stdout)
         == ContinuedTurn(reason=owed.review_request).to_json()
     )
+
+
+STOP_HOOK_SUBPACKAGES = {
+    basstler.git.__name__,
+    basstler.plan.__name__,
+    basstler.playbook.__name__,
+}
+"""
+The only subpackages of ``basstler`` a turn's end kept going by the review may load a
+module of; naming another here makes every turn's end slower.
+"""
+
+
+def test_the_stop_hook_imports_only_what_the_review_needs(
+    opened_repository: ScratchRepository,
+):
+    """
+    A turn kept going by the review never loads the commands and skills the
+    distributions contribute, nor a subpackage only the step held back needs.
+    """
+    finish_work(opened_repository)
+
+    imported = imported_modules(
+        ImportListingRunner(
+            project_root=opened_repository.project_root,
+            module_name=basstler.playbook.turn_end.__spec__.name,
+            standard_input=TextFile(
+                path=DatasetLocation.TURN_AWAITING_NO_SUBAGENT
+            ).read(),
+        ).run()
+    )
+
+    contributions = {
+        entry.module
+        for entry in entry_points(group=ContributionEntryPointGroup.CONTRIBUTIONS)
+    }
+    loaded_subpackages = {
+        module_name.rpartition(".")[0]
+        for module_name in imported
+        if module_name.startswith(f"{basstler.__name__}.")
+    } - {basstler.__name__}
+    assert loaded_subpackages == STOP_HOOK_SUBPACKAGES
+    assert imported & contributions == set()
 
 
 def turn_with_transcript(transcript: DatasetLocation) -> EndingTurn:
@@ -390,9 +450,9 @@ def test_a_base_the_checkout_lacks_is_not_yet_reviewed(
     """
     finish_work(opened_repository)
     opened_repository.run_git(
-        "update-ref",
-        "-d",
-        f"refs/remotes/{owed_review(opened_repository).base_reference}",
+        GitSubcommand.UPDATE_REFERENCE,
+        GitOption.DELETE_REFERENCE,
+        f"{ReferenceNamespace.REMOTE_BRANCHES}/{owed_review(opened_repository).base_reference}",
     )
     assert kickoff_end.answer(turn=quiet_turn) is None
 
@@ -408,7 +468,10 @@ def test_a_published_base_merged_in_is_no_work_of_the_item(
     """
     advance_published_base(opened_repository)
     opened_repository.run_git(
-        "merge", "--quiet", "--no-edit", owed_review(opened_repository).base_reference
+        GitSubcommand.MERGE,
+        GitOption.QUIET,
+        GitOption.NO_EDIT,
+        str(owed_review(opened_repository).base_reference),
     )
     push_work(opened_repository)
     assert kickoff_end.answer(turn=quiet_turn) is None
@@ -423,7 +486,9 @@ def test_another_branch_checked_out_is_asked_nothing(
     Only the checked-out branch's owed review is asked for.
     """
     finish_work(opened_repository)
-    opened_repository.run_git("switch", "--quiet", "--create", "unrelated-work")
+    opened_repository.run_git(
+        GitSubcommand.SWITCH, GitOption.QUIET, GitOption.CREATE, "unrelated-work"
+    )
     assert kickoff_end.answer(turn=quiet_turn) is None
 
 
@@ -682,5 +747,5 @@ def test_the_review_is_asked_for_before_the_pushed_work_is_marked_viewed():
     """
     The default playbook ends a turn with the kickoff's review before the triage.
     """
-    steps = TurnEnd(playbook=DefaultPlaybook()).ordered_steps
+    steps = list(TurnEnd(playbook=DefaultPlaybook()).ordered_steps)
     assert steps.index(KickoffReviewStep()) < steps.index(MarkViewedStep())

@@ -21,6 +21,7 @@ from basstler.plan.item_bootstrap.exceptions import (
     PlanSaveRefusedError,
     PullRequestDetailsMissingError,
     PullRequestRefusedError,
+    PullRequestUnconfirmedError,
     UnknownItemError,
     UnknownPlanError,
 )
@@ -176,7 +177,7 @@ def test_the_plans_directory_matches_the_shell_configuration_that_owns_it(
     resolved = subprocess.run(
         Bash.locate(environment=os.environ).command(
             "-c",
-            f'source "{RepositoryLocation.PLUGIN / PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT}" && '
+            f'source "{(RepositoryLocation.PLUGIN / PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT).as_posix()}" && '
             'printf "%s\\n%s\\n%s\\n" "${PLANS_DIR}" "$(plan_manifest_path "$1")" '
             '"${PLAN_HUB_PATH}"',
             "test",
@@ -204,7 +205,7 @@ def test_the_branch_index_matches_the_shell_configuration_that_owns_it(
     resolved = subprocess.run(
         Bash.locate(environment=os.environ).command(
             "-c",
-            f'source "{RepositoryLocation.PLUGIN / PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT}" && '
+            f'source "{(RepositoryLocation.PLUGIN / PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT).as_posix()}" && '
             'printf "%s" "${PLAN_BRANCH_INDEX_PATH}"',
         ),
         cwd=bootstrap_repository.project_root,
@@ -320,6 +321,9 @@ def test_each_refusal_carries_its_own_exit_code():
             PlanItemBootstrapExitCode.PULL_REQUEST_DETAILS_MISSING
         ),
         PullRequestRefusedError: PlanItemBootstrapExitCode.PULL_REQUEST_REFUSED,
+        PullRequestUnconfirmedError: (
+            PlanItemBootstrapExitCode.PULL_REQUEST_UNCONFIRMED
+        ),
         PlanSaveRefusedError: PlanItemBootstrapExitCode.PLAN_SAVE_REFUSED,
         PlanNotWrittenError: PlanItemBootstrapExitCode.PLAN_NOT_WRITTEN,
     }

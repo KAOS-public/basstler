@@ -59,7 +59,7 @@ class Layer(IntEnum):
 
     NOTES = 5
     """
-    The personal notes and their setup.
+    The personal notes, their setup and what keeps its records in them.
     """
 
     PLANS = 6
@@ -139,7 +139,7 @@ class Distribution(StrEnum):
     Reading an upstream pull request's checks and review threads.
     """
 
-    REVIEW_TRIAGE = "basstler-review-triage", Layer.COLLABORATION
+    REVIEW_TRIAGE = "basstler-review-triage", Layer.NOTES
     """
     Telling a pull request's mechanical files from those a reviewer has to read.
     """
@@ -680,6 +680,17 @@ class Workspace:
                 self.package_map.declarations, self.package_directories, strict=True
             )
         }
+
+    @cached_property
+    def source_directories(self) -> tuple[Path, ...]:
+        """
+        The directories the workspace's modules are imported from: each distribution's
+        sources and the shared test helpers.
+        """
+        return (
+            *(directory.parent for directory in self.namespace_package.directories),
+            self.root / WorkspaceLocation.TEST_SUPPORT,
+        )
 
     @cached_property
     def namespace_package(self) -> NamespacePackage:

@@ -13,10 +13,12 @@ from typing import Any
 
 import pytest
 
+from basstler.bash import LocatedProgram
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
-from basstler.git.commit import GitCommit
 from basstler.git.remote import Remote
 from basstler.git.remote_branch import RemoteBranch
+from basstler.git.revision import UnresolvedRevision
+from basstler.git_subcommand import GitSubcommand
 from basstler.json_model import JSONSerializable, ValidatedJSONModel
 
 from basstler_testing.fork_checkout import ForkCheckout
@@ -43,7 +45,7 @@ def file_on_remote(checkout: ForkCheckout, branch: str, path: str) -> str:
     :return: The file's text on the fork's bare repository, stripped.
     """
     return subprocess.run(
-        ["git", "show", f"{branch}:{path}"],
+        [LocatedProgram.GIT, GitSubcommand.SHOW, f"{branch}:{path}"],
         cwd=checkout.fork_path,
         check=True,
         capture_output=True,
@@ -117,6 +119,23 @@ def test_a_missing_branch_of_a_reachable_remote_has_no_tip_to_read(fork_checkout
     assert branch_on_fork(fork_checkout, "notes/someone").read_tip() is None
 
 
+@pytest.mark.parametrize("published", ["someone/topic", "a/longer/way/to/topic"])
+def test_a_branch_whose_name_ends_in_the_missing_one_s_is_another(
+    fork_checkout, published
+):
+    """
+    The remote has only the longer name, so the shorter one is a missing branch.
+    """
+    branch_on_fork(fork_checkout, published).write(
+        files={"a/file.txt": "content"}, message="Write a file"
+    )
+    missing = branch_on_fork(fork_checkout, "topic")
+
+    assert not missing.exists()
+    assert missing.fetch() is None
+    assert missing.read_tip() is None
+
+
 def test_the_tip_of_a_branch_is_read(fork_checkout):
     """
     A branch that is there reads as a fetch of it does.
@@ -185,12 +204,12 @@ def test_a_branch_is_deleted_only_at_the_tip_it_was_read_at(fork_checkout):
     """
     branch = branch_on_fork(fork_checkout, "notes/someone")
     branch.write(files={"a/file.txt": "content"}, message="Write a file")
-    read = GitCommit(object_hash=branch.fetch())
+    read = branch.fetch()
     branch.write(files={"a/file.txt": "changed"}, message="Change the file")
-    moved = GitCommit(object_hash=branch.fetch())
+    moved = branch.fetch()
 
     assert not branch.delete(tip=read).succeeded
-    assert branch.read_tip() == moved.object_hash
+    assert branch.read_tip() == moved
     assert branch.delete(tip=moved).succeeded
     assert branch.read_tip() is None
 
@@ -247,7 +266,7 @@ def test_a_branch_created_on_a_commit_holds_a_model_as_its_json_text(fork_checko
     branch = branch_on_fork(fork_checkout, "notes/someone")
 
     branch.create(
-        parent=parent.fetch(),
+        parent=parent.fetch_listed(),
         files={"counted.json": CountedApples(apples=3)},
         message="Create",
     )
@@ -267,15 +286,15 @@ def test_a_branch_created_on_a_commit_leaves_out_the_files_it_removes(fork_check
     branch = branch_on_fork(fork_checkout, "notes/someone")
 
     branch.create(
-        parent=parent.fetch(),
+        parent=parent.fetch_listed(),
         files={},
         message="Remove",
         removed_paths=("removed.txt",),
     )
 
     tip = branch.fetch()
-    assert branch.repository.git.file_at(commit=tip, path="removed.txt") is None
-    assert branch.repository.git.file_at(commit=tip, path="kept.txt") == "kept"
+    assert branch.repository.git.file_at(revision=tip, path="removed.txt") is None
+    assert branch.repository.git.file_at(revision=tip, path="kept.txt") == "kept"
 
 
 def test_writing_keeps_the_files_already_on_the_branch(fork_checkout):
@@ -288,8 +307,8 @@ def test_writing_keeps_the_files_already_on_the_branch(fork_checkout):
     branch.write(files={"second.txt": "two"}, message="Second")
 
     tip = branch.fetch()
-    assert branch.repository.git.file_at(commit=tip, path="first.txt") == "one"
-    assert branch.repository.git.file_at(commit=tip, path="second.txt") == "two"
+    assert branch.repository.git.file_at(revision=tip, path="first.txt") == "one"
+    assert branch.repository.git.file_at(revision=tip, path="second.txt") == "two"
 
 
 def test_a_file_the_branch_lacks_reads_as_none(fork_checkout):
@@ -300,7 +319,8 @@ def test_a_file_the_branch_lacks_reads_as_none(fork_checkout):
     branch.write(files={"first.txt": "one"}, message="First")
 
     assert (
-        branch.repository.git.file_at(commit=branch.fetch(), path="missing.txt") is None
+        branch.repository.git.file_at(revision=branch.fetch(), path="missing.txt")
+        is None
     )
 
 
@@ -311,7 +331,7 @@ def test_a_commit_s_paths_are_every_file_it_holds_in_path_order(fork_checkout):
     branch = branch_on_fork(fork_checkout, "notes/someone")
     branch.write(files={"top.txt": "top", "plans/a/plan.yaml": "a"}, message="First")
 
-    assert branch.repository.git.paths_at(commit=branch.fetch()) == (
+    assert branch.repository.git.paths_at(revision=branch.fetch()) == (
         PurePosixPath("plans/a/plan.yaml"),
         PurePosixPath("top.txt"),
     )
@@ -324,8 +344,20 @@ def test_a_commit_s_paths_under_a_directory_leave_out_the_rest(fork_checkout):
     branch = branch_on_fork(fork_checkout, "notes/someone")
     branch.write(files={"top.txt": "top", "plans/a/plan.yaml": "a"}, message="First")
 
-    assert branch.repository.git.paths_at(Path("plans"), commit=branch.fetch()) == (
+    assert branch.repository.git.paths_at(Path("plans"), revision=branch.fetch()) == (
         PurePosixPath("plans/a/plan.yaml"),
+    )
+
+
+def test_a_commit_s_paths_name_a_file_beyond_ascii_as_it_is_named(fork_checkout):
+    """
+    A path git would quote in a listing for people is given unquoted.
+    """
+    branch = branch_on_fork(fork_checkout, "notes/someone")
+    branch.write(files={"docs/größe.md": "text"}, message="First")
+
+    assert branch.repository.git.paths_at(revision=branch.fetch()) == (
+        PurePosixPath("docs/größe.md"),
     )
 
 
@@ -336,7 +368,7 @@ def test_listing_the_paths_of_a_missing_commit_fails(fork_checkout):
     git = GitCommandRunner(working_directory=fork_checkout.project_root)
 
     with pytest.raises(GitCommandFailed):
-        git.paths_at(commit="no-such-commit")
+        git.paths_at(revision=UnresolvedRevision(expression="no-such-commit"))
 
 
 def test_two_branches_of_one_remote_are_kept_apart(fork_checkout):
@@ -349,10 +381,10 @@ def test_two_branches_of_one_remote_are_kept_apart(fork_checkout):
     second.write(files={"file.txt": "second"}, message="Second")
 
     assert (
-        first.repository.git.file_at(commit=first.fetch(), path="file.txt") == "first"
+        first.repository.git.file_at(revision=first.fetch(), path="file.txt") == "first"
     )
     assert (
-        second.repository.git.file_at(commit=second.fetch(), path="file.txt")
+        second.repository.git.file_at(revision=second.fetch(), path="file.txt")
         == "second"
     )
 
@@ -408,6 +440,23 @@ def test_every_latest_file_of_a_name_under_a_directory_is_read_in_path_order(
         "a",
         "b",
     ]
+
+
+def test_files_under_a_directory_of_an_unreachable_remote_are_not_taken_for_none(
+    fork_checkout, tmp_path
+):
+    """
+    Which files the branch holds stays unknown, so git's error is the answer.
+    """
+    gone = Remote(
+        git=GitCommandRunner(working_directory=fork_checkout.project_root),
+        location=str(tmp_path / "gone"),
+    )
+
+    with pytest.raises(GitCommandFailed):
+        RemoteBranch(repository=gone, name="notes/someone").read_every_latest(
+            directory="plans", file_name="plan.yaml"
+        )
 
 
 def test_a_missing_branch_reads_no_files_under_a_directory(fork_checkout):

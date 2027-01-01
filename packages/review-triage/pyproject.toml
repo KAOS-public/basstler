@@ -20,6 +20,11 @@ dynamic = ["version", "dependencies"]
 [project.entry-points."basstler.contributions"]
 basstler-review-triage = "basstler.review_triage.contribution:ReviewTriageContribution"
 
+# The steps this distribution adds to that moment of a turn's end:
+# `basstler.playbook.contribution` loads this group.
+[project.entry-points."basstler.turn_end.act_on_pushed_work"]
+mark-viewed = "basstler.review_triage.stop_hook:MarkViewedStep"
+
 [tool.hatch.version]
 source = "vcs"
 fallback-version = "0.0.0"
@@ -31,9 +36,12 @@ family = "basstler"
 dependencies = [
     "cyclopts>=5.3",
     "pydantic>=2.12",
+    "pyrefly==1.4.1",
     "basstler-core",
     "basstler-git",
     "basstler-github",
+    "basstler-notes",
+    "basstler-rules",
 ]
 
 [tool.hatch.build.targets.wheel]
@@ -60,4 +68,6 @@ dev = [
     "basstler-core",
     "basstler-git",
     "basstler-github",
+    "basstler-notes",
+    "basstler-rules",
 ]

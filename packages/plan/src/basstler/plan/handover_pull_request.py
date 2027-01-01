@@ -16,8 +16,11 @@ from pathlib import PurePosixPath
 from basstler.class_property import classproperty
 from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandRunner
+from basstler.git.commit import GitCommit
 from basstler.git.remote import Remote
 from basstler.git.remote_branch import RemoteBranch
+from basstler.git.revision import UnresolvedRevision
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.github.client import GitHubClient, GitHubReader
 from basstler.github.issue import Issue, IssueClosing, IssueComment
 from basstler.github.pull_request import NewPullRequest, PullRequestDescription
@@ -25,7 +28,7 @@ from basstler.github.pull_request_changes import RestPullRequest
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.github.repository_access import PullRequestListState
 from basstler.plan.locations import PlanHandoverLocation
-from basstler.personal_notes.branch import PersonalNotesLocation
+from basstler.git.personal_notes import PersonalNotesLocation
 from basstler.plan.exceptions import HandoverPullRequestNotChosenError
 from basstler.plan.handover import PlanHandover
 from basstler.plan.handover_continuation import (
@@ -35,7 +38,7 @@ from basstler.plan.handover_continuation import (
 )
 from basstler.plan.model import HandoverRecord, ItemStatus
 from basstler.render_common import TemplatePage
-from basstler.git.command_options import GitOption
+from basstler.git_option import GitOption
 
 # %% the description
 
@@ -161,21 +164,21 @@ class HandoverOffer:
             name=f"{self.branch_namespace}/{first}-{digest}",
         )
 
-    def commit_handover_onto_base(self) -> str:
+    def commit_handover_onto_base(self) -> GitCommit:
         """
         Commit the handover's files onto the base branch as it is now.
 
-        :raises GitCommandFailed: If the receiver's repository has no base branch.
+        :raises GitCommandFailed: If the receiver's repository cannot be read or has no
+            base branch.
         :return: The commit.
         """
         base = RemoteBranch(
             repository=Remote(git=self.git, location=self.base.repository.clone_url),
             name=self.base.name,
         )
-        base.fetch()
         directory = PurePosixPath(PlanHandoverLocation.PULL_REQUEST_DIRECTORY)
         return self.git.commit_files(
-            parent=self.git.commit_at(reference=base.local_reference),
+            parent=base.fetch_listed(),
             files={
                 (directory / path).as_posix(): text.removesuffix("\n")
                 for path, text in self.handover.files.items()
@@ -209,9 +212,10 @@ class HandoverOffer:
         """
         handover_branch = self.handover_branch
         self.git.run(
-            "push",
+            RemoteSubcommand.PUSH,
             GitOption.QUIET,
             GitOption.FORCE,
+            GitOption.END_OF_OPTIONS,
             self.remote,
             f"{self.commit_handover_onto_base()}:{handover_branch.reference}",
         )
@@ -258,12 +262,12 @@ class HandoverPullRequest(PullRequestReference):
     """
 
     @classproperty
-    def fetched_head_reference(cls) -> str:
+    def fetched_head_reference(cls) -> UnresolvedRevision:
         """
         Where the head of the handover pull request last read is kept, so no other fetch
         moves it.
         """
-        return "refs/basstler/plan-handover"
+        return UnresolvedRevision(expression="refs/basstler/plan-handover")
 
     def read_carried_handover(self, *, git: GitCommandRunner) -> PlanHandover:
         """
@@ -271,27 +275,23 @@ class HandoverPullRequest(PullRequestReference):
         :return: The handover its head commit holds.
         """
         git.run(
-            "fetch",
+            RemoteSubcommand.FETCH,
             GitOption.QUIET,
             GitOption.NO_WRITE_FETCH_HEAD,
+            GitOption.END_OF_OPTIONS,
             self.repository.clone_url,
             f"+{self.head_reference}:{self.fetched_head_reference}",
         )
         directory = PurePosixPath(PlanHandoverLocation.PULL_REQUEST_DIRECTORY)
-        paths = git.run(
-            "ls-tree",
-            GitOption.RECURSIVE,
-            GitOption.NAME_ONLY,
-            self.fetched_head_reference,
-            directory.as_posix(),
-        ).splitlines()
         return PlanHandover.from_files(
             files={
-                PurePosixPath(path).relative_to(directory): git.run(
-                    "show", f"{self.fetched_head_reference}:{path}"
+                path.relative_to(directory): git.run(
+                    GitSubcommand.SHOW, f"{self.fetched_head_reference}:{path}"
                 )
                 + "\n"
-                for path in paths
+                for path in git.paths_at(
+                    directory, revision=self.fetched_head_reference
+                )
             }
         )
 

@@ -316,6 +316,35 @@ class Item(PlannedWork):
         """
         return self.live_state in (LiveState.OPEN_DRAFT, LiveState.OPEN_READY)
 
+    def is_stacked_on(self, *, base: Item) -> bool:
+        """
+        :param base: Another item.
+        :return: Whether this item's open pull request is known to merge into the branch
+            of that item's open one, in the same repository.
+        """
+        record = self.pull_request_record
+        if (
+            not (self.has_open_pull_request and base.has_open_pull_request)
+            or record is None
+            or record.base is None
+            or record.base != base.branch
+            or record.merges_into_default_branch
+        ):
+            return False
+        repository = self.pull_request_reference.repository
+        return (
+            base.pull_request_reference.repository == repository
+            and base.pull_request_record.head_repository in (None, repository)
+        )
+
+    @property
+    def is_yet_to_start(self) -> bool:
+        """
+        Whether nobody works on this item yet: the manifest says so and it has no open
+        pull request.
+        """
+        return self.status is ItemStatus.NOT_STARTED and not self.has_open_pull_request
+
     @property
     def is_started(self) -> bool:
         """
@@ -327,6 +356,24 @@ class Item(PlannedWork):
             ItemStatus.BLOCKED,
             ItemStatus.DONE,
         )
+
+    @property
+    def is_blocked(self) -> bool:
+        """
+        Whether this item waits on something its dependencies do not name: its status
+        says so, or it is not started and records a blocker.
+        """
+        return self.status is ItemStatus.BLOCKED or (
+            self.status is ItemStatus.NOT_STARTED and bool(self.blockers)
+        )
+
+    @property
+    def is_free_to_start(self) -> bool:
+        """
+        Whether nothing but its dependencies can keep this item from starting: nobody
+        works on it yet and it is not blocked.
+        """
+        return self.is_yet_to_start and not self.is_blocked
 
     @property
     def is_reviewed(self) -> bool:
@@ -415,7 +462,7 @@ class Item(PlannedWork):
             track=data[ManifestKey.TRACK.key],
             status=ItemStatus(data[ManifestKey.STATUS.key]),
             id=data.get(ManifestKey.IDENTIFIER.key),
-            pull_request_number=data.get(ManifestKey.PULL_REQUEST_NUMBER.key),
+            pull_request_number=PlanItem(content=data).pull_request_number,
             repository=data.get(ManifestKey.REPOSITORY.key),
             session=sanitize_http_url(data.get(ManifestKey.SESSION.key)),
             difficulty=PlanItem(content=data).difficulty,
@@ -429,7 +476,11 @@ class Item(PlannedWork):
                 for entry in data.get(ManifestKey.EXTERNAL_DEPENDENCIES.key) or []
             ],
             blockers=[
-                *(data.get(ManifestKey.BLOCKERS.key) or []),
+                *(
+                    blocker
+                    for blocker in data.get(ManifestKey.BLOCKERS.key) or []
+                    if str(blocker or "").strip()
+                ),
                 *(
                     []
                     if experiment_problem is None
@@ -658,7 +709,7 @@ class Plan(PlannedWork):
             ],
             items=[
                 Item.from_mapping(data=item, plan_focus=focus)
-                for item in data.get(ManifestKey.ITEMS.key, [])
+                for item in data.get(ManifestKey.ITEMS.key) or []
             ],
             tracking_issue=data.get(ManifestKey.TRACKING_ISSUE.key),
             landed_item_count=data.get(ManifestKey.LANDED_ITEM_COUNT.key, 0),

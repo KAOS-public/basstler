@@ -13,7 +13,7 @@ from basstler.class_property import classproperty
 from basstler.credential_redaction import CredentialRedaction
 from basstler.git.commands import GitCommandRunner
 from basstler.git.remote import Remote
-from basstler.personal_notes.branch import PersonalNotesLocation
+from basstler.git.personal_notes import PersonalNotesLocation
 from basstler.setup.checks import SetupCheck
 from basstler.setup.report import (
     CheckResult,

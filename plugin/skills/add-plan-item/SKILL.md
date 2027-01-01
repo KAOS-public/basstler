@@ -145,7 +145,8 @@ in the same turn, whose push rebuilds the plan's page on the plan site.
 
 **If the outcome is a new item**, invoke the `plan-recommend-models` skill (`Skill` tool) for the item to get its `difficulty`,
 and pass it as
-`--difficulty <difficulty>`, which `record` requires for a new item. The `record` operation of
+`--difficulty <difficulty>`, which `record` requires for a new item, and each `depends_on` entry
+from step 6 as `--depends-on <entry>`. The `record` operation of
 `"${CLAUDE_PLUGIN_ROOT}/hooks/basstler.sh" plan.item_bootstrap` writes its `plan.yaml` entry and `roadmap.md` section and runs the save
 for you — `record` only, never `open`, which creates the branch and pull request
 this skill does not. When the conversation fetched and discussed pages the work should be

@@ -16,6 +16,7 @@ from krrood.exceptions import DataclassException
 from basstler.credential_redaction import CredentialRedaction
 from basstler.environment import GitHubCredentialVariable
 from basstler.git.commands import GitCommandRunner
+from basstler.git_subcommand import GitSubcommand, RemoteAction
 from basstler.github.client import GitHubRestClient
 from basstler.github.pull_request_record import (
     PullRequestField,
@@ -68,7 +69,8 @@ class BranchPullRequests:
             head_repository = head[PullRequestHeadKey.HEAD_REPOSITORY]
             if (
                 head_repository is None
-                or head_repository[PullRequestHeadKey.FULL_NAME] != repository.full_name
+                or Repository.parse(text=head_repository[PullRequestHeadKey.FULL_NAME])
+                != repository
             ):
                 continue
             branch = head[PullRequestHeadKey.REFERENCE]
@@ -228,7 +230,7 @@ class ProgressNotesPruning:
         token = GitHubCredentialVariable.first_token()
         if token is None:
             raise NoGitHubCredentialError()
-        url = self.git.attempt("remote", "get-url", self.remote)
+        url = self.git.attempt(GitSubcommand.REMOTE, RemoteAction.GET_URL, self.remote)
         if not (url.succeeded and Repository.names_a_repository(url=url.output)):
             raise UnreadableRemoteError(remote=self.remote)
         repository = Repository.from_remote_url(url=url.output)

@@ -9,6 +9,7 @@ from typing import Any
 
 from basstler.github.issue import IssueComment, IssueCommentEdit
 from basstler.github.repository import PullRequestReference, Repository
+from basstler.github.repository_access import GitHubRepository
 from basstler.github.sticky_comment import StickyComment
 
 from basstler_testing.github.posts import OtherKindPost, SummaryAndDetailsPost
@@ -112,3 +113,19 @@ def test_a_later_publication_edits_the_comment_in_place():
     assert client.writes == [
         IssueCommentEdit(repository=REPOSITORY, comment=EARLIER_POST["id"], body=POST)
     ]
+
+
+# %% every comment of the pull request
+
+
+def test_the_comments_of_a_pull_request_are_read_in_order():
+    """
+    Whoever posted them, and whatever kind of post they hold.
+    """
+    bodies = ["A reviewer's comment.", POST.markdown]
+    repository = GitHubRepository(
+        repository=REPOSITORY,
+        client=commented(*map(listed_comment, (40, 41), bodies)),
+    )
+
+    assert repository.comment_bodies(number=PULL_REQUEST_NUMBER) == bodies

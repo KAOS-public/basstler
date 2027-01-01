@@ -8,12 +8,14 @@ from pathlib import Path
 
 from basstler.locations import (
     INSTALLED_PACKAGE,
+    ActionsWorkflowFile,
     BasstlerRepositoryFile,
     BasstlerRepositoryLocation,
     PackageFile,
     PathEnumeration,
     ProjectFile,
     ShippedPath,
+    WorkflowLocation,
 )
 
 
@@ -56,6 +58,22 @@ class GitHubProjectLocation(ProjectFile):
     ACTIONS_BUDGET = Path(".github") / "actions_budget.py"
     """
     The repository's Actions budget: the limits basstler holds every workflow to.
+    """
+
+
+class SuiteWorkflowLocation(ActionsWorkflowFile):
+    """
+    The workflows running basstler's own tests.
+    """
+
+    TESTS = WorkflowLocation.DIRECTORY / "tests.yml"
+    """
+    The tests of every pull request and push.
+    """
+
+    LINUX_TESTS = WorkflowLocation.DIRECTORY / "linux-tests.yml"
+    """
+    The shards of one Python, which :attr:`TESTS` calls.
     """
 
 

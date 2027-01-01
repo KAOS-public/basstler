@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 from basstler.plan.exceptions import (
+    BranchNotText,
     InvalidBlockers,
     InvalidDependsOn,
     InvalidExternalDependencies,
@@ -22,6 +23,7 @@ from basstler.plan.exceptions import (
     UnknownRecommendedModel,
     UnknownStatus,
     UnknownTrack,
+    UnreadablePullRequestNumber,
     ValidationProblem,
     VerdictWithoutExperiment,
 )
@@ -30,6 +32,7 @@ from basstler.plan.model import (
     ExternalDependency,
     ItemStatus,
     ManifestKey,
+    PlanItem,
     ReferenceSource,
 )
 from basstler.plan.model_alias import ModelAlias
@@ -61,6 +64,41 @@ class ItemCheck(ABC):
         :param item_identifier: The item's effective id.
         :return: Every problem the item has under this rule.
         """
+
+
+@dataclass(frozen=True, kw_only=True)
+class BranchCheck(ItemCheck):
+    """
+    An item's ``branch``, when it has one, is text.
+    """
+
+    def problems(
+        self, *, item: dict[str, Any], item_identifier: str
+    ) -> list[ValidationProblem]:
+        branch = item.get(ManifestKey.BRANCH.key)
+        if branch is None or isinstance(branch, str):
+            return []
+        return [BranchNotText(item_identifier=item_identifier, branch=branch)]
+
+
+@dataclass(frozen=True, kw_only=True)
+class PullRequestNumberCheck(ItemCheck):
+    """
+    An item's ``pull_request_number``, when it is written as text, is a whole positive
+    number.
+    """
+
+    def problems(
+        self, *, item: dict[str, Any], item_identifier: str
+    ) -> list[ValidationProblem]:
+        if PlanItem(content=item).has_readable_pull_request_number:
+            return []
+        return [
+            UnreadablePullRequestNumber(
+                item_identifier=item_identifier,
+                number=item[ManifestKey.PULL_REQUEST_NUMBER.key],
+            )
+        ]
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -116,7 +154,7 @@ class DifficultyCheck(ItemCheck):
             ]
         if item.get(ManifestKey.RECOMMENDED_MODEL.key) is not None:
             return []
-        if self.validator.is_new_item(item_identifier=item_identifier):
+        if self.validator.is_new_item(item=item):
             return [MissingDifficulty(item_identifier=item_identifier)]
         return []
 
@@ -208,7 +246,7 @@ class NewItemRequirementCheck(ItemCheck):
     def problems(
         self, *, item: dict[str, Any], item_identifier: str
     ) -> list[ValidationProblem]:
-        if not self.validator.is_new_item(item_identifier=item_identifier):
+        if not self.validator.is_new_item(item=item):
             return []
         return [
             MissingRequiredKey(item_identifier=item_identifier, key=requirement.key)
@@ -346,21 +384,37 @@ class VerdictMarkCheck(ItemCheck):
 @dataclass(frozen=True, kw_only=True)
 class VerdictCheck(ItemCheck):
     """
-    A verdict item depends on at least one experiment.
+    A verdict item depends on at least one experiment, unless its saved copy already
+    names none: an experiment that landed is removed from its plan and from the verdict.
     """
 
     def problems(
         self, *, item: dict[str, Any], item_identifier: str
     ) -> list[ValidationProblem]:
-        depends_on = item.get(ManifestKey.DEPENDS_ON.key) or []
-        if item.get(ManifestKey.VERDICT.key) is not True or not isinstance(
-            depends_on, list
-        ):
+        if not self.lacks_experiment(item=item):
             return []
-        if any(
-            self.validator.names_experiment(entry=entry)
-            for entry in depends_on
-            if isinstance(entry, str)
+        saved = self.validator.of_saved_copy
+        saved_item = self.validator.saved_item_of(item=item)
+        if (
+            saved is not None
+            and saved_item is not None
+            and VerdictCheck(validator=saved).lacks_experiment(item=saved_item)
         ):
             return []
         return [VerdictWithoutExperiment(item_identifier=item_identifier)]
+
+    def lacks_experiment(self, *, item: dict[str, Any]) -> bool:
+        """
+        :param item: An item of the validated plan, as loaded.
+        :return: Whether it is a verdict whose ``depends_on`` names no experiment.
+        """
+        depends_on = item.get(ManifestKey.DEPENDS_ON.key) or []
+        return (
+            item.get(ManifestKey.VERDICT.key) is True
+            and isinstance(depends_on, list)
+            and not any(
+                self.validator.names_experiment(entry=entry)
+                for entry in depends_on
+                if isinstance(entry, str)
+            )
+        )

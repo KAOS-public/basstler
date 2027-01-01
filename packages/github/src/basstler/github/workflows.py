@@ -101,6 +101,11 @@ class ActivityType(StrEnum):
     A label was added to a pull request.
     """
 
+    EDITED = "edited"
+    """
+    A pull request's title, description or base branch was changed.
+    """
+
     CLOSED = "closed"
     """
     A pull request was closed, merged or not.

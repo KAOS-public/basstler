@@ -17,7 +17,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import Enum, StrEnum
 from pathlib import Path, PurePath
-from typing import Annotated, Any
+from typing import Annotated, Any, Self
 
 import pydantic
 import yaml
@@ -593,15 +593,18 @@ class ManifestKey(KeySpecification, Enum):
         """
         One entry of a sequence-styled value, newline-terminated.
 
-        An entry that fits on its own line is written as a quoted scalar and a longer
-        one as a folded block stripping its trailing newline (``>-``), so it parses back
-        as exactly the string it was given.
+        An entry that fits on its own line, or holds a character YAML only reads
+        escaped, is written as a quoted scalar and any other as a folded block stripping
+        its trailing newline (``>-``), so it parses back as the string it was given.
 
         :param entry: The entry's text.
         :param indentation: How the manifest the entry is written into indents its
             items.
         :return: The entry's lines.
         """
+        if yaml.SafeLoader.NON_PRINTABLE.search(entry):
+            escaped = yaml.safe_dump(entry, default_style='"', width=sys.maxsize)
+            return f"{indentation.nested}- {escaped}"
         prose = Prose(text=entry)
         quoted = f'{indentation.nested}- "{entry}"'
         fits_one_line = "\n" not in entry and len(quoted) <= prose.line_width
@@ -951,22 +954,49 @@ class HandoverRecord(
 
 
 @dataclass(frozen=True, kw_only=True)
-class PlanItem:
+class ManifestFields:
     """
-    One entry of a manifest's ``items`` list.
+    Fields a manifest holds together: its own top-level ones, or those of one item.
     """
 
     content: dict[str, Any]
     """
-    The entry as parsed, every key kept so that writing it back loses nothing.
+    The fields as parsed, every key kept so that writing them back loses nothing.
+    """
+
+    def set_field(self, *, key: ManifestKey, value: Any) -> Self:
+        """
+        :param key: The field to set.
+        :param value: Its value, as a manifest writes it.
+        :return: A copy with that field set, in its place when it was set before.
+        """
+        return dataclasses.replace(self, content={**self.content, key.key: value})
+
+    def remove_field(self, *, key: ManifestKey) -> Self:
+        """
+        :param key: The field to remove.
+        :return: A copy without that field, whether it was set or not.
+        """
+        return dataclasses.replace(
+            self,
+            content={
+                name: value for name, value in self.content.items() if name != key.key
+            },
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class PlanItem(ManifestFields):
+    """
+    One entry of a manifest's ``items`` list.
     """
 
     @property
     def identifier(self) -> str:
         """
-        :return: The item's id, which defaults to its branch.
+        :return: The item's id, which defaults to its branch when missing or empty.
         """
-        return str(self.content.get(ManifestKey.IDENTIFIER.key, self.branch))
+        return str(self.content.get(ManifestKey.IDENTIFIER.key) or self.branch)
 
     @property
     def status(self) -> ItemStatus:
@@ -1009,8 +1039,27 @@ class PlanItem:
     def pull_request_number(self) -> int | None:
         """
         :return: The number of the item's pull request, or ``None`` when it has none yet.
+            Text validation refuses is returned as it is.
         """
-        return self.content.get(ManifestKey.PULL_REQUEST_NUMBER.key)
+        number = self.content.get(ManifestKey.PULL_REQUEST_NUMBER.key)
+        if isinstance(number, str) and self.has_readable_pull_request_number:
+            return int(number)
+        return number
+
+    @property
+    def has_readable_pull_request_number(self) -> bool:
+        """
+        :return: Whether the item's pull request number, where it is written as text, is
+            a whole positive number.
+        """
+        number = self.content.get(ManifestKey.PULL_REQUEST_NUMBER.key)
+        return not isinstance(number, str) or (
+            number.isascii()
+            and number.isdecimal()
+            and number.strip("0") != ""
+            # The most digits Python converts to a number under any setting.
+            and len(number) <= sys.int_info.str_digits_check_threshold
+        )
 
     @property
     def notes(self) -> str:
@@ -1112,7 +1161,7 @@ class PlanItem:
             for dependency in self.dependencies
             if dependency not in identifiers
         ]
-        return PlanItem(content={**self.content, ManifestKey.DEPENDS_ON.key: remaining})
+        return self.set_field(key=ManifestKey.DEPENDS_ON, value=remaining)
 
 
 class ItemSummaryKey(StrEnum):
@@ -1132,14 +1181,9 @@ class ItemSummaryKey(StrEnum):
 
 
 @dataclass(frozen=True, kw_only=True)
-class PlanManifest:
+class PlanManifest(ManifestFields):
     """
     A parsed ``plan.yaml``.
-    """
-
-    content: dict[str, Any]
-    """
-    The manifest as parsed, every key kept so that writing it back loses nothing.
     """
 
     @classmethod
@@ -1323,19 +1367,43 @@ class PlanManifest:
         """
         return yaml.safe_dump(summary, sort_keys=False, allow_unicode=True, width=88)
 
+    def set_items(self, *, items: list[PlanItem]) -> PlanManifest:
+        """
+        :param items: The items to hold.
+        :return: This manifest holding those items instead of its own.
+        """
+        return self.set_field(
+            key=ManifestKey.ITEMS, value=[item.content for item in items]
+        )
+
+    def set_item_field(
+        self, *, identifiers: set[str], key: ManifestKey, value: Any
+    ) -> PlanManifest:
+        """
+        :param identifiers: The ids of the items to set the field on.
+        :param key: The field to set.
+        :param value: Its value, as a manifest writes it.
+        :return: This manifest with that field set on each of those items.
+        """
+        return self.set_items(
+            items=[
+                item.set_field(key=key, value=value)
+                if item.identifier in identifiers
+                else item
+                for item in self.items
+            ]
+        )
+
     def without_dependencies(self, *, identifiers: set[str]) -> PlanManifest:
         """
         :param identifiers: ``depends_on`` entries to stop depending on.
         :return: This manifest with every item's dependency on *identifiers* removed.
         """
-        return PlanManifest(
-            content={
-                **self.content,
-                ManifestKey.ITEMS.key: [
-                    item.without_dependencies(identifiers=identifiers).content
-                    for item in self.items
-                ],
-            }
+        return self.set_items(
+            items=[
+                item.without_dependencies(identifiers=identifiers)
+                for item in self.items
+            ]
         )
 
     def mark_items_done(self, *, identifiers: set[str]) -> PlanManifest:
@@ -1343,44 +1411,44 @@ class PlanManifest:
         :param identifiers: The ids of the items whose work has landed.
         :return: This manifest with each of those items' status set to done.
         """
-        return PlanManifest(
-            content={
-                **self.content,
-                ManifestKey.ITEMS.key: [
-                    (
-                        {**item.content, ManifestKey.STATUS.key: ItemStatus.DONE.value}
-                        if item.identifier in identifiers
-                        else item.content
-                    )
-                    for item in self.items
-                ],
-            }
+        return self.set_item_field(
+            identifiers=identifiers,
+            key=ManifestKey.STATUS,
+            value=ItemStatus.DONE.value,
         )
 
-    def without_landed_items(self) -> PlanManifest:
+    def without_landed_items(
+        self, *, stored_manifest: PlanManifest | None = None
+    ) -> PlanManifest:
         """
         A landed item tells a future session nothing it needs: its work is in the code
         and its history in git. Dropping it also drops every dependency on it, since a
         dependency that has landed is already satisfied.
 
+        :param stored_manifest: The plan as last saved, or ``None`` if it never was.
         :return: This manifest with every landed item removed, and counted in
-            :attr:`landed_item_count`.
+            :attr:`landed_item_count` unless the plan as last saved no longer held it.
         """
         landed = self.landed_identifiers
         if not landed:
             return self
+        counted = (
+            landed
+            if stored_manifest is None
+            else landed & {item.identifier for item in stored_manifest.items}
+        )
+        count = self.landed_item_count + len(counted)
         remaining = [
-            item.without_dependencies(identifiers=landed).content
+            item.without_dependencies(identifiers=landed)
             for item in self.items
             if item.identifier not in landed
         ]
-        return PlanManifest(
-            content={
-                **self.content,
-                ManifestKey.LANDED_ITEM_COUNT.key: self.landed_item_count + len(landed),
-                ManifestKey.ITEMS.key: remaining,
-            }
+        counting = (
+            self.set_field(key=ManifestKey.LANDED_ITEM_COUNT, value=count)
+            if count
+            else self
         )
+        return counting.set_items(items=remaining)
 
 
 @dataclass(kw_only=True)

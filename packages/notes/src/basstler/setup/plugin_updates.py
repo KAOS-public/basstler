@@ -12,28 +12,23 @@ from enum import StrEnum, auto
 from pathlib import Path
 from typing import Annotated
 
-from cyclopts import App
 from pydantic import Field, TypeAdapter
 
-from basstler.github.release_version import ReleaseVersion
+from basstler.git.commands import GitCommandRunner
+from basstler.github.basstler_project import BasstlerProject
+from basstler.github.release_version import ReleaseVersion, SharedPublishedReleases
 from basstler.json_model import ValidatedJSONModel
 from basstler.locations import (
     ClaudeCodeStateLocation,
     ClaudeCodeVariable,
     ProjectLocation,
 )
-from basstler.package_map import Distribution
 from basstler.plugin_root import PluginRoot
 from basstler.setup.basstler_home import BasstlerHome
+from basstler.setup.environment import SetupBasstlerVariable
 from basstler.setup.locations import BasstlerHomeFile
 from basstler.setup.report import CheckResult, CheckStatus
-from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
-
-logger = StandardStreamHandler.logger_for(module_name=__name__)
-"""
-This module's logger, which is also what its command prints through.
-"""
 
 # %% what Claude Code records
 
@@ -250,6 +245,18 @@ class PluginInstallation:
         ]
         return any(entry.auto_update for entry in entries if entry is not None)
 
+    def published_releases(self) -> SharedPublishedReleases:
+        """
+        :return: The releases of the repository the plugin's package comes from.
+        """
+        return SharedPublishedReleases(
+            git=GitCommandRunner.build_with_network_timeout(
+                working_directory=self.project_root
+            ),
+            remote=SetupBasstlerVariable.REPOSITORY_URL.read()
+            or BasstlerProject.repository.clone_url,
+        )
+
     def record(self, *, running: ReleaseVersion | None) -> None:
         """
         Keep the plugin's release and source as the user's :class:`SessionPluginRecord`.
@@ -303,45 +310,3 @@ class PluginInstallation:
             detail=f"it runs from {self.plugin_root}, not from a marketplace, so nothing "
             f"updates it{newer}",
         )
-
-
-# %% the command
-
-plugin_updates_app = App(
-    name="plugin-updates",
-    help="Say whether the basstler plugin updates itself.",
-)
-"""
-The command printing the update status as a ``check-setup.sh`` row's status and detail.
-"""
-
-
-@plugin_updates_app.default
-def print_update_status(
-    *, plugin_root: Path, latest_release: str = "", record: bool = False
-) -> None:
-    """
-    Print whether the running plugin updates itself, as a status and a detail.
-
-    :param plugin_root: The running plugin's directory.
-    :param latest_release: basstler's latest release tag, empty when not read.
-    :param record: Whether to keep the plugin's release and source as the
-        :class:`SessionPluginRecord` of the user.
-    """
-    installation = PluginInstallation.from_session(
-        plugin_root=plugin_root,
-        project_root=Path(
-            os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
-        ),
-    )
-    running = ReleaseVersion.installed(distribution=Distribution.NOTES)
-    if record:
-        installation.record(running=running)
-    status = installation.update_status(
-        running=running, latest=ReleaseVersion.from_tag(tag=latest_release)
-    )
-    logger.info(status.fields)
-
-
-if __name__ == "__main__":
-    plugin_updates_app()

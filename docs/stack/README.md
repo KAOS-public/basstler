@@ -82,13 +82,18 @@ next to the workflow it describes, because it is read rather than run.
     side, a destination that is not the fork, or a push that would make a child an ancestor of its
     own parent (which GitHub reads as a merged pull request).
   - `"$BASSTLER_PYTHON" -m basstler.stack merge-probe --remote <remote> --base A --head B` - fetches
-    both branches and merges them with `git merge-tree`, touching no branch or work tree. In a
+    both branches and merges them with `git merge-tree`, touching no branch or work tree; a git
+    before 2.38 merges them in a worktree of their own instead, with no hook or filter. In a
     project that names an upstream, a `--base` equal to the upstream base is read from the upstream
     itself, since the fork's copy can lag behind it. Prints one JSON object (`verdict`, the sorted
     `conflicting_paths`, the `base_location` it read the base from, and the `base_commit` and
     `head_commit` it merged) and exits `0` (`success`) when clean and `13` (`merge-conflicts`) when
     conflicting, saying on stderr which commits conflict and where, so the answer never waits on
-    GitHub's lazily computed `mergeable_state`.
+    GitHub's lazily computed `mergeable_state`. A shallow clone is given the whole history when it
+    may lack the last commit both branches share; if that commit may still be missing, the command
+    prints no verdict and exits `14` (`history-incomplete`). Every command that derives the stack
+    likewise gives a shallow clone the whole history of the branches it names, and exits `14` where
+    whether one branch contains another still cannot be told.
   - `"$BASSTLER_PYTHON" -m basstler.stack promotion-link --branch B --title T --body ...` - the upstream
     compare-and-create URL, encoded and within the length limit, warning on stderr when the body had
     to be shortened.
@@ -133,12 +138,23 @@ local state. It sits beside the v2 tools above until the items replacing them re
   root, and each pull request as GitHub reports it with the merged pull requests between
   it and the branch it builds on (`landed_bases`). A base whose pull request merged is
   followed to where it landed.
-- `basstler stack restack <branch>` or `--pull-request N` rebases each chain of the stack
-  with `git rebase --update-refs` in a worktree of its own. It pushes every moved branch
-  in one atomic push, leased on the commit it fetched, and retargets each pull request
-  whose base landed. A conflict is reported on the branch whose commit conflicts, never
-  resolved; the branches above it are reported blocked. The command exits `10` when any
-  branch was left behind.
+- `basstler stack restack <branch>` or `--pull-request N` rebases the commits of each branch
+  of the stack in a worktree of their own, which moves no branch. It pushes every moved
+  branch in one atomic push, leased on the commit it fetched, moves the checkout's copy of
+  what it published, and retargets each pull request whose base landed. A conflict is
+  reported on the branch whose commit conflicts, never resolved; the branches above it are
+  reported blocked. A branch that has to move while another worktree has it checked out, or
+  is rebasing or bisecting it, stays where it is and is reported as
+  `checked-out-elsewhere`, with a message naming that worktree. Where its directory is
+  missing, the message gives the command that frees the branch,
+  `git worktree remove --force --force <path>`: run it only if that worktree is gone for good,
+  since git then forgets what was checked out and staged in it. One git cannot write is
+  reported as `local-copy-not-writable`. The command exits `10` when any branch was left
+  behind.
+- The checkout stays on its branch while it works. A copy that cannot follow its published
+  branch - somebody committed on it meanwhile, or a changed, untracked or ignored file is in
+  the way - stays where it is. `unmoved_local_copy` then gives git's reason and the arguments
+  of the git command that moves it, commits made meanwhile included.
 
 ## The state machine (your approval gate)
 

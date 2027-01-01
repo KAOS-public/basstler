@@ -12,7 +12,7 @@ import argparse
 import importlib.metadata
 import json
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from pathlib import Path
 
@@ -20,14 +20,24 @@ from krrood.exceptions import DataclassException
 
 from basstler.class_property import classproperty
 from basstler.exit_codes import CommandFailure, ExitCode
-from basstler.git.commands import GitCommandRunner
+from basstler.git.commands import GitCommandResult, GitCommandRunner
+from basstler.git.commit import GitCommit
+from basstler.git.revision import UnresolvedRevision
+from basstler.git_reference import ReferenceNamespace, SymbolicReference
+from basstler.git_subcommand import (
+    GitSubcommand,
+    RemoteSubcommand,
+    SubtreeAction,
+)
 from basstler.github.locations import ReleaseRepositoryLocation
+from basstler.github.rest_models import PullRequestNumber
 from basstler.json_model import ValidatedJSONModel
 from basstler.locations import BasstlerRepositoryLocation
 from basstler.package_map import Distribution
+from basstler.shared_read import SharedRead
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
-from basstler.git.command_options import GitOption
+from basstler.git_option import GitOption
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
@@ -130,7 +140,7 @@ class ReleaseOutputKey(StrEnum):
 
 class PullRequestLabel(ValidatedJSONModel):
     """
-    One label on a merged pull request.
+    One label on a pull request.
     """
 
     name: str
@@ -144,19 +154,29 @@ class PullRequestLabel(ValidatedJSONModel):
         return VersionPart.labelled(label=self.name)
 
 
-class MergedPullRequest(ValidatedJSONModel):
+class LabelledPullRequest(PullRequestNumber):
     """
-    A pull request merged since the latest release, and the labels it carries.
-    """
-
-    number: int
-    """
-    Its number.
+    A pull request and the labels it carries.
     """
 
     labels: tuple[PullRequestLabel, ...]
     """
     Its labels.
+    """
+
+    @property
+    def part(self) -> VersionPart:
+        """:return: The most significant part its labels ask for."""
+        return max(
+            (label.part for label in self.labels),
+            key=lambda part: part.significance,
+            default=VersionPart.PATCH,
+        )
+
+
+class MergedPullRequest(LabelledPullRequest):
+    """
+    A pull request merged since the latest release.
     """
 
     @classmethod
@@ -171,15 +191,6 @@ class MergedPullRequest(ValidatedJSONModel):
             for entry in json.loads(TextFile(path=path).read())
         )
         return tuple({pull.number: pull for pull in parsed}.values())
-
-    @property
-    def part(self) -> VersionPart:
-        """:return: The most significant part its labels ask for."""
-        return max(
-            (label.part for label in self.labels),
-            key=lambda part: part.significance,
-            default=VersionPart.PATCH,
-        )
 
 
 @dataclass(kw_only=True)
@@ -269,9 +280,7 @@ class ReleaseVersion:
         :return: Its release, ``None`` for a build that is no release, such as a source
             checkout past one.
         """
-        return cls.from_tag(
-            tag=f"{cls.tag_prefix}{importlib.metadata.version(distribution)}"
-        )
+        return InstalledBuild.read(distribution=distribution).release
 
     def bumped(self, *, part: VersionPart) -> ReleaseVersion:
         """
@@ -292,6 +301,45 @@ class ReleaseVersion:
     def __str__(self) -> str:
         """:return: The version as ``major.minor.patch``."""
         return f"{self.major}.{self.minor}.{self.patch}"
+
+
+@dataclass(frozen=True, kw_only=True)
+class InstalledBuild:
+    """
+    An installed distribution, built from a release or from a commit between two.
+    """
+
+    version: str
+    """
+    The version it was installed at, such as ``7.3.1.dev4+g1a2b3c4`` for a build four
+    commits after ``7.3.0``.
+    """
+
+    @classmethod
+    def read(
+        cls, *, distribution: Distribution = Distribution.META_PACKAGE
+    ) -> InstalledBuild:
+        """
+        :param distribution: The installed distribution to read.
+        :return: Its build.
+        """
+        return cls(version=importlib.metadata.version(distribution))
+
+    @property
+    def release(self) -> ReleaseVersion | None:
+        """:return: The release it is, ``None`` for a build that is none."""
+        return ReleaseVersion.from_tag(tag=f"{ReleaseVersion.tag_prefix}{self.version}")
+
+    @property
+    def upcoming_release(self) -> ReleaseVersion | None:
+        """
+        :return: The release it was built on the way to, the release it is where it is
+            one, ``None`` when its version names none. A build of a clone without tags
+            leaves out the zeros its version ends in.
+        """
+        upcoming, _, _ = self.version.partition(".dev")
+        missing_zeros = ".0" * (len(VersionPart) - 1 - upcoming.count("."))
+        return replace(self, version=f"{upcoming}{missing_zeros}").release
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -322,14 +370,25 @@ class PublishedReleases:
     The remote's name or URL.
     """
 
+    def listing_attempt(self) -> GitCommandResult:
+        """
+        :return: The remote's listing of its tags, failed when it cannot be read.
+        """
+        return self.git.attempt(
+            RemoteSubcommand.LIST_REMOTE,
+            GitOption.TAGS,
+            GitOption.NO_PEELED_TAGS,
+            GitOption.END_OF_OPTIONS,
+            self.remote,
+        )
+
     def latest(self) -> ReleaseVersion | None:
         """
         :return: The highest released version, ``None`` before the first release.
+        :raises GitCommandFailed: If the remote cannot be read.
         """
         return self.latest_listed(
-            listed=self.git.run(
-                "ls-remote", GitOption.TAGS, GitOption.NO_PEELED_TAGS, self.remote
-            )
+            listed=self.listing_attempt().raise_if_failed().output
         )
 
     def latest_if_reachable(self) -> ReleaseVersion | None:
@@ -337,9 +396,7 @@ class PublishedReleases:
         :return: The highest released version, ``None`` before the first release or
             when the remote cannot be reached.
         """
-        listed = self.git.attempt(
-            "ls-remote", GitOption.TAGS, GitOption.NO_PEELED_TAGS, self.remote
-        )
+        listed = self.listing_attempt()
         return self.latest_listed(listed=listed.output) if listed.succeeded else None
 
     @staticmethod
@@ -349,7 +406,8 @@ class PublishedReleases:
         :return: The highest version the listed tags release.
         """
         tags = "\n".join(
-            line.rpartition("refs/tags/")[2] for line in listed.splitlines()
+            line.rpartition(f"{ReferenceNamespace.TAGS}/")[2]
+            for line in listed.splitlines()
         )
         return max(Release.released(tags=tags), default=None)
 
@@ -360,6 +418,48 @@ class PublishedReleases:
         """
         latest = self.latest()
         return installed is not None and latest is not None and installed < latest
+
+    def latest_not_in(self, *, build: InstalledBuild) -> ReleaseVersion | None:
+        """
+        :param build: An installed build that is no release.
+        :return: The highest released version where nothing tells that *build* holds it,
+            ``None`` where it does or nothing is released.
+        """
+        latest = self.latest()
+        upcoming = build.upcoming_release
+        if latest is None or (upcoming is not None and latest < upcoming):
+            return None
+        return latest
+
+
+@dataclass(frozen=True, kw_only=True)
+class ReleaseListing(SharedRead[GitCommandResult]):
+    """
+    The listing of :attr:`releases`, made once in a process.
+    """
+
+    releases: PublishedReleases
+    """
+    The releases listed.
+    """
+
+    def read(self) -> GitCommandResult:
+        return self.releases.listing_attempt()
+
+
+@dataclass(frozen=True, kw_only=True)
+class SharedPublishedReleases(PublishedReleases):
+    """
+    The releases a remote had when something in this process first asked.
+    """
+
+    def listing_attempt(self) -> GitCommandResult:
+        """
+        :meth:`PublishedReleases.listing_attempt`, made once in this process.
+        """
+        return ReleaseListing(
+            releases=PublishedReleases(git=self.git, remote=self.remote)
+        ).answer()
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -413,7 +513,13 @@ class Release:
         :return: The highest version whose tag the checked-out commit contains, or
             ``None`` before the first release.
         """
-        tags = self.git.run("tag", GitOption.MERGED, "HEAD", GitOption.LIST)
+        tags = self.git.run(
+            GitSubcommand.TAG,
+            GitOption.NO_COLUMNS,
+            GitOption.MERGED,
+            SymbolicReference.HEAD,
+            GitOption.LIST,
+        )
         return max(self.released(tags=tags), default=None)
 
     def is_released(self) -> bool:
@@ -423,7 +529,13 @@ class Release:
         """
         return bool(
             self.released(
-                tags=self.git.run("tag", GitOption.CONTAINS, "HEAD", GitOption.LIST)
+                tags=self.git.run(
+                    GitSubcommand.TAG,
+                    GitOption.NO_COLUMNS,
+                    GitOption.CONTAINS,
+                    SymbolicReference.HEAD,
+                    GitOption.LIST,
+                )
             )
         )
 
@@ -433,20 +545,29 @@ class Release:
         :return: Whether the checked-out commit differs from that release.
         """
         return not self.git.attempt(
-            "diff", GitOption.QUIET, release.tag, "HEAD"
+            GitSubcommand.DIFF, GitOption.QUIET, release.tag, SymbolicReference.HEAD
         ).succeeded
 
-    def unreleased_commits(self) -> tuple[str, ...]:
+    def unreleased_commits(self) -> tuple[GitCommit, ...]:
         """
         :return: The commits on the first-parent line since the latest release, oldest
             first: one merge commit per merged pull request, plus any direct push.
         """
         latest = self.latest_release()
-        revisions = f"{latest.tag}..HEAD" if latest else "HEAD"
-        listed = self.git.run(
-            "rev-list", GitOption.FIRST_PARENT, GitOption.REVERSE, revisions
+        revisions = (
+            f"{latest.tag}..{SymbolicReference.HEAD}"
+            if latest
+            else SymbolicReference.HEAD
         )
-        return tuple(listed.splitlines())
+        listed = self.git.run(
+            GitSubcommand.REVISION_LIST,
+            GitOption.FIRST_PARENT,
+            GitOption.REVERSE,
+            revisions,
+        )
+        return tuple(
+            GitCommit(object_hash=object_hash) for object_hash in listed.splitlines()
+        )
 
     def plan(self, *, merged: tuple[MergedPullRequest, ...]) -> PlannedRelease | None:
         """
@@ -489,30 +610,32 @@ class PluginRelease:
     The version the release tags.
     """
 
-    previous: str
+    previous: UnresolvedRevision
     """
     The plugin release branch, which the commit descends from so the branch only moves
     forward; it need not exist yet.
     """
 
-    def commit(self) -> str:
+    def commit(self) -> GitCommit:
         """
         :return: The new commit, its first parent the plugin's own history.
         """
         git = self.release.git
-        plugin = git.run(
-            "subtree",
-            "split",
-            GitOption.QUIET,
-            GitOption.PREFIX.join_value(
-                value=BasstlerRepositoryLocation.PLUGIN.as_posix()
-            ),
-            "HEAD",
+        plugin = GitCommit(
+            object_hash=git.run(
+                GitSubcommand.SUBTREE,
+                SubtreeAction.SPLIT,
+                GitOption.QUIET,
+                GitOption.PREFIX.join_value(
+                    value=BasstlerRepositoryLocation.PLUGIN.as_posix()
+                ),
+                SymbolicReference.HEAD,
+            )
         )
         manifest_path = ReleaseRepositoryLocation.PLUGIN_MANIFEST.path_in_plugin
-        manifest = json.loads(git.file_at(commit=plugin, path=manifest_path))
+        manifest = json.loads(git.file_at(revision=plugin, path=manifest_path))
         manifest["version"] = str(self.version)
-        previous = git.commit_or_none(reference=self.previous)
+        previous = git.commit_or_none(revision=self.previous)
         return git.commit_files(
             parent=plugin,
             files={manifest_path.as_posix(): json.dumps(manifest, indent=2)},
@@ -521,6 +644,7 @@ class PluginRelease:
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class ReleaseCommandLine:
     """
     The command line: its arguments, and the subcommand they name.
@@ -584,7 +708,7 @@ class ReleaseCommandLine:
             match arguments.subcommand:
                 case ReleaseCommand.UNRELEASED:
                     for commit in release.unreleased_commits():
-                        logger.info(commit)
+                        logger.info(f"{commit}")
                 case ReleaseCommand.RELEASE:
                     merged = (
                         MergedPullRequest.read_all(path=arguments.pull_requests)

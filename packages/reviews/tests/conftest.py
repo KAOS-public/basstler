@@ -6,6 +6,10 @@ from __future__ import annotations
 
 import pytest
 
+from basstler.git_option import GitOption
+from basstler.git_reference import SymbolicReference
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
+from basstler_testing.constants.stack import RemoteName
 from basstler_testing.fixtures import (
     package_environment_of_the_suite,
     python3_directory,
@@ -36,11 +40,24 @@ def fork(tmp_path, monkeypatch) -> Fork:
         monkeypatch.setenv(variable, value)
     remote = tmp_path / FORK.owner / f"{FORK.name}.git"
     remote.parent.mkdir()
-    git(tmp_path, "init", "--quiet", "--bare", "--initial-branch=main", str(remote))
+    git(
+        tmp_path,
+        GitSubcommand.INITIALIZE,
+        GitOption.QUIET,
+        GitOption.BARE,
+        GitOption.INITIAL_BRANCH.join_value(value="main"),
+        str(remote),
+    )
     clone = tmp_path / "clone"
-    git(tmp_path, "clone", "--quiet", remote.as_uri(), str(clone))
+    git(tmp_path, RemoteSubcommand.CLONE, GitOption.QUIET, remote.as_uri(), str(clone))
     (clone / "project.txt").write_text("project\n", encoding="utf-8")
-    git(clone, "add", "project.txt")
-    git(clone, "commit", "--quiet", "-m", "Project")
-    git(clone, "push", "--quiet", "origin", "HEAD:main")
+    git(clone, GitSubcommand.ADD, "project.txt")
+    git(clone, GitSubcommand.COMMIT, GitOption.QUIET, GitOption.MESSAGE, "Project")
+    git(
+        clone,
+        RemoteSubcommand.PUSH,
+        GitOption.QUIET,
+        RemoteName.ORIGIN,
+        f"{SymbolicReference.HEAD}:main",
+    )
     return Fork(clone=clone, remote=remote)

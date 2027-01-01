@@ -7,14 +7,16 @@ from __future__ import annotations
 
 import inspect
 import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
 
-import basstler.setup.checks
-import basstler.setup.notes_location_checks
+import basstler.setup
 from basstler.directory_tree import DirectoryTree
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.locations import ReleaseRepositoryLocation
 from basstler.locations import (
     PluginLocation,
@@ -41,7 +43,13 @@ from basstler.setup.environment import SetupBasstlerVariable
 from basstler.setup.feature_tips import FeatureTipsSetup
 from basstler.setup.locations import BasstlerHomeFile, SetupPluginSkillLocation
 from basstler.setup.notes_location_checks import NotesSettingCheck
-from basstler.setup.report import CheckStatus, InspectedClone, SetupCheckName
+from basstler.setup.report import (
+    CheckResult,
+    CheckStatus,
+    InspectedClone,
+    SetupCheckName,
+)
+from basstler.shell_configuration import ShellConfigurationFunction
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import DatasetLocation
@@ -68,7 +76,9 @@ def clone(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> InspectedClone:
     )
     project_root = tmp_path / "project"
     shutil.copytree(DatasetLocation.SET_UP_PROJECT, project_root)
-    GitCommandRunner(working_directory=project_root).run("init", "--quiet")
+    GitCommandRunner(working_directory=project_root).run(
+        GitSubcommand.INITIALIZE, GitOption.QUIET
+    )
     TextFile(path=project_root / ProjectLocation.LOCAL_INSTRUCTIONS).write(
         text="notes\n"
     )
@@ -184,11 +194,33 @@ def test_instructions_never_written_need_setup(clone: InspectedClone):
 # %% the package and Claude Code
 
 
-def test_a_missing_requirement_is_left_to_the_script(
-    clone: InspectedClone, monkeypatch: pytest.MonkeyPatch
+@pytest.fixture
+def shell_answer(monkeypatch: pytest.MonkeyPatch) -> CheckResult:
+    """
+    :return: What the shell configuration says of the dependencies.
+    """
+    answer = CheckResult(status=CheckStatus.IN_PROGRESS, detail="installing")
+
+    def report(
+        function: ShellConfigurationFunction, *, project_root: Path
+    ) -> subprocess.CompletedProcess[str]:
+        """
+        Print the answer as the shell function does.
+        """
+        assert function is ShellConfigurationFunction.PACKAGE_DEPENDENCIES_REPORT
+        return subprocess.CompletedProcess(
+            args=(), returncode=0, stdout=f"{answer.fields}\n"
+        )
+
+    monkeypatch.setattr(ShellConfigurationFunction, "run", report)
+    return answer
+
+
+def test_a_missing_requirement_is_left_to_the_shell_configuration(
+    clone: InspectedClone, monkeypatch: pytest.MonkeyPatch, shell_answer: CheckResult
 ):
     """
-    Whether an install is under way, and how to run one, only the script knows.
+    Whether an install is under way, and how to run one, only it knows.
     """
     monkeypatch.setattr(
         InstalledDistribution,
@@ -196,11 +228,11 @@ def test_a_missing_requirement_is_left_to_the_script(
         lambda self: (Dependency(specifier="a-distribution-nobody-installed"),),
     )
 
-    assert PackageDependenciesCheck().result(clone=clone) is None
+    assert PackageDependenciesCheck().result(clone=clone) == shell_answer
 
 
-def test_an_install_under_way_is_left_to_the_script(
-    clone: InspectedClone, tmp_path: Path
+def test_an_install_under_way_is_left_to_the_shell_configuration(
+    clone: InspectedClone, tmp_path: Path, shell_answer: CheckResult
 ):
     """
     Every requirement can be there while an install is still replacing the package.
@@ -209,7 +241,29 @@ def test_an_install_under_way_is_left_to_the_script(
         parents=True
     )
 
-    assert PackageDependenciesCheck().result(clone=clone) is None
+    assert PackageDependenciesCheck().result(clone=clone) == shell_answer
+
+
+def test_a_shell_configuration_that_fails_gives_no_answer(
+    clone: InspectedClone, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    What it printed before it failed is not taken for the row.
+    """
+    (tmp_path / "home" / BasstlerHomeFile.INSTALL_LOCKS / "a-project").mkdir(
+        parents=True
+    )
+    printed = CheckResult(status=CheckStatus.OK, detail="installed")
+    monkeypatch.setattr(
+        ShellConfigurationFunction,
+        "run",
+        lambda function, *, project_root: subprocess.CompletedProcess(
+            args=(), returncode=1, stdout=f"{printed.fields}\n"
+        ),
+    )
+
+    with pytest.raises(subprocess.CalledProcessError):
+        PackageDependenciesCheck().result(clone=clone)
 
 
 def test_the_feature_tips_are_the_current_user_s(clone: InspectedClone):
@@ -238,10 +292,6 @@ def test_every_check_is_in_the_default_playbook():
             *SetupCheck.__subclasses__(),
             *NotesSettingCheck.__subclasses__(),
         )
-        if check.__module__
-        in {
-            basstler.setup.checks.__name__,
-            basstler.setup.notes_location_checks.__name__,
-        }
+        if check.__module__.startswith(basstler.setup.__name__)
         and not inspect.isabstract(check)
     }

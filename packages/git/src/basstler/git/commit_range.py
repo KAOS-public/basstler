@@ -6,11 +6,15 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 from functools import cached_property
+from io import StringIO
 from pathlib import PurePosixPath
 
-from basstler.git.command_options import GitOption
+from basstler.git_option import GitOption
 from basstler.git.commands import GitCommandRunner, GitOutputMarker
+from basstler.git.commit import GitCommit
 from basstler.git.commit_tree import CommitTree
+from basstler.git_subcommand import GitSubcommand
+from basstler.text_file import UTF_8
 
 # %% one file's change
 
@@ -62,13 +66,27 @@ class FileVersions(FileChange):
 
     base_text: str | None = None
     """
-    The file's content in the base commit, ``None`` when it is added or binary.
+    The file's content in the base commit, ``None`` when it is added, binary or not
+    UTF-8.
     """
 
     head_text: str | None = None
     """
-    The file's content in the head commit, ``None`` when it is deleted or binary.
+    The file's content in the head commit, ``None`` when it is deleted, binary or not
+    UTF-8.
     """
+
+    @staticmethod
+    def decoded_text(*, content: bytes) -> str | None:
+        """
+        :param content: A file's bytes.
+        :return: The text a version of the file holds for them, ``None`` when they are
+            not UTF-8.
+        """
+        text = content.decode(UTF_8, errors="ignore")
+        if text.encode(UTF_8) != content:
+            return None
+        return StringIO(text, newline=None).getvalue().removesuffix("\n")
 
 
 # %% the changed files
@@ -85,12 +103,12 @@ class CommitRange:
     The checkout holding both commits.
     """
 
-    base_commit: str
+    base_commit: GitCommit
     """
     The commit the change starts from.
     """
 
-    head_commit: str
+    head_commit: GitCommit
     """
     The commit the change ends at.
     """
@@ -115,12 +133,12 @@ class CommitRange:
         """
         listing = iter(
             self.git.run(
-                "diff",
+                GitSubcommand.DIFF,
                 GitOption.NUMSTAT,
                 GitOption.NUL_TERMINATED,
                 GitOption.FIND_RENAMES,
-                self.base_commit,
-                self.head_commit,
+                str(self.base_commit),
+                str(self.head_commit),
             ).split(GitOutputMarker.PATH_TERMINATOR)
         )
         changes: list[FileChange] = []
@@ -153,12 +171,12 @@ class CommitRange:
             ``-`` or ``+``, in diff order and without line numbers or context.
         """
         diff = self.git.run(
-            "diff",
+            GitSubcommand.DIFF,
             GitOption.NO_CONTEXT,
             GitOption.NO_COLOR,
             GitOption.NO_EXTERNAL_DIFF,
-            self.base_commit,
-            self.head_commit,
+            str(self.base_commit),
+            str(self.head_commit),
             GitOption.END_OF_OPTIONS,
             str(path),
         )
@@ -183,18 +201,31 @@ class CommitRange:
         """
         :param paths: The head paths of the files to read, every changed file when
             ``None``.
-        :return: Those files the range changes, with their texts read unless binary.
+        :return: Those files the range changes, with their texts read where they
+            are UTF-8.
         """
         return tuple(
             FileVersions(**asdict(change))
             if change.is_binary
             else FileVersions(
                 **asdict(change),
-                base_text=self.git.file_at(
+                base_text=self.utf_8_text(
                     commit=self.base_commit, path=change.previous_path or change.path
                 ),
-                head_text=self.git.file_at(commit=self.head_commit, path=change.path),
+                head_text=self.utf_8_text(commit=self.head_commit, path=change.path),
             )
             for change in self.file_changes()
             if paths is None or change.path in paths
         )
+
+    def utf_8_text(self, *, commit: GitCommit, path: PurePosixPath) -> str | None:
+        """
+        :param commit: The commit to read from.
+        :param path: The file's path from the commit's root.
+        :return: The file's text, ``None`` when the commit has no such file or the file
+            is not UTF-8.
+        """
+        content = self.git.object_stream.content(name=f"{commit}:{path.as_posix()}")
+        if content is None:
+            return None
+        return FileVersions.decoded_text(content=content)

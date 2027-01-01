@@ -5,17 +5,14 @@ skills bound being derived from the scripts they run.
 
 from __future__ import annotations
 
-import os
 import re
-import subprocess
 from enum import StrEnum
 from pathlib import Path
 
 import pytest
 
-from basstler.bash import Bash
 from basstler.class_property import classproperty
-from basstler.locations import PluginLocation, ProjectLocation
+from basstler.locations import ProjectLocation
 from basstler.regular_expression import (
     CharacterRange,
     CharacterSet,
@@ -31,6 +28,7 @@ from basstler_testing.constants.paths import (
     SkillFile,
 )
 from basstler_testing.constants.patterns import MarkdownLinkPattern
+from basstler_testing.script_runner import configuration_value
 
 
 class PlaceholderGroup(StrEnum):
@@ -63,19 +61,7 @@ class ShellConstant(StrEnum):
         :return: This constant's value, as sourcing the plugin's shell configuration sets
             it.
         """
-        configuration = (
-            RepositoryLocation.HOOKS
-            / PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT.name
-        )
-        result = subprocess.run(
-            Bash.locate(environment=os.environ).command(
-                "-c", f'source "{configuration}"; printf "%s" "${{{self}}}"'
-            ),
-            capture_output=True,
-            encoding="utf-8",
-            check=True,
-        )
-        return result.stdout
+        return configuration_value(self)
 
 
 class PlanWritingScript(StrEnum):

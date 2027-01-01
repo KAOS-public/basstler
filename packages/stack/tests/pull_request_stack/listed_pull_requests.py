@@ -6,10 +6,11 @@ stack's reader and restack to read.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from itertools import count
+from itertools import count, pairwise
 from typing import Any
 
 from basstler.git.branch import Branch
+from basstler.git.commit import GitCommit
 from basstler.github.git_objects import GitObject, GitReference
 from basstler.github.repository import Repository
 from basstler.github.repository_access import PullRequestListState
@@ -75,7 +76,7 @@ class ListedPullRequests:
         *,
         head: str,
         base: str,
-        head_commit: str = "0" * 40,
+        head_commit: GitCommit | None = None,
         head_repository: Repository = STACK_REPOSITORY,
     ) -> RestPullRequestSummary:
         """
@@ -93,8 +94,26 @@ class ListedPullRequests:
             merged=False,
         )
 
+    def open_chain(self, *branches: str) -> None:
+        """
+        Open a pull request from each branch after the first onto the one before it.
+
+        :param branches: The branches, the root of the stack first.
+        """
+        for base, head in pairwise(branches):
+            self._added(
+                head=head,
+                base=base,
+                head_repository=STACK_REPOSITORY,
+                merged=False,
+            )
+
     def merged(
-        self, *, head: str, base: str, head_commit: str = "0" * 40
+        self,
+        *,
+        head: str,
+        base: str,
+        head_commit: GitCommit | None = None,
     ) -> RestPullRequestSummary:
         """
         :param head: The branch it was opened from.
@@ -115,7 +134,7 @@ class ListedPullRequests:
         *,
         head: str,
         base: str,
-        head_commit: str,
+        head_commit: GitCommit | None = None,
         head_repository: Repository,
         merged: bool,
     ) -> RestPullRequestSummary:
@@ -127,10 +146,14 @@ class ListedPullRequests:
             number=number,
             web_url=STACK_REPOSITORY.pull_request_url(number=number),
             head=PullRequestEnd(
-                repository=head_repository, name=head, commit=head_commit
+                repository=head_repository,
+                name=head,
+                commit=head_commit or GitCommit(object_hash="0" * 40),
             ),
             base=PullRequestEnd(
-                repository=STACK_REPOSITORY, name=base, commit="0" * 40
+                repository=STACK_REPOSITORY,
+                name=base,
+                commit=GitCommit(object_hash="0" * 40),
             ),
             title=f"Work on {head}",
             state=RestPullRequestState.CLOSED if merged else RestPullRequestState.OPEN,

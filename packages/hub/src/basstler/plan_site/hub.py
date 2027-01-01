@@ -20,19 +20,29 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import yaml
 
 from basstler.class_property import classproperty
 from basstler.git.commands import GitCommandRunner
 from basstler.git.remote_branch import RemoteBranch
+from basstler.git.revision import UnresolvedRevision
+from basstler.git_configuration import GitCommandSetting
+from basstler.git_reference import SymbolicReference
+from basstler.git_subcommand import (
+    GitSubcommand,
+    RemoteAction,
+    RemoteSubcommand,
+)
 from basstler.github.login_lending import GitHubLoginLendingRunner
 from basstler.github.repository import GitHubAddress, HasRepository, Repository
 from basstler.locations import ProjectLocation
 from basstler.plan_site.locations import SiteProjectLocation
 from basstler.plan.structure import Item
 from basstler.plan_site.exceptions import (
+    MalformedHubEntryError,
+    MalformedHubListError,
     MissingHubFileKeyError,
     PlansCheckoutFailedError,
     RegistryUnreadableError,
@@ -41,7 +51,10 @@ from basstler.plan_site.workflows import PlanSiteSecret
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import NamedTextStream, TextFile
-from basstler.git.command_options import GitOption
+from basstler.git_option import GitOption
+
+if TYPE_CHECKING:
+    from basstler.plan_site.recommendations import HubTab
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
@@ -107,6 +120,11 @@ class SiteAddress:
     Where the site's pages read pull requests' live states from GitHub's REST API.
     """
 
+    listed_repositories: tuple[Repository, ...] = ()
+    """
+    The repositories the hub file lists, each spelled as its pages' addresses spell it.
+    """
+
     @property
     def hub_url(self) -> str:
         """
@@ -114,12 +132,31 @@ class SiteAddress:
         """
         return f"{self.site_url.rstrip('/')}/"
 
+    def hub_tab_url(self, *, tab: HubTab) -> str:
+        """
+        :param tab: One of the hub's tabs.
+        :return: The address the hub opens on that tab from.
+        """
+        return f"{self.hub_url}#{tab}"
+
+    def serves(self, *, page_url: str) -> bool:
+        """
+        :param page_url: The address of any page.
+        :return: Whether the page is one of the site's.
+        """
+        return page_url.startswith(self.hub_url)
+
     def repository_url(self, *, repository: Repository | str) -> str:
         """
-        :param repository: The repository, as ``owner/repo``.
-        :return: The address of that repository's index of plans.
+        :param repository: The repository, as ``owner/repo`` in any letter case.
+        :return: The address of that repository's index of plans, spelled as the site
+            spells it, since a site's addresses do tell letter case apart.
         """
-        return f"{self.hub_url}{repository}/"
+        named = Repository.parse(text=str(repository))
+        spelled = next(
+            (listed for listed in self.listed_repositories if listed == named), named
+        )
+        return f"{self.hub_url}{spelled}/"
 
     def plan_url(self, *, repository: Repository | str, plan_identifier: str) -> str:
         """
@@ -195,9 +232,10 @@ class PlanHub:
     repository records.
     """
 
-    repositories: list[str] = field(default_factory=list)
+    repositories: list[Any] = field(default_factory=list)
     """
-    Every ``owner/repo`` whose plans the site shows, in the order they are shown.
+    Every ``owner/repo`` whose plans the site shows, in the order they are shown, and
+    whatever else the file lists by mistake.
     """
 
     site_url: str | None = None
@@ -229,18 +267,59 @@ class PlanHub:
         :param data: The parsed hub file.
         :return: The hub it describes.
         :raises MissingHubFileKeyError: If the file names no registry.
+        :raises MalformedHubListError: If its repositories are no list.
         """
         if HubFileKey.REGISTRY not in data:
             raise MissingHubFileKeyError(
                 hub_path=SiteProjectLocation.PLAN_HUB, key=HubFileKey.REGISTRY
             )
+        listed = data.get(HubFileKey.REPOSITORIES) or []
+        if not isinstance(listed, list):
+            raise MalformedHubListError(
+                hub_path=SiteProjectLocation.PLAN_HUB, listed=listed
+            )
         return cls(
             registry=data[HubFileKey.REGISTRY],
-            repositories=list(data.get(HubFileKey.REPOSITORIES) or []),
+            repositories=cls.distinct_entries(entries=listed),
             site_url=data.get(HubFileKey.SITE_URL),
             notes_branch=data.get(HubFileKey.NOTES_BRANCH)
             or PersonalNotesSetting.BRANCH.default,
         )
+
+    @staticmethod
+    def names_a_repository(*, entry: Any) -> bool:
+        """
+        :param entry: One entry of a hub file's list, as its YAML reads.
+        :return: Whether it is an ``owner/repo``.
+        """
+        return isinstance(entry, str) and Repository.is_full_name(text=entry)
+
+    @classmethod
+    def distinct_entries(cls, *, entries: list[Any]) -> list[Any]:
+        """
+        :param entries: What a hub file lists, each as ``owner/repo`` unless it is
+            malformed.
+        :return: Each repository once, as it is spelled first, and each malformed entry
+            as it is; a further spelling of a repository is warned about.
+        """
+        distinct = []
+        listed_names: dict[Repository, str] = {}
+        for entry in entries:
+            if not cls.names_a_repository(entry=entry):
+                distinct.append(entry)
+                continue
+            repository = Repository.parse(text=entry)
+            if repository not in listed_names:
+                listed_names[repository] = entry
+                distinct.append(entry)
+                continue
+            listed_name = listed_names[repository]
+            if listed_name != entry:
+                logger.warning(
+                    f"{SiteProjectLocation.PLAN_HUB.as_posix()} lists {listed_name} and {entry}, "
+                    f"which are one repository; it is shown once, as {listed_name}."
+                )
+        return distinct
 
     @classmethod
     def from_yaml(cls, *, text: str | None) -> PlanHub | None:
@@ -312,32 +391,104 @@ class PlanHub:
             :meth:`Repository.clone_url_under` takes it.
         :return: *notes_repository*, then every other repository the registry's hub
             file lists.
+        :raises GitCommandFailed: If the notes branch cannot be read.
         """
-        # Only the registry's copy lists every repository; this one names the registry.
         own_copy = cls.from_yaml(
-            text=notes_branch.read_latest(path=SiteProjectLocation.PLAN_HUB)
+            text=notes_branch.read_file(path=SiteProjectLocation.PLAN_HUB)
         )
         if own_copy is None:
             return [notes_repository]
-        hub = (
-            cls.from_registry(
-                registry=Repository.parse(text=own_copy.registry),
+        return [
+            notes_repository,
+            *own_copy.other_published_repositories(
+                notes_repository=notes_repository,
+                notes_branch_name=notes_branch.name,
                 remote_root=remote_root,
-            )
-            or own_copy
+            ),
+        ]
+
+    def other_published_repositories(
+        self,
+        *,
+        notes_repository: Repository,
+        notes_branch_name: str,
+        remote_root: str = GitHubAddress.WEB,
+    ) -> list[Repository]:
+        """
+        :param notes_repository: The repository whose notes hold this copy.
+        :param notes_branch_name: The branch they are on.
+        :param remote_root: Where the registry is fetched from, as
+            :meth:`Repository.clone_url_under` takes it.
+        :return: Every repository but *notes_repository* the registry's hub file lists.
+        :raises RegistryUnreadableError: If the registry is another repository whose
+            notes branch cannot be fetched.
+        :raises MalformedHubEntryError: If an entry of that file names no repository.
+        """
+        registry = Repository.parse(text=self.registry)
+        is_the_registry_s_copy = (
+            registry == notes_repository
+            and notes_branch_name == PersonalNotesSetting.BRANCH.default
         )
-        listed = [Repository.parse(text=name) for name in hub.repositories]
-        return list(dict.fromkeys([notes_repository, *listed]))
+        hub = (
+            self
+            if is_the_registry_s_copy
+            else self.from_registry(registry=registry, remote_root=remote_root) or self
+        )
+        listed = dict.fromkeys(hub.listed_repositories)
+        return [repository for repository in listed if repository != notes_repository]
+
+    @property
+    def listed_repositories(self) -> tuple[Repository, ...]:
+        """
+        :attr:`repositories`, parsed.
+
+        :raises MalformedHubEntryError: If an entry names no repository.
+        """
+        for entry in self.repositories:
+            if not self.names_a_repository(entry=entry):
+                raise MalformedHubEntryError(
+                    hub_path=SiteProjectLocation.PLAN_HUB, entry=entry
+                )
+        return self.well_formed_repositories
+
+    @property
+    def well_formed_repositories(self) -> tuple[Repository, ...]:
+        """
+        :attr:`repositories`, parsed, without the entries that name no repository.
+        """
+        return tuple(
+            Repository.parse(text=entry)
+            for entry in self.repositories
+            if self.names_a_repository(entry=entry)
+        )
+
+    @property
+    def site_address(self) -> SiteAddress | None:
+        """
+        The address the site is served from, ``None`` before one was chosen.
+        """
+        if not self.site_url:
+            return None
+        return SiteAddress(
+            site_url=self.site_url, listed_repositories=self.well_formed_repositories
+        )
 
     def register(self, *, repository: str) -> bool:
         """
         :param repository: The ``owner/repo`` to list.
         :return: Whether it was not listed before.
         """
-        if repository in self.repositories:
+        if Repository.parse(text=repository) in self.well_formed_repositories:
             return False
         self.repositories.append(repository)
         return True
+
+    def differs_from(self, *, path: Path) -> bool:
+        """
+        :param path: A hub file, which may not exist.
+        :return: Whether writing this one there changes it.
+        """
+        return not path.is_file() or TextFile(path=path).read() != self.to_text()
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -378,11 +529,11 @@ class NotesBranch(HasRepository):
         return "origin"
 
     @classproperty
-    def tip(cls) -> str:
+    def tip(cls) -> UnresolvedRevision:
         """
         The ref the fetched notes branch is read from.
         """
-        return "FETCH_HEAD"
+        return UnresolvedRevision(expression=SymbolicReference.FETCH_HEAD)
 
     @classproperty
     def prefetch_batch_size(cls) -> int:
@@ -410,16 +561,20 @@ class NotesBranch(HasRepository):
         """
         scratch.mkdir(parents=True, exist_ok=True)
         git = GitHubLoginLendingRunner(working_directory=scratch)
-        git.run("init", GitOption.QUIET)
+        git.run(GitSubcommand.INITIALIZE, GitOption.QUIET)
         git.run(
-            "remote", "add", cls.remote, repository.clone_url_under(root=remote_root)
+            GitSubcommand.REMOTE,
+            RemoteAction.ADD,
+            cls.remote,
+            repository.clone_url_under(root=remote_root),
         )
         # The whole history without old file contents dates each plan; checking a file
         # out downloads its content from the remote when it is needed.
         fetched = git.attempt(
-            "fetch",
+            RemoteSubcommand.FETCH,
             GitOption.QUIET,
             GitOption.WITHOUT_FILE_CONTENTS,
+            GitOption.END_OF_OPTIONS,
             cls.remote,
             branch,
         )
@@ -435,8 +590,9 @@ class NotesBranch(HasRepository):
         """
         :param path: A file's path relative to the branch's root.
         :return: The file's content, or ``None`` when the branch has no such file.
+        :raises GitCommandFailed: If the file cannot be downloaded.
         """
-        return self.git.file_at(commit=self.tip, path=path)
+        return self.git.read_file_at(revision=self.tip, path=path)
 
     @classmethod
     def read_registry_file(
@@ -474,9 +630,10 @@ class NotesBranch(HasRepository):
         :return: When the branch first and last changed it, ``None`` when it never did.
         """
         dates = self.git.run(
-            "log",
+            GitSubcommand.LOG,
+            GitOption.NO_SHOW_SIGNATURE,
             GitOption.COMMITTER_DATE_FORMAT,
-            self.tip,
+            str(self.tip),
             GitOption.END_OF_OPTIONS,
             (ProjectLocation.PLANS / plan_directory_name).as_posix(),
         ).splitlines()
@@ -497,17 +654,17 @@ class NotesBranch(HasRepository):
         """
         plans = ProjectLocation.PLANS.as_posix()
         contents = self.git.run(
-            "ls-tree",
+            GitSubcommand.LIST_TREE,
             GitOption.RECURSIVE,
             GitOption.OBJECT_NAME_FORMAT,
-            self.tip,
+            str(self.tip),
             GitOption.END_OF_OPTIONS,
             plans,
         ).split()
         if contents:
             self.prefetch(contents=contents)
             checked_out = self.git.attempt(
-                "checkout", self.tip, GitOption.END_OF_OPTIONS, plans
+                GitSubcommand.CHECKOUT, str(self.tip), GitOption.END_OF_OPTIONS, plans
             )
             if not checked_out.succeeded:
                 raise PlansCheckoutFailedError(
@@ -528,13 +685,14 @@ class NotesBranch(HasRepository):
         for start in range(0, len(contents), self.prefetch_batch_size):
             self.git.attempt(
                 GitOption.CONFIGURATION,
-                "fetch.negotiationAlgorithm=noop",
-                "fetch",
+                GitCommandSetting.NO_NEGOTIATION,
+                RemoteSubcommand.FETCH,
                 GitOption.QUIET,
                 GitOption.NO_TAGS,
                 GitOption.NO_WRITE_FETCH_HEAD,
                 GitOption.NO_SUBMODULES,
                 GitOption.WITHOUT_FILE_CONTENTS,
+                GitOption.END_OF_OPTIONS,
                 self.remote,
                 *contents[start : start + self.prefetch_batch_size],
             )
@@ -574,11 +732,11 @@ def print_page_url(arguments: argparse.Namespace) -> int:
     :return: The exit status: 1 when the hub file names no site.
     """
     hub = PlanHub.load(path=arguments.hub)
-    if hub is None or not hub.site_url:
+    if hub is None or hub.site_address is None:
         logger.error(f"{arguments.hub} names no plan site.")
         return 1
     logger.info(
-        SiteAddress(site_url=hub.site_url).page_url(
+        hub.site_address.page_url(
             repository=arguments.repository,
             plan_identifier=arguments.plan,
             item_identifier=arguments.item,
@@ -594,17 +752,13 @@ def register_repository(arguments: argparse.Namespace) -> int:
     :param arguments: The parsed ``register`` arguments.
     :return: The exit status.
     """
-    hub = PlanHub.load(path=arguments.hub)
-    created = hub is None
-    if created:
-        hub = PlanHub(
-            registry=arguments.registry or arguments.repository,
-            site_url=arguments.site_url,
-        )
-    changed = hub.register(repository=arguments.repository) or created
-    if arguments.site_url and hub.site_url != arguments.site_url:
+    hub = PlanHub.load(path=arguments.hub) or PlanHub(
+        registry=arguments.registry or arguments.repository
+    )
+    hub.register(repository=arguments.repository)
+    if arguments.site_url:
         hub.site_url = arguments.site_url
-        changed = True
+    changed = hub.differs_from(path=arguments.hub)
     TextFile(path=arguments.output).write(text=hub.to_text())
     logger.info(json.dumps({"changed": changed}))
     return 0

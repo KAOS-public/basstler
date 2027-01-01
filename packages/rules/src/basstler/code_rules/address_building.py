@@ -15,7 +15,7 @@ from typing import override
 from basstler.code_rules.checker import CodeRuleChecker, CodeRuleViolation
 from basstler.locations import PackageLocation
 from basstler.code_rules.locations import CodeRulesPackageLocation
-from basstler.text_file import TextFile
+from basstler.python_source_file import PythonSourceFile
 
 # %% what is an address
 
@@ -64,7 +64,7 @@ class HandBuiltAddressChecker(CodeRuleChecker):
             return
         if not source.is_relative_to(self.package_directory.resolve()):
             return
-        for node in ast.walk(ast.parse(TextFile(path=path).read())):
+        for node in ast.walk(PythonSourceFile(path=path).syntax_tree()):
             if isinstance(node, ast.JoinedStr) and self.appends_to_an_address(
                 text=node
             ):

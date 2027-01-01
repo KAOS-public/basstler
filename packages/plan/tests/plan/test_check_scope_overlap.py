@@ -14,6 +14,8 @@ from pathlib import Path, PurePosixPath
 import pytest
 
 import basstler.plan.check_scope_overlap
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.locations import ProjectLocation
 from basstler.plan.check_scope_overlap import (
     Candidate,
@@ -76,21 +78,27 @@ class CandidateScratchRepository:
         :return: The prepared repository.
         """
         repository = ScratchRepository.create(parent_directory=parent_directory)
-        repository.run_git("checkout", "--quiet", "-b", BASE_BRANCH)
+        repository.run_git(
+            GitSubcommand.CHECKOUT, GitOption.QUIET, GitOption.NEW_BRANCH, BASE_BRANCH
+        )
         repository.write(relative_path=EXISTING_PATH, content="already here\n")
         repository.commit_everything(message="base")
 
-        repository.run_git("checkout", "--quiet", "-b", "overlapping")
+        repository.run_git(
+            GitSubcommand.CHECKOUT, GitOption.QUIET, GitOption.NEW_BRANCH, "overlapping"
+        )
         repository.write(relative_path=NEW_SKILL_PATH, content="the new skill\n")
         repository.write(relative_path="shared/helper.py", content="helper\n")
         repository.commit_everything(message="introduce the new skill")
 
-        repository.run_git("checkout", "--quiet", BASE_BRANCH)
-        repository.run_git("checkout", "--quiet", "-b", "unrelated")
+        repository.run_git(GitSubcommand.CHECKOUT, GitOption.QUIET, BASE_BRANCH)
+        repository.run_git(
+            GitSubcommand.CHECKOUT, GitOption.QUIET, GitOption.NEW_BRANCH, "unrelated"
+        )
         repository.write(relative_path="docs/something-else.md", content="unrelated\n")
         repository.commit_everything(message="unrelated work")
 
-        repository.run_git("checkout", "--quiet", BASE_BRANCH)
+        repository.run_git(GitSubcommand.CHECKOUT, GitOption.QUIET, BASE_BRANCH)
         return cls(repository=repository)
 
     @property
@@ -106,7 +114,7 @@ class CandidateScratchRepository:
 
         :param relative_path: The file to add, relative to the project root.
         """
-        self.repository.run_git("checkout", "--quiet", BASE_BRANCH)
+        self.repository.run_git(GitSubcommand.CHECKOUT, GitOption.QUIET, BASE_BRANCH)
         self.repository.write(relative_path=relative_path, content="landed later\n")
         self.repository.commit_everything(message="later work on the base")
 
@@ -181,6 +189,55 @@ def test_candidate_changing_a_file_in_a_requested_directory_reports_it_as_shared
     )
 
     assert [overlap.shared_paths for overlap in report.candidates] == [[NEW_SKILL_PATH]]
+
+
+def test_candidate_renaming_a_requested_file_reports_it_as_shared(
+    candidate_repository: CandidateScratchRepository,
+) -> None:
+    """
+    A renamed file changes at the path it leaves as well as at the one it takes.
+    """
+    repository = candidate_repository.repository
+    repository.run_git(
+        GitSubcommand.CHECKOUT, GitOption.QUIET, GitOption.NEW_BRANCH, "renaming"
+    )
+    repository.run_git(GitSubcommand.MOVE, EXISTING_PATH, "renamed.md")
+    repository.commit_everything(message="rename a file")
+
+    report = build_scope_report(
+        repository.project_root,
+        BASE_BRANCH,
+        [EXISTING_PATH],
+        [Candidate(label="the rename", branch="renaming")],
+    )
+
+    (overlap,) = report.candidates
+    assert overlap.shared_paths == [EXISTING_PATH]
+    assert overlap.changed_paths == [EXISTING_PATH, "renamed.md"]
+
+
+def test_candidate_touching_a_path_beyond_ascii_reports_it_as_shared(
+    candidate_repository: CandidateScratchRepository,
+) -> None:
+    """
+    Git quotes and escapes such a path unless told not to.
+    """
+    path = "docs/übersicht.md"
+    repository = candidate_repository.repository
+    repository.run_git(
+        GitSubcommand.CHECKOUT, GitOption.QUIET, GitOption.NEW_BRANCH, "beyond-ascii"
+    )
+    repository.write(relative_path=path, content="overview\n")
+    repository.commit_everything(message="add an overview")
+
+    report = build_scope_report(
+        repository.project_root,
+        BASE_BRANCH,
+        [path],
+        [Candidate(label="the overview", branch="beyond-ascii")],
+    )
+
+    assert [overlap.shared_paths for overlap in report.candidates] == [[path]]
 
 
 def test_candidate_touching_nothing_requested_still_reports_its_changed_paths(

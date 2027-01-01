@@ -47,6 +47,30 @@ class RecordingStep(TurnEndStep):
         return self.answer
 
 
+# %% steps constructed with no arguments, as a registered step is
+
+
+@dataclass(frozen=True, kw_only=True)
+class ReviewAskingStep(TurnEndStep):
+    """
+    A step that may change the work and keeps every turn going.
+    """
+
+    @classproperty
+    def phase(cls) -> TurnEndPhase:
+        return TurnEndPhase.CHANGE_THE_WORK
+
+    def run(self, *, project_root: Path, turn: EndingTurn) -> ContinuedTurn:
+        return ContinuedTurn(reason="Review the work.")
+
+
+@dataclass(frozen=True, kw_only=True)
+class SecondReviewAskingStep(ReviewAskingStep):
+    """
+    Another step of the same phase, told apart from the first by its class.
+    """
+
+
 @dataclass(frozen=True, kw_only=True)
 class ChangingStep(RecordingStep):
     """

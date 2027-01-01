@@ -5,22 +5,33 @@ distribution the importing module's distribution does not list.
 
 from __future__ import annotations
 
+import ast
 import shutil
+import tempfile
 from pathlib import Path
 
 import pytest
 
 from basstler.code_rules.package_boundaries import (
     BoundaryCrossing,
+    FileImports,
+    ImportStatement,
     LibraryCrossing,
     ModuleRenames,
     PackageAtCommit,
     PackageBoundaryChecker,
     PackageCrossings,
 )
+from basstler.git.commands import GitCommandFailed
+from basstler.git.commit import GitCommit
+from basstler.git.revision import UnresolvedRevision
+from basstler.git_reference import SymbolicReference
+from basstler.git_subcommand import GitSubcommand
 from basstler.locations import PackageLocation
 from basstler.python_module import PythonModule
+from basstler.python_source_file import PythonSourceFile
 from basstler.package_map import Workspace
+from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import (
     PackageBoundarySnippet,
@@ -79,10 +90,55 @@ def test_a_from_import_of_a_module_names_that_module(checker):
     """
     ``from basstler.high import caller`` imports the module ``high.caller``.
     """
-    (crossing,) = checker.crossings(path=PackageBoundarySnippet.UNLISTED_IMPORT)
+    (crossing,) = checker.crossings(
+        imports=FileImports(path=PackageBoundarySnippet.UNLISTED_IMPORT)
+    )
 
     assert crossing.imported_module == PythonModule.from_dotted_name(
         dotted_name="high.caller", root=NAMESPACE_ROOT
+    )
+
+
+# %% the statements read
+
+
+def test_every_form_of_absolute_import_is_read_in_the_order_written():
+    """
+    An import may rename what it takes, span lines or stand below the top level; a
+    relative one stays within its distribution.
+    """
+    path = PackageBoundarySnippet.IMPORT_FORMS.value
+    source_lines = TextFile(path=path).read().splitlines()
+
+    def statement(first: str, last: str, module: str, *names: str) -> ImportStatement:
+        """
+        :return: The import of *module* from the line *first* to the line *last*.
+        """
+        return ImportStatement(
+            first_line=source_lines.index(first) + 1,
+            last_line=source_lines.index(last) + 1,
+            module=PythonModule.from_dotted_name(dotted_name=module),
+            names=names,
+        )
+
+    future = "from __future__ import annotations"
+    renamed = "import os.path as system_path"
+    guard = "from typing import TYPE_CHECKING"
+    nested = "    import json"
+    after_nested = "from pathlib import PurePath"
+    assert FileImports(path=path).statements == (
+        statement(future, future, "__future__", "annotations"),
+        statement(renamed, renamed, "os.path"),
+        statement(
+            "from collections.abc import (",
+            ")",
+            "collections.abc",
+            "Iterator",
+            "Mapping",
+        ),
+        statement(guard, guard, "typing", "TYPE_CHECKING"),
+        statement(nested, nested, "json"),
+        statement(after_nested, after_nested, "pathlib", "PurePath"),
     )
 
 
@@ -97,6 +153,35 @@ def test_a_file_outside_the_package_is_not_checked(checker):
 
 
 # %% the package's crossings
+
+
+@pytest.fixture
+def parsed_paths(monkeypatch) -> list[Path]:
+    """
+    :return: The path of every source file parsed from now on, in order.
+    """
+    paths = []
+    parse = PythonSourceFile.syntax_tree
+
+    def recording_parse(source_file: PythonSourceFile) -> ast.Module:
+        """
+        Parse as before, noting the file.
+        """
+        paths.append(source_file.path)
+        return parse(source_file)
+
+    monkeypatch.setattr(PythonSourceFile, "syntax_tree", recording_parse)
+    return paths
+
+
+def test_listing_the_crossings_parses_each_module_once(checker, parsed_paths):
+    """
+    Parsing is what takes the time, and both kinds of crossing come from one parse.
+    """
+    checker.package_crossings()
+
+    assert parsed_paths
+    assert len(parsed_paths) == len(set(parsed_paths))
 
 
 def test_the_package_s_crossings_are_listed_by_module(checker):
@@ -174,11 +259,13 @@ def moved_package(scratch_repository) -> tuple[PackageBoundaryChecker, str]:
     workspace = scratch_repository.project_root / PackageBoundarySnippet.DIRECTORY.name
     shutil.copytree(PackageBoundarySnippet.DIRECTORY.value, workspace)
     scratch_repository.commit_everything(message="add the workspace")
-    base_commit = scratch_repository.git.commit_at(reference="HEAD")
+    base_commit = scratch_repository.git.commit_at(revision=UnresolvedRevision.head)
     low = workspace / PackageBoundarySnippet.UNLISTED_IMPORT.relative_to(
         PackageBoundarySnippet.DIRECTORY
     )
-    scratch_repository.run_git("mv", str(low), str(low.with_name("moved.py")))
+    scratch_repository.run_git(
+        GitSubcommand.MOVE, str(low), str(low.with_name("moved.py"))
+    )
     scratch_repository.commit_everything(message="move the importing module")
     return PackageBoundaryChecker(workspace=Workspace(root=workspace)), base_commit
 
@@ -242,6 +329,27 @@ def test_the_package_at_a_commit_is_removed_on_exit(moved_package, scratch_repos
     assert not package_at_commit.directory.exists()
 
 
+def test_a_package_at_a_commit_git_refuses_leaves_no_directory_behind(
+    scratch_repository, tmp_path, monkeypatch
+):
+    """
+    A worktree that is never entered is never exited, so entering it cleans up itself.
+    """
+    temporary_directory = tmp_path / "temporary"
+    temporary_directory.mkdir()
+    monkeypatch.setattr(tempfile, "tempdir", temporary_directory.as_posix())
+    package_at_commit = PackageAtCommit(
+        git=scratch_repository.git,
+        commit=GitCommit(object_hash="no-such-commit"),
+        workspace_root=scratch_repository.project_root,
+    )
+
+    with pytest.raises(GitCommandFailed), package_at_commit:
+        pass
+
+    assert list(temporary_directory.iterdir()) == []
+
+
 def test_a_commit_holding_no_distributions_has_no_checker(scratch_repository):
     """
     A commit from before the distributions moved into a workspace has nothing to
@@ -252,7 +360,7 @@ def test_a_commit_holding_no_distributions_has_no_checker(scratch_repository):
 
     with PackageAtCommit(
         git=scratch_repository.git,
-        commit="HEAD",
+        commit=GitCommit(object_hash=SymbolicReference.HEAD),
         workspace_root=scratch_repository.project_root,
     ) as base_checker:
         assert base_checker is None
@@ -307,7 +415,7 @@ def test_an_import_of_an_uninstalled_library_is_reported(library_checker):
     A library installed nowhere cannot be among the requirements.
     """
     (crossing,) = library_checker.library_crossings(
-        path=ThirdPartyImportSnippet.UNINSTALLED
+        imports=FileImports(path=ThirdPartyImportSnippet.UNINSTALLED)
     )
 
     assert crossing.module.top_level_package == PythonModule.from_dotted_name(
@@ -320,7 +428,7 @@ def test_a_library_crossing_names_the_imported_library(library_checker):
     The crossing carries the top-level package imported, as the source spells it.
     """
     (crossing,) = library_checker.library_crossings(
-        path=ThirdPartyImportSnippet.UNREQUIRED
+        imports=FileImports(path=ThirdPartyImportSnippet.UNREQUIRED)
     )
 
     assert crossing.module.top_level_package == PythonModule.from_dotted_name(

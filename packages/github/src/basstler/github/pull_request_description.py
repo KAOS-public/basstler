@@ -140,7 +140,7 @@ class PullRequestDescription:
             RegularExpression.sequence(
                 Anchor.LINE_START,
                 heading,
-                Separator.SPACE_OR_TAB.zero_or_more(),
+                Separator.WHITESPACE.zero_or_more(),
                 Anchor.LINE_END,
             )
             .compiled()

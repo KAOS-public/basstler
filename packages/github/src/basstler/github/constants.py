@@ -167,6 +167,12 @@ class MaintenanceText(StrEnum):
     under, in the fork pull request's own description.
     """
 
+    MECHANICAL_CHANGES_HEADING = "## Mechanical changes"
+    """
+    Heads the section of a pull request's description summarising the commit
+    ``basstler review-triage split-mechanical`` made of its mechanical changes.
+    """
+
     FULL_DETAIL = "Full detail:"
     """
     Opens the line an upstream pull request's description ends with, linking back to the
@@ -203,7 +209,7 @@ class MergeableState(StrEnum):
     The values GitHub reports as a pull request's ``mergeable_state``.
 
     Only :attr:`DIRTY` means a branch genuinely conflicts with its base; every other one
-    means there are no conflicts, whatever else may be true of it.
+    but :attr:`UNKNOWN` means there are no conflicts, whatever else may be true of it.
     """
 
     DIRTY = "dirty"

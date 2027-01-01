@@ -109,6 +109,22 @@ def test_a_job_on_another_owner_s_repositories_is_not_joined():
     ).uses == (BUILD,)
 
 
+def test_a_job_whose_owner_is_spelled_in_another_letter_case_is_joined():
+    """
+    GitHub ignores the letter case of an owner, so one token does both jobs.
+    """
+    respelled = replace(
+        REVIEW,
+        repositories=tuple(
+            replace(repository, owner=repository.owner.upper())
+            for repository in REVIEW.repositories
+        ),
+    )
+    assert SharedToken.from_requested_use(
+        name="a token", requested_use=BUILD, candidate_uses=(respelled,)
+    ).uses == (BUILD, respelled)
+
+
 def test_the_joined_token_grants_every_job_s_permissions():
     """The joined token grants every job s permissions."""
     token = SharedToken.from_requested_use(

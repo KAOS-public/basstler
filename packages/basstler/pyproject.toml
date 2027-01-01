@@ -61,12 +61,12 @@ paths = [
     "docs/examples",
     "LICENSE",
     "NOTICE",
+    "packages",
     "plugin",
     "README.md",
     "roadmap.md",
     "uv.lock",
 ]
-git = true
 
 # What this distribution's tests need besides itself.
 [dependency-groups]

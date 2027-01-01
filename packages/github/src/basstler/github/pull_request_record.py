@@ -9,14 +9,18 @@ rejected rather than defaulted.
 from __future__ import annotations
 
 import dataclasses
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from enum import Enum, StrEnum
 from typing import Any
 
+from krrood.patterns.interface import Interface
+
 from basstler.class_property import classproperty
 from basstler.exit_codes import CommandFailure, StackExitCode
+from basstler.git.commit import GitCommit
+from basstler.github.repository import Repository
 from basstler.github.states import CombinedCheckState
 
 PullRequestRecord = Mapping[str, Any]
@@ -306,13 +310,13 @@ class PullRequestHead:
     repository is deleted.
     """
 
-    commit: str
+    commit: GitCommit
     """
     The commit the head branch points at.
     """
 
     @staticmethod
-    def commit_in(*, record: PullRequestRecord) -> str | None:
+    def commit_in(*, record: PullRequestRecord) -> GitCommit | None:
         """
         :param record: The fetched pull request.
         :return: The commit its head points at, or ``None`` when the record carries no
@@ -321,15 +325,41 @@ class PullRequestHead:
         head = record.get(PullRequestField.HEAD.key)
         if not isinstance(head, Mapping):
             return None
-        return head.get(PullRequestHeadKey.COMMIT)
+        object_hash = head.get(PullRequestHeadKey.COMMIT)
+        return None if object_hash is None else GitCommit(object_hash=object_hash)
+
+    @staticmethod
+    def repository_in(*, record: PullRequestRecord) -> Repository | None:
+        """
+        :param record: The fetched pull request.
+        :return: The repository its head lives in, or ``None`` when that is deleted or
+            the record does not name it.
+        """
+        head = record.get(PullRequestField.HEAD.key)
+        if not isinstance(head, Mapping):
+            return None
+        repository = head.get(PullRequestHeadKey.HEAD_REPOSITORY)
+        if not isinstance(repository, Mapping):
+            return None
+        return Repository.parse(text=repository[PullRequestHeadKey.FULL_NAME])
+
+    def is_on(self, *, repository: Repository) -> bool:
+        """
+        :param repository: A repository.
+        :return: Whether the head is a branch of it.
+        """
+        return (
+            self.repository is not None
+            and Repository.parse(text=self.repository) == repository
+        )
 
     @classmethod
     def numbers_by_branch(
-        cls, *, records: Iterable[PullRequestRecord], repository: str
+        cls, *, records: Iterable[PullRequestRecord], repository: Repository
     ) -> dict[str, int]:
         """
         :param records: Fetched pull requests.
-        :param repository: The ``owner/name`` of a repository their heads may live in.
+        :param repository: A repository their heads may live in.
         :return: The number of the pull request opened from each branch of *repository*.
         :raises MissingPullRequestFieldError: If a record omits its number or its head.
         """
@@ -337,7 +367,7 @@ class PullRequestHead:
         for record in records:
             number = int(PullRequestField.NUMBER.read(record=record))
             head = cls.from_record(record=record, number=number)
-            if head.repository == repository:
+            if head.is_on(repository=repository):
                 numbers_by_branch[head.branch] = number
         return numbers_by_branch
 
@@ -367,19 +397,19 @@ class PullRequestHead:
                 if repository is None
                 else str(repository[PullRequestHeadKey.FULL_NAME])
             ),
-            commit=str(head[PullRequestHeadKey.COMMIT]),
+            commit=GitCommit(object_hash=head[PullRequestHeadKey.COMMIT]),
         )
 
 
 # %% the checks on a pull request's head
 
 
-class CommitChecks(ABC):
+class CommitChecks(Interface):
     """
     Reading the verdict over the checks reported on one commit.
     """
 
     @abstractmethod
-    def check_state(self, *, commit: str) -> CombinedCheckState:
+    def check_state(self, *, commit: GitCommit) -> CombinedCheckState:
         """:param commit: The commit the checks ran on.
         :return: The verdict over every check run and commit status reported on it."""

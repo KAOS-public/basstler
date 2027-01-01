@@ -15,6 +15,8 @@ from inspect import isabstract
 from pathlib import Path
 from typing import Any
 
+from krrood.patterns.interface import Interface
+
 from basstler.class_property import classproperty
 from basstler.git.commands import GitCommandRunner
 from basstler.github.client import GitHubReader
@@ -82,7 +84,7 @@ class BriefVerdict(StrEnum):
 # %% what one section found
 
 
-class SectionReading(JSONSerializable, ABC):
+class SectionReading(JSONSerializable, Interface):
     """
     What reading one section of an item's live state gave.
     """
@@ -178,6 +180,19 @@ class UncheckedReason(StrEnum):
     There are no tracking-issue comments to read.
     """
 
+    NO_CHECK_REPORTED = "no check has reported on the pull request's head commit"
+    """
+    Nothing tested the commit, which says nothing about whether it passes.
+    """
+
+    NO_CHECK_TESTED = (
+        "every check on the pull request's head commit was skipped or neutral"
+    )
+    """
+    Checks reported, but none passed or failed, so the commit is as untested as with
+    :attr:`NO_CHECK_REPORTED`.
+    """
+
     BRANCHES_UNKNOWN = "the pull request's base or the item's branch is not known"
     """
     A merge needs both branches by name.
@@ -216,7 +231,7 @@ class UncheckedSection(SectionReading):
         :param failure: Why it cannot be read.
         :return: The section, unread for that refusal.
         """
-        return cls(reason=f"{repository} cannot be read: {failure.error_message()}")
+        return cls(reason=failure.describe_unread_repository(repository=repository))
 
     @classmethod
     def from_pull_request_state(cls, *, live_state: LiveState) -> UncheckedSection:
@@ -237,7 +252,7 @@ class UncheckedSection(SectionReading):
 # %% where live state is read from
 
 
-class ConflictSource(ABC):
+class ConflictSource(Interface):
     """
     Where the paths a pull request conflicts in are found.
     """
@@ -399,7 +414,7 @@ class ItemLiveContext:
         """
         return LiveState.classify(
             pull_request_number=self.item.pull_request_number,
-            repository=str(self.repository),
+            repository=self.repository,
             live_pull_requests=self.live_pull_requests,
         )
 
@@ -408,9 +423,9 @@ class ItemLiveContext:
         """
         The item's pull request, once :attr:`live_state` says it exists.
         """
-        return self.live_pull_requests.pull_requests_by_repository[
-            str(self.repository)
-        ][str(self.item.pull_request_number)]
+        return self.live_pull_requests.pull_requests_by_repository[self.repository][
+            str(self.item.pull_request_number)
+        ]
 
     @cached_property
     def review_state(self) -> UpstreamPullRequestSnapshot:
@@ -479,6 +494,7 @@ class LiveStateKey(StrEnum):
     """
 
 
+@dataclass(frozen=True, kw_only=True)
 class LiveStateSection(ABC):
     """
     One part of an item's live state, read on its own.
@@ -540,6 +556,7 @@ class LiveStateSection(ABC):
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class OpenPullRequestSection(LiveStateSection, ABC):
     """
     A section read off the item's pull request while it is open.
@@ -549,7 +566,10 @@ class OpenPullRequestSection(LiveStateSection, ABC):
         """
         See :meth:`LiveStateSection.unchecked`: unread unless the pull request is open.
         """
-        if context.live_state is LiveState.REPOSITORY_UNREADABLE:
+        if context.live_state in {
+            LiveState.REPOSITORY_UNREADABLE,
+            LiveState.NOT_CHECKED,
+        }:
             return context.unreadable(repository=context.repository)
         if context.live_state not in {LiveState.OPEN_DRAFT, LiveState.OPEN_READY}:
             return UncheckedSection.from_pull_request_state(
@@ -558,6 +578,7 @@ class OpenPullRequestSection(LiveStateSection, ABC):
         return None
 
 
+@dataclass(frozen=True, kw_only=True)
 class ReviewStateSection(OpenPullRequestSection, ABC):
     """
     A section read off the open pull request's review state.
@@ -574,6 +595,7 @@ class ReviewStateSection(OpenPullRequestSection, ABC):
         return UncheckedSection(reason=UncheckedReason.OUTSIDE_CLOUD_SESSION)
 
 
+@dataclass(frozen=True, kw_only=True)
 class ChecksSection(ReviewStateSection):
     """
     The checks on the pull request's head commit that hold it back.
@@ -583,11 +605,26 @@ class ChecksSection(ReviewStateSection):
     def key(cls) -> LiveStateKey:
         return LiveStateKey.CHECKS
 
-    def findings(self, *, context: ItemLiveContext) -> list[str]:
+    def unchecked(self, *, context: ItemLiveContext) -> UncheckedSection | None:
+        """
+        See :meth:`ReviewStateSection.unchecked`: also unread while no check has
+        reported, or none that did tested the commit.
+        """
+        unchecked = super().unchecked(context=context)
+        if unchecked is not None:
+            return unchecked
         checks = context.review_state.checks
         if checks is None:
-            return []
-        return [self.describe(check=check) for check in checks.holding_back]
+            return UncheckedSection(reason=UncheckedReason.NO_CHECK_REPORTED)
+        if checks.tested_nothing:
+            return UncheckedSection(reason=UncheckedReason.NO_CHECK_TESTED)
+        return None
+
+    def findings(self, *, context: ItemLiveContext) -> list[str]:
+        return [
+            self.describe(check=check)
+            for check in context.review_state.checks.holding_back
+        ]
 
     @staticmethod
     def describe(*, check: CheckResult) -> str:
@@ -598,6 +635,7 @@ class ChecksSection(ReviewStateSection):
         return f"{check.name}: {check.outcome}"
 
 
+@dataclass(frozen=True, kw_only=True)
 class UnresolvedThreadsSection(ReviewStateSection):
     """
     The pull request's review threads nobody resolved.
@@ -624,6 +662,7 @@ class UnresolvedThreadsSection(ReviewStateSection):
         return f"{thread.location}: {thread.comments[0].body}"
 
 
+@dataclass(frozen=True, kw_only=True)
 class ConflictsSection(OpenPullRequestSection):
     """
     The paths the pull request conflicts in with its base.
@@ -655,6 +694,7 @@ class ConflictsSection(OpenPullRequestSection):
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class TrackingIssueMentionsSection(LiveStateSection):
     """
     The plan's tracking-issue comments that name the item, newest first.
@@ -721,6 +761,7 @@ class TrackingIssueMentionsSection(LiveStateSection):
         return f"{posted_on} {comment.author_login}: {comment.body}"
 
 
+@dataclass(frozen=True, kw_only=True)
 class UpstreamSection(LiveStateSection):
     """
     The fork's upstream pull request, of which nothing is ever read directly.

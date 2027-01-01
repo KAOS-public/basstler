@@ -23,6 +23,7 @@ class QueryVariable(StrEnum):
     NUMBER = "number"
     THREAD_CURSOR = "threadCursor"
     REVIEW_CURSOR = "reviewCursor"
+    CHECK_CURSOR = "checkCursor"
     PULL_REQUEST_CURSOR = "pullRequestCursor"
 
 

@@ -31,11 +31,12 @@ family = "basstler"
 dependencies = [
     "cyclopts>=5.3",
     "jinja2>=3",
-    "krrood-core>=26.11",
+    "krrood-core>=26.12",
     "markdown>=3.4.1",
     "nh3>=0.2.3",
     "pydantic>=2.12",
     "rustworkx>=0.15",
+    "tqdm>=4.66",
 ]
 
 [tool.hatch.build.targets.wheel]
@@ -54,7 +55,6 @@ paths = [
     "packages",
     "plugin/hooks",
 ]
-git = true
 
 # What this distribution's tests need besides itself.
 [dependency-groups]

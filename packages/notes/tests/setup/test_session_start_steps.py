@@ -11,6 +11,9 @@ from pathlib import Path
 import pytest
 
 from basstler.git.commands import GitCommandRunner
+from basstler.git_configuration import GitConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.release_version import ReleaseVersion
 from basstler.locations import BasstlerVariable, ClaudeCodeVariable
 from basstler.package_map import Distribution
@@ -55,11 +58,23 @@ def plugin_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     published = tmp_path / "published"
     published.mkdir()
     releases = GitCommandRunner(working_directory=published)
-    releases.run("init", "--quiet")
-    releases.run("config", "user.name", "Test Author")
-    releases.run("config", "user.email", "author@example.com")
-    releases.run("commit", "--quiet", "--allow-empty", "-m", "Release")
-    releases.run("tag", RUNNING.tag)
+    releases.run(GitSubcommand.INITIALIZE, GitOption.QUIET)
+    releases.run(
+        GitSubcommand.CONFIGURATION, GitConfigurationKey.USER_NAME, "Test Author"
+    )
+    releases.run(
+        GitSubcommand.CONFIGURATION,
+        GitConfigurationKey.USER_EMAIL,
+        "author@example.com",
+    )
+    releases.run(
+        GitSubcommand.COMMIT,
+        GitOption.QUIET,
+        GitOption.ALLOW_EMPTY,
+        GitOption.MESSAGE,
+        "Release",
+    )
+    releases.run(GitSubcommand.TAG, RUNNING.tag)
     monkeypatch.delenv(ClaudeCodeVariable.REMOTE, raising=False)
     monkeypatch.setenv(BasstlerVariable.PLUGIN_ROOT, str(directory))
     monkeypatch.setenv(SetupBasstlerVariable.HOME, str(tmp_path / "home"))
@@ -106,7 +121,9 @@ def test_names_a_newer_release_of_the_configured_repository(
     """
     The repository the plugin is installed from is the one asked for its releases.
     """
-    GitCommandRunner(working_directory=tmp_path / "published").run("tag", NEWER.tag)
+    GitCommandRunner(working_directory=tmp_path / "published").run(
+        GitSubcommand.TAG, NEWER.tag
+    )
 
     report = PluginUpdatesReport().run(project_root=tmp_path)
 
@@ -214,6 +231,49 @@ def test_a_finding_quoting_a_service_does_not_break_the_verdict_s_layout(
     report = SetupVerdict().run(project_root=tmp_path)
 
     assert report.details == (StepReport.printable(text=finding.summary_line),)
+
+
+@pytest.fixture
+def inspected(monkeypatch: pytest.MonkeyPatch) -> list[SetupInspection]:
+    """
+    :return: The inspections asked for their findings, each of which finds nothing.
+    """
+    inspected: list[SetupInspection] = []
+
+    def find_nothing(inspection: SetupInspection) -> tuple[SetupFinding, ...]:
+        """
+        :param inspection: The inspection asked, which is noted.
+        :return: No finding.
+        """
+        inspected.append(inspection)
+        return ()
+
+    monkeypatch.setattr(SetupInspection, "findings", find_nothing)
+    return inspected
+
+
+def test_the_verdict_takes_the_notes_as_the_session_start_fetched_them(
+    tmp_path: Path, plugin_root: Path, inspected: list[SetupInspection]
+):
+    """
+    No remote is asked for them a second time.
+    """
+    SetupVerdict().run(project_root=tmp_path)
+
+    (inspection,) = inspected
+    assert inspection.clone.has_fetched_notes
+
+
+def test_the_verdict_s_checks_have_a_time_limit(
+    tmp_path: Path, plugin_root: Path, inspected: list[SetupInspection]
+):
+    """
+    The session waits for them, unlike for the ones somebody runs themselves.
+    """
+    SetupVerdict(time_limit_seconds=3.0).run(project_root=tmp_path)
+
+    (inspection,) = inspected
+    assert inspection.time_limit_seconds == 3.0
 
 
 def test_the_verdict_is_waited_for_past_the_deadline(

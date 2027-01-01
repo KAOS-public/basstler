@@ -6,19 +6,29 @@ working every item, and saved onto another personal-notes branch.
 
 from __future__ import annotations
 
+import shlex
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cached_property
 from pathlib import Path, PurePosixPath
 
 import rustworkx
 
+from basstler.bash import LocatedProgram
 from basstler.class_property import classproperty
+from basstler.credential_redaction import CredentialRedaction
+from basstler.git_option import GitOption
 from basstler.git.commands import GitCommandRunner
+from basstler.git.commit import GitCommit
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
 from basstler.plan.locations import PlanProjectLocation, PlanHandoverLocation
-from basstler.personal_notes.branch import NotesBranchWriter, NotesFileChanges
+from basstler.personal_notes.branch import (
+    NotesBranchWriter,
+    NotesEditSequence,
+    NotesFileChanges,
+)
 from basstler.locations import FileSuffix
 from basstler.plan.dependencies import (
     DependencyReference,
@@ -128,15 +138,10 @@ class HandoverPlan:
                     if reference.plan_id in left_out_plans
                     for plan in [left_out_plans[reference.plan_id]]
                 }
-            ).content
+            )
             for item in self.manifest.items
         ]
-        return HandoverPlan(
-            manifest=PlanManifest(
-                content={**self.manifest.content, ManifestKey.ITEMS.key: items}
-            ),
-            roadmap_text=self.roadmap_text,
-        )
+        return replace(self, manifest=self.manifest.set_items(items=items))
 
     def without_sessions(self) -> HandoverPlan:
         """
@@ -144,34 +149,17 @@ class HandoverPlan:
             a session can open it.
         """
         items = [
-            {
-                key: value
-                for key, value in item.content.items()
-                if key != ManifestKey.SESSION.key
-            }
-            for item in self.manifest.items
+            item.remove_field(key=ManifestKey.SESSION) for item in self.manifest.items
         ]
-        return HandoverPlan(
-            manifest=PlanManifest(
-                content={**self.manifest.content, ManifestKey.ITEMS.key: items}
-            ),
-            roadmap_text=self.roadmap_text,
-        )
+        return replace(self, manifest=self.manifest.set_items(items=items))
 
     def without_handover_record(self) -> HandoverPlan:
         """
         :return: This plan without its :class:`HandoverRecord`, which marks only the
             sender's copy.
         """
-        return HandoverPlan(
-            manifest=PlanManifest(
-                content={
-                    key: value
-                    for key, value in self.manifest.content.items()
-                    if key != ManifestKey.HANDED_OVER.key
-                }
-            ),
-            roadmap_text=self.roadmap_text,
+        return replace(
+            self, manifest=self.manifest.remove_field(key=ManifestKey.HANDED_OVER)
         )
 
     def moved_to_repository(self, *, repository: Repository) -> HandoverPlan:
@@ -185,31 +173,20 @@ class HandoverPlan:
         if repository == self.manifest.default_repository:
             return self
         items = [
-            {
-                **item.content,
-                ManifestKey.REPOSITORY.key: self.manifest.repository_of(
-                    item=item
-                ).full_name,
-            }
+            item.set_field(
+                key=ManifestKey.REPOSITORY,
+                value=self.manifest.repository_of(item=item).full_name,
+            )
             if item.branch or item.pull_request_number is not None
-            else item.content
+            else item
             for item in self.manifest.items
         ]
-        content = {
-            key: value
-            for key, value in self.manifest.content.items()
-            if key != ManifestKey.TRACKING_ISSUE.key
-        }
-        return HandoverPlan(
-            manifest=PlanManifest(
-                content={
-                    **content,
-                    ManifestKey.DEFAULT_REPOSITORY.key: repository.full_name,
-                    ManifestKey.ITEMS.key: items,
-                }
-            ),
-            roadmap_text=self.roadmap_text,
+        manifest = (
+            self.manifest.remove_field(key=ManifestKey.TRACKING_ISSUE)
+            .set_field(key=ManifestKey.DEFAULT_REPOSITORY, value=repository.full_name)
+            .set_items(items=items)
         )
+        return replace(self, manifest=manifest)
 
     def record_pull_requests(self, *, numbers: Mapping[str, int]) -> HandoverPlan:
         """
@@ -218,24 +195,14 @@ class HandoverPlan:
         :return: This plan with each of those items naming its pull request there.
         """
         items = [
-            {
-                **{
-                    key: value
-                    for key, value in item.content.items()
-                    if key != ManifestKey.REPOSITORY.key
-                },
-                ManifestKey.PULL_REQUEST_NUMBER.key: numbers[item.identifier],
-            }
+            item.remove_field(key=ManifestKey.REPOSITORY).set_field(
+                key=ManifestKey.PULL_REQUEST_NUMBER, value=numbers[item.identifier]
+            )
             if item.identifier in numbers
-            else item.content
+            else item
             for item in self.manifest.items
         ]
-        return HandoverPlan(
-            manifest=PlanManifest(
-                content={**self.manifest.content, ManifestKey.ITEMS.key: items}
-            ),
-            roadmap_text=self.roadmap_text,
-        )
+        return replace(self, manifest=self.manifest.set_items(items=items))
 
     @property
     def anchor(self) -> str:
@@ -269,6 +236,57 @@ class HandoverPlan:
         """
         reference = DependencyReference.from_text(text=reference_text)
         return f"{reference.plan_id or self.identifier}--{reference.item_identifier}"
+
+
+# %% plans removed from the notes branch
+
+
+@dataclass(frozen=True, kw_only=True)
+class RemovedPlans:
+    """
+    Plans removed from a notes branch, whose history still holds them.
+    """
+
+    last_commit: GitCommit
+    """
+    The last commit of the notes branch read with them on it.
+    """
+
+    paths: tuple[PurePosixPath, ...]
+    """
+    What was removed, relative to the notes branch's root.
+    """
+
+    without_handover_record: tuple[str, ...]
+    """
+    The ids of those the notes branch recorded no handover of.
+    """
+
+    repository_address: str
+    """
+    An address git can clone the repository holding the notes branch from.
+    """
+
+    branch_name: str
+    """
+    The notes branch's name.
+    """
+
+    @property
+    def restoring_command(self) -> str:
+        """
+        The command that brings them back, run in the top directory of a clone that has
+        the notes branch checked out.
+        """
+        return shlex.join(
+            [
+                LocatedProgram.GIT,
+                GitSubcommand.CHECKOUT,
+                str(self.last_commit),
+                GitOption.END_OF_OPTIONS,
+                *(path.as_posix() for path in self.paths),
+            ]
+        )
 
 
 # %% the handover
@@ -414,7 +432,8 @@ class PlanHandover:
                 continue
             progress_notes[branch] = (
                 checkout.run_git(
-                    "show", FetchedBranchReference.PERSONAL_NOTES.file_at(path=path)
+                    GitSubcommand.SHOW,
+                    FetchedBranchReference.PERSONAL_NOTES.file_at(path=path),
                 )
                 + "\n"
             )
@@ -492,14 +511,26 @@ class PlanHandover:
     def from_directory(cls, *, directory: Path) -> PlanHandover:
         """
         :param directory: A directory :meth:`write` wrote.
-        :return: The handover it holds.
+        :return: The handover it holds, whatever other files lie in the directory.
         """
+        any_plan = PlanHandoverLocation.PLANS / "*"
+        # No part of a branch's name begins with a dot, so no progress note's does.
+        any_branch = "**/[!.]*"
+        paths_of_a_handover = (
+            PlanHandoverLocation.GUIDE,
+            any_plan / PlanDocument.MANIFEST,
+            any_plan / PlanDocument.ROADMAP,
+            PlanHandoverLocation.PULL_REQUEST_PROGRESS
+            / cls.progress_note_path(branch=any_branch),
+            PlanHandoverLocation.REPOSITORY_RULES,
+        )
         return cls.from_files(
             files={
                 PurePosixPath(path.relative_to(directory).as_posix()): TextFile(
                     path=path
                 ).read()
-                for path in directory.rglob("*")
+                for pattern in paths_of_a_handover
+                for path in directory.glob(pattern.as_posix())
                 if path.is_file()
             }
         )
@@ -540,7 +571,11 @@ class PlanHandover:
                 in held_plans
             ):
                 raise PlanAlreadyTrackedError(plan_identifier=plan.identifier)
-        read_at = checkout.run_git("rev-parse", FetchedBranchReference.PERSONAL_NOTES)
+        read_at = GitCommit(
+            object_hash=checkout.run_git(
+                GitSubcommand.REVISION_PARSE, FetchedBranchReference.PERSONAL_NOTES
+            )
+        )
         checkout_repository = Repository.from_configured_remote(
             git=GitCommandRunner(working_directory=project_root)
         )
@@ -552,17 +587,20 @@ class PlanHandover:
                 project_root=project_root,
             )
         store = RepositoryRulesStore.from_project_root(project_root=project_root)
-        changes = {
-            PurePosixPath(PlanProjectLocation.PULL_REQUEST_PROGRESS)
-            / self.progress_note_path(branch=branch): note
-            for branch, note in self.progress_notes.items()
-        }
-        if self.repository_rules.rules:
-            changes[store.document_path] = (
-                store.read().add_rules(rules=self.repository_rules).render()
-            )
+        progress = NotesFileChanges(
+            changes={
+                PurePosixPath(PlanProjectLocation.PULL_REQUEST_PROGRESS)
+                / self.progress_note_path(branch=branch): note
+                for branch, note in self.progress_notes.items()
+            }
+        )
+        rules = store.edit(
+            change=lambda rules: rules.add_rules(rules=self.repository_rules)
+        )
         NotesBranchWriter(branch=store.branch).write(
-            edit=NotesFileChanges(changes=changes),
+            edit=NotesEditSequence(
+                edits=(progress, rules) if self.repository_rules.rules else (progress,)
+            ),
             message="Import the progress notes and rules of handed-over plans "
             f"{', '.join(plan.identifier for plan in self.plans)}",
         )
@@ -584,31 +622,35 @@ class PlanHandover:
             )
             manifest = PlanManifest.from_yaml(text=documents.manifest_text)
             documents.save(
-                manifest_text=PlanManifest(
-                    content={
-                        **manifest.content,
-                        ManifestKey.HANDED_OVER.key: record.manifest_entry,
-                    }
+                manifest_text=manifest.set_field(
+                    key=ManifestKey.HANDED_OVER, value=record.manifest_entry
                 ).text,
                 roadmap_text=documents.roadmap_text,
                 project_root=project_root,
             )
 
-    def remove_from_notes_branch(self, *, project_root: Path) -> None:
+    def remove_from_notes_branch(self, *, project_root: Path) -> RemovedPlans:
         """
         Remove every plan and its items' progress notes from the notes branch.
 
         :param project_root: The repository whose notes branch holds the plans.
         :raises PlanStillNamedError: If a plan staying on the notes branch depends on an
             item of one of them; nothing is removed.
+        :return: What was removed, and the commit that still holds it.
         """
         checkout = ProjectCheckout(project_root=project_root)
         checkout.fetch_notes_branch()
+        last_commit = GitCommit(
+            object_hash=checkout.run_git(
+                GitSubcommand.REVISION_PARSE, FetchedBranchReference.PERSONAL_NOTES
+            )
+        )
         removed = {plan.identifier for plan in self.plans}
         staying = [
             PlanManifest.from_yaml(
                 text=checkout.run_git(
-                    "show", FetchedBranchReference.PERSONAL_NOTES.file_at(path=path)
+                    GitSubcommand.SHOW,
+                    FetchedBranchReference.PERSONAL_NOTES.file_at(path=path),
                 )
             )
             for path in checkout.notes_branch_paths(directory=ProjectLocation.PLANS)
@@ -646,13 +688,33 @@ class PlanHandover:
                 for branch in self.progress_notes
             }
         )
-        NotesBranchWriter(
-            branch=RepositoryRulesStore.from_project_root(
-                project_root=project_root
-            ).branch
-        ).write(
+        branch = RepositoryRulesStore.from_project_root(
+            project_root=project_root
+        ).branch
+        NotesBranchWriter(branch=branch).write(
             edit=NotesFileChanges(changes=changes),
             message=f"Remove handed-over plans {', '.join(sorted(removed))}",
+        )
+        return RemovedPlans(
+            last_commit=last_commit,
+            paths=tuple(changes),
+            without_handover_record=tuple(
+                plan.identifier
+                for plan in self.plans
+                for path in [
+                    PlanDocument.MANIFEST.path_within_notes_branch(
+                        plan_identifier=plan.identifier
+                    )
+                ]
+                if ManifestKey.HANDED_OVER.key
+                not in PlanManifest.from_yaml(
+                    text=checkout.run_git(GitSubcommand.SHOW, f"{last_commit}:{path}")
+                ).content
+            ),
+            repository_address=CredentialRedaction.from_environment().redacted_command(
+                command=branch.git.remote_address(remote=branch.serving_remote())
+            ),
+            branch_name=branch.location.branch,
         )
 
 

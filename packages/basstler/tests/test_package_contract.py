@@ -22,6 +22,7 @@ from pathlib import Path
 
 import pytest
 
+from basstler.git_reference import ReferenceNamespace
 from basstler.github.basstler_project import BasstlerWorkflowInput
 from basstler.bash import Bash
 from basstler.class_property import classproperty
@@ -66,7 +67,11 @@ from basstler_testing.constants.patterns import DocumentGroup
 from basstler_testing.plugin_manifest import PluginManifestKey
 from basstler_testing.project_declaration import HatchVersionSource, ProjectDeclaration
 from basstler_testing.scratch_repository import ScratchRepository
-from basstler_testing.script_runner import ScriptRunner, configuration_value
+from basstler_testing.script_runner import (
+    ScriptRunner,
+    configuration_value,
+    empty_repository,
+)
 
 WORKFLOWS_DIRECTORY = RepositoryLocation.WORKFLOWS
 """
@@ -117,10 +122,11 @@ def run_as_a_caller(*arguments: str) -> subprocess.CompletedProcess[str]:
     :param arguments: Arguments to the interpreter, e.g. ``("-c", "import basstler")``.
     :return: The completed process, with output captured as text.
     """
-    return ConfiguredInterpreterRunner(
-        project_root=RepositoryLocation.ROOT.value,
-        removed_variable_prefixes=(PythonVariable.IMPORT_PATH,),
-    ).run(*arguments)
+    with empty_repository() as project_root:
+        return ConfiguredInterpreterRunner(
+            project_root=project_root,
+            removed_variable_prefixes=(PythonVariable.IMPORT_PATH,),
+        ).run(*arguments)
 
 
 class ContractGroup(StrEnum):
@@ -486,19 +492,6 @@ def test_the_plugin_carries_no_python_module():
     assert remaining_module_paths == []
 
 
-def test_no_module_sits_directly_in_the_source_tree():
-    """
-    The package's modules live under ``src/``, and nothing beside ``pyproject.toml`` is
-    one: a module added there would never be imported.
-    """
-    stray_module_paths = sorted(
-        str(path.relative_to(RepositoryLocation.ROOT.value))
-        for path in PackageLocation.SOURCE_TREE.value.glob("*.py")
-    )
-
-    assert stray_module_paths == []
-
-
 # %% the shell's copies of what the package states
 
 
@@ -559,7 +552,7 @@ def test_the_shell_keeps_progress_notes_where_the_package_reads_them():
     "argument",
     [
         f"{FetchedBranchReference.PERSONAL_NOTES}:{SiteProjectLocation.PLAN_HUB.as_posix()}",
-        f"+refs/heads/{PersonalNotesSetting.BRANCH.default}:"
+        f"+{ReferenceNamespace.BRANCHES}/{PersonalNotesSetting.BRANCH.default}:"
         f"{FetchedBranchReference.PERSONAL_NOTES}",
     ],
 )
@@ -587,12 +580,12 @@ def variables_the_configuration_defines() -> frozenset[str]:
         carrying nothing but a search path, so an inherited variable cannot pass for one
         the configuration defines.
     """
-    return frozenset(
-        subprocess.run(
+    with empty_repository() as project_root:
+        defined = subprocess.run(
             Bash.locate(environment=os.environ).command(
                 "-c", 'source "$0" && compgen -v', SHELL_CONFIGURATION
             ),
-            cwd=RepositoryLocation.ROOT.value,
+            cwd=project_root,
             capture_output=True,
             encoding="utf-8",
             check=True,
@@ -601,8 +594,8 @@ def variables_the_configuration_defines() -> frozenset[str]:
                     SearchPathVariable.EXECUTABLE_SEARCH_PATH
                 ]
             },
-        ).stdout.split()
-    )
+        )
+    return frozenset(defined.stdout.split())
 
 
 def test_every_variable_a_skill_document_names_is_defined():

@@ -8,9 +8,11 @@ from __future__ import annotations
 import json
 import os
 import subprocess
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from dataclasses import dataclass
 from typing import Any
+
+from krrood.patterns.interface import Interface
 
 from basstler.github.constants import GitHubExecutable
 from basstler.github.graphql import GraphQLRequest, GraphQLResponse
@@ -24,7 +26,7 @@ from basstler.upstream_reviews.exceptions import (
 # %% client
 
 
-class JobOutputReader(ABC):
+class JobOutputReader(Interface):
     """
     Reads what one Actions job left behind: its log, and the lines its check run
     flagged.
@@ -48,7 +50,7 @@ class JobOutputReader(ABC):
         self, *, repository: Repository, job_identifier: int
     ) -> list[CheckRunAnnotation] | None:
         """
-        Read the lines a job's check run flagged.
+        Read the first page of the lines a job's check run flagged.
 
         :param repository: The repository the job ran in.
         :param job_identifier: The job, whose number is its check run's.
@@ -56,7 +58,7 @@ class JobOutputReader(ABC):
         """
 
 
-class GraphQLClient(ABC):
+class GraphQLClient(Interface):
     """
     Sends a GraphQL document to GitHub and returns its ``data`` data.
     """

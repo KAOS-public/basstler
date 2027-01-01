@@ -1,0 +1,8 @@
+from json import *
+
+
+def loads():
+    return 1
+
+
+print(loads)

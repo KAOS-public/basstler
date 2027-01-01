@@ -20,14 +20,17 @@ import pytest
 
 import basstler.playbook.session_start
 from basstler.environment import PythonVariable, UserDirectoryVariable
-from basstler.git.commands import GitCommandRunner
+from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.git.remote import Remote
 from basstler.git.remote_branch import RemoteBranch
+from basstler.git.revision import UnresolvedRevision
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.github.release_version import ReleaseVersion
 from basstler.github.repository import Repository
 from basstler.locations import ClaudeCodeVariable, ProjectLocation
+from basstler.personal_notes.fetched_notes import NotesFetch
 from basstler.package_map import Distribution
-from basstler.plan_site import local_commands, session_start_steps
+from basstler.plan_site import local_commands
 from basstler.plan_site.build_start import SiteAccess
 from basstler.plan_site.locations import SiteProjectLocation
 from basstler.plan_site.contribution import HubContribution
@@ -37,6 +40,7 @@ from basstler.plan_site.session_start_steps import (
     LocalServiceUpdate,
     MergeWorkflowCleanup,
     SiteAccessCheck,
+    SiteRepositoryStep,
     SiteWorkflowUpdate,
 )
 from basstler.plan_site.site_repository import SiteRepository
@@ -58,9 +62,13 @@ from basstler_testing.constants.paths import PlaybookSnippet
 from basstler_testing.constants.stack import RemoteName
 from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
 from basstler_testing.fork_checkout import ForkCheckout
+from basstler_testing.lost_git_object import lose_file
+from basstler_testing.scratch_repository import ScratchRepository
 from basstler_testing.installed_release import write_installed_release
 
-from .marked_deadline import PATIENCE_SECONDS, DeadlineOnceMarked, wait_until
+from basstler_testing.waiting import PATIENCE_SECONDS, wait_until
+
+from .marked_deadline import DeadlineOnceMarked
 from .site_answering_client import SiteAnsweringClient
 
 SESSION_RELEASE = ReleaseVersion(major=4, minor=8, patch=0)
@@ -268,12 +276,14 @@ class HeldMove:
 
     def finish(self) -> list[str]:
         """
-        Let the move go on, and wait for its last call.
+        Let the move go on, and wait for its last call and the end of the session start.
 
         :return: Every call the service's controller was given.
         """
         self.let_go.touch()
         wait_until(lambda: SystemctlWord.RESTART in calls_in(self.controller_log)[-1])
+        # A last call that is held is logged before it goes on.
+        self.session_start.wait(timeout=PATIENCE_SECONDS)
         return calls_in(self.controller_log)
 
 
@@ -358,6 +368,27 @@ def test_a_move_survives_the_session_start_that_began_it(
     assert move.session_start.wait() == -signal.SIGKILL
     assert move.finish() == starting_calls(service_kind)
     assert service_kind.installed_for_current_user().release == SESSION_RELEASE
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_a_finished_move_leaves_nothing_running(
+    service_kind: type[UserService], systemctl_log: Path, let_go: Path, tmp_path: Path
+):
+    """
+    A call still waiting would wait for good, as the file that lets it go on is removed
+    with the test's directory.
+    """
+    write_service(service_kind, OLDER_RELEASE)
+    move = HeldMove.begin(
+        project_root=tmp_path,
+        controller_log=systemctl_log,
+        let_go=let_go,
+        held_call=SystemctlWord.RESTART,
+    )
+
+    move.finish()
+
+    assert move.session_start.poll() == 0
 
 
 # %% a session that starts while another one moves the service
@@ -463,7 +494,11 @@ def site_recording_clone(
         },
         message="List the plan site",
     )
-    git.run("update-ref", FetchedBranchReference.PERSONAL_NOTES.value, notes)
+    git.run(
+        GitSubcommand.UPDATE_REFERENCE,
+        FetchedBranchReference.PERSONAL_NOTES.value,
+        str(notes),
+    )
     return project_root
 
 
@@ -497,20 +532,59 @@ def test_a_session_that_can_read_the_site_repository_is_told_nothing(
 
 
 def test_nothing_is_asked_of_a_remote_where_the_notes_list_no_plan_site(
-    fork_checkout: ForkCheckout, monkeypatch: pytest.MonkeyPatch
+    notes_repository: ScratchRepository, git_calls: list[tuple[str, ...]]
 ):
     """
     Most repositories have no plan site, and wait for none.
     """
-    monkeypatch.setattr(
-        session_start_steps, "recorded_site", lambda: pytest.fail("a remote was asked")
-    )
+    project_root = notes_repository.project_root
+    NotesFetch(project_root=project_root, is_already_made=False).read()
+    git_calls.clear()
+    client = SiteAnsweringClient(refusal=HTTPStatus.FORBIDDEN)
+
     for step in (
-        SiteAccessCheck(client=SiteAnsweringClient(refusal=HTTPStatus.FORBIDDEN)),
+        SiteAccessCheck(client=client),
         SiteWorkflowUpdate(),
         MergeWorkflowCleanup(),
     ):
-        assert step.run(project_root=fork_checkout.project_root) is None
+        assert step.run(project_root=project_root) is None
+
+    assert client.reads == []
+    assert {call[0] for call in git_calls}.isdisjoint(
+        {RemoteSubcommand.FETCH, RemoteSubcommand.LIST_REMOTE}
+    )
+
+
+def test_the_recorded_site_is_read_from_the_notes_already_fetched(
+    site_recording_clone: Path, git_calls: list[tuple[str, ...]]
+):
+    """
+    However many steps need it, the notes' remote is not asked again.
+    """
+    for _ in range(2):
+        assert SiteRepositoryStep.read_site(project_root=site_recording_clone) == SITE
+
+    assert {call[0] for call in git_calls}.isdisjoint(
+        {RemoteSubcommand.FETCH, RemoteSubcommand.LIST_REMOTE}
+    )
+
+
+def test_a_hub_file_the_clone_lost_is_not_said_to_be_missing(
+    site_recording_clone: Path,
+):
+    """
+    The step's row then says why the site was not checked.
+    """
+    lose_file(
+        git=GitCommandRunner(working_directory=site_recording_clone),
+        revision=UnresolvedRevision(expression=FetchedBranchReference.PERSONAL_NOTES),
+        path=SiteProjectLocation.PLAN_HUB,
+    )
+
+    with pytest.raises(GitCommandFailed):
+        SiteAccessCheck(client=SiteAnsweringClient()).run(
+            project_root=site_recording_clone
+        )
 
 
 def test_a_site_workflow_not_read_in_time_is_said_with_how_to_check_it_by_hand(

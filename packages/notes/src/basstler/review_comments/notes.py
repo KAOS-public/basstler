@@ -14,16 +14,15 @@ from typing import Any
 from basstler.git.commands import GitCommandRunner
 from basstler.github.client import GitHubAttemptReader
 from basstler.github.repository import HasRepository, Repository
-from basstler.github.repository_visibility import RepositoryVisibility
 from basstler.personal_notes.access import NotesRepositoryAccess
+from basstler.git.personal_notes import PersonalNotesBranch, PersonalNotesLocation
 from basstler.personal_notes.branch import (
     NotesBranchWriter,
     NotesEdit,
     NotesFileChanges,
     NotesWriteOutcome,
-    PersonalNotesBranch,
-    PersonalNotesLocation,
 )
+from basstler.personal_notes.privacy import NotesPrivacy
 from basstler.review_comments.exceptions import (
     CheckoutRepositoryUnknownError,
     CommentsOutsideTheirNotesError,
@@ -31,7 +30,6 @@ from basstler.review_comments.exceptions import (
 )
 from basstler.review_comments.locations import ReviewCommentLocation
 from basstler.review_comments.records import CollectionMark, PullRequestReviewRecord
-from basstler.shell_configuration import FetchedBranchReference
 
 # %% one write
 
@@ -39,13 +37,13 @@ from basstler.shell_configuration import FetchedBranchReference
 @dataclass(frozen=True, kw_only=True)
 class ReviewCommentWrite(NotesEdit):
     """
-    New records of pull requests' review threads, and the time of a collection, written
+    New records of what was said on pull requests, and the time of a collection, written
     to the notes branch in one commit.
     """
 
     records: tuple[PullRequestReviewRecord, ...] = ()
     """
-    The pull requests whose saved threads are replaced.
+    The pull requests whose saved records are replaced.
     """
 
     collected_at: datetime | None = None
@@ -88,19 +86,9 @@ class ReviewCommentWrite(NotesEdit):
 
 
 @dataclass(frozen=True, kw_only=True)
-class PrivateCommentGuard:
+class PrivateCommentGuard(NotesPrivacy):
     """
-    Which repositories' comments a notes repository may keep.
-    """
-
-    notes_repository: Repository
-    """
-    The repository whose personal-notes branch would keep the comments.
-    """
-
-    github: GitHubAttemptReader
-    """
-    Reads who can read either repository.
+    Refuses the comments a notes repository may not keep.
     """
 
     def ensure_may_keep(self, *, repository: Repository) -> None:
@@ -109,17 +97,7 @@ class PrivateCommentGuard:
         :raises PrivateCommentsInPublicNotesError: If the notes live in another
             repository that may be public while *repository* may be private.
         """
-        if (
-            repository != self.notes_repository
-            and RepositoryVisibility.read_from(
-                github=self.github, repository=repository
-            )
-            is not RepositoryVisibility.PUBLIC
-            and RepositoryVisibility.read_from(
-                github=self.github, repository=self.notes_repository
-            )
-            is not RepositoryVisibility.PRIVATE
-        ):
+        if not self.may_keep(repository=repository):
             raise PrivateCommentsInPublicNotesError(
                 repository=repository, notes_repository=self.notes_repository
             )
@@ -209,7 +187,7 @@ class ReviewCommentNotes(HasRepository):
         :return: Its record on the branch as last fetched, ``None`` when it has none.
         """
         text = self.branch.git.file_at(
-            commit=FetchedBranchReference.PERSONAL_NOTES,
+            revision=self.branch.fetched_revision,
             path=ReviewCommentLocation.pull_request_record(number=number),
         )
         if text is None:
@@ -222,7 +200,7 @@ class ReviewCommentNotes(HasRepository):
             fetched says, ``None`` when none has.
         """
         text = self.branch.git.file_at(
-            commit=FetchedBranchReference.PERSONAL_NOTES,
+            revision=self.branch.fetched_revision,
             path=ReviewCommentLocation.COLLECTION,
         )
         if text is None:

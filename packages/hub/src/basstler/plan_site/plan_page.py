@@ -14,7 +14,7 @@ from basstler.github.repository import GitHubAddress, Repository
 from basstler.plan_site.locations import SiteTemplate
 from basstler.plan.dependencies import DependencyResolver, PlanDirectory
 from basstler.plan.model import ItemStatus
-from basstler.plan.model_scale import ModelScale
+from basstler.plan.model_scale import ModelChoiceScale, ModelScale
 from basstler.plan.repository_rules import RepositoryRules
 from basstler.plan.structure import Item, Plan
 from basstler.plan_site.published_plan_pages import HasPublishedPlanPages
@@ -25,6 +25,7 @@ from basstler.plan_site.item_records import PlanItemRecords
 from basstler.plan_site.plan_overview import NextSteps, PlanOverview
 from basstler.plan_site.plan_page_header import PlanPageHeader
 from basstler.plan_site.plan_page_vocabulary import PlanPageVocabulary
+from basstler.plan_site.site_assets import HasSiteAssets
 from basstler.render_common import TemplatePage, render_markdown_to_html
 
 # %% the rendered page
@@ -67,18 +68,13 @@ class RenderedPlanPage:
 
 
 @dataclass(kw_only=True)
-class PlanPage(HasPublishedPlanPages, TemplatePage):
+class PlanPage(HasPublishedPlanPages, HasSiteAssets, TemplatePage):
     """
     A plan's page on the site: one column per wave, each item a card with its status,
     pull request, CI, assignee and dependency chips, plus the plan's next steps.
 
     In the browser, the page reads every pull request's state from GitHub, shows it
     live, and shows the items no draft holds back any longer as startable.
-    """
-
-    stylesheet_url: str
-    """
-    The address of the site's stylesheet.
     """
 
     api_root: str = GitHubAddress.API
@@ -106,7 +102,7 @@ class PlanPage(HasPublishedPlanPages, TemplatePage):
     The rules every plan of the repository follows.
     """
 
-    model_scale: ModelScale = ModelScale.STANDARD
+    model_scale: ModelChoiceScale = ModelScale.STANDARD
     """
     The scale of the person building the site, whose choice each action button's picker
     preselects.
@@ -166,7 +162,7 @@ class PlanPage(HasPublishedPlanPages, TemplatePage):
             plan_repository=Repository.parse(text=self.plan.default_repository),
         )
         html = self.render_template(
-            stylesheet_url=self.stylesheet_url,
+            site_assets=self.site_assets,
             script_template=SiteTemplate.PLAN_SCRIPT.name,
             copy_command_script_template=SiteTemplate.COPY_COMMAND_SCRIPT.name,
             live_state_script_template=SiteTemplate.LIVE_STATE_SCRIPT.name,
@@ -179,6 +175,7 @@ class PlanPage(HasPublishedPlanPages, TemplatePage):
             drift_items=self.plan.drifted_items,
             ready_to_start=next_steps.ready_to_start,
             blocker_maybe_cleared=next_steps.blocker_maybe_cleared,
+            held_by_blocker=next_steps.held_by_blocker,
             ready_to_review=next_steps.ready_to_review,
             roadmap_html=render_markdown_to_html(self.roadmap_text),
             repository_rules=self.repository_rules.rules,

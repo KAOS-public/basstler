@@ -16,6 +16,7 @@ from pathlib import Path
 from basstler.bash import Bash
 from basstler.class_property import classproperty
 from basstler.exit_codes import SetupCheckExitCode
+from basstler.personal_notes.fetched_notes import FetchedNotes, NotesFetch
 from basstler.setup.locations import SetupPluginLocation
 from basstler.plugin_root import PluginRoot
 from basstler.setup.exceptions import CheckSetupFailedError
@@ -240,6 +241,21 @@ class CheckResult:
     The human-readable explanation printed alongside the status.
     """
 
+    other_repositories: tuple[CheckResult, ...] = ()
+    """
+    What the check found of repositories other than the clone's own, each reported in a
+    :class:`RepositoryCheck` row.
+    """
+
+    @classmethod
+    def from_fields(cls, *, fields: str) -> CheckResult:
+        """
+        :param fields: A status and a detail as :attr:`fields` writes them.
+        :return: The result they say.
+        """
+        status, detail = fields.split(ReportRowField.SEPARATOR)
+        return cls(status=CheckStatus(status), detail=detail)
+
     @property
     def fields(self) -> str:
         """
@@ -343,7 +359,7 @@ class SetupReport:
 
 class CheckSetupOption(StrEnum):
     """
-    The check-setup.sh flags a gate passes.
+    The flags of check-setup.sh and of ``basstler setup check``.
     """
 
     ONLY = "--only"
@@ -372,6 +388,32 @@ class InspectedClone:
     """
     The plugin the session runs.
     """
+
+    requires_upstream: bool = False
+    """
+    Whether the clone needs setup where nothing names an upstream.
+    """
+
+    has_fetched_notes: bool = False
+    """
+    Whether the clone fetched its notes just before, as a session start does.
+    """
+
+    notes_remote: str | None = None
+    """
+    The remote its notes are kept on, ``None`` for the one its configuration names.
+    """
+
+    def fetched_notes(self) -> FetchedNotes:
+        """
+        :return: The clone's notes branch, fetched at most once in this process.
+        :raises GitCommandFailed: If a remote that may have the branch cannot be read.
+        """
+        return NotesFetch(
+            project_root=self.project_root,
+            is_already_made=self.has_fetched_notes,
+            remote=self.notes_remote,
+        ).answer()
 
 
 @dataclass(frozen=True, kw_only=True)

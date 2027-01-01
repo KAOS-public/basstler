@@ -11,12 +11,14 @@ from dataclasses import dataclass
 from basstler.class_property import classproperty
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit_range import CommitRange, FileChange
+from basstler.git.revision import UnresolvedRevision
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.pull_request_record import (
     PullRequestField,
 )
 from basstler.github.repository_access import PullRequestReader
 from basstler.stack.model import Stack, StackBranch
-from basstler.git.command_options import GitOption
+from basstler.git_option import GitOption
 
 # %% how much a branch changes
 
@@ -169,7 +171,7 @@ class PromotionContextReader:
             for branch in self.stack.awaiting_promotion_link()
         ]
 
-    def compared_with(self, *, branch: StackBranch) -> str:
+    def compared_with(self, *, branch: StackBranch) -> UnresolvedRevision:
         """
         :param branch: A branch to be promoted.
         :return: The reference its change is measured against.
@@ -189,7 +191,8 @@ class PromotionContextReader:
         compared_with = self.compared_with(branch=branch)
         tip = self.stack.configuration.reference_on_fork(name=branch.name)
         subjects = self.git.run(
-            "log",
+            GitSubcommand.LOG,
+            GitOption.NO_SHOW_SIGNATURE,
             GitOption.NO_MERGES,
             GitOption.REVERSE,
             GitOption.SUBJECT_FORMAT,
@@ -198,12 +201,12 @@ class PromotionContextReader:
         commits = CommitRange(
             git=self.git,
             base_commit=self.git.merge_base(first=compared_with, second=tip),
-            head_commit=tip,
+            head_commit=self.git.commit_at(revision=tip),
         )
         return PromotionContext(
             pull_request_number=number,
             branch=branch.name,
-            compared_with=compared_with,
+            compared_with=str(compared_with),
             title=str(
                 PullRequestField.TITLE.read(record=pull_request, number=number)
                 or branch.name

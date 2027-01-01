@@ -12,7 +12,7 @@ import yaml
 
 from basstler.git.branch import Branch
 from basstler.github.issue import Issue
-from basstler.personal_notes.branch import PersonalNotesLocation
+from basstler.git.personal_notes import PersonalNotesLocation
 from basstler.plan.exceptions import TrackingIssueAlreadyRecordedError
 from basstler.plan.item_bootstrap.exceptions import PlanAddressUnavailableError
 from basstler.plan.model import ManifestKey, PlanDocument, PlanManifest

@@ -5,11 +5,13 @@ A file whose whole text is built by the program, so it is written rather than ed
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from dataclasses import dataclass
 from pathlib import Path
 
 from basstler.text_file import TextFile
 
 
+@dataclass(frozen=True, kw_only=True)
 class GeneratedFile(ABC):
     """
     A file that must hold exactly the text the program builds for it.

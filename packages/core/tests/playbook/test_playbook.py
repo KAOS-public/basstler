@@ -4,11 +4,14 @@ Tests for :mod:`basstler.playbook.playbook` and :mod:`basstler.playbook.contribu
 
 from __future__ import annotations
 
+import shutil
 from importlib.metadata import EntryPoint
+from pathlib import Path
 
 import pytest
 from basstler_testing.constants.paths import PlaybookSnippet
 
+from basstler.locations import WorkspaceLocation
 from basstler.playbook import contribution
 from basstler.playbook.contribution import (
     ContributionEntryPointGroup,
@@ -165,3 +168,72 @@ def test_a_playbook_module_declaring_no_playbook_is_refused():
     """
     with pytest.raises(PlaybookNotDeclared):
         PlaybookFile(project_root=PlaybookSnippet.UNDECLARED).read()
+
+
+# %% the playbook of the project a file belongs to
+
+
+@pytest.fixture
+def repository(tmp_path) -> Path:
+    """
+    :return: A repository in a directory that declares a playbook of its own, with a
+        package in it.
+    """
+    declared = PlaybookFile(project_root=PlaybookSnippet.DECLARED)
+    shutil.copy(declared.path, tmp_path)
+    repository = tmp_path / "repository"
+    (repository / WorkspaceLocation.GIT_DIRECTORY).mkdir(parents=True)
+    (repository / "package").mkdir()
+    return repository
+
+
+def test_a_file_in_a_folder_belongs_to_the_project_above_it(repository):
+    """
+    The playbook at the repository's root is found from a file in any folder below it.
+    """
+    root_playbook = PlaybookFile(project_root=repository)
+    shutil.copy(
+        PlaybookFile(project_root=PlaybookSnippet.DECLARED).path, root_playbook.path
+    )
+
+    assert (
+        PlaybookFile.from_project_file(path=repository / "package" / "module.py")
+        == root_playbook
+    )
+
+
+def test_the_innermost_playbook_above_a_file_is_its_projects(repository):
+    """
+    A project within a repository chooses for itself.
+    """
+    package_playbook = PlaybookFile(project_root=repository / "package")
+    for project_root in (repository, package_playbook.project_root):
+        shutil.copy(
+            PlaybookFile(project_root=PlaybookSnippet.DECLARED).path, project_root
+        )
+
+    assert (
+        PlaybookFile.from_project_file(path=repository / "package" / "module.py")
+        == package_playbook
+    )
+
+
+def test_a_playbook_outside_a_files_repository_is_not_its_projects(repository):
+    """
+    A repository without a playbook runs none it happens to be placed under.
+    """
+    found = PlaybookFile.from_project_file(path=repository / "package" / "module.py")
+
+    assert found == PlaybookFile(project_root=repository)
+    assert not found.is_present
+
+
+def test_a_file_in_no_repository_is_the_current_directorys(tmp_path, monkeypatch):
+    """
+    Without a repository, the project is the one the command is run in.
+    """
+    monkeypatch.chdir(tmp_path)
+
+    assert PlaybookFile.from_project_file(path=tmp_path / "package" / "module.py") == (
+        PlaybookFile(project_root=tmp_path)
+    )

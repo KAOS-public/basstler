@@ -1,0 +1,7 @@
+# Declares an entry point the installed distribution lacks.
+[project]
+name = "basstler"
+
+[project.entry-points."basstler.example_steps"]
+first = "basstler.example:FirstStep"
+second = "basstler.example:SecondStep"

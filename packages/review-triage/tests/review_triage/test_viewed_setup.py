@@ -6,11 +6,15 @@ from __future__ import annotations
 
 import base64
 from http import HTTPStatus
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
 import pytest
+import yaml
 
+from basstler.git.revision import UnresolvedRevision
+from basstler.github.cron_expression import CronExpression
 from basstler.github.actions_secret import ActionsSecret
 from basstler.github.permission_level import PermissionLevel
 from basstler.git.branch import Branch
@@ -40,13 +44,18 @@ from basstler.github.user_steps import (
     SyncFork,
 )
 from basstler.locations import WorkflowLocation
-from basstler.review_triage.exceptions import MarkViewedWorkflowRefused
+from basstler.review_triage.exceptions import (
+    MarkViewedWorkflowRefused,
+)
+from basstler.review_triage.locations import ReviewTriageWorkflowLocation
 from basstler.review_triage.viewed_request import ReviewTriageSecret
 from basstler.review_triage.viewed_setup import (
     MarkViewedSetup,
     ProposalBranch,
     SetupState,
 )
+
+from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import RepositoryLocation
 from basstler_testing.github.path_answering_client import PathAnsweringClient
@@ -95,13 +104,15 @@ class Resource:
     """
 
     WORKFLOW_FILE = FORK.contents_path(
-        file_path=WORKFLOW_FILE_PATH, revision=STAND_IN_DEFAULT_BRANCH.name
+        file_path=WORKFLOW_FILE_PATH,
+        revision=UnresolvedRevision(expression=STAND_IN_DEFAULT_BRANCH.name),
     )
     ACTIONS = FORK.actions_permissions_path
     PROPOSAL_BRANCH = FORK.branch_reference_path(branch=WORKFLOW_PROPOSAL_BRANCH)
     DEFAULT_BRANCH = FORK.branch_reference_path(branch=STAND_IN_DEFAULT_BRANCH)
     PROPOSED_FILE = FORK.contents_path(
-        file_path=WORKFLOW_FILE_PATH, revision=WORKFLOW_PROPOSAL_BRANCH.name
+        file_path=WORKFLOW_FILE_PATH,
+        revision=UnresolvedRevision(expression=WORKFLOW_PROPOSAL_BRANCH.name),
     )
     WORKFLOW = FORK.workflow_resource_path(workflow=WorkflowLocation.MARK_VIEWED)
     SECRET = ReviewTriageSecret.VIEWER_TOKEN.path_on(repository=FORK)
@@ -127,12 +138,25 @@ The blob the installed workflow file holds.
 """
 
 
+def written_workflow(setup: MarkViewedSetup, is_fork: bool = True) -> str:
+    """
+    :param setup: A setup of :data:`FORK`.
+    :param is_fork: Whether that repository is a fork of :data:`UPSTREAM`.
+    :return: The workflow the setup writes there.
+    """
+    return setup.caller_workflow(
+        details=RepositoryDetailsRead(repository=FORK).parse(
+            body=fork_details(is_fork=is_fork)
+        )
+    )
+
+
 def installed_workflow(setup: MarkViewedSetup) -> dict[str, Any]:
     """
     :param setup: The setup whose workflow is installed.
     :return: The contents API's answer for that workflow file.
     """
-    content = base64.encodebytes(setup.caller_workflow.encode()).decode()
+    content = base64.encodebytes(written_workflow(setup).encode()).decode()
     return {"sha": INSTALLED_BLOB, "content": content}
 
 
@@ -280,7 +304,8 @@ def merged_upstream_answers(**overrides: Any) -> PathAnsweringClient:
     client = fork_proposal_answers(**overrides)
     client.answers[
         UPSTREAM.contents_path(
-            file_path=WORKFLOW_FILE_PATH, revision=STAND_IN_DEFAULT_BRANCH.name
+            file_path=WORKFLOW_FILE_PATH,
+            revision=UnresolvedRevision(expression=STAND_IN_DEFAULT_BRANCH.name),
         )
     ] = installed_workflow(MarkViewedSetup(workflow_repository=FORK))
     return client
@@ -325,7 +350,7 @@ def test_a_fork_holding_another_version_gets_it_proposed_not_replaced():
     setup.run(client=client)
     assert [
         (write.branch.name, write.text) for write in sent_of(client, FileWrite)
-    ] == [(WORKFLOW_PROPOSAL_BRANCH.name, setup.caller_workflow)]
+    ] == [(WORKFLOW_PROPOSAL_BRANCH.name, written_workflow(setup))]
 
 
 # %% a repository that is no fork
@@ -448,6 +473,21 @@ def test_a_refused_proposal_leaves_no_file_to_commit_by_hand():
     assert setup.user_steps == []
 
 
+def test_a_workflow_whose_state_cannot_be_read_is_not_reported_as_in_place():
+    """
+    Nothing is left to the user, yet the report does not end as a finished setup's does.
+    """
+    finished = MarkViewedSetup(workflow_repository=FORK)
+    unread = MarkViewedSetup(workflow_repository=FORK)
+    finished_ending = finished.run(client=answers()).split("\n\n")[-1].strip()
+
+    report = unread.run(client=answers(WORKFLOW=None))
+
+    assert unread.user_steps == []
+    assert (finished.is_complete, unread.is_complete) == (True, False)
+    assert finished_ending not in report
+
+
 def test_actions_turned_off_are_turned_on():
     """Actions turned off are turned on."""
     client = answers(ACTIONS={"enabled": False})
@@ -564,14 +604,15 @@ def test_basstler_s_own_caller_is_the_workflow_the_setup_writes():
     """
     Basstler's own repository runs the workflow the setup writes.
     """
-    installed = (RepositoryLocation.ROOT / WorkflowLocation.MARK_VIEWED).read_text(
-        encoding="utf-8"
-    )
-    assert (
-        installed
-        == MarkViewedSetup(
-            workflow_repository=BasstlerProject.repository
-        ).caller_workflow
+    installed = TextFile(
+        path=RepositoryLocation.ROOT / WorkflowLocation.MARK_VIEWED
+    ).read()
+    assert installed == MarkViewedSetup(
+        workflow_repository=BasstlerProject.repository
+    ).caller_workflow(
+        details=RepositoryDetailsRead(repository=BasstlerProject.repository).parse(
+            body=fork_details(is_fork=False)
+        )
     )
 
 
@@ -583,12 +624,90 @@ def test_the_workflow_runs_only_when_started(tmp_path: Path):
     The files are marked when someone asks, never by a pull request event.
     """
     written = tmp_path / WorkflowLocation.MARK_VIEWED.name
-    written.write_text(
-        MarkViewedSetup(workflow_repository=FORK).caller_workflow, encoding="utf-8"
+    TextFile(path=written).write(
+        text=written_workflow(MarkViewedSetup(workflow_repository=FORK))
     )
     assert [trigger.event for trigger in Workflow.at(path=written).triggers] == [
         TriggerEvent.WORKFLOW_DISPATCH
     ]
+
+
+# %% every pull request the token's owner reviews, on a schedule
+
+
+@pytest.fixture
+def reviews_schedule() -> CronExpression:
+    """
+    :return: A time every week.
+    """
+    return CronExpression.parse(text="41 6 * * 1")
+
+
+@pytest.fixture
+def scheduled_setup(reviews_schedule: CronExpression) -> MarkViewedSetup:
+    """
+    :return: A setup that also marks the reviews.
+    """
+    return MarkViewedSetup(workflow_repository=FORK, reviews_schedule=reviews_schedule)
+
+
+def test_the_workflow_also_runs_on_the_schedule_asked_for(
+    scheduled_setup: MarkViewedSetup, reviews_schedule: CronExpression, tmp_path: Path
+):
+    """
+    The schedule is one more event the workflow runs on.
+    """
+    scheduled_caller = written_workflow(scheduled_setup)
+    written = tmp_path / WorkflowLocation.MARK_VIEWED.name
+    TextFile(path=written).write(text=scheduled_caller)
+    assert [trigger.event for trigger in Workflow.at(path=written).triggers] == [
+        TriggerEvent.WORKFLOW_DISPATCH,
+        TriggerEvent.SCHEDULE,
+    ]
+    assert f'- cron: "{reviews_schedule}"' in scheduled_caller
+
+
+@pytest.mark.parametrize(
+    ("named", "is_fork", "marked"),
+    [
+        pytest.param(
+            BasstlerProject.repository,
+            True,
+            BasstlerProject.repository,
+            id="the one named",
+        ),
+        pytest.param(None, True, UPSTREAM, id="a fork's parent"),
+        pytest.param(None, False, FORK, id="the workflow's own"),
+    ],
+)
+def test_a_scheduled_run_marks_the_reviews_where_the_pull_requests_are_opened(
+    scheduled_setup: MarkViewedSetup,
+    named: Repository | None,
+    is_fork: bool,
+    marked: Repository,
+):
+    """
+    A run the schedule starts is given no inputs, so the workflow names the repository.
+    """
+    setup = replace(scheduled_setup, pull_request_repository=named)
+
+    (job,) = yaml.safe_load(written_workflow(setup, is_fork=is_fork))["jobs"].values()
+
+    assert job["with"]["repository"] == (
+        f"${{{{ inputs.repository || '{marked.full_name}' }}}}"
+    )
+
+
+def test_the_reusable_workflow_takes_a_run_naming_no_pull_request():
+    """
+    The pull request is optional, since a scheduled run names none.
+    """
+    path = RepositoryLocation.ROOT / ReviewTriageWorkflowLocation.REUSABLE_MARK_VIEWED
+    # YAML 1.1 reads the bare key "on" as true.
+    triggers = yaml.safe_load(TextFile(path=path).read())[True]
+    pull_request = triggers["workflow_call"]["inputs"]["pull_request"]
+
+    assert (pull_request["required"], pull_request["default"]) == (False, "")
 
 
 # %% one token for several jobs
@@ -721,7 +840,10 @@ def carried_workflow(
     )
     client.answers[proposal.open_pull_requests_path] = [carrying_pull_request(base)]
     client.answers[
-        FORK.contents_path(file_path=WORKFLOW_FILE_PATH, revision=HEAD_COMMIT)
+        FORK.contents_path(
+            file_path=WORKFLOW_FILE_PATH,
+            revision=UnresolvedRevision(expression=HEAD_COMMIT),
+        )
     ] = {
         "sha": INSTALLED_BLOB,
         "content": base64.encodebytes(text.encode()).decode(),
@@ -733,7 +855,7 @@ def test_an_open_pull_request_carrying_the_workflow_is_reported_and_nothing_writ
     """An open pull request carrying the workflow is reported and nothing written."""
     setup = MarkViewedSetup(workflow_repository=FORK)
     client = carried_workflow(
-        setup, STAND_IN_DEFAULT_BRANCH.name, setup.caller_workflow
+        setup, STAND_IN_DEFAULT_BRANCH.name, written_workflow(setup)
     )
     setup.run(client=client)
     assert (client.sent, setup.user_steps[0].browser_steps[0]) == (
@@ -750,10 +872,26 @@ def test_a_pull_request_carrying_another_version_is_not_taken_for_it():
     assert len(sent_of(client, NewPullRequest)) == 1
 
 
+def test_a_pull_request_whose_fork_was_deleted_is_not_taken_for_it():
+    """A pull request whose fork was deleted is not taken for it."""
+    setup = MarkViewedSetup(workflow_repository=FORK)
+    client = unforked_answers()
+    proposal = setup.workflow_proposal(
+        details=RepositoryDetailsRead(repository=FORK).parse(
+            body=fork_details(is_fork=False)
+        )
+    )
+    of_deleted_fork = carrying_pull_request(STAND_IN_DEFAULT_BRANCH.name)
+    of_deleted_fork["head"]["repo"] = None
+    client.answers[proposal.open_pull_requests_path] = [of_deleted_fork]
+    setup.run(client=client)
+    assert len(sent_of(client, NewPullRequest)) == 1
+
+
 def test_a_carrying_pull_request_on_another_base_says_what_it_merges_into():
     """A carrying pull request on another base says what it merges into."""
     setup = MarkViewedSetup(workflow_repository=FORK)
-    client = carried_workflow(setup, "a-stacked-base", setup.caller_workflow)
+    client = carried_workflow(setup, "a-stacked-base", written_workflow(setup))
     setup.run(client=client)
     installed = f"the {WorkflowLocation.MARK_VIEWED.name} workflow on"
     (reason,) = [
@@ -783,7 +921,7 @@ def test_a_refused_pull_request_gets_the_form_with_everything_filled_in():
 def test_of_two_stacked_pull_requests_carrying_the_workflow_the_lower_is_reported():
     """Of two stacked pull requests carrying the workflow the lower is reported."""
     setup = MarkViewedSetup(workflow_repository=FORK)
-    client = carried_workflow(setup, "a-stacked-base", setup.caller_workflow)
+    client = carried_workflow(setup, "a-stacked-base", written_workflow(setup))
     lower = carrying_pull_request("a-stacked-base")
     upper = dict(
         carrying_pull_request(lower["head"]["ref"]),

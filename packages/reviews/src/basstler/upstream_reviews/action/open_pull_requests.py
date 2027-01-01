@@ -184,7 +184,7 @@ class UpstreamPullRequests:
         """:param head: A fork pull request's head.
         :return: The open upstream pull request opened from it, ``None`` when there is
             none or the head lives outside the fork."""
-        if head.repository != self.fork.full_name:
+        if not head.is_on(repository=self.fork):
             return None
         return self.pull_request_by_branch.get(head.branch)
 
@@ -223,6 +223,6 @@ class UpstreamPullRequests:
         return cls(
             fork=fork,
             pull_request_by_branch=PullRequestHead.numbers_by_branch(
-                records=records, repository=fork.full_name
+                records=records, repository=fork
             ),
         )

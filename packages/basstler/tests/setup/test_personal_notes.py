@@ -15,8 +15,11 @@ from typing import Any
 
 import pytest
 
+from basstler.directory_tree import DirectoryTree
 from basstler.exceptions import MalformedEmailAddressError
-from basstler.exit_codes import PersonalNotesSetupExitCode
+from basstler.exit_codes import PersonalNotesSetupExitCode, SetupCheckExitCode
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.github.client import GitHubClient, GitHubPath, GitHubResponse, GitHubWrite
 from basstler.github.label import NewLabel, RepositoryLabel
 from basstler.github.pull_request_record import (
@@ -28,14 +31,24 @@ from basstler.github.tooling_labels import GitHubLabel
 from basstler.locations import ClaudeCodeVariable, PluginLocation, ProjectLocation
 from basstler.setup.locations import SetupPluginLocation, SetupPluginSkillLocation
 from basstler.plugin_root import PluginRoot
-from basstler.setup.exceptions import CheckSetupFailedError, ForeignNotesRemoteError
+from basstler.setup.exceptions import (
+    CheckSetupFailedError,
+    ForeignNotesRemoteError,
+    NotesUnreadableError,
+)
 from basstler.setup.personal_notes import (
     PersonalNotesSetup,
     SetupOption,
     SetupRequest,
 )
-from basstler.setup.report import CheckStatus, SetupCheckName, SetupReport
+from basstler.setup.report import (
+    CheckResult,
+    CheckStatus,
+    SetupCheckName,
+    SetupReport,
+)
 from basstler.shell_configuration import PersonalNotesSetting
+from basstler.text_file import TextFile
 from basstler_testing.constants.environment import (
     BashStubVariable,
     CheckSetupStubVariable,
@@ -44,6 +57,7 @@ from basstler_testing.constants.environment import (
 from basstler_testing.constants.notes import ScratchBranch
 from basstler_testing.constants.paths import (
     DatasetLocation,
+    PlaybookSnippet,
     RepositoryLocation,
 )
 from basstler_testing.executable_stubs import (
@@ -234,7 +248,9 @@ def published_notes_commit(repository: ScratchRepository) -> str:
     :return: The commit the notes branch is at on the notes remote, empty if it has none.
     """
     return repository.run_git(
-        "ls-remote", str(repository.notes_remote_path), ScratchBranch.PERSONAL_NOTES
+        RemoteSubcommand.LIST_REMOTE,
+        str(repository.notes_remote_path),
+        ScratchBranch.PERSONAL_NOTES,
     ).stdout
 
 
@@ -343,28 +359,15 @@ def test_runs_every_hook_script_in_the_bash_claude_code_is_configured_with(
         ),
     )
     setup.run()
-    scripts_before_the_sync = [
-        SetupPluginLocation.SETUP_CHECK_SCRIPT,
-        PluginLocation.PERSONAL_NOTES_BRANCH_CREATION_SCRIPT,
-        PluginLocation.SESSION_START_SCRIPT,
-    ]
-    # session start's base-branch sync reads the stack configuration through
-    # ``bash -c``, and its setup verdict runs check-setup.sh, before the setup's own
-    # report does: all in the configured bash
-    assert call_log.read_text(encoding="utf-8").splitlines() == [
-        *(
-            str(setup.plugin_root.path_of(location=script))
-            for script in scripts_before_the_sync
-        ),
-        "-c",
-        *[
-            str(
-                setup.plugin_root.path_of(
-                    location=SetupPluginLocation.SETUP_CHECK_SCRIPT
-                )
-            )
-        ]
-        * 2,
+
+    assert TextFile(path=call_log).read().splitlines() == [
+        str(setup.plugin_root.path_of(location=script))
+        for script in (
+            SetupPluginLocation.SETUP_CHECK_SCRIPT,
+            PluginLocation.PERSONAL_NOTES_BRANCH_CREATION_SCRIPT,
+            PluginLocation.SESSION_START_SCRIPT,
+            SetupPluginLocation.SETUP_CHECK_SCRIPT,
+        )
     ]
 
 
@@ -377,7 +380,9 @@ def test_points_the_notes_remote_at_the_one_it_was_given(
     setup_for(setup_repository, *identity_arguments(SCRATCH_IDENTITY)).run()
 
     configured = setup_repository.run_git(
-        "config", "--get", PersonalNotesSetting.REMOTE.git_config_key
+        GitSubcommand.CONFIGURATION,
+        GitOption.GET,
+        PersonalNotesSetting.REMOTE.git_config_key,
     )
     assert configured.stdout.strip() == str(setup_repository.notes_remote_path)
 
@@ -541,8 +546,216 @@ def test_a_failed_first_check_leaves_the_clone_s_git_config_unchanged(
         setup.run()
 
     unset = setup_repository.run_git_allowing_failure(
-        "config", "--get", PersonalNotesSetting.REMOTE.git_config_key
+        GitSubcommand.CONFIGURATION,
+        GitOption.GET,
+        PersonalNotesSetting.REMOTE.git_config_key,
     )
+    assert unset.returncode != 0
+
+
+# %% notes the first check cannot read
+
+
+def test_a_remote_that_cannot_be_reached_is_not_said_to_hold_the_notes(
+    setup_repository: ScratchRepository, caplog: pytest.LogCaptureFixture
+):
+    """
+    The run stops with the first check's own words, before anything is written.
+    """
+    DirectoryTree(root=setup_repository.notes_remote_path).remove()
+
+    with pytest.raises(NotesUnreadableError) as stopped:
+        setup_for(
+            setup_repository,
+            *identity_arguments(SCRATCH_IDENTITY),
+            SetupOption.STARTER_NOTES,
+        ).run()
+
+    setup_repository.resolve_notes_remote_to()
+    checked = check_setup_report(setup_repository).results
+    assert stopped.value.exit_code is PersonalNotesSetupExitCode.NOTES_UNREADABLE
+    assert stopped.value.unread == {
+        check_name: checked[check_name]
+        for check_name in (SetupCheckName.NOTES_BRANCH, SetupCheckName.NOTES_FILE)
+    }
+    assert checked[SetupCheckName.NOTES_BRANCH].detail in stopped.value.error_message()
+    assert "already exists" not in caplog.text
+
+
+def test_a_run_stopped_by_unread_notes_leaves_the_clone_s_git_config_unchanged(
+    setup_repository: ScratchRepository,
+):
+    """
+    There is nothing to undo.
+    """
+    DirectoryTree(root=setup_repository.notes_remote_path).remove()
+
+    with pytest.raises(NotesUnreadableError):
+        setup_for(setup_repository).run()
+
+    unset = setup_repository.run_git_allowing_failure(
+        GitSubcommand.CONFIGURATION,
+        GitOption.GET,
+        PersonalNotesSetting.REMOTE.git_config_key,
+    )
+    assert unset.returncode != 0
+
+
+@pytest.mark.parametrize(
+    ("arguments", "is_needed"),
+    [((SetupOption.STARTER_NOTES,), True), ((), False)],
+    ids=["starter-notes", "no-starter-notes"],
+)
+@pytest.mark.parametrize(
+    ("status", "is_known"),
+    [
+        (CheckStatus.OK, True),
+        (CheckStatus.NEEDS_SETUP, True),
+        (CheckStatus.UNVERIFIED, False),
+    ],
+)
+def test_the_notes_file_has_to_be_read_only_where_it_would_be_seeded(
+    setup_repository: ScratchRepository,
+    arguments: tuple[str, ...],
+    is_needed: bool,
+    status: CheckStatus,
+    is_known: bool,
+):
+    """
+    A run that seeds no notes file does not stop at one that could not be read.
+    """
+    notes_file = CheckResult(status=status, detail="why")
+    report = SetupReport(
+        exit_code=SetupCheckExitCode.SETUP_INCOMPLETE,
+        results={
+            SetupCheckName.NOTES_BRANCH: CheckResult(
+                status=CheckStatus.OK, detail="found"
+            ),
+            SetupCheckName.NOTES_FILE: notes_file,
+        },
+        repository_results=[],
+    )
+
+    unread = setup_for(setup_repository, *arguments).unread_notes(initial_report=report)
+
+    stops = is_needed and not is_known
+    assert unread == ({SetupCheckName.NOTES_FILE: notes_file} if stops else {})
+
+
+# %% a project that leaves the checks of the notes out
+
+
+@pytest.fixture
+def repository_without_notes_checks(
+    setup_repository: ScratchRepository,
+) -> ScratchRepository:
+    """
+    :param setup_repository: A repository that is not set up yet.
+    :return: The same repository, whose playbook holds no check of the notes branch or
+        the notes file.
+    """
+    shutil.copytree(
+        PlaybookSnippet.SETUP_CHECK_WITHOUT_NOTES,
+        setup_repository.project_root,
+        dirs_exist_ok=True,
+    )
+    return setup_repository
+
+
+def test_a_project_without_the_checks_still_gets_its_notes(
+    repository_without_notes_checks: ScratchRepository, tmp_path: Path
+):
+    """
+    Where no remote has the notes branch, it is created and seeded.
+    """
+    exit_code = setup_for(
+        repository_without_notes_checks,
+        *identity_arguments(SCRATCH_IDENTITY),
+        SetupOption.STARTER_NOTES,
+    ).run()
+
+    checkout = repository_without_notes_checks.clone_notes_branch(
+        destination=tmp_path / "notes"
+    )
+    assert exit_code is PersonalNotesSetupExitCode.SUCCESS
+    assert (
+        TextFile(path=checkout / ProjectLocation.PERSONAL_NOTES_DOCUMENT).read()
+        == TextFile(
+            path=PluginRoot(directory=RepositoryLocation.PLUGIN.value).path_of(
+                location=SetupPluginSkillLocation.STARTER_NOTES
+            )
+        ).read()
+    )
+
+
+def test_a_project_without_the_checks_keeps_the_notes_it_has(
+    repository_without_notes_checks: ScratchRepository, tmp_path: Path
+):
+    """
+    A notes branch that is there is neither created again nor seeded.
+    """
+    repository_without_notes_checks.publish_notes_branch(
+        files={ProjectLocation.PERSONAL_NOTES_DOCUMENT: "my own notes\n"}
+    )
+
+    exit_code = setup_for(
+        repository_without_notes_checks,
+        *identity_arguments(SCRATCH_IDENTITY),
+        SetupOption.STARTER_NOTES,
+    ).run()
+
+    checkout = repository_without_notes_checks.clone_notes_branch(
+        destination=tmp_path / "notes"
+    )
+    assert exit_code is PersonalNotesSetupExitCode.SUCCESS
+    assert (
+        TextFile(path=checkout / ProjectLocation.PERSONAL_NOTES_DOCUMENT).read()
+        == "my own notes\n"
+    )
+
+
+def test_a_colleague_joins_shared_notes_in_a_project_without_the_checks(
+    repository_without_notes_checks: ScratchRepository,
+):
+    """
+    The notes branch counts as there although the project's checks do not say so.
+    """
+    repository_without_notes_checks.publish_notes_branch(
+        files={ProjectLocation.PERSONAL_NOTES_DOCUMENT: "shared notes\n"}
+    )
+    shared_commit = published_notes_commit(repository_without_notes_checks)
+
+    exit_code = setup_for(
+        repository_without_notes_checks,
+        github=GitHubAnsweringFromMemory(repository=SOMEONE_ELSE, may_push=True),
+    ).run()
+
+    assert exit_code is PersonalNotesSetupExitCode.SETUP_INCOMPLETE
+    assert published_notes_commit(repository_without_notes_checks) == shared_commit
+
+
+def test_an_unreachable_remote_stops_a_project_without_the_checks(
+    repository_without_notes_checks: ScratchRepository,
+):
+    """
+    Both parts of the notes are named, and nothing is written.
+    """
+    DirectoryTree(root=repository_without_notes_checks.notes_remote_path).remove()
+
+    with pytest.raises(NotesUnreadableError) as stopped:
+        setup_for(repository_without_notes_checks, SetupOption.STARTER_NOTES).run()
+
+    unset = repository_without_notes_checks.run_git_allowing_failure(
+        GitSubcommand.CONFIGURATION,
+        GitOption.GET,
+        PersonalNotesSetting.REMOTE.git_config_key,
+    )
+    assert {
+        check_name: result.status for check_name, result in stopped.value.unread.items()
+    } == {
+        SetupCheckName.NOTES_BRANCH: CheckStatus.UNVERIFIED,
+        SetupCheckName.NOTES_FILE: CheckStatus.UNVERIFIED,
+    }
     assert unset.returncode != 0
 
 
@@ -565,7 +778,9 @@ def test_refuses_a_remote_someone_else_owns_before_writing_anything(
     assert refusal.value.repository == SOMEONE_ELSE
     assert refusal.value.login == github.login
     unset = setup_repository.run_git_allowing_failure(
-        "config", "--get", PersonalNotesSetting.REMOTE.git_config_key
+        GitSubcommand.CONFIGURATION,
+        GitOption.GET,
+        PersonalNotesSetting.REMOTE.git_config_key,
     )
     assert unset.returncode != 0
     assert published_notes_commit(setup_repository) == ""

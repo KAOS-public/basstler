@@ -1,0 +1,3 @@
+import os.path as os
+
+print(os.sep)

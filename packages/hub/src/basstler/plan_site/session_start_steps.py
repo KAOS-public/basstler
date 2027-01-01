@@ -16,20 +16,20 @@ from tempfile import TemporaryDirectory
 from types import ModuleType
 
 from basstler.class_property import classproperty
-from basstler.git.commands import GitCommandRunner
 from basstler.github.client import GitHubAttemptClient, GitHubRestClient
 from basstler.locations import ClaudeCodeVariable
+from basstler.personal_notes.fetched_notes import NotesFetch
 from basstler.plan_site import (
     local_commands,
     merge_workflow_removal,
     site_workflow_refresh,
 )
-from basstler.plan_site.build_start import SiteAccess, recorded_site
+from basstler.plan_site.build_start import SharedSiteAccess
 from basstler.plan_site.environment import SiteBasstlerVariable
 from basstler.plan_site.local_commands import LocalSiteCommand, ServiceMove
-from basstler.plan_site.locations import SiteProjectLocation
 from basstler.plan_site.merge_workflow_removal import MergeWorkflowRemovalNotice
 from basstler.plan_site.recorded_call import RecordedCall
+from basstler.plan_site.site_record import FetchedSiteRecord
 from basstler.plan_site.site_repository import SiteRepository
 from basstler.plan_site.site_workflow_refresh import SiteWorkflowRefresh
 from basstler.playbook.session_start import (
@@ -39,7 +39,6 @@ from basstler.playbook.session_start import (
     StepReport,
 )
 from basstler.program_call import HasCommand, ProgramCall
-from basstler.shell_configuration import FetchedBranchReference
 
 # %% the row
 
@@ -131,14 +130,13 @@ class SiteRepositoryStep(SessionStartStep, ABC):
     def read_site(*, project_root: Path) -> SiteRepository | None:
         """
         :param project_root: The checkout the session works in.
-        :return: The site repository the notes record, read from their remote only where
-            the notes this session start fetched hold a hub file.
+        :return: The site repository the notes this session start fetched record,
+            ``None`` where they hold no hub file.
+        :raises GitCommandFailed: If git cannot read them.
         """
-        hub_file = GitCommandRunner(working_directory=project_root).file_at(
-            commit=FetchedBranchReference.PERSONAL_NOTES.value,
-            path=SiteProjectLocation.PLAN_HUB,
-        )
-        return None if hub_file is None else recorded_site()
+        notes = NotesFetch(project_root=project_root, is_already_made=True).answer()
+        record = FetchedSiteRecord(notes=notes)
+        return record.site_repository() if record.lists_a_site else None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -165,7 +163,7 @@ class SiteAccessCheck(SiteRepositoryStep):
         site = self.read_site(project_root=project_root)
         if site is None:
             return None
-        missing = SiteAccess(site=site).missing_access(
+        missing = SharedSiteAccess(site=site).missing_access(
             client=self.client, in_cloud_session=ClaudeCodeVariable.REMOTE.is_true()
         )
         return None if missing is None else StepReport.from_text(text=missing)

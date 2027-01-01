@@ -20,10 +20,9 @@ class ListedRepositoryPlans(RepositoryPlansReader):
     cannot be read.
     """
 
-    plans_by_repository_name: dict[str, PlanDirectory] = field(default_factory=dict)
+    plans_by_repository: dict[Repository, PlanDirectory] = field(default_factory=dict)
     """
-    Each published repository's plans, by its ``owner/name`` folded to one case, as
-    GitHub names a repository regardless of case.
+    Each published repository's plans.
     """
 
     def add(self, *, repository: Repository, plans: PlanDirectory) -> None:
@@ -31,7 +30,7 @@ class ListedRepositoryPlans(RepositoryPlansReader):
         :param repository: A repository the site publishes.
         :param plans: The plans its notes hold.
         """
-        self.plans_by_repository_name[repository.full_name.casefold()] = plans
+        self.plans_by_repository[repository] = plans
 
     def read(self, *, repository: Repository) -> PlanDirectory | None:
-        return self.plans_by_repository_name.get(repository.full_name.casefold())
+        return self.plans_by_repository.get(repository)

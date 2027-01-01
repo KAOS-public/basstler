@@ -13,13 +13,18 @@ from dataclasses import dataclass
 from enum import Enum, StrEnum
 from pathlib import Path, PurePath, PurePosixPath
 
-from basstler.bash import Bash
+from basstler.bash import Bash, LocatedProgram
+from basstler.environment import GitCheckoutVariable
+from basstler.git_configuration import NamedConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.locations import (
     PluginLocation,
     ProjectLocation,
     RepositoryStateLocation,
 )
 from basstler.plugin_root import PluginRoot
+from basstler.repository_address import RepositoryAddress
 from basstler.text_file import TextFile
 
 
@@ -34,6 +39,13 @@ class FetchedBranchReference(StrEnum):
     The personal-notes branch, as
     :attr:`ShellConfigurationFunction.FETCH_PERSONAL_NOTES_BRANCH` last fetched it; the
     shell configuration's ``PERSONAL_NOTES_REFERENCE``.
+    """
+
+    NOTES_REPOSITORY_POINTER = "refs/basstler/notes-repository-pointer"
+    """
+    Origin's notes branch, as session start last fetched it to read the pointer to the
+    notes' own repository; the shell configuration's
+    ``NOTES_REPOSITORY_POINTER_REFERENCE``.
     """
 
     def file_at(self, *, path: str | PurePath) -> str:
@@ -64,6 +76,12 @@ class NotesSourceReference(StrEnum):
     shell configuration's ``UPSTREAM_NOTES_SOURCES``.
     """
 
+    ADDRESSES = "refs/basstler/personal-notes-source/address"
+    """
+    The directory of one reference per address the package fetched the notes from, which
+    names that address by a digest. The shell configuration writes none.
+    """
+
 
 class ShellConfigurationFunction(StrEnum):
     """
@@ -79,21 +97,16 @@ class ShellConfigurationFunction(StrEnum):
     carry the branch.
     """
 
+    PLAN_ID_FOR_BRANCH = "plan_id_for_branch"
+    """
+    Prints the id of the plan that tracks the branch it is given, read from the fetched
+    personal-notes branch, and nothing when no plan tracks it.
+    """
+
     RECORDED_GIT_IDENTITY = "recorded_git_identity"
     """
     Prints the commit identity the personal-notes branch records, as its name and email
     separated by a tab.
-    """
-
-    PERSONAL_NOTES_REMOTE = "personal_notes_remote"
-    """
-    Prints the remote name or URL the personal-notes branch lives on.
-    """
-
-    PLAN_ID_FOR_BRANCH = "plan_id_for_branch"
-    """
-    Prints the plan the fetched branch index says tracks the branch it is given, and
-    nothing when no plan does.
     """
 
     RECORD_BASSTLER_PROJECT = "record_basstler_project"
@@ -125,10 +138,32 @@ class ShellConfigurationFunction(StrEnum):
     the plugin's release.
     """
 
+    PRINT_BASSTLER_INSTALL_COMMAND = "print_basstler_install_command"
+    """
+    Prints on one line the command :attr:`BASSTLER_INSTALL_COMMAND` sets.
+    """
+
+    PACKAGE_DEPENDENCIES_REPORT = "package_dependencies_report"
+    """
+    Prints whether the package's requirements are installed, as the status and the detail
+    of a row of the setup report.
+    """
+
     BASSTLER_BRANCH_OR_TAG = "basstler_branch_or_tag"
     """
     Prints the basstler branch or tag the package is installed at outside a checkout:
     the plugin's own release, else ``main``.
+    """
+
+    RECORD_COMPLETE_PACKAGE = "record_complete_package"
+    """
+    Records that the package's environment holds everything declared when
+    :attr:`PACKAGE_DECLARATIONS_DIGEST` printed its argument.
+    """
+
+    PACKAGE_DECLARATIONS_DIGEST = "package_declarations_digest"
+    """
+    Prints a checksum of what the checkout's distributions declare.
     """
 
     PLUGIN_CONTENT_DIGEST = "plugin_content_digest"
@@ -137,10 +172,35 @@ class ShellConfigurationFunction(StrEnum):
     the plugin is synced at another commit.
     """
 
+    ENSURE_BASSTLER_PACKAGE = "ensure_basstler_package"
+    """
+    Installs what the package's environment is missing, also after an install failed.
+    """
+
+    ACQUIRE_INSTALL_LOCK = "acquire_basstler_install_lock"
+    """
+    Takes the install lock, or fails saying why in a variable.
+    """
+
+    INSTALL_PACKAGE_AFTER = "install_basstler_package_after"
+    """
+    Installs what the package's environment is missing once a process has ended.
+    """
+
     READY_BASSTLER_PYTHON = "ready_basstler_python"
     """
     Returns once the package is installed and current for the plugin running it,
     installing it first where it is not, and exits the caller when it still cannot run.
+    """
+
+    INSTALLER_ERROR = "installer_error"
+    """
+    Prints on one line the error in what git or uv printed, given as its argument.
+    """
+
+    TEXT_WITHOUT_CREDENTIALS = "text_without_credentials"
+    """
+    Prints its standard input with no URL's user name or password.
     """
 
     def run(
@@ -183,13 +243,16 @@ def git_value(project_root: Path, *arguments: str) -> str | None:
 
     :param project_root: The clone to run in.
     :param arguments: The git subcommand and its arguments.
-    :return: The trimmed output, or ``None`` when the command failed or said nothing.
+    :return: The trimmed output, bytes that are no UTF-8 kept as surrogates, or ``None``
+        when the command failed or said nothing.
     """
     completed = subprocess.run(
-        ["git", *arguments],
+        [LocatedProgram.GIT, *arguments],
         cwd=project_root,
+        env=GitCheckoutVariable.environment_in(working_directory=project_root),
         capture_output=True,
         encoding="utf-8",
+        errors="surrogateescape",
     )
     if completed.returncode != 0:
         return None
@@ -294,7 +357,12 @@ class PersonalNotesSettingSpecification:
         :param environment: The environment to read the variable from.
         :return: The value in force, and what named it.
         """
-        configured = git_value(project_root, "config", "--get", self.git_config_key)
+        configured = git_value(
+            project_root,
+            GitSubcommand.CONFIGURATION,
+            GitOption.GET,
+            self.git_config_key,
+        )
         if configured is not None:
             return ResolvedPersonalNotesSetting(
                 value=configured, source=PersonalNotesSettingSource.GIT_CONFIGURATION
@@ -317,19 +385,37 @@ class PersonalNotesSettingSpecification:
         """
         :param project_root: The clone session start followed the pointer in.
         :return: The value session start last recorded from the pointer, or ``None``
-            when it recorded none.
+            when it recorded none that names a repository.
+        """
+        record = self.pointer_record_file(project_root=project_root)
+        if record is None or not record.is_file():
+            return None
+        recorded = TextFile(path=record).read().rstrip("\n")
+        configured_url = git_value(
+            project_root,
+            GitSubcommand.CONFIGURATION,
+            GitOption.GET,
+            NamedConfigurationKey.REMOTE_URL.key(name=recorded),
+        )
+        is_followed = RepositoryAddress(text=recorded).can_be_pointed_to(
+            configured_url=configured_url
+        )
+        return recorded if is_followed else None
+
+    def pointer_record_file(self, *, project_root: Path) -> Path | None:
+        """
+        :param project_root: The clone session start follows the pointer in.
+        :return: The file :attr:`pointer_record` is in that clone, ``None`` for a
+            setting no pointer names and outside a repository.
         """
         if self.pointer_record is None:
             return None
         common_directory = git_value(
-            project_root, "rev-parse", "--path-format=absolute", "--git-common-dir"
+            project_root, GitSubcommand.REVISION_PARSE, GitOption.COMMON_GIT_DIRECTORY
         )
         if common_directory is None:
             return None
-        record = Path(common_directory) / self.pointer_record
-        if not record.is_file():
-            return None
-        return TextFile(path=record).read().strip() or None
+        return Path(project_root, common_directory) / self.pointer_record
 
 
 class PersonalNotesSetting(PersonalNotesSettingSpecification, Enum):

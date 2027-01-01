@@ -43,7 +43,7 @@ def test_a_file_header_and_a_changed_block_header_are_read_from_a_diff(
 
     assert (
         (
-            found[DiffHeaderGroup.STAGED_FILE],
+            found[DiffHeaderGroup.CHANGED_FILE],
             found[DiffHeaderGroup.FIRST_LINE],
             found[DiffHeaderGroup.LINE_COUNT],
         )

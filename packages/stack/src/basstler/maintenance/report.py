@@ -6,8 +6,10 @@ from __future__ import annotations
 
 import json
 from collections.abc import Sequence
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from enum import StrEnum
+
+from pydantic import TypeAdapter
 
 from basstler.exit_codes import StackExitCode
 from basstler.maintenance.fast_forward import FastForwardOutcome, FastForwardReport
@@ -199,7 +201,7 @@ class MaintenanceReport:
             {
                 MaintenanceReportKey.STATUS: status.name_for_a_caller,
                 MaintenanceReportKey.EXIT_CODE: int(status),
-                **asdict(self),
+                **TypeAdapter(type(self)).dump_python(self, mode="json"),
             },
             indent=2,
         )
@@ -274,6 +276,11 @@ class MaintenanceReport:
                 or ""
             )
             logger.info(f"{outcome.branch}\t{outcome.outcome}\t{detail}")
+            if outcome.unmoved_local_copy is not None:
+                logger.info(
+                    f"{outcome.branch}\tlocal-copy-left\t"
+                    f"{outcome.unmoved_local_copy.explanation}"
+                )
 
     def print_promotions(self) -> None:
         """

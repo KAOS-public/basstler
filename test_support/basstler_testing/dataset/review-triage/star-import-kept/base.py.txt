@@ -1,0 +1,5 @@
+import sys
+import os
+from json import *
+
+print(os.sep, sys.argv, loads)

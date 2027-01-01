@@ -15,6 +15,9 @@ from pathlib import Path
 
 import pytest
 from basstler.bash import Bash
+from basstler.git_configuration import GitConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.environment import GitHubActionsOutputVariable
 from basstler.git.commands import GitCommandRunner
 from basstler.packaging.publish_workflow import (
@@ -30,6 +33,11 @@ from packaging.utils import canonicalize_name
 from basstler_testing.constants.paths import RepositoryLocation
 
 from .publish_jobs import PublishJobName, PublishStepId
+
+pytestmark = pytest.mark.xdist_group("built release")
+"""
+Keeps these tests in one shard, since each shard holding one builds a release.
+"""
 
 # %% vocabulary
 
@@ -89,19 +97,19 @@ def built_release(tmp_path_factory: pytest.TempPathFactory) -> BuiltRelease:
     for release_file in ReleaseFile:
         shutil.copy(root / release_file, scratch / release_file)
     git = GitCommandRunner(working_directory=scratch)
-    git.run("init", "--quiet")
-    git.run("add", "--all")
+    git.run(GitSubcommand.INITIALIZE, GitOption.QUIET)
+    git.run(GitSubcommand.ADD, GitOption.ALL_CHANGES)
     git.run(
-        "-c",
-        "user.name=release",
-        "-c",
-        "user.email=release@example.com",
-        "commit",
-        "--quiet",
-        "--message",
+        GitOption.CONFIGURATION,
+        f"{GitConfigurationKey.USER_NAME}=release",
+        GitOption.CONFIGURATION,
+        f"{GitConfigurationKey.USER_EMAIL}=release@example.com",
+        GitSubcommand.COMMIT,
+        GitOption.QUIET,
+        GitOption.MESSAGE,
         "release",
     )
-    git.run("tag", RELEASE_TAG)
+    git.run(GitSubcommand.TAG, RELEASE_TAG)
     out = scratch / "dist"
     subprocess.run(
         ["uv", "build", "--all-packages", "--out-dir", str(out)],

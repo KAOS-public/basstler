@@ -9,6 +9,9 @@ from __future__ import annotations
 
 import pytest
 
+from basstler.git_option import GitOption
+from basstler.git_reference import ReferenceNamespace, SymbolicReference
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.locations import PluginLocation
 
 from basstler_testing.constants.notes import ScratchBranch
@@ -50,13 +53,56 @@ def test_creates_the_branch_from_a_branch_with_no_upstream(
 
     assert result.returncode == 0, result.stderr
     published = branch_creation_repository.run_git_allowing_failure(
-        "ls-remote",
-        "--exit-code",
-        "--heads",
+        RemoteSubcommand.LIST_REMOTE,
+        GitOption.EXIT_CODE,
+        GitOption.HEADS,
         str(branch_creation_repository.notes_remote_path),
         ScratchBranch.PERSONAL_NOTES,
     )
     assert published.returncode == 0
+
+
+def test_a_branch_whose_name_ends_in_the_notes_branch_s_is_no_notes_branch(
+    branch_creation_repository: ScratchRepository,
+) -> None:
+    """
+    The remote has only a longer name, so the notes branch is still to be created.
+    """
+    branch_creation_repository.run_git(
+        RemoteSubcommand.PUSH,
+        GitOption.QUIET,
+        str(branch_creation_repository.notes_remote_path),
+        f"{SymbolicReference.HEAD}:{ReferenceNamespace.BRANCHES}/someone/{ScratchBranch.PERSONAL_NOTES}",
+    )
+
+    result = branch_creation_repository.run_hook_script(
+        script_name=PluginLocation.PERSONAL_NOTES_BRANCH_CREATION_SCRIPT.name
+    )
+
+    assert result.returncode == 0, result.stderr
+
+
+def test_the_branch_is_published_where_a_tag_has_its_name(
+    branch_creation_repository: ScratchRepository,
+) -> None:
+    """
+    The branch is named in full, which no tag can be taken for.
+    """
+    branch_creation_repository.run_git(GitSubcommand.TAG, ScratchBranch.PERSONAL_NOTES)
+
+    result = branch_creation_repository.run_hook_script(
+        script_name=PluginLocation.PERSONAL_NOTES_BRANCH_CREATION_SCRIPT.name
+    )
+
+    assert result.returncode == 0, result.stderr
+    published = branch_creation_repository.run_git(
+        GitSubcommand.FOR_EACH_REFERENCE,
+        GitOption.REFERENCE_NAME_FORMAT,
+        cwd=branch_creation_repository.notes_remote_path,
+    ).stdout.splitlines()
+    assert published == [
+        f"{ReferenceNamespace.BRANCHES}/{ScratchBranch.PERSONAL_NOTES}"
+    ]
 
 
 # %% the project's commit hooks
@@ -77,9 +123,9 @@ def test_the_projects_commit_hooks_do_not_stop_creating_the_branch(
 
     assert result.returncode == 0, result.stderr
     published = branch_creation_repository.run_git_allowing_failure(
-        "ls-remote",
-        "--exit-code",
-        "--heads",
+        RemoteSubcommand.LIST_REMOTE,
+        GitOption.EXIT_CODE,
+        GitOption.HEADS,
         str(branch_creation_repository.notes_remote_path),
         ScratchBranch.PERSONAL_NOTES,
     )

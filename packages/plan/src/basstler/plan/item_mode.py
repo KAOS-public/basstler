@@ -5,8 +5,9 @@ and waiting for approval (``plan``), or on its own (``auto``, the default). An a
 outranks the personal setting, which outranks the committed default.
 
 .. note::
-   An absent personal settings file, or an unreachable notes branch, resolves to the
-   committed default; a setting that is present but unreadable is refused.
+   An absent personal settings file or notes branch resolves to the committed default;
+   settings that are present but unreadable, or notes that cannot be reached, are
+   refused.
 """
 
 from __future__ import annotations
@@ -26,21 +27,20 @@ from typing import Annotated, Any
 
 from cyclopts import App, Parameter
 from krrood.exceptions import DataclassException
+from krrood.patterns.interface import Interface
 
 from basstler.bash import Bash
 from basstler.class_property import classproperty
 from basstler.exit_codes import CommandFailure, ExitCode
+from basstler.git.commands import GitCommandResult, GitCommandRunner
 from basstler.locations import (
     ClaudeCodeVariable,
     PluginLocation,
     ProjectLocation,
 )
+from basstler.git.personal_notes import PersonalNotesBranch
 from basstler.plan.locations import PlanPackageLocation, PlanProjectLocation
 from basstler.plugin_root import PluginRoot
-from basstler.shell_configuration import (
-    FetchedBranchReference,
-    ShellConfigurationFunction,
-)
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
 
@@ -170,6 +170,11 @@ class PlanItemModeExitCode(ExitCode):
     SETTINGS_WRITE_REFUSED = 5
     """
     The personal settings file could not be pushed to the notes branch.
+    """
+
+    PINNED_MODES_UNREADABLE = 6
+    """
+    The personal notes could not be read, so whether a mode is pinned is not known.
     """
 
 
@@ -327,6 +332,37 @@ class SettingsWriteRefusedError(ModeError):
         return "Check the personal-notes branch is set up: run /setup-personal-notes."
 
 
+@dataclass(kw_only=True)
+class PinnedModesUnreadableError(ModeError):
+    """
+    Raised when the personal notes cannot be read, so a pinned mode may go unseen.
+    """
+
+    @classproperty
+    def exit_code(cls) -> PlanItemModeExitCode:
+        """:return: The status this kind of error ends a command with."""
+        return PlanItemModeExitCode.PINNED_MODES_UNREADABLE
+
+    failure: GitCommandResult
+    """
+    The git command that could not read them.
+    """
+
+    def error_message(self) -> str:
+        return (
+            "The pinned modes could not be read, as the personal notes cannot be "
+            f"reached: {self.failure.error_output}"
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "Run the command again once the notes can be reached. To start or resume an "
+            f"item before that, ask the user whether to start straight away "
+            f"({ExecutionMode.AUTO}) or show a plan first ({ExecutionMode.PLAN}), and "
+            f"run {Subcommand.RESOLVE} with {CommandLineOption.REQUESTED} <answer>."
+        )
+
+
 # %% reading the settings
 
 
@@ -365,49 +401,28 @@ def personal_settings(project_root: Path) -> dict[str, Any]:
 
     :param project_root: The repository to read within.
     :raises MalformedModeSettingsError: If the file exists but will not parse.
+    :raises PinnedModesUnreadableError: If the notes branch or the file cannot be read.
     :return: The parsed overrides, empty when there is no file or no notes branch.
     """
-    if not fetch_notes_branch(project_root):
-        return {}
-    shown = subprocess.run(
-        [
-            "git",
-            "show",
-            FetchedBranchReference.PERSONAL_NOTES.file_at(
-                path=PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES
-            ),
-        ],
-        cwd=project_root,
-        capture_output=True,
-        encoding="utf-8",
+    branch = PersonalNotesBranch.from_clone(
+        git=GitCommandRunner(working_directory=project_root), environment=os.environ
     )
-    if shown.returncode != 0:
+    fetch = branch.fetch_from_candidates()
+    if fetch.failure is not None:
+        raise PinnedModesUnreadableError(failure=fetch.failure)
+    path = PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES
+    revision = branch.fetched_revision
+    if fetch.remote is None or not branch.git.paths_at(path, revision=revision):
         return {}
+    settings = branch.git.show_file(revision=revision, path=path)
+    if not settings.succeeded:
+        raise PinnedModesUnreadableError(failure=settings)
     with tempfile.TemporaryDirectory() as scratch_directory:
         scratch_file = Path(scratch_directory) / "personal-plan-item-modes.toml"
-        TextFile(path=scratch_file).write(text=shown.stdout)
+        TextFile(path=scratch_file).write(text=settings.output)
         return SettingsFile(
             path=scratch_file, origin=PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES
         ).read()
-
-
-def fetch_notes_branch(project_root: Path) -> bool:
-    """
-    Fetch the personal-notes branch into :attr:`FetchedBranchReference.PERSONAL_NOTES`.
-
-    Sources the shell configuration and calls its own fetch function rather than
-    re-deriving the remote and branch precedence, so this and the hook scripts can never
-    disagree about which branch a setting is on.
-
-    :param project_root: The repository to fetch within.
-    :return: Whether the branch was reachable.
-    """
-    return (
-        ShellConfigurationFunction.FETCH_PERSONAL_NOTES_BRANCH.run(
-            project_root=project_root
-        ).returncode
-        == 0
-    )
 
 
 # %% reports
@@ -479,7 +494,7 @@ class ReportKey(StrEnum):
     """
 
 
-class Report(ABC):
+class Report(Interface):
     """
     What an operation prints, and the status it exits with.
     """
@@ -553,6 +568,7 @@ def resolve_mode(
     :param project_root: The repository to read within.
     :raises UnknownModeError: If a named mode is not one this tool defines.
     :raises MalformedModeSettingsError: If a settings file cannot be read.
+    :raises PinnedModesUnreadableError: If the personal settings cannot be read.
     :return: The mode and what decided it.
     """
     if requested is not None:
@@ -650,6 +666,7 @@ def write_mode(
     :param project_root: The repository to write from.
     :raises UnknownModeError: If the file already holds a value naming no mode.
     :raises MalformedModeSettingsError: If a settings file cannot be read.
+    :raises PinnedModesUnreadableError: If the settings to keep cannot be read.
     :raises SettingsWriteRefusedError: If the notes writer refused the push.
     :return: What was pinned.
     """

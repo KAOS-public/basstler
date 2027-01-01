@@ -10,7 +10,7 @@ from typing import Any
 
 from basstler.plan.item_bootstrap.documents import PlanDocuments
 from basstler.plan.item_bootstrap.manifest_text import ManifestText
-from basstler.plan.item_bootstrap.report import BootstrapReport
+from basstler.plan.item_bootstrap.report import BootstrapReport, LandedRemoval
 from basstler.plan.item_bootstrap.sources_to_add import HasSourcesToAdd
 from basstler.plan.item_bootstrap.vocabulary import BlockScalarStyle
 from basstler.plan.model import (
@@ -121,18 +121,28 @@ class ItemUpdateRequest(HasSourcesToAdd):
             item_identifier=self.item_identifier,
             values_by_key=values_by_key,
         )
-        documents.save(
+        saved = documents.save(
             manifest_text=manifest_text,
             roadmap_text=documents.roadmap_text,
             project_root=project_root,
         )
+        removal = LandedRemoval.from_saved_plan(
+            saved=saved, item_identifier=self.item_identifier
+        )
         written_note = values_by_key.get(ManifestKey.NOTES)
+        saved_item = saved.items_by_identifier.get(self.item_identifier)
         return BootstrapReport(
             plan_identifier=self.plan_identifier,
             item_identifier=self.item_identifier,
             note_paragraphs=(
                 len(Prose(text=written_note).paragraphs)
-                if written_note is not None
+                if written_note is not None and removal is None
+                else None
+            ),
+            removal=removal,
+            blocker_count=(
+                len(PlanItem(content=saved_item).blockers)
+                if ManifestKey.BLOCKERS in values_by_key and saved_item is not None
                 else None
             ),
         )

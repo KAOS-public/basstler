@@ -48,6 +48,29 @@ def test_resolving_a_branch_names_the_plan_that_tracks_it(
     assert resolution.item.item_identifier == SECOND_ITEM
 
 
+def test_resolving_the_branch_of_an_item_without_an_id_names_the_item_by_it(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    An item that leaves its id out goes by its branch.
+    """
+    publish_the_branch_index(bootstrap_repository)
+    bootstrap_repository.update_notes_branch_file(
+        relative_path=PlanDocument.MANIFEST.path_within_notes_branch(
+            plan_identifier=PLAN_IDENTIFIER
+        ),
+        content=PLAN_MANIFEST.replace(
+            f"{ManifestKey.IDENTIFIER.key}: {SECOND_ITEM}\n    ", ""
+        ),
+    )
+
+    resolution = BranchReport.from_branch(
+        branch=second_item_branch(), project_root=bootstrap_repository.project_root
+    )
+
+    assert resolution.item.item_identifier == second_item_branch()
+
+
 def test_resolving_reports_the_status_and_blockers_the_item_records(
     bootstrap_repository: ScratchRepository,
 ):

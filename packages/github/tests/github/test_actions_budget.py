@@ -498,8 +498,8 @@ def test_a_condition_naming_one_repository_is_a_repository_pin(
 
 def test_the_tests_workflow_counts_the_jobs_a_push_to_main_starts():
     """
-    Actions usage, ruff, two Pythons of four Linux shards, the pass check and four
-    Windows shards: the fifteen jobs a recent push to main started.
+    Actions usage, ruff, two Pythons of four Linux shards, the pass check and eight
+    Windows shards: the nineteen jobs a push to main starts.
     """
     (workflow,) = (
         workflow
@@ -507,4 +507,4 @@ def test_the_tests_workflow_counts_the_jobs_a_push_to_main_starts():
         if workflow.file_name == "tests.yml"
     )
 
-    assert workflow.jobs_per_run == 1 + 1 + 2 * 4 + 1 + 4
+    assert workflow.jobs_per_run == 1 + 1 + 2 * 4 + 1 + 8

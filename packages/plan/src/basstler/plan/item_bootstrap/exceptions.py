@@ -92,6 +92,36 @@ class UnknownItemError(BootstrapError):
 
 
 @dataclass(kw_only=True)
+class ItemInBracketsError(BootstrapError):
+    """
+    Raised when the text to edit is written in brackets or braces, or as no list, not
+    over lines of its own.
+    """
+
+    @classproperty
+    def exit_code(cls) -> PlanItemBootstrapExitCode:
+        """:return: The status this kind of error ends a command with."""
+        return PlanItemBootstrapExitCode.ITEM_IN_BRACKETS
+
+    line_number: int
+    """
+    The line of the manifest that text starts on, counted from one.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"line {self.line_number} of plan.yaml writes items in brackets or braces, "
+            "or not as a list, which cannot be edited in place"
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "Write each item as '- id: <the id>' with every other field on a line of "
+            "its own, save the plan and run the command again."
+        )
+
+
+@dataclass(kw_only=True)
 class IncompleteNewItemError(BootstrapError):
     """
     Raised when an item that does not exist yet is recorded without the fields needed to
@@ -162,6 +192,33 @@ class BranchAlreadyPublishedError(BootstrapError):
 
 
 @dataclass(kw_only=True)
+class UnknownBaseBranchError(BootstrapError):
+    """
+    Raised when the clone has no branch of the name the work is to start from.
+    """
+
+    @classproperty
+    def exit_code(cls) -> PlanItemBootstrapExitCode:
+        """:return: The status this kind of error ends a command with."""
+        return PlanItemBootstrapExitCode.UNKNOWN_BASE_BRANCH
+
+    base_branch: str
+    """
+    The name no branch of the clone has.
+    """
+
+    def error_message(self) -> str:
+        return f"this clone has no branch named {self.base_branch!r} to start from"
+
+    def suggest_correction(self) -> str:
+        return (
+            "Name the branch the pull request is to target, without its remote: main, "
+            "not origin/main. Where only the remote has it, fetch it first: "
+            "git fetch origin main:main."
+        )
+
+
+@dataclass(kw_only=True)
 class PullRequestDetailsMissingError(BootstrapError):
     """
     Raised when opening the work must create a pull request but was given nothing to
@@ -214,6 +271,33 @@ class PullRequestRefusedError(BootstrapError):
         return (
             "The branch is published, so create the pull request yourself and re-run "
             "with --pull-request-number."
+        )
+
+
+@dataclass(kw_only=True)
+class PullRequestUnconfirmedError(BootstrapError):
+    """
+    Raised when the remote does not answer the creation of the pull request, so it may
+    or may not exist.
+    """
+
+    @classproperty
+    def exit_code(cls) -> PlanItemBootstrapExitCode:
+        """:return: The status this kind of error ends a command with."""
+        return PlanItemBootstrapExitCode.PULL_REQUEST_UNCONFIRMED
+
+    detail: str
+    """
+    What stopped the answer.
+    """
+
+    def error_message(self) -> str:
+        return f"it is not known whether the pull request was created: {self.detail}"
+
+    def suggest_correction(self) -> str:
+        return (
+            "The branch is published. Look on GitHub for a pull request from it, create "
+            "one if there is none, and re-run with --pull-request-number."
         )
 
 
@@ -273,7 +357,8 @@ class PlanNotWrittenError(BootstrapError):
     def suggest_correction(self) -> str:
         return (
             "Read the plan off the notes branch before editing it again - another write "
-            "may have landed in between."
+            "may have landed in between, or the save removed what was edited because "
+            "its work has landed: an item, or the whole plan with its last item."
         )
 
 

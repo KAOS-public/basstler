@@ -1,12 +1,9 @@
 """
-Stands in for :mod:`basstler.plan_site.build_start`, failing before it can tell whether
-the session can start the build.
+Stands in for :mod:`basstler.plan_site.build_start` where the notes cannot be read.
 """
 
 from __future__ import annotations
 
 import sys
 
-sys.exit(
-    "no GitHub token was found\nSuggestion: log gh in:\n\n```bash\ngh auth login\n```"
-)
+sys.exit(1)

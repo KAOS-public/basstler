@@ -8,7 +8,6 @@ from dataclasses import dataclass
 
 from basstler.class_property import classproperty
 from basstler.plan.handover_command import plan_handover_app
-from basstler.plan.kickoff_review import KickoffReviewStep
 from basstler.plan.model_scale import ModelScale
 from basstler.plan.model_scale_command import model_scale_app
 from basstler.plan.repository_rules_command import repository_rules_app
@@ -93,7 +92,22 @@ class PlanCreateSkill(Skill):
 
 
 @dataclass(frozen=True, kw_only=True)
-class PlanItemKickoffSkill(Skill):
+class MechanicalSplitPart(SkillPart):
+    """
+    Splitting a pull request's mechanical changes out, so its reviewer reads the rest.
+    """
+
+    @classproperty
+    def required_tools(cls) -> tuple[SessionTool, ...]:
+        return (BuiltInTool.RUN_SHELL_COMMAND,)
+
+    @classproperty
+    def extended_steps(cls) -> tuple[ProcedureStep, ...]:
+        return (ProcedureStep.CARRYING_OUT,)
+
+
+@dataclass(frozen=True, kw_only=True)
+class PlanItemKickoffSkill(Skill, MechanicalSplitPart):
     """
     The ``/plan-item-kickoff`` skill.
     """
@@ -129,6 +143,20 @@ class PlanItemKickoffSkill(Skill):
             GitHubTool.READ_ISSUE,
         )
 
+    @classproperty
+    def steps(cls) -> tuple[ProcedureStep, ...]:
+        """
+        :attr:`Skill.steps`: a resolve's, with the pull request opened before the work
+        is carried out.
+        """
+        return (
+            ProcedureStep.GATHERING,
+            ProcedureStep.MODE,
+            ProcedureStep.PLANNING,
+            ProcedureStep.OPENING,
+            ProcedureStep.CARRYING_OUT,
+        )
+
 
 @dataclass(frozen=True, kw_only=True)
 class PlanItemModeSkill(Skill):
@@ -154,7 +182,7 @@ class PlanItemModeSkill(Skill):
 
 
 @dataclass(frozen=True, kw_only=True)
-class PullRequestResolveSkill(Skill):
+class PullRequestResolveSkill(Skill, MechanicalSplitPart):
     """
     The ``/pull-request-resolve`` skill.
     """
@@ -289,10 +317,11 @@ class PlanRecommendModelsSkill(Skill):
 # %% contribution
 
 
+@dataclass(frozen=True, kw_only=True)
 class PlanContribution(PackageContribution):
     """
-    The plan commands, the skills that create and work plans, the turn-end step that
-    ends a kickoff with its code review, and the keys a new item must set.
+    The plan commands, the skills that create and work plans, and the keys a new item
+    must set.
     """
 
     @classproperty
@@ -315,6 +344,5 @@ class PlanContribution(PackageContribution):
             PullRequestResolveSkill(),
             PlanItemResolveSkill(),
             PlanRecommendModelsSkill(),
-            KickoffReviewStep(),
             *NewItemRequirement.defaults,
         )

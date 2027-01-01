@@ -13,8 +13,14 @@ from enum import Enum, StrEnum
 from typing import Any
 
 from basstler.git.branch import Branch
+from basstler.git.commit import GitCommit
 from basstler.github.client import GitHubClient, GitHubPath, GitHubRestClient
-from basstler.github.issue import ClosingReason, IssueClosing, IssueComment
+from basstler.github.issue import (
+    ClosingReason,
+    IssueClosing,
+    IssueComment,
+    ListedIssueComment,
+)
 from basstler.github.label import LabelReplacement, NewLabel, RepositoryLabel
 from basstler.github.post import GitHubPost
 from basstler.github.pull_request import PullRequestDescription
@@ -96,6 +102,11 @@ class ForkPullRequests(PullRequestReader, PullRequestWriter, ABC):
     together wherever both are needed; the board export takes the reading half alone,
     which is what keeps an export from being able to write.
     """
+
+    @abstractmethod
+    def comment_bodies(self, *, number: int) -> list[str]:
+        """:param number: The pull request whose comments to read.
+        :return: The Markdown of each comment on it, oldest first."""
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -371,7 +382,7 @@ class GitHubRepository(
             )
         )
 
-    def check_state(self, *, commit: str) -> CombinedCheckState:
+    def check_state(self, *, commit: GitCommit) -> CombinedCheckState:
         runs = [
             run
             for page in self.client.get_pages(
@@ -395,10 +406,12 @@ class GitHubRepository(
             for status in RestCombinedStatusPage.from_json(data=page).statuses
         ]
         checks = CheckStatus.over(results=runs + statuses)
-        return CombinedCheckState.NOT_REPORTED if checks is None else checks.state
+        return (
+            CombinedCheckState.NOT_REPORTED if checks is None else checks.tested_state
+        )
 
     @staticmethod
-    def _commit_report(*, commit: str, report: CommitReport) -> str:
+    def _commit_report(*, commit: GitCommit, report: CommitReport) -> str:
         """:param commit: The commit reported against.
         :param report: Which of its listings to read.
         :return: The listing's path below the repository."""
@@ -466,6 +479,14 @@ class GitHubRepository(
             write=IssueComment(repository=self.repository, number=number, body=post)
         )
         return HasWebUrl.from_json(data=created).web_url
+
+    def comment_bodies(self, *, number: int) -> list[str]:
+        return [
+            ListedIssueComment.from_json(data=entry).body
+            for entry in self.client.get_entries(
+                path=self.repository.issue_comments_path(number=number)
+            )
+        ]
 
     def set_description(self, *, number: int, body: str) -> None:
         """

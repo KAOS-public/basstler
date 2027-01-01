@@ -8,16 +8,18 @@ from __future__ import annotations
 import os
 import subprocess
 import tempfile
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path, PurePosixPath
 from typing import Any
 
 import yaml
 
 from basstler.bash import Bash
-from basstler.credential_redaction import CredentialRedaction
 from basstler.git.branch import Branch
-from basstler.git.commands import GitCommandResult
+from basstler.git.commands import GitCommandResult, GitCommandRunner
+from basstler.git.commit import GitCommit
+from basstler.git.revision import UnresolvedRevision
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
 from basstler.plan.locations import PlanPluginLocation
@@ -31,6 +33,7 @@ from basstler.plan.item_bootstrap.exceptions import (
     UnknownPlanError,
 )
 from basstler.plan.item_bootstrap.vocabulary import PlanSavingOption
+from basstler.plan.manifest_tools import BranchIndex
 from basstler.plan.merge import PlanMerge, PlanVersion
 from basstler.plan.model import (
     ManifestKey,
@@ -39,14 +42,15 @@ from basstler.plan.model import (
     PlanManifest,
 )
 from basstler.personal_notes.access import NotesRepositoryAccess
-from basstler.personal_notes.branch import PersonalNotesLocation
+from basstler.git.personal_notes import PersonalNotesBranch, PersonalNotesLocation
 from basstler.plugin_root import PluginRoot
 from basstler.shell_configuration import (
     FetchedBranchReference,
     ShellConfigurationFunction,
 )
 from basstler.text_file import TextFile
-from basstler.git.command_options import GitOption
+from basstler.git.remote import Remote
+from basstler.git.remote_branch import RemoteBranch
 
 # %% the plan on the personal-notes branch
 
@@ -62,6 +66,16 @@ class ProjectCheckout:
     The repository to run within.
     """
 
+    @property
+    def notes_branch(self) -> PersonalNotesBranch:
+        """
+        The personal-notes branch the checkout's settings name.
+        """
+        return PersonalNotesBranch.from_clone(
+            git=GitCommandRunner(working_directory=self.project_root),
+            environment=os.environ,
+        )
+
     def attempt_git(self, *arguments: str) -> GitCommandResult:
         """
         Run a git command in the checkout whose failure is an expected outcome.
@@ -70,20 +84,10 @@ class ProjectCheckout:
         :return: The finished command, its output stripped of its trailing newlines
             alone, so a document it shows keeps its first lines.
         """
-        finished = subprocess.run(
-            ["git", *arguments],
-            cwd=self.project_root,
-            capture_output=True,
-            encoding="utf-8",
+        finished = GitCommandRunner(working_directory=self.project_root).attempt(
+            *arguments, strip_output=False
         )
-        return GitCommandResult(
-            arguments=arguments,
-            exit_status=finished.returncode,
-            output=finished.stdout.rstrip("\n"),
-            error_output=CredentialRedaction.from_environment().redacted(
-                text=finished.stderr.strip()
-            ),
-        )
+        return replace(finished, output=finished.output.rstrip("\n"))
 
     def run_git(self, *arguments: str) -> str:
         """
@@ -100,26 +104,26 @@ class ProjectCheckout:
         Fetch the personal-notes branch into
         :attr:`FetchedBranchReference.PERSONAL_NOTES`.
 
-        Calls the shell configuration's own fetch function, so this and the hook scripts
-        never disagree about which branch a plan is on.
-
         :raises NotesBranchUnavailableError: If the notes branch cannot be fetched.
         """
-        probe = ShellConfigurationFunction.FETCH_PERSONAL_NOTES_BRANCH.run(
-            project_root=self.project_root
-        )
-        if probe.returncode != 0:
-            raise NotesBranchUnavailableError(
-                detail=probe.stderr.strip() or "no personal-notes branch found"
-            )
+        if self.notes_branch.fetch_if_present() is None:
+            raise NotesBranchUnavailableError(detail="no personal-notes branch found")
 
     def branch_is_published(self, *, branch: str, remote: str) -> bool:
         """
         :param branch: The branch to look for.
         :param remote: The remote to ask.
         :return: Whether *remote* already carries *branch*.
+        :raises GitCommandFailed: If *remote* cannot be read.
         """
-        return bool(self.run_git("ls-remote", GitOption.HEADS, remote, branch).strip())
+        remote_branch = RemoteBranch(
+            repository=Remote(
+                git=GitCommandRunner(working_directory=self.project_root),
+                location=remote,
+            ),
+            name=branch,
+        )
+        return bool(remote_branch.listing_attempt().raise_if_failed().output)
 
     def notes_branch_paths(self, *, directory: Path) -> list[PurePosixPath]:
         """
@@ -127,14 +131,14 @@ class ProjectCheckout:
         :return: Every file under *directory* on the fetched notes branch, relative to
             its root; none when the branch has no such directory.
         """
-        listing = self.run_git(
-            "ls-tree",
-            GitOption.RECURSIVE,
-            GitOption.NAME_ONLY,
-            FetchedBranchReference.PERSONAL_NOTES,
-            directory.as_posix(),
+        return list(
+            GitCommandRunner(working_directory=self.project_root).paths_at(
+                directory,
+                revision=UnresolvedRevision(
+                    expression=FetchedBranchReference.PERSONAL_NOTES
+                ),
+            )
         )
-        return [PurePosixPath(path) for path in listing.splitlines()]
 
     def check_out_manifests(self, *, destination: Path) -> PlanDirectory:
         """
@@ -153,7 +157,8 @@ class ProjectCheckout:
             manifest.parent.mkdir(parents=True)
             TextFile(path=manifest).write(
                 text=self.run_git(
-                    "show", FetchedBranchReference.PERSONAL_NOTES.file_at(path=path)
+                    GitSubcommand.SHOW,
+                    FetchedBranchReference.PERSONAL_NOTES.file_at(path=path),
                 )
                 + "\n"
             )
@@ -198,14 +203,14 @@ class ProjectCheckout:
         branch.
 
         :param branch: The branch to look up.
+        :raises MalformedBranchIndexError: If a line of the index is not a branch and a
+            plan.
         :raises NotesBranchUnavailableError: If the notes branch cannot be fetched.
         :return: The plan's id, or ``None`` when no plan claims the branch.
         """
         self.fetch_notes_branch()
-        lookup = ShellConfigurationFunction.PLAN_ID_FOR_BRANCH.run(
-            branch, project_root=self.project_root
-        )
-        return lookup.stdout.strip() or None
+        index = self.notes_branch.text_of(path=ProjectLocation.PLAN_BRANCH_INDEX)
+        return BranchIndex.plan_identifiers_by_branch(text=index or "").get(branch)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -229,7 +234,7 @@ class PlanDocuments:
     The roadmap's raw markdown.
     """
 
-    read_at: str
+    read_at: GitCommit
     """
     The personal-notes commit both documents were read at.
     """
@@ -249,11 +254,26 @@ class PlanDocuments:
         """
         checkout = ProjectCheckout(project_root=project_root)
         checkout.fetch_notes_branch()
+        return cls.read_fetched(plan_identifier=plan_identifier, checkout=checkout)
+
+    @classmethod
+    def read_fetched(
+        cls, *, plan_identifier: str, checkout: ProjectCheckout
+    ) -> PlanDocuments:
+        """
+        Read a plan's manifest and roadmap off the notes branch as last fetched.
+
+        :param plan_identifier: The plan's id.
+        :param checkout: The repository the notes branch was fetched into.
+        :raises UnknownPlanError: If the plan has no manifest on the branch.
+        :return: The documents read.
+        """
         contents = {}
         for document in PlanDocument:
             path = document.path_within_notes_branch(plan_identifier=plan_identifier)
             shown = checkout.attempt_git(
-                "show", FetchedBranchReference.PERSONAL_NOTES.file_at(path=path)
+                GitSubcommand.SHOW,
+                FetchedBranchReference.PERSONAL_NOTES.file_at(path=path),
             )
             if not shown.succeeded:
                 raise UnknownPlanError(
@@ -264,8 +284,10 @@ class PlanDocuments:
             plan_identifier=plan_identifier,
             manifest_text=contents[PlanDocument.MANIFEST],
             roadmap_text=contents[PlanDocument.ROADMAP],
-            read_at=checkout.run_git(
-                "rev-parse", FetchedBranchReference.PERSONAL_NOTES
+            read_at=GitCommit(
+                object_hash=checkout.run_git(
+                    GitSubcommand.REVISION_PARSE, FetchedBranchReference.PERSONAL_NOTES
+                )
             ),
         )
 
@@ -304,7 +326,7 @@ class PlanDocuments:
         :raises UnknownItemError: If no item matches.
         :return: The item's mapping.
         """
-        for candidate in self.manifest.get(ManifestKey.ITEMS.key, []):
+        for candidate in self.manifest.get(ManifestKey.ITEMS.key) or []:
             identifier = candidate.get(ManifestKey.IDENTIFIER.key) or candidate.get(
                 ManifestKey.BRANCH.key
             )
@@ -329,7 +351,7 @@ class PlanDocuments:
 
     def save(
         self, *, manifest_text: str, roadmap_text: str, project_root: Path
-    ) -> None:
+    ) -> PlanVersion:
         """
         Push an edited manifest and roadmap through ``save-plan.sh`` as edits of the
         documents read at :attr:`read_at`, then read the notes branch back to confirm
@@ -340,6 +362,7 @@ class PlanDocuments:
         :param project_root: The repository to run the script from.
         :raises PlanSaveRefusedError: If the script refuses the documents.
         :raises PlanNotWrittenError: If the branch does not carry the edit afterwards.
+        :return: The plan as the branch then carries it, without what has landed.
         """
         written = {
             PlanDocument.MANIFEST: manifest_text,
@@ -349,39 +372,66 @@ class PlanDocuments:
             version=PlanVersion(manifest_text=manifest_text, roadmap_text=roadmap_text),
             project_root=project_root,
         )
-        self.confirm_written(written=written, project_root=project_root)
+        return self.confirm_written(written=written, project_root=project_root)
+
+    def stored_version(self, *, project_root: Path) -> PlanVersion:
+        """
+        :param project_root: The repository to read within.
+        :return: The plan on the freshly fetched notes branch, absent once a save removed
+            it with its last item.
+        """
+        checkout = ProjectCheckout(project_root=project_root)
+        checkout.fetch_notes_branch()
+        if not checkout.notes_branch_paths(
+            directory=ProjectLocation.PLANS / self.plan_identifier
+        ):
+            return PlanVersion.absent()
+        return self.read_fetched(
+            plan_identifier=self.plan_identifier, checkout=checkout
+        ).version
 
     def confirm_written(
         self, *, written: dict[PlanDocument, str], project_root: Path
-    ) -> None:
+    ) -> PlanVersion:
         """
         Check that the notes branch carries every change the save made to the documents
-        as they were read, as the save stores them: the manifest without its landed
-        items.
+        as they were read, as the save stores them: without the items that landed,
+        whether the session or the save itself found that they had.
 
         :param written: The content each document was saved with.
         :param project_root: The repository to read within.
-        :raises PlanNotWrittenError: If the branch lacks a change the save made.
+        :raises PlanNotWrittenError: If the branch lacks a change the save made, also
+            when it lacks the plan, removed with its last item.
+        :return: The plan as the branch carries it, absent once a save removed it with
+            its last item.
         """
-        landed = PlanDocuments.load(
-            plan_identifier=self.plan_identifier, project_root=project_root
-        )
-        session = PlanVersion(
-            manifest_text=yaml.safe_dump(
-                PlanManifest(content=yaml.safe_load(written[PlanDocument.MANIFEST]))
-                .without_landed_items()
-                .content
-            ),
-            roadmap_text=written[PlanDocument.ROADMAP],
+        stored = self.stored_version(project_root=project_root)
+        saved = PlanManifest(content=yaml.safe_load(written[PlanDocument.MANIFEST]))
+        # An edited item missing from the branch is not taken for landed: its edit is lost.
+        landed_unedited = {
+            item.identifier
+            for item in saved.items
+            if item.identifier not in stored.items_by_identifier
+            and item.content == self.version.items_by_identifier.get(item.identifier)
+        }
+        finished = saved.mark_items_done(identifiers=landed_unedited)
+        read = PlanManifest(content=self.manifest).without_dependencies(
+            identifiers=finished.landed_identifiers
         )
         unapplied = PlanMerge(
-            read=self.version, session=session, latest=landed.version
+            read=PlanVersion(manifest_text=read.text, roadmap_text=self.roadmap_text),
+            session=PlanVersion(
+                manifest_text=finished.without_landed_items().text,
+                roadmap_text=written[PlanDocument.ROADMAP],
+            ),
+            latest=stored,
         ).unapplied_parts
         if unapplied:
             raise PlanNotWrittenError(
                 plan_identifier=self.plan_identifier,
                 documents=tuple(dict.fromkeys(part.document for part in unapplied)),
             )
+        return stored
 
 
 # %% saving through the hook script
@@ -399,7 +449,7 @@ class PlanSaveScript:
     The plan's id.
     """
 
-    read_at: str
+    read_at: GitCommit
     """
     The personal-notes commit the edits are made against; a plan that commit lacks is
     saved whole.
@@ -427,7 +477,7 @@ class PlanSaveScript:
                     PlanSavingOption.ROADMAP,
                     str(scratch / PlanDocument.ROADMAP.value),
                     PlanSavingOption.READ_AT,
-                    self.read_at,
+                    str(self.read_at),
                 ),
                 cwd=project_root,
                 capture_output=True,

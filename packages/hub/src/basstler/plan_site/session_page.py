@@ -13,7 +13,7 @@ from basstler.class_property import classproperty
 from basstler.git.commands import GitCommandRunner
 from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
-from basstler.personal_notes.branch import PersonalNotesBranch, PersonalNotesLocation
+from basstler.git.personal_notes import PersonalNotesBranch, PersonalNotesLocation
 from basstler.plan.manifest_tools import BranchIndex
 from basstler.plan.model import PlanDocument, PlanManifest
 from basstler.plan_site.hub import PlanHub, SiteAddress
@@ -23,7 +23,6 @@ from basstler.playbook.session_start import (
     SessionStartStep,
     StepReport,
 )
-from basstler.shell_configuration import FetchedBranchReference
 
 # %% the row
 
@@ -74,7 +73,7 @@ class SessionNotes:
         :raises GitCommandFailed: If git cannot read the notes or the file they hold.
         """
         return self.notes_branch.git.read_file_at(
-            commit=FetchedBranchReference.PERSONAL_NOTES.value, path=path
+            revision=self.notes_branch.fetched_revision, path=path
         )
 
     def page_url(self, *, site: SiteAddress) -> str:
@@ -145,11 +144,8 @@ class SessionPageReport(SessionStartStep):
                 line=SessionPageLine.NOT_REGISTERED.format(branch_name=location.branch)
             )
         site = hub.site_url or UNPUBLISHED_SITE_ADDRESS
-        position = (
-            notes.page_url(site=SiteAddress(site_url=hub.site_url))
-            if hub.site_url
-            else ""
-        )
+        address = hub.site_address
+        position = "" if address is None else notes.page_url(site=address)
         return StepReport(
             line=SessionPageLine.REGISTERED.format(site=site, position=position)
         )

@@ -10,7 +10,7 @@ from pathlib import Path
 import pydantic
 import pytest
 
-from basstler.locations import ProjectLocation
+from basstler.locations import PathEnumeration, ProjectLocation
 from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.model_alias import ModelAlias
 from basstler.plan.model_scale import (
@@ -18,6 +18,7 @@ from basstler.plan.model_scale import (
     ModelChoice,
     ModelScale,
     ModelScaleSetting,
+    OwnScale,
 )
 from basstler.text_file import TextFile
 
@@ -218,3 +219,174 @@ def test_the_scale_is_standard_when_neither_the_person_nor_the_branch_picked_one
         ).scale
         == ModelScale.STANDARD
     )
+
+
+# %% a person's own table
+
+
+class ModelScaleTableFile(PathEnumeration):
+    """
+    The table files a person might hand to ``set-table``.
+    """
+
+    OWN = Path(__file__).parent / "model_scale_tables" / "own_table.yaml"
+    """
+    The YAML that spells :func:`own_table` as a person writes it.
+    """
+
+    WITHOUT_DESIGN = (
+        Path(__file__).parent / "model_scale_tables" / "table_without_design.yaml"
+    )
+    """
+    A table file that leaves a difficulty out.
+    """
+
+
+@pytest.fixture
+def own_table() -> dict[ItemDifficulty, ModelChoice]:
+    """
+    :return: A table that differs from every shipped scale.
+    """
+    return {
+        ItemDifficulty.MECHANICAL: ModelChoice(
+            model=ModelAlias.SONNET, effort=EffortLevel.MEDIUM
+        ),
+        ItemDifficulty.ROUTINE: ModelChoice(
+            model=ModelAlias.SONNET, effort=EffortLevel.MEDIUM
+        ),
+        ItemDifficulty.INTRICATE: ModelChoice(
+            model=ModelAlias.OPUS, effort=EffortLevel.MEDIUM
+        ),
+        ItemDifficulty.DESIGN: ModelChoice(
+            model=ModelAlias.FABLE, effort=EffortLevel.MEDIUM
+        ),
+        ItemDifficulty.OPEN_ENDED: ModelChoice(
+            model=ModelAlias.OPUS, effort=EffortLevel.MEDIUM
+        ),
+    }
+
+
+def test_a_setting_reads_the_table_a_person_wrote(own_table):
+    """
+    A file with ``choices`` carries one model and effort per difficulty.
+    """
+    setting = ModelScaleSetting.from_yaml(
+        text=TextFile(path=ModelScaleTableFile.OWN).read()
+    )
+
+    assert setting.scale == OwnScale(choices=own_table)
+
+
+@pytest.mark.parametrize("scale", list(ModelScale))
+def test_a_table_beside_a_named_scale_is_refused(scale: ModelScale, own_table):
+    """
+    A file cannot name a scale and carry a table, so no reader has to pick one.
+    """
+    with pytest.raises(pydantic.ValidationError, match="choices"):
+        ModelScaleSetting.from_json(
+            data=ModelScaleSetting(scale=OwnScale(choices=own_table)).to_json()
+            | {"scale": scale.value}
+        )
+
+
+def test_an_own_scale_without_a_table_is_refused():
+    """
+    ``scale: own`` with no table to choose by is an error, not the standard scale.
+    """
+    with pytest.raises(pydantic.ValidationError, match="choices"):
+        ModelScaleSetting.from_yaml(text="scale: own\n")
+
+
+def test_a_setting_reads_back_the_table_it_renders(own_table):
+    """
+    The file a table setting writes is one it reads.
+    """
+    setting = ModelScaleSetting(scale=OwnScale(choices=own_table))
+
+    assert ModelScaleSetting.from_yaml(text=setting.render()) == setting
+
+
+@pytest.mark.parametrize("missing", list(ItemDifficulty))
+def test_a_table_missing_a_difficulty_is_refused(missing: ItemDifficulty, own_table):
+    """
+    No difficulty falls back to another choice, which could be a dearer one.
+    """
+    table = {
+        difficulty: choice
+        for difficulty, choice in own_table.items()
+        if difficulty is not missing
+    }
+
+    with pytest.raises(pydantic.ValidationError, match=missing.value):
+        OwnScale(choices=table)
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        pytest.param("model: opus", "model: gpt", id="unknown model"),
+        pytest.param("effort: medium", "effort: enormous", id="unknown effort"),
+        pytest.param("intricate:", "difficult:", id="unknown difficulty"),
+    ],
+)
+def test_a_table_naming_something_unknown_is_refused(old: str, new: str):
+    """
+    A model, an effort or a difficulty basstler does not know is an error.
+    """
+    text = TextFile(path=ModelScaleTableFile.OWN).read().replace(old, new, 1)
+
+    with pytest.raises(pydantic.ValidationError):
+        ModelScaleSetting.from_yaml(text=text)
+
+
+@pytest.mark.parametrize(
+    "table_file",
+    sorted(ModelScaleTableFile.OWN.parent.glob("refused_*.yaml")),
+    ids=lambda path: path.stem,
+)
+def test_a_table_set_out_wrong_is_refused(table_file: Path):
+    """
+    A malformed table never reads as the standard scale.
+    """
+    with pytest.raises(pydantic.ValidationError):
+        ModelScaleSetting.from_yaml(text=TextFile(path=table_file).read())
+
+
+def test_a_table_that_is_not_a_mapping_is_refused():
+    """
+    A malformed table is an error, not an empty one.
+    """
+    with pytest.raises(pydantic.ValidationError):
+        ModelScaleSetting.from_yaml(text="choices: [sonnet, opus]")
+
+
+def test_an_own_scale_describes_itself_by_its_name_and_its_table(own_table):
+    """
+    What ``basstler model-scale show`` prints for a person's own table.
+    """
+    scale = OwnScale(choices=own_table)
+
+    assert scale.describe().splitlines() == [
+        f"{OwnScale.name}:",
+        *(
+            f"  {difficulty}: {choice.label}"
+            for difficulty, choice in own_table.items()
+        ),
+    ]
+
+
+def test_a_plans_directory_gives_a_person_their_own_table(tmp_path: Path, own_table):
+    """
+    A person's file holding a table is read the way a named scale is.
+    """
+    personal = tmp_path / ProjectLocation.PERSONAL_MODEL_SCALES.name
+    personal.mkdir()
+    TextFile(
+        path=personal / ModelScaleSetting.personal_file_name(login=BUILDER_LOGIN)
+    ).write(text=ModelScaleSetting(scale=OwnScale(choices=own_table)).render())
+
+    setting = ModelScaleSetting.from_plans_directory(
+        plans_directory=tmp_path, login=BUILDER_LOGIN
+    )
+
+    assert setting.scale.choices == own_table

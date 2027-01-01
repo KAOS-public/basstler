@@ -18,12 +18,9 @@ from basstler.github.pull_request_state import PullRequestRecord
 from basstler.github.pull_request_source import PullRequestSource
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.locations import ProjectLocation
-from basstler.personal_notes.branch import (
-    NotesBranchWriter,
-    NotesEdit,
-    PersonalNotesBranch,
-    PersonalNotesLocation,
-)
+from basstler.git.personal_notes import PersonalNotesBranch, PersonalNotesLocation
+from basstler.personal_notes.branch import NotesBranchWriter, NotesEdit
+from basstler.plan.manifest_change import ManifestChange
 from basstler.plan.manifest_tools import BranchIndex
 from basstler.plan.merged_items.plan_items import MergedItems
 from basstler.plan.model import PlanDocument, PlanManifest
@@ -223,7 +220,7 @@ class MergedItemsInEveryPlan(NotesEdit):
     def apply(self, *, root: Path) -> None:
         summary = MergedItemsSummary()
         plans_root = root / ProjectLocation.PLANS
-        recorded_manifests = {}
+        landed_identifiers = {}
         manifests = {
             manifest_path: PlanManifest.from_file(path=manifest_path)
             for manifest_path in sorted(plans_root.glob(f"*/{PlanDocument.MANIFEST}"))
@@ -241,15 +238,22 @@ class MergedItemsInEveryPlan(NotesEdit):
                 manifest=manifest, pull_request_source=pull_requests
             )
             if merged_items.items:
-                recorded_manifests[manifest_path] = merged_items.recorded_manifest
+                recorded = merged_items.recorded_manifest
+                landed_identifiers[manifest_path] = recorded.landed_identifiers
         self.summary = summary
-        if not recorded_manifests:
+        if not landed_identifiers:
             return
-        for manifest_path, recorded in recorded_manifests.items():
-            recorded.write(path=manifest_path)
+        for manifest_path, identifiers in landed_identifiers.items():
+            # Saving an earlier plan may have released dependencies of this one.
+            written_text = TextFile(path=manifest_path).read()
+            written = PlanManifest.from_yaml(text=written_text, path=manifest_path)
+            ManifestChange(
+                written_text=written_text,
+                changed_manifest=written.mark_items_done(identifiers=identifiers),
+            ).write(path=manifest_path)
             summary.dropped_items.extend(
-                f"{recorded.identifier}/{identifier}"
-                for identifier in sorted(recorded.landed_identifiers)
+                f"{written.identifier}/{identifier}"
+                for identifier in sorted(identifiers)
             )
             self.save_without_landed_items(plan_directory=manifest_path.parent)
         index = root / ProjectLocation.PLAN_BRANCH_INDEX
@@ -288,13 +292,17 @@ class MergedItemsInEveryPlan(NotesEdit):
             )
             copy.stage(destination=destination)
 
-    def record_on_notes_branch(self, *, project_root: Path, push_attempts: int) -> str:
+    def record_on_notes_branch(
+        self, *, project_root: Path, push_attempts: int, has_fetched_notes: bool
+    ) -> str:
         """
         Apply this edit to the latest notes branch of *project_root* and push it.
 
         :param project_root: The clone whose settings say where the notes are.
         :param push_attempts: How many pushes to make before giving up on a branch that
             keeps moving.
+        :param has_fetched_notes: Whether the clone holds notes fetched just now, so
+            they are fetched again only after a rejected push.
         :raises NotesPushRejectedError: If every push was rejected.
         :return: The line saying what was recorded.
         """
@@ -306,7 +314,9 @@ class MergedItemsInEveryPlan(NotesEdit):
                 working_directory=project_root
             ),
         )
-        NotesBranchWriter(branch=branch, push_attempts=push_attempts).write(
-            edit=self, message="Record merged plan items"
-        )
+        NotesBranchWriter(
+            branch=branch,
+            push_attempts=push_attempts,
+            has_fetched_notes=has_fetched_notes,
+        ).write(edit=self, message="Record merged plan items")
         return self.summary.line

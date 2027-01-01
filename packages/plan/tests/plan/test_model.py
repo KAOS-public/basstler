@@ -124,6 +124,15 @@ def test_an_items_pull_request_number_is_the_number_the_manifest_declares(other_
     )
 
 
+def test_a_pull_request_number_written_in_quotes_is_read_as_the_number():
+    """
+    A hand-written ``"11"`` names the same pull request as ``11``.
+    """
+    item = PlanItem(content=manifest_item("a", pull_request_number="11"))
+
+    assert item.pull_request_number == 11
+
+
 def test_an_item_without_a_pull_request_has_no_pull_request_number(other_plan):
     """
     An item without a pull request has no pull request number.
@@ -180,6 +189,75 @@ def test_an_item_without_an_id_is_identified_by_its_branch():
     assert item.identifier == item.branch
 
 
+@pytest.mark.parametrize("empty_identifier", [None, ""])
+def test_marking_an_item_with_an_empty_id_done_marks_no_other(
+    empty_identifier: str | None,
+):
+    """
+    An id left empty names nothing, so each item is identified by its branch.
+    """
+    items = [
+        {
+            **manifest_item(branch, status=ItemStatus.NOT_STARTED.value),
+            ManifestKey.IDENTIFIER.key: empty_identifier,
+        }
+        for branch in ("first", "second")
+    ]
+    manifest = PlanManifest(content=minimal_plan(items=items))
+
+    marked = manifest.mark_items_done(identifiers={manifest.items[0].identifier})
+
+    assert [(item.identifier, item.status) for item in marked.items] == [
+        ("first", ItemStatus.DONE),
+        ("second", ItemStatus.NOT_STARTED),
+    ]
+
+
+# %% setting and removing fields
+
+
+def test_a_field_set_again_keeps_its_place(first_plan: PlanManifest):
+    """
+    Setting a field changes its value and nothing else.
+    """
+    title = "Another title"
+
+    changed = first_plan.set_field(key=ManifestKey.TITLE, value=title)
+
+    assert list(changed.content.items()) == [
+        (name, title if name == ManifestKey.TITLE.key else value)
+        for name, value in first_plan.content.items()
+    ]
+
+
+def test_removing_a_field_undoes_setting_it(first_plan: PlanManifest):
+    """
+    Only the named field goes, and removing one that is not set changes nothing.
+    """
+    key = ManifestKey.LANDED_ITEM_COUNT
+    unset = first_plan.remove_field(key=key)
+
+    assert unset.set_field(key=key, value=1).remove_field(key=key) == unset
+    assert unset.remove_field(key=key) == unset
+
+
+def test_a_field_is_set_only_on_the_named_items(first_plan: PlanManifest):
+    """
+    Every other item stays as it was.
+    """
+    first, *others = first_plan.items
+    note = "Tell the users."
+
+    changed = first_plan.set_item_field(
+        identifiers={first.identifier}, key=ManifestKey.NOTES, value=note
+    )
+
+    assert changed.items == [
+        first.set_field(key=ManifestKey.NOTES, value=note),
+        *others,
+    ]
+
+
 # %% landed items
 
 
@@ -219,6 +297,33 @@ def test_dropping_landed_items_adds_to_the_items_landed_before():
     assert manifest.without_landed_items().landed_item_count == 3 + len(
         manifest.landed_identifiers
     )
+
+
+def test_a_landed_item_the_last_save_still_held_is_counted():
+    """
+    The item landed since that save, so no save has counted it.
+    """
+    manifest = landed_plan(landed_item_count=3)
+
+    assert (
+        manifest.without_landed_items(stored_manifest=manifest)
+        == manifest.without_landed_items()
+    )
+
+
+@pytest.mark.parametrize("count_so_far", [{}, {"landed_item_count": 3}])
+def test_a_landed_item_the_last_save_no_longer_held_is_dropped_uncounted(
+    count_so_far: dict[str, int],
+):
+    """
+    An earlier save dropped the item and counted it then.
+    """
+    manifest = landed_plan(**count_so_far)
+    stored = PlanManifest(
+        content=minimal_plan(items=[manifest_item("open")], **count_so_far)
+    )
+
+    assert manifest.without_landed_items(stored_manifest=stored) == stored
 
 
 def test_a_plan_with_nothing_landed_is_left_as_it_is():

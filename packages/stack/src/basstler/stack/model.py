@@ -102,7 +102,7 @@ class PullRequest:
             is a branch of *fork*."""
         if self.head_repository is None:
             return SkipReason.HEAD_REPOSITORY_DELETED
-        if self.head_repository != fork.full_name:
+        if Repository.parse(text=self.head_repository) != fork:
             return SkipReason.HEAD_ON_ANOTHER_FORK
         return None
 

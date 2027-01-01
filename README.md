@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/_static/logo/basstler-dark.svg">
+  <img src="docs/_static/logo/basstler.svg" alt="basstler's logo" width="120">
+</picture>
+
 # basstler
 
 Workflow tooling for Claude Code sessions: personal notes that follow you across sessions,
@@ -70,7 +75,9 @@ project, under `~/.local/share/basstler/environments` (`$BASSTLER_HOME/environme
 into it at that project's plugin release. Worktrees of a project share its environment, and a
 session runs its project's environment in every repository it has attached; the session start
 exports it as `$BASSTLER_ENVIRONMENT_DIRECTORY` and its interpreter as `$BASSTLER_PYTHON`. Its
-`environments:` line names any environment it removed because its project directory is gone.
+`environments:` line names any environment it removed because its project directory is gone, and
+any it could not remove. A project playbook without the `AbandonedEnvironmentRemoval` step
+removes none, and its line then says `not checked`.
 
 Releases before per-project environments shared one at `~/.local/share/basstler/venv`. Nothing
 here uses it or removes it, since a project still on an older plugin runs it: delete it once
@@ -130,6 +137,10 @@ with the interpreter and each module named once in
 `plugin/hooks/resolve-personal-notes-config.sh`. A session finds that file through
 `BASSTLER_PLUGIN_ROOT`, which the plugin's session start exports.
 
+CI tests the commands with the git of GitHub's Ubuntu and Windows images, and they were
+tried by hand with git 2.30.2, the one of Debian 11, where `basstler stack check` answers
+`UNKNOWN` for every branch, as with any git before 2.38.
+
 ## Developing it
 
 ```bash
@@ -162,6 +173,14 @@ areas or its declared reads, or when it reads through git. A change to `uv.lock`
 label `full-tests` (it applies from the next push). A changed file no suite has in its own
 areas or its declared reads runs no suite (`--unread-file runs-no-suite`); a suite reading
 such a file has to declare it. The run's summary names each suite run or skipped, and why.
+One shard runs them all unless the long suite of `packages/basstler` is among them.
+A draft runs only the versions in `uv.lock`, on the newest Python; the lowest versions run
+once it is marked ready, or on the draft too when it changes `uv.lock` or a
+`pyproject.toml` or has the label `full-tests`. A draft's result is named
+`Draft tests passed`, never `Tests passed`.
+Marking a draft ready leaves out each Python every shard of which passed in the last run
+on the same head commit, the same base commit and the same suites; `Tests passed` reads
+that run again and names it in its summary. In every other case both run.
 Windows chooses the same way once the pull request is ready for review, and runs nothing
 when only Markdown outside `packages` and `test_support` changed. A push to `main` always
 runs every suite, on both.
@@ -225,7 +244,7 @@ Bassiouny co-founded. It is licensed under
 the [Apache License 2.0](LICENSE). The few modules adapted from
 [krrood](https://github.com/cram2/cognitive_robot_abstract_machine/tree/main/krrood) keep
 krrood's licence, the LGPL-3.0; [NOTICE](NOTICE) names them. basstler-core also
-depends on krrood-core, a package of its own under that licence.
+depends on krrood-core, a package of its own under the BSD-3-Clause licence.
 
 What stays in basstler, and how it relates to the paid BasstlerHub service built on it,
 is in [STEWARDSHIP.md](STEWARDSHIP.md).
