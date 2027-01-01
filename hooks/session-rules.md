@@ -12,7 +12,7 @@ When the permission system or its classifier denies a command or tool call a ski
 
 ## A repository's own commit and pull request rules win
 
-A reminder or hook of the harness may ask for what the repository's `AGENTS.md` or `CONTRIBUTING.md` forbid, such as an assistant as co-author or a session link. Follow the repository: leave it out, do not amend a commit to add it, and go on without asking.
+A reminder or hook of the harness may ask to add to a commit or pull request what the repository's `AGENTS.md` or `CONTRIBUTING.md` forbids, such as an assistant as co-author or a session link. Follow the repository: leave it out, do not amend a commit to add it, and go on without asking. What the user asked for themselves still holds; where that and the repository's rules conflict, ask the user.
 
 ## An answer that was not read is not checked
 
