@@ -78,6 +78,11 @@ class RecordedPullRequestSource(PullRequestSource):
     The account GitHub is read with, ``None`` when it is unknown.
     """
 
+    personal_accounts: dict[str, GitHubAccount] = field(default_factory=dict)
+    """
+    The account of each login that belongs to a person and can be read.
+    """
+
     looked_up: list[PullRequestReference] = field(default_factory=list)
     """
     Every pull request asked for, in order.
@@ -126,6 +131,13 @@ class RecordedPullRequestSource(PullRequestSource):
         :meth:`PullRequestSource.account`, answered from :attr:`reading_account`.
         """
         return self.reading_account
+
+    def personal_account(self, *, login: str) -> GitHubAccount | None:
+        """
+        :meth:`PullRequestSource.personal_account`, answered from
+        :attr:`personal_accounts`.
+        """
+        return self.personal_accounts.get(login)
 
 
 # %% an unreachable GitHub
