@@ -99,7 +99,9 @@ items:
   notes: >
     Runs, measurements and environment digest as the review graph's evidence section,
     attested with actions/attest and checked by basstler evidence verify. The record is keyed
-    by base and head; a reader shows nothing as verified for a head it does not match.
+    by base and head; a reader shows nothing as verified for a head it does not match. Each
+    Run holds when it started, in UTC. Claim, Run and Condition say in their docstrings how
+    they differ from the types of the same name in models that read the record.
 - id: evidence-workflow
   size: L
   title: "A workflow the reviewed repository installs once runs the evidence on every push"
