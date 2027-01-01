@@ -8,6 +8,13 @@
 {% endfor %}
 </ol>
 {% endif %}
+{% if progress.unread_sources|length == 1 %}
+<p class="unread-source">{{ progress.unread_sources[0].sentence }}</p>
+{% elif progress.unread_sources %}
+<details class="unread-sources">
+  <summary>{{ progress.unread_summary }} <span>Why</span></summary>
 {% for source in progress.unread_sources %}
-<p class="unread-source">{{ source.sentence }}</p>
+  <p class="unread-source">{{ source.sentence }}</p>
 {% endfor %}
+</details>
+{% endif %}

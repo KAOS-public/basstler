@@ -62,6 +62,16 @@ class WorkDependencies:
                 names[WorkReferenceText().caseless_name_of(reference=waiting)] += (
                     WorkReferenceText().caseless_name_of(reference=extra.reference),
                 )
+        for put_off_name, awaited_names in self._names_told_by_owner.items():
+            names[put_off_name] += awaited_names
+        return dict(names)
+
+    @cached_property
+    def _names_told_by_owner(self) -> dict[str, tuple[str, ...]]:
+        """
+        What the owner put each piece of work off for, by its name.
+        """
+        names: defaultdict[str, tuple[str, ...]] = defaultdict(tuple)
         for awaited_name, put_off_names in self.put_off_names_by_awaited_name.items():
             for put_off_name in put_off_names:
                 names[put_off_name] += (awaited_name,)
@@ -70,7 +80,8 @@ class WorkDependencies:
     @cached_property
     def begun_names(self) -> frozenset[str]:
         """
-        The work with an open pull request, which waits for nothing any more.
+        The work with an open pull request, which waits for nothing its plan names any
+        more.
         """
         return frozenset(
             observed.work_name
@@ -119,8 +130,13 @@ class WorkDependencies:
         if work_name in reached:
             return
         reached.add(work_name)
-        if work_name not in self.begun_names and work_name not in self.over_names:
-            for needed_name in self.names_waited_for.get(work_name, ()):
+        needed_names = (
+            self._names_told_by_owner.get(work_name, ())
+            if work_name in self.begun_names
+            else self.names_waited_for.get(work_name, ())
+        )
+        if work_name not in self.over_names:
+            for needed_name in needed_names:
                 if needed_name not in self.over_names:
                     yield from self._steps_up_to(work_name=needed_name, reached=reached)
         yield work_name

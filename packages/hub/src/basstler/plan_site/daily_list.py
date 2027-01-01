@@ -15,7 +15,7 @@ from basstler.json_model import ValidatedJSONModel
 from basstler.plan.work_classification import WorkKind
 from basstler.plan_site.recommendations import RankingFinding
 from basstler.recommender.assessed_task import AssessedTask
-from basstler.recommender.benefit_order import FeatureContribution, WorkFeature
+from basstler.recommender.benefit_order import CountedFeature, FeatureContribution
 from basstler.recommender.day_plan import (
     DayPlan,
     DayPlanEntry,
@@ -63,7 +63,7 @@ class EntryReason(ValidatedJSONModel):
     One feature that moves an entry in the benefit order.
     """
 
-    feature: Beneficiary | WorkFeature
+    feature: CountedFeature
     """
     The feature; a beneficiary stands for the benefit to it.
     """

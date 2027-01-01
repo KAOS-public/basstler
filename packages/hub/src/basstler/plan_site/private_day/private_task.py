@@ -27,13 +27,13 @@ from basstler.plan_site.private_day.task_actions import (
 )
 from basstler.plan_site.private_day.task_answers import TaskAnswers
 from basstler.plan_site.review_command import PullRequestReview
-from basstler.recommender.assessed_task import AssessedTask
+from basstler.recommender.assessed_task import AssessedTask, UsefulWaitingWork
 from basstler.recommender.new_ideas import BENEFICIARY_WORDS
 from basstler.recommender.page_documents import LinkKind
 from basstler.recommender.page_words import PLAIN_SIZES
 from basstler.recommender.private_inputs import BenefitSize
 from basstler.recommender.short_texts import FoldedTaskLimits, ShortTexts
-from basstler.recommender.wording import BeginningOfText, CountedNoun
+from basstler.recommender.wording import BeginningOfText, CountedNoun, QuotedWords
 from basstler.recommender.work_reference import (
     ExtraWorkReference,
     IssueReference,
@@ -238,6 +238,8 @@ class PrivateTaskMaker:
         written = self.short_texts.text_for(task=task)
         title = task.plain_title if written is None else written.title
         reason = self._reason_of(task=task) if written is None else written.reason
+        if task.work_freed:
+            reason = self._waiting_reason_of(freed=task.work_freed[0])
         if task.priority_issue is not None:
             reason = task.priority_issue.reason
         if is_question:
@@ -346,6 +348,16 @@ class PrivateTaskMaker:
         if minutes_over:
             return f"{task.minutes} min"
         return CountedNoun(count=hours, singular="hour").text
+
+    def _waiting_reason_of(self, *, freed: UsefulWaitingWork) -> str:
+        """
+        :param freed: What can go on once a task is done.
+        :return: That it waits for the task, as short as a reason has to be.
+        """
+        waiting_words = "waits for it."
+        room = self.limits.most_reason_words - len(waiting_words.split())
+        title = QuotedWords(words=freed.title, most_words=room)
+        return f"{title.text} {waiting_words}"
 
     @staticmethod
     def _reason_of(*, task: AssessedTask) -> str:

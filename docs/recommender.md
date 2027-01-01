@@ -363,6 +363,13 @@ With a conversation nobody answered yet, or where you spoke last in your own, th
 session's to resume. Where a conversation a colleague began was answered from your side, or
 only a colleague is asked for the review, it waits for them and stays off the list.
 
+A task of yours that other work waits for, because you put that work off until the task is
+done or a plan item depends on it, helps at least as much as that work and counts for its
+goal, and its reason names it: "“…” waits for it." The value is that of the best piece it
+frees, never a sum, and work that is held or dropped gives none. While it is not known what
+you wait for, nothing is guessed: the day asks what you meant before questions that hold
+off no work.
+
 `my_time` is what you did yourself: work you said is done, your notes, the reviews you sent
 (a quarter of the change, at least one point) and days with commits in a paper's repository
 (half a day each). A task your list gave you to do counts by itself, with its points on the
@@ -813,8 +820,9 @@ basstler plan-site serve --private-folder ~/private-ranking
   list; a Refresh that fails leaves the list of that day, and the page says from when it is.
 - The terminal and the page show each step of a build, with how many repositories and plans
   are done. Before the first build is ready, a small page shows the steps and turns into
-  the site. A build never waits for a password: git fails at once, the repository is named
-  with git's reason, and the rest is built.
+  the site. A build never waits for a password: git fails at once, and the rest is built.
+  One line on the page says how many repositories could not be read, and **Why** opens their
+  names, each with the first sentence of its cause.
 - Before it chooses the list, a Refresh asks the program `claude`, if it is on the `PATH`,
   once about ready work nobody judged and its plans: whom each piece helps, how much, and
   its area. It asks about at most 25, the nearest deadline first, and sends their titles

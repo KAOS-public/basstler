@@ -17,6 +17,7 @@ from basstler.github.states import RestPullRequestState
 from basstler.github.repository import Repository
 from basstler.plan_site.private_day.answer_collection import AnswerCollection
 from basstler.plan_site.private_day.answer_desk import AnswerDesk, PostedAnswer
+from basstler.plan_site.private_day.goal_question import QUESTION_WORDS
 from basstler.plan_site.private_day.kept_day import DayFiles, KeptDay
 from basstler.plan_site.private_day.private_day import PrivateDay
 from basstler.plan_site.private_day.private_place import PrivateDayFolder
@@ -26,7 +27,11 @@ from basstler.plan_site.private_ranking_command import write_daily_list
 from basstler.recommender.assessed_task import OwnerKnowledge
 from basstler.recommender.goals import Goals, GoalState
 from basstler.recommender.observations import Observations, ObservedWork
-from basstler.recommender.page_answers import DecisionOption
+from basstler.recommender.page_answers import (
+    DecisionOption,
+    QuestionKind,
+    WaitsForOption,
+)
 from basstler.recommender.page_document import PageCollection, PageDocumentPath
 from basstler.recommender.private_files import AnsweredFiles
 from basstler.recommender.private_inputs import (
@@ -36,6 +41,7 @@ from basstler.recommender.private_inputs import (
 )
 from basstler.recommender.seen_pull_request import SeenPullRequest
 from basstler.recommender.shown_days import ShownDays
+from basstler.recommender.snoozed_work import SnoozedWork, SnoozedWorks
 from basstler.recommender.work_reference import WorkReferenceText
 from basstler.recommender.work_task import TaskKind
 
@@ -312,6 +318,114 @@ def test_a_goal_is_aimed_at_once_the_owner_says_so(answered: AnsweredMorning):
     )
     assert GoalState.UNDECIDED not in {goal.state for goal in goals.goals}
     assert answered.show().goal_question is None
+
+
+# %% what work put off waits for
+
+FIGURES = WorkReferenceText().read(value="owner/repo:thesis/figure-script", read=None)
+"""
+Work of the defence.
+"""
+
+COURSE_PAGE = ObservedWork(
+    work=WorkReferenceText().read(value="owner/repo:teaching/course-page", read=None),
+    title="Course page for next term",
+    is_started=True,
+    pull_request=SeenPullRequest(
+        repository=Repository(owner="owner", name="repo"),
+        number=41,
+        state=RestPullRequestState.OPEN,
+        read_at=PRESSED_AT,
+    ),
+)
+"""
+Work whose pull request waits for the owner's review, which nobody judged.
+"""
+
+
+@pytest.fixture
+def putting_off(answered: AnsweredMorning) -> Callable[[str], PrivateDay]:
+    """
+    Puts the figures off until what a sentence says and makes the day again.
+    """
+    folder = answered.morning.private_folder
+
+    def put_off_until(sentence: str) -> PrivateDay:
+        """
+        :param sentence: What the figures wait for, as the owner says it.
+        :return: The day made after it.
+        """
+        observations = Observations.read_from(folder=folder)
+        replace(observations, works=(*observations.works, COURSE_PAGE)).write_to(
+            folder=folder
+        )
+        snoozed = SnoozedWorks.read_from(folder=folder)
+        figures = SnoozedWork(
+            work=FIGURES, until=None, reason="not now", waits_for=sentence
+        )
+        replace(snoozed, works=(*snoozed.works, figures)).write_to(folder=folder)
+        return answered.show_after_collecting()
+
+    return put_off_until
+
+
+@pytest.mark.parametrize(
+    ("sentence", "text", "options"),
+    [
+        (
+            "When the course page for the term is in.",
+            f"Do you mean \u201c{COURSE_PAGE.title}\u201d?",
+            [WaitsForOption.YES, WaitsForOption.ANOTHER, WaitsForOption.DAY],
+        ),
+        (
+            "My talk with the printer.",
+            QUESTION_WORDS[QuestionKind.WAITS_FOR],
+            [
+                WaitsForOption.YES,
+                WaitsForOption.LATER,
+                WaitsForOption.ANOTHER,
+                WaitsForOption.DAY,
+            ],
+        ),
+    ],
+)
+def test_the_day_asks_first_what_work_put_off_waits_for(
+    putting_off: Callable[[str], PrivateDay],
+    answered: AnsweredMorning,
+    sentence: str,
+    text: str,
+    options: list[WaitsForOption],
+):
+    """
+    Also where the day asked about the undecided goal before, which changes no list yet.
+    """
+    assert answered.show().goal_question.title == "a second course"
+
+    asked = putting_off(sentence).goal_question
+
+    assert (asked.title, asked.text) == ("Draw every figure from its data", text)
+    assert [answer.option for answer in asked.answers] == options
+
+
+def test_what_the_owner_meant_says_what_waits_for_it(
+    putting_off: Callable[[str], PrivateDay], answered: AnsweredMorning
+):
+    """
+    Only once they said so; before that nobody knows whom it helps.
+    """
+    before = putting_off("When the course page for the term is in.")
+    [yes, *_] = before.goal_question.answers
+    answered.press(identifier=yes.identifier)
+
+    after = answered.show_after_collecting()
+
+    reason = "\u201cDraw every figure from its\u2026\u201d waits for it."
+    assert reason not in {task.reason for task in before.tasks}
+    [page] = [task for task in after.tasks if task.reason == reason]
+    assert page.work == COURSE_PAGE.work
+    assert yes.confirmation == (
+        f"{before.goal_question.heading} It comes back once that is done."
+    )
 
 
 # %% after a refresh

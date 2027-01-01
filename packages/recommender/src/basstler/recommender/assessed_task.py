@@ -127,6 +127,23 @@ class FreedWork:
     """
 
 
+@dataclass(frozen=True, kw_only=True)
+class UsefulWaitingWork:
+    """
+    Work that cannot go on before the owner did a task, and whom it helps.
+    """
+
+    title: str
+    """
+    What it is.
+    """
+
+    benefits: tuple[BenefitJudgement, ...]
+    """
+    Whom it helps, at least one benefit.
+    """
+
+
 @dataclass(eq=False, kw_only=True)
 class AssessedTask(Role[JudgedTask]):
     """
@@ -234,6 +251,12 @@ class AssessedTask(Role[JudgedTask]):
     titles_waiting: tuple[str, ...] = ()
     """
     What the owner put off until the task is over.
+    """
+
+    work_freed: tuple[UsefulWaitingWork, ...] = ()
+    """
+    What can go on once the owner did the task, what they put off for it leading; none
+    where a session does it.
     """
 
     needs_told: tuple[ProblemOccurrence, ...] = ()
@@ -563,10 +586,10 @@ class AssessedTask(Role[JudgedTask]):
     def is_worth_listing(self) -> bool:
         """
         Whether the list may hold the task without asking first whom it helps: its issue
-        goes first, it helps someone, the owner waits for it, or it is a review whose
-        comments help nobody until they are sent.
+        goes first, it or the work it frees helps someone, the owner waits for it, or it
+        is a review whose comments help nobody until they are sent.
         """
-        if self.priority_issue is not None:
+        if self.priority_issue is not None or self.work_freed:
             return True
         is_wanted_now = self.unsent_comment_count > 0 or bool(self.titles_waiting)
         return self.is_known_useful or (is_wanted_now and not self.helps_nobody)
@@ -1204,6 +1227,20 @@ class OwnerKnowledge:
         work_name = WorkReferenceText().caseless_name_of(reference=task.work_reference)
         if isinstance(task, ExtraWorkTask) and task.extra.has_lapsed_on(day=day):
             return AbsenceReason.LAPSED
+        if obstacle := self._obstacle_to(work_name=work_name, day=day):
+            return obstacle
+        if isinstance(task, ExtraWorkTask) and (
+            early := self._early_reason_of(extra=task.extra, day=day)
+        ):
+            return early
+        return self._rest_reason_of(work_name=work_name, day=day)
+
+    def _obstacle_to(self, *, work_name: str, day: date) -> AbsenceReason | None:
+        """
+        :param work_name: A piece of work, its name in lower case.
+        :param day: The day of the list.
+        :return: Why nobody can go on with it, ``None`` when somebody can.
+        """
         if work_name in self.verdicts.by_work_name:
             return AbsenceReason.CLOSED_WITH_VERDICT
         if work_name in self.done_day_by_work_name:
@@ -1214,10 +1251,15 @@ class OwnerKnowledge:
             return AbsenceReason.WAITS_FOR_OWNER
         if self._is_blocked(work_name=work_name):
             return AbsenceReason.BLOCKED
-        if isinstance(task, ExtraWorkTask) and (
-            early := self._early_reason_of(extra=task.extra, day=day)
-        ):
-            return early
+        return None
+
+    def _rest_reason_of(self, *, work_name: str, day: date) -> AbsenceReason | None:
+        """
+        :param work_name: A piece of work somebody can go on with, its name in lower
+            case.
+        :param day: The day of the list.
+        :return: Why the owner does not want it on the list, ``None`` when they may.
+        """
         if work_name in self.not_needed_by_work_name:
             return AbsenceReason.NOT_NEEDED
         snoozed = self.snoozed.last_about(work_name=work_name)
@@ -1468,8 +1510,16 @@ class OwnerKnowledge:
             for step_name in self.step_names_by_goal[first_due]
             if work_name in self.dependencies.names_waited_for.get(step_name, ())
         )
-        return titles.get(waiting_name) or self.title_by_work_name.get(
-            waiting_name, waiting_name
+        return self._title_of(work_name=waiting_name, titles=titles)
+
+    def _title_of(self, *, work_name: str, titles: dict[str, str]) -> str:
+        """
+        :param work_name: A piece of work, its name in lower case.
+        :param titles: The title of each task by the name of its work.
+        :return: What it is, its name where nothing says.
+        """
+        return titles.get(work_name) or self.title_by_work_name.get(
+            work_name, work_name
         )
 
     @cached_property
@@ -1778,6 +1828,57 @@ class OwnerKnowledge:
         )
         return min(waiting, key=lambda freed: freed.deadline, default=None)
 
+    def _work_freed_by(
+        self, *, work_name: str, day: date, titles: dict[str, str]
+    ) -> Iterator[UsefulWaitingWork]:
+        """
+        :param work_name: The work of a task that waits for the owner.
+        :param day: The day of the list.
+        :param titles: The title of each task by the name of its work.
+        :return: What helps someone and only waits for that: what the owner put off for
+            it, then the work of a goal whose plan names it.
+        """
+        put_off_names = self.names_waiting_by_awaited_name.get(work_name, ())
+        goal_step_names = (
+            step_name
+            for goal, step_names in self.step_names_by_goal.items()
+            if goal.is_aimed_at_on(day=day)
+            for step_name in step_names
+            if step_name not in self.dependencies.begun_names
+            and work_name in self.dependencies.names_waited_for.get(step_name, ())
+        )
+        for waiting_name in dict.fromkeys((*put_off_names, *goal_step_names)):
+            observed = self.observations.work_by_name.get(waiting_name)
+            put_off = self.snoozed.last_about(work_name=waiting_name)
+            known = observed or put_off
+            if known is None or not self._would_go_on(work_name=waiting_name, day=day):
+                continue
+            benefits = tuple(
+                benefit
+                for benefit in self.benefits_of(work=known.work)
+                if benefit.size is not BenefitSize.NONE
+            )
+            if benefits:
+                yield UsefulWaitingWork(
+                    title=self._title_of(work_name=waiting_name, titles=titles),
+                    benefits=benefits,
+                )
+
+    def _would_go_on(self, *, work_name: str, day: date) -> bool:
+        """
+        :param work_name: A piece of work that waits for other work.
+        :param day: The day of the list.
+        :return: Whether nothing else keeps the owner from wanting it: it is neither
+            over, held, dropped, blocked nor put off for another reason.
+        """
+        return (
+            work_name not in self.dependencies.over_names
+            and self._obstacle_to(work_name=work_name, day=day) is None
+            and self._rest_reason_of(work_name=work_name, day=day)
+            in (None, AbsenceReason.WAITS_FOR_OTHER_WORK)
+            and self.aims.held_reason_of(work_name=work_name) is None
+        )
+
     def _deadline_of(self, *, work: WorkReference, day: date) -> date | None:
         """
         :param work: A piece of work, whether or not a task holds it.
@@ -1951,7 +2052,7 @@ class OwnerKnowledge:
             needs_told=self.problems.needs_told_of(work=task.work_reference),
             preferences_in_effect=self.preferences_on(day=day),
             titles_waiting=tuple(
-                titles.get(name) or self.title_by_work_name.get(name, name)
+                self._title_of(work_name=name, titles=titles)
                 for name in self.names_waiting_by_awaited_name.get(work_name, ())
             ),
             issue=self._issue_of(task=task),
@@ -1994,7 +2095,14 @@ class OwnerKnowledge:
             )
         ):
             return replace(assessed, absence_reason=AbsenceReason.STEP_DONE)
-        return assessed
+        if assessed.task_kind is TaskKind.BUILD:
+            return assessed
+        return replace(
+            assessed,
+            work_freed=tuple(
+                self._work_freed_by(work_name=work_name, day=day, titles=titles)
+            ),
+        )
 
     def _was_step_done_lately(self, *, step: WorkStep, day: date) -> bool:
         """

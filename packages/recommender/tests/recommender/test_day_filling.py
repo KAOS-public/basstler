@@ -19,8 +19,12 @@ from basstler.github.account import GitHubAccount
 from basstler.github.repository import IssueReference
 from basstler.github.states import CombinedCheckState, RestPullRequestState
 from basstler.recommender.absence import AbsenceReason
-from basstler.recommender.assessed_task import OwnerKnowledge
-from basstler.recommender.benefit_order import BenefitOrder
+from basstler.recommender.assessed_task import AssessedTask, OwnerKnowledge
+from basstler.recommender.benefit_order import (
+    BenefitOrder,
+    BenefitWeights,
+    InheritedFeature,
+)
 from basstler.recommender.commitments import (
     Commitment,
     Commitments,
@@ -86,6 +90,7 @@ from basstler.recommender.private_inputs import (
     ProblemOccurrence,
     Problems,
     SetAsideReason,
+    SettingAside,
     WorkDone,
     WorkLog,
 )
@@ -1736,6 +1741,187 @@ def test_what_other_work_waits_for_is_on_the_list_in_its_place():
         (entry.task.title, entry.task.titles_waiting) for entry in plan.entries
     ] == [("menu-prices", ("poster",))]
     assert QuestionKind.WAITS_FOR not in {question.kind for question in plan.questions}
+
+
+MENU_TO_REVIEW = open_on("menu-prices", number=7)
+"""
+The menu, whose pull request waits for the owner's review.
+"""
+
+
+def day_of_menu(
+    *,
+    waiting: tuple[str, ...] = ("poster",),
+    menu: ObservedWork = MENU_TO_REVIEW,
+    others: tuple[ObservedWork, ...] = (),
+    is_told: bool = True,
+    **inputs: Any,
+) -> DayPlan:
+    """
+    :param waiting: The items, each of much use, put off until the menu is there.
+    :param menu: What was seen of the menu, which helps a little.
+    :param others: What was seen of other items.
+    :param is_told: Whether the owner said that it is the menu they mean.
+    :param inputs: The owner's other private inputs.
+    :return: The day of an owner who also has begun a shelf, of some use.
+    """
+    condition = {"returns_after": MENU_MERGED} if is_told else {}
+    return plan_day(
+        *(item(identifier) for identifier in (*waiting, "menu-prices", "shelf")),
+        knowledge=OwnerKnowledge(
+            benefits=BenefitJudgements(
+                judgements=(
+                    *(benefit(work, size=BenefitSize.LOT) for work in waiting),
+                    benefit("menu-prices", size=BenefitSize.LITTLE),
+                    benefit("shelf"),
+                )
+            ),
+            snoozed=SnoozedWorks(
+                works=tuple(
+                    SnoozedWork(
+                        work=item_reference(work),
+                        until=None,
+                        reason="not now",
+                        waits_for="The menu.",
+                        **condition,
+                    )
+                    for work in waiting
+                )
+            ),
+            observations=Observations(
+                made_at=NOW, works=(menu, open_on("shelf", number=8), *others)
+            ),
+            **inputs,
+        ),
+    )
+
+
+def task_of(plan: DayPlan, identifier: str) -> AssessedTask:
+    """
+    :param plan: A day's list.
+    :param identifier: An item on it.
+    :return: What is known of it.
+    """
+    [task] = [
+        entry.task
+        for entry in plan.entries
+        if entry.task.work_reference == item_reference(identifier)
+    ]
+    return task
+
+
+def frees_value(plan: DayPlan) -> float:
+    """
+    :param plan: A day's list with the menu on it.
+    :return: What the menu counts for the work it frees.
+    """
+    explained = BenefitOrder(day=MONDAY).explain(task=task_of(plan, "menu-prices"))
+    return sum(
+        contribution.amount
+        for contribution in explained
+        if contribution.feature is InheritedFeature.FREED_WORK
+    )
+
+
+ONE_LACKS = (
+    BenefitWeights().benefit_values[BenefitSize.LOT]
+    - BenefitWeights().benefit_values[BenefitSize.LITTLE]
+)
+"""
+How much less the menu helps than a poster.
+"""
+
+
+@pytest.mark.parametrize("waiting", [("poster",), ("poster", "flyer", "banner")])
+def test_what_waits_for_the_owner_counts_as_much_as_the_best_of_what_it_frees(
+    waiting: tuple[str, ...],
+):
+    """
+    Three that wait count no more than one.
+    """
+    plan = day_of_menu(waiting=waiting)
+
+    assert [title for title, _ in listed(plan)][:2] == ["menu-prices", "shelf"]
+    assert frees_value(plan) == pytest.approx(ONE_LACKS)
+
+
+@pytest.mark.parametrize(
+    "inputs",
+    [
+        {"is_told": False},
+        {
+            "corrections": Corrections(
+                corrections=(
+                    Correction(
+                        work=item_reference("poster"),
+                        set_aside=SettingAside(
+                            reason=SetAsideReason.NOT_MINE, explanation="No."
+                        ),
+                    ),
+                )
+            )
+        },
+        {"goals": Goals(goals=(goal("poster", state=GoalState.HELD),))},
+        {"goals": Goals(goals=(goal("poster", state=GoalState.DROPPED),))},
+        {"others": (ObservedWork(work=item_reference("poster"), is_blocked=True),)},
+        {"menu": replace(MENU_TO_REVIEW, pull_request=None)},
+    ],
+    ids=[
+        "nobody knows what it waits for",
+        "what it frees is dropped",
+        "what it frees is held",
+        "the goal of what it frees is dropped",
+        "something else blocks what it frees",
+        "it waits for a session",
+    ],
+)
+def test_nothing_is_counted_for_work_that_frees_nothing_now(inputs: dict[str, Any]):
+    """
+    The shelf, which helps more, stays before it.
+    """
+    plan = day_of_menu(**inputs)
+
+    assert [title for title, _ in listed(plan)][:2] == ["shelf", "menu-prices"]
+    assert frees_value(plan) == 0
+
+
+def test_a_review_the_work_of_a_goal_builds_on_counts_as_much_as_that_work():
+    """
+    By what the plan says, and nobody judged the review itself.
+    """
+    plan = plan_day(
+        item("menu-prices"),
+        knowledge=knowing(
+            best=("poster",),
+            goals=Goals(goals=(goal("poster"),)),
+            observations=Observations(
+                made_at=NOW,
+                works=(
+                    MENU_TO_REVIEW,
+                    ObservedWork(
+                        work=item_reference("poster"),
+                        title="poster",
+                        waits_for=(item_reference("menu-prices"),),
+                    ),
+                ),
+            ),
+        ),
+    )
+
+    [entry] = plan.entries
+    assert (entry.task.title, entry.question) == ("menu-prices", None)
+    assert frees_value(plan) == BenefitWeights().benefit_values[BenefitSize.LOT]
+
+
+def test_what_begun_work_was_put_off_for_is_a_step_of_its_goal():
+    """
+    An open pull request waits for nothing its plan names, yet for what the owner says.
+    """
+    plan = day_of_menu(
+        others=(open_on("poster", number=9),), goals=Goals(goals=(goal("poster"),))
+    )
+
+    assert [aim.identifier for aim in task_of(plan, "menu-prices").goals] == ["defence"]
 
 
 def test_work_returns_when_what_it_waited_for_is_over():

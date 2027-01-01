@@ -390,7 +390,9 @@ div.local-build-failure { white-space: normal; font-family: var(--font-sans); }
 .local-build-progress li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); padding: 0.25rem 0; }
 .local-build-progress progress { width: 5rem; accent-color: var(--accent); }
 .local-build-progress .step-measure { font-variant-numeric: tabular-nums; }
-.local-build-progress .unread-source { margin: 0.25rem 0; color: var(--bad); overflow-wrap: anywhere; }
+.local-build-progress .unread-source { margin: 0.25rem 0; overflow-wrap: anywhere; }
+.unread-sources summary { cursor: pointer; padding: 10px 0; }
+.unread-sources summary span { margin-left: var(--space-2); text-decoration: underline; }
 /* One line says what happens to an old list: that it is made anew, or that it was not. */
 body:has(.making-day, .refresh-failure) .old-day,
 .local-build-status:has(.making-day) .rebuilding-note { display: none; }

@@ -21,6 +21,7 @@ from basstler.recommender.assessed_task import AssessedTask
 from basstler.recommender.locations import PrivateInputFile
 from basstler.recommender.private_inputs import (
     Beneficiary,
+    BenefitJudgement,
     BenefitSize,
     EvidenceBasis,
     PreferenceDirection,
@@ -71,13 +72,30 @@ class WorkFeature(StrEnum):
     """
 
 
+class InheritedFeature(StrEnum):
+    """
+    What work has of other work, which no weight makes more or less than that is worth.
+    """
+
+    FREED_WORK = "freed_work"
+    """
+    What it lacks itself to the benefit of the most useful work that waits for it.
+    """
+
+
+type CountedFeature = Beneficiary | WorkFeature | InheritedFeature
+"""
+Everything that moves work in the benefit order.
+"""
+
+
 @dataclass(frozen=True, kw_only=True)
 class FeatureContribution:
     """
     How far one feature moves one task, and why.
     """
 
-    feature: Beneficiary | WorkFeature
+    feature: CountedFeature
     """
     The feature; a beneficiary stands for the benefit to it.
     """
@@ -286,6 +304,7 @@ class WeightedSumOrder(WorkOrder, ABC):
         """
         contributions = (
             *self._benefit_contributions(task=task),
+            *self._freed_work_contributions(task=task),
             *self._blocked_contributions(task=task),
             *self._effort_contributions(task=task),
             *self._deadline_contributions(task=task),
@@ -314,16 +333,63 @@ class WeightedSumOrder(WorkOrder, ABC):
         return tuple(
             FeatureContribution(
                 feature=benefit.beneficiary,
-                value=(
-                    self.weights.benefit_values[benefit.size]
-                    * self.weights.basis_trust[benefit.basis]
-                ),
+                value=self._trusted_value_of(benefit=benefit),
                 weight=self.weights.feature_weights[benefit.beneficiary],
                 explanation=benefit.reason,
                 basis=benefit.basis,
                 evidence_url=task.evidence_url_of(benefit=benefit),
             )
             for benefit in task.benefits
+        )
+
+    def _trusted_value_of(self, *, benefit: BenefitJudgement) -> float:
+        """
+        :param benefit: A benefit.
+        :return: How much of it there is, discounted by its basis.
+        """
+        return (
+            self.weights.benefit_values[benefit.size]
+            * self.weights.basis_trust[benefit.basis]
+        )
+
+    def _benefit_sum_of(self, *, benefits: Iterable[BenefitJudgement]) -> float:
+        """
+        :param benefits: Whom one piece of work helps.
+        :return: What that counts together.
+        """
+        return sum(
+            self._trusted_value_of(benefit=benefit)
+            * self.weights.feature_weights[benefit.beneficiary]
+            for benefit in benefits
+        )
+
+    def _freed_work_contributions(
+        self, *, task: AssessedTask
+    ) -> tuple[FeatureContribution, ...]:
+        """
+        :param task: A task.
+        :return: What it lacks to count as much as the most useful work it frees, none
+            when it lacks nothing.
+        """
+        sum_by_title = {
+            freed.title: self._benefit_sum_of(benefits=freed.benefits)
+            for freed in task.work_freed
+        }
+        most_useful = max(sum_by_title, key=sum_by_title.__getitem__, default=None)
+        if most_useful is None:
+            return ()
+        lacking = sum_by_title[most_useful] - self._benefit_sum_of(
+            benefits=task.benefits
+        )
+        if lacking <= 0:
+            return ()
+        return (
+            FeatureContribution(
+                feature=InheritedFeature.FREED_WORK,
+                value=lacking,
+                weight=1,
+                explanation=f"\u201c{most_useful}\u201d waits for it.",
+            ),
         )
 
     def _blocked_contributions(

@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 
 import pytest
 
+from basstler.github.repository import Repository
 from basstler.plan_site.build_progress import (
     BuildProgress,
     BuildStep,
@@ -20,6 +21,7 @@ from basstler.plan_site.build_progress import (
     UnreadSource,
 )
 from basstler.plan_site.terminal_progress import StepBars, StepLines, TerminalProgress
+from basstler.recommender.observations import RepositoryListing
 
 # %% a build to follow
 
@@ -170,6 +172,70 @@ def test_a_finished_build_leaves_only_what_it_could_not_read():
     latest.finish(failure=None)
 
     assert latest.progress == BuildProgress(unread_sources=(UNREAD,))
+
+
+# %% what could not be read
+
+
+@pytest.mark.parametrize(
+    ("reason", "first_sentence"),
+    [
+        ("fatal: no password", "fatal: no password"),
+        ("The oven is off. Turn it on. Wait.", "The oven is off."),
+        (
+            'GET /recipes failed with 403: {"message":"The shop is closed. Ask the '
+            'baker.","documentation_url":"https://bakery.example/help"}',
+            "GET /recipes failed with 403: The shop is closed.",
+        ),
+        (
+            'GET /recipes failed with 404: {"message": "Not Found", "status": "404"}',
+            "GET /recipes failed with 404: Not Found",
+        ),
+    ],
+)
+def test_what_is_unread_is_told_with_the_first_sentence_of_the_cause(
+    reason: str, first_sentence: str
+):
+    """
+    In words, where GitHub answered with a document.
+    """
+    unread = UnreadSource(name="bakery/recipes", reason=reason)
+
+    assert unread.first_sentence == first_sentence
+    assert unread.sentence.endswith(first_sentence)
+
+
+@pytest.mark.parametrize(
+    ("names", "told"),
+    [
+        (
+            ("bakery/recipes", "garden/plants"),
+            "2 repositories could not be read",
+        ),
+        (
+            (
+                "bakery/recipes",
+                RepositoryListing.PULL_REQUESTS.source_name(
+                    repository=Repository.parse(text="bakery/recipes")
+                ),
+            ),
+            "1 repository could not be read",
+        ),
+    ],
+)
+def test_a_repository_that_could_not_be_read_is_counted_once(
+    names: tuple[str, ...], told: str
+):
+    """
+    Whatever of it was asked for.
+    """
+    progress = BuildProgress(
+        unread_sources=tuple(
+            UnreadSource(name=name, reason="no password") for name in names
+        )
+    )
+
+    assert progress.unread_summary == told
 
 
 # %% output that is no terminal

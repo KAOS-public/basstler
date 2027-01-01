@@ -63,9 +63,9 @@
   </div>
 {% endif %}
 {% if failure and failure != refresh_failure %}
-{% if does_build_lack_connection %}
+{% if does_build_lack_connection or makes_day_anew %}
   <div role="alert" class="local-build-failure" {{ local_build_attribute.EARLIER_FAILURE }}>
-    <p>Could not {% if makes_day_anew and not built_at %}make today's list{% else %}build the site anew{% endif %}{{ no_connection }}.{{ next_try }}</p>
+    <p>Could not {% if makes_day_anew and not built_at %}make today's list{% else %}build the site anew{% endif %}{% if does_build_lack_connection %}{{ no_connection }}{% endif %}.{% if does_build_lack_connection %}{{ next_try }}{% endif %}</p>
     <details><summary>Why</summary><pre>{{ failure }}</pre></details>
   </div>
 {% else %}

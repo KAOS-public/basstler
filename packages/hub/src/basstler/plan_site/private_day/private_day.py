@@ -146,7 +146,7 @@ class PrivateDay(ValidatedJSONModel):
 
     goal_question: GoalQuestion | None = None
     """
-    What is asked about a goal, ``None`` for nothing or where no answer is kept.
+    What is asked that no task asks, ``None`` for nothing or where no answer is kept.
     """
 
     list_reasons: ListReasons | None = None
@@ -356,7 +356,7 @@ class PrivateDayMaker:
     @cached_property
     def goal_question_maker(self) -> GoalQuestionMaker:
         """
-        What picks the question about a goal.
+        What picks the question that no task asks.
         """
         return GoalQuestionMaker(facts=self.facts, limits=self.limits)
 

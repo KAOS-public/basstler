@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 import secrets
 import socket
+import sys
 from dataclasses import dataclass, field, replace
 from datetime import timedelta
 from enum import StrEnum
@@ -205,6 +206,20 @@ class LocalSiteServer(ThreadingHTTPServer):
         LocalSiteRequestHandler(
             request=request, client_address=client_address, server=self
         )
+
+    @override
+    def handle_error(
+        self, request: socket.socket, client_address: tuple[str, int]
+    ) -> None:
+        """
+        :meth:`ThreadingHTTPServer.handle_error`, silent about a reader who left.
+        """
+        if isinstance(
+            sys.exception(),
+            (BrokenPipeError, ConnectionResetError, ConnectionAbortedError),
+        ):
+            return
+        super().handle_error(request, client_address)
 
     @classproperty
     def loopback_address(cls) -> str:

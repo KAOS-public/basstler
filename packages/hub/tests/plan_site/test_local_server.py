@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import http.client
 import json
+import socket
 import sys
 import threading
 from collections.abc import Callable, Iterator
@@ -973,3 +974,51 @@ def test_a_failed_rebuild_hides_the_failure_before_it(
     expect(
         polling_page.locator(f"[{LocalBuildAttribute.EARLIER_FAILURE}]")
     ).to_be_hidden()
+
+
+# %% what the terminal shows
+
+
+def test_a_reader_who_left_is_no_fault(
+    server: LocalSiteServer, capsys: pytest.CaptureFixture[str]
+):
+    """
+    A page closed while it loads prints no traceback in the terminal.
+    """
+    request(server)
+    capsys.readouterr()
+    reader, answering_end = socket.socketpair()
+    reader.sendall(b"GET / HTTP/1.1\r\nHost: localhost:%d\r\n\r\n" % server.server_port)
+    reader.close()
+
+    server.process_request_thread(answering_end, server.server_address)
+
+    assert "Traceback" not in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    "fault", [ValueError("the oven is broken"), ConnectionError("no way to GitHub")]
+)
+def test_a_fault_of_the_server_is_still_printed(
+    server: LocalSiteServer,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+    fault: Exception,
+):
+    """
+    Also one of another connection than the reader's.
+    """
+
+    def fail(request: socket.socket, client_address: tuple[str, int]) -> None:
+        """
+        :raises Exception: Always.
+        """
+        raise fault
+
+    monkeypatch.setattr(server, server.finish_request.__name__, fail)
+    reader, answering_end = socket.socketpair()
+
+    server.process_request_thread(answering_end, server.server_address)
+    reader.close()
+
+    assert str(fault) in capsys.readouterr().err

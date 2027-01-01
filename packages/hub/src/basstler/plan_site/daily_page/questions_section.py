@@ -378,8 +378,8 @@ class QuestionsSection(PageSection):
     def _other_questions(self) -> Iterator[tuple[PageDocumentPath, QuestionDocument]]:
         """
         :return: Every other question that waits for an answer: whether work is finished
-            that would else be listed or was asked about before, then those the page has
-            already.
+            that would else be listed or was asked about before, what work put off waits
+            for, then those the page has already.
         """
         open_by_subject = {
             asked.subject: asked for asked in self._asked if asked.answered_on is None
@@ -398,6 +398,7 @@ class QuestionsSection(PageSection):
                         and pair[0] in open_by_subject
                     )
                 ),
+                pair[1].kind is not QuestionKind.WAITS_FOR,
                 pair[0] not in open_by_subject,
             )
         )

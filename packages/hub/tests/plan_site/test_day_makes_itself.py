@@ -726,3 +726,28 @@ def test_a_refresh_that_fails_on_a_day_with_a_list_says_from_when_the_list_is(
             f"{sentence} You see the list of {made_at:%H:%M}.", exact=True
         )
     ).to_be_visible()
+
+
+@pytest.mark.parametrize("has_site", [False, True])
+def test_any_failure_of_the_owners_site_is_one_line_with_its_cause_behind_why(
+    owner: OwnerSite, server: LocalSiteServer, phone_page: Page, has_site: bool
+):
+    """
+    Also of a build that makes no day, with an earlier site or without one.
+    """
+    if not has_site:
+        owner.site.current = owner.site.built_at = None
+    owner.site.site_build = FailingBuild(failure="Traceback: a broken file")
+    owner.site.refresh()
+
+    phone_page.goto(server.url)
+
+    alert = phone_page.get_by_role("alert")
+    told = (
+        "Could not build the site anew." if has_site else "Could not make today's list."
+    )
+    expect(alert.get_by_text(told, exact=True)).to_be_visible()
+    printed = alert.get_by_text(owner.site.failure)
+    expect(printed).to_be_hidden()
+    alert.locator("summary").click()
+    expect(printed).to_be_visible()

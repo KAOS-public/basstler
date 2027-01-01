@@ -1,5 +1,6 @@
 """
-The one question of a day that is about a goal and no task.
+The one question of a day that no task asks: about a goal, or about what work put off
+waits for.
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ from basstler.recommender.page_answers import (
     GoalCannotBeMetOption,
     GoalPassedOption,
     QuestionKind,
+    WaitsForOption,
 )
 from basstler.recommender.page_document import PageCollection, PageDocumentPath
 from basstler.recommender.page_documents import (
@@ -29,24 +31,27 @@ from basstler.recommender.page_documents import (
     QuestionOption,
 )
 from basstler.recommender.short_texts import FoldedTaskLimits
-from basstler.recommender.wording import BeginningOfText
+from basstler.recommender.wording import BeginningOfText, QuotedWords
+from basstler.recommender.work_reference import WorkReferenceText
 
 QUESTION_CHOICES: dict[str, str] = {
     QuestionKind.DECISION: "Do it or drop it",
     QuestionKind.GOAL_PASSED: "New day, over or dropped",
     QuestionKind.GOAL_CANNOT_BE_MET: "Drop work or move the day",
+    QuestionKind.WAITS_FOR: "What it waits for",
 }
 """
-What there is to choose in each kind of question about a goal, which its title says.
+What there is to choose in each kind of question, which its title says.
 """
 
 QUESTION_WORDS: dict[str, str] = {
     QuestionKind.DECISION: "Its work waits until you decide.",
     QuestionKind.GOAL_PASSED: "Its last day passed.",
     QuestionKind.GOAL_CANNOT_BE_MET: "It takes longer than you have.",
+    QuestionKind.WAITS_FOR: "No open work fits. Is it done?",
 }
 """
-Why each kind of question about a goal is asked, in few words.
+Why each kind of question is asked, in few words.
 """
 
 ANSWER_LABELS: dict[str, str] = {
@@ -106,6 +111,64 @@ ANSWER_REQUESTS: dict[str, str] = {
 What an answer that needs more than its button asks for.
 """
 
+
+@dataclass(frozen=True, kw_only=True)
+class AnswerWords:
+    """
+    What the page says of one answer.
+    """
+
+    label: str
+    """
+    What its button reads.
+    """
+
+    outcome: str
+    """
+    What it does, said once it is stored.
+    """
+
+    request: str
+    """
+    What it asks for, else what it means in more words.
+    """
+
+
+WAITS_FOR_WORDS: dict[str, AnswerWords] = {
+    WaitsForOption.YES: AnswerWords(
+        label="Yes",
+        outcome="It comes back once that is done.",
+        request="That work can come on your list, as this one waits for it.",
+    ),
+    WaitsForOption.ANOTHER: AnswerWords(
+        label="Other work",
+        outcome="You are asked whether the right work was found.",
+        request="Which work? One sentence.",
+    ),
+    WaitsForOption.DAY: AnswerWords(
+        label="On a day",
+        outcome=f"It stays off your list until {CHOSEN_DAY}.",
+        request="The day it comes back",
+    ),
+    WaitsForOption.LATER: AnswerWords(
+        label="Not yet",
+        outcome="It stays off your list. You are asked again in four weeks.",
+        request="It stays off your list.",
+    ),
+}
+"""
+What is said of each answer to what work put off waits for.
+"""
+
+BACK_NOW_WORDS = AnswerWords(
+    label="Yes",
+    outcome="It can come on your list from the next Refresh.",
+    request="Bring it back.",
+)
+"""
+What is said of a yes where only the owner can tell that the time has come.
+"""
+
 LEARNED_REQUEST = "What did you learn? One sentence."
 """
 What leaving out asks for where a single piece of work was aimed at.
@@ -116,12 +179,12 @@ What leaving out asks for where a single piece of work was aimed at.
 
 class GoalQuestion(ValidatedJSONModel):
     """
-    What the owner is asked about a goal.
+    What the owner is asked about a goal or about work they put off.
     """
 
     title: str
     """
-    The goal, in the words there is room for.
+    The goal or the work, in the words there is room for.
     """
 
     text: str
@@ -155,7 +218,7 @@ class GoalQuestion(ValidatedJSONModel):
 @dataclass(frozen=True, kw_only=True)
 class GoalQuestionMaker:
     """
-    Picks the day's question about a goal and says it in few words.
+    Picks the day's question that no task asks and says it in few words.
     """
 
     facts: PageFacts
@@ -166,6 +229,11 @@ class GoalQuestionMaker:
     limits: FoldedTaskLimits = field(default_factory=FoldedTaskLimits)
     """
     How many words it shows, as a task does.
+    """
+
+    most_proposed_words: int = 6
+    """
+    How many words of the work it proposes are shown.
     """
 
     @cached_property
@@ -186,9 +254,13 @@ class GoalQuestionMaker:
         if self.asked is None:
             return None
         path, document = self.asked
-        text = QUESTION_WORDS[document.kind]
+        text = self._text_of(document=document)
         choice = QUESTION_CHOICES[document.kind]
-        labels = [ANSWER_LABELS[option.key] for option in document.options]
+        words_by_option = {
+            option.key: self._words_of(document=document, option=option)
+            for option in document.options
+        }
+        labels = [words.label for words in words_by_option.values()]
         room = self.limits.most_words - len(" ".join((text, choice, *labels)).split())
         asked = GoalQuestion(
             title=BeginningOfText(words=document.title, most_words=room).text,
@@ -204,37 +276,62 @@ class GoalQuestionMaker:
             answers=tuple(
                 OfferedOption(
                     path=answer_path,
-                    label=ANSWER_LABELS[option.key],
+                    label=words_by_option[option.key].label,
                     confirmation=OfferedAnswer.line_about(
                         title=asked.heading,
-                        outcome=self._outcome_of(document=document, option=option),
+                        outcome=words_by_option[option.key].outcome,
                     ),
                     option=option.key,
-                    explanation=self._request_of(document=document, option=option),
+                    explanation=words_by_option[option.key].request,
                     needs=option.needs,
                 )
                 for option in document.options
             ),
         )
 
-    @staticmethod
-    def _outcome_of(*, document: QuestionDocument, option: QuestionOption) -> str:
+    def _text_of(self, *, document: QuestionDocument) -> str:
         """
         :param document: The question.
-        :param option: One answer to it.
-        :return: What that answer does.
+        :return: Why it is asked, with the work proposed where it asks about that.
         """
-        if document.work is not None and option.needs is AnswerNeed.SENTENCE:
-            return STOPPED_WORK_LINE
-        return ANSWER_LINES[option.key]
+        condition = document.returns_after
+        if condition is None or condition.work is None:
+            return QUESTION_WORDS[document.kind]
+        known = self.facts.task_of(work=condition.work)
+        name = WorkReferenceText().caseless_name_of(reference=condition.work)
+        title = (
+            self.facts.knowledge.title_by_work_name.get(name, name)
+            if known is None
+            else known.plain_title
+        )
+        proposed = QuotedWords(words=title, most_words=self.most_proposed_words)
+        return f"Do you mean {proposed.text}?"
 
-    @staticmethod
-    def _request_of(*, document: QuestionDocument, option: QuestionOption) -> str:
+    def _words_of(
+        self, *, document: QuestionDocument, option: QuestionOption
+    ) -> AnswerWords:
         """
         :param document: The question.
         :param option: One answer to it.
-        :return: What it asks for, else what it means in more words.
+        :return: What the page says of that answer.
         """
-        if document.work is not None and option.key == GoalCannotBeMetOption.LEAVE_OUT:
-            return LEARNED_REQUEST
-        return ANSWER_REQUESTS.get(option.key, option.text)
+        condition = document.returns_after
+        if document.kind == QuestionKind.WAITS_FOR:
+            is_told_by_owner = condition is None or condition.work is None
+            if option.key == WaitsForOption.YES and is_told_by_owner:
+                return BACK_NOW_WORDS
+            return WAITS_FOR_WORDS[option.key]
+        is_stopping_work = document.work is not None
+        return AnswerWords(
+            label=ANSWER_LABELS[option.key],
+            outcome=(
+                STOPPED_WORK_LINE
+                if is_stopping_work and option.needs is AnswerNeed.SENTENCE
+                else ANSWER_LINES[option.key]
+            ),
+            request=(
+                LEARNED_REQUEST
+                if is_stopping_work and option.key == GoalCannotBeMetOption.LEAVE_OUT
+                else ANSWER_REQUESTS.get(option.key, option.text)
+            ),
+        )

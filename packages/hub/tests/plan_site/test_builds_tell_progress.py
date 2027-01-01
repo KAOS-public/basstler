@@ -203,3 +203,30 @@ def test_the_first_page_says_why_there_is_no_site(
     expect(first_page.get_by_text(first_build.build_then.failure)).to_be_visible()
     expect(first_page.get_by_role("button", name="Refresh")).to_be_visible()
     expect(first_page.get_by_role("progressbar")).to_have_count(0)
+
+
+def test_the_page_names_in_one_line_how_much_could_not_be_read(
+    first_page: Page, latest_progress: LatestProgress
+):
+    """
+    What and why is there for who asks, and stays open while the build goes on.
+    """
+    unread = tuple(
+        UnreadSource(name=name, reason=f"The {name} door is locked. Ask for the key.")
+        for name in ("bakery/recipes", "garden/plants")
+    )
+    steps = latest_progress.progress.steps
+    latest_progress.show(progress=BuildProgress(steps=steps, unread_sources=unread))
+    shown = first_page.locator(f"[{LocalBuildAttribute.PROGRESS}]")
+    summary = shown.get_by_text(latest_progress.progress.unread_summary)
+
+    expect(summary).to_be_visible()
+    for source in unread:
+        expect(shown.get_by_text(source.sentence, exact=True)).to_be_hidden()
+
+    summary.click()
+    latest_progress.show(progress=BuildProgress(steps=steps[:1], unread_sources=unread))
+
+    expect(shown.get_by_text(steps[1].description)).to_have_count(0)
+    for source in unread:
+        expect(shown.get_by_text(source.sentence, exact=True)).to_be_visible()

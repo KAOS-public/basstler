@@ -15,6 +15,14 @@ from types import TracebackType
 from typing import Self
 
 from basstler.json_model import ValidatedJSONModel
+from basstler.plan.dependencies import PlanReference
+from basstler.recommender.observations import RepositoryListing
+from basstler.regular_expression import (
+    CharacterSet,
+    DoubleQuoted,
+    RegularExpression,
+    Separator,
+)
 from basstler.standard_streams import StandardStreamHandler
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
@@ -84,6 +92,29 @@ class StepProgress(ValidatedJSONModel):
         return ", ".join(part for part in (count, seconds) if part)
 
 
+class AnswerPart(StrEnum):
+    """
+    The named parts of :data:`GITHUB_ANSWER`.
+    """
+
+    MESSAGE = "message"
+
+
+GITHUB_ANSWER = RegularExpression.sequence(
+    "{",
+    Separator.WHITESPACE.zero_or_more(),
+    DoubleQuoted(AnswerPart.MESSAGE),
+    Separator.WHITESPACE.zero_or_more(),
+    ":",
+    Separator.WHITESPACE.zero_or_more(),
+    '"',
+    CharacterSet.any_except('"').one_or_more().captured_as(group=AnswerPart.MESSAGE),
+).compiled()
+"""
+The document GitHub refuses a request with, up to the end of its message.
+"""
+
+
 class UnreadSource(ValidatedJSONModel):
     """
     Something a build could not read and went on without.
@@ -104,7 +135,29 @@ class UnreadSource(ValidatedJSONModel):
         """
         The line that names it.
         """
-        return f"{self.name} could not be read: {self.reason}"
+        return f"{self.name} could not be read: {self.first_sentence}"
+
+    @property
+    def first_sentence(self) -> str:
+        """
+        The first sentence of :attr:`reason`, in words where GitHub gave a document.
+        """
+        words = self.reason
+        answer = GITHUB_ANSWER.search(words)
+        if answer is not None:
+            words = f"{words[: answer.start()]}{answer[AnswerPart.MESSAGE]}"
+        sentence, end, _ = words.partition(". ")
+        return f"{sentence}{end.strip()}"
+
+    @property
+    def repository_name(self) -> str:
+        """
+        The repository it is of, :attr:`name` itself where it names none.
+        """
+        name = self.name
+        for listing in RepositoryListing:
+            name = name.removeprefix(f"{listing} ")
+        return name.partition(PlanReference.repository_separator)[0]
 
 
 class BuildProgress(ValidatedJSONModel):
@@ -135,6 +188,15 @@ class BuildProgress(ValidatedJSONModel):
         if not self.steps or not self.steps[-1].is_running:
             return None
         return self.steps[-1]
+
+    @property
+    def unread_summary(self) -> str:
+        """
+        The line that says how many repositories could not be read.
+        """
+        count = len({source.repository_name for source in self.unread_sources})
+        noun = "repository" if count == 1 else "repositories"
+        return f"{count} {noun} could not be read"
 
 
 # %% who reads it

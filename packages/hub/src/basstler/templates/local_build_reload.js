@@ -30,7 +30,12 @@
         return progress.innerHTML;
       })
       .then(function (markup) {
+        var wasOpen = progress.querySelector("details[open]") !== null;
         progress.innerHTML = markup;
+        var details = progress.querySelector("details");
+        if (details) {
+          details.open = wasOpen;
+        }
       });
   }
 
