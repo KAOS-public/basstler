@@ -77,6 +77,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
+SESSION_START="$(last_session_start)"
 if [ "${HAS_NOTES_SECTION}" = "1" ]; then
   local_instructions_section PERSONAL-NOTES > "${CONTENT_FILE}"
   merge_saved_notes "${NOTES_PATH}" "${CONTENT_FILE}" replace_local_instructions_section PERSONAL-NOTES
@@ -106,9 +107,9 @@ fi
 
 commit_personal_notes "${SCRATCH_DIR}" "Update personal notes"
 # To ACTIVE_NOTES_REMOTE, where the notes were read from - see fetch_notes_to_save.
-push_notes_branch "${SCRATCH_DIR}" "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"
+push_edited_text "${SCRATCH_DIR}"
 [ "${HAS_NOTES_SECTION}" = "1" ] \
   || git update-ref "${SAVED_NOTES_REFERENCE}" "$(git -C "${SCRATCH_DIR}" rev-parse HEAD)"
-record_read_notes "${NOTES_PATH}" < "${CONTENT_FILE}"
+record_saved_notes "${NOTES_PATH}" "${SESSION_START}" < "${CONTENT_FILE}"
 
 echo "Saved '${NOTES_PATH}' back to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}'."
