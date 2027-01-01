@@ -925,6 +925,33 @@ def test_a_lock_its_holder_cannot_be_named_in_is_given_back(
     assert not install_lock(entry_point_repository).exists()
 
 
+def test_a_lock_another_process_takes_at_the_same_moment_stays_its_own(
+    entry_point_repository: ScratchRepository,
+    stub_bin: ExecutableStubDirectory,
+    running_shell_process_id: int,
+):
+    """
+    The ``mkdir`` stub says it made the lock the other process had just made, so two
+    installs would run at once.
+    """
+    stub_bin.install(executable_name="mkdir", stub_name="mkdir_of_ubuntu")
+    lock = hold_install_lock(entry_point_repository, running_shell_process_id)
+    holder_record = TextFile(path=lock / "pid")
+    holder = holder_record.read()
+
+    state = entry_point_repository.configuration_output(
+        command=f"{ShellConfigurationFunction.ACQUIRE_INSTALL_LOCK} "
+        f"|| printf '%s' \"${{{ConfigurationVariable.PACKAGE_STATE}}}\"",
+        **{
+            ConfigurationVariable.INSTALL_WAIT_SECONDS: "0",
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path(),
+        },
+    )
+
+    assert state == "locked"
+    assert holder_record.read() == holder
+
+
 HOOK_PYTHON_STARTS = 2
 """
 How many times a hook of an unchanged clone runs Python: to see that the package can be

@@ -17,7 +17,8 @@ from basstler.setup.exceptions import InstallLockError
 from basstler.setup.package_environment import PackageEnvironment
 from basstler.text_file import TextFile
 
-from basstler_testing.constants.environment import FileMode
+from basstler_testing.constants.environment import FileMode, SearchPathVariable
+from basstler_testing.executable_stubs import ExecutableStubDirectory
 
 ENDED_PROCESS_IDENTIFIER = 2**22 + 1
 """
@@ -224,6 +225,29 @@ def test_keeps_the_environment_a_live_install_holds(
     assert not environment.remove_if_abandoned()
     assert environment.directory.is_dir()
     assert environment.install_lock.holder_record.is_file()
+
+
+def test_keeps_the_environment_an_install_takes_at_the_same_moment(
+    environment: PackageEnvironment,
+    project: Path,
+    running_shell_process_id: int,
+    stub_bin: ExecutableStubDirectory,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """
+    The ``mkdir`` stub says it made the lock the install had just made.
+    """
+    stub_bin.install(executable_name="mkdir", stub_name="mkdir_of_ubuntu")
+    monkeypatch.setenv(
+        SearchPathVariable.EXECUTABLE_SEARCH_PATH, stub_bin.ahead_of_inherited_path()
+    )
+    lock(environment, running_shell_process_id)
+    holder = TextFile(path=environment.install_lock.holder_record).read()
+    project.rmdir()
+
+    assert not environment.remove_if_abandoned()
+    assert environment.directory.is_dir()
+    assert TextFile(path=environment.install_lock.holder_record).read() == holder
 
 
 def test_keeps_the_environment_a_lock_without_a_process_number_holds(

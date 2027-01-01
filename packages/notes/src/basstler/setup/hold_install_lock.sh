@@ -3,7 +3,13 @@
 # it could not be tried. Run by basstler.setup.package_environment.InstallLock.
 mkdir -p "$(dirname "$1")" || exit
 refusals=0
-until refusal="$(mkdir "$1" 2>&1)"; do
+# Whether this process holds the lock $1 mkdir said it made, by making its record $2: see
+# claim_made_install_lock in the plugin's resolve-personal-notes-config.sh.
+claim_made_lock() {
+  (set -o noclobber; : > "$2") 2>/dev/null && return
+  [ -d "$1" ] && [ ! -e "$2" ]
+}
+until refusal="$(mkdir "$1" 2>&1)" && claim_made_lock "$1" "$2"; do
   if [ ! -d "$1" ]; then
     # Its holder may have given it back since.
     refusals=$((refusals + 1))
