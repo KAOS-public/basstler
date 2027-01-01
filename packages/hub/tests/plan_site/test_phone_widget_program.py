@@ -111,7 +111,10 @@ def every_size() -> list[WidgetSize]:
     high = (204, 249, 250, 279, 280, 320, 350, 419, 480, 584, 700)
     return [
         *(size.value for size in UsualSize),
-        *(WidgetSize(*sides) for sides in product(widths, (*low, *high))),
+        *(
+            WidgetSize(width=width, height=height)
+            for width, height in product(widths, (*low, *high))
+        ),
     ]
 
 
@@ -353,7 +356,10 @@ def test_nothing_the_robot_does_touches_a_text_or_a_button(
     furthest.
     """
     sides = ((338, 540), (350, 524), (326, 472), (300, 204), (250, 320), (700, 480))
-    sizes = [*(size.value for size in UsualSize), *(WidgetSize(*s) for s in sides)]
+    sizes = [
+        *(size.value for size in UsualSize),
+        *(WidgetSize(width=width, height=height) for width, height in sides),
+    ]
     monday = datetime(2026, 5, 4, tzinfo=UTC)
     screens = phone.show(
         visits=[
@@ -664,7 +670,9 @@ def test_from_300_wide_on_the_words_stand_beside_the_robot(
     """
     narrow, wide = phone.show(
         visits=[
-            WidgetVisit.showing(widget=published, size=WidgetSize(width, height))
+            WidgetVisit.showing(
+                widget=published, size=WidgetSize(width=width, height=height)
+            )
             for width in (299, 300)
         ]
     )
@@ -684,7 +692,9 @@ def test_a_long_button_leaves_the_robot_its_place(phone: WidgetPhone, width: int
     widget = files_of_every_shape()["a long button"]
     [button] = widget.tasks[0].actions
     [screen] = phone.show(
-        visits=[WidgetVisit.showing(widget=widget, size=WidgetSize(width, 320))]
+        visits=[
+            WidgetVisit.showing(widget=widget, size=WidgetSize(width=width, height=320))
+        ]
     )
 
     [label, *_] = [
@@ -697,7 +707,9 @@ def test_a_long_button_leaves_the_robot_its_place(phone: WidgetPhone, width: int
     assert button.label != label
 
 
-@pytest.mark.parametrize("size", [WidgetSize(179, 204), WidgetSize(214, 150)])
+@pytest.mark.parametrize(
+    "size", [WidgetSize(width=179, height=204), WidgetSize(width=214, height=150)]
+)
 def test_old_tasks_are_counted_too(
     phone: WidgetPhone, published: PhoneWidget, size: WidgetSize
 ):
@@ -743,7 +755,7 @@ def test_the_line_under_the_rows_names_a_task_whole_or_not_at_all(
 @pytest.mark.parametrize(
     "size",
     [
-        pytest.param(WidgetSize(249, 204), id="narrow"),
+        pytest.param(WidgetSize(width=249, height=204), id="narrow"),
         pytest.param(UsualSize.WIDE.value, id="wide"),
     ],
 )
@@ -795,7 +807,9 @@ def test_four_tasks_have_a_button_from_this_height_on(
     below, *from_there_on = phone.show(
         visits=[
             dataclasses.replace(
-                usual, size=WidgetSize(width, height), font_scale=font_scale
+                usual,
+                size=WidgetSize(width=width, height=height),
+                font_scale=font_scale,
             )
             for height in heights
         ]
@@ -893,8 +907,10 @@ def test_old_tasks_say_how_old_they_are(
     sizes = [
         *(size.value for size in UsualSize),
         *(
-            WidgetSize(*sides)
-            for sides in product((179, 250, 300, 374, 440), (180, 204, 250, 350, 419))
+            WidgetSize(width=width, height=height)
+            for width, height in product(
+                (179, 250, 300, 374, 440), (180, 204, 250, 350, 419)
+            )
         ),
     ]
     looks = [

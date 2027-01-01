@@ -97,7 +97,7 @@ class VisibleBand(ValidatedJSONModel):
 # %% how large the widget is
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class WidgetSize:
     """
     The room a widget has, in the phone's units.
@@ -114,32 +114,32 @@ class WidgetSize:
     """
 
 
-class UsualSize(WidgetSize, Enum):
+class UsualSize(Enum):
     """
     The sizes the widget is most often placed at.
     """
 
-    LARGE = (337, 584)
+    LARGE = WidgetSize(width=337, height=584)
     """
     The whole width and most of the height.
     """
 
-    HALF = (337, 376)
+    HALF = WidgetSize(width=337, height=376)
     """
     The whole width and half the height.
     """
 
-    WIDE = (337, 180)
+    WIDE = WidgetSize(width=337, height=180)
     """
     The whole width, low.
     """
 
-    TALL = (179, 419)
+    TALL = WidgetSize(width=179, height=419)
     """
     Half the width, high.
     """
 
-    SMALL = (179, 204)
+    SMALL = WidgetSize(width=179, height=204)
     """
     Half the width, low.
     """
