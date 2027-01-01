@@ -7,6 +7,7 @@ from __future__ import annotations
 from collections.abc import Collection, Iterator
 from dataclasses import dataclass
 from datetime import date
+from enum import StrEnum
 
 from basstler.git.commit import GitCommit
 from basstler.github.account import GitHubAccount
@@ -15,6 +16,11 @@ from basstler.github.repository import PullRequestReference
 from basstler.github.rest_models import RestReview, WrittenReviewComment
 from basstler.github.states import ReviewState
 from basstler.plan_site.work_observation.typed_comment import TypedCommentRule
+from basstler.regular_expression import (
+    CharacterRange,
+    CharacterSet,
+    RegularExpression,
+)
 
 # %% what was sent on one pull request
 
@@ -138,42 +144,115 @@ class SubmittedReviews(AccountReading):
                 yield comment.review_identifier
 
 
-@dataclass(frozen=True, kw_only=True)
-class AnsweredConversations(AccountReading):
+class ConversationTurn(StrEnum):
     """
-    Tells when a pull request's conversations wait for the account's owner.
+    Whom an open conversation of a review waits for.
     """
 
-    def are_answered_by_others(
+    OWNER = "owner"
+    COLLEAGUE = "colleague"
+    SESSION = "session"
+    """
+    A session of the owner's that answers what was asked.
+    """
+
+
+MENTION = RegularExpression.sequence(
+    "@",
+    CharacterSet.any_of(CharacterRange.ASCII_ALPHANUMERIC, "-").repeated(
+        minimum=1, maximum=39
+    ),
+).compiled()
+"""
+An account named in a comment.
+"""
+
+
+@dataclass(frozen=True, kw_only=True)
+class ReviewConversations(AccountReading):
+    """
+    Tells whom a pull request's open conversations wait for.
+    """
+
+    def turn_in(
         self, *, reference: PullRequestReference, openings: Collection[int | None]
-    ) -> bool:
+    ) -> ConversationTurn | None:
         """
         :param reference: A pull request of a repository that can be read.
         :param openings: The comment that began each of its open conversations.
-        :return: Whether there are any, and in each somebody else, or an assistant under
-            the account, answered last.
+        :return: Who has to go on with them: a session while any waits for one, then
+            the owner, then a colleague; ``None`` without a conversation.
         """
         if not openings:
-            return False
-        comments = self.source.review_comments_of(reference=reference)
-        last_answers = {
-            comment.answered_comment: comment
-            for comment in sorted(comments, key=lambda comment: comment.sent_at)
+            return None
+        comments = sorted(
+            self.source.review_comments_of(reference=reference),
+            key=lambda comment: comment.sent_at,
+        )
+        first_by_opening = {
+            comment.identifier: comment
+            for comment in comments
+            if comment.answered_comment is None
         }
-        return all(
-            opening is not None
-            and opening in last_answers
-            and not self._is_from_owner(comment=last_answers[opening])
+        last_by_opening = first_by_opening | {
+            comment.answered_comment: comment
+            for comment in comments
+            if comment.answered_comment is not None
+        }
+        turns = {
+            (
+                self._turn_after(
+                    first=first_by_opening[opening], last=last_by_opening[opening]
+                )
+                if opening in first_by_opening
+                else ConversationTurn.SESSION
+            )
             for opening in openings
+        }
+        return next(
+            turn
+            for turn in (
+                ConversationTurn.SESSION,
+                ConversationTurn.OWNER,
+                ConversationTurn.COLLEAGUE,
+            )
+            if turn in turns
         )
 
-    def _is_from_owner(self, *, comment: WrittenReviewComment) -> bool:
+    def _turn_after(
+        self, *, first: WrittenReviewComment, last: WrittenReviewComment
+    ) -> ConversationTurn:
+        """
+        :param first: The comment that began a conversation.
+        :param last: Its last one, *first* while nobody answered.
+        :return: Whom it waits for.
+        """
+        is_from_owner = self._is_under_account(comment=last) and self.rule.is_typed(
+            comment=last
+        )
+        if not is_from_owner and self._names_owner(comment=last):
+            return ConversationTurn.OWNER
+        if self._is_under_account(comment=first):
+            is_answered = last is not first and not is_from_owner
+            return ConversationTurn.OWNER if is_answered else ConversationTurn.SESSION
+        if self._is_under_account(comment=last):
+            return ConversationTurn.COLLEAGUE
+        return ConversationTurn.SESSION
+
+    def _is_under_account(self, *, comment: WrittenReviewComment) -> bool:
         """
         :param comment: A comment.
-        :return: Whether the account's owner seems to have typed it.
+        :return: Whether the owner or an assistant posted it under the account.
         """
-        return (
-            comment.author is not None
-            and self.account.is_same_account(other=comment.author)
-            and self.rule.is_typed(comment=comment)
+        return comment.author is not None and self.account.is_same_account(
+            other=comment.author
+        )
+
+    def _names_owner(self, *, comment: WrittenReviewComment) -> bool:
+        """
+        :param comment: A comment.
+        :return: Whether it calls the account's owner by name.
+        """
+        return f"@{self.account.login}".casefold() in MENTION.findall(
+            comment.body.casefold()
         )

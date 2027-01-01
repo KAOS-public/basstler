@@ -354,12 +354,14 @@ nobody or you are assigned to it, the oldest first, whether or not the shares ha
 it and anybody judged whom it helps. `gather-state` finds these issues in every repository
 it reads, and so does a Refresh of your hub page.
 
-An open pull request waits for you when it asks you for a review, or when somebody else
-answered last in each of its open conversations. Then its entry is a review, also while it
-conflicts or its checks fail. An answer a session posted under your account counts as
-somebody else's: it is told by its form, so a long answer of your own, or one that names a
-commit, counts as a session's too. With a conversation nobody answered yet, or where you
-spoke last, the entry is a session's to resume.
+An open pull request waits for you when it asks you for a review, when somebody else
+answered last in each open conversation you began, or when the last comment of one names
+you, as in `@you`. Then its entry is a review, also while it conflicts or its checks fail.
+An answer a session posted under your account counts as somebody else's: it is told by its
+form, so a long answer of your own, or one that names a commit, counts as a session's too.
+With a conversation nobody answered yet, or where you spoke last in your own, the entry is a
+session's to resume. Where a conversation a colleague began was answered from your side, or
+only a colleague is asked for the review, it waits for them and stays off the list.
 
 `my_time` is what you did yourself: work you said is done, your notes, the reviews you sent
 (a quarter of the change, at least one point) and days with commits in a paper's repository
@@ -805,10 +807,10 @@ basstler plan-site serve --private-folder ~/private-ranking
 - The day makes itself: when the folder holds no list for today, `serve` runs the same
   build on its own, as it starts or when you open a page after midnight. The old list can
   be used meanwhile, and what you answer on it counts for the new one too. It tries once a
-  day; if that fails, the page says so and **Refresh** tries again. Where only the
-  registry may hold the policy and cannot be read, a page opened five minutes later asks
-  again. During the day only **Refresh** and
-  your answers change the list.
+  day; if that fails, the page says so and **Refresh** tries again. Where GitHub could not
+  be reached, or only the registry may hold the policy and cannot be read, a page opened
+  five minutes later asks again. During the day only **Refresh** and your answers change the
+  list; a Refresh that fails leaves the list of that day, and the page says from when it is.
 - The terminal and the page show each step of a build, with how many repositories and plans
   are done. Before the first build is ready, a small page shows the steps and turns into
   the site. A build never waits for a password: git fails at once, the repository is named

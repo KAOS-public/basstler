@@ -44,7 +44,7 @@ from basstler.plan_site.build_progress import (
 from basstler.plan_site.hub import SiteAddress
 from basstler.plan_site.local_repositories import RepositorySelection
 from basstler.plan_site.local_server import LocalSiteServer
-from basstler.plan_site.local_site import SiteBuild
+from basstler.plan_site.local_site import NoConnectionFailure, SiteBuild
 from basstler.plan_site.private_day.owner_policy import OwnerPolicy
 from basstler.plan_site.private_day.private_place import PrivateDayFolder
 from basstler.plan_site.publication_scope import EveryRepository
@@ -151,8 +151,12 @@ class SubprocessSiteBuild(SiteBuild):
             command=(*self.command, LocalBuildOption.OUTPUT, output.as_posix()),
             environment={**os.environ, **lent},
         )
-        succeeded = completed.returncode == 0
-        failure = None if succeeded else self.failure_of(completed=completed)
+        failure = None
+        if completed.returncode != 0:
+            failure = self.failure_of(completed=completed)
+            progress = ProgressLines().last_progress_in(output=completed.stdout)
+            if progress is not None and progress.lacks_connection:
+                failure = NoConnectionFailure(failure)
         for reader in self.progress_readers:
             reader.finish(failure=failure)
         return failure
@@ -268,28 +272,28 @@ def build(
     :param private_folder: The folder with the owner's private inputs, whose day last
         made is shown on the hub page.
     """
-    progress = ProgressTeller(readers=(ProgressLines(),))
-    progress.begin(step=BuildStep.READ_POLICY)
-    selection = settings.selection
-    priority_policy = (
-        selection.priority_policy()
-        if private_folder is None
-        else OwnerPolicy(private_folder=private_folder, selection=selection).policy
-    )
-    is_ranked = priority_policy is not None
-    site = build_local_site(
-        selection,
-        settings.address,
-        pull_requests_as_viewer(is_ranked=is_ranked),
-        output,
-        priority_policy=priority_policy,
-        progress=progress,
-    )
-    if private_folder is None or not is_ranked:
-        return
-    private_day = PrivateDayFolder(private_folder=private_folder).read_day()
-    if private_day is not None:
-        site.show_private_day(output=output, private_day=private_day)
+    with ProgressTeller(readers=(ProgressLines(),)) as progress:
+        progress.begin(step=BuildStep.READ_POLICY)
+        selection = settings.selection
+        priority_policy = (
+            selection.priority_policy()
+            if private_folder is None
+            else OwnerPolicy(private_folder=private_folder, selection=selection).policy
+        )
+        is_ranked = priority_policy is not None
+        site = build_local_site(
+            selection,
+            settings.address,
+            pull_requests_as_viewer(is_ranked=is_ranked),
+            output,
+            priority_policy=priority_policy,
+            progress=progress,
+        )
+        if private_folder is None or not is_ranked:
+            return
+        private_day = PrivateDayFolder(private_folder=private_folder).read_day()
+        if private_day is not None:
+            site.show_private_day(output=output, private_day=private_day)
 
 
 if __name__ == "__main__":

@@ -47,8 +47,9 @@ from basstler.plan_site.work_observation.landed_work import (
     LandingMap,
 )
 from basstler.plan_site.work_observation.listed_review import (
-    AnsweredConversations,
+    ConversationTurn,
     ListedReview,
+    ReviewConversations,
     SubmittedReviews,
 )
 from basstler.plan_site.work_observation.plan_past import (
@@ -472,7 +473,9 @@ class StateGathering:
         notes_branch = PersonalNotesSetting.BRANCH.default
         copy = self.look.copies_of(repositories=(self.registry,))[self.registry]
         if copy is None:
-            raise RegistryUnreadableError(
+            source = self.look.source_by_name[self.registry.full_name]
+            raise RegistryUnreadableError.for_reason(
+                reason=source.problem,
                 registry=self.registry,
                 notes_branch=notes_branch,
                 private_repository_correction=PlanSiteSecret.private_repository_correction,
@@ -1501,6 +1504,12 @@ class StateGathering:
         :return: The same as the observations keep it.
         """
         head_commit = self._head_commit_of(record=record)
+        conversation_turn = self._conversation_turn_of(
+            reference=reference, record=record
+        )
+        owner_turn = self._owner_turn_of(
+            record=record, conversation_turn=conversation_turn
+        )
         return SeenPullRequest(
             repository=reference.repository,
             number=reference.number,
@@ -1531,30 +1540,50 @@ class StateGathering:
             open_thread_count=(
                 record.unresolved_review_thread_count if record.is_open else 0
             ),
-            owner_turn=self._owner_turn_of(reference=reference, record=record),
+            owner_turn=owner_turn,
+            is_colleagues_turn=(
+                owner_turn is None
+                and (
+                    conversation_turn is ConversationTurn.COLLEAGUE
+                    or (
+                        record.unresolved_review_thread_count == 0
+                        and record.asks_somebody_for_review
+                    )
+                )
+            ),
             merge_credit=self._merge_credit_of(reference=reference, record=record),
         )
 
     def _owner_turn_of(
-        self, *, reference: PullRequestReference, record: PullRequestRecord
+        self, *, record: PullRequestRecord, conversation_turn: ConversationTurn | None
     ) -> OwnerTurn | None:
         """
-        :param reference: A pull request.
-        :param record: What GitHub says of it now.
+        :param record: What GitHub says of a pull request now.
+        :param conversation_turn: Whom its open conversations wait for.
         :return: Why it waits for the owner, ``None`` when neither reason is seen.
         """
         if self._owner_account is None or not record.is_open:
             return None
         if record.asks_for_review_of(reviewer=self._owner_account):
             return OwnerTurn.REVIEW_REQUESTED
-        conversations = AnsweredConversations(
-            source=self.pull_requests, account=self._owner_account
-        )
-        if conversations.are_answered_by_others(
-            reference=reference, openings=record.unresolved_thread_openings or ()
-        ):
+        if conversation_turn is ConversationTurn.OWNER:
             return OwnerTurn.CONVERSATIONS_ANSWERED
         return None
+
+    def _conversation_turn_of(
+        self, *, reference: PullRequestReference, record: PullRequestRecord
+    ) -> ConversationTurn | None:
+        """
+        :param reference: A pull request.
+        :param record: What GitHub says of it now.
+        :return: Whom its open conversations wait for, ``None`` without one and where
+            not every one of them is known.
+        """
+        if self._owner_account is None or not record.is_open:
+            return None
+        return ReviewConversations(
+            source=self.pull_requests, account=self._owner_account
+        ).turn_in(reference=reference, openings=record.unresolved_thread_openings or ())
 
     @staticmethod
     def _head_commit_of(*, record: PullRequestRecord) -> GitCommit | None:

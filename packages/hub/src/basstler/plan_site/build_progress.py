@@ -11,6 +11,8 @@ from abc import ABC, abstractmethod
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from enum import StrEnum
+from types import TracebackType
+from typing import Self
 
 from basstler.json_model import ValidatedJSONModel
 from basstler.standard_streams import StandardStreamHandler
@@ -118,6 +120,11 @@ class BuildProgress(ValidatedJSONModel):
     unread_sources: tuple[UnreadSource, ...] = ()
     """
     What could not be read so far, each once.
+    """
+
+    lacks_connection: bool = False
+    """
+    Whether the build ended because something it needs could not be reached.
     """
 
     @property
@@ -294,6 +301,27 @@ class ProgressTeller:
         first_line, *_ = reason.strip().splitlines() or [""]
         source = UnreadSource(name=name, reason=first_line)
         self._tell(progress=replace(self.progress, unread_sources=(*unread, source)))
+
+    def __enter__(self) -> Self:
+        """
+        :return: This, to tell how a build is going in the block.
+        """
+        return self
+
+    def __exit__(
+        self,
+        error_type: type[BaseException] | None,
+        error: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> bool:
+        """
+        Tell when the block ended for lack of a connection.
+
+        :return:``False``, so the error still reaches the caller.
+        """
+        if isinstance(error, ConnectionError):
+            self._tell(progress=replace(self.progress, lacks_connection=True))
+        return False
 
     def _change_running_step(
         self, *, change: Callable[[StepProgress], StepProgress]

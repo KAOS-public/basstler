@@ -60,7 +60,8 @@ class OwnerTurn(StrEnum):
 
     CONVERSATIONS_ANSWERED = "conversations-answered"
     """
-    Somebody else or a session of theirs answered last in every open conversation.
+    An open conversation of theirs was answered, or asks them by name, and none waits
+    for a session.
     """
 
 
@@ -198,6 +199,13 @@ class SeenPullRequest(HasHeadCommit, PolicySection):
     Why it waits for the owner, ``None`` when neither reason was seen.
     """
 
+    is_colleagues_turn: Annotated[bool, Field(exclude_if=lambda given: not given)] = (
+        False
+    )
+    """
+    Whether it waits for a colleague, to go on with a conversation or to review it.
+    """
+
     merge_credit: Annotated[MergeCredit | None, UNSET_LEFT_OUT] = None
     """
     Whose work it is once it was merged, ``None`` while that was not read.
@@ -236,6 +244,7 @@ class SeenPullRequest(HasHeadCommit, PolicySection):
             bool(self.open_thread_count)
             and self.unsent_comment_count == 0
             and self.owner_turn is None
+            and not self.is_colleagues_turn
         )
 
     @property
@@ -244,7 +253,7 @@ class SeenPullRequest(HasHeadCommit, PolicySection):
         Whether the owner has nothing to do with it until something new comes.
         """
         return (
-            self.is_review_sent
+            (self.is_review_sent or self.is_colleagues_turn)
             and self.unsent_comment_count == 0
             and self.owner_turn is None
             and self.needed_task_kind is TaskKind.REVIEW

@@ -37,12 +37,13 @@ class OwnerDayRequest(DailyRequest):
 
     retry_after: timedelta = timedelta(minutes=5)
     """
-    How long after a :meth:`check` that failed the day is due again.
+    How long after :attr:`unknown_at` the day is due again.
     """
 
     unknown_at: datetime | None = field(default=None, init=False)
     """
-    When the last :meth:`check` failed, ``None`` when it did not.
+    When the last :meth:`check` failed or the day could not be made for lack of a
+    connection, ``None`` when neither did.
     """
 
     def is_due(self, *, now: datetime) -> bool:
@@ -53,11 +54,18 @@ class OwnerDayRequest(DailyRequest):
             return False
         if self.selection.registry is None and not self._policy.own_file.exists():
             return False
+        return not self.is_answered(now=now)
+
+    def is_answered(self, *, now: datetime) -> bool:
         kept = self.place.read_day()
-        return kept is None or kept.day != today
+        return kept is not None and kept.day == self._day_at(now=now)
 
     def note_asked(self, *, now: datetime) -> None:
         self.asked_on = self._day_at(now=now)
+
+    def note_no_connection(self, *, now: datetime) -> None:
+        self.asked_on = None
+        self.unknown_at = now
 
     def check(self, *, now: datetime) -> DailyRequestCheck:
         self.unknown_at = None

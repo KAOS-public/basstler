@@ -6,6 +6,7 @@ pull requests from GitHub.
 from __future__ import annotations
 
 import json
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from http import HTTPStatus
 from typing import Any
@@ -13,7 +14,7 @@ from typing import Any
 import pytest
 
 from basstler.github.account import GitHubAccount
-from basstler.github.client import GitHubRestClient
+from basstler.github.client import GitHubResponse, GitHubRestClient
 from basstler.github.comparison import ComparisonStatus
 from basstler.github.constants import MergeableState
 from basstler.github.exceptions import GitHubRequestFailed
@@ -508,6 +509,26 @@ def test_github_source_reading_no_check_states_leaves_an_open_pull_requests_unre
 # %% reading mergeable states
 
 
+@dataclass(kw_only=True)
+class ChangingGitHubClient(RecordedGitHubClient):
+    """
+    Answers the first read of some paths with something else than every later one.
+    """
+
+    first_responses: dict[str, Any] = field(default_factory=dict)
+    """
+    What those are answered with, by their path; taken out once used.
+    """
+
+    def attempt_get(self, *, path: str) -> GitHubResponse:
+        """
+        :meth:`RecordedGitHubClient.attempt_get`, the first answer leading.
+        """
+        if path in self.first_responses:
+            return GitHubResponse(body=self.first_responses.pop(path))
+        return super().attempt_get(path=path)
+
+
 def a_source_reading_mergeable_states(
     listed: dict[str, Any],
     own_read: dict[str, Any],
@@ -549,6 +570,42 @@ def test_github_source_reads_the_mergeable_state_of_an_open_pull_request_on_its_
         source.pull_request(reference=OPEN_PULL_REQUEST).mergeable_state
         is mergeable_state
     )
+
+
+def test_github_source_asks_again_once_all_are_read_where_github_did_not_know_yet():
+    """
+    GitHub answers so while it finds out, which the first read makes it do.
+    """
+    conflicting = api_pull_request(
+        OPEN_PULL_REQUEST,
+        {PullRequestField.MERGEABLE_STATE: MergeableState.DIRTY.value},
+    )
+    client = ChangingGitHubClient(
+        responses={
+            **details_of(OPEN_PULL_REQUEST.repository),
+            pull_request_path(OPEN_PULL_REQUEST): conflicting,
+        },
+        pages={
+            listing_path(OPEN_PULL_REQUEST.repository): [
+                [api_pull_request(OPEN_PULL_REQUEST)]
+            ]
+        },
+        first_responses={
+            pull_request_path(OPEN_PULL_REQUEST): api_pull_request(
+                OPEN_PULL_REQUEST,
+                {PullRequestField.MERGEABLE_STATE: MergeableState.UNKNOWN.value},
+            )
+        },
+    )
+    source = GitHubPullRequestSource(
+        client=client, reads_check_states=False, reads_mergeable_states=True
+    )
+
+    for _ in source.read_together(references=[OPEN_PULL_REQUEST]):
+        assert client.first_responses == {}
+
+    record = source.pull_request(reference=OPEN_PULL_REQUEST)
+    assert record.mergeable_state is MergeableState.DIRTY
 
 
 def test_github_source_reading_no_mergeable_states_leaves_them_unread():

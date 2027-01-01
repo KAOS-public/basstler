@@ -17,6 +17,7 @@ from basstler.git.commands import GitCommandRunner
 from basstler.github.login_lending import GitHubLoginLendingRunner
 from basstler.github.repository import GitHubAddress, Repository
 from basstler.locations import ProjectLocation
+from basstler.plan_site.build_progress import ProgressTeller
 from basstler.plan_site.locations import SiteProjectLocation
 from basstler.plan.model import PlanDocument
 from basstler.plan_site.exceptions import (
@@ -42,6 +43,8 @@ from basstler.text_file import TextFile
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.constants.site import SitePlan, SiteRepository, SiteSampleText
 from basstler_testing.fixture_plans import ForeignItemId
+from basstler_testing.password_wanting_server import PasswordWantingServer
+from basstler_testing.password_window import PasswordWindow
 from basstler_testing.plan_site.notes_remote import publish_notes
 
 REGISTRY = SiteRepository.NOTES.value
@@ -241,6 +244,31 @@ def test_a_notes_branch_is_read_with_the_viewers_github_login(tmp_path: Path):
     )
 
     assert helpers.splitlines()[-1] == GitHubLoginLendingRunner.credential_helper
+
+
+def test_a_notes_branch_is_fetched_without_asking_for_a_password(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    Nobody is there to type one while a site is built; why it failed is told.
+    """
+    window = PasswordWindow.put_in_place(folder=tmp_path, monkeypatch=monkeypatch)
+    progress = ProgressTeller()
+
+    with PasswordWantingServer.answering() as server:
+        notes = NotesBranch.fetch(
+            repository=SiteRepository.PROJECT.value,
+            branch=PersonalNotesSetting.BRANCH.default,
+            remote_root=server.address,
+            scratch=tmp_path / "scratch",
+            progress=progress,
+        )
+
+    assert notes is None
+    assert not window.was_opened
+    [unread] = progress.progress.unread_sources
+    assert unread.name == SiteRepository.PROJECT.value.full_name
+    assert "terminal prompts disabled" in unread.reason
 
 
 def test_a_file_is_read_off_the_registry_notes_branch(tmp_path: Path):

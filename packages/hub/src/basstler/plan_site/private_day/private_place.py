@@ -19,7 +19,7 @@ from basstler.plan_site.locations import PrivateFolderLocation
 from basstler.plan_site.private_day.folder_lock import FolderLock
 from basstler.plan_site.private_day.private_day import PrivateDay
 from basstler.recommender.exceptions import PrivateFolderMissing
-from basstler.recommender.page_document import PageDocumentPath
+from basstler.recommender.page_document import PageCollection, PageDocumentPath
 from basstler.recommender.page_documents import HasAnswerTimes, QuestionDocument
 from basstler.recommender.page_export import PageExport
 from basstler.text_file import TextFile
@@ -214,6 +214,16 @@ class PrivateDayFolder(PrivateDayPlace):
         :param question: The question, as the day asks it.
         """
         self.write_content(file=self.documents_folder / path.file, content=question)
+
+    def write_questions_of(self, *, documents: PageExport) -> None:
+        """
+        :param documents: Documents, each question among which is written here too.
+        """
+        questions = documents.every_document_in(
+            collection=PageCollection.QUESTIONS, kind=QuestionDocument
+        )
+        for path, question in questions.items():
+            self.write_question(path=path, question=question)
 
     def write_day(self, *, day: PrivateDay) -> None:
         """

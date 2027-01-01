@@ -50,15 +50,28 @@
   <pre role="alert" class="local-build-failure">The update to basstler {{ release_update.release }} failed:
 {{ release_update.failure }}</pre>
 {% endif %}
+{% set no_connection = ": GitHub could not be reached" %}
+{% set next_try = " It is tried again when you open this page." %}
 {% if refresh_failure %}
   <div role="alert" class="local-build-failure refresh-failure" {{ local_build_attribute.REFRESH_FAILURE }}{% if not rebuilding %} {{ local_build_attribute.REBUILD_FAILURE }}{% endif %}>
-    <p>Could not make today's list.{% if kept_day %} You see the one from {{ kept_day.day_text }}.{% endif %}</p>
+{% if is_todays_list_kept %}
+    <p>Could not refresh{% if does_refresh_lack_connection %}{{ no_connection }}{% endif %}. You see the list of {{ kept_day.ranked_at.astimezone().strftime("%H:%M") }}.</p>
+{% else %}
+    <p>Could not make today's list{% if does_refresh_lack_connection %}{{ no_connection }}{% endif %}.{% if kept_day %} You see the one from {{ kept_day.day_text }}.{% endif %}{% if does_refresh_lack_connection %}{{ next_try }}{% endif %}</p>
+{% endif %}
     <details><summary>Why</summary><pre>{{ refresh_failure }}</pre></details>
   </div>
 {% endif %}
 {% if failure and failure != refresh_failure %}
+{% if does_build_lack_connection %}
+  <div role="alert" class="local-build-failure" {{ local_build_attribute.EARLIER_FAILURE }}>
+    <p>Could not {% if makes_day_anew and not built_at %}make today's list{% else %}build the site anew{% endif %}{{ no_connection }}.{{ next_try }}</p>
+    <details><summary>Why</summary><pre>{{ failure }}</pre></details>
+  </div>
+{% else %}
   <pre role="alert" class="local-build-failure" {{ local_build_attribute.EARLIER_FAILURE }}>The last build failed:
 {{ failure }}</pre>
+{% endif %}
 {% endif %}
 {% if rebuilding and built_at and not makes_day_anew %}
   <pre role="alert" class="local-build-failure" {{ local_build_attribute.REBUILD_FAILURE }} hidden>The rebuild failed; this page shows the build before it:

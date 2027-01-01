@@ -131,6 +131,15 @@ class LocalBuildState(JSONSerializable):
 # %% building
 
 
+class NoConnectionFailure(str):
+    """
+    Why a build failed that could not reach something it needs, which may be there again
+    a little later.
+    """
+
+    __slots__ = ()
+
+
 class SiteBuild(ABC):
     """
     Writes the whole site into a directory.
@@ -174,9 +183,25 @@ class DailyRequest(ABC):
         """
 
     @abstractmethod
+    def is_answered(self, *, now: datetime) -> bool:
+        """
+        :param now: The moment.
+        :return: Whether what today's build makes is there.
+        """
+
+    @abstractmethod
     def note_asked(self, *, now: datetime) -> None:
         """
         Take today's build as asked for, however it ends.
+
+        :param now: The moment.
+        """
+
+    @abstractmethod
+    def note_no_connection(self, *, now: datetime) -> None:
+        """
+        Take today's build as due again some time after it failed for lack of a
+        connection.
 
         :param now: The moment.
         """
@@ -438,6 +463,15 @@ class LocalSite:
             and self.daily_request.is_due(now=self.clock())
         )
 
+    @property
+    def has_todays_build(self) -> bool:
+        """
+        Whether what :attr:`daily_request` asks for today is there.
+        """
+        return self.daily_request is not None and self.daily_request.is_answered(
+            now=self.clock()
+        )
+
     def refresh_in_background(self) -> None:
         """
         Start :meth:`rebuild` without waiting for it, unless a rebuild is running.
@@ -515,6 +549,8 @@ class LocalSite:
         self.failure = next_build.build(output=output)
         if self.runs_requested_build:
             self.refresh_failure = self.failure
+            if self.daily_request and isinstance(self.failure, NoConnectionFailure):
+                self.daily_request.note_no_connection(now=self.clock())
         if self.failure is not None:
             DirectoryTree(root=output).remove()
             return

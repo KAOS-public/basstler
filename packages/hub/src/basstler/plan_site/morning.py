@@ -138,20 +138,24 @@ class Morning:
 
         An error ends the run at the step :attr:`progress` told last.
 
-        :return: What the day was made from.
+        :return: What the day kept was made from, another run's where a newer one kept
+            it meanwhile.
         """
-        self.progress.begin(step=MorningStep.COLLECT_ANSWERS)
-        self._collect_answers()
-        self.progress.begin(step=MorningStep.LOOK_AT_STATE)
-        self._look_at_state()
-        site = self._build_site()
-        self.progress.begin(step=MorningStep.JUDGE_NEW_WORK)
-        self._judge_new_work(site=site)
-        self.progress.begin(step=MorningStep.CHOOSE_LIST)
-        self._choose_list()
-        self.progress.begin(step=MorningStep.MAKE_PAGE)
-        files = self._show_day(site=site)
-        self.progress.end()
+        with self.progress:
+            self.progress.begin(step=MorningStep.COLLECT_ANSWERS)
+            self._collect_answers()
+            self.progress.begin(step=MorningStep.LOOK_AT_STATE)
+            self._look_at_state()
+            site = self._build_site()
+            self.progress.begin(step=MorningStep.JUDGE_NEW_WORK)
+            self._judge_new_work(site=site)
+            self.progress.begin(step=MorningStep.CHOOSE_LIST)
+            with self.place.changing():
+                self._choose_list()
+                self.progress.begin(step=MorningStep.MAKE_PAGE)
+                files = self._keep_day()
+            self._show_day(site=site)
+            self.progress.end()
         return files
 
     @cached_property
@@ -285,10 +289,23 @@ class Morning:
             f"about {len(judged.not_judged)}"
         )
 
+    @property
+    def _is_outdated(self) -> bool:
+        """
+        Whether a newer run kept its day while this one was under way.
+        """
+        return RefreshedDay.of_place(place=self.place).is_newer_than(
+            moment=self.made_at
+        )
+
     def _choose_list(self) -> None:
         """
-        Write the day's list into the private folder.
+        Write the day's list into the private folder, unless the run is outdated.
+
+        .. note:: The caller holds :meth:`PrivateDayFolder.changing`.
         """
+        if self._is_outdated:
+            return
         write_daily_list(
             PrivateRankingSettings(
                 private_folder=self.place.private_folder,
@@ -299,13 +316,16 @@ class Morning:
             output=self.place.list_file,
         )
 
-    def _show_day(self, *, site: HubSite) -> DayFiles:
+    def _keep_day(self) -> DayFiles:
         """
-        Make the day, keep it in the private folder and show it on the hub page.
+        Make the day and keep it in the private folder, unless the run is outdated.
 
-        :param site: The site as built.
-        :return: What the day was made from.
+        .. note:: The caller holds :meth:`PrivateDayFolder.changing`.
+
+        :return: What the day kept was made from.
         """
+        if self._is_outdated:
+            return RefreshedDay.of_place(place=self.place).day_files
         files = DayFiles(
             daily_list=self.place.list_file,
             recommendations=self.recommendations,
@@ -315,12 +335,18 @@ class Morning:
             time_zone=self.settings.time_zone,
             export=self.collected_documents,
         )
-        with self.place.changing():
-            RefreshedDay.keep(files=files, place=self.place)
-            KeptDay(files=files).keep_in(place=self.place)
+        RefreshedDay.keep(files=files, place=self.place)
+        KeptDay(files=files).keep_in(place=self.place)
+        return files
+
+    def _show_day(self, *, site: HubSite) -> None:
+        """
+        Show the day kept on the hub page, with what was answered meanwhile.
+
+        :param site: The site as built.
+        """
         if RefreshedDay.of_place(place=self.place).answers_since(place=self.place):
             RefreshedDayChooser(place=self.place).choose()
         site.show_private_day(
             output=self.site_directory, private_day=self.place.read_day()
         )
-        return files

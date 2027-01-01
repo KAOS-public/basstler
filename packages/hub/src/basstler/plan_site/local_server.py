@@ -39,6 +39,7 @@ from basstler.plan_site.local_site import (
     LocalBuildState,
     LocalBuildStateField,
     LocalSite,
+    NoConnectionFailure,
 )
 from basstler.plan_site.locations import SiteTemplate
 from basstler.plan_site.private_day.answer_desk import AnswerDesk, PostedAnswer
@@ -706,7 +707,12 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
             ),
             served_build=state.served_build,
             failure=state.failure,
+            does_build_lack_connection=isinstance(state.failure, NoConnectionFailure),
             refresh_failure=site.refresh_failure,
+            does_refresh_lack_connection=isinstance(
+                site.refresh_failure, NoConnectionFailure
+            ),
+            is_todays_list_kept=site.has_todays_build,
             rebuilding=state.rebuilding,
             makes_day_anew=site.requested_build is not None,
             kept_day=self.kept_day,

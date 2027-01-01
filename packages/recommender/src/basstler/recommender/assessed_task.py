@@ -1973,7 +1973,15 @@ class OwnerKnowledge:
             ),
             observed_end=self.aims.end_of(work_name=work_name),
         )
-        if assessed.absence_reason is None and (
+        if assessed.absence_reason is not None:
+            return assessed
+        if (
+            pull_request is not None
+            and pull_request.waits_for_others
+            and not pull_request.is_review_sent
+        ):
+            return replace(assessed, absence_reason=AbsenceReason.COLLEAGUES_TURN)
+        if (
             (pull_request is not None and pull_request.waits_for_others)
             or (
                 pull_request is None

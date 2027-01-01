@@ -10,7 +10,7 @@ import json
 import shutil
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, replace
-from datetime import date
+from datetime import date, datetime
 from functools import cached_property
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -133,6 +133,30 @@ class RefreshedDay:
             file=self.folder / RefreshedDayLocation.MOMENT, kind=RefreshMoment
         )
 
+    def is_newer_than(self, *, moment: datetime) -> bool:
+        """
+        :param moment: When another run began.
+        :return: Whether this one began later.
+        """
+        return self.moment is not None and self.moment.made_at > moment
+
+    @property
+    def day_files(self) -> DayFiles:
+        """
+        What its day was made from, once one was kept.
+        """
+        return DayFiles(
+            daily_list=self.place.list_file,
+            recommendations=self.recommendations,
+            private_folder=self.place.private_folder,
+            policy=self.policy,
+            made_at=self.moment.made_at,
+            time_zone=MorningSettings.read_from(
+                folder=self.place.private_folder
+            ).time_zone,
+            export=self.place.read_documents(),
+        )
+
     @classmethod
     def keep(cls, *, files: DayFiles, place: PrivateDayFolder) -> None:
         """
@@ -155,6 +179,8 @@ class RefreshedDay:
         collected = files.export or PageExport()
         for answer in cls._task_answers_in(documents=collected):
             coming.place.keep_answer(path=answer.path, answer=answer.document)
+        # Without its question, an answer to it is not known to be about a task.
+        coming.place.write_questions_of(documents=collected)
         PrivateDayFolder.write_content(
             file=coming.folder / RefreshedDayLocation.MOMENT,
             content=RefreshMoment(made_at=files.made_at),
@@ -252,13 +278,11 @@ class AnsweredState:
         What the day of this state is made from.
         """
         folder = self._answered_folder
-        return DayFiles(
+        return replace(
+            self.refreshed.day_files,
             daily_list=self.list_file,
-            recommendations=self.refreshed.recommendations,
             private_folder=folder.private_folder,
-            policy=self.refreshed.policy,
             made_at=self.refresh_moment.made_at,
-            time_zone=self._settings.time_zone,
             export=folder.read_documents(),
             first_entry_count=self._first_list.shown,
         )
@@ -292,11 +316,7 @@ class AnsweredState:
         folder = self.scratch / str(len(self.answers))
         shutil.copytree(self.refreshed.place.private_folder, folder)
         copy = PrivateDayFolder(private_folder=folder)
-        questions = self.place.read_documents().every_document_in(
-            collection=PageCollection.QUESTIONS, kind=QuestionDocument
-        )
-        for path, question in questions.items():
-            copy.write_question(path=path, question=question)
+        copy.write_questions_of(documents=self.place.read_documents())
         for answer in self.answers:
             copy.keep_answer(path=answer.path, answer=answer.document)
         self._shown_since(earlier=ShownDays.read_from(folder=folder)).write_to(

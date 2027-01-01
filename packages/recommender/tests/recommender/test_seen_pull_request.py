@@ -141,3 +141,25 @@ def test_what_a_pull_request_needs_is_told_the_same_everywhere(
         pull_request.actionable_because,
         pull_request.first_step,
     ) == (kind, why, step)
+
+
+@pytest.mark.parametrize(
+    ("fields", "kind", "waits_for_others"),
+    [
+        ({"open_thread_count": 1}, TaskKind.REVIEW, True),
+        ({}, TaskKind.REVIEW, True),
+        ({"checks": CombinedCheckState.FAILURE}, TaskKind.BUILD, False),
+        ({"unsent_comment_count": 2}, TaskKind.REVIEW, False),
+    ],
+    ids=["a conversation", "a review", "failed checks", "comments not sent"],
+)
+def test_a_colleagues_turn_is_nothing_for_the_owner(
+    fields: dict[str, Any], kind: TaskKind, waits_for_others: bool
+) -> None:
+    """
+    Unless something else of it is theirs or a session's to do.
+    """
+    pull_request = seen(is_colleagues_turn=True, **fields)
+
+    assert pull_request.needed_task_kind is kind
+    assert pull_request.waits_for_others is waits_for_others

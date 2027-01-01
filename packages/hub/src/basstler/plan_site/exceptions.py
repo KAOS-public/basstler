@@ -14,7 +14,7 @@ from krrood.exceptions import DataclassException
 from basstler.credential_redaction import CredentialRedaction
 from basstler.class_property import classproperty
 from basstler.exit_codes import CommandFailure, StackExitCode
-from basstler.git.commands import GitCommandFailed, GitCommandResult
+from basstler.git.commands import GitCommandFailed, GitCommandResult, LostConnectionSign
 from basstler.github.credential import GitHubCommand
 from basstler.github.exceptions import GitHubCallFailed
 from basstler.github.repository import GitHubAddress, Repository
@@ -201,6 +201,30 @@ class RegistryUnreadableError(DataclassException):
     correction.
     """
 
+    @classmethod
+    def for_reason(
+        cls,
+        *,
+        reason: str,
+        registry: Repository,
+        notes_branch: str,
+        private_repository_correction: str,
+    ) -> RegistryUnreadableError:
+        """
+        :param reason: What git wrote when it could not fetch the branch.
+        :param registry: :attr:`registry`.
+        :param notes_branch: :attr:`notes_branch`.
+        :param private_repository_correction: :attr:`private_repository_correction`.
+        :return: The error, a :class:`RegistryUnreachableError` where that says so.
+        """
+        is_unreachable = LostConnectionSign.is_in(error_output=reason)
+        kind = RegistryUnreachableError if is_unreachable else cls
+        return kind(
+            registry=registry,
+            notes_branch=notes_branch,
+            private_repository_correction=private_repository_correction,
+        )
+
     def error_message(self) -> str:
         return f"cannot fetch {self.notes_branch} from the registry {self.registry}"
 
@@ -210,6 +234,19 @@ class RegistryUnreadableError(DataclassException):
             "branch, and that the build's credential can read it: "
             f"{self.private_repository_correction}."
         )
+
+
+@dataclass(kw_only=True)
+class RegistryUnreachableError(RegistryUnreadableError, ConnectionError):
+    """
+    Raised when that is for lack of a connection.
+    """
+
+    def suggest_correction(self) -> str:
+        """
+        :meth:`RegistryUnreadableError.suggest_correction`, for a missing connection.
+        """
+        return "Check the network connection, then try again."
 
 
 @dataclass(kw_only=True)

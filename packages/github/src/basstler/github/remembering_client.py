@@ -16,6 +16,9 @@ from basstler.github.client import (
     RequestPace,
     RetryPolicy,
 )
+from basstler.github.constants import MergeableState
+from basstler.github.exceptions import GitHubRequestTimedOut
+from basstler.github.pull_request_record import PullRequestField
 
 
 @dataclass(kw_only=True)
@@ -25,7 +28,8 @@ class RememberingGitHubClient(GitHubFullClient):
 
     .. warning::
         What changes on GitHub during the run is not seen, so it is for short runs that
-        only read.
+        only read. Where GitHub gave no answer in time or did not know yet whether a
+        pull request conflicts, it is asked again.
     """
 
     client: GitHubFullClient
@@ -70,9 +74,26 @@ class RememberingGitHubClient(GitHubFullClient):
         return self.attempt_get(path=path).raise_if_failed()
 
     def attempt_get(self, *, path: str) -> GitHubResponse:
-        if path not in self.answer_by_path:
-            self.answer_by_path[path] = self.client.attempt_get(path=path)
-        return self.answer_by_path[path]
+        if path in self.answer_by_path:
+            return self.answer_by_path[path]
+        answer = self.client.attempt_get(path=path)
+        if self._is_final(answer=answer):
+            self.answer_by_path[path] = answer
+        return answer
+
+    @staticmethod
+    def _is_final(*, answer: GitHubResponse) -> bool:
+        """
+        :param answer: An answer.
+        :return: Whether asking again a little later could bring nothing better.
+        """
+        if isinstance(answer.failure, GitHubRequestTimedOut):
+            return False
+        return not (
+            isinstance(answer.body, dict)
+            and PullRequestField.MERGEABLE_STATE.read(record=answer.body)
+            == MergeableState.UNKNOWN
+        )
 
     def get_pages(self, *, path: str) -> list[Any]:
         if path not in self.pages_by_path:

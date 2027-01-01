@@ -1638,6 +1638,133 @@ def test_a_pull_request_waits_for_the_owner_when_asked_or_once_all_is_answered(
     assert observed.pull_request.owner_turn is expected
 
 
+COLLEAGUE_ASKS_OWNER = comment_on(
+    number=7, days_ago=4, account=COLLEAGUE, body=f"@{OWNER_ACCOUNT.login}, which red?"
+)
+"""
+A question a colleague puts to the owner.
+"""
+
+
+def colleagues_conversation(
+    *answers: WrittenReviewComment, opening: int = OPENING
+) -> tuple[WrittenReviewComment, ...]:
+    """
+    :param answers: The answers, the oldest first.
+    :param opening: The identifier of the comment that began it.
+    :return: :func:`conversation`, begun by a colleague.
+    """
+    _, *rest = conversation(*answers, opening=opening)
+    begun = replace(
+        comment_on(number=7, days_ago=9, account=COLLEAGUE), identifier=opening
+    )
+    return (begun, *rest)
+
+
+@pytest.mark.parametrize(
+    ("fields", "comments", "owner_turn", "is_colleagues_turn"),
+    [
+        (
+            {"unresolved_thread_openings": (OPENING,)},
+            colleagues_conversation(SESSION_ANSWERS),
+            None,
+            True,
+        ),
+        (
+            {"unresolved_thread_openings": (OPENING,)},
+            colleagues_conversation(OWNER_ASKS_AGAIN),
+            None,
+            True,
+        ),
+        (
+            {"unresolved_thread_openings": (OPENING,)},
+            colleagues_conversation(),
+            None,
+            False,
+        ),
+        (
+            {"unresolved_thread_openings": (OPENING,)},
+            colleagues_conversation(SESSION_ANSWERS, COLLEAGUE_ANSWERS),
+            None,
+            False,
+        ),
+        (
+            {"unresolved_thread_openings": (OPENING,)},
+            colleagues_conversation(SESSION_ANSWERS, COLLEAGUE_ASKS_OWNER),
+            OwnerTurn.CONVERSATIONS_ANSWERED,
+            False,
+        ),
+        (
+            {"unresolved_thread_openings": (OPENING, OPENING + 1)},
+            (
+                *colleagues_conversation(SESSION_ANSWERS),
+                *conversation(SESSION_ANSWERS, opening=OPENING + 1),
+            ),
+            OwnerTurn.CONVERSATIONS_ANSWERED,
+            False,
+        ),
+        (
+            {"unresolved_review_thread_count": 0, "requested_reviewers": [COLLEAGUE]},
+            (),
+            None,
+            True,
+        ),
+        (
+            {
+                "unresolved_review_thread_count": 0,
+                "requested_reviewers": [COLLEAGUE, OWNER_ACCOUNT],
+            },
+            (),
+            OwnerTurn.REVIEW_REQUESTED,
+            False,
+        ),
+        (
+            {
+                "unresolved_thread_openings": (OPENING,),
+                "requested_reviewers": [COLLEAGUE],
+            },
+            conversation(),
+            None,
+            False,
+        ),
+        ({"unresolved_review_thread_count": 0, "draft": True}, (), None, False),
+    ],
+    ids=[
+        "a session answered the colleague",
+        "the owner answered the colleague",
+        "nobody answered the colleague",
+        "the colleague answered last",
+        "the colleague asks the owner",
+        "the owner's own conversation is answered too",
+        "the colleague is asked for a review",
+        "both are asked for a review",
+        "asked, but the owner's conversation is not answered",
+        "a draft with nothing asked",
+    ],
+)
+def test_what_waits_for_a_colleague_does_not_wait_for_the_owner(
+    fields: dict[str, Any],
+    comments: tuple[WrittenReviewComment, ...],
+    owner_turn: OwnerTurn | None,
+    is_colleagues_turn: bool,
+    reviewing_world: ObservedWorld,
+):
+    """
+    A conversation is whose who began it, or who is asked by name in its last comment.
+    """
+    reference = PullRequestReference(repository=FORK, number=7)
+    source = reviewing_world.pull_requests
+    source.records[reference] = replace(source.records[reference], **fields)
+    source.review_comments[FORK] = comments
+
+    seen = reviewing_world.observed(item_identifier="paint-door").pull_request
+
+    assert (seen.owner_turn, seen.is_colleagues_turn) == (
+        owner_turn,
+        is_colleagues_turn,
+    )
+
+
 def test_a_review_the_owner_sent_is_seen_once_a_pull_request_and_day(
     reviewing_world: ObservedWorld,
 ):

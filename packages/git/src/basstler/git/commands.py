@@ -97,6 +97,31 @@ class GitMergeTreeExitCode(ExitCode):
     """
 
 
+class LostConnectionSign(StrEnum):
+    """
+    What the error output of a git network command says when its remote could not be
+    reached at all.
+    """
+
+    UNKNOWN_HOST = "Could not resolve host"
+    UNKNOWN_PROXY = "Could not resolve proxy"
+    REFUSED = "Failed to connect to"
+    NO_SERVER = "Couldn't connect to server"
+    CONNECTION_TIMED_OUT = "Connection timed out"
+    NO_ANSWER = "no answer within"
+    """
+    Said by :class:`GitCommandRunner`, which stopped the command.
+    """
+
+    @classmethod
+    def is_in(cls, *, error_output: str) -> bool:
+        """
+        :param error_output: What a git network command that failed wrote.
+        :return: Whether it says so.
+        """
+        return any(sign in error_output for sign in cls)
+
+
 class GitFileMode(StrEnum):
     """
     The mode a commit records a file with.
@@ -536,7 +561,7 @@ class GitCommandRunner:
             return "interrupted"
         silence, duration = self.silence_limit, self.network_time_limit
         if silence is not None and traffic.has_been_silent_for(limit=silence):
-            return f"no answer within {silence.total_seconds():g} s"
+            return f"{LostConnectionSign.NO_ANSWER} {silence.total_seconds():g} s"
         if duration is not None and traffic.has_lasted(limit=duration):
             return f"not finished within {duration.total_seconds():g} s"
         return None

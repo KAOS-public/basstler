@@ -579,6 +579,12 @@ class GitHubPullRequestSource(PullRequestSource):
             )
         )
         yield from self.simultaneous_calls.answers(call=self._read_ahead, items=wanted)
+        unsettled = tuple(
+            reference
+            for reference in wanted
+            if self._is_conflict_unknown(reference=reference)
+        )
+        tuple(self.simultaneous_calls.answers(call=self._read_ahead, items=unsettled))
 
     def _read_what_pull_requests_share(self, repository: Repository) -> None:
         """
@@ -605,7 +611,21 @@ class GitHubPullRequestSource(PullRequestSource):
     ) -> PullRequestRecord | None:
         if reference not in self.full_reads:
             self.full_reads[reference] = self._read_in_full(reference=reference)
+        elif self._is_conflict_unknown(reference=reference):
+            self.own_reads.pop(reference, None)
+            self.full_reads[reference].mergeable_state = self.mergeable_state(
+                reference=reference
+            )
         return self.full_reads[reference]
+
+    def _is_conflict_unknown(self, *, reference: PullRequestReference) -> bool:
+        """
+        :param reference: A pull request.
+        :return: Whether GitHub, when it was read in full, did not know yet whether it
+            conflicts with its base.
+        """
+        record = self.full_reads.get(reference)
+        return record is not None and record.mergeable_state is MergeableState.UNKNOWN
 
     def _read_in_full(
         self, *, reference: PullRequestReference

@@ -54,6 +54,11 @@ class AbsenceReason(StrEnum):
     sent once there is a newer commit.
     """
 
+    COLLEAGUES_TURN = "it waits for a colleague"
+    """
+    It comes back once they said something, or nothing waits for them any more.
+    """
+
     WAITS_FOR_OWNER = "it waits until you did something else first"
     """
     Extra work that is still open unblocks it.

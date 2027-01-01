@@ -435,6 +435,13 @@ class PullRequestRecord:
         )
 
     @property
+    def asks_somebody_for_review(self) -> bool:
+        """
+        Whether the pull request is open and asks any account for a review.
+        """
+        return self.is_open and bool(self.requested_reviewers)
+
+    @property
     def is_open(self) -> bool:
         """
         Whether the pull request is open, as a draft or out of draft.

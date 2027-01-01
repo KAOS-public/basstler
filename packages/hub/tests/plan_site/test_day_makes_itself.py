@@ -23,7 +23,12 @@ from basstler.plan_site.build_progress import (
 from basstler.plan_site.hub import RegistryFileReading
 from basstler.plan_site.local_repositories import RepositorySelection
 from basstler.plan_site.local_server import LocalSiteServer
-from basstler.plan_site.local_site import LocalBuildAttribute, LocalSite, SiteBuild
+from basstler.plan_site.local_site import (
+    LocalBuildAttribute,
+    LocalSite,
+    NoConnectionFailure,
+    SiteBuild,
+)
 from basstler.plan_site.locations import PrivateFolderLocation
 from basstler.plan_site.morning import MorningStep
 from basstler.plan_site.private_day.answer_desk import AnswerDesk
@@ -389,6 +394,30 @@ def test_a_registry_out_of_reach_is_named_and_asked_again_later(
     assert owner.site.refresh_failure is None
 
 
+def test_a_day_that_found_no_connection_is_asked_for_again_a_little_later(
+    owner: OwnerSite,
+):
+    """
+    When a page is opened, at most every few minutes, though the owner's policy is at
+    hand.
+    """
+    owner.morning.failure = NoConnectionFailure("no answer from GitHub")
+    owner.start()
+    runs = [owner.morning.runs]
+    retry_after = owner.site.daily_request.retry_after
+    for wait in (timedelta(minutes=1), retry_after, timedelta(minutes=1)):
+        owner.clock.now += wait
+        owner.open_page()
+        runs.append(owner.morning.runs)
+    owner.morning.failure = None
+    owner.clock.now += retry_after
+    owner.open_page()
+
+    assert runs == [1, 1, 2, 2]
+    assert owner.kept_day == owner.clock.now.date()
+    assert owner.site.refresh_failure is None
+
+
 def test_the_first_site_is_shown_before_the_day_is_made(owner: OwnerSite):
     """
     So that the old day can be read meanwhile.
@@ -617,3 +646,83 @@ def test_a_page_open_while_the_day_fails_says_so_by_itself(
     held_morning.released.set()
 
     check_failure_is_shown(phone_page, day=day, reason=owner.morning.failure)
+
+
+@dataclass(frozen=True, kw_only=True)
+class FailingBuild(SiteBuild):
+    """
+    Never makes a site.
+    """
+
+    failure: str
+    """
+    Why.
+    """
+
+    def build(self, *, output: Path) -> str | None:
+        return self.failure
+
+
+def test_a_first_start_without_a_connection_says_so_in_one_sentence(
+    owner: OwnerSite, server: LocalSiteServer, phone_page: Page
+):
+    """
+    Where no earlier site is there to show; what the build printed is behind Why.
+    """
+    owner.site.current = owner.site.built_at = None
+    owner.site.site_build = FailingBuild(
+        failure=NoConnectionFailure("Traceback: no answer from GitHub")
+    )
+    owner.site.refresh()
+
+    phone_page.goto(server.url)
+
+    alert = phone_page.get_by_role("alert")
+    expect(
+        alert.get_by_text(
+            "Could not make today's list: GitHub could not be reached. It is tried "
+            "again when you open this page.",
+            exact=True,
+        )
+    ).to_be_visible()
+    printed = alert.get_by_text(owner.site.failure)
+    expect(printed).to_be_hidden()
+    alert.locator("summary").click()
+    expect(printed).to_be_visible()
+
+
+@pytest.mark.parametrize(
+    ("failure", "sentence"),
+    [
+        ("a broken file", "Could not refresh."),
+        (
+            NoConnectionFailure("no answer from GitHub"),
+            "Could not refresh: GitHub could not be reached.",
+        ),
+    ],
+    ids=["broken", "no connection"],
+)
+def test_a_refresh_that_fails_on_a_day_with_a_list_says_from_when_the_list_is(
+    owner: OwnerSite,
+    server: LocalSiteServer,
+    phone_page: Page,
+    failure: str,
+    sentence: str,
+):
+    """
+    Which is today's already.
+    """
+    owner.start()
+    owner.morning.failure = failure
+    owner.site.refresh_on_request()
+    owner.rebuilds.run()
+
+    phone_page.goto(server.url)
+
+    made_at = owner.place.read_day().ranked_at.astimezone()
+    alert = phone_page.locator(f"[{LocalBuildAttribute.REFRESH_FAILURE}]")
+    expect(
+        alert.get_by_text(
+            f"{sentence} You see the list of {made_at:%H:%M}.", exact=True
+        )
+    ).to_be_visible()

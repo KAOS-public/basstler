@@ -620,16 +620,20 @@ class NotesBranch(HasRepository):
         raising it.
         """
         notes_branch = PersonalNotesSetting.BRANCH.default
+        fetching = ProgressTeller()
         with tempfile.TemporaryDirectory() as scratch:
             notes = cls.fetch(
                 repository=registry,
                 branch=notes_branch,
                 remote_root=remote_root,
                 scratch=Path(scratch),
+                progress=fetching,
             )
             if notes is None:
+                [unread] = fetching.progress.unread_sources
                 return RegistryFileReading(
-                    problem=RegistryUnreadableError(
+                    problem=RegistryUnreadableError.for_reason(
+                        reason=unread.reason,
                         registry=registry,
                         notes_branch=notes_branch,
                         private_repository_correction=PlanSiteSecret.private_repository_correction,

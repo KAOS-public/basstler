@@ -6,12 +6,17 @@ that a second run on the same data changes nothing.
 from __future__ import annotations
 
 import json
+import socket
 import sys
+import threading
 import time
 from collections.abc import Callable, Iterable, Iterator
+from concurrent.futures import ThreadPoolExecutor, wait
 from dataclasses import dataclass, field, replace
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
+from functools import cached_property, partial
 from pathlib import Path
+from types import ModuleType
 from typing import Any
 
 import pytest
@@ -33,24 +38,36 @@ from basstler.plan_site.build_progress import (
     BuildProgressReader,
     BuildStep,
     ProgressLines,
+    ProgressReader,
+    ProgressTeller,
     StepProgress,
 )
+from basstler.plan_site.daily_list import DailyList
 from basstler.plan_site.daily_page.facts import PageFacts
 from basstler.plan_site.exceptions import RegistryFileMissing
 from basstler.plan_site.hub import PlanHub, SiteAddress
 from basstler.plan_site.local_build import SubprocessSiteBuild
 from basstler.plan_site.local_morning import MorningSiteBuild
 from basstler.plan_site.local_repositories import RepositorySelection
+from basstler.plan_site.local_site import NoConnectionFailure
 from basstler.plan_site.locations import PrivateFolderLocation, SiteProjectLocation
 from basstler.plan_site.morning import Morning, MorningStep
 from basstler.plan_site.morning_settings import MorningSettings
 from basstler.plan_site.private_day.answer_desk import AnswerDesk, PostedAnswer
-from basstler.plan_site.private_day.day_chooser import RefreshedDayChooser
+from basstler.plan_site.private_day.day_chooser import (
+    RefreshedDay,
+    RefreshedDayChooser,
+)
+from basstler.plan_site.private_day.offered_answers import AnyOfferedAnswer
 from basstler.plan_site.private_day.private_day import PrivateDay
 from basstler.plan_site.private_day.private_day_panel import PrivateDayAttribute
 from basstler.plan_site.private_day.private_place import PrivateDayFolder
 from basstler.plan_site.private_day.private_task import PrivateTask
-from basstler.plan_site.private_day.task_actions import QuietLabel
+from basstler.plan_site.private_day.task_actions import (
+    ActionLabel,
+    QuestionToAnswer,
+    QuietLabel,
+)
 from basstler.plan_site.recommender_command import recommender_app
 from basstler.recommender.exceptions import PrivateFolderMissing
 from basstler.recommender.extra_work import ExtraWork
@@ -59,6 +76,11 @@ from basstler.recommender.locations import (
     RecommenderProjectLocation,
 )
 from basstler.recommender.observations import Observations
+from basstler.recommender.outside_work import (
+    OutsideWork,
+    OutsideWorks,
+    OutsideWorkState,
+)
 from basstler.recommender.page_document import PageCollection
 from basstler.recommender.page_words import WORDS_BY_NO_ANSWER_REASON
 from basstler.recommender.priority_policy import PriorityPolicy
@@ -72,6 +94,7 @@ from basstler.recommender.private_inputs import (
 )
 from basstler.recommender.session_judgements import NoAnswerReason
 from basstler.recommender.work_reference import PlanReferenceText
+from basstler.recommender.work_task import TaskKind
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.text_file import TextFile
 from basstler_testing.claude_stand_in import ClaudeStandIn
@@ -122,6 +145,19 @@ The title of each of its items by the item's id, each ready to start.
 SITE_OPTIONS = ("--site-url", SiteSampleText.SITE_URL.value)
 """
 The address every built site is given.
+"""
+
+PICKING = OutsideWork(
+    work=ItemReference(
+        notes_repository=REGISTRY, plan_id="orchard", item_identifier="apples"
+    ),
+    title="Pick the apples",
+    task_kind=TaskKind.BUILD,
+    focus_area_name=PriorityPolicy.from_yaml(text=POLICY_TEXT).focus_area_names[-1],
+    state=OutsideWorkState.IDEA,
+)
+"""
+Work no repository shows, which only the gardener can say is done.
 """
 
 # %% the world a morning runs in
@@ -264,25 +300,35 @@ class GardenMorning:
             files={path: text for path, text in files.items() if path not in left_out},
         )
 
-    def judge_items(self) -> None:
+    def judge_items(
+        self, *, left_out: Iterable[str] = (), others: Iterable[ItemReference] = ()
+    ) -> None:
         """
         Say in the private folder that every item helps.
+
+        :param left_out: The items nobody judged.
+        :param others: Other work that helps.
         """
+        items = (
+            ItemReference(
+                notes_repository=REGISTRY,
+                plan_id=GARDEN_PLAN,
+                item_identifier=identifier,
+            )
+            for identifier in ITEM_TITLES
+            if identifier not in left_out
+        )
         BenefitJudgements(
             judgements=tuple(
                 BenefitJudgement(
-                    work=ItemReference(
-                        notes_repository=REGISTRY,
-                        plan_id=GARDEN_PLAN,
-                        item_identifier=identifier,
-                    ),
+                    work=work,
                     beneficiary=Beneficiary.DAILY_WORK,
                     size=BenefitSize.SOME,
                     basis=EvidenceBasis.MEASURED,
                     reason="The garden needs it in spring.",
                     counter_argument="It could wait a year.",
                 )
-                for identifier in ITEM_TITLES
+                for work in (*items, *others)
             )
         ).write_to(folder=self.place.private_folder)
 
@@ -908,6 +954,75 @@ def test_the_readers_follow_a_build_in_a_process_of_its_own(
     assert ProgressLines().opening not in failure
 
 
+# %% without a connection
+
+
+@pytest.fixture
+def unconnected_garden(
+    garden: GardenMorning, monkeypatch: pytest.MonkeyPatch
+) -> GardenMorning:
+    """
+    The gardener's world with a policy of their own, where nothing answers for GitHub.
+    """
+    TextFile(
+        path=garden.place.private_folder / PrivateFolderLocation.PRIORITY_POLICY
+    ).write(text=POLICY_TEXT)
+    with socket.create_server(("127.0.0.1", 0)) as server:
+        closed_port = server.getsockname()[1]
+    monkeypatch.setenv("GIT_CONFIG_COUNT", "1")
+    monkeypatch.setenv(
+        "GIT_CONFIG_KEY_0", f"url.http://127.0.0.1:{closed_port}/.insteadOf"
+    )
+    monkeypatch.setenv("GIT_CONFIG_VALUE_0", f"{garden.remote_root.as_posix()}/")
+    return garden
+
+
+@pytest.mark.parametrize(
+    ("command_module", "kind"),
+    [(local_build, SubprocessSiteBuild), (local_morning, MorningSiteBuild)],
+    ids=["the site alone", "the day"],
+)
+def test_a_build_without_a_connection_says_that_this_was_missing(
+    unconnected_garden: GardenMorning,
+    command_module: ModuleType,
+    kind: type[SubprocessSiteBuild],
+):
+    """
+    Whoever asked for it can ask again a little later.
+    """
+    build = kind(
+        command=(
+            *(sys.executable, "-m", command_module.__name__),
+            *unconnected_garden.options,
+            *SITE_OPTIONS,
+        )
+    )
+
+    failure = build.build(output=unconnected_garden.site_directory)
+
+    assert isinstance(failure, NoConnectionFailure)
+
+
+def test_a_repository_that_is_not_there_is_no_missing_connection(
+    garden: GardenMorning,
+):
+    """
+    Asking again a little later would change nothing.
+    """
+    build = MorningSiteBuild(
+        command=(
+            *(sys.executable, "-m", local_morning.__name__),
+            *garden.options,
+            *SITE_OPTIONS,
+        )
+    )
+
+    failure = build.build(output=garden.site_directory)
+
+    assert str(REGISTRY) in failure
+    assert not isinstance(failure, NoConnectionFailure)
+
+
 # %% ordinary builds
 
 
@@ -1158,3 +1273,281 @@ def test_a_morning_keeps_every_answer_stored(next_morning: NextMorning):
 
     assert before
     assert {file.name: file.read_bytes() for file in folder.iterdir()} == before
+
+
+# %% every answer at every moment
+
+
+@dataclass(frozen=True, kw_only=True)
+class StepWatcher(ProgressReader):
+    """
+    Does something once, as a morning begins a step.
+    """
+
+    step: MorningStep
+    """
+    The step.
+    """
+
+    act: Callable[[], None]
+    """
+    What is done.
+    """
+
+    steps_seen: list[StepProgress] = field(default_factory=list)
+    """
+    Each state of that step so far.
+    """
+
+    def show(self, *, progress: BuildProgress) -> None:
+        running = progress.running_step
+        if running is None or running.description != self.step:
+            return
+        self.steps_seen.append(running)
+        if len(self.steps_seen) == 1:
+            self.act()
+
+
+@dataclass(frozen=True, kw_only=True)
+class AnsweredMorning:
+    """
+    A later morning during which somebody presses a button of the first day.
+    """
+
+    garden: GardenMorning
+    """
+    The gardener's world after the first morning, one item of whose plan nobody judged.
+    """
+
+    label: str
+    """
+    What the button reads.
+    """
+
+    is_undo: bool
+    """
+    Whether its answer was given before the morning, and Undo is pressed instead.
+    """
+
+    made_at: datetime
+    """
+    When the morning runs.
+    """
+
+    @classmethod
+    def in_folder(
+        cls, *, folder: Path, label: str, is_undo: bool, made_at: datetime
+    ) -> AnsweredMorning:
+        """
+        :param folder: An empty folder.
+        :param label: :attr:`label`.
+        :param is_undo: :attr:`is_undo`.
+        :param made_at: :attr:`made_at`.
+        :return: The later morning, before it runs.
+        """
+        garden = GardenMorning(folder=folder)
+        garden.place.private_folder.mkdir(parents=True)
+        garden.judge_items(left_out=["plum-tree"], others=[PICKING.work])
+        OutsideWorks(items=(PICKING,)).write_to(folder=garden.place.private_folder)
+        garden.publish()
+        garden.morning.run()
+        answered = cls(garden=garden, label=label, is_undo=is_undo, made_at=made_at)
+        if is_undo:
+            answered._take(at=made_at - timedelta(minutes=30), undone=False)
+            assert RefreshedDayChooser(place=garden.place).choose()
+        return answered
+
+    def press(self, *, at: datetime) -> None:
+        """
+        :param at: When the button, or Undo, is pressed.
+        """
+        self._take(at=at, undone=self.is_undo)
+
+    def _take(self, *, at: datetime, undone: bool) -> None:
+        """
+        :param at: The moment.
+        :param undone: Whether the answer is taken back.
+        """
+        posted = PostedAnswer(
+            answer=self.answer.identifier, sentence="It grows.", undone=undone
+        )
+        desk = AnswerDesk(place=self.garden.place, clock=lambda: at)
+        assert desk.take(posted=posted) is not None
+
+    @cached_property
+    def answer(self) -> AnyOfferedAnswer:
+        """
+        What the button of the first task of the first day that has it stands for.
+        """
+        return next(
+            answer
+            for task in self.garden.place.read_day().today
+            for answer in task.answers
+            if answer.label == self.label
+        )
+
+    def run(self, *, watchers: tuple[ProgressReader, ...] = ()) -> None:
+        """
+        :param watchers: Who is told how far it is.
+        """
+        replace(
+            self.garden.morning,
+            made_at=self.made_at,
+            progress=ProgressTeller(readers=watchers),
+        ).run()
+
+    @property
+    def shown(self) -> set[tuple[str, bool]]:
+        """
+        Each task shown, with whether it asks if the work is still wanted.
+        """
+        return {
+            (task.full_title, isinstance(task.action, QuestionToAnswer))
+            for task in self.garden.place.read_day().tasks
+        }
+
+
+@pytest.mark.parametrize("later", [timedelta(hours=5), timedelta(days=1)], ids=str)
+@pytest.mark.parametrize("is_undo", [False, True], ids=["fresh", "undo"])
+@pytest.mark.parametrize(
+    "label", [QuietLabel.LATER, QuietLabel.DONE, ActionLabel.KEEP, ActionLabel.DROP]
+)
+def test_an_answer_counts_whenever_it_is_given(
+    garden: GardenMorning, label: str, is_undo: bool, later: timedelta
+):
+    """
+    Before a later morning of the same day or the next, as each of its steps begins, and
+    after it.
+    """
+    made_at = MADE_AT + later
+    mornings = {
+        moment: AnsweredMorning.in_folder(
+            folder=garden.folder / str(number),
+            label=label,
+            is_undo=is_undo,
+            made_at=made_at,
+        )
+        for number, moment in enumerate(("before", *MorningStep, "after"))
+    }
+    for moment, morning in mornings.items():
+        if moment == "before":
+            morning.press(at=made_at - timedelta(minutes=1))
+            morning.run()
+            continue
+        press = partial(morning.press, at=made_at + timedelta(minutes=1))
+        if moment == "after":
+            morning.run()
+            press()
+            assert RefreshedDayChooser(place=morning.garden.place).choose()
+            continue
+        morning.run(watchers=(StepWatcher(step=moment, act=press),))
+
+    expected = mornings["before"].shown
+    assert {
+        moment: morning.shown
+        for moment, morning in mornings.items()
+        if morning.shown != expected
+    } == {}
+
+
+# %% two runs at once
+
+
+@dataclass(frozen=True, kw_only=True)
+class KeptState:
+    """
+    What a folder holds of the last run.
+    """
+
+    shown_day: date
+    """
+    The date of the day shown.
+    """
+
+    listed_day: date
+    """
+    The date its list is for.
+    """
+
+    moment: datetime
+    """
+    When the run began whose files an answer is brought into.
+    """
+
+    @classmethod
+    def of_place(cls, *, place: PrivateDayFolder) -> KeptState:
+        """
+        :param place: The folder.
+        :return: What it holds.
+        """
+        return cls(
+            shown_day=place.read_day().day,
+            listed_day=DailyList.read_from(file=place.list_file).day,
+            moment=RefreshedDay.of_place(place=place).moment.made_at,
+        )
+
+    @classmethod
+    def left_by(cls, *, moment: datetime) -> KeptState:
+        """
+        :param moment: When a run began.
+        :return: What it is to leave.
+        """
+        return cls(shown_day=moment.date(), listed_day=moment.date(), moment=moment)
+
+
+@pytest.mark.parametrize(
+    "step", [step for step in MorningStep if step is not MorningStep.MAKE_PAGE]
+)
+def test_an_older_run_leaves_what_a_newer_one_kept_meanwhile(
+    published_garden: GardenMorning, step: MorningStep
+):
+    """
+    Whichever step the older one is at; its own site shows the newer day.
+
+    Nobody else keeps a day while one makes its page.
+    """
+    tomorrow = MADE_AT + timedelta(days=1)
+    newer = replace(
+        published_garden.morning,
+        made_at=tomorrow,
+        site_directory=published_garden.folder / "newer",
+    )
+    older = replace(
+        published_garden.morning,
+        progress=ProgressTeller(readers=(StepWatcher(step=step, act=newer.run),)),
+    )
+
+    files = older.run()
+
+    place = published_garden.place
+    assert KeptState.of_place(place=place) == KeptState.left_by(moment=tomorrow)
+    assert files.private_day.day == tomorrow.date()
+
+
+def test_a_run_waits_to_write_until_nobody_else_does(published_garden: GardenMorning):
+    """
+    Nothing of the day is written while somebody changes the folder.
+    """
+    published_garden.morning.run()
+    place = published_garden.place
+    made_at = MADE_AT + timedelta(days=1)
+    is_choosing = threading.Event()
+    later = replace(
+        published_garden.morning,
+        made_at=made_at,
+        progress=ProgressTeller(
+            readers=(StepWatcher(step=MorningStep.CHOOSE_LIST, act=is_choosing.set),)
+        ),
+    )
+
+    with ThreadPoolExecutor() as pool:
+        with place.changing():
+            run = pool.submit(later.run)
+            assert is_choosing.wait(timeout=60)
+            _, unfinished = wait([run], timeout=2)
+            while_held = KeptState.of_place(place=place)
+        run.result()
+
+    assert unfinished == {run}
+    assert while_held == KeptState.left_by(moment=MADE_AT)
+    assert KeptState.of_place(place=place) == KeptState.left_by(moment=made_at)

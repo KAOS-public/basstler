@@ -123,6 +123,7 @@ WORDS_BY_LEFT_OUT_REASON: dict[LeftOutReason, str] = {
     AbsenceReason.MAY_BE_FINISHED: "maybe finished, so you are asked first",
     AbsenceReason.DONE: "done, as you said",
     AbsenceReason.STEP_DONE: "with your part done in the last days",
+    AbsenceReason.COLLEAGUES_TURN: "waiting for a colleague",
     AbsenceReason.WAITS_FOR_OWNER: "waiting for something else you do first",
     AbsenceReason.BLOCKED: "blocked, as their plans say",
     AbsenceReason.LAPSED: "past the last day of any use",
