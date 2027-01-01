@@ -4,7 +4,7 @@ The run that makes the owner's own day: each step is what a command of its own d
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from enum import StrEnum
 from functools import cached_property
@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Self
 
 from basstler.plan_site.__main__ import HubSite, SiteFile
+from basstler.plan_site.build_progress import BuildStep, ProgressTeller
 from basstler.plan_site.hub import SiteAddress
 from basstler.plan_site.local_build import build_local_site, pull_requests_as_viewer
 from basstler.plan_site.local_repositories import RepositorySelection
@@ -51,7 +52,7 @@ class MorningStep(StrEnum):
 
     COLLECT_ANSWERS = "Collecting your answers"
     LOOK_AT_STATE = "Looking at the state of the work"
-    RANK_WORK = "Ranking the work"
+    RANK_WORK = BuildStep.RANK_WORK.value
     JUDGE_NEW_WORK = "Judging new work"
     CHOOSE_LIST = "Choosing the day's list"
     MAKE_PAGE = "Making the page"
@@ -119,6 +120,11 @@ class Morning:
     How old the last look at everything may be before the run looks at everything again.
     """
 
+    progress: ProgressTeller = field(default_factory=ProgressTeller)
+    """
+    What tells how far the run is.
+    """
+
     def run(self) -> DayFiles:
         """
         Take each :class:`MorningStep` in order.
@@ -127,18 +133,28 @@ class Morning:
 
         :return: What the day was made from.
         """
-        MorningStep.COLLECT_ANSWERS.begin()
+        self._begin(step=MorningStep.COLLECT_ANSWERS)
         self._collect_answers()
-        MorningStep.LOOK_AT_STATE.begin()
+        self._begin(step=MorningStep.LOOK_AT_STATE)
         self._look_at_state()
+        # Building the site tells the steps of its own.
         MorningStep.RANK_WORK.begin()
         site = self._build_site()
-        MorningStep.JUDGE_NEW_WORK.begin()
+        self._begin(step=MorningStep.JUDGE_NEW_WORK)
         self._judge_new_work(site=site)
-        MorningStep.CHOOSE_LIST.begin()
+        self._begin(step=MorningStep.CHOOSE_LIST)
         self._choose_list()
-        MorningStep.MAKE_PAGE.begin()
-        return self._show_day(site=site)
+        self._begin(step=MorningStep.MAKE_PAGE)
+        files = self._show_day(site=site)
+        self.progress.end()
+        return files
+
+    def _begin(self, *, step: MorningStep) -> None:
+        """
+        Say that *step* begins, in the output and to who follows the run.
+        """
+        step.begin()
+        self.progress.begin(step=step)
 
     @cached_property
     def settings(self) -> MorningSettings:
@@ -208,6 +224,7 @@ class Morning:
                 commit.object_hash for commit in self.settings.skipped_plan_versions
             ),
             only_listed_work=is_fresh,
+            progress=self.progress,
             made_at=self.made_at,
         )
 
@@ -224,6 +241,7 @@ class Morning:
                 text=TextFile(path=self.policy_file).read()
             ),
             built_at=self.made_at,
+            progress=self.progress,
         )
 
     def _judge_new_work(self, *, site: HubSite) -> None:

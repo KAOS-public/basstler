@@ -97,7 +97,7 @@ class FetchedRepository(HasRepository):
         :return: Its copy, an empty one when there was none.
         """
         directory = folder / repository.full_name.casefold()
-        git = GitHubLoginLendingRunner(working_directory=directory)
+        git = GitHubLoginLendingRunner(working_directory=directory, is_attended=False)
         if not directory.exists():
             directory.mkdir(parents=True)
             git.run("init", GitOption.QUIET, GitOption.BARE)

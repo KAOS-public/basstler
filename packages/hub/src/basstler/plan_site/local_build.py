@@ -19,6 +19,7 @@ from pathlib import Path
 
 from cyclopts import App, Parameter
 
+from basstler.git.command_output import CommandOutputFile
 from basstler.git.commands import TransientGitSetting
 from basstler.github.client import GitHubRestClient, GitHubWriter
 from basstler.github.login_lending import GitHubLoginLendingRunner
@@ -29,6 +30,12 @@ from basstler.github.pull_request_source import (
 from basstler.github.repository import GitHubAddress
 from basstler.github.repository_option import RepositoryArguments, RepositoryOption
 from basstler.plan_site.__main__ import HubSite
+from basstler.plan_site.build_progress import (
+    BuildProgressReader,
+    BuildStep,
+    ProgressLines,
+    ProgressTeller,
+)
 from basstler.plan_site.hub import SiteAddress
 from basstler.plan_site.local_repositories import RepositorySelection
 from basstler.plan_site.local_server import LocalSiteServer
@@ -58,6 +65,7 @@ def build_local_site(
     github: GitHubWriter | None = None,
     priority_policy: PriorityPolicy | None = None,
     built_at: datetime | None = None,
+    progress: ProgressTeller | None = None,
 ) -> HubSite:
     """
     :param selection: Which repositories to publish.
@@ -68,9 +76,13 @@ def build_local_site(
     :param priority_policy: The policy to rank what to work on next by, ``None`` to
         rank nothing.
     :param built_at: The moment of the build, ``None`` for now.
+    :param progress: What tells how far the build is, ``None`` to tell nobody.
     :return: The site, built.
     """
+    progress = progress or ProgressTeller()
+    progress.begin(step=BuildStep.LIST_REPOSITORIES)
     hub = selection.hub(github=github or GitHubRestClient(), site_url=address.site_url)
+    progress.advance(count=len(hub.repositories))
     site = HubSite(
         address=address,
         pull_request_source=pull_request_source,
@@ -79,6 +91,7 @@ def build_local_site(
         remote_root=selection.remote_root,
         priority_policy=priority_policy,
         built_at=built_at or datetime.now(tz=UTC),
+        progress=progress,
     )
     site.build(output=output)
     return site
@@ -115,20 +128,59 @@ class SubprocessSiteBuild(SiteBuild):
     How many lines from the end of a failed build's error output are reported.
     """
 
+    progress_readers: tuple[BuildProgressReader, ...] = ()
+    """
+    Who follows how far the build is.
+    """
+
     def build(self, *, output: Path) -> str | None:
         lent = TransientGitSetting(
             key=f"credential.{GitHubAddress.WEB}.helper",
             value=GitHubLoginLendingRunner.credential_helper,
         ).variables(environment=os.environ)
-        completed = subprocess.run(
-            [*self.command, LocalBuildOption.OUTPUT, str(output)],
-            capture_output=True,
-            encoding="utf-8",
-            env={**os.environ, **lent},
+        completed = self._followed_run(
+            command=(*self.command, LocalBuildOption.OUTPUT, output.as_posix()),
+            environment={**os.environ, **lent},
         )
-        if completed.returncode == 0:
-            return None
-        return self.failure_of(completed=completed)
+        succeeded = completed.returncode == 0
+        failure = None if succeeded else self.failure_of(completed=completed)
+        for reader in self.progress_readers:
+            reader.finish(failure=failure)
+        return failure
+
+    def _followed_run(
+        self, *, command: tuple[str, ...], environment: dict[str, str]
+    ) -> subprocess.CompletedProcess[str]:
+        """
+        Run a build, telling :attr:`progress_readers` each state it prints.
+
+        :param command: The command that builds.
+        :param environment: The environment it runs in.
+        :return: The build, whose output is without those states.
+        """
+        printed = []
+        # In a file: nobody reads a second pipe while the first is followed.
+        with CommandOutputFile.opened() as error_output:
+            with subprocess.Popen(
+                command,
+                stdout=subprocess.PIPE,
+                stderr=error_output.file,
+                encoding="utf-8",
+                env=environment,
+            ) as process:
+                for line in process.stdout:
+                    progress = ProgressLines().progress_in(line=line)
+                    if progress is None:
+                        printed.append(line)
+                        continue
+                    for reader in self.progress_readers:
+                        reader.show(progress=progress)
+            return subprocess.CompletedProcess(
+                args=command,
+                returncode=process.returncode,
+                stdout="".join(printed),
+                stderr=error_output.text(),
+            )
 
     def failure_of(self, *, completed: subprocess.CompletedProcess[str]) -> str:
         """
@@ -207,6 +259,8 @@ def build(
     :param private_folder: The folder with the owner's private inputs, whose day last
         made is shown on the hub page.
     """
+    progress = ProgressTeller(readers=(ProgressLines(),))
+    progress.begin(step=BuildStep.READ_POLICY)
     selection = settings.selection
     priority_policy = (
         selection.priority_policy()
@@ -220,6 +274,7 @@ def build(
         pull_requests_as_viewer(is_ranked=is_ranked),
         output,
         priority_policy=priority_policy,
+        progress=progress,
     )
     if private_folder is None or not is_ranked:
         return

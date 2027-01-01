@@ -25,13 +25,14 @@ from typing import Any
 import yaml
 
 from basstler.class_property import classproperty
+from basstler.git.command_options import GitOption
 from basstler.git.commands import GitCommandRunner
 from basstler.git.remote_branch import RemoteBranch
 from basstler.github.login_lending import GitHubLoginLendingRunner
 from basstler.github.repository import GitHubAddress, HasRepository, Repository
 from basstler.locations import ProjectLocation
-from basstler.plan_site.locations import SiteProjectLocation
 from basstler.plan.structure import Item
+from basstler.plan_site.build_progress import ProgressTeller
 from basstler.plan_site.exceptions import (
     MalformedHubEntryError,
     MalformedHubListError,
@@ -39,11 +40,11 @@ from basstler.plan_site.exceptions import (
     PlansCheckoutFailedError,
     RegistryUnreadableError,
 )
+from basstler.plan_site.locations import SiteProjectLocation
 from basstler.plan_site.workflows import PlanSiteSecret
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import NamedTextStream, TextFile
-from basstler.git.command_options import GitOption
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
@@ -525,6 +526,7 @@ class NotesBranch(HasRepository):
         branch: str,
         remote_root: str,
         scratch: Path,
+        progress: ProgressTeller | None = None,
     ) -> NotesBranch | None:
         """
         :param repository: The repository to fetch from.
@@ -532,10 +534,11 @@ class NotesBranch(HasRepository):
         :param remote_root: Where repositories are fetched from, as
             :meth:`Repository.clone_url_under` takes it.
         :param scratch: An empty directory of its own to fetch into.
+        :param progress: What is told why it cannot be fetched, ``None`` to tell nobody.
         :return: The fetched branch, or ``None`` when it cannot be fetched.
         """
         scratch.mkdir(parents=True, exist_ok=True)
-        git = GitHubLoginLendingRunner(working_directory=scratch)
+        git = GitHubLoginLendingRunner(working_directory=scratch, is_attended=False)
         git.run("init", GitOption.QUIET)
         git.run(
             "remote", "add", cls.remote, repository.clone_url_under(root=remote_root)
@@ -551,6 +554,10 @@ class NotesBranch(HasRepository):
             branch,
         )
         if not fetched.succeeded:
+            if progress is not None:
+                progress.name_unread(
+                    name=repository.full_name, reason=fetched.error_output
+                )
             logger.warning(
                 f"{repository}: cannot fetch {branch}: {fetched.error_output}; "
                 f"{PlanSiteSecret.private_repository_correction}"

@@ -41,7 +41,9 @@ class CheckoutRegistry:
             return None
         return RemoteBranch(
             repository=GitHubRemote(
-                git=GitHubLoginLendingRunner(working_directory=project_root),
+                git=GitHubLoginLendingRunner(
+                    working_directory=project_root, is_attended=False
+                ),
                 location=notes_remote,
             ),
             name=PersonalNotesSetting.BRANCH.resolve(

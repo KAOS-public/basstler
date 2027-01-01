@@ -17,6 +17,8 @@ from pathlib import Path
 from typing import override
 from urllib.parse import parse_qsl, unquote, urlencode, urlsplit
 
+from markupsafe import Markup
+
 from basstler.class_property import classproperty
 from basstler.github.client import (
     GitHubAttemptReader,
@@ -30,6 +32,7 @@ from basstler.github.repository_access import ListingParameter
 from basstler.locations import ProjectLocation
 from basstler.plan.model import PlanDocument
 from basstler.plan_site.__main__ import SiteFile
+from basstler.plan_site.build_progress import LatestProgress
 from basstler.plan_site.item_records import PlanItemRecords
 from basstler.plan_site.local_site import (
     LocalBuildAttribute,
@@ -169,6 +172,11 @@ class LocalSiteServer(ThreadingHTTPServer):
     What chooses their day anew after an answer, ``None`` where only Refresh does.
     """
 
+    latest_progress: LatestProgress = field(default_factory=LatestProgress)
+    """
+    What knows how far the running build is.
+    """
+
     form_token: str = field(default_factory=partial(secrets.token_urlsafe, 32))
     """
     The secret the pages this server sends post back, so no other site can post to it.
@@ -216,6 +224,13 @@ class LocalSiteServer(ThreadingHTTPServer):
         The path a page reads the :class:`LocalBuildState` from.
         """
         return "/local-build"
+
+    @classproperty
+    def build_progress_path(cls) -> str:
+        """
+        The path a page reads the markup of how far the build is from.
+        """
+        return "/local-build-progress"
 
     @classproperty
     def release_update_path(cls) -> str:
@@ -423,6 +438,18 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
         return True
 
     @override
+    def log_request(self, code: int | str = "-", size: int | str = "-") -> None:
+        """
+        Leave out what an open page asks again and again, which would bury the steps.
+        """
+        if self.path in (
+            LocalSiteServer.build_state_path,
+            LocalSiteServer.build_progress_path,
+        ):
+            return
+        super().log_request(code, size)
+
+    @override
     def end_headers(self) -> None:
         """
         Forbid caching, so a page is never older than the build, and framing, so no
@@ -447,6 +474,13 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
         if path == LocalSiteServer.build_state_path:
             self.send_json(body=self.server.site.state.to_json())
             return
+        if path == LocalSiteServer.build_progress_path:
+            self.send_text(
+                status=HTTPStatus.OK,
+                content_type="text/html; charset=utf-8",
+                text=self.build_progress_markup(),
+            )
+            return
         item_records = self.live_item_records(
             read=PlanItemRecordsRead.from_request(request_path=self.path)
         )
@@ -454,12 +488,16 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
             self.send_json(body=item_records.to_json())
             return
         is_page = path.endswith(("/", f"/{SiteFile.PAGE.as_posix()}"))
-        if is_page:
+        if is_page and not self.server.site.is_making_first_build:
             self.server.site.refresh_if_stale()
         # Taken before the build is chosen, so the page is never older than it says.
         state = self.server.site.state
         if self.server.site.current is None:
-            self.send_page(status=HTTPStatus.SERVICE_UNAVAILABLE, page="", state=state)
+            self.send_page(
+                status=HTTPStatus.SERVICE_UNAVAILABLE,
+                page=self.first_page(state=state),
+                state=state,
+            )
             return
         self.directory = str(self.server.site.current)
         file = Path(self.translate_path(self.path))
@@ -671,6 +709,8 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
             rebuilding=state.rebuilding,
             makes_day_anew=site.requested_build is not None,
             build_state_path=LocalSiteServer.build_state_path,
+            build_progress_path=LocalSiteServer.build_progress_path,
+            build_progress=Markup(self.build_progress_markup()),
             poll_milliseconds=round(
                 self.server.rebuild_poll_interval / timedelta(milliseconds=1)
             ),
@@ -696,6 +736,32 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
             content_type="text/html; charset=utf-8",
             text=built.add_build_status(build_status=build_status),
         )
+
+    def first_page(self, *, state: LocalBuildState) -> str:
+        """
+        :param state: The site's build state.
+        :return: The page to show while there is no build to serve.
+        """
+        return TemplatePage.render_named_template(
+            template_name=SiteTemplate.LOCAL_FIRST_PAGE.name,
+            stylesheet_template=SiteTemplate.STYLESHEET.name,
+            rebuilding=state.rebuilding,
+            build_progress_path=LocalSiteServer.build_progress_path,
+            build_progress=Markup(self.build_progress_markup()),
+            local_build_attribute=LocalBuildAttribute,
+        )
+
+    def build_progress_markup(self) -> str:
+        """
+        :return: How far the running build is and what it could not read.
+        """
+        site = self.server.site
+        return TemplatePage.render_named_template(
+            template_name=SiteTemplate.LOCAL_BUILD_PROGRESS.name,
+            progress=self.server.latest_progress.progress,
+            is_running=site.rebuilding,
+            makes_day=site.runs_requested_build,
+        ).strip()
 
     @property
     def is_hub_page(self) -> bool:

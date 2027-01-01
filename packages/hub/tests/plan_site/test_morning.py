@@ -9,7 +9,7 @@ import json
 import sys
 import time
 from collections.abc import Callable, Iterable, Iterator
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -26,6 +26,13 @@ from basstler.plan.dependencies import ItemReference, PlanReference
 from basstler.plan.model import ItemStatus, PlanDocument
 from basstler.plan_site import local_build, local_morning
 from basstler.plan_site.__main__ import SiteFile
+from basstler.plan_site.build_progress import (
+    BuildProgress,
+    BuildProgressReader,
+    BuildStep,
+    ProgressLines,
+    StepProgress,
+)
 from basstler.plan_site.daily_page.facts import PageFacts
 from basstler.plan_site.exceptions import RegistryFileMissing
 from basstler.plan_site.hub import PlanHub, SiteAddress
@@ -63,12 +70,12 @@ from basstler.recommender.session_judgements import NoAnswerReason
 from basstler.recommender.work_reference import PlanReferenceText
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.text_file import TextFile
-
 from basstler_testing.claude_stand_in import ClaudeStandIn
 from basstler_testing.constants.paths import DailyListDataset, PriorityPolicyFile
 from basstler_testing.constants.site import SiteSampleText
 from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
 from basstler_testing.manifest_builders import manifest_item, minimal_plan
+from basstler_testing.password_wanting_server import PasswordWantingServer
 from basstler_testing.recorded_pull_requests import RecordedPullRequestSource
 
 from .work_observation.dated_repository import DatedRepository
@@ -747,6 +754,125 @@ def test_a_refresh_of_the_local_site_makes_the_day_anew(
     )
 
     assert f'{PrivateDayAttribute.ANSWER}="' in published_garden.page
+
+
+# %% telling how far a morning is
+
+LOCKED = Repository(owner="owner", name="locked")
+"""
+A repository that wants a password.
+"""
+
+
+@dataclass(kw_only=True)
+class FollowedBuilds(BuildProgressReader):
+    """
+    Keeps what it is told.
+    """
+
+    states: list[BuildProgress] = field(default_factory=list)
+    """
+    Every state, first first.
+    """
+
+    failures: list[str | None] = field(default_factory=list)
+    """
+    How each build ended.
+    """
+
+    def show(self, *, progress: BuildProgress) -> None:
+        self.states.append(progress)
+
+    def finish(self, *, failure: str | None) -> None:
+        self.failures.append(failure)
+
+
+@pytest.fixture
+def locked_repository(
+    published_garden: GardenMorning, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[Repository]:
+    """
+    The repository git is asked for a password for, in the gardener's world.
+    """
+    clone_url = LOCKED.clone_url_under(root=published_garden.remote_root.as_posix())
+    with PasswordWantingServer.answering() as server:
+        monkeypatch.setenv("GIT_CONFIG_COUNT", "1")
+        monkeypatch.setenv("GIT_CONFIG_KEY_0", f"url.{server.address}/.insteadOf")
+        monkeypatch.setenv("GIT_CONFIG_VALUE_0", clone_url)
+        yield LOCKED
+
+
+def test_a_morning_tells_each_step_and_goes_on_without_what_wants_a_password(
+    published_garden: GardenMorning,
+    locked_repository: Repository,
+    capsys: pytest.CaptureFixture[str],
+):
+    """
+    With how many repositories and plans there are.
+    """
+    local_morning.app(
+        [
+            *published_garden.options,
+            *("--repository", str(locked_repository)),
+            *SITE_OPTIONS,
+            *("--output", published_garden.site_directory.as_posix()),
+        ],
+        result_action="return_value",
+    )
+
+    lines = capsys.readouterr().out.splitlines()
+    states = [ProgressLines().progress_in(line=line) for line in lines]
+    last = [state for state in states if state is not None][-1]
+    count_by_step = {
+        step.description: (step.done_count, step.total_count) for step in last.steps
+    }
+    assert list(count_by_step) == [
+        MorningStep.COLLECT_ANSWERS,
+        MorningStep.LOOK_AT_STATE,
+        # The policy was read with the answers already.
+        *(step for step in BuildStep if step is not BuildStep.READ_POLICY),
+        MorningStep.JUDGE_NEW_WORK,
+        MorningStep.CHOOSE_LIST,
+        MorningStep.MAKE_PAGE,
+    ]
+    assert count_by_step[BuildStep.LIST_REPOSITORIES] == (2, None)
+    assert count_by_step[BuildStep.FETCH_PLANS] == (2, 2)
+    assert count_by_step[BuildStep.WRITE_PLAN_PAGES] == (1, 1)
+    assert last.running_step is None
+    reason_by_name = {source.name: source.reason for source in last.unread_sources}
+    assert "terminal prompts disabled" in reason_by_name[locked_repository.full_name]
+    assert REGISTRY.full_name not in reason_by_name
+    assert next(iter(ITEM_TITLES.values())) in published_garden.page
+
+
+def test_the_readers_follow_a_build_in_a_process_of_its_own(
+    published_garden: GardenMorning,
+):
+    """
+    Step by step and to its end, whose failure is the one the build reports.
+    """
+    broken = published_garden.place.private_folder / PrivateInputFile.SNOOZED
+    TextFile(path=broken).write(text="[")
+    followed = FollowedBuilds()
+    refresh = MorningSiteBuild(
+        command=(
+            *(sys.executable, "-m", local_morning.__name__),
+            *published_garden.options,
+            *SITE_OPTIONS,
+        ),
+        progress_readers=(followed,),
+    )
+
+    failure = refresh.build(output=published_garden.site_directory)
+
+    assert followed.states[-1].running_step == StepProgress(
+        description=MorningStep.COLLECT_ANSWERS.value
+    )
+    assert followed.failures == [failure]
+    assert ProgressLines().opening not in failure
+
+
+# %% ordinary builds
 
 
 @pytest.mark.parametrize("is_day_made", [True, False])

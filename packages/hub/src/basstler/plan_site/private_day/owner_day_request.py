@@ -1,0 +1,73 @@
+"""
+Asking once a day for the owner's day, so that nobody has to press Refresh for it.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import date, datetime
+
+from basstler.plan_site.local_repositories import RepositorySelection
+from basstler.plan_site.local_site import DailyRequest
+from basstler.plan_site.morning_settings import MorningSettings
+from basstler.plan_site.private_day.owner_policy import OwnerPolicy
+from basstler.plan_site.private_day.private_place import PrivateDayFolder
+
+
+@dataclass(kw_only=True)
+class OwnerDayRequest(DailyRequest):
+    """
+    Asks for the owner's day while the one their folder holds is not today's.
+    """
+
+    place: PrivateDayFolder
+    """
+    The owner's private folder.
+    """
+
+    selection: RepositorySelection
+    """
+    The repositories, with the registry that may hold the policy.
+    """
+
+    asked_on: date | None = field(default=None, init=False)
+    """
+    The owner's day a build was last asked for on, ``None`` before the first time.
+    """
+
+    def is_due(self, *, now: datetime) -> bool:
+        today = self._day_at(now=now)
+        if self.asked_on == today:
+            return False
+        if self.selection.registry is None and not self._policy.own_file.exists():
+            return False
+        kept = self.place.read_day()
+        return kept is None or kept.day != today
+
+    def note_asked(self, *, now: datetime) -> None:
+        self.asked_on = self._day_at(now=now)
+
+    def can_be_met(self) -> bool:
+        """
+        :raises RegistryUnreadableError: If only the registry may hold a policy and it
+            cannot be read.
+        """
+        return self._policy.own_file.exists() or self._policy.policy is not None
+
+    @property
+    def _policy(self) -> OwnerPolicy:
+        """
+        What the day is ordered by.
+        """
+        return OwnerPolicy(
+            private_folder=self.place.private_folder, selection=self.selection
+        )
+
+    def _day_at(self, *, now: datetime) -> date:
+        """
+        :param now: A moment.
+        :return: The owner's day then, by this computer's time zone where the settings
+            are broken, which the build then says.
+        """
+        settings = MorningSettings.read_if_valid(folder=self.place.private_folder)
+        return now.astimezone(settings and settings.time_zone).date()

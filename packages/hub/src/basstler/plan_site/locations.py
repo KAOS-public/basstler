@@ -8,11 +8,11 @@ from pathlib import Path
 
 from basstler.locations import (
     INSTALLED_PACKAGE,
+    ActionsWorkflowFile,
     PathEnumeration,
     ProjectFile,
     ProjectLocation,
     ShippedPath,
-    ActionsWorkflowFile,
     WorkflowLocation,
 )
 from basstler.recommender.locations import RecommenderProjectLocation
@@ -180,6 +180,20 @@ class SiteTemplate(PathEnumeration):
     """
     The script of a locally served page served while the site rebuilds, which reloads
     the page once the rebuild finishes and shows why when it failed.
+    """
+
+    LOCAL_BUILD_PROGRESS = INSTALLED_PACKAGE.shipped(
+        path=ShippedPath.TEMPLATES / "local_build_progress.html"
+    )
+    """
+    How far the running build is, which a locally served page reads again and again.
+    """
+
+    LOCAL_FIRST_PAGE = INSTALLED_PACKAGE.shipped(
+        path=ShippedPath.TEMPLATES / "local_first_page.html"
+    )
+    """
+    The page served while there is no build to serve yet.
     """
 
     USER_SERVICE = INSTALLED_PACKAGE.shipped(

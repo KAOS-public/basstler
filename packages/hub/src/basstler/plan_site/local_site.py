@@ -9,11 +9,11 @@ import os
 import threading
 from abc import ABC, abstractmethod
 from collections.abc import Callable
-from types import TracebackType
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from enum import StrEnum
 from pathlib import Path
+from types import TracebackType
 from typing import Any
 
 from basstler.directory_tree import DirectoryTree
@@ -68,6 +68,21 @@ class LocalBuildAttribute(StrEnum):
     REBUILD_FAILURE = "data-rebuild-failure"
     """
     On the hidden alert a page fills with why the rebuild it waited for failed.
+    """
+
+    PROGRESS = "data-build-progress"
+    """
+    On what shows how far the running build is, whose value is where the page reads it.
+    """
+
+    FAILED_STEP = "data-failed-step"
+    """
+    On what a page fills with the first line of a failure.
+    """
+
+    FAILURE_DETAIL = "data-failure-detail"
+    """
+    On what a page fills with the rest of it.
     """
 
 
@@ -135,6 +150,33 @@ class SiteBuild(ABC):
         """
         :param output: The directory to write the site into, which does not exist.
         :return: ``None`` on success, otherwise why the build failed.
+        """
+
+
+class DailyRequest(ABC):
+    """
+    Asks for :attr:`LocalSite.requested_build` once a day, when nobody did.
+    """
+
+    @abstractmethod
+    def is_due(self, *, now: datetime) -> bool:
+        """
+        :param now: The moment.
+        :return: Whether today's build is still to be asked for.
+        """
+
+    @abstractmethod
+    def note_asked(self, *, now: datetime) -> None:
+        """
+        Take today's build as asked for, however it ends.
+
+        :param now: The moment.
+        """
+
+    @abstractmethod
+    def can_be_met(self) -> bool:
+        """
+        :return: Whether the build has what it needs, which may take a while to find out.
         """
 
 
@@ -212,6 +254,11 @@ class LocalSite:
     What builds the site when somebody asks for it, ``None`` for :attr:`site_build`.
     """
 
+    daily_request: DailyRequest | None = None
+    """
+    What asks for :attr:`requested_build` once a day, ``None`` where only somebody does.
+    """
+
     stale_after: timedelta = timedelta(minutes=5)
     """
     How old the last attempt to build may be before a view builds again.
@@ -272,6 +319,11 @@ class LocalSite:
     Whether somebody asked for a build that did not start yet.
     """
 
+    runs_requested_build: bool = field(default=False, init=False)
+    """
+    Whether the last build started is :attr:`requested_build`.
+    """
+
     state_lock: threading.Lock = field(default_factory=threading.Lock, init=False)
     """
     Held while deciding whether to build, never while building, so a view is never kept
@@ -304,6 +356,13 @@ class LocalSite:
                 rebuilding=self.rebuilding,
                 failure=self.failure,
             )
+
+    @property
+    def is_making_first_build(self) -> bool:
+        """
+        Whether a rebuild is running while there is nothing to serve.
+        """
+        return self.current is None and self.rebuilding
 
     @staticmethod
     def start_in_a_thread(*, rebuild: Callable[[], None]) -> None:
@@ -338,7 +397,8 @@ class LocalSite:
     def refresh_if_stale(self) -> None:
         """
         Build at once when nothing was ever built; otherwise
-        :meth:`refresh_in_background` when the last attempt is past :attr:`stale_after`.
+        :meth:`refresh_in_background` when the last attempt is past :attr:`stale_after`
+        or :attr:`daily_request` is due.
         """
         if self.current is None and not self.idle.is_set():
             # Nothing to serve yet: wait for the background build already running.
@@ -352,8 +412,20 @@ class LocalSite:
                 if self.attempted_at is None:
                     self.build()
             return
-        if self.clock() - self.attempted_at > self.stale_after:
+        is_stale = self.clock() - self.attempted_at > self.stale_after
+        if is_stale or self.is_day_due:
             self.refresh_in_background()
+
+    @property
+    def is_day_due(self) -> bool:
+        """
+        Whether :attr:`daily_request` is due, which waits for a first site to show.
+        """
+        return (
+            self.current is not None
+            and self.daily_request is not None
+            and self.daily_request.is_due(now=self.clock())
+        )
 
     def refresh_in_background(self) -> None:
         """
@@ -371,18 +443,38 @@ class LocalSite:
         :meth:`refresh_in_background` with :attr:`requested_build`, after the rebuild
         that is running when there is one.
         """
+        self.open_request()
+        self.refresh_in_background()
+
+    def open_request(self) -> None:
+        """
+        Have the next build be :attr:`requested_build`, where there is one.
+        """
         with self.state_lock:
             self.is_request_open = self.requested_build is not None
             self.refresh_failure = None
-        self.refresh_in_background()
+
+    def open_due_request(self) -> None:
+        """
+        :meth:`open_request` when :attr:`daily_request` is due and can be met.
+        """
+        if not self.is_day_due:
+            return
+        self.daily_request.note_asked(now=self.clock())
+        if self.daily_request.can_be_met():
+            self.open_request()
 
     def rebuild(self) -> None:
         """
-        :meth:`refresh`, then mark the rebuild :meth:`refresh_in_background` started as
-        finished, however it ended.
+        :meth:`refresh`, answering a request that is due, then mark the rebuild
+        :meth:`refresh_in_background` started as finished, however it ended.
         """
         with BackgroundRebuild(site=self):
+            is_first = self.current is None
+            self.open_due_request()
             self.refresh()
+            if is_first:
+                self.open_due_request()
 
     def refresh(self) -> None:
         """
@@ -401,8 +493,9 @@ class LocalSite:
         self.attempts += 1
         output = self.directory / RecordedBuild.directory_name(number=self.attempts)
         next_build = self.take_next_build()
+        self.runs_requested_build = next_build is self.requested_build
         self.failure = next_build.build(output=output)
-        if next_build is self.requested_build:
+        if self.runs_requested_build:
             self.refresh_failure = self.failure
         if self.failure is not None:
             DirectoryTree(root=output).remove()
@@ -421,9 +514,11 @@ class LocalSite:
         """
         with self.state_lock:
             is_requested, self.is_request_open = self.is_request_open, False
-        if is_requested and self.requested_build is not None:
-            return self.requested_build
-        return self.site_build
+        if not is_requested or self.requested_build is None:
+            return self.site_build
+        if self.daily_request is not None:
+            self.daily_request.note_asked(now=self.clock())
+        return self.requested_build
 
     def remove_builds_except(self, *kept: Path | None) -> None:
         """

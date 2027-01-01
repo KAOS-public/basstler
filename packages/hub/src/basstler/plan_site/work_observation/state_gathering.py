@@ -15,18 +15,16 @@ from pathlib import Path
 
 from basstler.git.commit import GitCommit
 from basstler.github.account import GitHubAccount
+from basstler.github.constants import MergeableState
 from basstler.github.issue import DatedIssue
 from basstler.github.pull_request_source import PullRequestSource
 from basstler.github.pull_request_state import LivePullRequests, PullRequestRecord
-from basstler.github.constants import MergeableState
-from basstler.recommender.seen_pull_request import SeenPullRequest
-from basstler.github.rest_models import WrittenReviewComment
 from basstler.github.repository import (
     IssueReference,
     PullRequestReference,
     Repository,
 )
-from basstler.recommender.owner_identity import MergeCredit, OwnerIdentity
+from basstler.github.rest_models import WrittenReviewComment
 from basstler.plan.dependencies import (
     DependencyReference,
     ItemReference,
@@ -36,6 +34,7 @@ from basstler.plan.exceptions import MissingPlanDirectory
 from basstler.plan.model import HandoverRecord, ItemStatus
 from basstler.plan.structure import Item, Plan
 from basstler.plan.validation import PlanValidator
+from basstler.plan_site.build_progress import ProgressTeller
 from basstler.plan_site.exceptions import RegistryFileMissing, RegistryUnreadableError
 from basstler.plan_site.hub import PlanHub, SiteAddress
 from basstler.plan_site.locations import PrivateFolderLocation, SiteProjectLocation
@@ -69,9 +68,11 @@ from basstler.recommender.observations import (
     RepositoryListing,
     SentReview,
 )
+from basstler.recommender.owner_identity import MergeCredit, OwnerIdentity
 from basstler.recommender.owner_settings import OwnerSettings
 from basstler.recommender.priority_issue import PriorityIssue
 from basstler.recommender.private_inputs import SetAsideReason
+from basstler.recommender.seen_pull_request import SeenPullRequest
 from basstler.recommender.shown_days import ShownDays
 from basstler.recommender.work_reference import WorkReference, WorkReferenceText
 from basstler.recommender.work_task import TaskKind
@@ -112,6 +113,11 @@ class SourceLook:
     What the look before saw.
     """
 
+    progress: ProgressTeller = field(default_factory=ProgressTeller)
+    """
+    What tells how many repositories were looked at.
+    """
+
     source_by_name: dict[str, ObservedSource] = field(default_factory=dict)
     """
     How reading each source went so far.
@@ -146,6 +152,7 @@ class SourceLook:
             self.copy_by_repository[repository] = (
                 copy if fetched.succeeded or copy.was_ever_fetched else None
             )
+            self.progress.advance()
         return self.copy_by_repository[repository]
 
     def record(self, *, name: str, problem: str | None) -> None:
@@ -298,6 +305,7 @@ class StateGathering:
         owner: OwnerIdentity,
         previous: Observations,
         skipped_plan_commits: frozenset[GitCommit] = frozenset(),
+        progress: ProgressTeller | None = None,
     ) -> StateGathering:
         """
         :param private_folder: The owner's private folder.
@@ -309,6 +317,7 @@ class StateGathering:
         :param owner: See :attr:`owner`.
         :param previous: What the look before saw.
         :param skipped_plan_commits: See :attr:`skipped_plan_commits`.
+        :param progress: See :attr:`SourceLook.progress`, ``None`` to tell nobody.
         :return: The look, not taken yet.
         """
         return cls(
@@ -317,6 +326,7 @@ class StateGathering:
                 remote_root=remote_root,
                 made_at=made_at,
                 previous=previous,
+                progress=progress or ProgressTeller(),
             ),
             registry=registry,
             landing_repositories=landing_repositories,

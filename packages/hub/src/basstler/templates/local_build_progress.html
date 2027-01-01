@@ -1,0 +1,13 @@
+{% if is_running and makes_day %}
+<strong>Making today's list</strong>
+{% endif %}
+{% if is_running and progress.steps %}
+<ol>
+{% for step in progress.steps %}
+  <li><span>{{ step.description }}</span>{% if step.total_count %} <progress max="{{ step.total_count }}" value="{{ step.done_count }}"></progress>{% elif step.is_running %} <progress></progress>{% endif %} <span class="step-measure">{{ step.measure }}</span></li>
+{% endfor %}
+</ol>
+{% endif %}
+{% for source in progress.unread_sources %}
+<p class="unread-source">{{ source.sentence }}</p>
+{% endfor %}

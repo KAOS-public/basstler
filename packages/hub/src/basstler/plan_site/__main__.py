@@ -18,23 +18,22 @@ Usage::
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import hashlib
 import json
 import re
 import sys
 import tempfile
 from abc import ABC, abstractmethod
-import dataclasses
-from functools import cached_property
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
+from functools import cached_property
 from pathlib import Path
 from typing import Any
 
 import yaml
 
 from basstler.class_property import classproperty
-
 from basstler.github.account import GitHubAccount
 from basstler.github.client import GitHubRestClient, ResponseStore
 from basstler.github.pull_request_source import (
@@ -56,7 +55,7 @@ from basstler.plan.repository_rules import RepositoryRules
 from basstler.plan.structure import Item, Plan
 from basstler.plan.validation import PlanValidator
 from basstler.plan.validation_configuration import ValidationConfiguration
-from basstler.playbook.playbook import DefaultPlaybook
+from basstler.plan_site.build_progress import BuildStep, ProgressTeller
 from basstler.plan_site.cards import PlanTimeAttribute
 from basstler.plan_site.exceptions import PlansCheckoutFailedError
 from basstler.plan_site.hub import NotesBranch, PlanHub, SiteAddress
@@ -75,18 +74,19 @@ from basstler.plan_site.item_classifier import ItemClassifier
 from basstler.plan_site.listed_repository_plans import ListedRepositoryPlans
 from basstler.plan_site.plan_page import PlanPage, RenderedPlanPage
 from basstler.plan_site.plan_page_header import PlanPageHeader
-from basstler.plan_site.published_plan_pages import PublishedPlanPages
 from basstler.plan_site.private_day.private_day import PrivateDay
 from basstler.plan_site.private_day.private_day_panel import PrivateDayPanel
 from basstler.plan_site.publication_scope import (
     PublicationScope,
     PublicRepositoriesOnly,
 )
+from basstler.plan_site.published_plan_pages import PublishedPlanPages
 from basstler.plan_site.recommendations import (
-    Recommendations,
     RankingPanel,
+    Recommendations,
     TaskEntryPoint,
 )
+from basstler.playbook.playbook import DefaultPlaybook
 from basstler.recommender.locations import RecommenderProjectLocation
 from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.recommender.task_source import RepositoryWork
@@ -324,6 +324,11 @@ class SiteSection[SectionCard: ProgressCard](ABC):
     When the site is built, which every plan page shows as its last refresh.
     """
 
+    progress: ProgressTeller = field(default_factory=ProgressTeller, kw_only=True)
+    """
+    What tells how far the build is.
+    """
+
     @property
     def stylesheet_url(self) -> str:
         """
@@ -417,6 +422,13 @@ class RepositorySite(SiteSection[RepositorySummary]):
             plans_directory=self.plans_directory, login=self.builder_login
         ).scale
 
+    @cached_property
+    def plan_sources(self) -> list[PlanSource]:
+        """
+        Each plan of the repository as its notes branch holds it.
+        """
+        return PlanSource.every_plan_in(plans_directory=self.plans_directory)
+
     def plan_url(self, *, directory_name: str) -> str:
         """
         :param directory_name: The plan's directory name.
@@ -433,7 +445,7 @@ class RepositorySite(SiteSection[RepositorySummary]):
         :param output: The site's root directory.
         :return: The repository's card on the hub, naming every plan left out.
         """
-        sources = PlanSource.every_plan_in(plans_directory=self.plans_directory)
+        sources = self.plan_sources
         skipped = {
             source.directory_name: page
             for source in sources
@@ -496,6 +508,7 @@ class RepositorySite(SiteSection[RepositorySummary]):
             reason=PlanValidationError(problems=problems).error_message(),
         )
         logger.warning(f"{page.site_path} is not published: {page.reason}")
+        self.progress.advance()
         return page
 
     def publish(self, *, source: PlanSource) -> PublishedPlan:
@@ -543,6 +556,7 @@ class RepositorySite(SiteSection[RepositorySummary]):
             ),
         )
         page = renderer.render()
+        self.progress.advance()
         summary = PlanSummary(
             id=plan.id,
             title=plan.title,
@@ -683,6 +697,10 @@ class HubSite(SiteSection[SiteSummary]):
         """
         with tempfile.TemporaryDirectory() as scratch:
             listed = ListedRepositoryPlans()
+            self.progress.begin(
+                step=BuildStep.FETCH_PLANS,
+                total_count=len(self.hub.listed_repositories),
+            )
             prepared = [
                 self.prepare_repository(
                     repository=repository,
@@ -691,6 +709,14 @@ class HubSite(SiteSection[SiteSummary]):
                 )
                 for position, repository in enumerate(self.hub.listed_repositories)
             ]
+            self.progress.begin(
+                step=BuildStep.WRITE_PLAN_PAGES,
+                total_count=sum(
+                    len(site.plan_sources)
+                    for site in prepared
+                    if isinstance(site, RepositorySite)
+                ),
+            )
             repositories = [
                 self.build_repository(site=site, output=output)
                 if isinstance(site, RepositorySite)
@@ -698,6 +724,8 @@ class HubSite(SiteSection[SiteSummary]):
                 for site in prepared
             ]
         summary = SiteSummary.over_repositories(repositories=repositories)
+        if self.priority_policy is not None:
+            self.progress.begin(step=BuildStep.RANK_WORK)
         ranking_panel = (
             None
             if self.priority_policy is None
@@ -708,6 +736,7 @@ class HubSite(SiteSection[SiteSummary]):
                 file_url=self.recommendations_url,
             )
         )
+        self.progress.begin(step=BuildStep.WRITE_HUB_PAGE)
         self.hub_page = HubPage(
             site=summary,
             stylesheet_url=self.stylesheet_url,
@@ -720,6 +749,7 @@ class HubSite(SiteSection[SiteSummary]):
         )
         (output / SiteFile.NO_JEKYLL).touch()
         SiteDigest(site_directory=output).write()
+        self.progress.end()
         return summary
 
     def show_private_day(self, *, output: Path, private_day: PrivateDay) -> None:
@@ -751,13 +781,16 @@ class HubSite(SiteSection[SiteSummary]):
             exclusion := self.publication_scope.exclusion_of(repository=repository)
         ) is not None:
             logger.warning(f"{repository} is not published: {exclusion}")
+            self.progress.advance()
             return RepositorySummary.left_out(name=str(repository), reason=exclusion)
         notes = NotesBranch.fetch(
             repository=repository,
             branch=self.hub.notes_branch,
             remote_root=self.remote_root,
             scratch=scratch,
+            progress=self.progress,
         )
+        self.progress.advance()
         if notes is None:
             return RepositorySummary.left_out(
                 name=str(repository), reason=f"cannot fetch {self.hub.notes_branch}"
@@ -772,9 +805,13 @@ class HubSite(SiteSection[SiteSummary]):
                 built_at=self.built_at,
                 builder_login=self.builder_login,
                 other_repositories=listed,
+                progress=self.progress,
             )
         except PlansCheckoutFailedError as failure:
             logger.warning(failure.error_message())
+            self.progress.name_unread(
+                name=repository.full_name, reason=failure.error_output
+            )
             return RepositorySummary.left_out(
                 name=str(repository),
                 reason=f"cannot check out its plans: {failure.error_output}",

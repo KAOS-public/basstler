@@ -1,0 +1,26 @@
+{% extends "site_layout.html" %}
+{% block title %}Plan Hub{% endblock %}
+{% block page_class %}first-build{% endblock %}
+
+{# No build is served yet, so the page's styles are in it. #}
+{% block stylesheet %}
+<style>
+{% include stylesheet_template %}
+</style>
+{% endblock %}
+
+{% block content %}
+  <header class="masthead">
+    <p class="eyebrow">Plan Hub</p>
+{% if rebuilding %}
+    <h1>Building your site</h1>
+    <p>The first time takes a few minutes. This page turns into the site once it is ready.</p>
+{% else %}
+    <h1>Your site is not built yet</h1>
+    <p>Refresh tries again.</p>
+{% endif %}
+  </header>
+  <div class="local-build-progress" {{ local_build_attribute.PROGRESS }}="{{ build_progress_path }}">{{ build_progress }}</div>
+{% endblock %}
+
+{% block footer %}{% endblock %}

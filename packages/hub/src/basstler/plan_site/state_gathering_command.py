@@ -9,13 +9,15 @@ from collections import Counter
 from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Annotated
 
-from cyclopts import App
+from cyclopts import App, Parameter
 
 from basstler.git.commit import GitCommit
 from basstler.github.pull_request_source import GitHubPullRequestSource
 from basstler.github.repository import GitHubAddress
 from basstler.github.repository_option import RepositoryArguments, RepositoryOption
+from basstler.plan_site.build_progress import ProgressTeller
 from basstler.plan_site.checkout_registry import CheckoutRegistry
 from basstler.plan_site.work_observation.listed_work_look import ListedWorkLook
 from basstler.plan_site.work_observation.state_gathering import StateGathering
@@ -47,6 +49,7 @@ def gather_state(
     rebuild: bool = False,
     only_listed_work: bool = False,
     made_at: datetime | None = None,
+    progress: Annotated[ProgressTeller | None, Parameter(parse=False)] = None,
 ) -> None:
     """
     Look at every plan of the hub, its history, the merged code and the pull requests,
@@ -70,6 +73,7 @@ def gather_state(
         is not over and at the work of no plan the page showed last, and leave
         everything else as the last look saw it.
     :param made_at: The moment of the look, by default now.
+    :param progress: What tells how far the look is, ``None`` to tell nobody.
     :raises PrivateFolderMissing: If there is no private folder.
     :raises pydantic.ValidationError: If the observations written before are broken and
         *rebuild* is not given.
@@ -86,6 +90,7 @@ def gather_state(
             f"{owner.file_name} names no commit_emails or commit_names, so nobody knows "
             "which merged pull requests are yours: those no plan holds are not counted"
         )
+    progress = progress or ProgressTeller()
     look_type = ListedWorkLook if only_listed_work else StateGathering
     gathering = look_type.open_in(
         private_folder=private_folder,
@@ -108,6 +113,7 @@ def gather_state(
         previous=(
             Observations() if rebuild else Observations.read_from(folder=private_folder)
         ),
+        progress=progress,
     )
     seen = gathering.observations()
     observations = replace(
@@ -124,6 +130,7 @@ def gather_state(
     for source in gathering.look.source_by_name.values():
         if source.problem is not None:
             logger.warning(f"{source.name} could not be read: {source.problem}")
+            progress.name_unread(name=source.name, reason=source.problem)
     ends = Counter(
         f"{work.end.state} ({work.end.certainty})"
         for work in observations.works

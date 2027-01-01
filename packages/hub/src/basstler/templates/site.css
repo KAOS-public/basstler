@@ -379,6 +379,20 @@ a.chip:hover { border-color: currentColor; }
   background: var(--bad-tint); border: 1px solid var(--bad); border-radius: var(--radius-small);
   padding: var(--space-2) var(--space-3);
 }
+div.local-build-failure { white-space: normal; font-family: var(--font-sans); }
+.local-build-failure p { margin: 0; }
+.local-build-failure summary { cursor: pointer; padding: 10px 0; }
+.local-build-failure details pre { margin: 0; font-family: var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.local-build-progress { flex-basis: 100%; min-width: 0; font-size: 0.86rem; color: var(--text-muted); }
+.local-build-progress:empty { display: none; }
+.local-build-progress strong { color: var(--text); }
+.local-build-progress ol { list-style: none; margin: 0; padding: 0; }
+.local-build-progress li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); padding: 0.25rem 0; }
+.local-build-progress progress { width: 5rem; accent-color: var(--accent); }
+.local-build-progress .step-measure { font-variant-numeric: tabular-nums; }
+.local-build-progress .unread-source { margin: 0.25rem 0; color: var(--bad); overflow-wrap: anywhere; }
+/* Beside a page that can be used already, the running step is enough. */
+.local-build-status .local-build-progress li:not(:last-child) { display: none; }
 
 /* %% phone width */
 

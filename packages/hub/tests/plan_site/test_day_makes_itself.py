@@ -1,0 +1,518 @@
+"""
+Tests for the local site making the owner's day once a day without being asked.
+"""
+
+from __future__ import annotations
+
+import json
+import threading
+from collections.abc import Iterator
+from dataclasses import dataclass, field, replace
+from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
+
+import pytest
+from playwright.sync_api import Page, expect
+
+from basstler.github.repository import Repository
+from basstler.plan_site.build_progress import (
+    BuildProgress,
+    LatestProgress,
+    StepProgress,
+)
+from basstler.plan_site.local_repositories import RepositorySelection
+from basstler.plan_site.local_server import LocalSiteServer
+from basstler.plan_site.local_site import LocalBuildAttribute, LocalSite, SiteBuild
+from basstler.plan_site.locations import PrivateFolderLocation
+from basstler.plan_site.morning import MorningStep
+from basstler.plan_site.private_day.answer_desk import AnswerDesk
+from basstler.plan_site.private_day.owner_day_request import OwnerDayRequest
+from basstler.plan_site.private_day.private_day import PrivateDay
+from basstler.plan_site.private_day.private_place import PrivateDayFolder
+from basstler.plan_site.private_day.task_actions import QuietLabel
+from basstler.recommender.locations import PrivateInputFile
+from basstler.recommender.page_documents import FeedbackDocument
+from basstler.text_file import TextFile
+from basstler_testing.constants.paths import PriorityPolicyFile
+
+from .private_day_making import PrivateMorning
+from .test_answering_on_the_local_site import DayBuild, card_of, path_of
+from .test_local_server import answering, request
+from .test_local_site import HeldRebuilds, SettableClock
+from .test_private_hub import PHONE_WIDTH
+
+TOKYO = "Asia/Tokyo"
+"""
+Where the owner's days begin nine hours before those of the clock.
+"""
+
+LATE_EVENING = datetime(2030, 1, 21, 23, tzinfo=UTC)
+"""
+When it is already the morning of the next day in :data:`TOKYO`.
+"""
+
+# %% a day to make
+
+
+@dataclass(kw_only=True)
+class MorningBuild(DayBuild):
+    """
+    Makes the day :attr:`clock` tells, or fails with :attr:`failure`, and shows it.
+    """
+
+    day: PrivateDay
+    """
+    The day on any date.
+    """
+
+    clock: SettableClock
+    """
+    Tells the time.
+    """
+
+    failure: str | None = None
+    """
+    Why it fails, ``None`` when it succeeds.
+    """
+
+    runs: int = 0
+    """
+    How many times it ran.
+    """
+
+    def build(self, *, output: Path) -> str | None:
+        self.runs += 1
+        if self.failure is not None:
+            return self.failure
+        today = self.clock.now.date()
+        self.place.write_day(day=replace(self.day, day=today))
+        return super().build(output=output)
+
+
+@dataclass(kw_only=True)
+class OwnerSite:
+    """
+    An owner's local site whose builds wait for the test.
+    """
+
+    site: LocalSite
+    """
+    The site.
+    """
+
+    morning: MorningBuild
+    """
+    What makes their day.
+    """
+
+    rebuilds: HeldRebuilds
+    """
+    The builds that wait.
+    """
+
+    clock: SettableClock
+    """
+    Tells the time.
+    """
+
+    place: PrivateDayFolder
+    """
+    Their private folder.
+    """
+
+    @property
+    def kept_day(self) -> date | None:
+        """
+        The day the folder holds.
+        """
+        kept = self.place.read_day()
+        return None if kept is None else kept.day
+
+    def start(self) -> None:
+        """
+        Start serving and let every build run.
+        """
+        self.site.start()
+        self.rebuilds.run()
+
+    def open_page(self) -> None:
+        """
+        View a page and let what it started run.
+        """
+        self.site.refresh_if_stale()
+        self.rebuilds.run()
+
+
+@pytest.fixture
+def day(tmp_path: Path) -> PrivateDay:
+    """
+    An invented person's day.
+    """
+    return PrivateMorning.in_folder(folder=tmp_path).day_with_answers
+
+
+@pytest.fixture
+def owner(tmp_path: Path, day: PrivateDay) -> OwnerSite:
+    """
+    Their site on the day after the one their folder holds, built once before.
+    """
+    clock = SettableClock(
+        now=datetime.combine(day.day + timedelta(days=1), datetime.min.time(), UTC)
+    )
+    place = PrivateDayFolder(private_folder=tmp_path / "private")
+    place.write_day(day=day)
+    policy = place.private_folder / PrivateFolderLocation.PRIORITY_POLICY
+    TextFile(path=policy).write(
+        text=PriorityPolicyFile.MORNING.value.read_bytes().decode()
+    )
+    set_time_zone(place, "UTC")
+    morning = MorningBuild(place=place, day=day, clock=clock)
+    rebuilds = HeldRebuilds()
+    site = LocalSite(
+        site_build=DayBuild(place=place),
+        requested_build=morning,
+        daily_request=OwnerDayRequest(place=place, selection=RepositorySelection()),
+        directory=tmp_path / "builds",
+        clock=clock,
+        start_rebuild=rebuilds,
+    )
+    site.refresh()
+    return OwnerSite(
+        site=site, morning=morning, rebuilds=rebuilds, clock=clock, place=place
+    )
+
+
+def set_time_zone(place: PrivateDayFolder, name: str) -> None:
+    """
+    :param place: The owner's private folder.
+    :param name: Where their days begin from now on.
+    """
+    TextFile(path=place.private_folder / PrivateInputFile.MORNING).write(
+        text=json.dumps({"time_zone": name})
+    )
+
+
+# %% once a day
+
+
+def test_the_day_of_yesterday_is_made_anew_at_the_start(owner: OwnerSite):
+    """
+    By the same build as Refresh runs.
+    """
+    owner.start()
+
+    assert owner.kept_day == owner.clock.now.date()
+    assert owner.morning.runs == 1
+
+
+def test_no_day_is_made_where_todays_is_kept(owner: OwnerSite, day: PrivateDay):
+    """
+    A start then only builds the site.
+    """
+    owner.place.write_day(day=replace(day, day=owner.clock.now.date()))
+
+    owner.start()
+
+    assert owner.morning.runs == 0
+
+
+def test_the_first_day_is_made_at_the_start(owner: OwnerSite):
+    """
+    Where the folder holds none.
+    """
+    (owner.place.private_folder / PrivateFolderLocation.DAY).unlink()
+
+    owner.start()
+
+    assert owner.kept_day == owner.clock.now.date()
+
+
+def test_a_page_opened_after_midnight_makes_the_new_day(owner: OwnerSite):
+    """
+    Where the server was left running, however fresh the site is.
+    """
+    owner.start()
+    owner.clock.now += timedelta(days=1) - owner.site.stale_after
+    owner.open_page()
+    before_midnight = owner.morning.runs
+    owner.clock.now += owner.site.stale_after
+    owner.open_page()
+
+    assert (before_midnight, owner.morning.runs) == (1, 2)
+    assert owner.kept_day == owner.clock.now.date()
+
+
+def test_the_day_changes_where_the_owner_is(owner: OwnerSite, day: PrivateDay):
+    """
+    Not where the clock is.
+    """
+    owner.clock.now = LATE_EVENING
+    owner.place.write_day(day=replace(day, day=LATE_EVENING.date()))
+    daily = owner.site.daily_request
+    due_by_time_zone = {}
+
+    for name in ("UTC", TOKYO):
+        set_time_zone(owner.place, name)
+        due_by_time_zone[name] = daily.is_due(now=LATE_EVENING)
+
+    assert due_by_time_zone == {"UTC": False, TOKYO: True}
+
+
+def test_a_day_that_failed_is_not_tried_again_by_itself(owner: OwnerSite):
+    """
+    Until the next day; Refresh and another start of the server try again.
+    """
+    owner.morning.failure = f"{MorningStep.RANK_WORK} failed:\nno answer"
+    owner.start()
+    for _ in range(3):
+        owner.clock.now += owner.site.stale_after + timedelta(seconds=1)
+        owner.open_page()
+    by_itself = owner.morning.runs
+    owner.site.refresh_on_request()
+    owner.rebuilds.run()
+    after_refresh = owner.morning.runs
+    owner.clock.now += timedelta(days=1)
+    owner.open_page()
+
+    assert (by_itself, after_refresh, owner.morning.runs) == (1, 2, 3)
+    assert owner.site.refresh_failure == owner.morning.failure
+
+
+def test_a_refresh_that_fails_after_midnight_is_the_only_try(owner: OwnerSite):
+    """
+    The page it sends the browser back to starts no other.
+    """
+    owner.start()
+    owner.clock.now += timedelta(days=1)
+    owner.morning.failure = "no answer"
+    owner.site.refresh_on_request()
+    owner.rebuilds.run()
+    owner.open_page()
+
+    assert owner.morning.runs == 2
+
+
+def test_broken_settings_are_left_to_the_day_to_name(owner: OwnerSite):
+    """
+    Every page still opens.
+    """
+    TextFile(path=owner.place.private_folder / PrivateInputFile.MORNING).write(text="{")
+
+    owner.start()
+
+    assert owner.morning.runs == 1
+
+
+@pytest.mark.parametrize("registry", [None, Repository(owner="owner", name="registry")])
+def test_without_a_policy_only_the_site_is_built(
+    owner: OwnerSite, tmp_path: Path, registry: Repository | None
+):
+    """
+    Nobody asked for a day; a registry that holds none is asked once a day.
+    """
+    (owner.place.private_folder / PrivateFolderLocation.PRIORITY_POLICY).unlink()
+    asked = []
+
+    @dataclass(frozen=True, kw_only=True)
+    class NoPolicySelection(RepositorySelection):
+        """
+        A registry without a policy.
+        """
+
+        def priority_policy(self) -> None:
+            """
+            Note that it was asked.
+            """
+            asked.append(self.registry)
+
+    owner.site.daily_request.selection = NoPolicySelection(registry=registry)
+    owner.start()
+    owner.open_page()
+
+    assert owner.morning.runs == 0
+    assert asked == ([] if registry is None else [registry])
+
+
+def test_the_first_site_is_shown_before_the_day_is_made(owner: OwnerSite):
+    """
+    So that the old day can be read meanwhile.
+    """
+    owner.site.current = None
+    owner.site.refresh_in_background()
+    [first] = owner.rebuilds.held
+    owner.rebuilds.held.clear()
+    first()
+
+    assert owner.site.current is not None
+    assert (owner.morning.runs, owner.site.rebuilding) == (0, True)
+    owner.rebuilds.run()
+    assert (owner.morning.runs, owner.site.rebuilding) == (1, False)
+
+
+# %% in the browser
+
+
+@dataclass(kw_only=True)
+class HeldMorning(SiteBuild):
+    """
+    Makes the day once the test lets it, so that the old one can be used meanwhile.
+    """
+
+    morning: MorningBuild
+    """
+    What makes it.
+    """
+
+    began: threading.Event = field(default_factory=threading.Event)
+    """
+    Set once it began.
+    """
+
+    released: threading.Event = field(default_factory=threading.Event)
+    """
+    Set by the test to let it end.
+    """
+
+    def build(self, *, output: Path) -> str | None:
+        self.began.set()
+        self.released.wait(timeout=20)
+        return self.morning.build(output=output)
+
+
+@pytest.fixture
+def held_morning(owner: OwnerSite) -> Iterator[HeldMorning]:
+    """
+    What makes the day of :func:`owner`, in a thread of its own.
+    """
+    held = HeldMorning(morning=owner.morning)
+    owner.site.requested_build = held
+    owner.site.start_rebuild = lambda rebuild: LocalSite.start_in_a_thread(
+        rebuild=rebuild
+    )
+    yield held
+    held.released.set()
+    owner.site.idle.wait(timeout=20)
+
+
+@pytest.fixture
+def server(owner: OwnerSite) -> Iterator[LocalSiteServer]:
+    """
+    The served site, whose running build has fetched three of twelve repositories.
+    """
+    server = LocalSiteServer(
+        site=owner.site,
+        port=0,
+        answer_desk=AnswerDesk(place=owner.place),
+        rebuild_poll_interval=timedelta(milliseconds=50),
+        latest_progress=LatestProgress(
+            progress=BuildProgress(
+                steps=(
+                    StepProgress(description=MorningStep.COLLECT_ANSWERS, seconds=0.4),
+                    StepProgress(
+                        description="Fetching the repositories' plans",
+                        done_count=3,
+                        total_count=12,
+                    ),
+                )
+            )
+        ),
+    )
+    with answering(server):
+        yield server
+
+
+@pytest.fixture
+def phone_page(server: LocalSiteServer, browser_page: Page) -> Page:
+    """
+    The hub page on a phone.
+    """
+    browser_page.set_viewport_size({"width": PHONE_WIDTH, "height": 844})
+    browser_page.route(f"{server.url}**", lambda route: route.continue_())
+    return browser_page
+
+
+def test_the_old_day_can_be_used_until_the_new_one_takes_its_place(
+    owner: OwnerSite,
+    held_morning: HeldMorning,
+    server: LocalSiteServer,
+    phone_page: Page,
+    day: PrivateDay,
+):
+    """
+    One line says what is made and how far it is; an answer given meanwhile is kept.
+    """
+    phone_page.goto(server.url)
+    line = phone_page.locator(f"[{LocalBuildAttribute.PROGRESS}]")
+    expect(line).to_contain_text("Making today's list")
+    expect(line).to_contain_text("3 of 12")
+    expect(line.get_by_text(MorningStep.COLLECT_ANSWERS)).to_be_hidden()
+    task = day.today[0]
+
+    card_of(phone_page, task).get_by_role("button", name=QuietLabel.LATER).click()
+    expect(card_of(phone_page, task)).to_be_hidden()
+    held_morning.released.set()
+
+    expect(line).not_to_contain_text("Making today's list")
+    assert owner.kept_day == owner.clock.now.date()
+    answer = owner.place.read_answer(
+        path=path_of(task, QuietLabel.LATER), kind=FeedbackDocument
+    )
+    assert not answer.undone
+    expect(card_of(phone_page, task)).to_be_hidden()
+    assert phone_page.evaluate("document.body.scrollWidth") <= PHONE_WIDTH
+
+
+def test_two_pages_opened_at_once_make_one_day(
+    owner: OwnerSite, held_morning: HeldMorning, server: LocalSiteServer
+):
+    """
+    The second finds the first one's under way.
+    """
+    views = [
+        threading.Thread(target=request, args=(server,), daemon=True) for _ in range(2)
+    ]
+    for view in views:
+        view.start()
+    for view in views:
+        view.join(timeout=20)
+    held_morning.released.set()
+    owner.site.idle.wait(timeout=20)
+
+    assert owner.morning.runs == 1
+
+
+def test_the_page_says_in_one_line_what_failed(
+    owner: OwnerSite, server: LocalSiteServer, phone_page: Page
+):
+    """
+    The rest is there for who asks for it.
+    """
+    owner.morning.failure = f"{MorningStep.RANK_WORK} failed:\nno answer from GitHub"
+    owner.start()
+
+    phone_page.goto(server.url)
+
+    alert = phone_page.locator(f"[{LocalBuildAttribute.REFRESH_FAILURE}]")
+    expect(alert.get_by_text(f"{MorningStep.RANK_WORK} failed")).to_be_visible()
+    expect(alert.get_by_text("no answer from GitHub")).to_be_hidden()
+    alert.locator("summary").click()
+    expect(alert.get_by_text("no answer from GitHub")).to_be_visible()
+
+
+def test_a_page_open_while_the_day_fails_says_so_in_one_line(
+    owner: OwnerSite,
+    held_morning: HeldMorning,
+    server: LocalSiteServer,
+    phone_page: Page,
+):
+    """
+    Without being loaded again.
+    """
+    owner.morning.failure = f"{MorningStep.RANK_WORK} failed:\nno answer from GitHub"
+    phone_page.goto(server.url)
+
+    held_morning.released.set()
+
+    alert = phone_page.locator(f"[{LocalBuildAttribute.REBUILD_FAILURE}]")
+    expect(alert.get_by_text(f"{MorningStep.RANK_WORK} failed")).to_be_visible()
+    expect(alert.get_by_text("no answer from GitHub")).to_be_hidden()
