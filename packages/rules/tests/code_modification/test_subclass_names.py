@@ -113,7 +113,9 @@ def test_the_classes_of_every_distribution_are_found_whichever_are_installed():
     assert "SiteTemplate" in names
     assert {
         name
-        for statement in BodySyntax(body=module).statements
+        for statement in finder.statements_of(
+            dotted_name="basstler.plan_site.locations"
+        )
         for name in finder.bound_names(statement=statement)
         if finder.module_binds_subclass(
             dotted_name="basstler.plan_site.locations", name=name
