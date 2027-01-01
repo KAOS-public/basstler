@@ -53,7 +53,7 @@ from basstler.plan.dependencies import (
 )
 from basstler.plan.exceptions import PlanValidationError
 from basstler.plan.model import PlanDocument
-from basstler.plan.model_scale import ModelScaleSetting
+from basstler.plan.model_scale import ModelChoiceScale, ModelScaleSetting
 from basstler.plan.repository_rules import RepositoryRules
 from basstler.plan.structure import Item, Plan
 from basstler.plan.validation import PlanValidator
@@ -425,9 +425,9 @@ class RepositorySite(SiteSection[RepositorySummary]):
     The GitHub login of the person building the site, ``None`` when it is unknown.
     """
 
-    model_scale_setting: ModelScaleSetting = field(init=False)
+    model_scale: ModelChoiceScale = field(init=False)
     """
-    The builder's own setting for the models plan items are recommended on; the notes
+    The builder's own scale for the models plan items are recommended on; the notes
     branch's default when the builder picked none or is unknown.
     """
 
@@ -450,9 +450,9 @@ class RepositorySite(SiteSection[RepositorySummary]):
         self.repository_rules = RepositoryRules.from_file(
             path=self.plans_directory / ProjectLocation.PLAN_RULES.name
         )
-        self.model_scale_setting = ModelScaleSetting.from_plans_directory(
+        self.model_scale = ModelScaleSetting.from_plans_directory(
             plans_directory=self.plans_directory, login=self.builder_login
-        )
+        ).scale
 
     def plan_url(self, *, directory_name: str) -> str:
         """
@@ -558,7 +558,7 @@ class RepositorySite(SiteSection[RepositorySummary]):
             plan=plan,
             roadmap_text=source.roadmap_text,
             repository_rules=self.repository_rules,
-            model_scale_setting=self.model_scale_setting,
+            model_scale=self.model_scale,
             live_pull_requests=live_pull_requests,
             header=PlanPageHeader(
                 tracking_url=self.tracking_url_of(plan=plan),

@@ -14,10 +14,15 @@ from basstler.github.pull_request_state import (
     PullRequestRecord,
 )
 from basstler.github.states import RestPullRequestState
+from basstler.locations import ProjectLocation
 from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.model import HandoverRecord, ItemStatus
-from basstler.locations import ProjectLocation
-from basstler.plan.model_scale import ModelScale, ModelScaleSetting
+from basstler.plan.model_scale import (
+    ModelChoiceScale,
+    ModelScale,
+    ModelScaleSetting,
+    OwnScale,
+)
 from basstler.plan.structure import Plan, Track, Wave
 from basstler.plan_site.plan_page import PlanPage
 from basstler_testing.constants.paths import DatasetLocation
@@ -358,25 +363,30 @@ def test_render_omits_action_button_for_a_done_item():
     assert 'data-action-command="' not in output
 
 
+SCALE_UNTIL_ONE_IS_PICKED = ModelScaleSetting().scale
+"""
+The scale a page is rendered on for an owner who picked none.
+"""
+
+
 @pytest.fixture
-def own_setting() -> ModelScaleSetting:
+def own_scale() -> OwnScale:
     """
-    :return: The setting of the dataset's builder ``a-table-builder``.
+    :return: The scale of the dataset's builder ``a-table-builder``.
     """
     return ModelScaleSetting.from_file(
         path=DatasetLocation.SITE_PLANS.value
         / ProjectLocation.PERSONAL_MODEL_SCALES.name
         / ModelScaleSetting.personal_file_name(login="a-table-builder")
-    )
+    ).scale
 
 
 def render_item_page(
-    *items,
-    model_scale_setting: ModelScaleSetting = PlanPage.model_scale_setting,
+    *items, model_scale: ModelChoiceScale = SCALE_UNTIL_ONE_IS_PICKED
 ) -> str:
     """
     :param items: The plan's items.
-    :param model_scale_setting: The scale or table the plan's owner picked.
+    :param model_scale: The scale the plan's owner picked.
     :return: The plan's page.
     """
     plan = Plan(
@@ -394,7 +404,7 @@ def render_item_page(
             plan=plan,
             roadmap_text="",
             live_pull_requests=LivePullRequests(),
-            model_scale_setting=model_scale_setting,
+            model_scale=model_scale,
         )
         .render()
         .html
@@ -428,8 +438,7 @@ def test_render_preselects_the_choice_of_the_owners_scale_on_the_action_button(
     """
     choice = scale.choices[ItemDifficulty.INTRICATE]
     output = render_item_page(
-        item("a", status, difficulty=ItemDifficulty.INTRICATE),
-        model_scale_setting=ModelScaleSetting(scale=scale),
+        item("a", status, difficulty=ItemDifficulty.INTRICATE), model_scale=scale
     )
     assert (
         f'<span class="model-picker" data-model="{choice.model}" '
@@ -444,17 +453,17 @@ def test_render_preselects_the_choice_of_the_owners_scale_on_the_action_button(
     assert output.count(' class="model-picker-option-selected"') == 1
 
 
-def test_render_preselects_the_owners_own_table_over_every_scale(
-    own_setting: ModelScaleSetting,
+def test_render_preselects_the_owners_own_scale_over_every_shipped_one(
+    own_scale: OwnScale,
 ):
     """
     With a table of their own the picker holds its choice and offers it as one more
     option, the only one selected.
     """
-    choice = own_setting.choices_in_force[ItemDifficulty.INTRICATE]
+    choice = own_scale.choices[ItemDifficulty.INTRICATE]
     output = render_item_page(
         item("a", ItemStatus.NOT_STARTED, difficulty=ItemDifficulty.INTRICATE),
-        model_scale_setting=own_setting,
+        model_scale=own_scale,
     )
     assert (
         f'<span class="model-picker" data-model="{choice.model}" '
@@ -463,7 +472,7 @@ def test_render_preselects_the_owners_own_table_over_every_scale(
     assert (
         f'data-model="{choice.model}" data-effort="{choice.effort}" '
         'onclick="planPageSelectModel(event, this)" '
-        'class="model-picker-option-selected">Yours: '
+        f'class="model-picker-option-selected" tabindex="0">{own_scale.label}: '
     ) in output
     assert output.count(' class="model-picker-option-selected"') == 1
 

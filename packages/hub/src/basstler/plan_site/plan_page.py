@@ -14,7 +14,7 @@ from basstler.github.repository import GitHubAddress, Repository
 from basstler.plan_site.locations import SiteTemplate
 from basstler.plan.dependencies import DependencyResolver, PlanDirectory
 from basstler.plan.model import ItemStatus
-from basstler.plan.model_scale import ModelScale, ModelScaleSetting
+from basstler.plan.model_scale import ModelChoiceScale, ModelScale
 from basstler.plan.repository_rules import RepositoryRules
 from basstler.plan.structure import Item, Plan
 from basstler.plan_site.published_plan_pages import HasPublishedPlanPages
@@ -102,10 +102,10 @@ class PlanPage(HasPublishedPlanPages, HasSiteAssets, TemplatePage):
     The rules every plan of the repository follows.
     """
 
-    model_scale_setting: ModelScaleSetting = ModelScaleSetting()
+    model_scale: ModelChoiceScale = ModelScale.STANDARD
     """
-    The scale or table of the person building the site, whose choice each action
-    button's picker preselects.
+    The scale of the person building the site, whose choice each action button's picker
+    preselects.
     """
 
     header: PlanPageHeader = field(default_factory=PlanPageHeader)
@@ -182,7 +182,7 @@ class PlanPage(HasPublishedPlanPages, HasSiteAssets, TemplatePage):
             waves=self._wave_sections(),
             cards_by_identifier=cards_by_identifier,
             model_scales=list(ModelScale),
-            model_scale_setting=self.model_scale_setting,
+            owner_model_scale=self.model_scale,
             handover_button=handover_button,
             item_records=item_records,
             item_records_url=self.item_records_url,

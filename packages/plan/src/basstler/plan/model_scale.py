@@ -10,12 +10,13 @@ from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 from types import MappingProxyType
-from typing import Any, Self
+from typing import Annotated, Any, Literal, Self
 
 import pydantic
 from krrood.patterns.called_positionally import called_positionally
-from pydantic import ConfigDict
+from pydantic import ConfigDict, Field
 
+from basstler.json_model import ValidatedJSONModel
 from basstler.locations import ProjectLocation
 from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.exceptions import (
@@ -25,7 +26,6 @@ from basstler.plan.exceptions import (
 )
 from basstler.plan.model_alias import ModelAlias
 from basstler.plan.notes_document import NotesDocument
-from basstler.plan.own_scale import OwnScale
 
 # %% model choices
 
@@ -86,38 +86,44 @@ class ModelChoice:
         """
         return f"{self.model.label} · {self.effort}"
 
-    @staticmethod
-    def describe_table(
-        *, heading: str, choices: Mapping[ItemDifficulty, ModelChoice]
-    ) -> str:
-        """
-        :param heading: What the table is called.
-        :param choices: The choice for each difficulty.
-        :return: The heading, then one line per difficulty with its choice.
-        """
-        return "\n".join(
-            [
-                f"{heading}:",
-                *(
-                    f"  {difficulty}: {choice.label}"
-                    for difficulty, choice in choices.items()
-                ),
-            ]
-        )
-
 
 # %% scales
 
 
-class ModelScale(StrEnum):
+class ModelChoiceScale:
     """
-    A scale of model choices, one per :class:`ItemDifficulty`, by the name a setting picks
-    it by.
+    A scale of model choices, one per :class:`ItemDifficulty`, whose ``str`` is the name a
+    setting picks it by.
     """
 
     choices: Mapping[ItemDifficulty, ModelChoice]
     """
     The choice the scale makes for an item of each difficulty.
+    """
+
+    label: str
+    """
+    What a model picker calls the scale.
+    """
+
+    def describe(self) -> str:
+        """
+        :return: The scale's name, then one line per difficulty with the choice it makes.
+        """
+        return "\n".join(
+            [
+                f"{self}:",
+                *(
+                    f"  {difficulty}: {choice.label}"
+                    for difficulty, choice in self.choices.items()
+                ),
+            ]
+        )
+
+
+class ModelScale(ModelChoiceScale, StrEnum):
+    """
+    The scales basstler ships.
     """
 
     def __new__(cls, name: str, choices: dict[ItemDifficulty, ModelChoice]) -> Self:
@@ -186,60 +192,40 @@ class ModelScale(StrEnum):
         """
         return self.value.capitalize()
 
-    def describe(self) -> str:
-        """
-        :return: The scale's name, then one line per difficulty with the choice it makes.
-        """
-        return ModelChoice.describe_table(heading=str(self), choices=self.choices)
+
+type OwnScaleName = Literal["own"]
+"""
+The name a setting picks a person's own scale by.
+"""
 
 
-# %% the personal setting
-
-
-class ModelScaleSetting(NotesDocument, config=ConfigDict(extra="forbid")):
+class OwnScale(ModelChoiceScale, ValidatedJSONModel):
     """
-    The scale a person's plan items are recommended on, as their notes branch holds it.
+    A scale a person wrote themselves, which holds its table.
     """
 
-    scale: ModelScale | OwnScale = ModelScale.STANDARD
+    name: Annotated[OwnScaleName, Field(alias="scale")] = "own"
     """
-    The scale in force; :attr:`ModelScale.STANDARD` until the person picks another, or
-    :attr:`OwnScale.OWN` to choose by :attr:`choices`.
-    """
-
-    choices: Mapping[ItemDifficulty, ModelChoice] | None = None
-    """
-    The person's own model and effort for every difficulty; given exactly when
-    :attr:`scale` is :attr:`OwnScale.OWN`.
+    The name a setting picks the scale by.
     """
 
-    @called_positionally
-    @pydantic.model_validator(mode="before")
-    @classmethod
-    def refuse_choices_without_value(cls, data: object) -> object:
-        """
-        :param data: The setting as read.
-        :raises ChoicesWithoutValueError: If ``choices`` is written without a table.
-        :return: The same data.
-        """
-        if isinstance(data, dict) and "choices" in data and data["choices"] is None:
-            raise ChoicesWithoutValueError()
-        return data
+    choices: Mapping[ItemDifficulty, ModelChoice] = Field(kw_only=True)
+    """
+    The person's model and effort for every difficulty.
+    """
 
     @called_positionally
     @pydantic.field_validator("choices")
     @classmethod
     def refuse_missing_difficulty(
-        cls, choices: Mapping[ItemDifficulty, ModelChoice] | None
-    ) -> Mapping[ItemDifficulty, ModelChoice] | None:
+        cls, choices: Mapping[ItemDifficulty, ModelChoice]
+    ) -> Mapping[ItemDifficulty, ModelChoice]:
         """
         :param choices: The table as read.
         :raises DifficultyWithoutChoiceError: If a difficulty has no choice, which no
             other choice may stand in for.
         :return: The same table.
         """
-        if choices is None:
-            return None
         missing = tuple(
             difficulty for difficulty in ItemDifficulty if difficulty not in choices
         )
@@ -247,43 +233,79 @@ class ModelScaleSetting(NotesDocument, config=ConfigDict(extra="forbid")):
             raise DifficultyWithoutChoiceError(difficulties=missing)
         return choices
 
-    @pydantic.model_validator(mode="after")
-    def require_choices_exactly_for_an_own_scale(self) -> Self:
+    def __str__(self) -> str:
         """
+        :return: The name a setting picks the scale by.
+        """
+        return self.name
+
+    @property
+    def label(self) -> str:
+        """
+        What tells the scale from the shipped ones, to the person who wrote it.
+        """
+        return "Yours"
+
+
+# %% the personal setting
+
+
+class StoredModelScale(ValidatedJSONModel, config=ConfigDict(extra="forbid")):
+    """
+    The keys a setting's file spells its scale with.
+    """
+
+    scale: ModelScale | OwnScaleName = ModelScale.STANDARD
+    """
+    The name of the scale.
+    """
+
+    choices: Mapping[ItemDifficulty, ModelChoice] | None = None
+    """
+    The table of an :class:`OwnScale`, ``None`` beside the name of a shipped scale.
+    """
+
+
+class ModelScaleSetting(NotesDocument, config=ConfigDict(arbitrary_types_allowed=True)):
+    """
+    The scale a person's plan items are recommended on, as their notes branch holds it.
+    """
+
+    scale: ModelChoiceScale = ModelScale.STANDARD
+    """
+    The scale in force; :attr:`ModelScale.STANDARD` until the person picks another.
+    """
+
+    @called_positionally
+    @pydantic.model_validator(mode="before")
+    @classmethod
+    def read_stored_scale(cls, data: object) -> object:
+        """
+        :param data: The setting as its file holds it, or as the program builds it.
+        :raises ChoicesWithoutValueError: If ``choices`` is written without a table.
         :raises ChoicesNotMatchingScaleError: If ``choices`` is missing from an own
-            scale, or given beside a named one.
-        :return: The same setting.
+            scale, or given beside a shipped one.
+        :return: The setting's field, holding the scale the file spells.
         """
-        if (self.scale is OwnScale.OWN) != (self.choices is not None):
-            raise ChoicesNotMatchingScaleError()
-        return self
+        if not isinstance(data, dict):
+            return data
+        if "choices" in data and data["choices"] is None:
+            raise ChoicesWithoutValueError()
+        stored = StoredModelScale.from_json(data=data)
+        own = OwnScale(choices=data["choices"]) if "choices" in data else None
+        if (stored.scale == OwnScale.name) != (own is not None):
+            raise ChoicesNotMatchingScaleError(own_scale_name=OwnScale.name)
+        return {"scale": own or stored.scale}
 
     def to_json(self) -> dict[str, Any]:
         """
         See :meth:`~basstler.json_model.ValidatedJSONModel.to_json`.
 
-        A named scale is written without ``choices``, which a reader refuses as empty.
+        An own scale is written as its name beside its table.
         """
-        return {
-            key: value for key, value in super().to_json().items() if value is not None
-        }
-
-    @property
-    def choices_in_force(self) -> Mapping[ItemDifficulty, ModelChoice]:
-        """
-        The choice for each difficulty: the person's own table, else their scale's.
-        """
-        if self.choices is None:
-            return self.scale.choices
-        return self.choices
-
-    def describe(self) -> str:
-        """
-        :return: The scale or table in force, one line per difficulty with its choice.
-        """
-        return ModelChoice.describe_table(
-            heading=str(self.scale), choices=self.choices_in_force
-        )
+        if isinstance(self.scale, OwnScale):
+            return self.scale.to_json()
+        return super().to_json()
 
     @classmethod
     def personal_file_name(cls, *, login: str) -> str:

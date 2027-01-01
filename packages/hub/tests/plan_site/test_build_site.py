@@ -876,36 +876,25 @@ def test_a_site_is_built_with_the_scale_of_the_person_building_it(
     """
     site = site_built_as(pull_request_source, dataset_notes, builder_login)
 
-    assert site.model_scale_setting.scale == expected
+    assert site.model_scale == expected
 
 
-def test_a_site_is_built_with_the_table_of_the_person_building_it(
+def test_a_site_is_built_with_the_own_scale_of_the_person_building_it(
     pull_request_source, dataset_notes
 ):
     """
-    A builder who wrote their own table is recommended on it, not on a named scale.
+    A builder who wrote their own table is recommended on it, not on a shipped scale.
     """
     site = site_built_as(pull_request_source, dataset_notes, "a-table-builder")
 
     assert (
-        site.model_scale_setting.choices
+        site.model_scale
         == ModelScaleSetting.from_file(
             path=DatasetLocation.SITE_PLANS.value
             / ProjectLocation.PERSONAL_MODEL_SCALES.name
             / ModelScaleSetting.personal_file_name(login="a-table-builder")
-        ).choices
+        ).scale
     )
-
-
-def test_a_site_is_built_without_a_table_for_a_builder_who_picked_a_scale(
-    pull_request_source, dataset_notes
-):
-    """
-    A named scale leaves no table of the builder's own.
-    """
-    site = site_built_as(pull_request_source, dataset_notes, "a-standard-builder")
-
-    assert site.model_scale_setting.choices is None
 
 
 @pytest.mark.parametrize(
@@ -949,8 +938,6 @@ def test_a_site_is_built_with_the_standard_scale_when_nobody_picked_one(
     )
 
     assert (
-        site_built_as(
-            pull_request_source, notes, builder_login
-        ).model_scale_setting.scale
+        site_built_as(pull_request_source, notes, builder_login).model_scale
         == ModelScale.STANDARD
     )

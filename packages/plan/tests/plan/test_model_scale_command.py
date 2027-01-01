@@ -376,4 +376,4 @@ def test_the_picked_table_is_shown_difficulty_by_difficulty(
 
     show_scale()
 
-    assert capsys.readouterr().out.strip() == own_setting.describe()
+    assert capsys.readouterr().out.strip() == own_setting.scale.describe()

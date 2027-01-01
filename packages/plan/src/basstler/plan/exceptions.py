@@ -11,6 +11,7 @@ from pathlib import Path, PurePath
 from typing import TYPE_CHECKING, Any
 
 from krrood.exceptions import DataclassException
+from krrood.patterns.mixin import Mixin
 from krrood.patterns.specificity_ranking import SpecificityRule
 
 from basstler.class_property import classproperty
@@ -24,7 +25,6 @@ from basstler.plan.model import (
     ManifestKey,
     PlanDocument,
 )
-from basstler.plan.own_scale import OwnScale
 
 if TYPE_CHECKING:
     from basstler.plan.merge import PlanPart
@@ -1462,6 +1462,18 @@ class PlanStillNamedError(DataclassException, ValueError):
 
 
 @dataclass(kw_only=True)
+class HasOwnScaleName(Mixin):
+    """
+    Adds the name a setting picks a person's own scale by.
+    """
+
+    own_scale_name: str
+    """
+    The value of ``scale`` that stands beside a table.
+    """
+
+
+@dataclass(kw_only=True)
 class ChoicesWithoutValueError(DataclassException, ValueError):
     """
     Raised when a scale setting writes ``choices`` without a table.
@@ -1493,21 +1505,21 @@ class DifficultyWithoutChoiceError(DataclassException, ValueError):
 
 
 @dataclass(kw_only=True)
-class ChoicesNotMatchingScaleError(DataclassException, ValueError):
+class ChoicesNotMatchingScaleError(HasOwnScaleName, DataclassException, ValueError):
     """
     Raised when a scale setting gives a table beside a named scale, or picks its own
     scale without giving one.
     """
 
     def error_message(self) -> str:
-        return f"choices must be given exactly when scale is {OwnScale.OWN}"
+        return f"choices must be given exactly when scale is {self.own_scale_name}"
 
     def suggest_correction(self) -> str:
         return ""
 
 
 @dataclass(kw_only=True)
-class ModelScaleTableMissingError(DataclassException, ValueError):
+class ModelScaleTableMissingError(HasOwnScaleName, DataclassException, ValueError):
     """
     Raised when a file given as a person's own model table holds no table.
     """
@@ -1522,6 +1534,6 @@ class ModelScaleTableMissingError(DataclassException, ValueError):
 
     def suggest_correction(self) -> str:
         return (
-            f"Write `scale: {OwnScale.OWN}` and, under `choices:`, a `model` and an "
-            "`effort` for every difficulty."
+            f"Write `scale: {self.own_scale_name}` and, under `choices:`, a `model` "
+            "and an `effort` for every difficulty."
         )

@@ -18,8 +18,8 @@ from basstler.plan.model_scale import (
     ModelChoice,
     ModelScale,
     ModelScaleSetting,
+    OwnScale,
 )
-from basstler.plan.own_scale import OwnScale
 from basstler.text_file import TextFile
 
 # %% scales
@@ -274,16 +274,7 @@ def test_a_setting_reads_the_table_a_person_wrote(own_table):
         text=TextFile(path=ModelScaleTableFile.OWN).read()
     )
 
-    assert setting.choices == own_table
-
-
-def test_an_own_scale_chooses_by_its_table(own_table):
-    """
-    With ``scale: own`` the choices in force are the table's.
-    """
-    setting = ModelScaleSetting(scale=OwnScale.OWN, choices=own_table)
-
-    assert setting.choices_in_force == own_table
+    assert setting.scale == OwnScale(choices=own_table)
 
 
 @pytest.mark.parametrize("scale", list(ModelScale))
@@ -292,7 +283,9 @@ def test_a_table_beside_a_named_scale_is_refused(scale: ModelScale, own_table):
     A file cannot name a scale and carry a table, so no reader has to pick one.
     """
     with pytest.raises(pydantic.ValidationError, match="choices"):
-        ModelScaleSetting(scale=scale, choices=own_table)
+        ModelScaleSetting.from_json(
+            data=OwnScale(choices=own_table).to_json() | {"scale": scale.value}
+        )
 
 
 def test_an_own_scale_without_a_table_is_refused():
@@ -303,19 +296,11 @@ def test_an_own_scale_without_a_table_is_refused():
         ModelScaleSetting.from_yaml(text="scale: own\n")
 
 
-@pytest.mark.parametrize("scale", list(ModelScale))
-def test_without_a_table_the_choices_in_force_are_the_scales(scale: ModelScale):
-    """
-    ``scale: standard | max`` works as it always did.
-    """
-    assert ModelScaleSetting(scale=scale).choices_in_force == scale.choices
-
-
 def test_a_setting_reads_back_the_table_it_renders(own_table):
     """
     The file a table setting writes is one it reads.
     """
-    setting = ModelScaleSetting(scale=OwnScale.OWN, choices=own_table)
+    setting = ModelScaleSetting(scale=OwnScale(choices=own_table))
 
     assert ModelScaleSetting.from_yaml(text=setting.render()) == setting
 
@@ -332,7 +317,7 @@ def test_a_table_missing_a_difficulty_is_refused(missing: ItemDifficulty, own_ta
     }
 
     with pytest.raises(pydantic.ValidationError, match=missing.value):
-        ModelScaleSetting(scale=OwnScale.OWN, choices=table)
+        OwnScale(choices=table)
 
 
 @pytest.mark.parametrize(
@@ -374,26 +359,19 @@ def test_a_table_that_is_not_a_mapping_is_refused():
         ModelScaleSetting.from_yaml(text="choices: [sonnet, opus]")
 
 
-def test_a_setting_with_a_table_describes_it_difficulty_by_difficulty(own_table):
+def test_an_own_scale_describes_itself_by_its_name_and_its_table(own_table):
     """
     What ``basstler model-scale show`` prints for a person's own table.
     """
-    lines = (
-        ModelScaleSetting(scale=OwnScale.OWN, choices=own_table).describe().splitlines()
-    )
+    scale = OwnScale(choices=own_table)
 
-    assert lines[1:] == [
-        f"  {difficulty}: {choice.label}" for difficulty, choice in own_table.items()
+    assert scale.describe().splitlines() == [
+        f"{OwnScale.name}:",
+        *(
+            f"  {difficulty}: {choice.label}"
+            for difficulty, choice in own_table.items()
+        ),
     ]
-
-
-def test_a_setting_without_a_table_describes_its_scale():
-    """
-    ``show`` prints a named scale as it always did.
-    """
-    assert (
-        ModelScaleSetting(scale=ModelScale.MAX).describe() == ModelScale.MAX.describe()
-    )
 
 
 def test_a_plans_directory_gives_a_person_their_own_table(tmp_path: Path, own_table):
@@ -404,10 +382,10 @@ def test_a_plans_directory_gives_a_person_their_own_table(tmp_path: Path, own_ta
     personal.mkdir()
     TextFile(
         path=personal / ModelScaleSetting.personal_file_name(login=BUILDER_LOGIN)
-    ).write(text=ModelScaleSetting(scale=OwnScale.OWN, choices=own_table).render())
+    ).write(text=ModelScaleSetting(scale=OwnScale(choices=own_table)).render())
 
     setting = ModelScaleSetting.from_plans_directory(
         plans_directory=tmp_path, login=BUILDER_LOGIN
     )
 
-    assert setting.choices_in_force == own_table
+    assert setting.scale.choices == own_table
