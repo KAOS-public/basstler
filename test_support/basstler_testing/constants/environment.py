@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from enum import IntEnum, StrEnum
 
+from basstler.class_property import classproperty
 from basstler.environment import EnvironmentVariable
 from basstler.locations import ClaudeCodeVariable
 
@@ -53,6 +54,18 @@ class ScrubbedEnvironmentPrefix(StrEnum):
     """
     The committer git would otherwise take from the configuration.
     """
+
+    @classproperty
+    def claude_code_session(cls) -> tuple[ScrubbedEnvironmentPrefix, ...]:
+        """
+        Those of the variables naming what the running Claude Code session works on.
+        """
+        return (
+            cls.PERSONAL_NOTES,
+            cls.PROJECT_DIRECTORY,
+            cls.ENVIRONMENT_FILE,
+            cls.CLOUD_SESSION,
+        )
 
 
 class ConfigurationVariable(StrEnum):
@@ -395,6 +408,22 @@ class RecordingPythonStubVariable(StrEnum):
     """
 
 
+class RecordingUvStubVariable(StrEnum):
+    """
+    The variables ``dataset/stubs/recording_uv.sh`` reads.
+    """
+
+    CALL_LOG = "STUB_UV_CALL_LOG"
+    """
+    The file every argument the stub is given is recorded in, one per line.
+    """
+
+    PYTHON = "STUB_UV_PYTHON"
+    """
+    The interpreter a sync puts into the project environment.
+    """
+
+
 class ReviewTriageScriptVariable(StrEnum):
     """
     The variables ``scripts/review-triage.sh`` reads.
@@ -408,6 +437,16 @@ class ReviewTriageScriptVariable(StrEnum):
     REFERENCE = "BASSTLER_REF"
     """
     The basstler branch, tag or commit the script runs.
+    """
+
+    SOURCE_REPOSITORY = "BASSTLER_REPOSITORY"
+    """
+    The repository the script installs basstler from.
+    """
+
+    GIT_PROTOCOL = "BASSTLER_GIT_PROTOCOL"
+    """
+    How git reaches the repository, ``ssh`` or ``https``.
     """
 
 

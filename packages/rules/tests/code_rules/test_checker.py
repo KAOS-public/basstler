@@ -5,23 +5,27 @@ kind each reads and the code a staged change touches.
 
 from __future__ import annotations
 
+import ast
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from typing import override
 
+import libcst
 import pytest
 
 from basstler.class_property import classproperty
+from basstler.code_modification import patterns, positions
 from basstler.code_rules import rules
+from basstler.code_rules.bash_by_name import BashByNameChecker
 from basstler.code_rules.checker import (
     CheckedFile,
-    CodeRuleChecker,
     CheckerSuite,
+    CodeRuleChecker,
     CodeRuleViolation,
+    LinesChangedSince,
     StagedLines,
 )
-from basstler.code_rules.bash_by_name import BashByNameChecker
 from basstler.code_rules.file_uri import FileUriChecker
 from basstler.code_rules.github_command_line_post import GitHubCommandLinePostChecker
 from basstler.code_rules.home_variable import HomeVariableChecker
@@ -30,12 +34,16 @@ from basstler.code_rules.pattern_examples import PatternExampleChecker
 from basstler.code_rules.prose_length import ProseLengthChecker
 from basstler.code_rules.rule_module import RuleModule
 from basstler.code_rules.tree_removal import DirectoryTreeRemovalChecker
-from basstler.git.commands import GitCommandRunner
+from basstler.git.commands import GitCommandFailed, GitCommandRunner
+from basstler.git.revision import UnresolvedRevision
+from basstler.git_configuration import GitConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.python_source_file import PythonSourceFile
 from basstler.text_file import TextFile
-
 from basstler_testing.constants.paths import (
     DatasetLocation,
+    DocstringSnippet,
     DownstreamRequirementSnippet,
     HiddenViolationSnippet,
     OneViolationSnippet,
@@ -70,10 +78,10 @@ def test_only_code_the_staged_change_touches_is_reported(repository):
         source.write(
             f"\n{ProseSnippet.OVERLONG_ATTRIBUTE_DOCSTRING.read_text(encoding='utf-8')}"
         )
-    GitCommandRunner(working_directory=repository).run("add", "module.py")
+    GitCommandRunner(working_directory=repository).run(GitSubcommand.ADD, "module.py")
     checker_suite = CheckerSuite(
         checkers=(ProseLengthChecker(),),
-        staged=StagedLines(git=GitCommandRunner(working_directory=repository)),
+        changed_lines=StagedLines(git=GitCommandRunner(working_directory=repository)),
     )
 
     violations = checker_suite.violations(paths=[path])
@@ -86,9 +94,9 @@ def test_only_code_the_staged_change_touches_is_reported(repository):
 @pytest.mark.parametrize(
     ("setting", "value"),
     [
-        ("diff.noprefix", "true"),
-        ("diff.mnemonicPrefix", "true"),
-        ("diff.external", "true"),
+        (GitConfigurationKey.DIFF_NO_PREFIX, "true"),
+        (GitConfigurationKey.DIFF_MNEMONIC_PREFIX, "true"),
+        (GitConfigurationKey.DIFF_EXTERNAL, "true"),
     ],
 )
 def test_the_staged_change_is_read_however_git_shows_a_diff(
@@ -102,7 +110,7 @@ def test_the_staged_change_is_read_however_git_shows_a_diff(
         directory=tmp_path
     )
     git = GitCommandRunner(working_directory=tmp_path)
-    git.run("config", setting, value)
+    git.run(GitSubcommand.CONFIGURATION, setting, value)
 
     assert StagedLines(git=git).files == [path.resolve()]
 
@@ -114,14 +122,17 @@ def test_the_lines_of_a_file_whose_name_is_not_ascii_are_its_own(repository):
     path = repository / "überblick.py"
     TextFile(path=path).write(text="first = 1\nsecond = 2\n")
     git = GitCommandRunner(working_directory=repository)
-    git.run("add", path.name)
+    git.run(GitSubcommand.ADD, path.name)
 
     assert StagedLines(git=git).lines_by_file == {path.resolve(): {1, 2}}
 
 
 @pytest.mark.parametrize(
     ("setting", "value"),
-    [("diff.interHunkContext", "5"), ("diff.shortened.textconv", "head -n 1")],
+    [
+        (GitConfigurationKey.DIFF_CONTEXT_BETWEEN_HUNKS, "5"),
+        ("diff.shortened.textconv", "head -n 1"),
+    ],
 )
 def test_only_the_changed_lines_are_read_however_git_shows_a_diff(
     repository: Path, setting: str, value: str
@@ -134,11 +145,16 @@ def test_only_the_changed_lines_are_read_however_git_shows_a_diff(
     path = repository / "counted.py"
     git = GitCommandRunner(working_directory=repository)
     TextFile(path=path).write(text="first = 1\nsecond = 2\nthird = 3\n")
-    git.run("add", path.name)
-    git.run("commit", "--quiet", "--message", "Add the counted module")
+    git.run(GitSubcommand.ADD, path.name)
+    git.run(
+        GitSubcommand.COMMIT,
+        GitOption.QUIET,
+        GitOption.MESSAGE,
+        "Add the counted module",
+    )
     TextFile(path=path).write(text="first = 10\nsecond = 2\nthird = 30\n")
-    git.run("add", path.name)
-    git.run("config", setting, value)
+    git.run(GitSubcommand.ADD, path.name)
+    git.run(GitSubcommand.CONFIGURATION, setting, value)
 
     assert StagedLines(git=git).lines_by_file == {path.resolve(): {1, 3}}
 
@@ -147,15 +163,88 @@ def test_code_a_staged_move_carries_over_unchanged_is_not_reported(repository):
     """
     Moving the module keeps its committed overlong docstring out of the check.
     """
-    GitCommandRunner(working_directory=repository).run("mv", "module.py", "moved.py")
+    GitCommandRunner(working_directory=repository).run(
+        GitSubcommand.MOVE, "module.py", "moved.py"
+    )
     checker_suite = CheckerSuite(
         checkers=(ProseLengthChecker(),),
-        staged=StagedLines(git=GitCommandRunner(working_directory=repository)),
+        changed_lines=StagedLines(git=GitCommandRunner(working_directory=repository)),
     )
 
     violations = checker_suite.violations(paths=[repository / "moved.py"])
 
     assert violations == []
+
+
+# %% the change since a revision
+
+
+def test_only_code_changed_since_the_revision_is_reported(repository):
+    """
+    Code appended without staging it is compared with the revision, and so reported.
+    """
+    path = repository / "module.py"
+    committed_lines = len(TextFile(path=path).read().splitlines())
+    with path.open("a", encoding="utf-8") as source:
+        source.write(
+            f"\n{TextFile(path=ProseSnippet.OVERLONG_ATTRIBUTE_DOCSTRING).read()}"
+        )
+    checker_suite = CheckerSuite(
+        checkers=(ProseLengthChecker(),),
+        changed_lines=LinesChangedSince(
+            git=GitCommandRunner(working_directory=repository),
+            revision=UnresolvedRevision.head,
+        ),
+    )
+
+    violations = checker_suite.violations(paths=[path])
+
+    assert [violation.first_line > committed_lines for violation in violations] == [
+        True
+    ]
+
+
+def test_the_files_changed_since_a_revision_are_those_modified_or_added(repository):
+    """
+    Deleted and untracked files are left out.
+    """
+    git = GitCommandRunner(working_directory=repository)
+    deleted, added, untracked = (
+        repository / name for name in ("deleted.py", "added.py", "untracked.py")
+    )
+    TextFile(path=deleted).write(text="first = 1\n")
+    git.run(GitSubcommand.ADD, deleted.name)
+    git.run(
+        GitSubcommand.COMMIT,
+        GitOption.QUIET,
+        GitOption.MESSAGE,
+        "Add a module to delete",
+    )
+    deleted.unlink()
+    with (repository / "module.py").open("a", encoding="utf-8") as source:
+        source.write("\n")
+    TextFile(path=added).write(text="second = 2\n")
+    git.run(GitSubcommand.ADD, added.name)
+    TextFile(path=untracked).write(text="third = 3\n")
+
+    assert sorted(
+        LinesChangedSince(git=git, revision=UnresolvedRevision.head).files
+    ) == [
+        added.resolve(),
+        (repository / "module.py").resolve(),
+    ]
+
+
+def test_comparing_with_an_unknown_revision_is_an_error(repository):
+    """
+    The check never passes for want of a change it could not read.
+    """
+    git = GitCommandRunner(working_directory=repository)
+
+    with pytest.raises(GitCommandFailed):
+        LinesChangedSince(
+            git=git, revision=UnresolvedRevision(expression="no-such-revision")
+        ).files
 
 
 # %% the kind of file each checker reads
@@ -296,3 +385,90 @@ def test_a_text_split_over_strings_or_escaped_is_found(
 
     assert not checker.holds_required_text(written=source)
     assert len(list(checker.violations(path=snippet))) == 1
+
+
+# %% how often a file is parsed
+
+
+@pytest.fixture
+def checked_files() -> list[Path]:
+    """
+    :return: Two modules of this package; whatever earlier tests parsed, checking the
+        first leaves the last to be parsed anew.
+    """
+    return [Path(positions.__file__), Path(patterns.__file__)]
+
+
+def test_every_checker_shares_one_concrete_tree_of_a_file(checked_files, monkeypatch):
+    """
+    Checking a file by every rule parses its concrete syntax tree once.
+    """
+    parsed_sources = []
+    parse_module = libcst.parse_module
+
+    def record_parse(source: str) -> libcst.Module:
+        """
+        Parse *source* and remember it.
+        """
+        parsed_sources.append(source)
+        return parse_module(source)
+
+    last_source = TextFile(path=checked_files[-1]).read()
+    assert parsed_sources.count(last_source) == 0
+
+    with monkeypatch.context() as patched:
+        patched.setattr(libcst, "parse_module", record_parse)
+        CheckerSuite(checkers=RuleModule(module=rules).checkers).violations(
+            paths=checked_files
+        )
+
+    assert parsed_sources.count(last_source) == 1
+
+
+def test_every_checker_shares_one_abstract_tree_of_a_file(checked_files, monkeypatch):
+    """
+    Checking a file by every rule parses the syntax tree Python compiles it from once.
+    """
+    parsed_files = []
+    parse = ast.parse
+
+    def record_parse(source: str | bytes, filename: str = "", **options) -> ast.AST:
+        """
+        Parse *source* and remember the file it is from.
+        """
+        parsed_files.append(filename)
+        return parse(source, filename, **options)
+
+    last_file = checked_files[-1].as_posix()
+    assert parsed_files.count(last_file) == 0
+
+    with monkeypatch.context() as patched:
+        patched.setattr(ast, "parse", record_parse)
+        CheckerSuite(checkers=RuleModule(module=rules).checkers).violations(
+            paths=checked_files
+        )
+
+    assert parsed_files.count(last_file) == 1
+
+
+@pytest.mark.parametrize(
+    ("checker", "broken"),
+    [
+        (ProseLengthChecker(), ProseSnippet.OVERLONG_MODULE_DOCSTRING),
+        (FileUriChecker(), OneViolationSnippet.FILE_URI),
+        (FileUriChecker(), HiddenViolationSnippet.FILE_URI),
+    ],
+)
+def test_a_file_changed_after_a_check_is_checked_as_it_is_now(
+    checker: CodeRuleChecker, broken: Path, tmp_path
+):
+    """
+    A violation written into a file since it was last checked is found.
+    """
+    checked_file = TextFile(path=tmp_path / "checked.py")
+    checked_file.write(text=TextFile(path=DocstringSnippet.DOCUMENTED_MODULE).read())
+    assert list(checker.violations(path=checked_file.path)) == []
+
+    checked_file.write(text=TextFile(path=broken).read())
+
+    assert len(list(checker.violations(path=checked_file.path))) == 1

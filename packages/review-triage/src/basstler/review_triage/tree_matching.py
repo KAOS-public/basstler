@@ -13,13 +13,70 @@ from krrood.patterns.interface import Interface
 from krrood.patterns.specificity_ranking import SpecificityRule
 
 from basstler.class_property import classproperty
-from basstler.review_triage.call_scope import CallScope
+from basstler.review_triage.call_scope import BaseFileContext, CallScope
+from basstler.review_triage.call_targets import BaseCommitReach, CallTarget
 from basstler.review_triage.comparison import ChangeKind, ReviewReason
-from basstler.review_triage.definitions import DefinitionIndex
+from basstler.review_triage.definitions import FunctionDefinition
+from basstler.review_triage.member_renames import MemberRenamer
 from basstler.review_triage.name_scopes import NameScope
-from basstler.review_triage.python_source import NameBindings, PythonSource
+from basstler.review_triage.python_source import NameBindings
 from basstler.review_triage.renames import RenameMap
 from basstler.review_triage.signatures import SignatureReader
+
+# %% what a finding is proved against
+
+
+@dataclass(frozen=True, kw_only=True)
+class ProofEvidence:
+    """
+    The definitions of both commits a pull request compares, and its renames.
+    """
+
+    base_signatures: SignatureReader
+    """
+    Reads the base commit's signatures.
+    """
+
+    head_signatures: SignatureReader
+    """
+    Reads the head commit's signatures.
+    """
+
+    renames: RenameMap
+    """
+    The renames the pull request makes throughout.
+    """
+
+    member_renamer: MemberRenamer | None = None
+    """
+    Renames the occurrences in the base commit proven to refer to a renamed member;
+    ``None`` when the pull request renames none.
+    """
+
+    def base_reach_of(self, *, target: CallTarget) -> BaseCommitReach:
+        """
+        :param target: What a call reaches its callee through, in the head commit's
+            names.
+        :return: What it may reach in the base commit.
+        """
+        return BaseCommitReach.from_target(
+            target=target, reader=self.base_signatures, renames=self.renames
+        )
+
+    def renamed_definition(
+        self, *, definition: FunctionDefinition
+    ) -> FunctionDefinition:
+        """
+        :param definition: A function or method of the base commit.
+        :return: :meth:`MemberRenamer.renamed_definition` of it, itself when the pull
+            request renames no member.
+        """
+        if self.member_renamer is None:
+            return definition
+        return self.member_renamer.renamed_definition(
+            definition=definition, definitions=self.base_signatures.definitions
+        )
+
 
 # %% findings
 
@@ -38,12 +95,9 @@ class Finding(Interface):
         """
 
     @abstractmethod
-    def unproven_reason(
-        self, *, reader: SignatureReader, renames: RenameMap
-    ) -> ReviewReason | None:
+    def unproven_reason(self, *, evidence: ProofEvidence) -> ReviewReason | None:
         """
-        :param reader: Reads the base commit's signatures.
-        :param renames: The renames the pull request makes throughout.
+        :param evidence: What both commits define.
         :return: Why the difference may change what the code does, ``None`` when it
             cannot.
         """
@@ -117,15 +171,16 @@ class ListItems(EqualValues):
         """
         Item by item, unlike :meth:`EqualValues.matches`.
         """
-        return (
-            isinstance(base, list)
-            and isinstance(head, list)
-            and len(base) == len(head)
-            and all(
-                matcher.matches(base=base_item, head=head_item)
-                for base_item, head_item in zip(base, head, strict=True)
-            )
-        )
+        if not isinstance(base, list) or not isinstance(head, list):
+            return False
+        if not all(
+            matcher.matches(base=base_item, head=head_item)
+            for base_item, head_item in zip(base, head, strict=False)
+        ):
+            return False
+        if len(base) < len(head):
+            matcher.record_mismatch(head=head[len(base)])
+        return len(base) == len(head)
 
 
 class NodeFields(EqualValues):
@@ -246,6 +301,11 @@ class TreeMatcher:
     Every allowed difference found so far.
     """
 
+    mismatched_lines: list[int] = field(default_factory=list)
+    """
+    The head lines where the trees were found not to match, innermost code first.
+    """
+
     enclosing_classes: list[str] = field(default_factory=list)
     """
     The names of the classes whose bodies are being compared, innermost last.
@@ -262,19 +322,9 @@ class TreeMatcher:
     The scopes whose code is being compared, the module's first and the innermost last.
     """
 
-    imports: NameScope = field(default_factory=NameScope)
+    base_file_context: BaseFileContext = field(default_factory=BaseFileContext)
     """
-    The names the imports of the base version bind, wherever they are.
-    """
-
-    file_definitions: DefinitionIndex = field(default_factory=DefinitionIndex)
-    """
-    The definitions of the base version of the file being compared.
-    """
-
-    module: PythonSource | None = None
-    """
-    The base version of the file being compared, ``None`` when unknown.
+    What the base version of the file being compared tells.
     """
 
     comparison_by_type: dict[type, type[ValueComparison]] = field(default_factory=dict)
@@ -304,9 +354,7 @@ class TreeMatcher:
             ),
             parameter_types=self.parameter_types[-1] if self.parameter_types else {},
             name_scopes=tuple(self.name_scopes),
-            imports=self.imports,
-            file_definitions=self.file_definitions,
-            module=self.module,
+            base_file_context=self.base_file_context,
         )
 
     def matches(self, *, base: object, head: object) -> bool:
@@ -315,19 +363,24 @@ class TreeMatcher:
         :param head: What is at the same place in the head tree.
         :return: Whether the two are equal but for differences the rules allow.
         """
-        return self.comparison(value_type=type(base)).matches(
+        matched = self.comparison(value_type=type(base)).matches(
             base=base, head=head, matcher=self
         )
+        if not matched:
+            self.record_mismatch(head=head)
+        return matched
 
     def attempt(self, *, base: object, head: object) -> bool:
         """
-        :meth:`matches`, keeping the findings it records only when the two match, so
-        that a caller may try another way of matching them.
+        :meth:`matches`, keeping the findings and mismatches it records only when the
+        two match, so that a caller may try another way of matching them.
         """
         recorded = len(self.findings)
+        mismatched = len(self.mismatched_lines)
         if self.matches(base=base, head=head):
             return True
         del self.findings[recorded:]
+        del self.mismatched_lines[mismatched:]
         return False
 
     def record(self, *, finding: Finding) -> None:
@@ -335,3 +388,11 @@ class TreeMatcher:
         :param finding: An allowed difference just found.
         """
         self.findings.append(finding)
+
+    def record_mismatch(self, *, head: object) -> None:
+        """
+        :param head: What the head tree holds where the trees do not match; only a
+            statement or an expression says a line.
+        """
+        if isinstance(head, (ast.stmt, ast.expr)):
+            self.mismatched_lines.append(head.lineno)

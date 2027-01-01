@@ -45,7 +45,10 @@ class ProgramCall:
         :param description: What the command line does, as ``--help`` says it.
         :return: The call those arguments name.
         """
-        parser = argparse.ArgumentParser(description=description)
+        parser = argparse.ArgumentParser(
+            description=description,
+            formatter_class=argparse.RawDescriptionHelpFormatter,
+        )
         parser.add_argument(
             "words",
             nargs=argparse.REMAINDER,

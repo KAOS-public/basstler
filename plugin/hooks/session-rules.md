@@ -17,6 +17,19 @@ When the permission system or its classifier denies a command or tool call a ski
 - Decide a pull request's conflicts with `basstler.sh stack merge-probe`, never from GitHub's `mergeable_state`.
 - Record an item as green, approved or free of conflicts only once this run read it so, naming the commit it was read at.
 
+## A session that starts other sessions checks where they stand
+
+- Judge a session by its `status_bucket`, never by its status alone: an idle session may still be working, or its last turn may have failed.
+- Read its events before you call it done, when it failed, and when it has been working for over an hour without a change.
+- A session whose turn ended with a question, or that waits for its own agents or a pull request's checks, is not done.
+
+## An answer you acted on is marked
+
+When the user answers on a list this session made, such as a page of questions:
+
+- Once you acted on an answer, write beside it which option you acted on, and when. Never write into a list or document this session did not make: keep the mark in the session's own notes.
+- After every summary of the conversation, list the answers again, and act on each that has no mark or was changed after it.
+
 ## The plan site's repository is attached in a cloud session
 
 A plan save starts the plan site's build itself, with this session's credential (`basstler.plan_site.build_start`). In a cloud session that works only once the site repository is attached:
@@ -48,6 +61,15 @@ When the notes live in another repository than the checkout's, a cloud session r
 - Save what you changed before you change branch or remove a worktree.
 - For a branch in a git worktree of its own, do all of this from inside that worktree: it gets a `CLAUDE.local.md` of its own. In every command, change into it and run `export CLAUDE_PROJECT_DIR="$(git rev-parse --show-toplevel)"` before the script, which otherwise may work on the project's root and its branch. Never save progress from another file with `--source`: a later save of the section would replace it.
 - Never write it into a file tracked on the pull request's branch: it lives on the personal-notes branch and is never merged.
+
+## An orchestrator's work can be continued by another session
+
+A session that starts, steers or lands the work of other sessions, or runs a plan, is an orchestrator. Another session, perhaps on another account, must be able to go on where it stops, and can read neither its conversation nor its files:
+
+- Its plan is a persistent plan (`/plan-create`, `"${BASSTLER_PLUGIN_ROOT}/hooks/save-plan.sh"`), and its progress is the status and notes of the plan's items and each branch's PR progress. Save them whenever an item starts, ends or is blocked, when the user decides or answers something (in their words, with the date), and before ending a turn that changed any of it.
+- Write down what the next session needs: each branch with the commit that was tested and its result, the next step, the sessions at work with what each was asked, and the questions still open.
+- Commit and push unfinished code to its own branch, and say that it is unfinished. What is only in a session's container is not saved.
+- Never save a secret, and never write anything of a private repository into a public one.
 
 ## An approved plan that spans several pull requests becomes a persistent plan, and the session stops there
 

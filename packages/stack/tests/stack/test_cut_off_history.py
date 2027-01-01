@@ -10,6 +10,13 @@ from pathlib import Path
 
 import pytest
 
+from basstler.git_option import GitOption
+from basstler.git_reference import ReferenceNamespace, SymbolicReference
+from basstler.git_subcommand import (
+    GitSubcommand,
+    RemoteAction,
+    RemoteSubcommand,
+)
 from basstler.maintenance.commands import PushCommand
 from basstler.stack.checkout import CurrentCheckout, LandedBranches
 from basstler.stack.commit_move import (
@@ -63,7 +70,9 @@ def cut_off_history(
     :param branch: The branch.
     :param depth: How many commits of it are kept.
     """
-    checkout.run_git("fetch", "--quiet", f"--depth={depth}", remote, branch)
+    checkout.run_git(
+        RemoteSubcommand.FETCH, GitOption.QUIET, f"--depth={depth}", remote, branch
+    )
 
 
 def land_the_parent(checkout: ForkCheckout) -> None:
@@ -72,9 +81,16 @@ def land_the_parent(checkout: ForkCheckout) -> None:
 
     :param checkout: The scratch fork.
     """
-    checkout.run_git("checkout", "--quiet", "--detach", StackBranch.PARENT)
+    checkout.run_git(
+        GitSubcommand.CHECKOUT, GitOption.QUIET, GitOption.DETACH, StackBranch.PARENT
+    )
     checkout.commit(name=FixtureFile.ON_THE_BASE, content="a later commit\n")
-    checkout.run_git("push", "--quiet", RemoteName.UPSTREAM, f"HEAD:{UPSTREAM_BASE}")
+    checkout.run_git(
+        RemoteSubcommand.PUSH,
+        GitOption.QUIET,
+        RemoteName.UPSTREAM,
+        f"{SymbolicReference.HEAD}:{UPSTREAM_BASE}",
+    )
 
 
 def merge_the_child_beneath_the_parent(checkout: ForkCheckout) -> None:
@@ -85,12 +101,23 @@ def merge_the_child_beneath_the_parent(checkout: ForkCheckout) -> None:
 
     :param checkout: The scratch fork.
     """
-    checkout.run_git("checkout", "--quiet", "--detach", StackBranch.CHILD)
-    later = checkout.commit(name=FixtureFile.ON_THE_BASE, content="a later commit\n")
-    checkout.run_git("checkout", "--quiet", StackBranch.PARENT)
-    checkout.run_git("merge", "--quiet", "--no-ff", "--no-edit", later)
     checkout.run_git(
-        "push", "--quiet", RemoteName.ORIGIN, f"HEAD:refs/heads/{StackBranch.FEATURE}"
+        GitSubcommand.CHECKOUT, GitOption.QUIET, GitOption.DETACH, StackBranch.CHILD
+    )
+    later = checkout.commit(name=FixtureFile.ON_THE_BASE, content="a later commit\n")
+    checkout.run_git(GitSubcommand.CHECKOUT, GitOption.QUIET, StackBranch.PARENT)
+    checkout.run_git(
+        GitSubcommand.MERGE,
+        GitOption.QUIET,
+        GitOption.NO_FAST_FORWARD,
+        GitOption.NO_EDIT,
+        str(later),
+    )
+    checkout.run_git(
+        RemoteSubcommand.PUSH,
+        GitOption.QUIET,
+        RemoteName.ORIGIN,
+        f"{SymbolicReference.HEAD}:{ReferenceNamespace.BRANCHES}/{StackBranch.FEATURE}",
     )
     cut_off_history(
         checkout, remote=RemoteName.ORIGIN, branch=StackBranch.FEATURE, depth=2
@@ -152,16 +179,19 @@ def test_refreshing_fails_when_the_fork_lacks_the_history_too(
     """
     shallow_fork = tmp_path / "shallow-fork.git"
     fork_with_a_stack.run_git(
-        "clone",
-        "--quiet",
-        "--bare",
-        "--depth=1",
+        RemoteSubcommand.CLONE,
+        GitOption.QUIET,
+        GitOption.BARE,
+        GitOption.LATEST_COMMIT_ONLY,
         f"--branch={StackBranch.CHILD}",
         fork_with_a_stack.fork_path.as_uri(),
         shallow_fork.as_posix(),
     )
     fork_with_a_stack.run_git(
-        "remote", "set-url", RemoteName.ORIGIN, shallow_fork.as_uri()
+        GitSubcommand.REMOTE,
+        RemoteAction.SET_URL,
+        RemoteName.ORIGIN,
+        shallow_fork.as_uri(),
     )
     cut_off_history(
         fork_with_a_stack, remote=RemoteName.ORIGIN, branch=StackBranch.CHILD
@@ -172,7 +202,7 @@ def test_refreshing_fails_when_the_fork_lacks_the_history_too(
         CurrentCheckout.fetch(configuration=configuration, branches=[StackBranch.CHILD])
 
     assert raised.value.references == (
-        configuration.reference_on_fork(name=StackBranch.CHILD),
+        str(configuration.reference_on_fork(name=StackBranch.CHILD)),
     )
 
 

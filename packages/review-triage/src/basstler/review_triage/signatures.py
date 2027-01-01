@@ -168,13 +168,22 @@ class DecoratorPolicy:
     The names of the decorators known to keep what they decorate callable as written.
     """
 
-    def reads(self, *, definition: Definition) -> bool:
+    def reads(self, *, definition: Definition, definitions: DefinitionIndex) -> bool:
         """
         :param definition: A function, method or class.
-        :return: Whether every decorator it carries keeps its parameters as written.
+        :param definitions: The definitions of the commit *definition* is read from.
+        :return: Whether every decorator it carries keeps its parameters as written: a
+            known one, or one that commit defines as returning what it decorates or a
+            wrapper passing the arguments on.
         """
         return all(
             decorator in self.signature_preserving
+            or (
+                decorator is not None
+                and definitions.decorator_keeps_parameters(
+                    name=decorator, decorated=definition
+                )
+            )
             for decorator in definition.decorators
         )
 
@@ -203,7 +212,9 @@ class SignatureReader:
         :param definition: A function, method or class.
         :return: The signature of calling it, ``None`` when it cannot be read.
         """
-        if not self.decorators.reads(definition=definition):
+        if not self.decorators.reads(
+            definition=definition, definitions=self.definitions
+        ):
             return None
         if isinstance(definition, ClassDefinition):
             return self.class_signature(definition=definition)
@@ -374,7 +385,9 @@ class SignatureReader:
             return ()
         if not definitions or not all(
             isinstance(definition, ClassDefinition)
-            and self.decorators.reads(definition=definition)
+            and self.decorators.reads(
+                definition=definition, definitions=self.definitions
+            )
             for definition in definitions
         ):
             return None

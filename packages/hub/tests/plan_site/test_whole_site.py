@@ -17,6 +17,7 @@ from basstler.plan_site.exceptions import RegistryUnreadableError
 from basstler.plan_site.publication_scope import EveryRepository
 from basstler.plan_site.hub import PlanHub, SiteAddress
 
+from basstler.recommender.priority_policy import DefaultPriorityPolicy
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.plan_site.notes_remote import publish_notes
 from basstler_testing.constants.site import SitePlan, SiteRepository, SiteSampleText
@@ -67,18 +68,21 @@ def built_site(remotes: Path, tmp_path: Path) -> Path:
         hub=hub,
         publication_scope=EveryRepository(),
         remote_root=str(remotes),
+        priority_policy=DefaultPriorityPolicy.read_shipped(),
     ).build(output=output)
     return output
 
 
 def test_the_site_publishes_the_hub_every_index_and_every_valid_plan(built_site: Path):
     """
-    The site holds the hub, each index, each valid plan's page and item records, and the
-    files beside them.
+    The site holds the hub, each index, each valid plan's page and item records, the
+    ranking, what a phone's widget shows of it, and the files beside them.
     """
     repository = Path(str(SiteRepository.NOTES.value))
     pages = {
         Path(SiteFile.PAGE),
+        Path(SiteFile.COPY_PAGE),
+        Path(SiteFile.ARTIFACT_PAGE),
         repository / SiteFile.PAGE,
         *(repository / plan / SiteFile.PAGE for plan in PUBLISHED_PLANS),
     }
@@ -92,8 +96,11 @@ def test_the_site_publishes_the_hub_every_index_and_every_valid_plan(built_site:
         *pages,
         *item_records,
         Path(SiteFile.STYLESHEET),
+        Path(SiteFile.LOGO),
         Path(SiteFile.NO_JEKYLL),
         Path(SiteFile.DIGEST),
+        Path(SiteFile.RECOMMENDATIONS),
+        Path(SiteFile.PHONE_WIDGET),
     }
 
 

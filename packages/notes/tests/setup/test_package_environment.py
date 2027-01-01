@@ -17,7 +17,8 @@ from basstler.setup.exceptions import InstallLockError
 from basstler.setup.package_environment import PackageEnvironment
 from basstler.text_file import TextFile
 
-from basstler_testing.constants.environment import FileMode
+from basstler_testing.constants.environment import FileMode, SearchPathVariable
+from basstler_testing.executable_stubs import ExecutableStubDirectory
 
 ENDED_PROCESS_IDENTIFIER = 2**22 + 1
 """
@@ -226,6 +227,29 @@ def test_keeps_the_environment_a_live_install_holds(
     assert environment.install_lock.holder_record.is_file()
 
 
+def test_keeps_the_environment_an_install_takes_at_the_same_moment(
+    environment: PackageEnvironment,
+    project: Path,
+    running_shell_process_id: int,
+    stub_bin: ExecutableStubDirectory,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """
+    The ``mkdir`` stub says it made the lock the install had just made.
+    """
+    stub_bin.install(executable_name="mkdir", stub_name="mkdir_of_ubuntu")
+    monkeypatch.setenv(
+        SearchPathVariable.EXECUTABLE_SEARCH_PATH, stub_bin.ahead_of_inherited_path()
+    )
+    lock(environment, running_shell_process_id)
+    holder = TextFile(path=environment.install_lock.holder_record).read()
+    project.rmdir()
+
+    assert not environment.remove_if_abandoned()
+    assert environment.directory.is_dir()
+    assert TextFile(path=environment.install_lock.holder_record).read() == holder
+
+
 def test_keeps_the_environment_a_lock_without_a_process_number_holds(
     environment: PackageEnvironment, project: Path
 ):
@@ -276,6 +300,22 @@ def test_no_install_can_begin_while_an_environment_is_removed(
 
     assert environment.remove_if_abandoned()
     assert taken_meanwhile == [False]
+
+
+def test_the_lock_names_its_holder_where_bash_overwrites_no_file(
+    environment: PackageEnvironment, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    An exported ``SHELLOPTS`` sets ``noclobber`` in every bash started.
+    """
+    monkeypatch.setenv("SHELLOPTS", "noclobber")
+    assert not environment.install_lock.directory.exists()
+
+    with environment.install_lock.attempt() as is_taken:
+        holder = TextFile(path=environment.install_lock.holder_record).read()
+
+    assert is_taken
+    assert holder.strip().isdigit()
 
 
 def test_a_lock_that_cannot_be_taken_is_raised(

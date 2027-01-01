@@ -38,6 +38,7 @@ class Occurrence:
 # %% patterns
 
 
+@dataclass(frozen=True, kw_only=True)
 class CodePattern(ABC):
     """
     A shape of code, which the nodes of a syntax tree either have or lack.
@@ -98,7 +99,7 @@ class CodePattern(ABC):
         :param source: The source text of a module.
         :return: The source text of every node in it with the shape of the pattern.
         """
-        module = PositionedModule(module=libcst.parse_module(source))
+        module = PositionedModule.from_source(source=source)
         return [
             module.module.code_for_node(occurrence.node)
             for occurrence in cls.found_in(module=module)

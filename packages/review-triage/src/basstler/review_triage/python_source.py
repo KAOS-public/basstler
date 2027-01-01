@@ -10,6 +10,7 @@ import io
 import itertools
 import keyword
 import tokenize
+import warnings
 from bisect import bisect_left
 from collections import Counter
 from collections.abc import Iterator
@@ -61,7 +62,7 @@ class IdentifierField(StrEnum):
 
     MODULE = "module"
     """
-    The module an ``import ... from`` reads.
+    The module a ``from`` import reads.
     """
 
     NAMES = "names"
@@ -627,6 +628,13 @@ class IdentifierRenamer(ast.NodeVisitor):
     The renames to apply.
     """
 
+    @cached_property
+    def identifier_field_names(self) -> frozenset[str]:
+        """
+        The name of every :class:`IdentifierField`.
+        """
+        return frozenset(IdentifierField)
+
     def generic_visit(self, node: ast.AST) -> None:
         """
         Rename the identifiers *node* holds, then visit its children.
@@ -634,7 +642,7 @@ class IdentifierRenamer(ast.NodeVisitor):
         :param node: The node visited.
         """
         for field_name, value in ast.iter_fields(node):
-            if field_name not in IdentifierField:
+            if field_name not in self.identifier_field_names:
                 continue
             if isinstance(value, str):
                 setattr(
@@ -732,6 +740,25 @@ class NameBindings:
     The readings, in the order they occur in the file.
     """
 
+    @property
+    def bound_names(self) -> frozenset[str]:
+        """
+        Every name the file binds.
+        """
+        return frozenset(binding.bound_name for binding in self.bindings)
+
+    def without_readings_of(self, *, names: frozenset[str]) -> NameBindings:
+        """
+        :param names: Names the file reads.
+        :return: These bindings, as if the file read those names nowhere.
+        """
+        return replace(
+            self,
+            readings=tuple(
+                reading for reading in self.readings if reading.name not in names
+            ),
+        )
+
     def imports_of(self, *, bound_name: str) -> frozenset[NameBinding]:
         """
         :param bound_name: A name the file may bind.
@@ -797,14 +824,16 @@ class NameBindings:
             if binding.source is not None and binding.may_bind(name=reading.name)
         )
 
-    def agrees_with(self, *, other: NameBindings) -> bool:
+    def disagreeing_names(self, *, other: NameBindings) -> tuple[str, ...]:
         """
         :param other: The bindings of another version of the file, the same but for its
             imports.
-        :return: Whether every name that both may import, or that one may import and
-            other code binds, is bound by the same imports, in the same blocks and
-            order, in both, and every reading finds the same imports.
+        :return: In order, each name that both may import, or that one may import and
+            other code binds, unless the same imports bind it, in the same blocks and
+            order, in both; and each a reading finds other imports of, one imported
+            alike only when no other explains the reading.
         """
+        disagreeing: set[str] = set()
         bindings = (*self.bindings, *other.bindings)
         bound_names = {binding.bound_name for binding in bindings}
         names_bound_by_code = {
@@ -821,8 +850,19 @@ class NameBindings:
                 or self.rebindings_of(bound_name=bound_name)
                 != other.rebindings_of(bound_name=bound_name)
             ):
-                return False
-        return self.imports_read == other.imports_read
+                disagreeing.add(bound_name)
+        read_differently = (self.imports_read - other.imports_read) + (
+            other.imports_read - self.imports_read
+        )
+        read_names = {
+            binding.bound_name for found in read_differently for binding in found
+        }
+        imported_differently = {
+            name
+            for name in read_names
+            if self.imports_of(bound_name=name) != other.imports_of(bound_name=name)
+        }
+        return tuple(sorted(disagreeing | (imported_differently or read_names)))
 
     @property
     def imports_read(self) -> Counter[frozenset[NameBinding]]:
@@ -837,14 +877,73 @@ class NameBindings:
         )
 
 
-# %% a run of lines
+# %% where a part of a file is
 
 
-@dataclass(kw_only=True)
+@dataclass(kw_only=True, unsafe_hash=True)
+class ColumnSpan(Bounds[int]):
+    """
+    Columns of a file, counted from zero in UTF-8 bytes: :attr:`lower` is the first
+    column on the first line, :attr:`upper` the one after the last on the last line,
+    which may be the smaller of the two when those lines differ.
+    """
+
+
+@dataclass(kw_only=True, unsafe_hash=True)
 class LineSpan(Bounds[int]):
     """
     Consecutive lines of a file, counted from one: :attr:`lower` is the first line and
     :attr:`upper` the last, both included.
+    """
+
+    @property
+    def line_numbers(self) -> range:
+        """
+        The number of each line.
+        """
+        return range(self.lower, self.upper + 1)
+
+
+# %% where a docstring stands
+
+
+@dataclass(frozen=True, kw_only=True)
+class EnclosingBlock:
+    """
+    A block of statements that a statement of the block around it holds.
+    """
+
+    statement_index: int
+    """
+    The index of that statement among the code statements around it.
+    """
+
+    field_name: str
+    """
+    The field of the statement holding the block, such as ``body``.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class DocstringPlace:
+    """
+    Where a docstring stands, by the code statements around it, so that two versions
+    whose code matches agree on it.
+    """
+
+    enclosing_blocks: tuple[EnclosingBlock, ...]
+    """
+    The blocks holding the docstring, outermost first, the module's body left out.
+    """
+
+    preceding_statements: int
+    """
+    How many code statements of its block come before it.
+    """
+
+    preceding_docstrings: int
+    """
+    How many docstrings stand between the last of them and it.
     """
 
 
@@ -893,7 +992,17 @@ class PythonSource:
 
         :raises SyntaxError: If the file is not valid Python.
         """
-        return ast.parse(self.text)
+        return self.parse()
+
+    def parse(self) -> ast.Module:
+        """
+        :return: A new syntax tree of the file, without the warnings Python gives about
+            the code it parses.
+        :raises SyntaxError: If the file is not valid Python.
+        """
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", SyntaxWarning)
+            return ast.parse(self.text)
 
     @staticmethod
     def every_version_parses(*, change: FileVersions) -> bool:
@@ -924,32 +1033,43 @@ class PythonSource:
             rename replaced.
         :raises SyntaxError: If the file is not valid Python.
         """
-        tree = ast.parse(self.text)
-        IdentifierRenamer(renames=renames).visit(tree)
+        tree = self.parse()
+        if renames.renames:
+            IdentifierRenamer(renames=renames).visit(tree)
         return tree
 
     def code_tree(self, *, renames: RenameMap) -> ast.Module:
         """
         :param renames: The renames to apply first.
-        :return: The file's syntax tree without its imports, other than those of
-            ``__future__`` and those whose place matters, and with every documentation
-            string emptied; not to be modified, as it is kept for the next call.
+        :return: The file's syntax tree without its imports, other than those whose
+            place matters, and with every documentation string emptied; not to be
+            modified, as it is kept for the next call.
         """
         if renames in self.code_trees:
             return self.code_trees[renames]
         tree = self.renamed_tree(renames=renames)
-        fixed_nodes = self.nodes_whose_place_matters(tree=tree)
+        self.strip_to_code(tree=tree)
+        self.code_trees[renames] = tree
+        return tree
+
+    @staticmethod
+    def strip_to_code(*, tree: ast.Module) -> None:
+        """
+        Remove, in place, the imports of a file other than those whose place matters,
+        and empty every documentation string.
+
+        :param tree: The file's syntax tree.
+        """
+        fixed_nodes = PythonSource.nodes_whose_place_matters(tree=tree)
         for node in list(ast.walk(tree)):
             for field_name, value in ast.iter_fields(node):
                 if isinstance(value, list) and all(
                     isinstance(item, ast.stmt) for item in value
                 ):
-                    statements = self.code_statements(
+                    statements = PythonSource.code_statements(
                         statements=value, fixed_nodes=fixed_nodes
                     )
                     setattr(node, field_name, list(statements))
-        self.code_trees[renames] = tree
-        return tree
 
     def code(self, *, renames: RenameMap) -> str:
         """
@@ -1000,19 +1120,17 @@ class PythonSource:
         """
         :param statements: A block of statements.
         :param fixed_nodes: The nodes to keep even when they are imports.
-        :return: Its other statements but imports, each documentation string emptied.
+        :return: Its other statements but imports, each documentation string emptied in
+            its place.
         """
         for statement in statements:
-            if statement not in fixed_nodes and (
-                isinstance(statement, ast.Import)
-                or (
-                    isinstance(statement, ast.ImportFrom)
-                    and statement.module != SpecialImportName.FUTURE_MODULE
-                )
+            if statement not in fixed_nodes and isinstance(
+                statement, (ast.Import, ast.ImportFrom)
             ):
                 continue
             if PythonSource.is_documentation(statement=statement):
-                yield ast.Expr(ast.Constant(""))
+                emptied = ast.copy_location(ast.Constant(""), statement.value)
+                yield ast.copy_location(ast.Expr(emptied), statement)
                 continue
             yield statement
 
@@ -1230,6 +1348,22 @@ class PythonSource:
         )
 
     @cached_property
+    def decorator_only_names(self) -> frozenset[str]:
+        """
+        The bare names the file's code refers to only as whole decorators.
+        """
+        tree = self.code_tree(renames=RenameMap())
+        decorators = {
+            decorator
+            for node in ast.walk(tree)
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+            for decorator in node.decorator_list
+        }
+        names = [node for node in ast.walk(tree) if isinstance(node, ast.Name)]
+        read_elsewhere = {node.id for node in names if node not in decorators}
+        return frozenset(node.id for node in names) - read_elsewhere
+
+    @cached_property
     def name_bindings_as_written(self) -> NameBindings:
         """
         :meth:`name_bindings` with no renames applied.
@@ -1239,17 +1373,13 @@ class PythonSource:
     @cached_property
     def import_statements(self) -> str:
         """
-        The file's import statements, other than those of ``__future__``, dumped as text
+        The file's import statements, those of ``__future__`` included, dumped as text
         in the order they occur.
         """
         return "\n".join(
             ast.dump(node)
             for node in self.nodes_in_order(tree=self.tree)
-            if isinstance(node, ast.Import)
-            or (
-                isinstance(node, ast.ImportFrom)
-                and node.module != SpecialImportName.FUTURE_MODULE
-            )
+            if isinstance(node, (ast.Import, ast.ImportFrom))
         )
 
     @cached_property
@@ -1258,7 +1388,16 @@ class PythonSource:
         The file's documentation strings, in the order they occur.
         """
         return tuple(
-            node.value.value
+            statement.value.value for statement in self.documentation_statements
+        )
+
+    @cached_property
+    def documentation_statements(self) -> tuple[ast.Expr, ...]:
+        """
+        The statements holding :attr:`documentation`, in the same order.
+        """
+        return tuple(
+            node
             for node in ast.walk(self.tree)
             if isinstance(node, ast.stmt) and self.is_documentation(statement=node)
         )
@@ -1273,8 +1412,8 @@ class PythonSource:
     @cached_property
     def without_module_documentation(self) -> PythonSource:
         """
-        The file without the documentation string at the top, itself when it has none
-        or shares its lines with other code.
+        The file without the documentation string at the top, itself when it has none or
+        shares its lines with other code.
         """
         first = next(iter(self.tree.body), None)
         if first is None or not self.is_documentation(statement=first):
@@ -1285,7 +1424,7 @@ class PythonSource:
         )
         if shares_lines:
             return self
-        return self.without(spans=(span,))
+        return self.empty_lines(spans=(span,))
 
     @cached_property
     def comments(self) -> str:
@@ -1293,10 +1432,62 @@ class PythonSource:
         The text of the file's comments, one per line, in the order they occur.
         """
         return "\n".join(
-            token.string.removeprefix("#")
+            token.string.removeprefix("#") for token in self.comment_tokens
+        )
+
+    @cached_property
+    def comment_tokens(self) -> tuple[tokenize.TokenInfo, ...]:
+        """
+        The file's comments, in the order they occur.
+        """
+        return tuple(
+            token
             for token in tokenize.generate_tokens(io.StringIO(self.text).readline)
             if token.type == tokenize.COMMENT
         )
+
+    def changed_comment_line(self, *, earlier: PythonSource) -> int:
+        """
+        :param earlier: An earlier version of the file.
+        :return: The line of this version's first comment that reads otherwise than the
+            earlier version's comment in its place, else of its last comment, else 1.
+        """
+        unmatched = itertools.dropwhile(
+            lambda pair: pair[1] is not None and pair[0].string == pair[1].string,
+            zip(
+                self.comment_tokens,
+                itertools.chain(earlier.comment_tokens, itertools.repeat(None)),
+                strict=False,
+            ),
+        )
+        first_unmatched = next((token for token, _ in unmatched), None)
+        if first_unmatched is not None:
+            return first_unmatched.start[0]
+        return self.comment_tokens[-1].start[0] if self.comment_tokens else 1
+
+    def import_line(self, *, bound_name: str) -> int:
+        """
+        :param bound_name: A name an import of either version of the file binds.
+        :return: The line of this version's first import statement binding it, else of
+            its first import statement, else 1.
+        """
+        statements = [
+            node
+            for node in self.nodes_in_order(tree=self.tree)
+            if isinstance(node, (ast.Import, ast.ImportFrom))
+        ]
+        binding = (
+            statement
+            for statement in statements
+            if any(
+                found.bound_name == bound_name
+                for found in self.bindings_of(
+                    node=statement, written_node=statement, renames=RenameMap()
+                )
+            )
+        )
+        found = next(binding, next(iter(statements), None))
+        return 1 if found is None else found.lineno
 
     @cached_property
     def significant_tokens(self) -> tuple[tokenize.TokenInfo, ...]:
@@ -1412,6 +1603,21 @@ class PythonSource:
         """
         return token.type == tokenize.NAME and not keyword.iskeyword(token.string)
 
+    @staticmethod
+    def first_line_of(*, statement: ast.stmt) -> int:
+        """
+        :param statement: A statement.
+        :return: Its first line, its decorators included.
+        """
+        decorators = (
+            statement.decorator_list
+            if isinstance(
+                statement, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef
+            )
+            else []
+        )
+        return min([statement.lineno, *(node.lineno for node in decorators)])
+
     def definition_span(self, *, name: str) -> LineSpan:
         """
         :param name: A name a top-level statement of the file defines.
@@ -1424,14 +1630,7 @@ class PythonSource:
             for index, statement in enumerate(body)
             if name in self.names_defined_by(statement=statement)
         )
-        decorators = (
-            statement.decorator_list
-            if isinstance(
-                statement, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef
-            )
-            else []
-        )
-        first = min([statement.lineno, *(node.lineno for node in decorators)])
+        first = self.first_line_of(statement=statement)
         last = statement
         if (
             isinstance(statement, ast.Assign | ast.AnnAssign)
@@ -1477,15 +1676,114 @@ class PythonSource:
         """
         return tuple(line for line in self.text.splitlines() if line.strip())
 
+    @cached_property
+    def placed_docstrings(self) -> dict[DocstringPlace, ast.Expr]:
+        """
+        The statements holding the docstrings of the file's functions, classes and
+        fields, by where they stand; the module's own is left out.
+        """
+        return {
+            place: statement
+            for place, statement in self.docstrings_in(
+                block=self.tree.body, enclosing_blocks=()
+            )
+            if statement is not self.tree.body[0]
+        }
+
+    @classmethod
+    def docstrings_in(
+        cls, *, block: list[ast.stmt], enclosing_blocks: tuple[EnclosingBlock, ...]
+    ) -> Iterator[tuple[DocstringPlace, ast.Expr]]:
+        """
+        :param block: A block of statements.
+        :param enclosing_blocks: The blocks down to and including it.
+        :return: The docstrings in it and in the blocks its statements hold, each with
+            its place.
+        """
+        code_statements = 0
+        docstrings = 0
+        for statement in block:
+            if isinstance(statement, (ast.Import, ast.ImportFrom)):
+                continue
+            if cls.is_documentation(statement=statement):
+                place = DocstringPlace(
+                    enclosing_blocks=enclosing_blocks,
+                    preceding_statements=code_statements,
+                    preceding_docstrings=docstrings,
+                )
+                yield place, statement
+                docstrings += 1
+                continue
+            for field_name, value in ast.iter_fields(statement):
+                if isinstance(value, list) and any(
+                    isinstance(item, ast.stmt) for item in value
+                ):
+                    held = EnclosingBlock(
+                        statement_index=code_statements, field_name=field_name
+                    )
+                    yield from cls.docstrings_in(
+                        block=value, enclosing_blocks=(*enclosing_blocks, held)
+                    )
+            code_statements += 1
+            docstrings = 0
+
+    def without_docstrings_missing_from(self, *, other: PythonSource) -> PythonSource:
+        """
+        :param other: The other version of the file.
+        :return: The file, its line numbers kept, without the docstrings of functions,
+            classes and fields that *other* has none in the place of; itself when one
+            shares a line with something else or the rest does not parse.
+        """
+        missing = [
+            statement
+            for place, statement in self.placed_docstrings.items()
+            if place not in other.placed_docstrings
+        ]
+        if not missing or not all(
+            self.stands_alone(statement=statement) for statement in missing
+        ):
+            return self
+        remaining = self.empty_lines(
+            spans=tuple(
+                LineSpan(lower=statement.lineno, upper=statement.end_lineno)
+                for statement in missing
+            )
+        )
+        return remaining if remaining.parses else self
+
+    def stands_alone(self, *, statement: ast.stmt) -> bool:
+        """
+        :param statement: A statement of the file.
+        :return: Whether nothing else, such as a comment, shares its first or last line.
+        """
+        lines = self.text.splitlines()
+        before = lines[statement.lineno - 1].encode()[: statement.col_offset]
+        after = lines[statement.end_lineno - 1].encode()[statement.end_col_offset :]
+        return not before.strip() and not after.strip()
+
+    def empty_lines(self, *, spans: tuple[LineSpan, ...]) -> PythonSource:
+        """
+        :param spans: Lines of the file.
+        :return: The file with those lines emptied, every other line keeping its number.
+        """
+        emptied = {line for span in spans for line in span.line_numbers}
+        lines = [
+            "" if number in emptied else text
+            for number, text in enumerate(self.text.splitlines(), start=1)
+        ]
+        return PythonSource.from_text(
+            text="\n".join(lines) + "\n", package=self.package
+        )
+
     def without(self, *, spans: tuple[LineSpan, ...]) -> PythonSource:
         """
         :param spans: Lines of the file.
         :return: The file with those lines left out.
         """
-        removed = {line for span in spans for line in range(span.lower, span.upper + 1)}
+        removed = {line for span in spans for line in span.line_numbers}
         kept = [
             text
             for number, text in enumerate(self.text.splitlines(), start=1)
             if number not in removed
         ]
-        return PythonSource(text="\n".join(kept) + "\n", package=self.package)
+        return PythonSource.from_text(text="\n".join(kept) + "\n", package=self.package)

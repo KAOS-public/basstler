@@ -94,6 +94,7 @@ class SiteLauncher(ABC):
 # %% the desktop entry
 
 
+@dataclass(frozen=True, kw_only=True)
 class DesktopLauncher(SiteLauncher):
     """
     A freedesktop.org desktop entry in the user's applications.
@@ -123,6 +124,7 @@ class DesktopLauncher(SiteLauncher):
 # %% the Start Menu shortcut
 
 
+@dataclass(frozen=True, kw_only=True)
 class StartMenuShortcut(SiteLauncher):
     """
     An Internet shortcut in the user's own Start Menu on Windows, which lists it by its

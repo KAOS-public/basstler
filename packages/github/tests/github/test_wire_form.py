@@ -102,7 +102,9 @@ def test_a_pull_request_end_belongs_to_the_repository_its_payload_names():
         read=HasRepository(repository=REPOSITORY),
     )
 
-    assert end == PullRequestEnd(repository=FORK, name="topic", commit="a-commit")
+    assert end == PullRequestEnd(
+        repository=FORK, name="topic", commit=GitCommit(object_hash="a-commit")
+    )
 
 
 def test_a_pull_request_end_whose_repository_was_deleted_cannot_be_read():
@@ -119,7 +121,9 @@ def test_a_pull_request_end_is_written_back_as_it_was_read():
     """
     A pull request end is written back as it was read.
     """
-    end = PullRequestEnd(repository=FORK, name="topic", commit="a-commit")
+    end = PullRequestEnd(
+        repository=FORK, name="topic", commit=GitCommit(object_hash="a-commit")
+    )
     form = PullRequestEndForm()
 
     assert form.read(value=form.write(owned=end), read=None) == end

@@ -4,6 +4,7 @@ The fixed values GitHub reports reviews, pull requests and checks in.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from enum import StrEnum
 from typing import Annotated, Any, Self
 
@@ -128,6 +129,7 @@ class PullRequestState(StrEnum):
 # %% checks
 
 
+@dataclass(frozen=True, kw_only=True)
 class Conclusion(RawValueReader):
     """
     Reads the conclusion GitHub gives a check run or workflow run, null while it runs,
@@ -289,6 +291,11 @@ class CombinedCheckState(NamedAsGitHub):
     def failed(self) -> bool:
         """:return: Whether at least one check failed or reported an error."""
         return self in {CombinedCheckState.FAILURE, CombinedCheckState.ERROR}
+
+    @property
+    def is_running(self) -> bool:
+        """:return: Whether a check has not finished or not reported yet."""
+        return self in {CombinedCheckState.PENDING, CombinedCheckState.EXPECTED}
 
     @classmethod
     def over(cls, *, outcomes: list[CheckOutcome]) -> CombinedCheckState:

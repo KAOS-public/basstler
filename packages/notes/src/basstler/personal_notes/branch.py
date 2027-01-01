@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import os
 import tempfile
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from collections.abc import Mapping
 from contextlib import ExitStack
 from dataclasses import dataclass, field, replace
@@ -17,8 +17,19 @@ from enum import StrEnum
 from pathlib import Path, PurePosixPath
 from types import TracebackType
 
+from krrood.patterns.interface import Interface
+
 from basstler.directory_tree import DirectoryTree
 from basstler.environment import EnvironmentFlag
+from basstler.git.commit import GitCommit
+from basstler.git.revision import Revision, UnresolvedRevision
+from basstler.git_configuration import GitCommandSetting
+from basstler.git_reference import ReferenceNamespace, SymbolicReference
+from basstler.git_subcommand import (
+    GitSubcommand,
+    RemoteSubcommand,
+    WorktreeAction,
+)
 from basstler.personal_notes.environment import NotesBasstlerVariable
 from basstler.personal_notes.exceptions import (
     NotesNotStoredError,
@@ -30,7 +41,7 @@ from basstler.personal_notes.exceptions import (
     PointerToNoOtherRepositoryError,
     UnsafeNotesPathError,
 )
-from basstler.git.commands import GitCommandRunner
+from basstler.git.commands import GitCommandResult, GitCommandRunner
 from basstler.git.exceptions import NotesBranchMissingError
 from basstler.git.personal_notes import PersonalNotesBranch
 from basstler.personal_notes.pointer import (
@@ -43,12 +54,7 @@ from basstler.shell_configuration import (
     PersonalNotesSettingSource,
 )
 from basstler.text_file import TextFile
-from basstler.git.command_options import GitOption
-
-NO_HOOKS = "core.hooksPath=/dev/null"
-"""
-The git setting naming a hooks directory that holds no hooks, so git runs none.
-"""
+from basstler.git_option import GitOption
 
 NOTES_TO_SAVE_REFERENCES = "refs/basstler/notes-to-save"
 """
@@ -70,7 +76,7 @@ class FetchedNotes:
     The remote, which a save of an edit to these notes is pushed to.
     """
 
-    commit: str
+    commit: GitCommit
     """
     The commit it served.
     """
@@ -161,10 +167,12 @@ class NotesToSave:
         """
         remote = self.branch.location.remote
         commit = self.branch.git.commit_or_none(
-            reference=self.branch.address_reference(remote=remote)
+            revision=UnresolvedRevision(
+                expression=self.branch.address_reference(remote=remote)
+            )
         )
         if commit is None or commit != self.branch.git.commit_or_none(
-            reference=FetchedBranchReference.PERSONAL_NOTES
+            revision=self.branch.fetched_revision
         ):
             return None
         fetched = FetchedNotes(remote=remote, commit=commit)
@@ -202,10 +210,14 @@ class NotesToSave:
             meanwhile, refused where the remote cannot be read, or holds a pointer and
             is not named for the notes.
         """
-        own_reference = f"{NOTES_TO_SAVE_REFERENCES}/{os.getpid()}"
-        branch_reference = f"refs/heads/{self.branch.location.branch}"
+        own_reference = UnresolvedRevision(
+            expression=f"{NOTES_TO_SAVE_REFERENCES}/{os.getpid()}"
+        )
+        branch_reference = (
+            f"{ReferenceNamespace.BRANCHES}/{self.branch.location.branch}"
+        )
         if not self.branch.git.attempt(
-            "fetch",
+            RemoteSubcommand.FETCH,
             GitOption.QUIET,
             GitOption.NO_WRITE_FETCH_HEAD,
             GitOption.END_OF_OPTIONS,
@@ -213,8 +225,12 @@ class NotesToSave:
             f"+{branch_reference}:{own_reference}",
         ).succeeded:
             return self.explain_failed_fetch(remote=remote)
-        commit = self.branch.git.commit_at(reference=own_reference)
-        self.branch.git.attempt("update-ref", GitOption.DELETE_REFERENCE, own_reference)
+        commit = self.branch.git.commit_at(revision=own_reference)
+        self.branch.git.attempt(
+            GitSubcommand.UPDATE_REFERENCE,
+            GitOption.DELETE_REFERENCE,
+            str(own_reference),
+        )
         fetched = FetchedNotes(remote=remote, commit=commit)
         self.keep(fetched=fetched)
         if self.is_remote_named() and remote == self.branch.location.remote:
@@ -230,10 +246,10 @@ class NotesToSave:
         :return: Why it did not, empty where it has no such branch.
         """
         found = self.branch.git.attempt(
-            "ls-remote",
+            RemoteSubcommand.LIST_REMOTE,
             GitOption.END_OF_OPTIONS,
             remote,
-            f"refs/heads/{self.branch.location.branch}",
+            f"{ReferenceNamespace.BRANCHES}/{self.branch.location.branch}",
         )
         if not found.succeeded:
             return NotesToSaveFetch(
@@ -258,7 +274,9 @@ class NotesToSave:
             self.branch.source_reference(remote=fetched.remote),
             self.branch.address_reference(remote=fetched.remote),
         ):
-            self.branch.git.attempt("update-ref", reference, fetched.commit)
+            self.branch.git.attempt(
+                GitSubcommand.UPDATE_REFERENCE, reference, str(fetched.commit)
+            )
 
     def pointer_refusal(
         self, *, fetched: FetchedNotes
@@ -309,7 +327,7 @@ class ScratchWorktree:
     The clone the worktree belongs to.
     """
 
-    commit: str = FetchedBranchReference.PERSONAL_NOTES
+    revision: Revision = PersonalNotesBranch.fetched_revision
     """
     What is checked out, by default what the clone fetched last.
     """
@@ -328,13 +346,13 @@ class ScratchWorktree:
             removal_unless_added.push(self)
             self.git.run(
                 GitOption.CONFIGURATION,
-                NO_HOOKS,
-                "worktree",
-                "add",
+                GitCommandSetting.NO_HOOKS,
+                GitSubcommand.WORKTREE,
+                WorktreeAction.ADD,
                 GitOption.DETACH,
                 GitOption.QUIET,
                 str(self.directory),
-                self.commit,
+                str(self.revision),
             )
             removal_unless_added.pop_all()
         return replace(self.git, working_directory=self.directory)
@@ -348,11 +366,16 @@ class ScratchWorktree:
         """
         Remove the worktree, whether or not the write succeeded.
         """
-        self.git.attempt("worktree", "remove", GitOption.FORCE, str(self.directory))
+        self.git.attempt(
+            GitSubcommand.WORKTREE,
+            WorktreeAction.REMOVE,
+            GitOption.FORCE,
+            str(self.directory),
+        )
         DirectoryTree(root=self.directory).remove()
 
 
-class NotesEdit(ABC):
+class NotesEdit(Interface):
     """
     A change made to a checkout of the notes branch, which a writer commits and pushes.
     """
@@ -457,70 +480,82 @@ class NotesBranchWriter:
         """
         notes = NotesToSave(branch=self.branch)
         fetched = notes.already_fetched() if self.has_fetched_notes else None
+        push_error_output = ""
         for _ in range(self.push_attempts):
             fetched = fetched or notes.fetch()
             with ScratchWorktree(
-                git=self.branch.git, commit=fetched.commit
+                git=self.branch.git, revision=fetched.commit
             ) as worktree:
                 edit.apply(root=worktree.working_directory)
-                worktree.run("add", GitOption.ALL_CHANGES, GitOption.FORCE)
+                worktree.run(GitSubcommand.ADD, GitOption.ALL_CHANGES, GitOption.FORCE)
                 if worktree.attempt(
-                    "diff", GitOption.STAGED, GitOption.QUIET
+                    GitSubcommand.DIFF, GitOption.STAGED, GitOption.QUIET
                 ).succeeded:
                     return NotesWriteOutcome.UNCHANGED
                 worktree.run(
                     GitOption.CONFIGURATION,
-                    NO_HOOKS,
-                    "commit",
+                    GitCommandSetting.NO_HOOKS,
+                    GitSubcommand.COMMIT,
                     GitOption.QUIET,
                     GitOption.MESSAGE,
                     message,
                 )
-                if self._push(worktree=worktree, remote=fetched.remote):
+                push = self._push(worktree=worktree, remote=fetched.remote)
+                if push.succeeded:
                     notes.keep(
                         fetched=replace(
-                            fetched, commit=worktree.commit_at(reference="HEAD")
+                            fetched,
+                            commit=worktree.commit_at(revision=UnresolvedRevision.head),
                         )
                     )
                     return NotesWriteOutcome.PUSHED
+                push_error_output = push.error_output
                 after_push = notes.attempt_fetch()
                 if after_push.notes is None:
                     raise NotesPushUnconfirmedError(
                         branch=self.branch.location.branch,
                         remote=fetched.remote,
-                        commit=worktree.commit_at(reference="HEAD"),
+                        commit=worktree.commit_at(revision=UnresolvedRevision.head),
                     )
                 fetched = after_push.notes
-                if worktree.contains(candidate="HEAD", descendant=fetched.commit):
+                if worktree.contains(
+                    candidate=UnresolvedRevision.head, descendant=fetched.commit
+                ):
                     return NotesWriteOutcome.PUSHED
                 if self._is_edit_held(worktree=worktree, commit=fetched.commit):
                     return NotesWriteOutcome.UNCHANGED
         raise NotesPushRejectedError(
-            branch=self.branch.location.branch, attempts=self.push_attempts
+            branch=self.branch.location.branch,
+            attempts=self.push_attempts,
+            push_error_output=push_error_output,
         )
 
-    def _push(self, *, worktree: GitCommandRunner, remote: str) -> bool:
+    def _push(self, *, worktree: GitCommandRunner, remote: str) -> GitCommandResult:
         """
         Push the commit made in *worktree*. The project's pre-push hook runs, but for the
         push of a write that hook starts.
 
         :param worktree: The checkout holding the commit.
         :param remote: The remote to push it to.
-        :return: Whether the remote took it.
+        :return: The finished push.
         """
         is_started_by_a_push = NotesBasstlerVariable.PUSHING_NOTES.is_true()
         return worktree.attempt(
-            *((GitOption.CONFIGURATION, NO_HOOKS) if is_started_by_a_push else ()),
-            "push",
+            *(
+                (GitOption.CONFIGURATION, GitCommandSetting.NO_HOOKS)
+                if is_started_by_a_push
+                else ()
+            ),
+            RemoteSubcommand.PUSH,
             GitOption.QUIET,
             GitOption.END_OF_OPTIONS,
             remote,
-            f"HEAD:{self.branch.location.branch}",
+            f"{SymbolicReference.HEAD}:{self.branch.location.branch}",
             environment={NotesBasstlerVariable.PUSHING_NOTES: EnvironmentFlag.TRUE},
-        ).succeeded
+        )
 
     @staticmethod
-    def _is_edit_held(*, worktree: GitCommandRunner, commit: str) -> bool:
+    def _is_edit_held(*, worktree: GitCommandRunner, commit: GitCommit) -> bool:
         """
         :param worktree: The checkout holding the commit of the edit.
         :param commit: What the notes branch holds now.
@@ -529,10 +564,13 @@ class NotesBranchWriter:
         """
         edited, held = (
             set(
-                worktree.run("diff-tree", GitOption.RECURSIVE, "HEAD~1", changed).split(
-                    "\n"
-                )
+                worktree.run(
+                    GitSubcommand.DIFF_TREE,
+                    GitOption.RECURSIVE,
+                    f"{SymbolicReference.HEAD}~1",
+                    changed,
+                ).split("\n")
             )
-            for changed in ("HEAD", commit)
+            for changed in (SymbolicReference.HEAD, str(commit))
         )
         return edited <= held

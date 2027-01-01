@@ -10,6 +10,7 @@ from http import HTTPStatus
 import pytest
 
 import basstler.plan_site.build_start
+from basstler.git_subcommand import GitSubcommand, RemoteAction
 from basstler.markdown_code_block import CodeBlockLanguage
 from basstler.github.credential import GitHubCommand
 from basstler.github.repository import Repository
@@ -296,7 +297,10 @@ def unreachable_notes(fork_checkout, tmp_path, monkeypatch) -> None:
         ClaudeCodeVariable.PROJECT_DIRECTORY, fork_checkout.project_root.as_posix()
     )
     fork_checkout.run_git(
-        "remote", "set-url", RemoteName.ORIGIN, (tmp_path / "unreachable").as_uri()
+        GitSubcommand.REMOTE,
+        RemoteAction.SET_URL,
+        RemoteName.ORIGIN,
+        (tmp_path / "unreachable").as_uri(),
     )
 
 

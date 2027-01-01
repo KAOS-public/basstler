@@ -5,6 +5,7 @@ Judging one file's change as mechanical or needing review.
 from __future__ import annotations
 
 from dataclasses import replace
+from enum import Enum
 from pathlib import PurePosixPath
 
 import pytest
@@ -17,15 +18,20 @@ from basstler.review_triage.comparison import (
     ChangeKind,
     ChangeKindDetector,
     ChangeKinds,
+    ChangedPart,
     FileJudgment,
     FileNeedingReview,
+    ImportMismatch,
     JudgmentContext,
     MechanicalChange,
     MechanicalFile,
+    UnprovenChange,
+    UnprovenImport,
 )
 from basstler.review_triage.triage import FileTriager
 from krrood.patterns.dataclass_instance_enumeration import DataclassInstanceEnum
 from basstler.review_triage.renames import Rename, RenameMap
+from basstler.review_triage.rules import TriageRule
 from basstler.text_file import TextFile
 
 from .samples import FileSample, ReviewTriageDataset
@@ -65,6 +71,24 @@ def test_a_mechanical_change_is_reported_with_its_kinds(
     ) == MechanicalFile(change=change, kinds=frozenset(kinds))
 
 
+def test_a_future_import_added_is_mechanical():
+    """
+    A ``__future__`` import the head version has and the base version lacks is a change
+    of imports.
+    """
+    with_import = FileSample.IMPORT_ADDED_UNUSED.change().base_text
+    without_import = with_import.split("\n", 2)[2]
+    change = replace(
+        FileSample.IMPORT_ADDED_UNUSED.change(),
+        base_text=without_import,
+        head_text=with_import,
+    )
+
+    assert FileTriager(context=JudgmentContext()).triage(
+        change=change
+    ) == MechanicalFile(change=change, kinds=frozenset({MechanicalChange.IMPORTS}))
+
+
 @pytest.mark.parametrize(
     "sample",
     [
@@ -87,6 +111,118 @@ def test_a_change_of_meaning_needs_review(
     assert FileTriager(context=JudgmentContext(renames=old_name_renamed)).triage(
         change=change
     ) == FileNeedingReview(change=change)
+
+
+@pytest.mark.parametrize(
+    ("sample", "code", "bound_name", "mismatch"),
+    [
+        (
+            FileSample.IMPORT_SOURCE_CHANGED,
+            "from pickle import loads",
+            "loads",
+            ImportMismatch.SOURCE_CHANGED,
+        ),
+        (
+            FileSample.IMPORT_ADDED_UNDER_STAR_IMPORT,
+            "from os.path import join",
+            "join",
+            ImportMismatch.SOURCE_CHANGED,
+        ),
+        (
+            FileSample.IMPORT_HIDING_DEFINITION_ADDED,
+            "from json import load",
+            "load",
+            ImportMismatch.ONLY_HEAD,
+        ),
+        (
+            FileSample.USED_IMPORT_REMOVED,
+            "print(os.sep)",
+            "os",
+            ImportMismatch.ONLY_BASE,
+        ),
+        (
+            FileSample.IMPORT_MOVED_BELOW_USE,
+            "import os",
+            "os",
+            ImportMismatch.MOVED,
+        ),
+    ],
+)
+def test_an_import_not_proven_to_bind_as_before_is_the_reason_for_review(
+    sample: FileSample, code: str, bound_name: str, mismatch: ImportMismatch
+):
+    """
+    A file importing a name differently names it and how, on the line of the head
+    version showing *code*: its import, or the first line when none is left.
+    """
+    verdict = FileTriager(context=JudgmentContext()).triage(change=sample.change())
+    assert verdict.reasons == (
+        UnprovenImport(
+            line=sample.head_line(code), bound_name=bound_name, mismatch=mismatch
+        ),
+    )
+
+
+@pytest.mark.parametrize(
+    ("sample", "code", "changed_part"),
+    [
+        (FileSample.DOCSTRING_REWORDED, '"""', ChangedPart.DOCSTRING),
+        (FileSample.COMMENT_REWORDED, "# Both sides are in feet.", ChangedPart.COMMENT),
+        (FileSample.BEHAVIOUR_CHANGED, "return width + height", ChangedPart.CODE),
+        (FileSample.STATEMENT_APPENDED, "print(total)", ChangedPart.CODE),
+        (FileSample.DOCSTRING_ADDED_OVER_CODE, '"""', ChangedPart.CODE),
+        (
+            FileSample.DOCSTRING_EXAMPLE_CHANGED,
+            "assert area(2.0, 4.0) == 8.0",
+            ChangedPart.CODE,
+        ),
+        (
+            FileSample.DOCSTRING_EXAMPLE_IMPORT_CHANGED,
+            "from solids import Cube",
+            ChangedPart.CODE,
+        ),
+        (FileSample.CONFLICT_MARKERS, 'name = "earth"', ChangedPart.TEXT),
+    ],
+)
+def test_the_first_part_not_proven_mechanical_is_the_reason_for_review(
+    sample: FileSample, code: str, changed_part: ChangedPart
+):
+    """
+    A file needing review names the docstring, comment, code or text no judgment could
+    prove mechanical, on the line of the head version showing *code*.
+    """
+    verdict = FileTriager(context=JudgmentContext()).triage(change=sample.change())
+    assert verdict.reasons == (
+        UnprovenChange(line=sample.head_line(code), changed_part=changed_part),
+    )
+
+
+@pytest.mark.parametrize(
+    ("change", "changed_part"),
+    [
+        (
+            replace(FileSample.BEHAVIOUR_CHANGED.change(), base_text=None),
+            ChangedPart.ADDED_FILE,
+        ),
+        (
+            replace(FileSample.BEHAVIOUR_CHANGED.change(), head_text=None),
+            ChangedPart.DELETED_FILE,
+        ),
+        (
+            FileVersions(path=PurePosixPath("logo.png"), is_binary=True),
+            ChangedPart.BINARY_FILE,
+        ),
+    ],
+    ids=["added", "deleted", "binary"],
+)
+def test_a_whole_file_no_judgment_reads_is_the_reason_for_review(
+    change: FileVersions, changed_part: ChangedPart
+):
+    """
+    An added, deleted or binary file needs review for being one, on its first line.
+    """
+    verdict = FileTriager(context=JudgmentContext()).triage(change=change)
+    assert verdict.reasons == (UnprovenChange(line=1, changed_part=changed_part),)
 
 
 def test_a_rename_the_pull_request_does_not_make_needs_review():
@@ -434,6 +570,22 @@ def test_a_text_file_of_another_type_whose_whitespace_changes_needs_review():
     ).triage(change=change) == FileNeedingReview(change=change)
 
 
+# %% rules
+
+
+def test_a_reworded_module_documentation_is_mechanical_by_default():
+    """
+    A file whose only change is its module's documentation is mechanical unless the
+    module documentation rule is turned off.
+    """
+    change = FileSample.MODULE_DOCUMENTATION_REWORDED.change()
+    assert FileTriager(context=JudgmentContext()).triage(
+        change=change
+    ) == MechanicalFile(
+        change=change, kinds=frozenset({MechanicalChange.MODULE_DOCUMENTATION})
+    )
+
+
 def test_a_reworded_module_documentation_needs_review_once_its_rule_is_off():
     """
     With no rule on, reworded module documentation needs review.
@@ -460,10 +612,102 @@ def test_the_module_documentation_rule_skips_nothing_else(sample: FileSample):
     ) == FileNeedingReview(change=change)
 
 
+# %% docstrings added or removed
+
+
+@pytest.mark.parametrize(
+    ("path", "is_test"),
+    [
+        ("tests/shapes.py", True),
+        ("robot/test/shapes.py", True),
+        ("robot/test_shapes.py", True),
+        ("robot/shapes_test.py", True),
+        ("robot/conftest.py", True),
+        ("robot/shapes.py", False),
+        ("robot/testing/shapes.py", False),
+        ("robot/contest_shapes.py", False),
+    ],
+)
+def test_docstrings_added_or_removed_are_mechanical_by_default_only_in_tests(
+    path: str, is_test: bool
+):
+    """
+    Docstrings that a function, class or field gains or loses are mechanical by default
+    in a test file alone.
+    """
+    change = replace(
+        FileSample.DOCSTRINGS_ADDED_AND_REMOVED.change(), path=PurePosixPath(path)
+    )
+    expected = (
+        MechanicalFile(
+            change=change,
+            kinds=frozenset({MechanicalChange.DOCSTRINGS_ADDED_OR_REMOVED}),
+        )
+        if is_test
+        else FileNeedingReview(change=change)
+    )
+    assert FileTriager(context=JudgmentContext()).triage(change=change) == expected
+
+
+def test_docstrings_added_or_removed_are_mechanical_once_their_rule_is_on():
+    """
+    Under the rule for every file, docstrings gained or lost outside the tests are
+    mechanical too.
+    """
+    change = FileSample.DOCSTRINGS_ADDED_AND_REMOVED.change()
+    context = JudgmentContext(rules=frozenset({TriageRule.DOCSTRINGS_ADDED_OR_REMOVED}))
+    assert FileTriager(context=context).triage(change=change) == MechanicalFile(
+        change=change, kinds=frozenset({MechanicalChange.DOCSTRINGS_ADDED_OR_REMOVED})
+    )
+
+
+def test_docstrings_added_or_removed_in_a_test_need_review_once_its_rule_is_off():
+    """
+    With the rule for test files turned off, a test's docstrings gained or lost need
+    review.
+    """
+    change = replace(
+        FileSample.DOCSTRINGS_ADDED_AND_REMOVED.change(),
+        path=PurePosixPath("tests/test_shapes.py"),
+    )
+    context = JudgmentContext(
+        rules=TriageRule.on_by_default - {TriageRule.TEST_DOCSTRINGS_ADDED_OR_REMOVED}
+    )
+    assert FileTriager(context=context).triage(change=change) == FileNeedingReview(
+        change=change
+    )
+
+
+@pytest.mark.parametrize(
+    ("sample", "code", "changed_part"),
+    [
+        (
+            FileSample.DOCSTRING_ADDED_AND_CODE_CHANGED,
+            "return self.width * self.height * 2",
+            ChangedPart.CODE,
+        ),
+        (FileSample.DOCSTRING_REWORDED, '"""', ChangedPart.DOCSTRING),
+    ],
+    ids=["code changes too", "a docstring reworded"],
+)
+def test_the_docstrings_added_or_removed_rule_skips_nothing_else(
+    sample: FileSample, code: str, changed_part: ChangedPart
+):
+    """
+    Changed code, and a docstring both versions have but word differently, need review
+    under the rule too, on the line of the head version showing *code*.
+    """
+    context = JudgmentContext(rules=frozenset({TriageRule.DOCSTRINGS_ADDED_OR_REMOVED}))
+    verdict = FileTriager(context=context).triage(change=sample.change())
+    assert verdict.reasons == (
+        UnprovenChange(line=sample.head_line(code), changed_part=changed_part),
+    )
+
+
 # %% extending the triage
 
 
-class GeneratedChange(ChangeKind):
+class GeneratedChange(ChangeKind, Enum):
     """
     The kind of change an extension declares.
     """

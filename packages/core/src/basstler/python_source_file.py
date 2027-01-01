@@ -8,6 +8,7 @@ import ast
 import importlib.util
 from collections.abc import Iterator
 from dataclasses import dataclass
+from functools import cache, lru_cache
 from pathlib import Path
 from types import ModuleType
 
@@ -29,8 +30,22 @@ class PythonSourceFile(TextFile):
     def syntax_tree(self) -> ast.Module:
         """
         :return: The syntax tree Python compiles the source from, without its comments.
+            Readers of the same content share it, so it must not be changed.
         """
-        return ast.parse(self.path.read_bytes(), filename=self.path.as_posix())
+        return self._parse_once(
+            source=self.path.read_bytes(), file_name=self.path.as_posix()
+        )
+
+    @staticmethod
+    @lru_cache(maxsize=1)
+    def _parse_once(*, source: bytes, file_name: str) -> ast.Module:
+        """
+        :param source: The content of a Python source file.
+        :param file_name: The name a syntax error gives the file.
+        :return: Its syntax tree, the same one until another file or content is asked
+            for.
+        """
+        return ast.parse(source, filename=file_name)
 
     def evaluated_strings(self) -> Iterator[str]:
         """
@@ -57,14 +72,22 @@ class PythonSourceFile(TextFile):
 
     def load_module(self) -> ModuleType:
         """
-        Run the file as a fresh module named after its stem, without registering it in
-        :data:`sys.modules`.
+        The module the file defines, named after its stem and left out of
+        :data:`sys.modules`. A file is run once in a process, and its module kept, so
+        each class it declares exists exactly once.
 
         :return: The module the file defined.
         """
-        specification = importlib.util.spec_from_file_location(
-            self.path.stem, self.path
-        )
+        return self._run_once(path=self.path.absolute())
+
+    @staticmethod
+    @cache
+    def _run_once(*, path: Path) -> ModuleType:
+        """
+        :param path: The absolute path of a Python source file.
+        :return: The module running it defined, the same for every later call.
+        """
+        specification = importlib.util.spec_from_file_location(path.stem, path)
         module = importlib.util.module_from_spec(specification)
         specification.loader.exec_module(module)
         return module

@@ -16,6 +16,7 @@ import pytest
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.git.remote import Remote
 from basstler.git.remote_branch import RemoteBranch
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.repository import Repository
 from basstler.plan_site import local_commands
 from basstler.plan_site.desktop_launcher import DesktopLauncher, StartMenuShortcut
@@ -110,7 +111,7 @@ def test_notes_kept_at_an_address_name_the_registry(fork_checkout: ForkCheckout)
     registry = list_registry(fork_checkout)
     git = GitCommandRunner(working_directory=fork_checkout.project_root)
     git.run(
-        "config",
+        GitSubcommand.CONFIGURATION,
         PersonalNotesSetting.REMOTE.git_config_key,
         git.configured_remote_url(remote=RemoteName.ORIGIN),
     )
@@ -133,7 +134,7 @@ def checkout_with_unreachable_notes(
     list_registry(fork_checkout)
     unreachable = tmp_path / "gone.git"
     fork_checkout.run_git(
-        "config",
+        GitSubcommand.CONFIGURATION,
         PersonalNotesSetting.REMOTE.git_config_key,
         unreachable.as_posix(),
     )
@@ -173,6 +174,17 @@ def test_serving_without_the_registry_names_the_option_that_gives_it(
     ServeSettings().add_reachable_checkout_registry()
 
     assert ServeOption.REGISTRY in capsys.readouterr().err
+
+
+def test_serving_without_the_registry_names_the_policy_that_ranks(
+    checkout_with_unreachable_notes: Path, capsys: pytest.CaptureFixture[str]
+):
+    """
+    The owner's own policy is in the notes that could not be read.
+    """
+    ServeSettings().add_reachable_checkout_registry()
+
+    assert "default priority policy" in capsys.readouterr().err
 
 
 # %% where builds are kept

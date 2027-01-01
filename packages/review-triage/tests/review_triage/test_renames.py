@@ -4,11 +4,14 @@ Combining the renames of several sources and applying them to identifiers and pr
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 
 from krrood.patterns.dataclass_instance_enumeration import DataclassInstanceEnum
 from basstler.review_triage.declaration import DescriptionDeclaration
 from basstler.review_triage.detection import MemberRenameDetection, RenameDetection
+from basstler.review_triage.python_source import PythonSource
 from basstler.review_triage.renames import (
     DottedPath,
     MemberRename,
@@ -18,6 +21,8 @@ from basstler.review_triage.renames import (
     RenameMap,
 )
 
+
+from .samples import FileSample
 
 # %% combining sources
 
@@ -97,6 +102,17 @@ def test_a_member_rename_the_word_rename_makes_everywhere_is_dropped():
     assert renames.renames == (DETECTED,)
 
 
+def test_a_member_rename_into_another_module_is_kept_beside_the_word_rename():
+    """
+    The word rename leaves the member in its module, so it does not make the move.
+    """
+    moved = replace(MEMBER, new="package.other.new_name")
+    renames = RenameMap.from_decisions(
+        decisions=[RenameDecisions(accepted=(DETECTED, moved))]
+    )
+    assert renames.renames == (DETECTED, moved)
+
+
 def test_a_member_rename_to_another_name_than_the_word_rename_is_kept():
     """
     A member rename is kept when the word rename gives its old name another name.
@@ -154,6 +170,21 @@ def test_an_old_name_replaced_equally_often_by_two_new_names_is_not_paired():
         )
         == {}
     )
+
+
+def test_a_file_that_does_not_parse_contributes_no_substitutions():
+    """
+    The diff of a file one version of which is not valid Python, such as one holding
+    merge conflict markers, is not searched for renamed identifiers.
+    """
+    change = FileSample.CONFLICT_MARKERS.change()
+    candidates = RenameCandidates()
+    RenameDetection.collect(
+        base=PythonSource.from_text(text=change.base_text),
+        head=PythonSource.from_text(text=change.head_text),
+        candidates=candidates,
+    )
+    assert candidates.replacements == {}
 
 
 # %% applying renames
@@ -218,6 +249,22 @@ def test_an_original_identifier_is_found_from_its_replacement():
         RenameMap(renames=(DETECTED,)).original_identifier(identifier=DETECTED.new)
         == DETECTED.old
     )
+
+
+def test_every_name_a_renamed_member_may_have_had_is_an_original_identifier():
+    """
+    A name given to two members stands for the old name of either, or for another member
+    the base commit already gave it.
+    """
+    other = replace(
+        MEMBER, old="package.other.older_name", new="package.other.new_name"
+    )
+    renames = RenameMap(renames=(MEMBER, other))
+    assert renames.original_identifiers(identifier=MEMBER.new_name) == {
+        MEMBER.old_name,
+        other.old_name,
+        MEMBER.new_name,
+    }
 
 
 # %% file paths

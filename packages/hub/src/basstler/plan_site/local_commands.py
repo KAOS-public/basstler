@@ -19,6 +19,7 @@ from cyclopts import App, Parameter
 
 from basstler.git.commands import GitCommandRunner
 from basstler.git.remote_branch import RemoteBranch
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.login_lending import GitHubLoginLendingRunner
 from basstler.github.basstler_project import BasstlerProject
 from basstler.github.release_version import PublishedReleases, ReleaseVersion
@@ -51,7 +52,7 @@ from basstler.program_call import ProgramCall
 from basstler.setup.plugin_updates import SessionPluginRecord
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.standard_streams import StandardStreamHandler
-from basstler.git.command_options import GitOption
+from basstler.git_option import GitOption
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
@@ -184,7 +185,9 @@ class ServeSettings:
             remote of the name its notes are set to.
         """
         git = GitCommandRunner(working_directory=project_root)
-        if not git.attempt("rev-parse", GitOption.GIT_DIRECTORY).succeeded:
+        if not git.attempt(
+            GitSubcommand.REVISION_PARSE, GitOption.GIT_DIRECTORY
+        ).succeeded:
             return None
         notes_remote = PersonalNotesSetting.REMOTE.resolve(
             project_root=project_root, environment=os.environ
@@ -331,8 +334,9 @@ class ServeSettings:
         if not listing.succeeded:
             logger.warning(
                 "The personal notes could not be read, so the site is built without "
-                "the repositories their hub file lists and without the ranking of what "
-                "to work on next. Start this command again once the notes can be read, "
+                "the repositories their hub file lists, and the default priority policy "
+                "ranks what to work on next instead of any policy the notes hold. Start "
+                "this command again once the notes can be read, "
                 f"or name the registry with {ServeOption.REGISTRY}. Git's answer: "
                 f"{listing.error_output}"
             )

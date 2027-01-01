@@ -4,13 +4,16 @@ Reading one upstream pull request's checks and review state, through GraphQL or 
 
 from __future__ import annotations
 
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from dataclasses import dataclass, replace
 from enum import StrEnum
 from typing import Any
 from urllib.parse import urlencode
 
+from krrood.patterns.interface import Interface
+
 from basstler.class_property import classproperty
+from basstler.git.commit import GitCommit
 from basstler.github.account import GitHubAccount
 from basstler.github.client import GitHubReader, GitHubRestClient
 from basstler.github.graphql_listing import GraphQLListing
@@ -49,7 +52,7 @@ from basstler.upstream_reviews.exceptions import (
 # %% reading
 
 
-class PullRequestSource(ABC):
+class PullRequestSource(Interface):
     """
     Reads one upstream pull request's checks and review state, by whichever API the
     place it runs in can reach.
@@ -311,24 +314,22 @@ class UpstreamRestRoute(HasRepository):
         """
         return f"{self.pull_request(number=number)}/ccr/review_threads"
 
-    def check_runs(self, *, sha: str) -> str:
+    def check_runs(self, *, commit: GitCommit) -> str:
         """
-        :param sha: The commit.
+        :param commit: The commit.
         :return: The check runs reported against it.
         """
         return (
-            f"{self.repository.api_path}/commits/{sha}/check-runs"
+            f"{self.repository.api_path}/commits/{commit}/check-runs"
             f"?per_page={self.page_size}"
         )
 
-    def commit_status(self, *, sha: str) -> str:
+    def commit_status(self, *, commit: GitCommit) -> str:
         """
-        :param sha: The commit.
+        :param commit: The commit.
         :return: The statuses posted against it.
         """
-        return (
-            f"{self.repository.api_path}/commits/{sha}/status?per_page={self.page_size}"
-        )
+        return f"{self.repository.api_path}/commits/{commit}/status?per_page={self.page_size}"
 
 
 @dataclass(kw_only=True)
@@ -389,7 +390,7 @@ class RestPullRequestReader(PullRequestSource):
             title=pull_request.title,
             reviews=discussion.reviews,
             threads=discussion.threads,
-            checks=self._checks(sha=pull_request.head.commit),
+            checks=self._checks(commit=pull_request.head.commit),
         )
 
     def read_review_discussion(self, *, pull_request_number: int) -> ReviewDiscussion:
@@ -468,21 +469,23 @@ class RestPullRequestReader(PullRequestSource):
             ]
         )
 
-    def _checks(self, *, sha: str) -> CheckStatus | None:
+    def _checks(self, *, commit: GitCommit) -> CheckStatus | None:
         """
         Read the check runs and the commit statuses, which REST reports apart.
 
-        :param sha: The head commit.
+        :param commit: The head commit.
         :return: The checks, or ``None`` when nothing has reported.
         """
         runs = [
             run
-            for page in self.client.get_pages(path=self.route.check_runs(sha=sha))
+            for page in self.client.get_pages(path=self.route.check_runs(commit=commit))
             for run in RestCheckRunPage.from_json(data=page).check_runs
         ]
         statuses = [
             status
-            for page in self.client.get_pages(path=self.route.commit_status(sha=sha))
+            for page in self.client.get_pages(
+                path=self.route.commit_status(commit=commit)
+            )
             for status in RestCombinedStatusPage.from_json(data=page).statuses
         ]
         return CheckStatus.over(results=runs + statuses)

@@ -10,6 +10,7 @@ from pathlib import PurePosixPath
 import pytest
 import yaml
 
+from basstler.git.revision import UnresolvedRevision
 from basstler.plan.item_bootstrap.documents import PlanDocuments, ProjectCheckout
 from basstler.plan.item_bootstrap.report import LandedRemoval
 from basstler.plan.item_bootstrap.exceptions import (
@@ -686,7 +687,7 @@ def test_a_save_whose_plan_is_missing_from_the_notes_branch_is_refused(
         plan_identifier="a-plan-never-saved",
         manifest_text=without_item(read_version(), SECOND_ITEM).manifest_text,
         roadmap_text=PLAN_ROADMAP,
-        read_at=bootstrap_repository.git.commit_at(reference="HEAD"),
+        read_at=bootstrap_repository.git.commit_at(revision=UnresolvedRevision.head),
     )
 
     with pytest.raises(PlanNotWrittenError) as refusal:
@@ -712,7 +713,7 @@ def test_an_edit_of_a_plan_missing_from_the_notes_branch_is_refused(
         plan_identifier="a-plan-never-saved",
         manifest_text=PLAN_MANIFEST,
         roadmap_text=PLAN_ROADMAP,
-        read_at=bootstrap_repository.git.commit_at(reference="HEAD"),
+        read_at=bootstrap_repository.git.commit_at(revision=UnresolvedRevision.head),
     )
 
     with pytest.raises(PlanNotWrittenError):

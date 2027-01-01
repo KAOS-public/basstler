@@ -12,6 +12,8 @@ from dataclasses import dataclass, field
 from functools import cached_property
 from pathlib import PurePosixPath
 
+from krrood.patterns.mixin import Mixin
+
 from basstler.review_triage.commit_tree import CommitModules, PythonFileName
 from basstler.review_triage.python_source import PythonSource
 from basstler.review_triage.referents import (
@@ -28,7 +30,56 @@ from basstler.review_triage.renames import (
     ModuleMember,
     ModuleObject,
     Referent,
+    UnprovenReferent,
 )
+
+# %% what is read of the commit
+
+
+@dataclass(frozen=True, kw_only=True)
+class ParsedFile:
+    """
+    A file of the commit that parses.
+    """
+
+    path: PurePosixPath
+    """
+    Where the commit holds it.
+    """
+
+    tree: ast.Module
+    """
+    Its syntax tree.
+    """
+
+    @cached_property
+    def class_statements(self) -> tuple[ClassStatement, ...]:
+        """
+        Every class statement of the file at any depth, in :func:`ast.walk` order.
+        """
+        return tuple(
+            ClassStatement(definition=node)
+            for node in ast.walk(self.tree)
+            if isinstance(node, ast.ClassDef)
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class PossibleSubclass:
+    """
+    A class that may inherit from another, judged by the names its bases spell.
+    """
+
+    statement: ClassStatement
+    """
+    The statement defining it.
+    """
+
+    identity: ModuleMember | None
+    """
+    What it is, ``None`` unless it is a module's top-level class.
+    """
+
 
 # %% resolving names across the commit
 
@@ -51,7 +102,7 @@ class MemberResolver:
     Each module read so far, ``None`` when no single parsable file is that module.
     """
 
-    read_files: dict[str, ast.Module | None] = field(default_factory=dict)
+    read_files: dict[str, ParsedFile | None] = field(default_factory=dict)
     """
     Each file read so far by its key, ``None`` when it does not parse.
     """
@@ -100,19 +151,20 @@ class MemberResolver:
         module: str,
         member_name: str,
         followed: frozenset[ModuleMember] = frozenset(),
-    ) -> Referent | None:
+    ) -> Referent:
         """
         :param module: A dotted module path.
         :param member_name: A name the module may bind at its top level.
         :param followed: The members whose imports are being followed.
-        :return: What the name refers to, ``None`` when it is not proven.
+        :return: What the name refers to, an :class:`UnprovenReferent` when it is not
+            proven.
         """
         member = ModuleMember(module=module, member_name=member_name)
         if self.is_standard_library(module=module):
             return StandardLibraryReferent(module=module, member_name=member_name)
         names = self.names_of(module=module)
         if names is None or member in followed:
-            return None
+            return UnprovenReferent()
         return self.top_level_referent(
             names=names, name=member_name, followed=followed | {member}
         )
@@ -123,14 +175,14 @@ class MemberResolver:
         names: ModuleNames,
         name: str,
         followed: frozenset[ModuleMember] = frozenset(),
-    ) -> Referent | None:
+    ) -> Referent:
         """
         :param names: A module.
         :param name: A name its top level may bind.
         :param followed: The members whose imports are being followed.
-        :return: What the name refers to, a builtin when the module binds it nowhere,
-            ``None`` when it is not proven: bound to more than one thing, possibly by a
-            star import, or also a submodule's name.
+        :return: What the name refers to, a builtin when the module binds it nowhere, an
+            :class:`UnprovenReferent` when it is not proven: bound to more than one
+            thing, possibly by a star import, or also a submodule's name.
         """
         scope = names.scope
         submodule = f"{names.module}{DOTTED_NAME_SEPARATOR}{name}"
@@ -148,7 +200,7 @@ class MemberResolver:
         if star_imports and not names.overrides_star_imports(
             name=name, star_imports=star_imports
         ):
-            return None
+            return UnprovenReferent()
         if not bindings:
             if is_submodule:
                 return ModuleObject(module=submodule)
@@ -156,16 +208,16 @@ class MemberResolver:
                 return StandardLibraryReferent(
                     module=StandardLibraryModule.BUILTINS, member_name=name
                 )
-            return None
+            return UnprovenReferent()
         if is_submodule:
-            return None
+            return UnprovenReferent()
         if len(bindings) == 1 and bindings[0].defines_own_member:
             return ModuleMember(module=names.module, member_name=name)
         referents = {
             binding.imported_referent(names=names, resolver=self, followed=followed)
             for binding in bindings
         }
-        return referents.pop() if len(referents) == 1 else None
+        return referents.pop() if len(referents) == 1 else UnprovenReferent()
 
     def star_import_may_bind(
         self, *, module: str, name: str, visited: frozenset[str]
@@ -194,12 +246,12 @@ class MemberResolver:
 
     def module_expression_referent(
         self, *, names: ModuleNames, expression: ast.expr
-    ) -> Referent | None:
+    ) -> Referent:
         """
         :param names: A module.
         :param expression: A name or a chain of attributes its top level evaluates,
             subscripts and calls looked through.
-        :return: What it refers to, ``None`` when it is not proven.
+        :return: What it refers to, an :class:`UnprovenReferent` when it is not proven.
         """
         if isinstance(expression, (ast.Subscript, ast.Call)):
             inner = (
@@ -211,25 +263,58 @@ class MemberResolver:
         if isinstance(expression, ast.Name):
             return self.top_level_referent(names=names, name=expression.id)
         if not isinstance(expression, ast.Attribute):
-            return None
+            return UnprovenReferent()
         value = self.module_expression_referent(
             names=names, expression=expression.value
         )
-        if value is None:
-            return None
         return value.attribute_referent(attribute_name=expression.attr, resolver=self)
 
     def module_attribute_referent(
         self, *, module: str, attribute_name: str
-    ) -> Referent | None:
+    ) -> Referent:
         """
         :param module: The dotted path of a module.
         :param attribute_name: The name of an attribute read from it.
-        :return: What the attribute refers to, ``None`` when it is not proven.
+        :return: What the attribute refers to, an :class:`UnprovenReferent` when it is
+            not proven.
         """
         if self.is_standard_library(module=module):
             return StandardLibraryReferent(module=module, member_name=attribute_name)
         return self.member_referent(module=module, member_name=attribute_name)
+
+    def modules_naming(self, *, word: str) -> tuple[ModuleNames, ...]:
+        """
+        :param word: A Python name.
+        :return: Every Python file of the commit holding it as a whole word, those that
+            do not parse included.
+        """
+        texts = self.modules.texts_of(files=self.modules.files_naming(word=word))
+        paths = {self.modules.path_of(file=file): text for file, text in texts.items()}
+        return tuple(
+            ModuleNames.from_text(
+                module=self.modules.module_path(path=path),
+                text=text,
+                is_package=path.name == PythonFileName.PACKAGE_INITIALIZER,
+            )
+            for path, text in paths.items()
+        )
+
+    def is_imported_elsewhere(self, *, member: ModuleMember) -> bool:
+        """
+        :param member: A name a module of the commit binds at its top level.
+        :return: Whether another Python file of the commit imports that name from the
+            module, or may: one that does not parse counts as one that does.
+        """
+        return any(
+            not names.source.parses
+            or member.dotted_path
+            in {
+                binding.source
+                for binding in names.source.name_bindings_as_written.bindings
+            }
+            for names in self.modules_naming(word=member.member_name)
+            if names.module != member.module
+        )
 
     # %%% classes
 
@@ -262,7 +347,9 @@ class MemberResolver:
             return frozenset()
         return ClassStatement(definition=definition).attribute_names
 
-    def base_referents(self, *, member: ModuleMember) -> tuple[Referent | None, ...]:
+    def base_referents(
+        self, *, member: ModuleMember
+    ) -> tuple[Referent | StandardLibraryMember, ...]:
         """
         :param member: A class of the commit.
         :return: What each of its bases refers to, :attr:`InheritanceBuiltin.OBJECT` for a class listing
@@ -271,7 +358,7 @@ class MemberResolver:
         definition = self.class_definition(member=member)
         names = self.names_of(module=member.module)
         if definition is None or names is None:
-            return (None,)
+            return (UnprovenReferent(),)
         if not definition.bases:
             return (InheritanceBuiltin.OBJECT,)
         return tuple(
@@ -306,7 +393,7 @@ class MemberResolver:
         member: ModuleMember,
         attribute_name: str,
         visited: frozenset[ModuleMember] = frozenset(),
-    ) -> ClassAttribute | None:
+    ) -> Referent:
         """
         :param member: A class of the commit.
         :param attribute_name: An attribute read from it or from its instances.
@@ -315,7 +402,7 @@ class MemberResolver:
             proven.
         """
         if member in visited:
-            return None
+            return UnprovenReferent()
         if attribute_name in self.attribute_names(member=member):
             return ClassAttribute(owner=member, attribute_name=attribute_name)
         return self.inherited_attribute_owner(
@@ -328,7 +415,7 @@ class MemberResolver:
         member: ModuleMember,
         attribute_name: str,
         visited: frozenset[ModuleMember] = frozenset(),
-    ) -> ClassAttribute | None:
+    ) -> Referent:
         """
         :param member: A class of the commit.
         :param attribute_name: An attribute it inherits, as ``super()`` reads it.
@@ -337,14 +424,14 @@ class MemberResolver:
             ``None`` when it is not proven.
         """
         if not self.is_plain_class(member=member):
-            return None
+            return UnprovenReferent()
         bases = [
             base
             for base in self.base_referents(member=member)
             if base != InheritanceBuiltin.OBJECT
         ]
         if len(bases) != 1 or not isinstance(bases[0], ModuleMember):
-            return None
+            return UnprovenReferent()
         return self.attribute_owner(
             member=bases[0], attribute_name=attribute_name, visited=visited | {member}
         )
@@ -389,63 +476,85 @@ class MemberResolver:
 
     def possible_subclasses(
         self, *, member: ModuleMember
-    ) -> list[tuple[ModuleMember | None, ast.ClassDef]] | None:
+    ) -> list[PossibleSubclass] | None:
         """
         :param member: A class of the commit.
-        :return: Every class of the commit that may inherit from it at any depth, judged
-            by the names its bases spell, with its identity when it is a module's
-            top-level class; ``None`` when a file that may define one does not parse.
+        :return: Every class of the commit that may inherit from it at any depth;
+            ``None`` when a file that may define one does not parse.
         """
-        found: list[tuple[ModuleMember | None, ast.ClassDef]] = []
+        found: list[PossibleSubclass] = []
         pending = [member.member_name]
         seen_names = {member.member_name}
-        seen: set[tuple[str, int]] = set()
+        seen: set[ast.ClassDef] = set()
         while pending:
             name = pending.pop()
-            for key in self.modules.files_subclassing(name=name):
-                tree = self.file_tree(key=key)
-                if tree is None:
+            for file in self.parsed_files(
+                keys=self.modules.files_subclassing(name=name)
+            ):
+                if file is None:
                     return None
-                for node in ast.walk(tree):
-                    if (
-                        not isinstance(node, ast.ClassDef)
-                        or (key, node.lineno) in seen
-                        or name not in ClassStatement(definition=node).base_words
-                    ):
+                for statement in file.class_statements:
+                    definition = statement.definition
+                    if definition in seen or name not in statement.base_words:
                         continue
-                    seen.add((key, node.lineno))
-                    identity = self.top_level_class(key=key, tree=tree, node=node)
+                    seen.add(definition)
+                    identity = self.top_level_class(file=file, node=definition)
                     if identity == member:
                         continue
-                    found.append((identity, node))
-                    if node.name not in seen_names:
-                        seen_names.add(node.name)
-                        pending.append(node.name)
+                    found.append(
+                        PossibleSubclass(statement=statement, identity=identity)
+                    )
+                    if definition.name not in seen_names:
+                        seen_names.add(definition.name)
+                        pending.append(definition.name)
         return found
 
-    def file_tree(self, *, key: str) -> ast.Module | None:
+    def parsed_files(self, *, keys: tuple[str, ...]) -> list[ParsedFile | None]:
         """
-        :param key: A file of the commit.
-        :return: Its syntax tree, ``None`` when it does not parse.
+        :param keys: Files of the commit, those not read yet being read together.
+        :return: Each file, ``None`` for one that does not parse.
         """
-        if key not in self.read_files:
-            source = PythonSource(text=self.modules.texts_of(files=(key,))[key])
-            self.read_files[key] = source.tree if source.parses else None
-        return self.read_files[key]
+        unread = tuple(key for key in keys if key not in self.read_files)
+        for key, text in self.modules.texts_of(files=unread).items():
+            source = PythonSource.from_text(text=text)
+            self.read_files[key] = (
+                ParsedFile(path=self.modules.path_of(file=key), tree=source.tree)
+                if source.parses
+                else None
+            )
+        return [self.read_files[key] for key in keys]
 
     def top_level_class(
-        self, *, key: str, tree: ast.Module, node: ast.ClassDef
+        self, *, file: ParsedFile, node: ast.ClassDef
     ) -> ModuleMember | None:
         """
-        :param key: A file of the commit.
-        :param tree: Its syntax tree.
+        :param file: A file of the commit.
         :param node: A class it defines.
         :return: The class, when it is a top-level class of the only file of its
             module.
         """
-        if node not in tree.body:
+        if node not in file.tree.body:
             return None
-        path = key.partition(":")[2]
-        module = self.modules.module_path(path=PurePosixPath(path))
+        module = self.modules.module_path(path=file.path)
         member = ModuleMember(module=module, member_name=node.name)
         return member if self.class_definition(member=member) is not None else None
+
+
+# %% both commits of a pull request
+
+
+@dataclass(frozen=True, kw_only=True)
+class HasCommitResolvers(Mixin):
+    """
+    Something that compares what names refer to before and after a pull request.
+    """
+
+    base_commit_resolver: MemberResolver
+    """
+    What the base commit's names refer to.
+    """
+
+    head_commit_resolver: MemberResolver
+    """
+    What the head commit's names refer to.
+    """

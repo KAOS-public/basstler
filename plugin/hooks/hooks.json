@@ -56,6 +56,17 @@
         ],
         "matcher": "Bash"
       }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/repository-attached.sh",
+            "type": "command"
+          }
+        ],
+        "matcher": "mcp__claude-code-remote__register_repo_root"
+      }
     ]
   }
 }

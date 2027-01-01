@@ -10,10 +10,22 @@ from enum import StrEnum
 import pytest
 
 from basstler.git.commit_tree import CommitTree
+from basstler.git.revision import UnresolvedRevision
 from basstler.review_triage.commit_tree import CommitModules
-from basstler.review_triage.call_targets import ClassTarget
+from basstler.review_triage.call_targets import (
+    ClassTarget,
+    MethodTarget,
+    ReachableDefinition,
+)
 from basstler.review_triage.definitions import DefinitionIndex
+from basstler.review_triage.property_calls import (
+    PropertyCall,
+    UnprovenPropertyCall,
+    UnprovenReplacement,
+)
+from basstler.review_triage.renames import RenameMap
 from basstler.review_triage.signatures import SignatureReader
+from basstler.review_triage.tree_matching import ProofEvidence
 
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.scratch_repository import ScratchRepository
@@ -67,7 +79,7 @@ def committed_class_headers(
     repository.commit_everything(message="Add the classes")
     git = repository.git
     return CommitModules(
-        tree=CommitTree(git=git, commit=git.commit_at(reference="HEAD"))
+        tree=CommitTree(git=git, commit=git.commit_at(revision=UnresolvedRevision.head))
     )
 
 
@@ -173,6 +185,33 @@ def test_a_class_whose_hierarchy_cannot_be_read_has_an_unreadable_signature(
         definitions=DefinitionIndex(search=conflicted_class_headers)
     )
 
-    assert ClassTarget(class_name=ShapeClass.SHAPE).reachable_signatures(
+    assert ClassTarget(class_name=ShapeClass.SHAPE).reachable_definitions(
         reader=reader
-    ) == [None]
+    ) == [ReachableDefinition(qualified_name=ShapeClass.SHAPE, signature=None)]
+
+
+def test_a_property_of_a_class_whose_hierarchy_cannot_be_read_needs_review(
+    conflicted_class_headers: CommitModules,
+):
+    """
+    A property read turned into a method call on a class one of whose subclasses may be
+    defined in a module that does not parse reaches a definition that is not proven.
+    """
+    reader = SignatureReader(
+        definitions=DefinitionIndex(search=conflicted_class_headers)
+    )
+    target = MethodTarget(callee="area", class_name=ShapeClass.SHAPE)
+    call = PropertyCall(target=target, method_name=target.callee, line=1)
+
+    assert call.unproven_reason(
+        evidence=ProofEvidence(
+            base_signatures=reader, head_signatures=reader, renames=RenameMap()
+        )
+    ) == UnprovenPropertyCall(
+        line=call.line,
+        method_name=call.method_name,
+        cause=UnprovenReplacement.UNREADABLE_DEFINITION,
+        unproven_definitions=(
+            target.qualified_method_name(class_name=target.class_name),
+        ),
+    )

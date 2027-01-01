@@ -16,6 +16,8 @@ from cyclopts import App, Parameter
 
 from basstler.exit_codes import SetupCheckExitCode
 from basstler.git.commands import GitCommandRunner
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.interruption import InterruptibleThreads
 from basstler.locations import ClaudeCodeVariable
 from basstler.playbook.playbook import PlaybookFile
@@ -302,7 +304,7 @@ def print_report(
     project_directory = ClaudeCodeVariable.PROJECT_DIRECTORY.read()
     directory = Path(project_directory or Path.cwd())
     work_tree = GitCommandRunner(working_directory=directory).attempt(
-        "rev-parse", "--show-toplevel"
+        GitSubcommand.REVISION_PARSE, GitOption.SHOW_TOP_LEVEL
     )
     if not work_tree.succeeded:
         logger.error(
