@@ -33,7 +33,7 @@ from basstler.code_rules.fixes import (
     CodeFix,
     FixableChecker,
 )
-from basstler.environment import FOLDER_LIST_VARIABLES
+from basstler.environment import EnvironmentVariable
 from basstler.locations import PathEnumeration
 
 RELATIVE_PATH_FUNCTION = f"{os.__name__}.path.{os.path.relpath.__name__}"
@@ -462,7 +462,7 @@ class PosixPathTextChecker(FixableChecker[PathText]):
             "turns a path into text that separates its parts with \\ on Windows; "
             f"call {PurePath.as_posix.__name__}() on the path, or "
             f"{os.__name__}.{os.fspath.__name__}() where its text is given to "
-            f"{' or '.join(sorted(FOLDER_LIST_VARIABLES))}"
+            f"{' or '.join(sorted(EnvironmentVariable.holding_folder_lists))}"
         )
 
     @override

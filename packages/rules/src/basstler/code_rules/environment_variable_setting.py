@@ -5,6 +5,7 @@ The shapes of code giving a variable of an environment its value.
 from __future__ import annotations
 
 from abc import ABC
+from dataclasses import dataclass
 from enum import StrEnum
 
 from libcst import matchers
@@ -38,6 +39,7 @@ class EnvironmentSettingPart(StrEnum):
         return matchers.SaveMatchedNode(matchers.DoNotCare(), self)
 
 
+@dataclass(frozen=True, kw_only=True)
 class EnvironmentVariableSetting(CodePattern, ABC):
     """
     A shape of code giving a variable its value, whose matcher saves each
@@ -52,6 +54,7 @@ class EnvironmentVariableSetting(CodePattern, ABC):
     """
 
 
+@dataclass(frozen=True, kw_only=True)
 class DictionaryEntry(EnvironmentVariableSetting):
     """
     An entry of a dictionary.
@@ -68,6 +71,7 @@ class DictionaryEntry(EnvironmentVariableSetting):
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class KeywordArgument(EnvironmentVariableSetting):
     """
     An argument passed by keyword.
@@ -86,6 +90,7 @@ class KeywordArgument(EnvironmentVariableSetting):
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class ItemAssignment(EnvironmentVariableSetting):
     """
     An assignment to one item.
@@ -105,6 +110,7 @@ class ItemAssignment(EnvironmentVariableSetting):
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class SetenvCall(EnvironmentVariableSetting):
     """
     A call of a method named ``setenv``, as :meth:`pytest.MonkeyPatch.setenv` is.

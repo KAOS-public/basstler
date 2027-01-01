@@ -20,16 +20,18 @@ from basstler.code_rules.environment_variable_setting import (
     EnvironmentSettingPart,
     EnvironmentVariableSetting,
 )
-from basstler.environment import FOLDER_LIST_VARIABLES
+from basstler.environment import EnvironmentVariable
 
 # %% the variables
 
 
+@dataclass(frozen=True, kw_only=True)
 class FolderListVariableName(CodePattern):
     """
-    An expression naming one of :data:`~basstler.environment.FOLDER_LIST_VARIABLES`: its
-    text, a bare name spelled the same, or an attribute spelled as its enumeration
-    member, with or without ``.value``. The class of the attribute is not looked at.
+    An expression naming one of
+    :attr:`~basstler.environment.EnvironmentVariable.holding_folder_lists`: its text, a
+    bare name spelled the same, or an attribute spelled as its enumeration member, with
+    or without ``.value``. The class of the attribute is not looked at.
 
         >>> FolderListVariableName.sources_in(source="'PATH', PATH, AnyClass.IMPORT_PATH")
         ["'PATH'", 'PATH', 'AnyClass.IMPORT_PATH']
@@ -41,17 +43,16 @@ class FolderListVariableName(CodePattern):
 
     @classproperty
     def matcher(cls) -> matchers.OneOf:
-        member_names = {variable.name for variable in FOLDER_LIST_VARIABLES}
+        variables = EnvironmentVariable.holding_folder_lists
+        member_names = {variable.name for variable in variables}
         member = matchers.Attribute(
             attr=matchers.Name(matchers.MatchIfTrue(member_names.__contains__))
         )
         return matchers.OneOf(
             matchers.SimpleString(
-                matchers.MatchIfTrue(
-                    lambda text: ast.literal_eval(text) in FOLDER_LIST_VARIABLES
-                )
+                matchers.MatchIfTrue(lambda text: ast.literal_eval(text) in variables)
             ),
-            matchers.Name(matchers.MatchIfTrue(FOLDER_LIST_VARIABLES.__contains__)),
+            matchers.Name(matchers.MatchIfTrue(variables.__contains__)),
             member,
             matchers.Attribute(value=member, attr=matchers.Name("value")),
         )
