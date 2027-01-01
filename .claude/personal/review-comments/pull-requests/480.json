@@ -1,13 +1,13 @@
 {
   "number": 480,
-  "read_at": "2027-01-01T06:57:30.766415Z",
+  "read_at": "2027-01-01T07:23:36.528104Z",
   "threads": {
     "5115190441": {
       "id": "5115190441",
       "isResolved": false,
-      "isOutdated": false,
+      "isOutdated": true,
       "path": "packages/plan/src/basstler/plan/own_scale.py",
-      "line": 10,
+      "line": null,
       "comments": [
         {
           "databaseId": 5115190441,
