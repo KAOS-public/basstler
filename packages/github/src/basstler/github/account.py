@@ -34,14 +34,9 @@ class GitHubAccount(Account, ValidatedJSONModel):
         return self.login.casefold() == other.login.casefold()
 
 
-class PersonalGitHubAccountProfile(ValidatedJSONModel):
+class PersonalGitHubAccountProfile(Account, ValidatedJSONModel):
     """
     What GitHub describes one person's account as; an organization's does not parse.
-    """
-
-    login: str
-    """
-    The name as GitHub writes it.
     """
 
     kind: Annotated[Literal["User"], Field(alias="type")]
