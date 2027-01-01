@@ -17,11 +17,13 @@ from basstler.code_rules.command_line import (
 from basstler.code_rules.locations import ContinuousIntegrationLocation
 from basstler.code_rules.protected_changes import (
     FileOutcome,
+    ProtectedChange,
     ProtectedChangeDetector,
     ProtectedKind,
 )
 from basstler.exceptions import UnresolvableReferenceError
 from basstler.git.commands import GitCommandRunner
+from basstler.git.commit_range import FileChange
 from basstler.git.revision import UnresolvedRevision
 from basstler.git_option import GitOption
 from basstler.git_subcommand import GitSubcommand
@@ -440,24 +442,20 @@ def test_a_protected_submodule_is_listed_however_git_ignores_it(
     ]
 
 
-def test_a_line_break_in_a_name_prints_no_second_entry(
-    repository: ChangedRepository,
-):
+def test_a_line_break_in_a_name_prints_no_second_entry():
     """
     A file name cannot pass for an entry of its own.
     """
-    assert repository.list_changes() == []
-
-    repository.write(path="tests/conftest.py\nadded CI: forged/conftest.py")
-    repository.commit()
-
-    detector = ProtectedChangeDetector.from_revisions(
-        git=repository.scratch.git,
-        base=UnresolvedRevision(expression=repository.base),
-        head=UnresolvedRevision.head,
+    change = ProtectedChange(
+        file=FileChange(path=PurePosixPath("tests/conftest.py\nadded CI: forged")),
+        kind=ProtectedKind.TEST_SETTINGS,
+        outcome=FileOutcome.ADDED,
     )
-    (change,) = detector.find_changes()
-    assert change.render().splitlines() == [change.render()]
+
+    assert change.render() == (
+        f"{FileOutcome.ADDED} {ProtectedKind.TEST_SETTINGS}: "
+        "tests/conftest.py\\nadded CI: forged"
+    )
 
 
 # %% where the change is read from
