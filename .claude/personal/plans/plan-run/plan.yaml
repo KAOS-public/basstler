@@ -148,8 +148,11 @@ items:
 - id: protected-changes
   title: Flag every check and dependency a pull request changes that is meant to judge it
   track: guards
+  branch: claude/protected-changes
+  pull_request_number: 778
+  session: https://claude.ai/code/session_018wfiv68D2gE7puw3ZuNjjB
   depends_on: []
-  status: not started
+  status: in progress
   difficulty: routine
   kind: feature
   size: M
