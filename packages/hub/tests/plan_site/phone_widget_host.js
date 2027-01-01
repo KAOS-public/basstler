@@ -217,5 +217,6 @@ async ({ program, letterWidths, visits }) => {
 
   const screens = [];
   for (const visit of visits) screens.push(await shown(visit));
-  return screens;
+  // A page hands one text over far faster than all the objects in it.
+  return JSON.stringify(screens);
 };

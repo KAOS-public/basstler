@@ -5,6 +5,7 @@ A phone the tests show the widget on: the visits it makes, and what its screen t
 from __future__ import annotations
 
 import json
+from base64 import b64encode
 from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
@@ -61,6 +62,35 @@ class WidgetFile(PathEnumeration):
     LETTER_WIDTHS = Path(__file__).with_name("phone_letter_widths.json")
     """
     The widths of Roboto's letters, in thousandths of their size.
+    """
+
+
+# %% where a picture is visible
+
+
+class VisibleBand(ValidatedJSONModel):
+    """
+    The visible part of one band of a picture, in shares of the picture's sides.
+    """
+
+    left: float
+    """
+    Where it begins.
+    """
+
+    top: float
+    """
+    Where the band begins.
+    """
+
+    width: float
+    """
+    How wide it is.
+    """
+
+    height: float
+    """
+    How high the band is.
     """
 
 
@@ -377,6 +407,19 @@ class ScreenPiece(ValidatedJSONModel):
         """
         return self.top + self.height
 
+    def part(self, *, band: VisibleBand) -> Self:
+        """
+        :param band: A part of a picture.
+        :return: That part of this piece.
+        """
+        return replace(
+            self,
+            left=self.left + band.left * self.width,
+            top=self.top + band.top * self.height,
+            width=band.width * self.width,
+            height=band.height * self.height,
+        )
+
     def is_within(self, *, other: ScreenPiece) -> bool:
         """
         :param other: Another piece of the screen.
@@ -519,10 +562,8 @@ class WidgetPhone:
         """
         host = TextFile(path=BrowserScript.PHONE_WIDGET_HOST).read()
         letter_widths = TextFile(path=WidgetFile.LETTER_WIDTHS).read()
-        return [
-            WidgetScreen.from_json(data=answer)
-            for some_visits in batched(visits, self.visits_at_once)
-            for answer in self.page.evaluate(
+        answers = [
+            self.page.evaluate(
                 host,
                 {
                     "program": self.program,
@@ -530,4 +571,22 @@ class WidgetPhone:
                     "visits": [visit.to_json() for visit in some_visits],
                 },
             )
+            for some_visits in batched(visits, self.visits_at_once)
         ]
+        return [
+            WidgetScreen.from_json(data=screen)
+            for answer in answers
+            for screen in json.loads(answer)
+        ]
+
+    def visible_bands(self, *, picture: Path) -> tuple[VisibleBand, ...]:
+        """
+        :param picture: A PNG file.
+        :return: Where it is visible, from its top to its foot.
+        """
+        content = b64encode(picture.read_bytes()).decode("ascii")
+        bands = self.page.evaluate(
+            TextFile(path=BrowserScript.VISIBLE_BANDS).read(),
+            {"address": f"data:image/png;base64,{content}", "bands": 30},
+        )
+        return tuple(VisibleBand.from_json(data=band) for band in bands)

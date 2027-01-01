@@ -23,3 +23,8 @@ class BrowserScript(PathEnumeration):
     """
     Runs the phone widget as a phone does, and returns what its screen holds.
     """
+
+    VISIBLE_BANDS = Path(__file__).with_name("visible_bands.js")
+    """
+    Returns where a picture is visible, from its top to its foot.
+    """

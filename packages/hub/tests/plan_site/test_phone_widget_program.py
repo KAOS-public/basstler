@@ -10,6 +10,7 @@ import json
 from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
 from itertools import combinations, product
+from pathlib import Path
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
@@ -26,6 +27,7 @@ from .widget_phone import (
     ScreenPiece,
     SiteReply,
     UsualSize,
+    VisibleBand,
     WidgetFile,
     WidgetPhone,
     WidgetScreen,
@@ -285,36 +287,99 @@ def test_no_text_lies_on_a_button_but_its_own(sweep: list[SweptScreen]):
     assert wrong == []
 
 
-def test_no_robot_stands_on_a_text_or_a_button(sweep: list[SweptScreen]):
+@pytest.fixture(scope="module")
+def visible_bands(browser: Browser) -> dict[str, tuple[VisibleBand, ...]]:
     """
-    The pictures have a clear edge, so only their middle may not meet one.
+    Where each picture of the robot and its chick is visible, by the picture's name.
+    """
+    page = browser.new_page()
+    phone = WidgetPhone(page=page)
+    bands = {
+        picture.stem: phone.visible_bands(picture=picture)
+        for picture in (WidgetFile.PICTURES / "sea-glass").glob("*.png")
+    }
+    page.close()
+    return bands
+
+
+def touched_by_pictures(
+    screen: WidgetScreen, *, visible_bands: dict[str, tuple[VisibleBand, ...]]
+) -> list[tuple[str, str]]:
+    """
+    :param screen: What the phone shows.
+    :param visible_bands: Where each picture is visible, by its name.
+    :return: Each text or button that a visible part of a picture meets, after the
+        picture's name.
+    """
+    solid = (
+        *screen.pieces_of(kind=PieceKind.TEXT),
+        *screen.pieces_of(kind=PieceKind.PLATE),
+    )
+    return [
+        (name, piece.text or piece.kind)
+        for picture in screen.pieces_of(kind=PieceKind.PICTURE)
+        for name in [Path(picture.address).stem]
+        for piece in solid
+        if piece.meets(other=picture)
+        and any(
+            piece.meets(other=picture.part(band=band)) for band in visible_bands[name]
+        )
+    ]
+
+
+def test_no_picture_touches_a_text_or_a_button(
+    sweep: list[SweptScreen], visible_bands: dict[str, tuple[VisibleBand, ...]]
+):
+    """
+    Only the clear edge of a picture may lie over one.
     """
     wrong = [
-        (str(swept), piece.kind, piece.text)
+        (str(swept), touched)
         for swept in sweep
-        for picture in swept.screen.pieces_of(kind=PieceKind.PICTURE)
-        for piece in (
-            *swept.screen.pieces_of(kind=PieceKind.TEXT),
-            *swept.screen.pieces_of(kind=PieceKind.PLATE),
-        )
-        if piece.meets(other=inner_part(picture))
+        for touched in touched_by_pictures(swept.screen, visible_bands=visible_bands)
     ]
 
     assert wrong == []
 
 
-def inner_part(picture: ScreenPiece) -> ScreenPiece:
+@pytest.mark.parametrize("font_scale", [1, 1.15, 1.3, 1.5])
+def test_nothing_the_robot_does_touches_a_text_or_a_button(
+    phone: WidgetPhone,
+    visible_bands: dict[str, tuple[VisibleBand, ...]],
+    font_scale: float,
+):
     """
-    :param picture: A picture with a clear edge.
-    :return: Its part without a tenth at each side.
+    Its arms reach further in some scenes than in others, and the letters of its sleep
+    furthest.
     """
-    return dataclasses.replace(
-        picture,
-        left=picture.left + picture.width / 10,
-        top=picture.top + picture.height / 10,
-        width=picture.width * 0.8,
-        height=picture.height * 0.8,
+    sides = ((338, 540), (350, 524), (326, 472), (300, 204), (250, 320), (700, 480))
+    sizes = [*(size.value for size in UsualSize), *(WidgetSize(*s) for s in sides)]
+    monday = datetime(2026, 5, 4, tzinfo=UTC)
+    screens = phone.show(
+        visits=[
+            dataclasses.replace(
+                WidgetVisit.showing(widget=widget, size=size),
+                font_scale=font_scale,
+                looked_at=monday + timedelta(days=day, hours=hour),
+            )
+            for widget, size, day, hour in product(
+                files_of_every_shape().values(),
+                sizes,
+                range(6),
+                (7, 10, 13, 16, 20, 23),
+            )
+            if hour == 20 or day < 2
+        ]
     )
+
+    assert {screen.scene for screen in screens} - {None} == {
+        name for name in visible_bands if not name.startswith("chick-")
+    }
+    assert [
+        (screen.scene, touched)
+        for screen in screens
+        for touched in touched_by_pictures(screen, visible_bands=visible_bands)
+    ] == []
 
 
 def test_no_screen_holds_more_drawings_than_a_phone_paints(sweep: list[SweptScreen]):
@@ -532,17 +597,17 @@ def hidden_task_counts(screen: WidgetScreen, *, shown: int) -> set[int]:
 def has_room_for_a_count(swept: SweptScreen) -> bool:
     """
     :param swept: A look at a file with tasks.
-    :return: Whether a count has room: beside the robot of a wide widget, under two lines
-        of the first task's title, or at least as ``+4`` beside the first task's button,
-        which for that may be no longer than usual.
+    :return: Whether a count has room: beside the robot of a wide widget, as a line under
+        two lines of the first task's title, or at least as ``+4`` beside the first task's
+        button, which for that may be no longer than usual.
     """
     size, letters = swept.visit.size, swept.visit.font_scale
     controls = min(letters, 1.25)
     edge = 16 if size.width < 150 or size.height < 130 else 20
     title_top = edge + 30 * controls
     title_height = 2 * 14 * 1.25 * letters
-    line_of_see_all = 14 + 28 * controls + 14
-    if size.width >= 300 or size.height >= title_top + title_height + line_of_see_all:
+    line_of_count = 3 + 12 * 1.25 * letters + 14
+    if size.width >= 300 or size.height >= title_top + title_height + line_of_count:
         return True
     label = swept.published.tasks[0].actions[0].label
     button = min(bold_width(label) * 13 * letters * 1.1 + 26, 90 * letters)
@@ -557,6 +622,79 @@ def bold_width(text: str) -> float:
     """
     widths = json.loads(TextFile(path=WidgetFile.LETTER_WIDTHS).read())["bold"]
     return sum(widths[letter] for letter in text) / 1000
+
+
+def test_a_count_under_the_title_opens_all_tasks_where_a_finger_has_room(
+    sweep: list[SweptScreen],
+):
+    """
+    In the low widgets that have no button that says so.
+    """
+    opens_all, wrong = set(), []
+    for swept in sweep:
+        size, screen = swept.visit.size, swept.screen
+        if size.width >= 300 or size.height >= 250 or "See all" in screen.words:
+            continue
+        others = [
+            area
+            for area in screen.pieces_of(kind=PieceKind.AREA)
+            if area.description != "See all"
+        ]
+        under_title = [
+            text
+            for text in screen.pieces_of(kind=PieceKind.TEXT)
+            if text.text.endswith(" more") and not text.meets(other=others[0])
+        ]
+        for text in under_title:
+            has_room = size.height - 8 - others[0].foot >= 32
+            opens_all.add(has_room)
+            if (text.text in screen.words_in(description="See all")) != has_room:
+                wrong.append((str(swept), text.text))
+
+    assert opens_all == {True, False}
+    assert wrong == []
+
+
+@pytest.mark.parametrize("height", [130, 180, 249])
+def test_from_300_wide_on_the_words_stand_beside_the_robot(
+    phone: WidgetPhone, published: PhoneWidget, height: int
+):
+    """
+    A narrower low widget has no room for the logo, as its title takes the whole width.
+    """
+    narrow, wide = phone.show(
+        visits=[
+            WidgetVisit.showing(widget=published, size=WidgetSize(width, height))
+            for width in (299, 300)
+        ]
+    )
+
+    logo = "basstler, all tasks"
+    assert logo not in narrow.addresses_by_description
+    assert logo in wide.addresses_by_description
+    [first, *_] = narrow.pieces_of(kind=PieceKind.AREA)
+    assert first.width == 299 - 2 * 8
+
+
+@pytest.mark.parametrize("width", [250, 320, 360])
+def test_a_long_button_leaves_the_robot_its_place(phone: WidgetPhone, width: int):
+    """
+    Its label ends early instead.
+    """
+    widget = files_of_every_shape()["a long button"]
+    [button] = widget.tasks[0].actions
+    [screen] = phone.show(
+        visits=[WidgetVisit.showing(widget=widget, size=WidgetSize(width, 320))]
+    )
+
+    [label, *_] = [
+        text.text.removesuffix("…")
+        for text in screen.pieces_of(kind=PieceKind.TEXT)
+        if text.text.startswith("Resume the")
+    ]
+    assert screen.scene is not None
+    assert button.label.startswith(label)
+    assert button.label != label
 
 
 @pytest.mark.parametrize("size", [WidgetSize(179, 204), WidgetSize(214, 150)])
@@ -576,7 +714,7 @@ def test_old_tasks_are_counted_too(
         ]
     )
 
-    assert "4 days old" in screen.words
+    assert {"4 days old", "4 d old"} & says(screen)
     assert hidden_task_counts(screen, shown=1) == {len(published.tasks) - 1}
 
 
@@ -744,26 +882,79 @@ def test_a_failed_load_keeps_the_last_good_state(
     assert after.pieces == before.pieces
 
 
-@pytest.mark.parametrize("size", UsualSize)
+@pytest.mark.parametrize("days", [3, 15, 120])
 def test_old_tasks_say_how_old_they_are(
+    phone: WidgetPhone, published: PhoneWidget, days: int
+):
+    """
+    From the third day on none of them is for now, and the age stands beside them where
+    a small widget's letters are not too large for it.
+    """
+    sizes = [
+        *(size.value for size in UsualSize),
+        *(
+            WidgetSize(*sides)
+            for sides in product((179, 250, 300, 374, 440), (180, 204, 250, 350, 419))
+        ),
+    ]
+    looks = [
+        dataclasses.replace(
+            WidgetVisit.showing(
+                widget=published,
+                size=size,
+                looked_at=published.built_at + timedelta(days=days, hours=1),
+            ),
+            font_scale=font_scale,
+        )
+        for size, font_scale in product(sizes, (1, 1.15, 1.3, 1.5))
+    ]
+
+    wrong = [
+        (look.size, look.font_scale, screen.words)
+        for look, screen in zip(looks, phone.show(visits=looks), strict=True)
+        if "Now" in screen.words.split()
+        or (
+            (
+                look.size.width >= 250
+                or look.size.height >= 280
+                or look.font_scale <= 1.15
+            )
+            and not {f"{days} days old", f"{days} d old"} & says(screen)
+        )
+    ]
+    assert wrong == []
+
+
+def says(screen: WidgetScreen) -> set[str]:
+    """
+    :param screen: What the phone shows.
+    :return: Each single thing its texts say, which stand between dots.
+    """
+    return {
+        part
+        for text in screen.pieces_of(kind=PieceKind.TEXT)
+        for part in text.text.split(" · ")
+    }
+
+
+@pytest.mark.parametrize("size", UsualSize)
+def test_tasks_of_the_weekend_are_not_old_yet(
     phone: WidgetPhone, published: PhoneWidget, size: UsualSize
 ):
     """
-    Two days may pass over a weekend; from then on the age stands beside the tasks.
+    Two days may pass without a word about it.
     """
-    fresh, old = phone.show(
+    [screen] = phone.show(
         visits=[
             WidgetVisit.showing(
                 widget=published,
                 size=size.value,
-                looked_at=published.built_at + age,
+                looked_at=published.built_at + timedelta(days=2),
             )
-            for age in (timedelta(days=2), timedelta(days=3, hours=1))
         ]
     )
 
-    assert "days old" not in fresh.words
-    assert "3 days old" in old.words
+    assert "old" not in screen.words.split()
 
 
 def test_wrong_kinds_of_values_do_no_harm(phone: WidgetPhone):
