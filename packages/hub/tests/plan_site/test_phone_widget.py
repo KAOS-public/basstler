@@ -210,17 +210,21 @@ def test_a_tasks_title_and_repository_name_are_shortened(
     The repository is named without its owner.
     """
     repository = dataclasses.replace(
-        plan_item.repository, name="cognitive_robot_abstract_machine"
+        plan_item.repository, name="a_workshop_for_kites_lanterns_and_umbrellas"
     )
-    title = "Prove a file mechanical when recomputing a fix reproduces the head"
+    title = (
+        "Prove a file mechanical when recomputing a fix reproduces the head, "
+        "and say so beside each file it proves"
+    )
 
     shown = only_task(
         composer, dataclasses.replace(plan_item, title=title, repository=repository)
     )
 
     assert (shown.title, shown.place) == (
-        "Prove a file mechanical when recomputing a fix…",
-        "cognitive_rob…",
+        "Prove a file mechanical when recomputing a fix reproduces the head, "
+        "and say so beside each file it…",
+        "a_workshop_for_kites_lanterns_and_umbre…",
     )
 
 
