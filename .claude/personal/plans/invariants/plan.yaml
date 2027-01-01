@@ -44,9 +44,9 @@ items:
     and interval, keyed by commit. Both are declared in the repository's playbook contribution, read
     statically, and their results join change-evidence's evidence record as claims.
 
-    From flow_review's goal register: an invariant can be pending, declared but not yet met, and is
+    An invariant can be pending, declared but not yet met, and is
     delivered on the owner's word; a delivered one pins its test file's hash. Measurement is
-    basstler.experiments' class (#238).
+    #238's small class, taken in here; the deviation of one sample is None.
 - id: golden-outputs
   size: L
   title: "Golden outputs of queries and rules: pinned results a change keeps or declares changed"
