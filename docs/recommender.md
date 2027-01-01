@@ -131,9 +131,10 @@ first five tasks of the diverse day (`tasks`: a `title` of at most 100 character
 repository's name as `place`, what you do next as `time`, and one button in `actions`), how
 much work is `waiting`, links to the Recommended tab (`more` and `home`) and, when something
 is ready to merge, how many tasks are (`insight`). The widget fits the texts into its own
-size. A button opens the item's card, else the Recommended tab, never GitHub. The file is made from the published ranking, so it covers only what the site
-publishes. It names a task that starts new work also over the review limit; the hub then
-holds its button back.
+size. A button opens the item's card, else the Recommended tab, never GitHub. The file
+is made from the published ranking, so it covers only what the site publishes. It names
+a task that starts new work also over the review limit; the hub then holds its button
+back.
 
 Beside "committed items waiting on it", a task shows "can start once this lands": how many
 of those items cannot start yet, and can once its work lands. They are not started, have

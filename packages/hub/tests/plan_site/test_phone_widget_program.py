@@ -502,6 +502,55 @@ def hidden_task_count(screen: WidgetScreen) -> int | None:
     return None
 
 
+def test_the_line_under_the_rows_names_a_task_whole_or_not_at_all(
+    sweep: list[SweptScreen],
+):
+    """
+    The start of a name is a riddle, so a name without room is only counted.
+    """
+    wrong = []
+    for swept in sweep:
+        opened = swept.screen.addresses_by_description
+        hidden_titles = {
+            task.title
+            for description, task in tasks_by_description(swept.published).items()
+            if description not in opened
+        }
+        for text in swept.screen.pieces_of(kind=PieceKind.TEXT):
+            _, then, rest = text.text.partition("Then ")
+            if then and rest.partition(" · ")[0] not in hidden_titles:
+                wrong.append((str(swept), text.text))
+
+    assert wrong == []
+
+
+@pytest.mark.parametrize(
+    "size",
+    [
+        pytest.param(WidgetSize(249, 204), id="narrow"),
+        pytest.param(UsualSize.WIDE.value, id="wide"),
+    ],
+)
+@pytest.mark.parametrize(
+    ("title", "line"),
+    [
+        pytest.param("Feed cat", "Then Feed cat · 1 more", id="has room"),
+        pytest.param("Feed the cat " * 7, "2 more", id="has no room"),
+    ],
+)
+def test_the_next_task_is_named_only_where_its_whole_name_has_room(
+    phone: WidgetPhone, published: PhoneWidget, size: WidgetSize, title: str, line: str
+):
+    """
+    Both sizes have room for the first task only.
+    """
+    widget = retitled(published, "Water the fern", title.strip(), "Wind the clock")
+    [screen] = phone.show(visits=[WidgetVisit.showing(widget=widget, size=size)])
+
+    texts = [piece.text for piece in screen.pieces_of(kind=PieceKind.TEXT)]
+    assert line in texts
+
+
 @pytest.mark.parametrize(
     "size",
     [

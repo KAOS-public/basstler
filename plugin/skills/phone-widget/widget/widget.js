@@ -1029,13 +1029,12 @@ class Layout {
     return [joined("Now", place, time), joined(place, time), joined("Now", time), time, "Now"];
   }
 
-  // The tasks that have no room, in one line: the next one by its name, the others counted.
+  // The tasks that have no room, in one line: the next one by its whole name and the others
+  // counted, or all counted where that name does not fit.
   restLine(tasks, room) {
     const more = tasks.length > 1 ? ` · ${tasks.length - 1} more` : "";
-    const nameRoom = room - this.letters.widthOf("Then " + more, DETAIL);
-    if (nameRoom >= 90 * this.letters.fontScale)
-      return `Then ${this.letters.cut(tasks[0].title, DETAIL, nameRoom)}${more}`;
-    return this.letters.firstFitting([`${tasks.length} more`], DETAIL, room);
+    const texts = [`Then ${tasks[0].title}${more}`, `${tasks.length} more`];
+    return this.letters.firstFitting(texts, DETAIL, room);
   }
 
   // The first line of a task in a low widget: its words, and its button behind them.
