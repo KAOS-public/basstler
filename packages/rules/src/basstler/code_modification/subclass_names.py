@@ -89,31 +89,6 @@ class SubclassNameFinder:
     Whether a module binds a name to a subclass, by module name and that name.
     """
 
-    def names_in(self, *, module: libcst.Module) -> frozenset[str]:
-        """
-        :return: The names *module* binds to a subclass of :attr:`base_class`.
-        """
-        statements = BodySyntax(body=module).statements
-        return frozenset(
-            name
-            for statement in statements
-            for name in self.bound_names(statement=statement)
-            if self.binds_subclass(statements=statements, name=name)
-        )
-
-    def names_in_module(self, *, dotted_name: str) -> frozenset[str]:
-        """
-        :param dotted_name: The absolute name of a module.
-        :return: The names it binds to a subclass of :attr:`base_class`; none where its
-            source is not found.
-        """
-        return frozenset(
-            name
-            for statement in self.statements_of(dotted_name=dotted_name)
-            for name in self.bound_names(statement=statement)
-            if self.module_binds_subclass(dotted_name=dotted_name, name=name)
-        )
-
     def bound_names(self, *, statement: libcst.CSTNode) -> dict[str, str]:
         """
         :return: The names *statement* defines as a class or imports by absolute name,
@@ -140,23 +115,49 @@ class SubclassNameFinder:
         :param statements: The statements of a module.
         :return: Whether one of them binds *name* to a subclass of :attr:`base_class`.
         """
-        for position, statement in enumerate(statements):
-            original = self.bound_names(statement=statement).get(name)
-            if original is None:
-                continue
+        needed = self.names_leading_to(statements=statements, name=name)
+        subclass_names: set[str] = set()
+        for statement in statements:
             if isinstance(statement, libcst.ImportFrom):
-                if self.module_binds_subclass(
-                    dotted_name=get_full_name_for_node(statement.module), name=original
+                subclass_names |= {
+                    bound
+                    for bound, original in self.bound_names(statement=statement).items()
+                    if bound in needed
+                    and self.module_binds_subclass(
+                        dotted_name=get_full_name_for_node(statement.module),
+                        name=original,
+                    )
+                }
+            if (
+                isinstance(statement, libcst.ClassDef)
+                and statement.name.value in needed
+            ):
+                bases = (get_full_name_for_node(base.value) for base in statement.bases)
+                if any(
+                    base == self.base_class.__name__ or base in subclass_names
+                    for base in bases
                 ):
-                    return True
-                continue
-            for base in statement.bases:
-                base_name = get_full_name_for_node(base.value)
-                if base_name == self.base_class.__name__ or self.binds_subclass(
-                    statements=statements[:position], name=base_name
-                ):
-                    return True
-        return False
+                    subclass_names.add(statement.name.value)
+        return name in subclass_names
+
+    def names_leading_to(
+        self, *, statements: Sequence[libcst.CSTNode], name: str
+    ) -> set[str]:
+        """
+        :param statements: The statements of a module.
+        :return: *name* and the names of the classes it derives from there, through any
+            number of classes.
+        """
+        needed = {name}
+        for statement in reversed(statements):
+            if (
+                isinstance(statement, libcst.ClassDef)
+                and statement.name.value in needed
+            ):
+                needed.update(
+                    get_full_name_for_node(base.value) for base in statement.bases
+                )
+        return needed
 
     def module_binds_subclass(self, *, dotted_name: str, name: str) -> bool:
         """
