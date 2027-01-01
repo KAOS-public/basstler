@@ -240,13 +240,16 @@ def refused_deletion(
     return exit_codes
 
 
+@pytest.mark.parametrize("query_exit_code", ScheduledTaskExitCode)
 def test_a_task_that_was_never_registered_can_be_uninstalled(
-    service: LogonTaskService, refused_deletion: dict[ScheduledTaskWord, int]
+    query_exit_code: int,
+    service: LogonTaskService,
+    refused_deletion: dict[ScheduledTaskWord, int],
 ):
     """
     A refused installation leaves its files, and no task for ``schtasks`` to delete.
     """
-    refused_deletion[ScheduledTaskWord.QUERY] = ScheduledTaskExitCode.NO_SUCH_TASK
+    refused_deletion[ScheduledTaskWord.QUERY] = query_exit_code
     assert all(file.exists() for file in service.definition_files)
 
     service.uninstall()

@@ -65,6 +65,11 @@ class ScheduledTaskExitCode(IntEnum):
     The Task Scheduler has no task of the name asked for.
     """
 
+    NO_SUCH_PATH = 0x80070003
+    """
+    The same, as the Task Scheduler of a Windows container answers it.
+    """
+
 
 class PowerShellWord(StrEnum):
     """
@@ -369,7 +374,7 @@ class LogonTaskService(UserService):
             self.task_name,
             ScheduledTaskWord.DISTINCT_EXIT_CODES,
         )
-        return query.run().returncode == ScheduledTaskExitCode.NO_SUCH_TASK
+        return query.run().returncode in tuple(ScheduledTaskExitCode)
 
     def call_outliving_service(self, *, command: ProgramCall) -> ProgramCall:
         """
