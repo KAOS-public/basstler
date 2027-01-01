@@ -5,8 +5,9 @@ the plan changed since the session read it.
 
 from __future__ import annotations
 
+import reprlib
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path, PurePath
 from typing import TYPE_CHECKING, Any
 
@@ -24,6 +25,7 @@ from basstler.plan.model import (
     DependencyReferenceSyntax,
     ManifestKey,
     PlanDocument,
+    TextValue,
 )
 
 if TYPE_CHECKING:
@@ -530,9 +532,45 @@ class BranchNotText(ValidationProblem):
 
 
 @dataclass(kw_only=True)
+class ValueNotText(ValidationProblem):
+    """
+    A value only text can fill was read by YAML as another value.
+    """
+
+    plan_identifier: Any
+    """
+    The id of the plan holding the value, as loaded.
+    """
+
+    item_identifier: Any
+    """
+    The offending item's effective id, or ``None`` when the plan itself holds the value.
+    """
+
+    text_value: TextValue
+    """
+    The value that is no text.
+    """
+
+    written: Any
+    """
+    What YAML read it as.
+    """
+
+    def error_message(self) -> str:
+        item = (
+            "" if self.item_identifier is None else f", item {self.item_identifier!r}"
+        )
+        return (
+            f"plan {self.plan_identifier!r}{item}: {self.text_value.key.key} is "
+            f"{reprlib.repr(self.written)}, not text: {self.text_value.wanted}"
+        )
+
+
+@dataclass(kw_only=True)
 class UnreadablePullRequestNumber(ValidationProblem):
     """
-    An item's ``pull_request_number`` is text that is no whole positive number.
+    An item's ``pull_request_number`` is no whole positive number.
     """
 
     item_identifier: str
@@ -540,15 +578,21 @@ class UnreadablePullRequestNumber(ValidationProblem):
     The offending item's effective id.
     """
 
-    number: str
+    number: Any
     """
-    The text written as the number.
+    What is written as the number.
+    """
+
+    plan_identifier: Any = field(default=None, compare=False)
+    """
+    The id of the plan holding the item, as loaded.
     """
 
     def error_message(self) -> str:
         return (
-            f"item {self.item_identifier!r} has {ManifestKey.PULL_REQUEST_NUMBER.key} "
-            f"{self.number!r}: write the number alone, such as 11"
+            f"plan {self.plan_identifier!r}, item {self.item_identifier!r} has "
+            f"{ManifestKey.PULL_REQUEST_NUMBER.key} {reprlib.repr(self.number)}: write "
+            f"its number alone, above 0, such as 11, or null while it has none"
         )
 
 

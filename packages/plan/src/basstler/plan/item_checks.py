@@ -25,6 +25,7 @@ from basstler.plan.exceptions import (
     UnknownTrack,
     UnreadablePullRequestNumber,
     ValidationProblem,
+    ValueNotText,
     VerdictWithoutExperiment,
 )
 from basstler.plan.difficulty import ItemDifficulty
@@ -34,6 +35,7 @@ from basstler.plan.model import (
     ManifestKey,
     PlanItem,
     ReferenceSource,
+    TextValue,
 )
 from basstler.plan.model_alias import ModelAlias
 from basstler.plan.work_classification import WorkKind
@@ -82,10 +84,33 @@ class BranchCheck(ItemCheck):
 
 
 @dataclass(frozen=True, kw_only=True)
+class TextValueCheck(ItemCheck):
+    """
+    An item's ``id``, ``repository``, ``session`` and ``notes``, when written, are text.
+
+    A value read as unset, such as ``0`` or ``false``, is accepted.
+    """
+
+    def problems(
+        self, *, item: dict[str, Any], item_identifier: str
+    ) -> list[ValidationProblem]:
+        return [
+            ValueNotText(
+                plan_identifier=self.validator.plan_id,
+                item_identifier=item_identifier,
+                text_value=text_value,
+                written=written,
+            )
+            for text_value in TextValue.of_items()
+            if (written := item.get(text_value.key.key))
+            and not isinstance(written, str)
+        ]
+
+
+@dataclass(frozen=True, kw_only=True)
 class PullRequestNumberCheck(ItemCheck):
     """
-    An item's ``pull_request_number``, when it is written as text, is a whole positive
-    number.
+    An item's ``pull_request_number``, when it has one, is a whole positive number.
     """
 
     def problems(
@@ -97,6 +122,7 @@ class PullRequestNumberCheck(ItemCheck):
             UnreadablePullRequestNumber(
                 item_identifier=item_identifier,
                 number=item[ManifestKey.PULL_REQUEST_NUMBER.key],
+                plan_identifier=self.validator.plan_id,
             )
         ]
 

@@ -21,6 +21,7 @@ from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.github.constants import GitHubExecutable
 from basstler.github.issue import PostedIssueComment
 from basstler.locations import PluginLocation, ProjectLocation, RepositoryStateLocation
+from basstler.text_file import TextFile
 from basstler.plan.updates_since_support import (
     PlanUpdatesSinceMessage,
     PlanUpdatesSinceOption,
@@ -636,3 +637,19 @@ def test_fails_when_neither_gh_nor_a_token_is_available(
 
     assert result.returncode != 0
     assert "No GitHub credentials available" in result.stderr
+
+
+def test_reads_a_tracking_issue_written_in_quotes(scratch_repo: ScratchRepository):
+    """
+    A quoted number names the same tracking issue as a bare one.
+    """
+    manifest = TextFile(
+        path=DatasetLocation.DIRECTORY / "plan-with-quoted-tracking-issue.yaml"
+    ).read()
+    sha = write_plan_commit(scratch_repo, PLAN_ID, manifest, PLAN_ROADMAP, "v1")
+
+    result = run_plan_updates_since(
+        scratch_repo, PLAN_ID, PlanUpdatesSinceOption.SINCE, sha
+    )
+
+    assert PlanUpdatesSinceMessage.NO_TRACKING_ISSUE not in result.stdout

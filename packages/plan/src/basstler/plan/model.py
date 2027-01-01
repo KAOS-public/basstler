@@ -669,7 +669,105 @@ class ManifestKey(KeySpecification, Enum):
         )
 
 
+class TextValue(Enum):
+    """
+    A manifest value only text can fill.
+    """
+
+    IDENTIFIER = (ManifestKey.IDENTIFIER, 'write it in quotes, such as id: "1.10"')
+    """
+    An item's id.
+    """
+
+    REPOSITORY = (ManifestKey.REPOSITORY, "write the repository as owner/name")
+    """
+    The repository of one item's pull request.
+    """
+
+    SESSION = (ManifestKey.SESSION, "write the session's address")
+    """
+    The session doing an item's work.
+    """
+
+    NOTES = (ManifestKey.NOTES, "write the notes in quotes")
+    """
+    An item's notes.
+    """
+
+    DEFAULT_REPOSITORY = (
+        ManifestKey.DEFAULT_REPOSITORY,
+        "write the repository as owner/name",
+    )
+    """
+    The repository of the plan's pull requests.
+    """
+
+    @property
+    def key(self) -> ManifestKey:
+        """
+        The key holding the value.
+        """
+        return self.value[0]
+
+    @property
+    def wanted(self) -> str:
+        """
+        What to write there.
+        """
+        return self.value[1]
+
+    @classmethod
+    def of_items(cls) -> tuple[TextValue, ...]:
+        """
+        :return: The values each item holds.
+        """
+        return cls.IDENTIFIER, cls.REPOSITORY, cls.SESSION, cls.NOTES
+
+
 # %% manifest reading
+
+
+@dataclass(frozen=True, kw_only=True)
+class WrittenNumber:
+    """
+    A number as a manifest writes it, bare or in quotes.
+    """
+
+    written: Any
+    """
+    What YAML read.
+    """
+
+    @property
+    def number(self) -> Any:
+        """
+        :return: The number written in quotes as a number, else :attr:`written` as it
+            is.
+        """
+        if isinstance(self.written, str) and self.is_whole_positive:
+            return int(self.written)
+        return self.written
+
+    @property
+    def is_whole_positive(self) -> bool:
+        """
+        :return: Whether it is a whole number above zero.
+        """
+        match self.written:
+            case bool():
+                return False
+            case int() | float():
+                return self.written > 0 and self.written % 1 == 0
+            case str():
+                return (
+                    self.written.isascii()
+                    and self.written.isdecimal()
+                    and self.written.strip("0") != ""
+                    # The most digits Python converts to a number under any setting.
+                    and len(self.written) <= sys.int_info.str_digits_check_threshold
+                )
+            case _:
+                return False
 
 
 class HasGuidance(Mixin):
@@ -1039,27 +1137,20 @@ class PlanItem(ManifestFields):
     def pull_request_number(self) -> int | None:
         """
         :return: The number of the item's pull request, or ``None`` when it has none yet.
-            Text validation refuses is returned as it is.
+            A value validation refuses is returned as it is.
         """
-        number = self.content.get(ManifestKey.PULL_REQUEST_NUMBER.key)
-        if isinstance(number, str) and self.has_readable_pull_request_number:
-            return int(number)
-        return number
+        return WrittenNumber(
+            written=self.content.get(ManifestKey.PULL_REQUEST_NUMBER.key)
+        ).number
 
     @property
     def has_readable_pull_request_number(self) -> bool:
         """
-        :return: Whether the item's pull request number, where it is written as text, is
-            a whole positive number.
+        :return: Whether the item's pull request number, where it has one, is a whole
+            number above zero.
         """
         number = self.content.get(ManifestKey.PULL_REQUEST_NUMBER.key)
-        return not isinstance(number, str) or (
-            number.isascii()
-            and number.isdecimal()
-            and number.strip("0") != ""
-            # The most digits Python converts to a number under any setting.
-            and len(number) <= sys.int_info.str_digits_check_threshold
-        )
+        return number is None or WrittenNumber(written=number).is_whole_positive
 
     @property
     def notes(self) -> str:
@@ -1231,6 +1322,15 @@ class PlanManifest(ManifestFields):
         :return: The plan's id.
         """
         return str(self.content[ManifestKey.IDENTIFIER.key])
+
+    @property
+    def tracking_issue(self) -> int | None:
+        """
+        :return: The number of the plan's tracking issue, or ``None`` when it has none.
+        """
+        return WrittenNumber(
+            written=self.content.get(ManifestKey.TRACKING_ISSUE.key)
+        ).number
 
     @property
     def default_repository(self) -> Repository:

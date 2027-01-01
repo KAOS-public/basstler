@@ -45,6 +45,7 @@ from basstler.plan.exceptions import (
     UnknownStatus,
     UnknownTrack,
     UnknownWave,
+    ValueNotText,
     VerdictWithoutExperiment,
 )
 from basstler.github.repository import Repository
@@ -60,6 +61,7 @@ from basstler.plan.model import (
     ManifestKey,
     PlanDocument,
     PlanManifest,
+    TextValue,
 )
 from basstler.plan.model_alias import ModelAlias
 from basstler.plan.validation import PlanValidator
@@ -1440,3 +1442,108 @@ def test_validation_tells_a_plan_of_another_repository_from_one_of_its_own(
             tmp_path / "remotes", tmp_path / "scratch"
         ),
     ).validate()
+
+
+# %% fields written as another kind of value
+
+
+def test_validation_rejects_an_item_id_yaml_read_as_no_text():
+    """
+    An unquoted 1.10 became 1.1, and no command finds the item by either.
+    """
+    items = [manifest_item("a", id=1.1)]
+
+    [problem] = PlanValidator(manifest=minimal_plan(items=items)).problems
+
+    assert problem == ValueNotText(
+        plan_identifier=PLAN_UNDER_TEST_ID,
+        item_identifier=1.1,
+        text_value=TextValue.IDENTIFIER,
+        written=1.1,
+    )
+    assert TextValue.IDENTIFIER.key.key in problem.error_message()
+    assert "quotes" in problem.error_message()
+
+
+@pytest.mark.parametrize("written", [5, 1.5, True, ["a"]])
+@pytest.mark.parametrize(
+    "text_value", [TextValue.REPOSITORY, TextValue.SESSION, TextValue.NOTES]
+)
+def test_validation_rejects_an_item_field_that_is_no_text(
+    text_value: TextValue, written: Any
+):
+    """
+    Each of these saved without a word and crashed the plan's page.
+    """
+    items = [manifest_item("a", **{text_value.key.key: written})]
+
+    [problem] = PlanValidator(manifest=minimal_plan(items=items)).problems
+
+    assert problem == ValueNotText(
+        plan_identifier=PLAN_UNDER_TEST_ID,
+        item_identifier="a",
+        text_value=text_value,
+        written=written,
+    )
+    for named in (PLAN_UNDER_TEST_ID, "'a'", text_value.key.key, text_value.wanted):
+        assert named in problem.error_message()
+
+
+@pytest.mark.parametrize("written", [0, False, ""])
+@pytest.mark.parametrize(
+    "key", [ManifestKey.REPOSITORY, ManifestKey.SESSION, ManifestKey.NOTES]
+)
+def test_validation_accepts_an_item_field_read_as_unset(key: ManifestKey, written: Any):
+    """
+    A value that reads as nothing written leaves the field unset, as before.
+    """
+    items = [manifest_item("a", **{key.key: written})]
+
+    assert PlanValidator(manifest=minimal_plan(items=items)).problems == []
+
+
+def test_validation_rejects_a_default_repository_that_is_no_text():
+    """
+    Every item without a repository of its own is looked up there.
+    """
+    manifest = minimal_plan(default_repository=5)
+
+    assert PlanValidator(manifest=manifest).problems == [
+        ValueNotText(
+            plan_identifier=PLAN_UNDER_TEST_ID,
+            item_identifier=None,
+            text_value=TextValue.DEFAULT_REPOSITORY,
+            written=5,
+        )
+    ]
+
+
+@pytest.mark.parametrize("number", [0, -3, 1.5, True, False, [11]])
+def test_validation_rejects_a_pull_request_number_that_is_no_positive_whole_number(
+    number: Any,
+):
+    """
+    None of these names a pull request; true was read as pull request 1.
+    """
+    items = [manifest_item("a", pull_request_number=number)]
+
+    [problem] = PlanValidator(manifest=minimal_plan(items=items)).problems
+
+    assert problem == UnreadablePullRequestNumber(item_identifier="a", number=number)
+    assert problem.plan_identifier == PLAN_UNDER_TEST_ID
+
+
+@pytest.mark.parametrize("number", ["0", "9" * 5000])
+def test_a_refused_pull_request_number_says_what_to_write_without_echoing_it_all(
+    number: str,
+):
+    """
+    ``"0"`` is a number written alone already, and a long value is cut short.
+    """
+    items = [manifest_item("a", pull_request_number=number)]
+
+    [problem] = PlanValidator(manifest=minimal_plan(items=items)).problems
+
+    assert "above 0" in problem.error_message()
+    assert PLAN_UNDER_TEST_ID in problem.error_message()
+    assert len(problem.error_message()) < 250

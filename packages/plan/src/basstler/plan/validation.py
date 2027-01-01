@@ -40,6 +40,7 @@ from basstler.plan.exceptions import (
     UnknownDependency,
     UnknownDependencyPlan,
     UnknownWave,
+    ValueNotText,
     ValidationProblem,
 )
 from basstler.plan.item_checks import (
@@ -58,11 +59,12 @@ from basstler.plan.item_checks import (
     SizeCheck,
     SourcesCheck,
     StatusCheck,
+    TextValueCheck,
     TrackCheck,
     VerdictCheck,
     VerdictMarkCheck,
 )
-from basstler.plan.model import HandoverRecord, ManifestKey
+from basstler.plan.model import HandoverRecord, ManifestKey, TextValue
 from basstler.plan.validation_configuration import ValidationConfiguration
 
 # %% the validator
@@ -118,6 +120,7 @@ class PlanValidator:
             check(validator=self)
             for check in (
                 BranchCheck,
+                TextValueCheck,
                 PullRequestNumberCheck,
                 TrackCheck,
                 StatusCheck,
@@ -157,6 +160,7 @@ class PlanValidator:
             return [InvalidManifestRoot(actual_value=self.manifest)]
         return [
             *self.schema_version_problems(),
+            *self.default_repository_problems(),
             *self.landed_item_count_problems(),
             *self.missing_identifier_problems(),
             *self.duplicate_identifier_problems(),
@@ -232,6 +236,23 @@ class PlanValidator:
         if schema_version == InvalidSchemaVersion.supported_version:
             return []
         return [InvalidSchemaVersion(actual_value=schema_version)]
+
+    def default_repository_problems(self) -> list[ValidationProblem]:
+        """
+        The problem of a ``default_repository`` that is no text, if it is.
+        """
+        text_value = TextValue.DEFAULT_REPOSITORY
+        written = self.manifest.get(text_value.key.key)
+        if written is None or isinstance(written, str):
+            return []
+        return [
+            ValueNotText(
+                plan_identifier=self.plan_id,
+                item_identifier=None,
+                text_value=text_value,
+                written=written,
+            )
+        ]
 
     def landed_item_count_problems(self) -> list[ValidationProblem]:
         """
@@ -345,18 +366,20 @@ class PlanValidator:
         """
         :param item: An item, as loaded.
         :return: The same item in the plan's saved copy: the one with its effective id,
-            else the one of its title whose branch YAML read as no text, if no other item
-            has that title or that branch is written the same. ``None`` if there is none.
+            else the one of its title whose id or branch YAML read as no text, if no
+            other item has that title or that value is written the same. ``None`` if
+            there is none.
         """
         saved = self.of_saved_copy
         if saved is None:
             return None
+        identifier = self.identifier_of(item=item)
         for saved_item in saved.items:
-            if self.identifier_of(item=saved_item) == self.identifier_of(item=item):
+            if self.identifier_of(item=saved_item) == identifier:
                 return saved_item
-        branch = item.get(ManifestKey.BRANCH.key)
-        if not isinstance(branch, str):
+        if not isinstance(identifier, str):
             return None
+        written = {identifier, item.get(ManifestKey.BRANCH.key)}
         title = item.get(ManifestKey.TITLE.key)
         namesakes = saved.items_titled(title=title)
         is_only_one = len(namesakes) == len(self.items_titled(title=title)) == 1
@@ -364,7 +387,7 @@ class PlanValidator:
             saved_identifier = self.identifier_of(item=namesake)
             if isinstance(saved_identifier, str) or saved_identifier is None:
                 continue
-            if is_only_one or str(saved_identifier) == branch:
+            if is_only_one or str(saved_identifier) in written:
                 return namesake
         return None
 

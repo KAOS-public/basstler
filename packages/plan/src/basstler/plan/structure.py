@@ -26,6 +26,7 @@ from basstler.plan.model import (
     ItemStatus,
     ManifestKey,
     PlanItem,
+    PlanManifest,
     ReferenceSource,
     SetAside,
 )
@@ -711,7 +712,7 @@ class Plan(PlannedWork):
                 Item.from_mapping(data=item, plan_focus=focus)
                 for item in data.get(ManifestKey.ITEMS.key) or []
             ],
-            tracking_issue=data.get(ManifestKey.TRACKING_ISSUE.key),
+            tracking_issue=PlanManifest(content=data).tracking_issue,
             landed_item_count=data.get(ManifestKey.LANDED_ITEM_COUNT.key, 0),
             focus=focus,
             handover_record=(
