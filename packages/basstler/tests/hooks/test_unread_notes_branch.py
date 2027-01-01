@@ -1,6 +1,6 @@
 """
-Tests for what the scripts that need the personal-notes branch say when a remote they ask
-did not serve it.
+Tests for what the scripts that need the personal-notes branch say when a remote they
+ask did not serve it.
 """
 
 from __future__ import annotations
@@ -135,6 +135,9 @@ Runs a test with each script that needs the notes branch.
 def test_a_named_remote_that_cannot_be_reached_is_not_said_to_lack_the_branch(
     session_repository: ScratchRepository,
 ):
+    """
+    Nobody is told to create a branch the named repository may have.
+    """
     unreachable = session_repository.project_root.parent / "no-repository-here"
     session_repository.resolve_notes_remote_to(remote=unreachable)
 
@@ -155,6 +158,9 @@ def test_a_tracked_remote_that_cannot_be_reached_is_not_said_to_lack_the_branch(
     script_name: str,
     arguments: tuple[str, ...],
 ):
+    """
+    ``origin`` answers that it has none, which says nothing of the tracked remote.
+    """
     fork = track_a_fork(session_repository)
     session_repository.run_git(
         GitSubcommand.REMOTE,
@@ -178,6 +184,9 @@ def test_a_branch_no_remote_has_is_to_be_created(
     script_name: str,
     arguments: tuple[str, ...],
 ):
+    """
+    Both remotes answer that they have no such branch.
+    """
     track_a_fork(session_repository)
 
     result = session_repository.run_hook_script(*arguments, script_name=script_name)
@@ -192,6 +201,9 @@ def test_a_branch_the_clone_cannot_store_is_not_said_to_be_missing(
     script_name: str,
     arguments: tuple[str, ...],
 ):
+    """
+    The tracked remote has the branch, and the fetched commit can be stored nowhere.
+    """
     session_repository.run_git(
         RemoteSubcommand.PUSH,
         GitOption.QUIET,
