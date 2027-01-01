@@ -22,16 +22,23 @@ import pytest
 # tests this checkout's plugin rather than whichever release that session synced.
 os.environ["BASSTLER_PLUGIN_ROOT"] = str(Path(__file__).resolve().parents[2] / "plugin")
 
-from basstler.bash import Bash
+from basstler.bash import Bash, LocatedProgram
 from basstler.environment import UserDirectoryVariable
 
 from basstler_testing.constants.environment import (
     ConfigurationVariable,
     GitStubVariable,
     InterpreterName,
+    ScrubbedEnvironmentPrefix,
     SearchPathVariable,
 )
 from basstler_testing.executable_stubs import ExecutableStubDirectory
+
+# Removed on import, before any fixture runs: a script a test starts would otherwise work
+# on the project and the notes of the session running the suite, and push to them.
+for variable_name in list(os.environ):
+    if variable_name.startswith(ScrubbedEnvironmentPrefix.claude_code_session):
+        del os.environ[variable_name]
 
 # %% the package's environment, as CI has it
 
@@ -135,11 +142,11 @@ def old_git(
     :param tmp_path_factory: Makes the directory the stub is in.
     :param monkeypatch: What sets the environment.
     """
-    git = shutil.which("git")
+    git = shutil.which(LocatedProgram.GIT)
     if git is None:
         pytest.fail("there is no git on PATH for the stub to hand its runs to")
     stubs = ExecutableStubDirectory.create(parent=tmp_path_factory.mktemp("old-git"))
-    stubs.install(executable_name="git", stub_name="old_git")
+    stubs.install(executable_name=LocatedProgram.GIT, stub_name="old_git")
     monkeypatch.setenv(GitStubVariable.GIT, git)
     monkeypatch.setenv(
         SearchPathVariable.EXECUTABLE_SEARCH_PATH, stubs.ahead_of_inherited_path()

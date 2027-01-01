@@ -6,6 +6,8 @@ allowed-tools: Bash, Read, Grep, Glob, Edit, Write, AskUserQuestion, Skill, Ente
 
 # Pull request resolve
 
+Also follow [`mechanical-split.md`](../mechanical-split.md)'s *Carrying it out* section at step 4.
+
 Run commands as [`running-commands.md`](../running-commands.md) says, with
 `${CLAUDE_PLUGIN_ROOT}` as the `${BASSTLER_PLUGIN_ROOT}` it and every linked document name.
 
@@ -159,10 +161,10 @@ assistant author or co-author trailer.
 bar for stopping to ask anyway. Two things are this skill's own, because the
 work is already underway rather than being started:
 
-- **The record is an update, not a first draft.** Refresh the PR-progress note
-  (`save-pr-progress.sh --branch <the branch> --source <file>`) and the pull request
-  description to say what is true now, replacing what turned out to be wrong rather
-  than adding to it. What the resolution was, and why, belongs in the pull request.
+- **The record is an update, not a first draft.** Refresh the PR-progress note,
+  as the session rules in `CLAUDE.local.md` say, and the pull request description to say
+  what is true now, replacing what turned out to be wrong rather than adding to it.
+  What the resolution was, and why, belongs in the pull request.
 - **Whether the pull request goes back to draft after the push** depends on
   why it is out of draft, which its state tells apart:
   - **Promoted** — an upstream pull request opened from its branch is still

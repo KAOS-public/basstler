@@ -23,6 +23,8 @@ from basstler.environment import PythonVariable, UserDirectoryVariable
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.git.remote import Remote
 from basstler.git.remote_branch import RemoteBranch
+from basstler.git.revision import UnresolvedRevision
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.github.release_version import ReleaseVersion
 from basstler.github.repository import Repository
 from basstler.locations import ClaudeCodeVariable, ProjectLocation
@@ -274,12 +276,14 @@ class HeldMove:
 
     def finish(self) -> list[str]:
         """
-        Let the move go on, and wait for its last call.
+        Let the move go on, and wait for its last call and the end of the session start.
 
         :return: Every call the service's controller was given.
         """
         self.let_go.touch()
         wait_until(lambda: SystemctlWord.RESTART in calls_in(self.controller_log)[-1])
+        # A last call that is held is logged before it goes on.
+        self.session_start.wait(timeout=PATIENCE_SECONDS)
         return calls_in(self.controller_log)
 
 
@@ -364,6 +368,27 @@ def test_a_move_survives_the_session_start_that_began_it(
     assert move.session_start.wait() == -signal.SIGKILL
     assert move.finish() == starting_calls(service_kind)
     assert service_kind.installed_for_current_user().release == SESSION_RELEASE
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_a_finished_move_leaves_nothing_running(
+    service_kind: type[UserService], systemctl_log: Path, let_go: Path, tmp_path: Path
+):
+    """
+    A call still waiting would wait for good, as the file that lets it go on is removed
+    with the test's directory.
+    """
+    write_service(service_kind, OLDER_RELEASE)
+    move = HeldMove.begin(
+        project_root=tmp_path,
+        controller_log=systemctl_log,
+        let_go=let_go,
+        held_call=SystemctlWord.RESTART,
+    )
+
+    move.finish()
+
+    assert move.session_start.poll() == 0
 
 
 # %% a session that starts while another one moves the service
@@ -469,7 +494,11 @@ def site_recording_clone(
         },
         message="List the plan site",
     )
-    git.run("update-ref", FetchedBranchReference.PERSONAL_NOTES.value, notes)
+    git.run(
+        GitSubcommand.UPDATE_REFERENCE,
+        FetchedBranchReference.PERSONAL_NOTES.value,
+        str(notes),
+    )
     return project_root
 
 
@@ -521,7 +550,9 @@ def test_nothing_is_asked_of_a_remote_where_the_notes_list_no_plan_site(
         assert step.run(project_root=project_root) is None
 
     assert client.reads == []
-    assert {call[0] for call in git_calls}.isdisjoint({"fetch", "ls-remote"})
+    assert {call[0] for call in git_calls}.isdisjoint(
+        {RemoteSubcommand.FETCH, RemoteSubcommand.LIST_REMOTE}
+    )
 
 
 def test_the_recorded_site_is_read_from_the_notes_already_fetched(
@@ -533,7 +564,9 @@ def test_the_recorded_site_is_read_from_the_notes_already_fetched(
     for _ in range(2):
         assert SiteRepositoryStep.read_site(project_root=site_recording_clone) == SITE
 
-    assert {call[0] for call in git_calls}.isdisjoint({"fetch", "ls-remote"})
+    assert {call[0] for call in git_calls}.isdisjoint(
+        {RemoteSubcommand.FETCH, RemoteSubcommand.LIST_REMOTE}
+    )
 
 
 def test_a_hub_file_the_clone_lost_is_not_said_to_be_missing(
@@ -544,7 +577,7 @@ def test_a_hub_file_the_clone_lost_is_not_said_to_be_missing(
     """
     lose_file(
         git=GitCommandRunner(working_directory=site_recording_clone),
-        commit=FetchedBranchReference.PERSONAL_NOTES,
+        revision=UnresolvedRevision(expression=FetchedBranchReference.PERSONAL_NOTES),
         path=SiteProjectLocation.PLAN_HUB,
     )
 

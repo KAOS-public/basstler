@@ -5,22 +5,29 @@ branch under a lease, and retargeting each pull request whose base landed.
 
 from __future__ import annotations
 
-from abc import ABC, abstractmethod
+import shlex
+from abc import abstractmethod
 from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from pathlib import PurePosixPath
 
+from krrood.patterns.interface import Interface
+
+from basstler.bash import LocatedProgram
 from basstler.git.branch import Branch
 from basstler.git.commands import CommitLease, GitCommandFailed, GitCommandRunner
 from basstler.git.commit import GitCommit
 from basstler.git.remote import Remote
 from basstler.git.remote_branch import RemoteBranch
-from basstler.git.worktree import ScratchWorktree
+from basstler.git.revision import UnresolvedRevision
+from basstler.git.worktree import BranchInUse, ScratchWorktree
+from basstler.git_configuration import GitCommandSetting
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.github.client import GitHubWriter
 from basstler.github.pull_request import PullRequestBase
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.pull_request_stack.model import PullRequestStack, StackedPullRequest
-from basstler.git.command_options import GitOption
+from basstler.git_option import GitOption
 
 # %% what became of each branch
 
@@ -57,8 +64,8 @@ class BranchRestackOutcome(StrEnum):
 
     CHECKED_OUT_ELSEWHERE = "checked-out-elsewhere"
     """
-    It has to move, but git does not move a branch another worktree has checked out, or
-    is rebasing or bisecting; it is left as published.
+    It has to move, but another worktree has it checked out, or is rebasing or bisecting
+    it, and its files would not follow; it is left as published.
     """
 
     LOCAL_COPY_NOT_WRITABLE = "local-copy-not-writable"
@@ -73,7 +80,7 @@ class BranchRestackOutcome(StrEnum):
     """
 
 
-class RestackResult(ABC):
+class RestackResult(Interface):
     """
     What a restack left behind, for one branch or for a whole stack.
     """
@@ -119,6 +126,14 @@ class UnmovedLocalCopy:
     The arguments of the git command putting the copy, with any commit made on it since,
     on the published branch, to be run once what the reason names is out of the way.
     """
+
+    @property
+    def explanation(self) -> str:
+        """
+        :return: Why the copy was left, and the command that moves it.
+        """
+        command = shlex.join([LocatedProgram.GIT, *self.moving_command])
+        return f"{self.reason}; to put it on what was published, run: {command}"
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -343,13 +358,11 @@ class StackRestack:
         )
         for pull_request in self.stack.pull_requests:
             head = pull_request.head.branch
-            self.published[head] = GitCommit(
-                object_hash=git.commit_at(
-                    reference=self._fetched(branch=head).local_reference
-                )
+            self.published[head] = git.commit_at(
+                revision=self._fetched(branch=head).local_reference
             )
             local = git.local_commit(branch=head.name)
-            self.local_before[head] = GitCommit(object_hash=local) if local else None
+            self.local_before[head] = local
 
     # %% rebasing
 
@@ -379,7 +392,7 @@ class StackRestack:
                 conflicting_paths=conflict.paths,
             )
             return
-        tip = GitCommit(object_hash=worktree.commit_at(reference="HEAD"))
+        tip = worktree.commit_at(revision=UnresolvedRevision.head)
         is_current = tip == self.published[head]
         refusal = None if is_current else self._refusal_to_move(branch=head)
         if refusal is not None:
@@ -404,50 +417,35 @@ class StackRestack:
         """
         local = self.local_before[branch]
         return local is not None and not self.remote.git.contains(
-            candidate=local.object_hash, descendant=self.published[branch].object_hash
+            candidate=local, descendant=self.published[branch]
         )
 
     def _refusal_to_move(self, *, branch: Branch[Repository]) -> RefusalToMove | None:
         """
         :param branch: A branch of the stack.
-        :return: Why git refuses to move the checkout's copy, asked by moving it to where
-            it is; ``None`` when it may move or there is none.
+        :return: Why the checkout's copy may not move: git cannot write it, or another
+            worktree uses it, whose files would not follow. ``None`` when it may move or
+            there is none.
         """
         git = self.remote.git
         local = git.local_commit(branch=branch.name)
         if local is None:
             return None
-        write = git.attempt("update-ref", branch.reference, local, local)
+        write = git.attempt(
+            GitSubcommand.UPDATE_REFERENCE, branch.reference, str(local), str(local)
+        )
         if not write.succeeded:
             return RefusalToMove(
                 outcome=BranchRestackOutcome.LOCAL_COPY_NOT_WRITABLE,
                 message=write.error_output,
             )
-        if git.checked_out_branch() == branch.name:
-            return self._refusal_where_held_twice(branch=branch)
-        move = git.move_branch(branch=branch.name, reference=branch.reference)
-        if move.succeeded:
+        using = git.worktrees_using(branch=branch.name)
+        # The checkout's own files move along where the branch is checked out in it.
+        if not using or (len(using) == 1 and git.checked_out_branch() == branch.name):
             return None
         return RefusalToMove(
             outcome=BranchRestackOutcome.CHECKED_OUT_ELSEWHERE,
-            message=move.error_output,
-        )
-
-    def _refusal_where_held_twice(
-        self, *, branch: Branch[Repository]
-    ) -> RefusalToMove | None:
-        """
-        :param branch: The branch the checkout is on.
-        :return: Why it stays where another worktree has it checked out too, whose files
-            would not follow; ``None`` where none has.
-        """
-        holding = self.remote.git.worktrees_holding(branch=branch.name)
-        if len(holding) < 2:
-            return None
-        places = ", ".join(f"'{worktree.as_posix()}'" for worktree in holding)
-        return RefusalToMove(
-            outcome=BranchRestackOutcome.CHECKED_OUT_ELSEWHERE,
-            message=f"'{branch.name}' is checked out in more than one worktree: {places}",
+            message=f"'{branch.name}' {BranchInUse(worktrees=using).explanation}",
         )
 
     def _rebase_of(self, *, pull_request: StackedPullRequest) -> BranchRebase:
@@ -460,10 +458,8 @@ class StackRestack:
             onto = self.rebased_tips[parent]
             parent_published = self.published[parent]
         else:
-            onto = parent_published = GitCommit(
-                object_hash=self.remote.git.commit_at(
-                    reference=self._fetched(branch=parent).local_reference
-                )
+            onto = parent_published = self.remote.git.commit_at(
+                revision=self._fetched(branch=parent).local_reference
             )
         return BranchRebase(
             onto=onto,
@@ -484,8 +480,9 @@ class StackRestack:
         :raises GitCommandFailed: If the rebase fails without a conflict.
         """
         finished = worktree.attempt(
-            "rebase",
-            GitOption.NO_UPDATE_REFERENCES,
+            GitOption.CONFIGURATION,
+            GitCommandSetting.REBASE_MOVES_NO_OTHER_BRANCH,
+            GitSubcommand.REBASE,
             GitOption.DROP_EMPTY_COMMITS,
             GitOption.ONTO,
             rebase.onto.object_hash,
@@ -495,7 +492,7 @@ class StackRestack:
         if finished.succeeded:
             return None
         paths = tuple(PurePosixPath(path) for path in worktree.unmerged_paths())
-        worktree.attempt("rebase", GitOption.ABORT)
+        worktree.attempt(GitSubcommand.REBASE, GitOption.ABORT)
         if paths:
             return RebaseConflict(paths=paths)
         raise GitCommandFailed(
@@ -562,7 +559,7 @@ class StackRestack:
         if not moved:
             return
         push = self.remote.git.attempt(
-            "push",
+            RemoteSubcommand.PUSH,
             GitOption.QUIET,
             GitOption.ATOMIC,
             *(
@@ -603,7 +600,7 @@ class StackRestack:
                 unmoved_local_copy=UnmovedLocalCopy(
                     reason=refusal,
                     moving_command=(
-                        "rebase",
+                        GitSubcommand.REBASE,
                         GitOption.ONTO,
                         self.rebased_tips[branch].object_hash,
                         self.published[branch].object_hash,
@@ -624,21 +621,25 @@ class StackRestack:
         refusal = self._refusal_to_move(branch=branch)
         if refusal is not None:
             return refusal.message
-        before, tip = self.local_before[branch], self.rebased_tips[branch].object_hash
-        guard = before.object_hash if before else ""
+        before, tip = self.local_before[branch], self.rebased_tips[branch]
+        guard = str(before or "")
         if git.checked_out_branch() != branch.name:
-            move = git.attempt("update-ref", branch.reference, tip, guard)
+            move = git.attempt(
+                GitSubcommand.UPDATE_REFERENCE, branch.reference, str(tip), guard
+            )
             return "" if move.succeeded else move.error_output
-        unmoved = git.attempt("update-ref", branch.reference, guard, guard)
+        unmoved = git.attempt(
+            GitSubcommand.UPDATE_REFERENCE, branch.reference, guard, guard
+        )
         if not unmoved.succeeded:
             return unmoved.error_output
         checkout = git.attempt(
-            "checkout",
+            GitSubcommand.CHECKOUT,
             GitOption.QUIET,
             GitOption.NO_OVERWRITE_IGNORED,
             GitOption.MOVE_AND_CHECK_OUT,
             branch.name,
-            tip,
+            str(tip),
         )
         # A hook of the project's may fail the checkout once the branch has moved.
         moved = git.local_commit(branch=branch.name) == tip

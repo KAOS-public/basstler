@@ -8,6 +8,10 @@ from __future__ import annotations
 from pathlib import Path
 
 from basstler.git.commands import GitCommandRunner
+from basstler.git_configuration import GitConfigurationKey
+from basstler.git_option import GitOption
+from basstler.git_reference import SymbolicReference
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
 from basstler.shell_configuration import PersonalNotesSetting
@@ -32,25 +36,32 @@ def publish_notes(
     work = remote.with_suffix(".work")
     for directory in (remote, work):
         directory.mkdir(parents=True)
-        GitCommandRunner(working_directory=directory).run("init", "--quiet")
-    GitCommandRunner(working_directory=remote).run("config", "core.bare", "true")
+        GitCommandRunner(working_directory=directory).run(
+            GitSubcommand.INITIALIZE, GitOption.QUIET
+        )
+    GitCommandRunner(working_directory=remote).run(
+        GitSubcommand.CONFIGURATION, GitConfigurationKey.BARE, "true"
+    )
     for relative_path, content in files.items():
         path = work / ProjectLocation.PLANS / relative_path
         path.parent.mkdir(parents=True, exist_ok=True)
         TextFile(path=path).write(text=content)
     git = GitCommandRunner(working_directory=work)
-    git.run("add", "--all")
+    git.run(GitSubcommand.ADD, GitOption.ALL_CHANGES)
     git.run(
-        "-c",
-        "user.name=t",
-        "-c",
-        "user.email=t@t",
-        "commit",
-        "--quiet",
-        "--allow-empty",
-        "-m",
+        GitOption.CONFIGURATION,
+        f"{GitConfigurationKey.USER_NAME}=t",
+        GitOption.CONFIGURATION,
+        f"{GitConfigurationKey.USER_EMAIL}=t@t",
+        GitSubcommand.COMMIT,
+        GitOption.QUIET,
+        GitOption.ALLOW_EMPTY,
+        GitOption.MESSAGE,
         "n",
     )
     git.run(
-        "push", "--quiet", str(remote), f"HEAD:{PersonalNotesSetting.BRANCH.default}"
+        RemoteSubcommand.PUSH,
+        GitOption.QUIET,
+        str(remote),
+        f"{SymbolicReference.HEAD}:{PersonalNotesSetting.BRANCH.default}",
     )

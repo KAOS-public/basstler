@@ -12,8 +12,11 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
-from typing import Any
+from typing import Annotated, Any
 
+from pydantic import Field
+
+from basstler.git.commit import GitCommit
 from basstler.github.account import GitHubAccount
 from basstler.github.constants import MergeableState
 from basstler.github.exceptions import (
@@ -34,6 +37,7 @@ from basstler.github.pull_request_record import (
 from basstler.github.repository import Repository
 from basstler.github.states import CombinedCheckState, RestPullRequestState
 from basstler.github.tooling_labels import GitHubLabel
+from basstler.json_model import ValidatedJSONModel
 
 # %% classified state
 
@@ -124,6 +128,29 @@ class LiveState(StrEnum):
 # %% pr_data.json records
 
 
+class ChangedLineCounts(ValidatedJSONModel):
+    """
+    How many lines a pull request changes, which only a read of it alone gives.
+    """
+
+    added: Annotated[int, Field(alias=PullRequestField.ADDITIONS.key)]
+    """
+    How many lines it adds.
+    """
+
+    deleted: Annotated[int, Field(alias=PullRequestField.DELETIONS.key)]
+    """
+    How many lines it deletes.
+    """
+
+    @property
+    def total(self) -> int:
+        """
+        How many lines it adds and deletes together.
+        """
+        return self.added + self.deleted
+
+
 @dataclass(kw_only=True)
 class PullRequestRecord:
     """
@@ -165,7 +192,13 @@ class PullRequestRecord:
     branch, ``None`` for one in a fork whose upstream was not read.
     """
 
-    head_commit: str | None = None
+    is_promotable: bool = False
+    """
+    Whether nothing keeps the pull request from being opened on its fork's upstream,
+    ``False`` while that was not decided.
+    """
+
+    head_commit: GitCommit | None = None
     """
     The commit the pull request's head branch points at, ``None`` when the source it was
     read from does not say.
@@ -308,16 +341,13 @@ class PullRequestRecord:
         reviewer_logins = PullRequestField.REQUESTED_REVIEWERS.read(
             record=api_record, number=number
         )
-        changed_lines = [
-            PullRequestField.ADDITIONS.read(record=api_record, number=number),
-            PullRequestField.DELETIONS.read(record=api_record, number=number),
-        ]
+        changed_lines = ChangedLineCounts.from_json_if_valid(data=api_record)
         return dataclasses.replace(
             record,
             mergeable_state=(
                 None if mergeable_state is None else MergeableState(mergeable_state)
             ),
-            changed_line_count=None if None in changed_lines else sum(changed_lines),
+            changed_line_count=None if changed_lines is None else changed_lines.total,
             head_commit=PullRequestHead.commit_in(record=api_record),
             head_repository=PullRequestHead.repository_in(record=api_record),
             assignees=PullRequestField.ASSIGNEES.read(record=api_record, number=number)

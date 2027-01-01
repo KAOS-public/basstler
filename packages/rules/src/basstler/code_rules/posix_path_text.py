@@ -214,6 +214,7 @@ class DerivedPath(PathExpression):
 # %% the patterns
 
 
+@dataclass(frozen=True, kw_only=True)
 class StringConversion(CodePattern):
     """
     A call of :class:`str` on one value.
@@ -230,6 +231,7 @@ class StringConversion(CodePattern):
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class RelativePathCall(CodePattern):
     """
     A call of :func:`os.path.relpath`.
@@ -249,6 +251,7 @@ class RelativePathCall(CodePattern):
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class WrappedRelativePath(CodePattern):
     """
     A :mod:`pathlib` class called on the text :func:`os.path.relpath` returns.
@@ -405,6 +408,7 @@ class RelativePathText(PathText):
 # %% the fix
 
 
+@dataclass(frozen=True, kw_only=True)
 class AsPosixFix(CodeFix[PathText]):
     """
     Turns the path into text with :meth:`pathlib.PurePath.as_posix`.

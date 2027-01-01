@@ -1,5 +1,5 @@
 """
-Gives paths to variables listing folders, each named by a string.
+Gives paths to variables listing folders, each named by a string, and one elsewhere.
 """
 
 from __future__ import annotations
@@ -20,3 +20,4 @@ ENVIRONMENTS = [
 ]
 pytest.MonkeyPatch().setenv("PATH", str(ProjectLocation.PLANS))
 os.environ["PYTHONPATH"] = str(ProjectLocation.PLANS)
+ELSEWHERE = ProjectLocation.PLANS.as_posix()

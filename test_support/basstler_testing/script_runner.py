@@ -16,7 +16,9 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from basstler.bash import Bash
+from basstler.bash import Bash, LocatedProgram
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.locations import PluginLocation
 
 from basstler_testing.constants.paths import RepositoryLocation
@@ -157,7 +159,10 @@ def empty_repository() -> Iterator[Path]:
     :return: Its root, removed afterwards.
     """
     with tempfile.TemporaryDirectory() as directory:
-        subprocess.run(["git", "init", "--quiet", directory], check=True)
+        subprocess.run(
+            [LocatedProgram.GIT, GitSubcommand.INITIALIZE, GitOption.QUIET, directory],
+            check=True,
+        )
         yield Path(directory)
 
 

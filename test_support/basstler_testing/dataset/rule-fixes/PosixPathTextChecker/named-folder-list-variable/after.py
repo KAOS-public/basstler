@@ -1,5 +1,5 @@
 """
-Gives paths to variables listing folders, each named by its enumeration member.
+Gives paths to variables listing folders, each named by its enumeration member, and one elsewhere.
 """
 
 from __future__ import annotations
@@ -24,3 +24,4 @@ pytest.MonkeyPatch().setenv(
 os.environ[environment.OperatingSystemVariable.EXECUTABLE_SEARCH_PATH] = str(
     ProjectLocation.PLANS
 )
+ELSEWHERE = ProjectLocation.PLANS.as_posix()

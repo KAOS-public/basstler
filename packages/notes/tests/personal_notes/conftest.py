@@ -6,6 +6,8 @@ from __future__ import annotations
 
 import pytest
 
+from basstler.git_option import GitOption
+from basstler.git_subcommand import GitSubcommand
 from basstler.locations import ClaudeCodeVariable, ProjectLocation
 from basstler.shell_configuration import PersonalNotesSetting
 
@@ -24,7 +26,9 @@ def unconfigured_clone(
     """
     monkeypatch.delenv(ClaudeCodeVariable.REMOTE, raising=False)
     notes_repository.run_git(
-        "config", "--unset", PersonalNotesSetting.REMOTE.git_config_key
+        GitSubcommand.CONFIGURATION,
+        GitOption.UNSET,
+        PersonalNotesSetting.REMOTE.git_config_key,
     )
     notes_repository.publish_origin_notes_branch(
         files={ProjectLocation.PERSONAL_NOTES_DOCUMENT: "origin's own notes"}

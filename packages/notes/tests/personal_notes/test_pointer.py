@@ -11,6 +11,7 @@ from pathlib import Path
 import pytest
 
 from basstler.git.commands import GitCommandRunner
+from basstler.git_subcommand import GitSubcommand, RemoteAction
 from basstler.locations import ProjectLocation
 from basstler.personal_notes.pointer import (
     NotesRepositoryPointer,
@@ -20,6 +21,7 @@ from basstler.personal_notes.pointer import (
 from basstler.shell_configuration import PersonalNotesSetting
 
 from basstler_testing.constants.notes import AddressOfNoRepository
+from basstler_testing.constants.stack import RemoteName
 from basstler_testing.scratch_repository import ScratchRepository
 
 NOTES_REPOSITORY = "https://notes.example/owner/project-notes"
@@ -164,7 +166,9 @@ def test_a_pointer_to_another_name_of_origin_names_origin(
     """
     unconfigured_clone.add_remote(
         name="second-name",
-        url=unconfigured_clone.run_git("remote", "get-url", "origin").stdout.strip(),
+        url=unconfigured_clone.run_git(
+            GitSubcommand.REMOTE, RemoteAction.GET_URL, RemoteName.ORIGIN
+        ).stdout.strip(),
     )
     unconfigured_clone.point_origin_at(notes_repository="second-name")
 
@@ -226,7 +230,10 @@ def test_an_origin_that_cannot_be_read_keeps_the_repository_followed_before(
     unconfigured_clone.point_origin_at(notes_repository=NOTES_REPOSITORY)
     follow_pointer(unconfigured_clone)
     unconfigured_clone.run_git(
-        "remote", "set-url", "origin", (tmp_path / "gone").as_posix()
+        GitSubcommand.REMOTE,
+        RemoteAction.SET_URL,
+        RemoteName.ORIGIN,
+        (tmp_path / "gone").as_posix(),
     )
 
     pointer = follow_pointer(unconfigured_clone)

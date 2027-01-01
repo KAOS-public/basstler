@@ -4,13 +4,17 @@ Opening an item's work: its branch and its draft pull request.
 
 from __future__ import annotations
 
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from dataclasses import dataclass
 from pathlib import Path
+
+from krrood.patterns.interface import Interface
 
 from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandRunner
 from basstler.environment import GitHubCredentialVariable
+from basstler.git_reference import ReferenceNamespace
+from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
 from basstler.github.client import (
     GitHubHttpClient,
     GitHubRestClient,
@@ -31,20 +35,21 @@ from basstler.plan.item_bootstrap.exceptions import (
     PullRequestDetailsMissingError,
     PullRequestRefusedError,
     PullRequestUnconfirmedError,
+    UnknownBaseBranchError,
 )
 from basstler.plan.item_bootstrap.manifest_text import ManifestText
-from basstler.plan.item_bootstrap.report import BootstrapReport
+from basstler.plan.item_bootstrap.report import BootstrapReport, LandedRemoval
 from basstler.plan.kickoff_review import OwedReview, OwedReviewLedger
 from basstler.plan.model import (
     ItemStatus,
     ManifestKey,
 )
-from basstler.git.command_options import GitOption
+from basstler.git_option import GitOption
 
 # %% opening the work
 
 
-class PullRequestOpener(ABC):
+class PullRequestOpener(Interface):
     """
     Creating a pull request on a forge, so the git work around it is testable without
     network access.
@@ -180,24 +185,34 @@ class WorkOpener:
         a commit its base does not have.
 
         :param request: The work being opened.
+        :raises UnknownBaseBranchError: If this clone has no branch of the base's name.
         """
         checkout = ProjectCheckout(project_root=self.project_root)
+        base_reference = f"{ReferenceNamespace.BRANCHES}/{request.base_branch}"
+        if not checkout.attempt_git(
+            GitSubcommand.SHOW_REFERENCE,
+            GitOption.VERIFY,
+            GitOption.QUIET,
+            base_reference,
+        ).succeeded:
+            raise UnknownBaseBranchError(base_branch=request.base_branch)
         checkout.run_git(
-            "checkout", GitOption.NEW_BRANCH, request.branch, request.base_branch
+            GitSubcommand.CHECKOUT, GitOption.NEW_BRANCH, request.branch, base_reference
         )
         checkout.run_git(
-            "commit",
+            GitSubcommand.COMMIT,
             GitOption.ALLOW_EMPTY,
             GitOption.QUIET,
             GitOption.MESSAGE,
             f"Bootstrap {request.item_identifier}",
         )
+        branch_reference = f"{ReferenceNamespace.BRANCHES}/{request.branch}"
         checkout.run_git(
-            "push",
+            RemoteSubcommand.PUSH,
             GitOption.SET_UPSTREAM,
             GitOption.END_OF_OPTIONS,
             self.remote,
-            request.branch,
+            f"{branch_reference}:{branch_reference}",
         )
 
     def open(
@@ -219,6 +234,8 @@ class WorkOpener:
         :raises PullRequestDetailsMissingError: If it must create a pull request but was
             given nothing to create one from.
         :raises BranchAlreadyPublishedError: If the branch already exists on the remote.
+        :raises UnknownBaseBranchError: If it must create the branch and this clone has
+            no branch of the base's name.
         :raises PullRequestRefusedError: If the pull request could not be created.
         :raises PullRequestUnconfirmedError: If GitHub did not answer the creation.
         :raises PlanSaveRefusedError: If the edited plan breaks a rule or a size limit.
@@ -274,7 +291,7 @@ class WorkOpener:
                 ManifestKey.STATUS: ItemStatus.IN_PROGRESS.value,
             },
         )
-        documents.save(
+        saved = documents.save(
             manifest_text=opened_manifest_text,
             roadmap_text=documents.roadmap_text,
             project_root=self.project_root,
@@ -294,5 +311,8 @@ class WorkOpener:
             pull_request_number=created.number,
             pull_request_url=(
                 created.url if request.pull_request_number is None else None
+            ),
+            removal=LandedRemoval.from_saved_plan(
+                saved=saved, item_identifier=request.item_identifier
             ),
         )

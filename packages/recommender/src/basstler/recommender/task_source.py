@@ -6,6 +6,7 @@ what the owner can do there now, and what waits on someone else.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 from dataclasses import dataclass
 from functools import cached_property
 
@@ -15,7 +16,8 @@ from basstler.github.issue import AuthoredIssue
 from basstler.github.repository import HasRepository
 from basstler.github.repository_resources import TypeBinding
 from basstler.plan.dependencies import DependencyResolver
-from basstler.plan.structure import Item
+from basstler.plan.structure import Item, Plan
+from basstler.plan.tracking_issue import NewPlanTrackingIssue
 from basstler.recommender.dependent_items import DependentItems
 from basstler.recommender.work_task import (
     IssueTask,
@@ -52,6 +54,22 @@ class RepositoryWork(HasRepository):
     The account the work is ranked for, ``None`` when it is unknown.
     """
 
+    locate_item_card: Callable[[Plan, Item], str] | None = None
+    """
+    The address of the card of an item of :attr:`plans`, given its plan and the item,
+    ``None`` when the plans have no published page.
+    """
+
+    def page_url_of(self, *, plan: Plan, item: Item) -> str:
+        """
+        :param plan: One of :attr:`plans`.
+        :param item: An item of it.
+        :return: The page showing the item: its card, or the repository without one.
+        """
+        if self.locate_item_card is None:
+            return self.repository.url
+        return self.locate_item_card(plan, item)
+
     @cached_property
     def dependent_items(self) -> DependentItems:
         """
@@ -74,6 +92,7 @@ class RepositoryWork(HasRepository):
 # %% the sources
 
 
+@dataclass(frozen=True, kw_only=True)
 class TaskSource[Task: WorkTask](TypeBinding, ABC):
     """
     Draws the tasks of one class from a repository's work.
@@ -102,6 +121,7 @@ class TaskSource[Task: WorkTask](TypeBinding, ABC):
         """
 
 
+@dataclass(frozen=True, kw_only=True)
 class StartableItemSource(TaskSource[StartableItemTask]):
     """
     The items ready to start and not set aside; waiting, those not started whose
@@ -131,7 +151,7 @@ class StartableItemSource(TaskSource[StartableItemTask]):
             WaitingWork(
                 work.repository,
                 item.title,
-                handover.url or work.repository.url,
+                handover.url or work.page_url_of(plan=resolver.plan, item=item),
                 WaitingReason.HANDED_OVER,
             )
             for resolver in work.plans
@@ -142,7 +162,7 @@ class StartableItemSource(TaskSource[StartableItemTask]):
             WaitingWork(
                 work.repository,
                 item.title,
-                work.repository.url,
+                work.page_url_of(plan=resolver.plan, item=item),
                 WaitingReason.BLOCKER,
                 tuple(item.blockers),
             )
@@ -153,6 +173,7 @@ class StartableItemSource(TaskSource[StartableItemTask]):
         ]
 
 
+@dataclass(frozen=True, kw_only=True)
 class PullRequestStageSource(TaskSource[PullRequestStageTask]):
     """
     The open pull requests of items not set aside: a task for each at the stage it needs
@@ -166,6 +187,9 @@ class PullRequestStageSource(TaskSource[PullRequestStageTask]):
                 plan=resolver.plan,
                 item=item,
                 stage=stage,
+                base_pull_requests=work.dependent_items.pull_requests_under(
+                    plan=resolver.plan, item=item
+                ),
                 leverage=work.dependent_items.count_committed_items_waiting_on(
                     plan=resolver.plan, item=item
                 ),
@@ -202,6 +226,7 @@ class PullRequestStageSource(TaskSource[PullRequestStageTask]):
         return PullRequestStage.most_applicable(record=item.pull_request_record)
 
 
+@dataclass(frozen=True, kw_only=True)
 class IssueSource(TaskSource[IssueTask]):
     """
     The open issues no plan is tracked in: a task for each that nobody else is assigned
@@ -225,10 +250,11 @@ class IssueSource(TaskSource[IssueTask]):
     def issues_to_take_in(self, *, work: RepositoryWork) -> list[AuthoredIssue]:
         """
         :param work: One repository's work.
-        :return: Its open issues, those its plans are tracked in left out.
+        :return: Its open issues, without those a plan is or was tracked in.
         """
         return [
             issue
             for issue in work.open_issues
             if issue.number not in work.tracking_issue_numbers
+            and not issue.title.startswith(NewPlanTrackingIssue.title_start)
         ]

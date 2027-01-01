@@ -1,24 +1,16 @@
 # Deciding how an item gets worked: auto mode, plan mode, or asking
 
-Shared by `plan-item-kickoff` and `plan-item-resolve`: hand the user a plan to
-approve, or go ahead and do the work.
-
 ## The three modes
 
 - **`plan`** — present the plan via `ExitPlanMode` and stop until the user
   approves it. Nothing is created before then.
 - **`auto`** — draft the same plan, record it, and implement it without
-  asking. The planning phase still happens and is still written down; what it
-  stops doing is blocking. The user reviews the finished draft pull request.
-  **The default.**
-- **`ask`** — put the choice between the other two to the user. Pin this to
-  be asked every time.
+  asking. The user reviews the finished draft pull request. **The default.**
+- **`ask`** — put the choice between the other two to the user.
 
 ## Resolving which one is in force
 
-Run this after gathering the item's context, not before — in `ask` mode the
-question is only worth putting once you can say something useful about the
-item:
+Run this after gathering the item's context, which an `ask` question needs:
 
 ```bash
 "${BASSTLER_PLUGIN_ROOT}/hooks/basstler.sh" plan.item_mode resolve --skill <kickoff|resolve>
@@ -30,57 +22,42 @@ It prints one JSON object: `mode` (`ask` | `auto` | `plan`), `source`
 argument > personal setting > committed default, so pass `--requested <mode>`
 when the user named a mode in the invocation itself.
 
-Never infer the mode from anything else, such as how well-specified the item
-looks or how the request was phrased.
+Never infer the mode from anything else, such as how the request was phrased.
 
-To pin a mode, `/plan-item-mode <mode> [kickoff|resolve|both]` — or the script
-it calls, which takes `--skill` once per skill so pinning both is one push:
+To pin a mode for one skill, or for both as here:
 
 ```bash
 "${BASSTLER_PLUGIN_ROOT}/hooks/basstler.sh" plan.item_mode set --skill kickoff --skill resolve --mode <mode>
 ```
 
-This writes the personal-notes branch, so don't run it unprompted. Do run it
-when the user's answer carries a standing preference rather than a one-off
-choice — "always", "from now on", "stop asking me" — since asking them again
-next time is exactly what they just said not to do.
+This writes the personal-notes branch, so run it only when the user's answer
+carries a standing preference: "always", "from now on", "stop asking me".
 
 ## When the mode is `ask`
 
 Put it with `AskUserQuestion`, one question, two options in this order:
 
-- **Implement now** — "I have what I need; go straight to the implementation
-  and leave you a draft PR to review."
-- **Plan first** — "Draft a plan and stop for your approval before touching
-  anything."
+- **Implement now** — "Go straight to the implementation and leave you a draft
+  PR to review."
+- **Plan first** — "Draft a plan and stop for your approval."
 
-State a recommendation and *why*, drawn from the material already gathered —
+State a recommendation and *why*, drawn from the material already gathered:
 whether the item's `notes` and `roadmap.md` section settle the design calls,
 whether every dependency came back ready, whether a sibling PR established the
-pattern to follow, whether anything is genuinely still open. A recommendation
-with no reason attached is worth less than no recommendation, because the user
-cannot check it.
-
-Apply the same discipline the skills already apply to open questions: if the
-gathered material answers something, it is not an open question, and it is not
-a reason to recommend planning first.
+pattern to follow, whether anything is still open. What the gathered material
+answers is not open, and no reason to recommend planning first.
 
 ## What `auto` mode still obliges
 
-Autonomy is about not waiting for approval, not about skipping the record.
-
 - **Write the plan down before implementing it** — the roadmap section and the
-  PR-progress note, exactly as an approved plan would have been. A plan that
-  exists only in the session that ran is what makes the work unreviewable.
+  PR-progress note, exactly as an approved plan would have been.
 - **Keep the pull request a draft**, and keep its description matching what the
   work actually does as it changes.
 - **Record decisions as you make them**, in the PR-progress note and the
-  description, so the review reads the reasoning rather than reconstructing it.
-- **Run the multi-PR-scope judgement anyway.** A personal-notes rule that turns an
-  approved plan-mode plan into persistent plan items fires on plan-mode approval, which `auto`
-  never reaches — so make the same call at the moment the plan is settled:
-  does this span more than one pull request or session, and does it therefore
-  need plan items of its own?
+  description.
+- **Judge the scope anyway**, once the plan is settled, as no approval prompts
+  it here: does the work span more than one pull request or session, and so need
+  plan items of its own?
 
 ## When `auto` mode still stops and asks
 
@@ -92,6 +69,4 @@ Stop and ask via `AskUserQuestion` when a decision:
 - departs from the settled plan in a way the item's own description would not
   lead a reviewer to expect.
 
-Anything below that bar is yours to decide: decide it, record it, and carry
-on. Asking about a minor, revertible call defeats the mode the user chose —
-but so does silently making a structural one because the mode said not to ask.
+Anything below that bar is yours to decide: decide it, record it, and carry on.

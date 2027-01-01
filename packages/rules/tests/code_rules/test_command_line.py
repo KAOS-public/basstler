@@ -5,11 +5,12 @@ Tests for the ``basstler code-rules`` commands.
 from __future__ import annotations
 
 import shutil
+from pathlib import Path
 
 import pytest
 
 from basstler.code_rules.command_line import (
-    NO_LINE_CHECKED_MESSAGE,
+    CheckNotice,
     CodeRulesExitCode,
     check,
     code_rules_app,
@@ -20,10 +21,16 @@ from basstler.code_rules.command_line import (
 from basstler.code_rules.commands import CodeRulesCommand
 from basstler.code_rules.instructions import AgentsInstructions
 from basstler.code_rules.locale_encoding import LocaleEncodingChecker
+from basstler.code_rules.package_boundaries import PackageAtCommit
 from basstler.code_rules.ruleset import ProjectCodeRules
 from basstler.code_rules.text_file_usage import TextFileChecker
+from basstler.git.commands import GitCommandRunner
+from basstler.git.commit import GitCommit
+from basstler.git_option import GitOption
+from basstler.git_reference import SymbolicReference
+from basstler.git_subcommand import GitSubcommand
 from basstler.text_file import TextFile
-
+from basstler_testing.code_rules.fix_example import FixExample
 from basstler_testing.constants.paths import (
     CodeModificationSnippet,
     DocstringSnippet,
@@ -32,21 +39,23 @@ from basstler_testing.constants.paths import (
     ProseSnippet,
     RuleFixExampleFile,
 )
+from basstler_testing.scratch_repository import ScratchRepository
+from basstler_testing.checkout_state import CheckoutState
+from basstler_testing.started_by_git import GitStart, add_linked_worktree
 
-from .fix_example import FixExample
 from .new_repository_file import NewRepositoryFile
 from .test_fixes import PrintCallChecker
 
 # %% checking
 
 
-def test_checking_fails_when_code_breaks_a_rule():
+def test_checking_fails_when_code_breaks_a_rule(tmp_path):
     """
     An overlong comment block breaks a checked rule.
     """
-    assert check([ProseSnippet.COMMENT_BLOCKS], all_lines=True) == (
-        CodeRulesExitCode.CHANGES_NEEDED
-    )
+    path = Path(shutil.copyfile(ProseSnippet.COMMENT_BLOCKS, tmp_path / "module.py"))
+
+    assert check([path], all_lines=True) == (CodeRulesExitCode.CHANGES_NEEDED)
 
 
 def test_checking_passes_when_nothing_breaks_a_rule():
@@ -99,8 +108,8 @@ def test_checking_says_when_no_line_was_looked_at(
     ).commit_into(directory=tmp_path)
     monkeypatch.chdir(tmp_path)
 
-    assert check([path] if files_given else None) == CodeRulesExitCode.SUCCESS
-    assert capsys.readouterr().out == f"{NO_LINE_CHECKED_MESSAGE}\n"
+    assert check((path,) if files_given else ()) == CodeRulesExitCode.SUCCESS
+    assert capsys.readouterr().out == f"{CheckNotice.NO_LINE_CHECKED}\n"
 
 
 @pytest.mark.parametrize("all_lines", [True, False])
@@ -117,6 +126,47 @@ def test_checking_prints_nothing_when_clean_lines_were_looked_at(
 
     assert check([path], all_lines=all_lines) == CodeRulesExitCode.SUCCESS
     assert capsys.readouterr().out == ""
+
+
+def test_checking_since_a_revision_checks_the_files_changed_since(
+    tmp_path, monkeypatch
+):
+    """
+    A module added after the revision fails the check run with no paths, though nothing
+    is staged.
+    """
+    monkeypatch.chdir(tmp_path)
+    NewRepositoryFile(source=DocstringSnippet.DOCUMENTED_MODULE).commit_into(
+        directory=tmp_path
+    )
+    git = GitCommandRunner(working_directory=tmp_path)
+    shutil.copyfile(PatternSnippet.HAND_WRITTEN, tmp_path / "added.py")
+    git.run(GitSubcommand.ADD, "added.py")
+    git.run(
+        GitSubcommand.COMMIT,
+        GitOption.QUIET,
+        GitOption.MESSAGE,
+        "Add a module breaking a rule",
+    )
+
+    assert check(since=f"{SymbolicReference.HEAD}^") == CodeRulesExitCode.CHANGES_NEEDED
+    assert check(since=SymbolicReference.HEAD) == CodeRulesExitCode.SUCCESS
+
+
+def test_checking_every_line_and_those_since_a_revision_is_refused(
+    tmp_path, monkeypatch
+):
+    """
+    Only one choice of lines can be meant.
+    """
+    monkeypatch.chdir(tmp_path)
+
+    with pytest.raises(SystemExit) as refusal:
+        code_rules_app(
+            [CodeRulesCommand.CHECK, "--all-lines", "--since", SymbolicReference.HEAD]
+        )
+
+    assert refusal.value.code != CodeRulesExitCode.SUCCESS
 
 
 # %% fixing
@@ -290,7 +340,7 @@ def test_a_package_compared_with_its_own_commit_has_no_new_crossing():
     """
     Against the commit checked out, the base holds every crossing the package has.
     """
-    assert report_new_crossings("HEAD") == CodeRulesExitCode.SUCCESS
+    assert report_new_crossings(SymbolicReference.HEAD) == CodeRulesExitCode.SUCCESS
 
 
 # %% generating AGENTS.md
@@ -332,3 +382,36 @@ def test_verifying_a_stale_file_fails_without_writing_it(instructions):
         CodeRulesExitCode.CHANGES_NEEDED
     )
     assert not instructions.is_current()
+
+
+# %% started by git itself
+
+
+@pytest.mark.parametrize("start", GitStart)
+def test_the_package_at_a_commit_is_read_in_a_repository_of_its_own(
+    scratch_repository: ScratchRepository, start: GitStart
+):
+    """
+    The temporary worktree leaves the one git started the command in as it is.
+    """
+    scratch_repository.write(relative_path="a-file", content="the first line\n")
+    scratch_repository.commit_everything(message="initial commit")
+    checkout = add_linked_worktree(
+        checkout=scratch_repository.project_root, branch="linked"
+    )
+    git = GitCommandRunner(working_directory=checkout)
+    (checkout / "staged-file").touch()
+    git.run(GitSubcommand.ADD, "staged-file")
+    before = CheckoutState.read(checkout=checkout)
+
+    with (
+        start.start_this_process(checkout=checkout),
+        PackageAtCommit(
+            git=git,
+            commit=GitCommit(object_hash=SymbolicReference.HEAD),
+            workspace_root=checkout,
+        ) as checker,
+    ):
+        assert checker is None
+
+    assert CheckoutState.read(checkout=checkout) == before

@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import os
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Self
@@ -14,17 +15,19 @@ import yaml
 
 from basstler.class_property import classproperty
 from basstler.git.commands import GitCommandRunner
+from basstler.git_subcommand import GitSubcommand
 from basstler.github.repository_resources import TypeBinding
 from basstler.json_model import ValidatedJSONModel
 from basstler.git.personal_notes import PersonalNotesBranch, PersonalNotesLocation
 from basstler.personal_notes.branch import (
     NotesBranchWriter,
+    NotesEdit,
     NotesFileChanges,
     NotesWriteOutcome,
 )
 from basstler.shell_configuration import FetchedBranchReference
 from basstler.text_file import TextFile
-from basstler.git.command_options import GitOption
+from basstler.git_option import GitOption
 
 # %% the document
 
@@ -63,6 +66,35 @@ class NotesDocument(ValidatedJSONModel):
             allow_unicode=True,
             width=92,
         )
+
+
+@dataclass(frozen=True, kw_only=True)
+class NotesDocumentChange[DocumentType: NotesDocument](NotesEdit):
+    """
+    A change made to a document as the branch it is saved to holds it, never to a copy
+    read before.
+    """
+
+    path: PurePosixPath
+    """
+    The document's path, relative to the notes branch's root.
+    """
+
+    document_type: type[DocumentType]
+    """
+    The model the document parses into.
+    """
+
+    change: Callable[[DocumentType], DocumentType]
+    """
+    Gives the document the branch is to hold for the one it holds.
+    """
+
+    def apply(self, *, root: Path) -> None:
+        held = self.document_type.from_file(path=root / self.path)
+        changed = self.change(held)
+        if changed != held:
+            NotesFileChanges(changes={self.path: changed.render()}).apply(root=root)
 
 
 # %% the store
@@ -114,7 +146,7 @@ class NotesDocumentStore[DocumentType: NotesDocument](TypeBinding, ABC):
         """
         file = FetchedBranchReference.PERSONAL_NOTES.file_at(path=self.document_path)
         return self.branch.git.attempt(
-            "cat-file", GitOption.OBJECT_EXISTS, file
+            GitSubcommand.CAT_FILE, GitOption.OBJECT_EXISTS, file
         ).succeeded
 
     def read_fetched(self) -> DocumentType:
@@ -125,7 +157,9 @@ class NotesDocumentStore[DocumentType: NotesDocument](TypeBinding, ABC):
         if not self.has_fetched_document():
             return self.document_type()
         file = FetchedBranchReference.PERSONAL_NOTES.file_at(path=self.document_path)
-        return self.document_type.from_yaml(text=self.branch.git.run("show", file))
+        return self.document_type.from_yaml(
+            text=self.branch.git.run(GitSubcommand.SHOW, file)
+        )
 
     def read(self) -> DocumentType:
         """
@@ -136,6 +170,33 @@ class NotesDocumentStore[DocumentType: NotesDocument](TypeBinding, ABC):
         """
         self.branch.fetch()
         return self.read_fetched()
+
+    def edit(
+        self, *, change: Callable[[DocumentType], DocumentType]
+    ) -> NotesDocumentChange[DocumentType]:
+        """
+        :param change: Gives the document the branch is to hold for the one it holds.
+        :return: The edit of the notes branch that makes that change.
+        """
+        return NotesDocumentChange(
+            path=self.document_path, document_type=self.document_type, change=change
+        )
+
+    def update(
+        self, *, change: Callable[[DocumentType], DocumentType], message: str
+    ) -> NotesWriteOutcome:
+        """
+        Change the document the notes branch holds and push it.
+
+        :param change: Gives the document the branch is to hold for the one it holds.
+        :param message: The commit message.
+        :raises NotesRepositoryNotSavedToError: If the repository the notes are kept in
+            cannot be read, since its document may differ from any copy.
+        :return: Whether anything was pushed.
+        """
+        return NotesBranchWriter(branch=self.branch).write(
+            edit=self.edit(change=change), message=message
+        )
 
     def write(self, *, document: DocumentType, message: str) -> NotesWriteOutcome:
         """

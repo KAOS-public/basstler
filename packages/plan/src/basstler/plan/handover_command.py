@@ -236,7 +236,9 @@ def remove_plans(plans: list[str]) -> PlanHandoverExitCode:
         )
     logger.info(
         f"Commit {removed.last_commit} of the notes branch still holds them. To bring "
-        "them back, run this in a checkout of that branch, then commit and push:\n"
+        "them back, run this in the top directory of a full clone of "
+        f"{removed.repository_address}, on branch {removed.branch_name}, then "
+        "commit and push:\n"
         f"{removed.restoring_command}"
     )
     return PlanHandoverExitCode.SUCCESS

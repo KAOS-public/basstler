@@ -204,6 +204,51 @@ def test_marking_an_item_with_an_empty_id_done_marks_no_other(
     ]
 
 
+# %% setting and removing fields
+
+
+def test_a_field_set_again_keeps_its_place(first_plan: PlanManifest):
+    """
+    Setting a field changes its value and nothing else.
+    """
+    title = "Another title"
+
+    changed = first_plan.set_field(key=ManifestKey.TITLE, value=title)
+
+    assert list(changed.content.items()) == [
+        (name, title if name == ManifestKey.TITLE.key else value)
+        for name, value in first_plan.content.items()
+    ]
+
+
+def test_removing_a_field_undoes_setting_it(first_plan: PlanManifest):
+    """
+    Only the named field goes, and removing one that is not set changes nothing.
+    """
+    key = ManifestKey.LANDED_ITEM_COUNT
+    unset = first_plan.remove_field(key=key)
+
+    assert unset.set_field(key=key, value=1).remove_field(key=key) == unset
+    assert unset.remove_field(key=key) == unset
+
+
+def test_a_field_is_set_only_on_the_named_items(first_plan: PlanManifest):
+    """
+    Every other item stays as it was.
+    """
+    first, *others = first_plan.items
+    note = "Tell the users."
+
+    changed = first_plan.set_item_field(
+        identifiers={first.identifier}, key=ManifestKey.NOTES, value=note
+    )
+
+    assert changed.items == [
+        first.set_field(key=ManifestKey.NOTES, value=note),
+        *others,
+    ]
+
+
 # %% landed items
 
 
@@ -243,6 +288,33 @@ def test_dropping_landed_items_adds_to_the_items_landed_before():
     assert manifest.without_landed_items().landed_item_count == 3 + len(
         manifest.landed_identifiers
     )
+
+
+def test_a_landed_item_the_last_save_still_held_is_counted():
+    """
+    The item landed since that save, so no save has counted it.
+    """
+    manifest = landed_plan(landed_item_count=3)
+
+    assert (
+        manifest.without_landed_items(stored_manifest=manifest)
+        == manifest.without_landed_items()
+    )
+
+
+@pytest.mark.parametrize("count_so_far", [{}, {"landed_item_count": 3}])
+def test_a_landed_item_the_last_save_no_longer_held_is_dropped_uncounted(
+    count_so_far: dict[str, int],
+):
+    """
+    An earlier save dropped the item and counted it then.
+    """
+    manifest = landed_plan(**count_so_far)
+    stored = PlanManifest(
+        content=minimal_plan(items=[manifest_item("open")], **count_so_far)
+    )
+
+    assert manifest.without_landed_items(stored_manifest=stored) == stored
 
 
 def test_a_plan_with_nothing_landed_is_left_as_it_is():

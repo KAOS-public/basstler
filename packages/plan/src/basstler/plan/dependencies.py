@@ -11,6 +11,8 @@ from dataclasses import dataclass, field, replace
 from functools import cached_property
 from pathlib import Path
 
+from krrood.patterns.interface import Interface
+
 from basstler.class_property import classproperty
 from basstler.github.pull_request_state import LivePullRequests, LiveState
 from basstler.github.repository import PullRequestReference, Repository
@@ -663,7 +665,7 @@ class UnverifiedDependency(DependencyWithoutTarget):
 # %% reading another repository's plans
 
 
-class RepositoryPlansReader(ABC):
+class RepositoryPlansReader(Interface):
     """
     Reads the plans another repository's notes hold.
     """

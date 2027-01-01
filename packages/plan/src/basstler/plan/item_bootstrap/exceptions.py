@@ -192,6 +192,33 @@ class BranchAlreadyPublishedError(BootstrapError):
 
 
 @dataclass(kw_only=True)
+class UnknownBaseBranchError(BootstrapError):
+    """
+    Raised when the clone has no branch of the name the work is to start from.
+    """
+
+    @classproperty
+    def exit_code(cls) -> PlanItemBootstrapExitCode:
+        """:return: The status this kind of error ends a command with."""
+        return PlanItemBootstrapExitCode.UNKNOWN_BASE_BRANCH
+
+    base_branch: str
+    """
+    The name no branch of the clone has.
+    """
+
+    def error_message(self) -> str:
+        return f"this clone has no branch named {self.base_branch!r} to start from"
+
+    def suggest_correction(self) -> str:
+        return (
+            "Name the branch the pull request is to target, without its remote: main, "
+            "not origin/main. Where only the remote has it, fetch it first: "
+            "git fetch origin main:main."
+        )
+
+
+@dataclass(kw_only=True)
 class PullRequestDetailsMissingError(BootstrapError):
     """
     Raised when opening the work must create a pull request but was given nothing to
