@@ -10,6 +10,7 @@ the default priority policy. What cannot be read is reported and left out. It wr
     <site>/copy/                     the command its address holds, to copy
     <site>/open/                     a link to the artifact its address names
     <site>/recommendations.json      the ranking the hub shows
+    <site>/phone-widget.json         what a phone's widget shows of the ranking
 
 Usage::
 
@@ -80,6 +81,7 @@ from basstler.plan_site.plan_page import PlanPage, RenderedPlanPage
 from basstler.plan_site.plan_page_header import PlanPageHeader
 from basstler.plan_site.published_plan_pages import PublishedPlanPages
 from basstler.plan_site.locations import SiteTemplate
+from basstler.plan_site.phone_widget import PhoneWidget, PhoneWidgetComposer
 from basstler.plan_site.publication_scope import (
     PublicationScope,
     PublicRepositoriesOnly,
@@ -163,6 +165,11 @@ class SiteFile(PathEnumeration):
     The ranking of what to work on next, as the hub reads it.
     """
 
+    PHONE_WIDGET = Path("phone-widget.json")
+    """
+    The :class:`~basstler.plan_site.phone_widget.PhoneWidget`, small enough for a phone.
+    """
+
     ITEM_RECORDS = Path("item-records.json")
     """
     A plan's :class:`~basstler.plan_site.item_records.PlanItemRecords`, beside its page,
@@ -222,10 +229,14 @@ class SiteDigest:
             else has the published digest and skips the deploy.
         """
         content = SiteDigest.build_time_pattern.sub(b"", path.read_bytes())
-        if path.name != SiteFile.RECOMMENDATIONS.name:
+        dated_model = {
+            SiteFile.RECOMMENDATIONS.name: Recommendations,
+            SiteFile.PHONE_WIDGET.name: PhoneWidget,
+        }.get(path.name)
+        if dated_model is None:
             return content
-        ranking = Recommendations.from_json(data=json.loads(content))
-        undated = dataclasses.replace(ranking, built_at=DIGESTED_BUILD_TIME)
+        dated = dated_model.from_json(data=json.loads(content))
+        undated = dataclasses.replace(dated, built_at=DIGESTED_BUILD_TIME)
         return json.dumps(undated.to_json()).encode()
 
     def write(self) -> None:
@@ -680,9 +691,9 @@ class HubSite(SiteSection[SiteSummary]):
 
     def build(self, *, output: Path) -> SiteSummary:
         """
-        Render every repository, then the ranking of what to work on next, the hub
-        linking them, the pages showing what their address holds, the stylesheet and
-        logo every page links, then the site's digest.
+        Render every repository, then the ranking of what to work on next, what a
+        phone's widget shows of it, the hub linking them, the pages showing what their
+        address holds, the stylesheet and logo every page links, then the site's digest.
 
         :param output: The directory to write the site into.
         :return: The site's summary, holding every repository's card in the hub file's
@@ -830,7 +841,8 @@ class HubSite(SiteSection[SiteSummary]):
     def write_recommendations(self, *, output: Path) -> Recommendations:
         """
         Rank what the built repositories hold to work on and write the ranking as
-        :attr:`SiteFile.RECOMMENDATIONS`.
+        :attr:`SiteFile.RECOMMENDATIONS`, and what a phone's widget shows of it as
+        :attr:`SiteFile.PHONE_WIDGET`.
 
         :param output: The site's root directory.
         :return: The ranking as written.
@@ -847,10 +859,17 @@ class HubSite(SiteSection[SiteSummary]):
             policy=self.priority_policy,
             built_at=self.built_at,
         )
-        output.mkdir(parents=True, exist_ok=True)
-        TextFile(path=output / SiteFile.RECOMMENDATIONS).write(
-            text=f"{json.dumps(recommendations.to_json(), indent=2)}\n"
+        phone_widget = PhoneWidgetComposer(address=self.address).compose(
+            recommendations=recommendations
         )
+        output.mkdir(parents=True, exist_ok=True)
+        for file, content in (
+            (SiteFile.RECOMMENDATIONS, recommendations),
+            (SiteFile.PHONE_WIDGET, phone_widget),
+        ):
+            TextFile(path=output / file).write(
+                text=f"{json.dumps(content.to_json(), indent=2)}\n"
+            )
         return recommendations
 
     def entry_point_of(self, *, task: WorkTask) -> TaskEntryPoint:

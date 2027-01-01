@@ -50,6 +50,7 @@ from basstler.plan_site.local_repositories import RepositorySelection
 from basstler.plan_site.local_server import BuiltPage
 from basstler.plan_site.local_site import LocalBuildAttribute
 from basstler.plan_site.locations import SiteProjectLocation, SiteTemplate
+from basstler.plan_site.phone_widget import PhoneWidgetComposer
 from basstler.plan_site.publication_scope import (
     EveryRepository,
     PublicRepositoriesOnly,
@@ -1049,6 +1050,17 @@ def test_the_ranking_has_no_page_of_its_own(built_site: Path):
     assert not (built_site / "recommendations.html").exists()
 
 
+def test_the_phone_widgets_file_is_composed_of_the_published_ranking(
+    hub_site: HubSite, built_site: Path, recommendations: Recommendations
+):
+    """
+    Both files are written from one ranking, so they agree.
+    """
+    written = json.loads(TextFile(path=built_site / SiteFile.PHONE_WIDGET).read())
+    composer = PhoneWidgetComposer(address=hub_site.address)
+    assert written == composer.compose(recommendations=recommendations).to_json()
+
+
 def test_builds_at_different_times_of_the_same_ranking_have_the_same_digest(
     hub_site: HubSite, tmp_path: Path
 ):
@@ -1167,14 +1179,16 @@ def test_the_local_site_ranks_the_work_of_private_repositories(
     assert PRIVATE_ITEM_TITLE in titles
 
 
+@pytest.mark.parametrize("file", [SiteFile.RECOMMENDATIONS, SiteFile.PHONE_WIDGET])
 def test_the_public_site_never_ranks_the_work_of_a_private_repository(
+    file: Path,
     private_registry_remotes: Path,
     pull_request_source: RecordedPullRequestSource,
     tmp_path: Path,
 ):
     """
     The private repository is not published, so its item's title is nowhere in the
-    ranking.
+    ranking, nor in what a phone's widget shows of it.
     """
     site = dataclasses.replace(
         hub_site_over(private_registry_remotes, pull_request_source),
@@ -1185,8 +1199,8 @@ def test_the_public_site_never_ranks_the_work_of_a_private_repository(
         ),
     )
     site.build(output=tmp_path / "site")
-    ranking = TextFile(path=tmp_path / "site" / SiteFile.RECOMMENDATIONS).read()
-    assert PRIVATE_ITEM_TITLE not in ranking
+    published = TextFile(path=tmp_path / "site" / file).read()
+    assert PRIVATE_ITEM_TITLE not in published
 
 
 PAGE_FITS_ITS_WIDTH = Path(__file__).with_name("page_fits_its_width.js")

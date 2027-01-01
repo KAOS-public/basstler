@@ -7,6 +7,8 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from typing import Any
+
 import pytest
 import yaml
 
@@ -31,6 +33,7 @@ from basstler.recommender.work_task import (
     ConflictsWithBase,
     DraftToReview,
     IssueTask,
+    OwnerStep,
     PullRequestStageTask,
     ReadyButUntested,
     ReadyToMerge,
@@ -333,6 +336,53 @@ def test_a_pull_request_no_check_tested_is_its_owners_to_test_and_merge():
     assert task.stage is ReadyButUntested
     assert not task.takes_no_effort
     assert stage_source().waiting_work_in(work=work) == []
+
+
+@pytest.mark.parametrize("step", OwnerStep)
+def test_a_step_of_the_owner_is_named_in_at_most_three_words(step: OwnerStep):
+    """
+    A surface without room for a task's reason shows the step alone.
+    """
+    assert len(step.split()) <= 3
+
+
+@pytest.mark.parametrize(
+    ("record_fields", "step"),
+    [
+        ({"mergeable_state": MergeableState.DIRTY}, OwnerStep.RESOLVE_CONFLICTS),
+        ({"check_state": CombinedCheckState.FAILURE}, OwnerStep.FIX_CHECKS),
+        ({"unresolved_review_thread_count": 2}, OwnerStep.ANSWER_REVIEW),
+        ({"draft": True}, OwnerStep.REVIEW_DRAFT),
+        ({**ONLY_MERGING_LEFT, "is_promotable": True}, OwnerStep.CONTRIBUTE),
+        (
+            {**ONLY_MERGING_LEFT, "check_state": CombinedCheckState.NOT_REPORTED},
+            OwnerStep.TEST_AND_MERGE,
+        ),
+        (ONLY_MERGING_LEFT, OwnerStep.MERGE),
+    ],
+)
+def test_a_pull_requests_task_names_what_it_needs_of_its_owner(
+    record_fields: dict[str, Any], step: OwnerStep
+):
+    """
+    One pull request for each stage.
+    """
+    plan = plan_with_an_open_pull_request(**record_fields)
+
+    [task] = stage_source().tasks_in(work=repository_work(plan))
+
+    assert task.owner_step is step
+
+
+def test_a_startable_item_is_to_be_started():
+    """
+    The item depends on nothing.
+    """
+    work = repository_work(resolved_plan(manifest_item("a")))
+
+    [task] = StartableItemSource().tasks_in(work=work)
+
+    assert task.owner_step is OwnerStep.START_ITEM
 
 
 def test_an_untested_pull_request_is_to_be_tested_before_it_is_merged():
@@ -763,6 +813,17 @@ def test_an_issue_nobody_else_is_assigned_to_is_a_task():
         IssueTask(repository=REPOSITORY, issue=issues.unassigned),
         IssueTask(repository=REPOSITORY, issue=issues.assigned_to_owner),
     ]
+
+
+def test_an_issue_is_to_be_taken():
+    """
+    Each issue offered as a task asks the same of its owner.
+    """
+    _, work = issue_work()
+
+    tasks = IssueSource().tasks_in(work=work)
+
+    assert {task.owner_step for task in tasks} == {OwnerStep.TAKE_ISSUE}
 
 
 def test_the_tracking_issue_of_a_plan_no_longer_kept_is_no_task():
