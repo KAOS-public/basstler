@@ -13,6 +13,8 @@ from pathlib import Path
 
 import pytest
 
+from basstler.environment import EnvironmentFlag, GitHubActionsVariable
+from basstler.github.account import GitHubAccount
 from basstler.github.exceptions import GitHubRequestFailed
 from basstler.github.pull_request_record import (
     PullRequestField,
@@ -488,6 +490,100 @@ def hub_site(
         remote_root=str(dataset_remotes),
         priority_policy=DefaultPriorityPolicy.read_shipped(),
     )
+
+
+# %% whom the site is built for
+
+
+@pytest.fixture
+def repository_owner() -> GitHubAccount:
+    """
+    The person owning the repository the site is published from, who picked
+    :data:`OWN_PICK` in the dataset's notes.
+    """
+    return GitHubAccount(login="a-standard-builder")
+
+
+@pytest.fixture
+def run_in_actions(
+    monkeypatch: pytest.MonkeyPatch, repository_owner: GitHubAccount
+) -> None:
+    """
+    A GitHub Actions run of a repository :func:`repository_owner` owns.
+    """
+    monkeypatch.setenv(GitHubActionsVariable.ACTIONS, EnvironmentFlag.TRUE)
+    monkeypatch.setenv(GitHubActionsVariable.REPOSITORY_OWNER, repository_owner.login)
+
+
+def test_a_build_whose_token_names_no_account_is_for_the_repositorys_owner(
+    run_in_actions: None,
+    hub_site: HubSite,
+    pull_request_source: RecordedPullRequestSource,
+    repository_owner: GitHubAccount,
+    tmp_path: Path,
+):
+    """
+    The owner's own model scale applies.
+    """
+    pull_request_source.personal_accounts[repository_owner.login] = repository_owner
+    assert hub_site.built_repositories == {}
+
+    hub_site.build(output=tmp_path)
+
+    [site] = hub_site.built_repositories.values()
+    assert (hub_site.builder, site.model_scale) == (repository_owner, OWN_PICK)
+
+
+def test_a_build_whose_token_names_an_account_is_for_that_account(
+    run_in_actions: None,
+    hub_site: HubSite,
+    pull_request_source: RecordedPullRequestSource,
+    repository_owner: GitHubAccount,
+):
+    """
+    The owner does not displace the account GitHub names.
+    """
+    pull_request_source.personal_accounts[repository_owner.login] = repository_owner
+    pull_request_source.reading_account = GitHubAccount(login="a-reading-account")
+
+    assert hub_site.builder == pull_request_source.reading_account
+
+
+def test_a_build_outside_actions_is_not_taken_to_be_for_the_repositorys_owner(
+    run_in_actions: None,
+    monkeypatch: pytest.MonkeyPatch,
+    hub_site: HubSite,
+    pull_request_source: RecordedPullRequestSource,
+    repository_owner: GitHubAccount,
+):
+    """
+    The same owner, without Actions.
+    """
+    monkeypatch.delenv(GitHubActionsVariable.ACTIONS)
+    pull_request_source.personal_accounts[repository_owner.login] = repository_owner
+
+    assert hub_site.builder is None
+
+
+def test_a_build_for_no_known_person_says_no_issue_counts_as_assigned(
+    run_in_actions: None, hub_site: HubSite, caplog: pytest.LogCaptureFixture
+):
+    """
+    The owner is an organization or cannot be read, so the source gives no person.
+    """
+    assert hub_site.builder is None
+    assert "assigned to you" in caplog.text
+
+
+def test_a_run_naming_no_owner_is_for_no_known_person(
+    run_in_actions: None, monkeypatch: pytest.MonkeyPatch, hub_site: HubSite
+):
+    """
+    Nobody can be looked up.
+    """
+    monkeypatch.delenv(GitHubActionsVariable.REPOSITORY_OWNER)
+
+    assert hub_site.builder is None
 
 
 def test_the_hub_links_every_repository_and_reports_one_it_cannot_fetch(

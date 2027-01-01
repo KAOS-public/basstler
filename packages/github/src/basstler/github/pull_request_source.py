@@ -13,7 +13,7 @@ from typing import Any
 from krrood.patterns.interface import Interface
 
 from basstler.git.commit import GitCommit
-from basstler.github.account import GitHubAccount
+from basstler.github.account import GitHubAccount, PersonalGitHubAccountProfile
 from basstler.github.client import (
     GitHubFullClient,
     GitHubResponse,
@@ -135,6 +135,13 @@ class PullRequestSource(Interface):
         """
         :return: The account the source reads GitHub with, ``None`` when the source
             cannot tell.
+        """
+        return None
+
+    def personal_account(self, *, login: str) -> GitHubAccount | None:
+        """
+        :param login: The name an account signs in with.
+        :return: The account, ``None`` unless it is known to be a person's.
         """
         return None
 
@@ -627,10 +634,20 @@ class GitHubPullRequestSource(PullRequestSource):
         account = GitHubAccount.from_json_if_valid(data=answer.body)
         if account is None:
             logger.warning(
-                "cannot tell which account reads GitHub, so no issue counts as "
-                f"assigned to you: {self.reason_unread(answer=answer)}"
+                "cannot tell which account reads GitHub: "
+                f"{self.reason_unread(answer=answer)}"
             )
         return account
+
+    def personal_account(self, *, login: str) -> GitHubAccount | None:
+        """
+        See :meth:`PullRequestSource.personal_account`; a failed read is reported.
+        """
+        answer = self.client.attempt_get(path=GitHubAccount(login=login).api_path)
+        if answer.failure is not None:
+            logger.warning(f"cannot read {login}: {self.reason_unread(answer=answer)}")
+        person = PersonalGitHubAccountProfile.from_json_if_valid(data=answer.body)
+        return None if person is None else GitHubAccount(login=person.login)
 
     def list_pull_requests_of(self, *, repository: Repository) -> None:
         """
