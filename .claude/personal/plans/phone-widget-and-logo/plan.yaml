@@ -17,22 +17,8 @@ tracks:
 - id: widget
   name: The phone widget
   wave: present
-landed_item_count: 5
+landed_item_count: 6
 items:
-- id: widget-program
-  title: The phone widget's program, reading the small file of any plan site
-  track: widget
-  status: in progress
-  branch: claude/phone-widget-program
-  difficulty: intricate
-  kind: feature
-  size: XL
-  depends_on: []
-  notes: Built and committed as c77e17229 on claude/phone-widget-program, in a container and not
-    yet pushed. Next are a judging by a fresh agent, the affected suites and two pull requests, the
-    robot's pictures in assets/phone-widget first and the widget with its tests second. Merge only
-    when judged and green. The branch experiment/work-recommender-widget-art stays, as the owner's
-    widget reads it.
 - id: phone-widget-skill
   title: A skill that makes a user's own private widget from their plan site
   track: widget
@@ -40,10 +26,13 @@ items:
   difficulty: routine
   kind: feature
   size: M
-  depends_on: [widget-program]
-  notes: /basstler:phone-widget finds the user's plan site, fills in its address and makes their
-    own private widget. The documentation says it is not checked on another account until one other
-    person has tried it.
+  depends_on: []
+  notes: Not started, as the owner asked on 1 January 2027 for no new tasks. /basstler:phone-widget
+    finds the plan site, fills in SITE in widget.js and its host in widget.json, and makes the
+    user's own private widget. To settle first - the check.mjs of the widget builder refuses to
+    publish shortened titles and tasks not all visible without a scrolling list, which phones do not
+    draw well. The documentation says it is not checked on another account until one other person has
+    tried it.
 - id: widget-announcement
   title: Announce the widget in the README and the release notes
   track: widget
