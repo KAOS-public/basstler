@@ -31,6 +31,7 @@ family = "basstler"
 dependencies = [
     "cyclopts>=5.3",
     "basstler-core",
+    "basstler-plan",
 ]
 
 [tool.hatch.build.targets.wheel]
@@ -48,4 +49,5 @@ dev = [
     "pytest>=9.1",
     "pytest-xdist>=3.5",
     "basstler-core",
+    "basstler-plan",
 ]

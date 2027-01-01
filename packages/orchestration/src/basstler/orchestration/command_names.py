@@ -23,3 +23,8 @@ class OrchestrationCommand(BasstlerCommand):
     """
     Print the delegation a child session of an orchestrator session is started with.
     """
+    ITEM_SESSION = "item-session"
+    """
+    Print the arguments of the call that starts a plan item's session under an
+    orchestrator session.
+    """
