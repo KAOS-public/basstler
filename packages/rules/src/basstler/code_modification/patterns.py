@@ -81,7 +81,8 @@ class CodePattern(ABC):
         :return: Every node of *module* with the shape of the pattern, in the order of
             the source.
         """
-        matcher, metadata = cls.matcher, module.metadata
+        # matches() refuses a metadata matcher unless something holds it
+        matcher, metadata = matchers.OneOf(cls.matcher), module.metadata
         return [
             node
             for node in module.nodes
