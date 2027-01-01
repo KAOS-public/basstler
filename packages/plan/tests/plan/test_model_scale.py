@@ -284,7 +284,8 @@ def test_a_table_beside_a_named_scale_is_refused(scale: ModelScale, own_table):
     """
     with pytest.raises(pydantic.ValidationError, match="choices"):
         ModelScaleSetting.from_json(
-            data=OwnScale(choices=own_table).to_json() | {"scale": scale.value}
+            data=ModelScaleSetting(scale=OwnScale(choices=own_table)).to_json()
+            | {"scale": scale.value}
         )
 
 

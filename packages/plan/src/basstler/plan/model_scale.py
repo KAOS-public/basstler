@@ -10,12 +10,13 @@ from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 from types import MappingProxyType
-from typing import Annotated, Any, Literal, Self
+from typing import Any, Literal, Self
 
 import pydantic
 from krrood.patterns.called_positionally import called_positionally
-from pydantic import ConfigDict, Field
+from pydantic import ConfigDict
 
+from basstler.class_property import classproperty
 from basstler.json_model import ValidatedJSONModel
 from basstler.locations import ProjectLocation
 from basstler.plan.difficulty import ItemDifficulty
@@ -193,26 +194,23 @@ class ModelScale(ModelChoiceScale, StrEnum):
         return self.value.capitalize()
 
 
-type OwnScaleName = Literal["own"]
-"""
-The name a setting picks a person's own scale by.
-"""
-
-
-class OwnScale(ModelChoiceScale, ValidatedJSONModel):
+@pydantic.dataclasses.dataclass(frozen=True, kw_only=True)
+class OwnScale(ModelChoiceScale):
     """
     A scale a person wrote themselves, which holds its table.
     """
 
-    name: Annotated[OwnScaleName, Field(alias="scale")] = "own"
-    """
-    The name a setting picks the scale by.
-    """
-
-    choices: Mapping[ItemDifficulty, ModelChoice] = Field(kw_only=True)
+    choices: Mapping[ItemDifficulty, ModelChoice]
     """
     The person's model and effort for every difficulty.
     """
+
+    @classproperty
+    def name(cls) -> str:
+        """
+        The name a setting picks the scale by.
+        """
+        return "own"
 
     @called_positionally
     @pydantic.field_validator("choices")
@@ -255,7 +253,7 @@ class StoredModelScale(ValidatedJSONModel, config=ConfigDict(extra="forbid")):
     The keys a setting's file spells its scale with.
     """
 
-    scale: ModelScale | OwnScaleName = ModelScale.STANDARD
+    scale: ModelScale | Literal["own"] = ModelScale.STANDARD
     """
     The name of the scale.
     """
@@ -304,7 +302,9 @@ class ModelScaleSetting(NotesDocument, config=ConfigDict(arbitrary_types_allowed
         An own scale is written as its name beside its table.
         """
         if isinstance(self.scale, OwnScale):
-            return self.scale.to_json()
+            return StoredModelScale(
+                scale=self.scale.name, choices=self.scale.choices
+            ).to_json()
         return super().to_json()
 
     @classmethod
