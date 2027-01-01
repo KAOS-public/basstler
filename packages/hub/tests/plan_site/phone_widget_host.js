@@ -73,6 +73,18 @@ async ({ program, letterWidths, visits }) => {
     return total * fontSize * fontScale;
   }
 
+  // %% colours
+
+  const hexOf = value =>
+    typeof value === "string" ? value : "#" + (value % 0x1000000).toString(16).padStart(6, "0");
+  const paintOf = ([day, night]) => ({ day: hexOf(day), night: hexOf(night) });
+
+  function paintsIn(canvas) {
+    const paints = [];
+    canvas.content[0]({ drawPath: ({ color }) => paints.push(paintOf(color)) });
+    return paints;
+  }
+
   // %% laying the tree out
 
   class Screen {
@@ -83,7 +95,8 @@ async ({ program, letterWidths, visits }) => {
     }
 
     add(kind, place, more = {}) {
-      const nothing = { text: "", address: "", description: "", holder: null, isCut: false };
+      const words = { text: "", address: "", description: "" };
+      const nothing = { ...words, holder: null, isCut: false, paints: [] };
       this.pieces.push({ kind, ...place, ...nothing, ...more });
       return this.pieces.length - 1;
     }
@@ -96,7 +109,8 @@ async ({ program, letterWidths, visits }) => {
       for (const { name, values } of one.steps) {
         if (name === "padding") place = this.padded(place, values[0]);
         if (name === "size") place = this.sized(place, values);
-        if (name === "background") this.add("plate", place, { holder: within });
+        if (name === "background")
+          this.add("plate", place, { holder: within, paints: [paintOf(values[0])] });
         if (name === "toggleable")
           within = this.add("area", place, {
             address: values[1],
@@ -122,7 +136,9 @@ async ({ program, letterWidths, visits }) => {
 
     record(one, place, holder, alignment) {
       if (one.kind === "Text") this.recordText(one, place, holder, alignment);
-      if (one.kind === "Canvas") this.add("drawing", place, { holder });
+      if (one.kind === "Canvas") this.add("drawing", place, { holder, paints: paintsIn(one) });
+      if (one.kind === "Surface")
+        this.add("ground", place, { paints: one.parameters.color.map(([, c]) => paintOf(c)) });
       if (one.kind === "Image") this.add("picture", place, { holder, address: one.content[0] });
     }
 
@@ -140,17 +156,17 @@ async ({ program, letterWidths, visits }) => {
         height,
       };
       const text = lines.join(" ");
-      this.add("text", ink, { text, holder, isCut: width > place.width + 0.5 });
+      const paints = [paintOf(parameters.color)];
+      const isCut = Math.min(spare.across, spare.down) < -0.5;
+      this.add("text", ink, { text, holder, isCut, paints });
     }
   }
 
   // %% running the widget
 
-  function widgetFor(fetch) {
-    const names = [...Object.keys(phone), "fetch"];
-    const run = new Function(...names, `"use strict";\nlet widget;\n${program}\nreturn widget;`);
-    return run(...Object.values(phone), fetch);
-  }
+  const names = [...Object.keys(phone), "fetch"];
+  const run = new Function(...names, `"use strict";\nlet widget;\n${program}\nreturn widget;`);
+  const widgetFor = fetch => run(...Object.values(phone), fetch);
 
   function answer(reply, address, asked) {
     asked.push(address);
@@ -175,7 +191,7 @@ async ({ program, letterWidths, visits }) => {
     const state = JSON.parse(JSON.stringify(widget.initialState));
     const now = Date.parse(visit.lookedAt);
     const settings = visit.settings ?? undefined;
-    const context = { ...visit, ...visit.size, now, state, settings, timeZone: "UTC" };
+    const context = { ...visit, ...visit.size, now, state, settings };
     let failures = 0;
     for (reply of visit.replies) {
       const loaded = { ...context, state: JSON.parse(JSON.stringify(state)) };
@@ -202,4 +218,4 @@ async ({ program, letterWidths, visits }) => {
   const screens = [];
   for (const visit of visits) screens.push(await shown(visit));
   return screens;
-}
+};

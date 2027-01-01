@@ -9,6 +9,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from enum import Enum, StrEnum
+from itertools import batched
 from pathlib import Path
 from typing import Annotated, Self
 
@@ -184,6 +185,11 @@ class WidgetVisit(ValidatedJSONModel):
     When the look is.
     """
 
+    time_zone: Annotated[str, Field(alias="timeZone")] = "UTC"
+    """
+    The name of the time zone the phone is in.
+    """
+
     settings: WidgetSettings | None = None
     """
     The choices, ``None`` on a phone that has no settings yet.
@@ -211,9 +217,64 @@ class WidgetVisit(ValidatedJSONModel):
 # %% what the screen holds
 
 
+class Paint(ValidatedJSONModel):
+    """
+    A colour the widget paints with, by day and by night.
+    """
+
+    day: str
+    """
+    The colour on a light phone, such as ``#1F6974``.
+    """
+
+    night: str
+    """
+    The colour on a dark phone.
+    """
+
+    def least_contrast(self, *, other: Paint) -> float:
+        """
+        :param other: The colour beside or under this one.
+        :return: The ratio by which the two differ, 1 for the same colour, by day or by
+            night, whichever is less.
+        """
+        return min(
+            contrast(self.day, other.day),
+            contrast(self.night, other.night),
+        )
+
+
+def contrast(one: str, other: str) -> float:
+    """
+    :param one: A colour.
+    :param other: Another colour.
+    :return: The contrast ratio as the accessibility guidelines for the web define it.
+    """
+    darker, lighter = sorted(map(relative_luminance, (one, other)))
+    return (lighter + 0.05) / (darker + 0.05)
+
+
+def relative_luminance(colour: str) -> float:
+    """
+    :param colour: A colour such as ``#1F6974``.
+    :return: How light it is, from 0 for black to 1 for white.
+    """
+    parts = [channel / 255 for channel in bytes.fromhex(colour.removeprefix("#"))]
+    red, green, blue = (
+        part / 12.92 if part <= 0.04045 else ((part + 0.055) / 1.055) ** 2.4
+        for part in parts
+    )
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+
 class PieceKind(StrEnum):
     """
     What a piece of the screen is.
+    """
+
+    GROUND = "ground"
+    """
+    The widget's background, from edge to edge.
     """
 
     TEXT = "text"
@@ -295,6 +356,11 @@ class ScreenPiece(ValidatedJSONModel):
     is_cut: Annotated[bool, Field(alias="isCut")]
     """
     Whether a text has less room than its letters need.
+    """
+
+    paints: tuple[Paint, ...]
+    """
+    The colours it is painted with.
     """
 
     @property
@@ -441,6 +507,11 @@ class WidgetPhone:
     The widget's code.
     """
 
+    visits_at_once: int = 500
+    """
+    How many looks the page makes in one go; it runs out of memory with many thousands.
+    """
+
     def show(self, *, visits: Sequence[WidgetVisit]) -> list[WidgetScreen]:
         """
         :param visits: The looks at the widget, each on a phone of its own.
@@ -448,12 +519,15 @@ class WidgetPhone:
         """
         host = TextFile(path=BrowserScript.PHONE_WIDGET_HOST).read()
         letter_widths = TextFile(path=WidgetFile.LETTER_WIDTHS).read()
-        answers = self.page.evaluate(
-            host,
-            {
-                "program": self.program,
-                "letterWidths": json.loads(letter_widths),
-                "visits": [visit.to_json() for visit in visits],
-            },
-        )
-        return [WidgetScreen.from_json(data=answer) for answer in answers]
+        return [
+            WidgetScreen.from_json(data=answer)
+            for some_visits in batched(visits, self.visits_at_once)
+            for answer in self.page.evaluate(
+                host,
+                {
+                    "program": self.program,
+                    "letterWidths": json.loads(letter_widths),
+                    "visits": [visit.to_json() for visit in some_visits],
+                },
+            )
+        ]

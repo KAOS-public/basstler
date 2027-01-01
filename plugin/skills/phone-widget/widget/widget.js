@@ -30,7 +30,10 @@ const FOOT_AIR = 6;
 const GROUND_AIR = 10;
 const BAND_TOP = 8;
 const LEAST_WORDS = 130;
+const FLAT = 150;
 const LEAST_NAME_ROOM = 110;
+// So wide the button of the first task may always be, times the size of the letters.
+const USUAL_PILL = 90;
 const MOST_TIP_LINES = 4;
 // Some phones have a wider font than the one the letters were measured in.
 const FONT_TOLERANCE = 1.04;
@@ -249,23 +252,26 @@ const HOURS = [
   { from: 22, scenes: ["sleep"] },
 ];
 
-// The hour and the number of the day at the phone's place.
-function clockAt(time, timeZone) {
-  const parts = new Intl.DateTimeFormat("en-US", {
+// Tells the hour and the number of the day at the phone's place.
+function clockOf(timeZone) {
+  const format = new Intl.DateTimeFormat("en-US", {
     timeZone,
     year: "numeric",
     month: "numeric",
     day: "numeric",
     hour: "numeric",
     hourCycle: "h23",
-  }).formatToParts(new Date(time));
-  const numberOf = type => Number(parts.find(part => part.type === type).value);
-  const midnight = Date.UTC(numberOf("year"), numberOf("month") - 1, numberOf("day"));
-  return { hour: numberOf("hour"), day: midnight / DAY };
+  });
+  return time => {
+    const parts = format.formatToParts(new Date(time));
+    const numberOf = type => Number(parts.find(part => part.type === type).value);
+    const midnight = Date.UTC(numberOf("year"), numberOf("month") - 1, numberOf("day"));
+    return { hour: numberOf("hour"), day: midnight / DAY };
+  };
 }
 
 function sceneAt({ now, timeZone }) {
-  const { hour, day } = clockAt(now, timeZone);
+  const { hour, day } = clockOf(timeZone)(now);
   const { scenes } = HOURS.findLast(({ from }) => from <= hour) ?? HOURS.at(-1);
   const act = scenes[day % scenes.length];
   const { chick = "looks", lines, ...pose } = SCENES[act];
@@ -465,13 +471,15 @@ class Letters {
     );
   }
 
-  // The first of the styles in which the whole text has room, else the last one.
+  // The first of the styles in which the whole text has room, else the last one. isCramped:
+  // whether more height would show more of the text.
   fitted(text, styles, room, { most = 2, height = Infinity } = {}) {
-    const linesIn = style =>
-      Math.max(1, Math.min(most, Math.floor(height / this.heightOf(style))));
+    const linesIn = style => Math.min(most, Math.floor(height / this.heightOf(style)));
     const style =
       styles.find(one => this.isWhole(text, one, room, linesIn(one))) ?? styles.at(-1);
-    return { style, lines: this.lines(text, style, room, linesIn(style)) };
+    const isCramped = linesIn(style) < Math.min(most, this.wrap(text, style, room).length);
+    const lines = this.lines(text, style, room, Math.max(1, linesIn(style)));
+    return { style, lines, isCramped };
   }
 
   blockHeight({ style, lines }) {
@@ -859,28 +867,35 @@ class Layout {
 
   // %% the button for all tasks and the logo
 
-  seeAllWidth() {
-    const { seeAll } = this.state;
-    const width = seeAll ? this.letters.widthOf(seeAll.label, QUIET_BUTTON) + 14 : 0;
+  // With counts it says how many tasks there are, where nothing else does.
+  seeAllLabel(counts) {
+    return counts && this.next.length
+      ? `All ${this.state.tasks.length}`
+      : this.state.seeAll.label;
+  }
+
+  seeAllWidth(label) {
+    const width = this.letters.widthOf(label, QUIET_BUTTON) + 14;
     return Math.min(Math.max(48, width), 110 * this.controlScale);
   }
 
-  seeAllPlate(place, colour) {
-    const look = { colour, ink: this.colours.ink };
-    return this.plate(this.state.seeAll.label, QUIET_BUTTON, place, look);
+  seeAllPlate(label, place, colour) {
+    return this.plate(label, QUIET_BUTTON, place, { colour, ink: this.colours.ink });
   }
 
   // Both stand at the right end of the first line. left: where other things have to end.
-  bar() {
+  bar({ isWanted = true, counts = false } = {}) {
     const { seeAll } = this.state;
+    const label = seeAll ? this.seeAllLabel(counts) : "";
     const middle = this.top + LOGO.height / 2;
     const height = 22 * this.controlScale;
     const foot = Math.max(TAP_EDGE + SMALLEST_TAP + 4, middle + height / 2 + 3);
     const logoLeft = this.right - LOGO.width;
     const drift = this.drift(logoLeft + LOGO.width / 2);
     const plateRight = logoLeft - Math.max(GAP, drift - LOGO.width / 2);
-    const plateLeft = plateRight - this.seeAllWidth();
-    const hasSeeAll = !!seeAll && plateLeft - drift - this.left > 50 * this.letters.fontScale;
+    const plateLeft = plateRight - this.seeAllWidth(label);
+    const hasSeeAll =
+      isWanted && !!seeAll && plateLeft - drift - this.left > 50 * this.letters.fontScale;
     const logoFrom = Math.min(
       logoLeft - 4,
       this.width - TAP_EDGE - SMALLEST_TAP,
@@ -895,7 +910,7 @@ class Layout {
           box(left, TAP_EDGE, logoArea - left, foot - TAP_EDGE),
           seeAll.url,
           seeAll.label,
-          [this.seeAllPlate(place, this.colours.horizon)],
+          [this.seeAllPlate(label, place, this.colours.horizon)],
         ),
       this.tapArea(
         box(logoArea, TAP_EDGE, this.width - TAP_EDGE - logoArea, foot - TAP_EDGE),
@@ -904,7 +919,7 @@ class Layout {
         [this.logo(logoLeft, this.top)],
       ),
     ];
-    return { left, middle, foot, pieces: pieces.filter(Boolean) };
+    return { left, middle, foot, isWanted, hasSeeAll, pieces: pieces.filter(Boolean) };
   }
 
   logo(left, top) {
@@ -1020,6 +1035,12 @@ class Layout {
 
   // %% words over and under the tasks
 
+  // The first of the plans, the fullest first, that has room, else the last one.
+  planFrom(plans) {
+    const measured = plans.map(plan => this.measured(plan)).filter(Boolean);
+    return measured.find(plan => plan.fits) ?? measured.at(-1);
+  }
+
   // What a task belongs to and its time, the fullest first. Old data says so in every one.
   leadsOf(task) {
     if (!task) return [this.age || "Today"];
@@ -1032,16 +1053,32 @@ class Layout {
   // The tasks that have no room, in one line: the next one by its whole name and the others
   // counted, or all counted where that name does not fit.
   restLine(tasks, room) {
-    const more = tasks.length > 1 ? ` · ${tasks.length - 1} more` : "";
-    const texts = [`Then ${tasks[0].title}${more}`, `${tasks.length} more`];
+    const more = tasks.length > 1 ? `${tasks.length - 1} more` : "";
+    const texts = [joined(`Then ${tasks[0].title}`, more), `${tasks.length} more`];
     return this.letters.firstFitting(texts, DETAIL, room);
   }
 
-  // The first line of a task in a low widget: its words, and its button behind them.
-  headLine(room, { atEnd = false } = {}) {
-    const width = this.pillWidth(this.first?.button, room);
-    const wordsRoom = width ? room - width - GAP : room;
+  // The same, with the count of the tasks that no other place counts.
+  countingLeads() {
     const leads = this.leadsOf(this.first);
+    const { length } = this.next;
+    if (!length) return leads;
+    const more = `${length} more`;
+    return [...leads.map(lead => joined(lead, more)), more, `+${length}`, ...leads];
+  }
+
+  // The first line of a task in a low widget: its words, and its button behind them. Where
+  // the button for all tasks has no place of its own, it stands in for a missing one.
+  headLine(room, { atEnd = false, counts = false, hasSeeAll = true } = {}) {
+    const { letters } = this;
+    const button = this.first?.button ?? (hasSeeAll ? null : this.state.seeAll);
+    const countWidth = letters.widthOf(`+${this.next.length}`, SMALL_LEAD) + 1;
+    const most = counts
+      ? Math.max(room - GAP - countWidth, USUAL_PILL * letters.fontScale)
+      : room;
+    const width = this.pillWidth(button, Math.min(room, most));
+    const wordsRoom = width ? room - width - GAP : room;
+    const leads = counts ? this.countingLeads() : this.leadsOf(this.first);
     const style =
       [LEAD, SMALL_LEAD].find(one =>
         leads.some(lead => this.letters.fits(lead, one, wordsRoom)),
@@ -1052,39 +1089,66 @@ class Layout {
     const top = this.top + (this.pillHeight - this.letters.heightOf(style)) / 2;
     return [
       ...(text ? [this.line(text, style, this.left, top, wordsRoom)] : []),
-      ...this.pill(this.first?.button, pillLeft, this.top, width, true),
+      ...this.pill(button, pillLeft, this.top, width, true),
     ];
+  }
+
+  // The area of the first task, or of all tasks where that one has no button and no place is
+  // left for theirs.
+  headArea(foot, words, { right = this.width - TAP_EDGE, hasSeeAll }) {
+    const { first, state } = this;
+    if (first?.button || hasSeeAll || !state.seeAll)
+      return this.taskArea(first, TAP_EDGE, foot, words, right);
+    const place = box(TAP_EDGE, TAP_EDGE, right - TAP_EDGE, foot - TAP_EDGE);
+    return this.tapArea(place, state.seeAll.url, state.seeAll.label, words);
   }
 }
 
 // %% small: one task over the robot
 
+// What shows beside the title, the fullest first: the line with the button for all tasks at
+// the foot, and the line over the title. Only an empty widget does without the second one.
+const SMALL_PLANS = [{ hasFoot: true, hasHead: true }, { hasHead: true }];
+
 class SmallLayout extends Layout {
-  render() {
-    const { first, letters, room, left, top } = this;
-    const titleTop = top + this.pillHeight + 3;
-    const footTop = this.foot - FOOT_HEIGHT * this.controlScale;
+  constructor(ctx) {
+    super(ctx);
+    this.plan = this.planFrom(this.first ? SMALL_PLANS : [...SMALL_PLANS, {}]);
+  }
+
+  measured({ hasFoot = false, hasHead = false }) {
+    const { first, letters, top, foot } = this;
+    const titleTop = top + (hasHead ? this.pillHeight + 3 : 0);
+    const footTop = hasFoot ? foot - FOOT_HEIGHT * this.controlScale : foot;
     const sizes = (first ? [17, 16, 15, 14] : [20, 17, 15]).map(title);
-    const heading = letters.fitted(first?.title ?? this.empty.title, sizes, room, {
-      height: footTop - FOOT_AIR - GAP - titleTop,
+    const heading = letters.fitted(first?.title ?? this.empty.title, sizes, this.room, {
+      height: footTop - (hasFoot ? FOOT_AIR + GAP : 0) - titleTop,
     });
     const titleFoot = titleTop + letters.blockHeight(heading);
+    const fits = !heading.isCramped;
+    return { hasFoot, hasHead, titleTop, footTop, heading, titleFoot, fits };
+  }
+
+  render() {
+    const { first, room, left } = this;
+    const { hasFoot, hasHead, titleTop, footTop, heading, titleFoot } = this.plan;
     const messageHeight = first ? 0 : this.messageHeight(footTop - FOOT_AIR - titleFoot);
     const ground = footTop - 5;
     const robotTop = titleFoot + messageHeight + 4;
     const scale = this.robotScale(room, ground - robotTop);
+    const look = { atEnd: true, counts: !hasFoot, hasSeeAll: hasFoot };
     const words = [
-      ...this.headLine(room, { atEnd: true }),
+      ...(hasHead ? this.headLine(room, look) : []),
       this.block(heading, left, titleTop, room),
+      messageHeight ? this.block(this.message(), left, titleFoot + 2, room) : [],
     ];
     return this.root(this.background(ground), [
       this.hills(ground, ground - Math.max(8, (ground - robotTop) * 0.34)),
       scale >= SMALLEST_SCALE
         ? this.robotAt(this.robotLeft(scale), ground + 2, scale).pieces(this.drawnColours)
         : [],
-      messageHeight ? this.block(this.message(), left, titleFoot + 2, room) : [],
-      this.taskArea(first, TAP_EDGE, titleFoot + GAP, words),
-      this.footLine(footTop),
+      this.headArea(titleFoot + messageHeight + GAP, words, look),
+      hasFoot ? this.footLine(footTop) : [],
     ]);
   }
 
@@ -1105,96 +1169,123 @@ class SmallLayout extends Layout {
     return height <= free - 4 ? height : 0;
   }
 
-  // The button for all tasks at the right, and before it how many there are, or their age.
+  // The button for all tasks at the right, and before it how many there are, and their age.
   footLine(top) {
+    const { next, age } = this;
     const { seeAll } = this.state;
-    const width = seeAll ? Math.min(this.seeAllWidth(), this.room) : 0;
-    const plateLeft = this.right - width;
+    const widest = seeAll ? Math.min(this.seeAllWidth(seeAll.label), this.room) : 0;
+    const noteRoom = this.room - widest - GAP;
+    const more = next.length ? `${next.length} more` : "";
+    const note = age
+      ? this.letters.firstFitting([joined(age, more), seeAll && age, more], DETAIL, noteRoom)
+      : next.length && this.restLine(next, noteRoom);
     const height = FOOT_HEIGHT * this.controlScale;
-    const noteRoom = this.room - width - GAP;
-    const rest = this.next.length ? this.restLine(this.next, noteRoom) : "";
-    const note = this.letters.firstFitting([this.age, rest], DETAIL, noteRoom);
     const noteTop = top + (height - this.letters.heightOf(DETAIL)) / 2;
-    const areaLeft = Math.max(TAP_EDGE, plateLeft - this.drift(plateLeft) - 4);
     return [
       note ? this.line(note, DETAIL, this.left, noteTop, noteRoom) : [],
-      seeAll
-        ? this.tapArea(
-            box(areaLeft, top - FOOT_AIR, this.width - TAP_EDGE - areaLeft, this.height - top),
-            seeAll.url,
-            seeAll.label,
-            [this.seeAllPlate(box(plateLeft, top, width, height), this.colours.plate)],
-          )
-        : [],
+      seeAll ? this.footButton(top, height, this.seeAllLabel(!note || note === age)) : [],
     ];
+  }
+
+  footButton(top, height, label) {
+    const { seeAll } = this.state;
+    const width = Math.min(this.seeAllWidth(label), this.room);
+    const left = this.right - width;
+    const areaLeft = Math.max(TAP_EDGE, left - this.drift(left) - 4);
+    const areaWidth = this.width - TAP_EDGE - areaLeft;
+    return this.tapArea(
+      box(areaLeft, top - FOOT_AIR, areaWidth, this.height - top),
+      seeAll.url,
+      seeAll.label,
+      [this.seeAllPlate(label, box(left, top, width, height), this.colours.plate)],
+    );
   }
 }
 
 // %% wide: one task beside the robot
 
+// What shows beside the first task, the fullest first. Without the button for all tasks the
+// robot goes too, so that the words have all the room.
+const WIDE_PLANS = [{ hasRest: true, hasSeeAll: true }, { hasSeeAll: true }, {}];
+
 class WideLayout extends Layout {
   constructor(ctx) {
     super(ctx);
-    this.barParts = this.bar();
-    this.isFlat = this.height < 150;
-    this.hasRest = !this.isFlat && this.next.length > 0;
-    this.restTop = this.foot - this.letters.heightOf(DETAIL);
-    this.ground = this.isFlat ? this.foot - 4 : this.restTop - 5;
-    Object.assign(this, this.robotPlace());
+    this.plan = this.planFrom(WIDE_PLANS);
   }
 
-  // In a flat widget the robot stands before the logo, else under it.
-  robotPlace() {
-    const right = this.isFlat ? this.barParts.left - GAP : this.right;
-    const top = this.isFlat ? TAP_EDGE : this.barParts.foot;
-    const share = this.height < 200 ? 0.3 : 0.38;
-    const scale = this.robotScale(this.room * share, this.ground - top);
-    const robotLeft = right - this.robotWidth * scale;
-    const wordsRight = Math.min(robotLeft - FIGURE.left * scale, this.barParts.left) - 4;
-    const hasRobot = scale >= SMALLEST_SCALE && wordsRight - this.left >= LEAST_WORDS;
+  measured({ hasRest = false, hasSeeAll = false }) {
+    const { first, letters, height } = this;
+    if (hasRest && (height < FLAT || !this.next.length)) return null;
+    const barParts = this.bar({ isWanted: hasSeeAll, counts: !hasRest });
+    const foot = hasRest ? this.foot - letters.heightOf(DETAIL) : this.foot;
+    const ground = foot - (hasRest ? 5 : 4);
+    const robotPlace = this.robotPlace(barParts, ground);
+    const titleTop = this.top + this.pillHeight + 3;
+    const sizes = (height < 190 ? [17, 16, 15, 14] : [20, 19, 18, 17, 16, 15]).map(title);
+    const words = first?.title ?? this.empty.title;
+    const heading = letters.fitted(words, sizes, robotPlace.wordsRoom, {
+      height: foot - (hasRest ? GAP : 0) - titleTop,
+    });
+    const titleFoot = titleTop + letters.blockHeight(heading);
+    const fits = !heading.isCramped;
     return {
-      robotLeft,
-      scale,
-      hasRobot,
-      wordsRoom: (hasRobot ? wordsRight : this.barParts.left - 4) - this.left,
+      ...robotPlace,
+      ...{ hasRest, barParts, foot, ground, titleTop, heading, titleFoot, fits },
     };
   }
 
+  // In a flat widget the robot stands before the logo, else under it.
+  robotPlace(bar, ground) {
+    const isFlat = this.height < FLAT;
+    const right = isFlat ? bar.left - GAP : this.right;
+    const top = isFlat ? TAP_EDGE : bar.foot;
+    const share = this.height < 200 ? 0.3 : 0.38;
+    const scale = this.robotScale(this.room * share, ground - top);
+    const robotLeft = right - this.robotWidth * scale;
+    const wordsRight = Math.min(robotLeft - FIGURE.left * scale, bar.left) - 4;
+    const hasRobot =
+      bar.isWanted && scale >= SMALLEST_SCALE && wordsRight - this.left >= LEAST_WORDS;
+    const wordsRoom = (hasRobot ? wordsRight : bar.left - 4) - this.left;
+    return { robotLeft, scale, hasRobot, wordsRoom };
+  }
+
   render() {
-    const { first, letters, left, top, ground, wordsRoom } = this;
-    const titleTop = top + this.pillHeight + 3;
-    const sizes = (this.height < 190 ? [17, 16, 15, 14] : [20, 19, 18, 17, 16, 15]).map(title);
-    const heading = letters.fitted(first?.title ?? this.empty.title, sizes, wordsRoom, {
-      height: this.foot + 2 - titleTop,
-    });
-    const titleFoot = titleTop + letters.blockHeight(heading);
-    const words = [...this.headLine(wordsRoom), this.block(heading, left, titleTop, wordsRoom)];
-    const robot = this.hasRobot ? this.robotAt(this.robotLeft, ground + 2, this.scale) : null;
+    const { left, plan } = this;
+    const { hasRest, barParts, foot, ground, titleTop, heading, titleFoot, wordsRoom } = plan;
+    const { hasSeeAll } = barParts;
+    const look = { counts: !hasRest && !hasSeeAll, hasSeeAll, right: barParts.left };
+    const words = [
+      ...this.headLine(wordsRoom, look),
+      this.block(heading, left, titleTop, wordsRoom),
+    ];
+    const robot = plan.hasRobot ? this.robotAt(plan.robotLeft, ground + 2, plan.scale) : null;
     return this.root(this.background(ground), [
       this.hills(ground, Math.max(titleFoot + 4, ground - 32)),
-      robot ? this.underTitle(robot, titleFoot) : [],
+      robot ? this.underTitle(robot) : [],
       robot?.pieces(this.drawnColours) ?? [],
-      this.hasRest
-        ? this.line(this.restLine(this.next, this.room), DETAIL, left, this.restTop, this.room)
+      hasRest
+        ? this.line(this.restLine(this.next, this.room), DETAIL, left, foot, this.room)
         : [],
-      this.taskArea(first, TAP_EDGE, titleFoot + GAP, words, this.barParts.left),
-      this.barParts.pieces,
+      this.headArea(titleFoot + GAP, words, look),
+      barParts.pieces,
     ]);
   }
 
   // What the robot says, or the kind words where no task stands.
-  underTitle(robot, titleFoot) {
+  underTitle(robot) {
+    const { titleFoot, wordsRoom } = this.plan;
     if (!this.first) {
-      const lines = this.letters.lines(this.empty.message, PLAIN, this.wordsRoom, 3);
+      const lines = this.letters.lines(this.empty.message, PLAIN, wordsRoom, 3);
       const message = { style: PLAIN, lines };
       return titleFoot + this.letters.blockHeight(message) <= this.foot
-        ? this.block(message, this.left, titleFoot, this.wordsRoom)
+        ? this.block(message, this.left, titleFoot, wordsRoom)
         : [];
     }
     if (!this.scene.line) return [];
     const top = titleFoot + GAP;
-    const room = Math.min(this.wordsRoom, robot.tail(false).x - this.left - 2);
-    const foot = this.restTop - 2;
+    const room = Math.min(wordsRoom, robot.tail(false).x - this.left - 2);
+    const foot = this.plan.foot - 2;
     if (top + this.speechHeight(room - SPEECH_SIDE) > foot) return [];
     const place = box(this.left - SPEECH_SIDE, top, room + SPEECH_SIDE, foot - top);
     return this.speech(robot, place, false);
@@ -1301,8 +1392,7 @@ class ListLayout extends Layout {
     this.head = this.headOf(this.first);
     this.rowsByLines = [1, 2].map(most => this.rowsIn(most));
     this.insights = this.insightsOf();
-    const plans = PLANS.map(plan => this.measured(plan)).filter(Boolean);
-    this.plan = plans.find(plan => plan.stage >= plan.needed) ?? plans.at(-1);
+    this.plan = this.planFrom(PLANS);
   }
 
   // %% the first task
@@ -1349,7 +1439,7 @@ class ListLayout extends Layout {
     const words = [
       this.block(head.block, left, head.top, room),
       this.block(head.detail, left, head.detailTop, room),
-      ...this.pill(first?.button, left, head.foot + GAP, undefined, true),
+      ...this.pill(first?.button, left, head.foot + GAP, this.firstPillWidth, true),
     ];
     return [
       this.lead ? this.line(this.lead, LEAD, left, leadTop, leadRoom) : [],
@@ -1430,7 +1520,7 @@ class ListLayout extends Layout {
     const under = GROUND_AIR + rowsHeight + restHeight + (insight?.height ?? FREE_FOOT);
     const stage = this.height - under - this.head.foot;
     const needed = this.neededStage(stage, plan.hasSpeech);
-    return { ...plan, insight, rows, hidden, stage, needed };
+    return { ...plan, insight, rows, hidden, stage, needed, fits: stage >= needed };
   }
 
   // The height that the first button, the robot and its speech need between name and ground.
@@ -1442,9 +1532,15 @@ class ListLayout extends Layout {
     return room < 90 ? Infinity : buttonHeight + this.speechHeight(room);
   }
 
-  // The scale of the robot beside the words.
+  // The scale of the robot beside the words, and beside the first button.
   sideScale(stage) {
-    return this.robotScale(this.room * 0.52, stage - 4);
+    const besideButton = this.room - this.firstPillWidth - GAP;
+    const width = besideButton * (this.robotWidth / (this.robotWidth + FIGURE.left));
+    return this.robotScale(Math.min(this.room * 0.52, width), stage - 4);
+  }
+
+  get firstPillWidth() {
+    return this.pillWidth(this.first?.button, this.room * (this.isNarrow ? 1 : 0.6));
   }
 
   speechRoom(scale) {
@@ -1520,8 +1616,8 @@ class ListLayout extends Layout {
 
 function layoutFor(ctx) {
   const { width, height } = ctx;
-  if (width >= 250) return height < 250 ? new WideLayout(ctx) : new ListLayout(ctx);
-  return height < 280 ? new SmallLayout(ctx) : new ListLayout(ctx);
+  if (height >= (width < 250 ? 280 : 250)) return new ListLayout(ctx);
+  return width < 300 ? new SmallLayout(ctx) : new WideLayout(ctx);
 }
 
 widget = {
@@ -1556,8 +1652,9 @@ widget = {
     const nextHour = Math.ceil((now + 1) / HOUR) * HOUR;
     const starts = Array.from({ length: 24 }, (_, i) => nextHour + i * HOUR);
     const hours = HOURS.map(({ from }) => from);
+    const clockAt = clockOf(timeZone);
     return starts
-      .filter(at => hours.includes(clockAt(at, timeZone).hour))
+      .filter(at => hours.includes(clockAt(at).hour))
       .map(at => ({ at: at + 1000, state: {} }));
   },
   render: ctx => layoutFor(ctx).render(),
