@@ -41,7 +41,7 @@ def test_action_is_start_now_for_a_not_started_item():
     page = renderer.render()
     action = page.cards_by_identifier["a"].action
     assert action.label == "Start now"
-    assert action.command == "/plan-item-kickoff test-plan a"
+    assert action.invocation.command_line == "/plan-item-kickoff test-plan a"
 
 
 def test_action_none_for_a_not_started_item_while_a_dependency_is_not_ready():
@@ -68,7 +68,8 @@ def test_action_set_once_every_dependency_is_ready():
     renderer = make_renderer(items)
     page = renderer.render()
     assert (
-        page.cards_by_identifier["b"].action.command == "/plan-item-kickoff test-plan b"
+        page.cards_by_identifier["b"].action.invocation.command_line
+        == "/plan-item-kickoff test-plan b"
     )
 
 
@@ -126,7 +127,8 @@ def test_action_ready_check_is_order_independent():
     renderer = make_renderer(items)
     page = renderer.render()
     assert (
-        page.cards_by_identifier["b"].action.command == "/plan-item-kickoff test-plan b"
+        page.cards_by_identifier["b"].action.invocation.command_line
+        == "/plan-item-kickoff test-plan b"
     )
 
 
@@ -147,7 +149,7 @@ def test_action_is_resolve_for_a_blocked_item():
     page = renderer.render()
     action = page.cards_by_identifier["a"].action
     assert action.label == "Resolve"
-    assert action.command == "/plan-item-resolve test-plan a"
+    assert action.invocation.command_line == "/plan-item-resolve test-plan a"
 
 
 @pytest.mark.parametrize("dependency_status", [ItemStatus.DONE, ItemStatus.IN_PROGRESS])
@@ -163,7 +165,7 @@ def test_action_is_resolve_for_a_not_started_item_with_a_recorded_blocker(
     )
     page = make_renderer([item("a", dependency_status), waiting]).render()
     card = page.cards_by_identifier["b"]
-    assert card.action.command == "/plan-item-resolve test-plan b"
+    assert card.action.invocation.command_line == "/plan-item-resolve test-plan b"
     assert card.pending_start_action is None
 
 
@@ -186,7 +188,7 @@ def test_action_is_resolve_for_a_not_started_item_with_an_open_pull_request(
         },
     ).render()
     card = page.cards_by_identifier["b"]
-    assert card.action.command == "/plan-item-resolve test-plan b"
+    assert card.action.invocation.command_line == "/plan-item-resolve test-plan b"
     assert card.pending_start_action is None
 
 
@@ -198,7 +200,7 @@ def test_action_is_resume_for_an_in_progress_item():
     page = renderer.render()
     action = page.cards_by_identifier["a"].action
     assert action.label == "Resume"
-    assert action.command == "/plan-item-resolve test-plan a"
+    assert action.invocation.command_line == "/plan-item-resolve test-plan a"
 
 
 def test_action_is_reconsider_for_a_deferred_item():
@@ -209,7 +211,7 @@ def test_action_is_reconsider_for_a_deferred_item():
     page = renderer.render()
     action = page.cards_by_identifier["a"].action
     assert action.label == "Reconsider"
-    assert action.command == "/plan-item-resolve test-plan a"
+    assert action.invocation.command_line == "/plan-item-resolve test-plan a"
 
 
 # %% a plan handed over to someone else

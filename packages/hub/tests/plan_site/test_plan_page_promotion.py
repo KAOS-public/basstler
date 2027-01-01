@@ -34,6 +34,7 @@ from basstler.recommender.work_task import (
     PullRequestStage,
     ReadyButUntested,
     ReadyToMerge,
+    ReadyToPromote,
     WaitingReason,
 )
 from basstler.stack.promotability import PromotionBlocker
@@ -449,15 +450,16 @@ def test_only_a_fork_whose_upstream_is_refused_waits_for_it_to_be_read(
 ):
     """
     An upstream GitHub does not let the build read may hold an open pull request, unlike
-    one it listed none for.
+    one it listed none for, which a fork's pull request is then to be opened on.
     """
     page = a_page_read_from_github(details, readable_upstream, check_state)
     page.render()
     work = RepositoryWork(repository=FORK, plans=(page.dependencies,))
     source = PullRequestStageSource()
 
+    due = ReadyToPromote if details is DatasetLocation.REPOSITORY_FORK else stage
     assert [task.stage for task in source.tasks_in(work=work)] == (
-        [] if waits else [stage]
+        [] if waits else [due]
     )
     assert [waiting.reason for waiting in source.waiting_work_in(work=work)] == (
         [WaitingReason.UPSTREAM_UNREAD] if waits else []

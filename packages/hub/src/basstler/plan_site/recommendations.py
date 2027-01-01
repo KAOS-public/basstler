@@ -12,11 +12,15 @@ from enum import StrEnum
 
 from krrood.exceptions import DataclassException
 
+import pydantic
+
 from basstler.json_model import ValidatedJSONModel
+from basstler.playbook.skill import SkillInvocation
 from basstler.plan.work_classification import WorkKind
 from basstler.plan_site.cards import (
     PlanItemAction,
     ItemCard,
+    PromotionButton,
     ResolveAction,
     ResolveLabel,
 )
@@ -49,15 +53,30 @@ class TaskEntryPoint:
     The page showing the task's work: its item's card on the site, or its issue.
     """
 
-    action: PlanItemAction | None = None
-    """
-    What starts or resolves the task's plan item, ``None`` for a task no plan item
-    holds.
-    """
+    @property
+    def button_label(self) -> str | None:
+        """
+        What the task's button does, ``None`` for a task only its page takes up.
+        """
+        return None
 
-    @classmethod
+    @property
+    def invocation(self) -> SkillInvocation | None:
+        """
+        The skill run that starts or resolves the task's plan item, ``None`` for none.
+        """
+        return None
+
+    @property
+    def contribution_url(self) -> str | None:
+        """
+        The upstream's prefilled pull request form, ``None`` for a task opening none.
+        """
+        return None
+
+    @staticmethod
     def on_item_card(
-        cls, *, task: PlanItemTask, card: ItemCard, card_url: str
+        *, task: PlanItemTask, card: ItemCard, card_url: str
     ) -> TaskEntryPoint:
         """
         :param task: A task on a plan item.
@@ -66,9 +85,11 @@ class TaskEntryPoint:
         :return: The card with what it offers; a task moving a pull request on
             resolves the item, whatever status the item records.
         """
+        if task.opens_upstream_pull_request:
+            return ContributionEntryPoint(page_url=card_url, button=card.promotion)
         if task.starts_new_work or isinstance(card.action, ResolveAction):
-            return cls(page_url=card_url, action=card.action)
-        return cls(
+            return ActionEntryPoint(page_url=card_url, action=card.action)
+        return ActionEntryPoint(
             page_url=card_url,
             action=ResolveAction(
                 label=ResolveLabel.RESOLVE,
@@ -77,6 +98,58 @@ class TaskEntryPoint:
                 difficulty=task.item.difficulty,
             ),
         )
+
+
+@dataclass(frozen=True, kw_only=True)
+class ActionEntryPoint(TaskEntryPoint):
+    """
+    A task taken up by the command of its item's card.
+    """
+
+    action: PlanItemAction
+    """
+    What starts or resolves the task's plan item.
+    """
+
+    @property
+    def button_label(self) -> str:
+        """
+        :attr:`TaskEntryPoint.button_label`: the action's label.
+        """
+        return self.action.label
+
+    @property
+    def invocation(self) -> SkillInvocation:
+        """
+        :attr:`TaskEntryPoint.invocation`: the run the action offers.
+        """
+        return self.action.invocation
+
+
+@dataclass(frozen=True, kw_only=True)
+class ContributionEntryPoint(TaskEntryPoint):
+    """
+    A task taken up by the Contribute button of its item's card.
+    """
+
+    button: PromotionButton
+    """
+    The card's button opening the task's pull request upstream.
+    """
+
+    @property
+    def button_label(self) -> str:
+        """
+        :attr:`TaskEntryPoint.button_label`: the button's label.
+        """
+        return self.button.label
+
+    @property
+    def contribution_url(self) -> str | None:
+        """
+        :attr:`TaskEntryPoint.contribution_url`: the button's address.
+        """
+        return self.button.url
 
 
 # %% the published ranking
@@ -172,7 +245,8 @@ class RecommendedTask(LinkedWork):
 
     action_label: str | None
     """
-    What the command does, as the item's card labels it; ``None`` without a command.
+    What the task's button does, as the item's card labels it; ``None`` without a
+    command or a :attr:`contribution_url`.
     """
 
     command: str | None
@@ -186,6 +260,11 @@ class RecommendedTask(LinkedWork):
     What the owner should fix about the task for the policy to rank it well.
     """
 
+    contribution_url: pydantic.HttpUrl | None = None
+    """
+    The upstream's prefilled pull request form, for a task that opens it.
+    """
+
     @classmethod
     def from_ranked_task(
         cls, *, ranked: RankedTask, entry_point: TaskEntryPoint
@@ -195,7 +274,7 @@ class RecommendedTask(LinkedWork):
         :param entry_point: Where the task is taken up.
         :return: The task as published.
         """
-        action = entry_point.action
+        invocation = entry_point.invocation
         return cls(
             repository=ranked.repository,
             title=ranked.title,
@@ -211,8 +290,9 @@ class RecommendedTask(LinkedWork):
             size_bucket=ranked.size_bucket,
             points=ranked.points,
             pull_request_url=ranked.pull_request_url,
-            action_label=None if action is None else action.label,
-            command=None if action is None else action.command,
+            action_label=entry_point.button_label,
+            command=None if invocation is None else invocation.command_line,
+            contribution_url=entry_point.contribution_url,
             findings=tuple(
                 RankingFinding.from_exception(exception=finding)
                 for finding in ranked.findings

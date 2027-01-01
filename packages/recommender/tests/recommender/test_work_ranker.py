@@ -6,7 +6,9 @@ ranked task says of itself, and how the day's queue is filled.
 from __future__ import annotations
 
 import dataclasses
+from enum import IntEnum
 
+from basstler.github.constants import MergeableState
 from basstler.github.states import CombinedCheckState
 from basstler.plan.exceptions import UnknownManifestValue
 from basstler.plan.model import ItemStatus, ManifestKey
@@ -381,6 +383,111 @@ def test_an_item_nothing_sizes_is_a_finding_naming_the_policys_buckets():
 # %% a pull request that only needs merging
 
 
+class OtherPullRequest(IntEnum):
+    """
+    The number of each pull request besides the one under test.
+    """
+
+    STACKED = PULL_REQUEST_NUMBER + 1
+    """
+    The one stacked on it.
+    """
+
+    UNRELATED = PULL_REQUEST_NUMBER + 2
+    """
+    One in neither's stack.
+    """
+
+
+def plan_with_a_stacked_bug(*others: dict, base_size: str = "S", **base_record):
+    """
+    :param others: Further items of the plan.
+    :param base_size: The size estimate of the feature the bug is stacked on.
+    :param base_record: The fields of that feature's pull request's record.
+    :return: A plan of a feature with an open pull request into the default branch, a
+        bug whose pull request conflicts and is stacked on it, and *others*.
+    """
+    plan = resolved_plan(
+        manifest_item(
+            "base",
+            status=ItemStatus.IN_PROGRESS.value,
+            pull_request_number=PULL_REQUEST_NUMBER,
+            size=base_size,
+        ),
+        manifest_item(
+            "stacked-bug",
+            kind=WorkKind.BUG.value,
+            status=ItemStatus.IN_PROGRESS.value,
+            pull_request_number=OtherPullRequest.STACKED.value,
+            size="S",
+        ),
+        *others,
+    )
+    base, stacked = plan.plan.items[:2]
+    open_pull_request_on(base, merges_into_default_branch=True, **base_record)
+    open_pull_request_on(
+        stacked,
+        mergeable_state=MergeableState.DIRTY,
+        merges_into_default_branch=False,
+        base=base.branch,
+    )
+    return plan
+
+
+def identifiers_ranked_in(plan) -> list[str]:
+    """
+    :param plan: A plan holding its items' live state.
+    :return: The ranked tasks' item ids, first ranked first.
+    """
+    ranked = ranker().rank(repositories=[repository_work(plan)])
+    return [entry.item.identifier for entry in ranked.tasks]
+
+
+def test_a_stacked_pull_request_ranks_first_while_the_one_under_it_waits_upstream():
+    """
+    Nothing is left to do on the pull request under it, so the stacked bug is the next
+    job.
+    """
+    plan = plan_with_a_stacked_bug(
+        manifest_item("new-feature"), is_listed_upstream=True
+    )
+    assert identifiers_ranked_in(plan) == ["stacked-bug", "new-feature"]
+
+
+def test_the_pull_request_under_a_stacked_one_ranks_before_it():
+    """
+    The pull request under the stacked bug has a failed check to fix, so it goes first,
+    though it is a feature.
+    """
+    plan = plan_with_a_stacked_bug(check_state=CombinedCheckState.FAILURE)
+    assert identifiers_ranked_in(plan) == ["base", "stacked-bug"]
+
+
+def test_opening_a_pull_request_upstream_ranks_before_every_kind():
+    """
+    It is one click, so the feature to contribute ranks before the bug to start.
+    """
+    plan = resolved_plan(
+        manifest_item("new-bug", kind=WorkKind.BUG.value),
+        manifest_item(
+            "to-contribute",
+            status=ItemStatus.IN_PROGRESS.value,
+            pull_request_number=PULL_REQUEST_NUMBER,
+        ),
+    )
+    open_pull_request_on(
+        plan.plan.items[1],
+        is_promotable=True,
+        check_state=CombinedCheckState.SUCCESS,
+        requested_reviewers=[],
+    )
+    ranked = ranker().rank(repositories=[repository_work(plan)])
+    assert [(task.item.identifier, task.points) for task in ranked.tasks] == [
+        ("to-contribute", 0),
+        ("new-bug", 0),
+    ]
+
+
 def plan_with_a_pull_request_to_merge():
     """
     :return: A plan of a bug to start and a large feature whose ready pull request has
@@ -545,6 +652,39 @@ def test_the_days_queue_passes_over_a_task_that_would_exceed_the_point_budget():
         policy.size_bucket_named(bucket_name="L").points
         + policy.size_bucket_named(bucket_name="S").points
     )
+
+
+def test_the_days_queue_holds_a_stacked_pull_request_until_the_one_under_it_fits():
+    """
+    The unrelated bug leaves no room for the large pull request under the stacked one,
+    so the stacked one stays out though it would fit.
+    """
+    plan = plan_with_a_stacked_bug(
+        manifest_item(
+            "unrelated-bug",
+            kind=WorkKind.BUG.value,
+            status=ItemStatus.IN_PROGRESS.value,
+            pull_request_number=OtherPullRequest.UNRELATED.value,
+            size="M",
+        ),
+        manifest_item("waiting", depends_on=["unrelated-bug"]),
+        base_size="L",
+        check_state=CombinedCheckState.FAILURE,
+    )
+    open_pull_request_on(plan.plan.items[2], draft=True)
+    queue = ranker().rank(repositories=[repository_work(plan)]).diverse_day
+    assert identifiers_in(queue) == ["unrelated-bug"]
+
+
+def test_a_day_that_leaves_out_the_pull_request_under_a_stacked_one_holds_neither():
+    """
+    A day of bugs does not admit the feature under the stacked bug, so the bug cannot be
+    taken before it.
+    """
+    plan = plan_with_a_stacked_bug(check_state=CombinedCheckState.FAILURE)
+    ranked = ranker().rank(repositories=[repository_work(plan)])
+    queue = day_queue_of(ranked, DayOfOneKind(kind=WorkKind.BUG))
+    assert identifiers_in(queue) == []
 
 
 def test_the_days_queue_names_the_slots_no_task_source_fills():
