@@ -78,7 +78,8 @@ items:                         # the actual trackable units of work - flat,
                                  # divergence.
     title: "What this item does"
     branch: <branch-name>       # the actual git branch, once one exists; no other
-                                 # item, in this plan or another, names it
+                                 # item, in this plan or another, names it. Quote a
+                                 # name YAML reads as a number or a date: "1.10"
     repository: null            # optional, overrides default_repository
     pull_request_number: <int or null>  # the real GitHub PR number, once one exists
     track: <track-id>
