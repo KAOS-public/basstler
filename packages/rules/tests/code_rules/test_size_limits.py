@@ -7,7 +7,8 @@ from __future__ import annotations
 
 import pytest
 
-from basstler.code_rules.checker import CheckerSuite, StagedLines
+from basstler.code_rules.changed_lines import StagedLines
+from basstler.code_rules.checker import CheckerSuite
 from basstler.code_rules.rule import AgentRule
 from basstler.code_rules.ruff_command_line import FunctionLimit
 from basstler.code_rules.rules.size_limits import SizeLimitsRules
