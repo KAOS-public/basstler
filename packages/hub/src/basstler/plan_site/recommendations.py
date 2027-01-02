@@ -358,6 +358,17 @@ class DatedRanking(ValidatedJSONModel):
         return cls.from_json(data=json.loads(content))
 
 
+class OutdatedRanking(DatedRanking):
+    """
+    What a ranking of a release older than :attr:`Recommendations.origin` says.
+    """
+
+    origin: None = None
+    """
+    Nothing: a ranking saying for whom it was made is none of such a release.
+    """
+
+
 class Recommendations(DatedRanking):
     """
     The ranking of what to work on next across the hub's repositories, as the site
@@ -435,7 +446,7 @@ class Recommendations(DatedRanking):
         ranking = cls.from_published_file(content=content)
         if ranking is not None:
             return ranking
-        dated = DatedRanking.from_published_file(content=content)
+        dated = OutdatedRanking.from_published_file(content=content)
         raise RankingFileUnreadable(
             path=path, built_at=None if dated is None else dated.built_at
         )

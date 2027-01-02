@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import codecs
 import shutil
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -17,11 +18,14 @@ from basstler.code_rules.exceptions import UnknownDisabledRules
 from basstler.code_rules.instructions import AgentsInstructions
 from basstler.code_rules.locale_encoding import LocaleEncodingChecker
 from basstler.code_rules.rules.code_quality import DocumentationRules
+from basstler.code_rules.rules.size_limits import SizeLimitsRules
 from basstler.code_rules.ruleset import ProjectCodeRules
+from basstler.code_rules.settings import CodeRulesSettings, ProjectMetadata
 from basstler.git.commands import GitCommandRunner
 from basstler.git_option import GitOption
 from basstler.git_subcommand import GitSubcommand
 from basstler.locations import ProjectLocation, WorkspaceLocation
+from basstler.text_file import TextFile
 from basstler_testing.constants.paths import (
     CodeRulesSettingsSnippet,
     DocstringSnippet,
@@ -30,6 +34,7 @@ from basstler_testing.constants.paths import (
     RuleFixExample,
     RuleFixExampleFile,
 )
+from basstler_testing.constants.size_limits import LengthLimitSettings
 
 # %% a project with settings
 
@@ -243,6 +248,115 @@ def test_a_setting_that_is_no_list_is_an_error(project_root: Path):
         CodeRulesSettingsSnippet.TEXT_INSTEAD_OF_LIST,
         WorkspaceLocation.METADATA,
     )
+
+    with pytest.raises(ValidationError):
+        ProjectCodeRules.from_project(project_root=project_root)
+
+
+# %% limits a project sets
+
+
+@pytest.fixture
+def limits() -> CodeRulesSettings:
+    """
+    :return: What :attr:`LengthLimitSettings.LIMITING_LENGTHS` states.
+    """
+    return ProjectMetadata.from_json(
+        data=tomllib.loads(TextFile(path=LengthLimitSettings.LIMITING_LENGTHS).read())
+    ).tool.basstler.code_rules
+
+
+def test_a_function_is_held_to_the_limit_its_project_sets(
+    project_root: Path, limits: CodeRulesSettings
+):
+    """
+    A body one line longer passes until the project sets the limit.
+    """
+    path = project_root / "module.py"
+    body = "    size = 1\n" * (limits.function_length_limit + 1)
+    TextFile(path=path).write(text=f"def set_size():\n{body}")
+    assert find_overlong_code(path=path, rule=SizeLimitsRules.SHORT_FUNCTIONS) == []
+
+    copy_into(
+        project_root,
+        LengthLimitSettings.LIMITING_LENGTHS,
+        WorkspaceLocation.METADATA,
+    )
+
+    assert find_overlong_code(path=path, rule=SizeLimitsRules.SHORT_FUNCTIONS) == [1]
+
+
+def test_a_module_is_held_to_the_limit_its_project_sets(
+    project_root: Path, limits: CodeRulesSettings
+):
+    """
+    A module one line longer passes until the project sets the limit.
+    """
+    path = project_root / "module.py"
+    TextFile(path=path).write(text="size = 1\n" * (limits.module_length_limit + 1))
+    assert find_overlong_code(path=path, rule=SizeLimitsRules.SHORT_MODULES) == []
+
+    copy_into(
+        project_root,
+        LengthLimitSettings.LIMITING_LENGTHS,
+        WorkspaceLocation.METADATA,
+    )
+
+    assert find_overlong_code(path=path, rule=SizeLimitsRules.SHORT_MODULES) == [1]
+
+
+def find_overlong_code(*, path: Path, rule: SizeLimitsRules) -> list[int]:
+    """
+    :param path: A module in a project's root.
+    :param rule: A limit on length.
+    :return: The first line of each place in it over the limit the project follows.
+    """
+    code_rules = ProjectCodeRules.from_project(project_root=path.parent)
+    checker = code_rules.checkers[code_rules.checked_rules.index(rule)]
+    return [violation.first_line for violation in checker.violations(path=path)]
+
+
+@pytest.mark.parametrize(
+    "rule", [SizeLimitsRules.SHORT_FUNCTIONS, SizeLimitsRules.SHORT_MODULES]
+)
+def test_the_instructions_name_the_limit_a_project_sets(
+    rule: SizeLimitsRules, project_root: Path, limits: CodeRulesSettings
+):
+    """
+    ``AGENTS.md`` states the limit the check holds the project to.
+    """
+    limited = rule.configured_by(settings=limits).statement
+    before = AgentsInstructions.from_repository(repository_root=project_root).text
+    assert rule.statement in before
+    assert limited not in before
+
+    copy_into(
+        project_root,
+        LengthLimitSettings.LIMITING_LENGTHS,
+        WorkspaceLocation.METADATA,
+    )
+
+    after = AgentsInstructions.from_repository(repository_root=project_root).text
+    assert rule.statement not in after
+    assert limited in after
+
+
+@pytest.mark.parametrize(
+    "settings",
+    [
+        LengthLimitSettings.NO_FUNCTION_LINES_ALLOWED,
+        LengthLimitSettings.NO_MODULE_LINES_ALLOWED,
+        LengthLimitSettings.LIMIT_AS_TEXT,
+        LengthLimitSettings.LIMIT_AS_TRUTH_VALUE,
+    ],
+)
+def test_a_limit_that_is_no_positive_number_is_an_error(
+    settings: LengthLimitSettings, project_root: Path
+):
+    """
+    It is refused rather than read as some number of lines.
+    """
+    copy_into(project_root, settings, WorkspaceLocation.METADATA)
 
     with pytest.raises(ValidationError):
         ProjectCodeRules.from_project(project_root=project_root)

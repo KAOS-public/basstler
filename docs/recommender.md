@@ -104,7 +104,9 @@ finding says how to fix it:
 The build writes the result to `recommendations.json` at the site's root. Its `origin` says
 whom the work was ranked for (the GitHub account's number), by which release of basstler,
 from which repositories and plans, whether each repository is public or private, and what
-could not be read: a repository, a plan, or a whole listing of issues or review threads. A
+could not be read: a repository, a plan, a whole listing of issues or review threads, or
+the threads of a pull request after its first 100 when those are all resolved. Of
+a repository that is not public, or may not be, that pull request's number is left out. A
 pull request whose changed lines cannot be read is still ranked, without a size, and one
 whose checks cannot be read stops the build. The account is the one the build reads GitHub
 with, so an organisation's published site built with a person's token names that person by
@@ -114,10 +116,11 @@ number. Each of its `tasks` names its `work`, as `owner/repo:plan/item` or
 Its `refill` holds what a reader needs to fill the diverse day again without some of the
 work: the `rules`, which are the policy's `slots` and `weekly_targets`; each task that is
 stacked on another (`stacked_work`); and the names of all the work that is not finished
-(`unfinished_work`), deferred and waiting work included. So everyone who can read the
-site can read the slots of your policy, also when the repository of your notes is private.
-They can read the weekly shares only when that repository is public: else `weekly_targets`
-is `null`. The site on your own computer always holds both.
+(`unfinished_work`), deferred and waiting work included. On a published site nothing in
+`refill` comes from a repository that is not public. So `rules` is `null` when the
+repository holding your policy is private, or when GitHub did not say who can read it. The
+default policy, which basstler ships, is always shown. The site on your own computer always
+holds the rules.
 
 The hub shows the ranking:
 
@@ -309,7 +312,7 @@ that no longer holds is taken back by a further answer.
 | Part of an answer | What it holds |
 |---|---|
 | `answer_id` | A UUID of its own. |
-| `work` | The work it is about, by the name the day's JSON gives it. |
+| `work` | The work it is about, by the name the day's JSON gives it: `owner/repo:plan/item` or `owner/repo#12`. An item without an `id` goes by its branch, so its name may hold more `/`. |
 | `answered_at` | When you answered, with the time zone. |
 | `kind` | What you answered; see below. |
 
@@ -320,7 +323,8 @@ that no longer holds is taken back by a further answer.
 | `taken_back` | An earlier answer no longer holds. | `taken_back_id`: the `answer_id` of that answer. |
 
 When several answers put off the same work, the latest one that was not taken back decides.
-So once you take back the latest, the one before it holds again.
+So once you take back the latest, the one before it holds again. An answer of the kind
+`taken_back` cannot be taken back: to put the work off again, add a new answer.
 
 The schema is
 [`answer-log.schema.json`](https://github.com/KAOS-public/basstler/blob/main/packages/recommender/src/basstler/recommender/answer-log.schema.json),

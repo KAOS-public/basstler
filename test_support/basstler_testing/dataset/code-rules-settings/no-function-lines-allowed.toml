@@ -1,0 +1,3 @@
+[tool.basstler.code-rules]
+# A function without a line is none.
+function-length-limit = 0

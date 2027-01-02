@@ -492,6 +492,16 @@ class PullRequestReviewState(ValidatedJSONModel):
     How many reviews were submitted on it.
     """
 
+    @property
+    def unread_threads_notice(self) -> str:
+        """
+        How many of the pull request's review threads were read, when more follow.
+        """
+        return (
+            f"only the first {len(self.thread_page.threads)} of "
+            f"#{self.reference.number} were read"
+        )
+
 
 class OpenPullRequestThreadsPage(ValidatedJSONModel):
     """
