@@ -336,11 +336,6 @@ class LocalBuildLocation(PathEnumeration):
     The record of the build to serve, inside a port's directory.
     """
 
-    UNFINISHED_RECORD = Path("current-build.json.partial")
-    """
-    The new record while it is written, which then replaces :attr:`RECORDED_BUILD`.
-    """
-
 
 class SiteWorkflowLocation(ActionsWorkflowFile):
     """
