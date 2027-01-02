@@ -24,12 +24,13 @@ items:
 - id: offer-once
   size: L
   title: Describe once what a task offers, and its kind
-  branch: null
-  pull_request_number: null
+  branch: claude/offer-once
+  pull_request_number: 799
   track: output
   difficulty: routine
+  session: https://claude.ai/code/session_018wfiv7zk8NDNzhKqz9iMy2
   depends_on: []
-  status: not started
+  status: in progress
   kind: maintenance
   notes: 'Issues #765 and #766. The plan card and the recommended task work out their button apart. One
     family of classes says what is offered (start, resolve, contribute, open) and one template renders
