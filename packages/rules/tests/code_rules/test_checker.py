@@ -343,7 +343,7 @@ class ListedButNotShown(StagedLines):
 
 def test_a_listed_file_git_shows_no_lines_of_is_an_error(repository: Path):
     """
-    It is never passed over as if the change left it alone.
+    It is an error.
     """
     git = GitCommandRunner(working_directory=repository)
     path = repository / "added.py"

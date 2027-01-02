@@ -6,6 +6,7 @@ scripts a change touches.
 from __future__ import annotations
 
 import shutil
+import sys
 from pathlib import Path
 
 import pytest
@@ -158,6 +159,21 @@ def test_a_script_named_like_an_option_is_read(tmp_path, monkeypatch):
     shutil.copy(ShellScriptSnippet.FINDINGS, tmp_path / "--version.sh")
     monkeypatch.chdir(tmp_path)
     snippet = MarkedSnippet(path=Path("--version.sh"))
+
+    assert snippet.marked_lines != []
+    assert snippet.reported_lines(checker=ShellScriptChecker()) == snippet.marked_lines
+
+
+@pytest.mark.skipif(
+    sys.platform != "linux", reason="Only Linux keeps any byte in a file name"
+)
+def test_a_script_whose_name_is_not_utf_8_is_read(tmp_path):
+    """
+    What shellcheck prints repeats the name.
+    """
+    path = tmp_path / "script\udcff.sh"
+    shutil.copy(ShellScriptSnippet.FINDINGS, path)
+    snippet = MarkedSnippet(path=path)
 
     assert snippet.marked_lines != []
     assert snippet.reported_lines(checker=ShellScriptChecker()) == snippet.marked_lines
