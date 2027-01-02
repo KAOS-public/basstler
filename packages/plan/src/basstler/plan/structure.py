@@ -458,7 +458,7 @@ class Item(PlannedWork):
             )
         )
         return cls(
-            title=data[ManifestKey.TITLE.key],
+            title=str(data[ManifestKey.TITLE.key]),
             branch=data.get(ManifestKey.BRANCH.key),
             track=data[ManifestKey.TRACK.key],
             status=ItemStatus(data[ManifestKey.STATUS.key]),
@@ -478,7 +478,7 @@ class Item(PlannedWork):
             ],
             blockers=[
                 *(
-                    blocker
+                    str(blocker)
                     for blocker in data.get(ManifestKey.BLOCKERS.key) or []
                     if str(blocker or "").strip()
                 ),
@@ -588,9 +588,9 @@ class Plan(PlannedWork):
     @cached_property
     def items_by_identifier(self) -> dict[str, Item]:
         """
-        Each of :attr:`items`, by its effective id.
+        Each of :attr:`items`, by the text of its effective id.
         """
-        return {item.identifier: item for item in self.items}
+        return {str(item.identifier): item for item in self.items}
 
     @property
     def set_aside(self) -> SetAside | None:

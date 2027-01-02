@@ -1239,10 +1239,15 @@ class PlanItem(ManifestFields):
         """
         :return: The ids of the items this one builds on.
         """
-        return [
-            str(dependency)
-            for dependency in self.content.get(ManifestKey.DEPENDS_ON.key) or []
-        ]
+        return [str(dependency) for dependency in self.dependency_entries]
+
+    @property
+    def dependency_entries(self) -> list[Any]:
+        """
+        :return: The entries of ``depends_on`` as written, none when it is no list.
+        """
+        written = self.content.get(ManifestKey.DEPENDS_ON.key)
+        return written if isinstance(written, list) else []
 
     @property
     def external_dependencies(self) -> list[ExternalDependency]:
@@ -1368,9 +1373,11 @@ class PlanManifest(ManifestFields):
         """
         :return: The number of the plan's tracking issue, or ``None`` when it has none.
         """
-        return WrittenNumber(
-            written=self.content.get(ManifestKey.TRACKING_ISSUE.key)
-        ).number
+        written = self.content.get(ManifestKey.TRACKING_ISSUE.key)
+        # A collection numbers no issue.
+        if isinstance(written, (list, dict, set)):
+            return None
+        return WrittenNumber(written=written).number
 
     @property
     def default_repository(self) -> Repository:
@@ -1419,10 +1426,10 @@ class PlanManifest(ManifestFields):
         """
         :return: The plan's items, in manifest order.
         """
-        return [
-            PlanItem(content=item)
-            for item in self.content.get(ManifestKey.ITEMS.key) or []
-        ]
+        entries = self.content.get(ManifestKey.ITEMS.key)
+        if not isinstance(entries, list):
+            return []
+        return [PlanItem(content=item) for item in entries if isinstance(item, dict)]
 
     @property
     def items_without_difficulty(self) -> list[PlanItem]:

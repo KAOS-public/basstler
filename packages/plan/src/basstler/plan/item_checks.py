@@ -8,6 +8,7 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
+from basstler.github.repository import Repository
 from basstler.plan.exceptions import (
     BranchNotText,
     InvalidBlockers,
@@ -17,6 +18,7 @@ from basstler.plan.exceptions import (
     InvalidSources,
     ItemServesSeveralAreas,
     MalformedExperiment,
+    MalformedRepositoryName,
     MissingDifficulty,
     MissingRequiredKey,
     UnknownManifestValue,
@@ -84,6 +86,29 @@ class BranchCheck(ItemCheck):
 
 
 @dataclass(frozen=True, kw_only=True)
+class RepositoryNameCheck(ItemCheck):
+    """
+    An item's ``repository``, when it is written as text, is ``owner/name``.
+    """
+
+    def problems(
+        self, *, item: dict[str, Any], item_identifier: str
+    ) -> list[ValidationProblem]:
+        written = item.get(ManifestKey.REPOSITORY.key)
+        if not isinstance(written, str) or not written:
+            return []
+        if Repository.is_full_name(text=written):
+            return []
+        return [
+            MalformedRepositoryName(
+                plan_identifier=self.validator.plan_id,
+                item_identifier=item_identifier,
+                written=written,
+            )
+        ]
+
+
+@dataclass(frozen=True, kw_only=True)
 class TextValueCheck(ItemCheck):
     """
     An item's ``repository``, ``session`` and ``notes`` hold what the site build takes.
@@ -134,7 +159,7 @@ class TrackCheck(ItemCheck):
         self, *, item: dict[str, Any], item_identifier: str
     ) -> list[ValidationProblem]:
         track = item.get(ManifestKey.TRACK.key)
-        if track in self.validator.track_identifiers:
+        if track in tuple(self.validator.track_identifiers):
             return []
         return [UnknownTrack(item_identifier=item_identifier, track=track)]
 
@@ -149,7 +174,7 @@ class StatusCheck(ItemCheck):
         self, *, item: dict[str, Any], item_identifier: str
     ) -> list[ValidationProblem]:
         status = item.get(ManifestKey.STATUS.key)
-        if status in ItemStatus.accepted_spellings():
+        if status in tuple(ItemStatus.accepted_spellings()):
             return []
         return [UnknownStatus(item_identifier=item_identifier, status=status)]
 

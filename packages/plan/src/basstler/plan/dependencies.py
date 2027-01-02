@@ -17,6 +17,7 @@ from basstler.class_property import classproperty
 from basstler.github.pull_request_state import LivePullRequests, LiveState
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.plan.model import (
+    ManifestKey,
     DependencyReferenceSyntax,
     HandoverRecord,
     PlanDocument,
@@ -753,12 +754,9 @@ class PlanDirectory:
         branch; a manifest that is no mapping names none.
         """
         references: dict[str, list[ItemReference]] = {}
-        for manifest_path in sorted(self.directory.glob(f"*/{PlanDocument.MANIFEST}")):
-            manifest = PlanManifest.from_file(path=manifest_path)
-            if not isinstance(manifest.content, dict):
-                continue
+        for manifest in self.manifests_naming_their_plan:
             for item in manifest.items:
-                if item.branch:
+                if item.branch and isinstance(item.branch, str):
                     references.setdefault(item.branch, []).append(
                         ItemReference(
                             item_identifier=item.identifier,
@@ -767,25 +765,34 @@ class PlanDirectory:
                     )
         return references
 
+    @property
+    def manifests_naming_their_plan(self) -> list[PlanManifest]:
+        """
+        Every manifest in the directory that is a mapping with an id.
+        """
+        paths = sorted(self.directory.glob(f"*/{PlanDocument.MANIFEST}"))
+        manifests = (PlanManifest.from_file(path=path) for path in paths)
+        return [
+            manifest
+            for manifest in manifests
+            if isinstance(manifest.content, dict)
+            and ManifestKey.IDENTIFIER.key in manifest.content
+        ]
+
     def items_naming(self, *, reference_text: str) -> list[str]:
         """
         :param reference_text: An entry naming another plan, as a manifest writes it.
         :return: Every item of a plan in the directory whose ``depends_on`` holds it, as
             ``<plan-id>/<item-id>``.
         """
-        naming = []
-        for manifest_path in sorted(self.directory.glob(f"*/{PlanDocument.MANIFEST}")):
-            manifest = PlanManifest.from_file(path=manifest_path)
-            if not isinstance(manifest.content, dict):
-                continue
-            naming.extend(
-                ItemReference(
-                    item_identifier=item.identifier, plan_id=manifest.identifier
-                ).text
-                for item in manifest.items
-                if reference_text in item.dependencies
-            )
-        return naming
+        return [
+            ItemReference(
+                item_identifier=item.identifier, plan_id=manifest.identifier
+            ).text
+            for manifest in self.manifests_naming_their_plan
+            for item in manifest.items
+            if reference_text in item.dependencies
+        ]
 
     def plans_of(self, *, repository: Repository) -> PlanDirectory | None:
         """

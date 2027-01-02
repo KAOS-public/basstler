@@ -31,6 +31,9 @@ from basstler.plan.exceptions import (
     MalformedDependencyReference,
     MalformedExperiment,
     MalformedHandoverRecord,
+    MalformedRepositoryName,
+    MissingManifestKey,
+    UnreadableValue,
     MissingPlanDirectory,
     MissingDifficulty,
     PlanInAnotherRepository,
@@ -1602,3 +1605,137 @@ def test_a_refused_pull_request_number_says_what_to_write_without_echoing_it_all
     assert "above 0" in problem.error_message()
     assert PLAN_UNDER_TEST_ID in problem.error_message()
     assert len(problem.error_message()) < 250
+
+
+# %% repository names the site build cannot read
+
+
+@pytest.mark.parametrize("written", [None, "", "a-name-alone", "owner/", "/name"])
+def test_validation_rejects_a_default_repository_that_is_not_owner_name(
+    written: str | None,
+):
+    """
+    A missing or empty one too.
+    """
+    plan = minimal_plan(**{ManifestKey.DEFAULT_REPOSITORY.key: written})
+
+    assert PlanValidator(manifest=plan).problems == [
+        MalformedRepositoryName(
+            plan_identifier=PLAN_UNDER_TEST_ID, item_identifier=None, written=written
+        )
+    ]
+
+
+def test_validation_rejects_a_plan_without_a_default_repository():
+    """
+    Every item's repository is read against it.
+    """
+    plan = minimal_plan()
+    del plan[ManifestKey.DEFAULT_REPOSITORY.key]
+
+    assert PlanValidator(manifest=plan).problems == [
+        MalformedRepositoryName(
+            plan_identifier=PLAN_UNDER_TEST_ID, item_identifier=None, written=None
+        )
+    ]
+
+
+@pytest.mark.parametrize("written", ["a-name-alone", "owner/", "/name"])
+def test_validation_rejects_an_item_repository_that_is_not_owner_name(written: str):
+    """
+    Naming the item.
+    """
+    plan = minimal_plan(
+        **{ManifestKey.ITEMS.key: [manifest_item("a", repository=written)]}
+    )
+
+    assert PlanValidator(manifest=plan).problems == [
+        MalformedRepositoryName(
+            plan_identifier=PLAN_UNDER_TEST_ID, item_identifier="a", written=written
+        )
+    ]
+
+
+def test_validation_accepts_an_item_leaving_its_repository_empty():
+    """
+    Such an item uses the default.
+    """
+    plan = minimal_plan(**{ManifestKey.ITEMS.key: [manifest_item("a", repository="")]})
+
+    assert PlanValidator(manifest=plan).problems == []
+
+
+# %% parts of a manifest nothing can read
+
+
+@pytest.mark.parametrize(
+    "key", [ManifestKey.IDENTIFIER, ManifestKey.TITLE, ManifestKey.DESCRIPTION]
+)
+def test_validation_names_a_key_the_plan_lacks(key: ManifestKey):
+    """
+    Each key a page is built from.
+    """
+    plan = minimal_plan()
+    del plan[key.key]
+
+    assert PlanValidator(manifest=plan).problems == [
+        MissingManifestKey(
+            plan_identifier=plan.get(ManifestKey.IDENTIFIER.key), key=key, listed=None
+        )
+    ]
+
+
+@pytest.mark.parametrize(
+    "listed", [ManifestKey.ITEMS, ManifestKey.TRACKS, ManifestKey.WAVES]
+)
+@pytest.mark.parametrize("written", [5, "a-word", [5]])
+def test_validation_rejects_a_list_that_holds_no_mappings(
+    listed: ManifestKey, written: Any
+):
+    """
+    No other rule can read it.
+    """
+    plan = minimal_plan(**{listed.key: written})
+
+    assert PlanValidator(manifest=plan).problems == [
+        UnreadableValue(
+            plan_identifier=PLAN_UNDER_TEST_ID,
+            key=listed,
+            listed=None,
+            written=5 if written == [5] else written,
+        )
+    ]
+
+
+@pytest.mark.parametrize("written", [["a"], {"a": 1}])
+def test_validation_rejects_a_track_in_a_wave_written_as_a_collection(written: Any):
+    """
+    No wave can be named so.
+    """
+    plan = minimal_plan()
+    (track,) = plan[ManifestKey.TRACKS.key]
+    plan[ManifestKey.TRACKS.key] = [{**track, ManifestKey.WAVE.key: written}]
+
+    assert PlanValidator(manifest=plan).problems == [
+        UnreadableValue(
+            plan_identifier=PLAN_UNDER_TEST_ID,
+            key=ManifestKey.WAVE,
+            listed=ManifestKey.TRACKS,
+            written=written,
+        )
+    ]
+
+
+def test_validation_accepts_the_lists_of_a_plan_left_empty_in_other_ways():
+    """
+    The site build publishes such a plan.
+    """
+    plan = minimal_plan(
+        **{
+            ManifestKey.ITEMS.key: None,
+            ManifestKey.TRACKS.key: "",
+            ManifestKey.WAVES.key: {},
+        }
+    )
+
+    assert PlanValidator(manifest=plan).problems == []

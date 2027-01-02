@@ -570,6 +570,94 @@ class ValueNotText(ValidationProblem):
 
 
 @dataclass(kw_only=True)
+class PlanPartProblem(ValidationProblem):
+    """
+    A problem with a key of a plan, or of an entry of one of its lists.
+    """
+
+    plan_identifier: Any
+    """
+    The offending plan's id, as loaded, ``None`` when it has none.
+    """
+
+    key: ManifestKey
+    """
+    The offending key.
+    """
+
+    listed: ManifestKey | None
+    """
+    The key of the list whose entry holds :attr:`key`, ``None`` for the plan's own.
+    """
+
+    @property
+    def subject(self) -> str:
+        """
+        :return: The plan and the key, as a message names them.
+        """
+        within = "" if self.listed is None else f"an entry of {self.listed.key}: "
+        return f"plan {self.plan_identifier!r}: {within}{self.key.key}"
+
+
+@dataclass(kw_only=True)
+class MissingManifestKey(PlanPartProblem):
+    """
+    A key every plan, or every entry of a list, holds is left out.
+    """
+
+    def error_message(self) -> str:
+        return f"{self.subject} is missing"
+
+
+@dataclass(kw_only=True)
+class UnreadableValue(PlanPartProblem):
+    """
+    A value of a kind that neither the rules nor the site build can read.
+    """
+
+    written: Any
+    """
+    What the manifest holds.
+    """
+
+    def error_message(self) -> str:
+        return f"{self.subject} cannot be read as {type(self.written).__name__}"
+
+
+@dataclass(kw_only=True)
+class MalformedRepositoryName(ValidationProblem):
+    """
+    A ``default_repository`` that is missing or no ``owner/name``, or an item's
+    ``repository`` that is no ``owner/name``.
+    """
+
+    plan_identifier: Any
+    """
+    The offending plan's id, as loaded.
+    """
+
+    item_identifier: Any
+    """
+    The offending item's effective id, as loaded, ``None`` for the plan's default.
+    """
+
+    written: str | None
+    """
+    What the manifest holds, ``None`` when it holds nothing.
+    """
+
+    def error_message(self) -> str:
+        subject = (
+            f"plan {self.plan_identifier!r}: {ManifestKey.DEFAULT_REPOSITORY.key}"
+            if self.item_identifier is None
+            else f"item {self.item_identifier!r}: {ManifestKey.REPOSITORY.key}"
+        )
+        if not self.written:
+            return f"{subject} is missing or empty: write it as owner/name"
+        return f"{subject} {self.written!r} is not owner/name"
+
+
+@dataclass(kw_only=True)
 class UnreadablePullRequestNumber(ValidationProblem):
     """
     An item's ``pull_request_number`` is no number the site build takes.

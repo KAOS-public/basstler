@@ -5,6 +5,7 @@ ready or not-ready to build on, via the plan site's own live-state rule.
 
 from __future__ import annotations
 
+from datetime import date
 from http import HTTPStatus
 from pathlib import Path
 from typing import Any
@@ -377,3 +378,23 @@ def test_a_landed_dependency_in_another_repositorys_notes_is_ready(tmp_path: Pat
             True,
         )
     ]
+
+
+# %% ids YAML reads as no text
+
+
+@pytest.mark.parametrize("written", [5, 1.5, True, date(2027, 1, 2)])
+def test_an_item_with_an_unquoted_id_is_found_by_its_text(written: Any):
+    """
+    A command names an item by text.
+    """
+    plan = make_plan([item(written, ItemStatus.NOT_STARTED)])
+
+    assert (
+        DependencyReadiness.from_item(
+            plan=plan,
+            item_identifier=str(written),
+            live_pull_requests=LivePullRequests(),
+        )
+        == []
+    )

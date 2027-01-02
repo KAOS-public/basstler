@@ -31,6 +31,7 @@ from basstler.plan.exceptions import (
     MalformedDependencyReference,
     MalformedExperiment,
     MalformedHandoverRecord,
+    MalformedRepositoryName,
     MissingPlanDirectory,
     PlanInAnotherRepository,
     PlanValidationError,
@@ -56,6 +57,7 @@ from basstler.plan.item_checks import (
     NewItemRequirementCheck,
     PullRequestNumberCheck,
     RecommendedModelCheck,
+    RepositoryNameCheck,
     SizeCheck,
     SourcesCheck,
     StatusCheck,
@@ -64,7 +66,8 @@ from basstler.plan.item_checks import (
     VerdictCheck,
     VerdictMarkCheck,
 )
-from basstler.plan.model import HandoverRecord, ManifestKey, TextValue
+from basstler.plan.manifest_shape import ManifestShape
+from basstler.plan.model import HandoverRecord, ManifestKey, PlanItem, TextValue
 from basstler.plan.validation_configuration import ValidationConfiguration
 
 # %% the validator
@@ -120,6 +123,7 @@ class PlanValidator:
             check(validator=self)
             for check in (
                 BranchCheck,
+                RepositoryNameCheck,
                 TextValueCheck,
                 PullRequestNumberCheck,
                 TrackCheck,
@@ -158,10 +162,13 @@ class PlanValidator:
         """
         if not isinstance(self.manifest, dict):
             return [InvalidManifestRoot(actual_value=self.manifest)]
-        # Every other check looks items up by their ids.
-        unusable_identifiers = self.item_identifier_kind_problems()
-        if unusable_identifiers:
-            return unusable_identifiers
+        # Every other check reads the lists, and looks items up by their ids.
+        unreadable = (
+            ManifestShape(manifest=self.manifest).problems
+            or self.item_identifier_kind_problems()
+        )
+        if unreadable:
+            return unreadable
         return [
             *self.schema_version_problems(),
             *self.default_repository_problems(),
@@ -259,20 +266,28 @@ class PlanValidator:
 
     def default_repository_problems(self) -> list[ValidationProblem]:
         """
-        The problem of a ``default_repository`` written as no text, if it is.
+        The problem of a ``default_repository`` that is missing or no ``owner/name``.
+        """
+        written = self.manifest.get(ManifestKey.DEFAULT_REPOSITORY.key)
+        if isinstance(written, str) and Repository.is_full_name(text=written):
+            return []
+        return [self.default_repository_problem(written=written)]
+
+    def default_repository_problem(self, *, written: Any) -> ValidationProblem:
+        """
+        :param written: A ``default_repository`` that names no repository.
         """
         text_value = TextValue.DEFAULT_REPOSITORY
-        written = self.manifest.get(text_value.key.key)
-        if not text_value.stops_the_build(written=written):
-            return []
-        return [
-            ValueNotText(
+        if text_value.stops_the_build(written=written):
+            return ValueNotText(
                 plan_identifier=self.plan_id,
                 item_identifier=None,
                 text_value=text_value,
                 written=written,
             )
-        ]
+        return MalformedRepositoryName(
+            plan_identifier=self.plan_id, item_identifier=None, written=written
+        )
 
     def landed_item_count_problems(self) -> list[ValidationProblem]:
         """
@@ -551,14 +566,14 @@ class PlanValidator:
         The problem of a ``depends_on`` chain looping back on itself, if one reachable
         from this plan's items does.
         """
+        # An item with no readable entry is still this plan's own, not one to look up.
         references_by_identifier = {
             self.identifier_of(item=item): [
                 DependencyReference.from_text(text=entry)
-                for entry in item.get(ManifestKey.DEPENDS_ON.key) or []
+                for entry in PlanItem(content=item).dependency_entries
                 if isinstance(entry, str)
             ]
             for item in self.items
-            if isinstance(item.get(ManifestKey.DEPENDS_ON.key) or [], list)
         }
         cycle = DependencyGraph.reachable_from(
             plan_id=self.plan_id,
