@@ -10,4 +10,4 @@ Issue #749: one generic `BaseAndHead[Side]`, held as a field, for every pair of 
 
 ### Next
 
-- Watch the checks of the pull request and fix what fails; then it waits for review.
+- Every check of pull request 806 passes at a414a7e01; it waits for review.
