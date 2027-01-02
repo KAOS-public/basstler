@@ -36,23 +36,29 @@ class ModuleMetadata(MetadataWrapper):
         alone where nothing asks for the nodes below it.
         """
         visitors = list(visitors)
-        if before_visit or after_leave or self.visit_below_module(visitors=visitors):
+        if (
+            before_visit
+            or after_leave
+            or self.any_visits_below_module(visitors=visitors)
+        ):
             return super().visit_batched(visitors, before_visit, after_leave)
         for visitor in visitors:
             with visitor.resolve(self):
-                for visit_module in visitor.get_visitors().values():
-                    visit_module(self.module)
+                for visit in visitor.get_visitors().values():
+                    visit(self.module)
         return self.module
 
     @staticmethod
-    def visit_below_module(*, visitors: Sequence[libcst.BatchableCSTVisitor]) -> bool:
+    def any_visits_below_module(
+        *, visitors: Sequence[libcst.BatchableCSTVisitor]
+    ) -> bool:
         """
         :param visitors: The visitors of one walk.
         :return: Whether one of them does more than visit the module itself.
         """
-        visit_module = libcst.CSTVisitor.visit_Module.__name__
+        visit_module_name = libcst.CSTVisitor.visit_Module.__name__
         return any(
-            method_name != visit_module
+            method_name != visit_module_name
             for visitor in visitors
             for method_name in visitor.get_visitors()
         )

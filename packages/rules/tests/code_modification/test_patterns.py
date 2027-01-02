@@ -167,6 +167,29 @@ class NameLengthProvider(BatchableMetadataProvider[int]):
         self.set_metadata(node, len(node.value))
 
 
+class LeftModuleProvider(BatchableMetadataProvider[bool]):
+    """
+    Says of the module whether it was left again, which ends the walk of its tree.
+    """
+
+    @override
+    def visit_Module(self, node: libcst.Module) -> None:
+        self.set_metadata(node, False)
+
+    @override
+    def leave_Module(self, original_node: libcst.Module) -> None:
+        self.set_metadata(original_node, True)
+
+
+def test_a_provider_leaves_the_module_after_visiting_it():
+    """
+    What it does on leaving holds in the end.
+    """
+    positioned = module()
+
+    assert positioned.metadata.resolve(LeftModuleProvider) == {positioned.module: True}
+
+
 def test_only_metadata_found_below_the_module_needs_a_walk_of_the_tree(monkeypatch):
     """
     The library's providers that only visit the module itself walk nothing, a provider
@@ -207,6 +230,19 @@ def test_a_hook_on_every_node_is_called_without_any_visitor():
     positioned.metadata.visit_batched([], before_visit=visited.append)
 
     assert visited == list(positioned.nodes)
+
+
+def test_a_hook_on_leaving_every_node_is_called_without_any_visitor():
+    """
+    The module, which is visited first, is left last.
+    """
+    positioned = module()
+    left = []
+
+    positioned.metadata.visit_batched([], after_leave=left.append)
+
+    assert set(left) == set(positioned.nodes)
+    assert left[-1] is positioned.nodes[0]
 
 
 @pytest.mark.parametrize(
