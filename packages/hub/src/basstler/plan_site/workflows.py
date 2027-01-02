@@ -316,7 +316,7 @@ class WorkflowFile(JSONModel):
         :param workflow_text: The workflow file's text.
         :return: The parsed workflow, every value read as text.
         """
-        return cls.from_json(data=yaml.load(workflow_text, Loader=yaml.BaseLoader))
+        return cls.from_json(data=yaml.BaseLoader(workflow_text).get_single_data())
 
     @classmethod
     def from_json(cls, *, data: dict[str, Any]) -> WorkflowFile:

@@ -13,9 +13,9 @@ set -euo pipefail
 # prints a summary of what it did. Never fails the session on a setup gap.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# A session outside any repository has nothing to set up; the configuration would
-# refuse it, which must not fail the session.
-git -C "${CLAUDE_PROJECT_DIR:-.}" rev-parse --is-inside-work-tree > /dev/null 2>&1 || exit 0
+# A session outside any repository has nothing to set up yet, but its commands are told
+# below where repository-attached.sh will install the package.
+ONLY_ENVIRONMENT_OUTSIDE_REPOSITORY=true
 source "${SCRIPT_DIR}/resolve-personal-notes-config.sh"
 source "${SCRIPT_DIR}/session-start-messages.sh"
 # Limits what one git network command of the package may take in all, so a slow download
@@ -41,6 +41,22 @@ if [ ! -d "${BASSTLER_PLUGIN_ROOT}" ]; then
   unset _basstler_parent _basstler_stem _basstler_current _basstler_candidate
 fi
 RECOVER_PLUGIN_ROOT
+fi
+
+if [ "${IS_IN_REPOSITORY}" = false ]; then
+  # Every command reads the file again, so it finds the interpreter once there is one.
+  if [ -n "${CLAUDE_ENV_FILE:-}" ]; then
+    printf 'export BASSTLER_ENVIRONMENT_DIRECTORY=%q\n' \
+      "${BASSTLER_ENVIRONMENT_DIRECTORY}" >> "${CLAUDE_ENV_FILE}"
+    cat >> "${CLAUDE_ENV_FILE}" <<'FIND_INTERPRETER'
+if [ -x "${BASSTLER_ENVIRONMENT_DIRECTORY}/Scripts/python.exe" ]; then
+  export BASSTLER_PYTHON="${BASSTLER_ENVIRONMENT_DIRECTORY}/Scripts/python.exe"
+elif [ -x "${BASSTLER_ENVIRONMENT_DIRECTORY}/bin/python" ]; then
+  export BASSTLER_PYTHON="${BASSTLER_ENVIRONMENT_DIRECTORY}/bin/python"
+fi
+FIND_INTERPRETER
+  fi
+  exit 0
 fi
 
 # A remote that says nothing must not hold the session. As long as
@@ -343,8 +359,7 @@ else
     [ "${WROTE_ANYTHING}" = "1" ] && printf '\n' >> "${OUTPUT_FILE}"
     # `|| true`: a plan without tracking_issue must not kill the hook.
     TRACKING_ISSUE="$(git show "${PERSONAL_NOTES_REFERENCE}:${PLAN_MANIFEST_PATH}" 2>/dev/null \
-      | grep -oE '^tracking_issue:[[:space:]]*[0-9]+' | head -1 \
-      | grep -oE '[0-9]+$' || true)"
+      | tracking_issue_number || true)"
     if [ -n "${TRACKING_ISSUE}" ]; then
       TRACKING_ISSUE_NOTE="Structural changes (a wave, a deferral, a split, a reprioritization) are
 the user's call: ask first, then edit the manifest and comment on tracking
@@ -464,14 +479,25 @@ else
 fi
 
 # Git identity from the notes branch, only where the clone has no local one: the
-# identity of the account this session works as. None is written while the package cannot
-# tell whose that is, which leaves GIT_IDENTITY_PATH empty: one of the wrong person would
-# stay in the clone.
+# identity of the account this session works as. None is written while it cannot be told
+# whose that is: one of the wrong person would stay in the clone.
+GIT_IDENTITY_MODULE_RAN=""
 fill_in_git_identity() {
   local recorded_identity local_identity name email
   if ! GIT_IDENTITY_PATH="$(git_identity_path_from_package)"; then
     SUMMARY_GIT_IDENTITY="$(git_identity_line_not_checked "${GIT_IDENTITY_MODULE}")"
-  elif ! recorded_git_identity_exists "${GIT_IDENTITY_PATH}"; then
+    return
+  fi
+  GIT_IDENTITY_MODULE_RAN=1
+  if [ -z "${GIT_IDENTITY_PATH}" ]; then
+    if ! repository_local_git_identity > /dev/null; then
+      SUMMARY_GIT_IDENTITY="$(git_identity_line_account_unknown)"
+      return
+    fi
+    # Nothing is written over a clone's own identity: say what the owner's record lacks.
+    GIT_IDENTITY_PATH="${PERSONAL_GIT_IDENTITY_PATH}"
+  fi
+  if ! recorded_git_identity_exists "${GIT_IDENTITY_PATH}"; then
     SUMMARY_GIT_IDENTITY="$(git_identity_line_not_recorded \
       "${NOTES_BRANCH}" "${GIT_IDENTITY_PATH}")"
   elif ! recorded_identity="$(recorded_git_identity "${GIT_IDENTITY_PATH}")"; then
@@ -540,7 +566,7 @@ if [ -z "${SUMMARY_DEPENDENCIES}${DEPENDENCIES_ROW}" ]; then
   READIED_PACKAGE="${BASSTLER_PACKAGE_STATE}${STEPS_RUN_FAILED:+ after a failed run}"
 fi
 # Also where nothing was installed here: another session may have completed the package.
-[ -n "${GIT_IDENTITY_PATH}" ] || fill_in_git_identity
+[ -n "${GIT_IDENTITY_MODULE_RAN}" ] || fill_in_git_identity
 case "${READIED_PACKAGE}" in
   installed* | created* | "current after a failed run")
     run_session_start_steps --continues-earlier-run ;;

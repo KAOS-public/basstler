@@ -11,6 +11,8 @@ from functools import cached_property
 
 import libcst
 
+from basstler.old_and_new import OldAndNew
+
 # %% names
 
 
@@ -189,19 +191,17 @@ class CallSyntax:
             ]
         )
 
-    def replace_argument(
-        self, *, original: libcst.Arg, replacement: libcst.Arg
-    ) -> libcst.Call:
+    def replace_argument(self, *, arguments: OldAndNew[libcst.Arg]) -> libcst.Call:
         """
-        :param original: An argument of the call.
-        :return: The call passing *replacement* in place of *original*, keeping the
-            comma and whitespace around *original*.
+        :param arguments: An argument of the call, and the one to pass in its place.
+        :return: The call passing it, keeping the comma and whitespace around the old
+            argument.
         """
         return libcst.ensure_type(
             self.call.deep_replace(
-                original,
-                original.with_changes(
-                    keyword=replacement.keyword, value=replacement.value
+                arguments.old,
+                arguments.old.with_changes(
+                    keyword=arguments.new.keyword, value=arguments.new.value
                 ),
             ),
             libcst.Call,

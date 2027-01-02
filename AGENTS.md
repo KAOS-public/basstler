@@ -94,7 +94,7 @@
 ## Design principles
 <!-- from DesignPrinciplesRules in basstler/code_rules/rules/code_quality.py -->
 - Use strictly object-oriented design and always apply the SOLID principles:
-  - Single Responsibility: each class and method does one thing. If a method has cyclomatic complexity in the hundreds, refactor
+  - Single Responsibility: each class and method does one thing
   - Open/Closed: open for extension, closed for modification
   - Liskov Substitution: subtypes are substitutable for their base types without breaking behaviour
   - Interface Segregation: many small interfaces over one large one. An interface is an explicit superclass or mixin
@@ -170,6 +170,11 @@
 - A long literal document - a query, a template, a schema - lives in a file of its own type and is read in, never embedded as a string
 - A path enum subclasses `basstler.locations.PathEnumeration`, so every path derived from a member is a plain `Path`; its members' `name` is the path's last component, so read the member name as `_name_`
 
+### Size limits
+<!-- from SizeLimitsRules in basstler/code_rules/rules/size_limits.py -->
+- A function takes at most 3 inputs, `self`, `cls`, `*args`, `**kwargs` and names starting with `_` aside: more values, the options of a command included, are passed as a dataclass of those that belong together. Exempt are a method marked with `override` from `typing`, whose inputs its base class chose, and the functions of test modules, `conftest.py` included, whose inputs pytest passes; a fixture in any other module is not exempt (checked by `basstler code-rules check`)
+- A function has at most 5 paths: one, and one more for each `if`, `elif`, `for`, `while`, `except` and `case` statement and each `else` of a `try` in it, but none for a last `case` matching everything. A function defined in it, or a method of a class defined in it, adds one, and one more for each such statement of its own (checked by `basstler code-rules check`)
+
 ## Type hints
 <!-- from TypeHintsRules in basstler/code_rules/rules/code_quality.py -->
 - Type hints are accurate: `Any` where the value genuinely is anything, never as a shortcut
@@ -214,6 +219,10 @@
 - When you work in a fork, never push to the upstream repository - no branch, no tag, whatever the reason. Push only to the fork; work reaches upstream only through a pull request opened from the fork. Before any push, read the full, untruncated `git remote -v` output and confirm the target remote is the fork
 - Never comment on or modify pull requests on the upstream repository unless the user has explicitly allowed it - through existing personal notes or instructions, or by accepting when you ask
 
+## Security
+<!-- from SecurityRules in basstler/code_rules/rules/security.py -->
+- Code outside the tests has none of the weaknesses ruff's security rules (`S`) report, such as a command given to a shell, text run as code, a loader that builds any object, a hash that is no longer safe or a request without a timeout. Not among them are S101, S105, S106, S107, S310, S404, S603, S606, S607, which report style, names, imports or safe calls (checked by `basstler code-rules check`)
+
 # Project
 
 ## Package and plugin
@@ -234,7 +243,7 @@
 - Read and write text through `basstler.text_file.TextFile`, never with a path's `read_text` and `write_text`: it is always UTF-8, so no caller spells the encoding (checked by `basstler code-rules check`)
 - Read and write text as UTF-8: pass `encoding="utf-8"` to every `read_text`, `write_text`, text-mode `open` and `subprocess` call that decodes its output, never `text=True`. Windows falls back to a code page that cannot encode most of Unicode (checked by `basstler code-rules check`)
 - Build a file URL with `Path.as_uri()`, never by putting a path after `file://`: a Windows path gives no valid URL that way (checked by `basstler code-rules check`)
-- Turn a path into text with `as_posix()`, never with `str()`, an f-string field or a bare `os.path.relpath`: Windows separates the parts with `\`, where git, the documents and every comparison expect `/` (checked by `basstler code-rules check`)
+- Turn a path into text with `as_posix()`, never with `str()`, an f-string field or a bare `os.path.relpath`: Windows separates the parts with `\`, where git, the documents and every comparison expect `/`. Text given to `PATH` or `PYTHONPATH` comes from `os.fspath()` instead: Git Bash splits such a list of folders at colons, so it reads `D:/a/x` as `D` and `/a/x` (checked by `basstler code-rules check`)
 - Remove a directory through `basstler.directory_tree.DirectoryTree`, never with `shutil.rmtree`: Windows refuses to delete the read-only object files git leaves in a clone (checked by `basstler code-rules check`)
 - Move the home directory in a test by patching `Path.home`, never by setting `HOME`: Windows reads `USERPROFILE`, so a test that sets `HOME` reads the real home there (checked by `basstler code-rules check`)
 

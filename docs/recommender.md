@@ -23,7 +23,7 @@ thing to do is a task, and a task source draws it:
 
 | Task source | What it draws |
 |---|---|
-| `pull-request-stage` | A plan item's open pull request that needs you. The stages are, in order: resolve its conflicts, fix its failing checks, answer its unresolved review threads, review a draft yourself and mark it ready, test it yourself and merge it when no check tested it, merge it. The first stage that applies is the task. |
+| `pull-request-stage` | A plan item's open pull request that needs you. The stages are, in order: resolve its conflicts, fix its failing checks, answer its unresolved review threads, review a draft yourself and mark it ready, test it yourself and merge it when no check tested it, merge it. In a fork, a pull request the card's Contribute button can open upstream is to be contributed instead of merged, once no check of it is running. The first stage that applies is the task. |
 | `startable-item` | A plan item that is not started, records no blocker, has no open pull request, and whose dependencies are all ready to build on. |
 | `issue` | An open issue that nobody else is assigned to: yours or someone else's, unassigned or assigned to you. An issue a plan is tracked in is left out, also once the plan is gone: its title starts with `[plan-tracking] `. It ranks as a `bug`. |
 
@@ -54,7 +54,8 @@ blocker says, since that can be your own decision.
 
 Six rules order the tasks, and each rule decides only what the rules before it leave equal:
 
-1. A pull request that only needs merging comes first, since merging takes no effort.
+1. A pull request that only needs merging or contributing upstream comes first, since
+   that takes no effort.
 2. The policy's `kind_order`. A task whose item names no kind comes after every kind.
 3. Moving an open pull request on comes before starting an item or taking an issue.
 4. An open pull request that already has a review comes before one that has none.
@@ -65,10 +66,14 @@ Six rules order the tasks, and each rule decides only what the rules before it l
    A done or deferred item does not count. Nothing is written in `plan.yaml` for it.
 6. The smaller size bucket first. A task that is not sized comes last.
 
+One rule overrides them: a task on a stacked pull request comes after the tasks of the
+pull requests under it, and a day does not take it before them. While none of those needs
+you, such as one waiting for review upstream, it ranks as any other.
+
 The size of a task is the bucket holding the lines its open pull request adds and deletes.
 Before there is a pull request, the size is the bucket the item's own `size` names in
-`plan.yaml`. A task counts its bucket's points; merging and a task that is not sized count
-none.
+`plan.yaml`. A task counts its bucket's points; merging, contributing upstream and a task
+that is not sized count none.
 
 The day's queue fills the entries of `daily_queue.slots` in order. Each entry takes the
 highest ranked tasks of its task source, as many as `slot_count`. The queue passes over a
@@ -119,6 +124,17 @@ that copies it. A browser never sends that part of an address to a server.
 The page at `open/` does the same for a surface that may not link claude.ai: with the last
 part of a Claude artifact's address after the `#`, as in `<site>/open/#<identifier>`, it
 shows a button that opens the artifact. A private artifact stays private.
+
+The build also writes `phone-widget.json`, a file of a few KB for a surface that may not
+fetch the whole ranking, such as a widget on a phone. It holds the build time (`at`), the
+first five tasks of the diverse day (`tasks`: a `title` of at most 100 characters, the
+repository's name as `place`, what you do next as `time`, and one button in `actions`), how
+much work is `waiting`, links to the Recommended tab (`more` and `home`) and, when something
+is ready to merge, how many tasks are (`insight`). The widget fits the texts into its own
+size. A button opens the item's card, else the Recommended tab, never GitHub. The file
+is made from the published ranking, so it covers only what the site publishes. It names
+a task that starts new work also over the review limit; the hub then holds its button
+back.
 
 Beside "committed items waiting on it", a task shows "can start once this lands": how many
 of those items cannot start yet, and can once its work lands. They are not started, have
@@ -194,11 +210,12 @@ policy does not declare, and exits with a status of its own when there is one.
 
 | Command | What it does |
 |---|---|
+| `basstler recommender next` | Prints the diverse day's tasks from the ranking the published site holds, each with the command or the page that takes it up. |
 | `basstler recommender show-policy` | Reads the registry's policy, checks it and prints it. Prints the default when the registry holds no policy or no registry is named. |
 | `basstler recommender check-focus` | Checks every hub plan's `focus` against the policy's focus areas. |
 | `basstler recommender check-plan-focus <plan.yaml> --policy <file>` | Checks one plan's `focus` against a policy file. A plan save runs it. |
 
-The first two take `--registry <owner/repository>`; without it they use the registry the
+The first three take `--registry <owner/repository>`; without it they use the registry the
 checkout's notes name.
 
 ## Size buckets

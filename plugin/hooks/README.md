@@ -119,6 +119,9 @@ it into that clone's **repository-local** git config. A clone that already has o
 global config is never touched. Both arguments are required — the script will not read them from the
 clone's current config, since that is the thing that may be wrong.
 
+A save to the notes branch takes your recorded identity for its own commit too, where neither the
+clone nor the command sets one and, for notes on GitHub, GitHub says whose session it is.
+
 `check-setup.sh`'s `git_identity` row compares what a commit here would *actually* be authored as
 against what is recorded. It resolves that with `git var GIT_AUTHOR_IDENT` rather than
 `git config --get user.name`, because `GIT_AUTHOR_*`/`GIT_COMMITTER_*` outrank every config file
@@ -332,6 +335,14 @@ regenerates from every manifest on each save, so it can't drift.
   together with the link to that upstream PR in the fork PR's description.
 
 Any other label is preserved but not interpreted.
+
+## A repository attached mid-session
+
+A `PostToolUse` hook on `mcp__claude-code-remote__register_repo_root` ([`repository-attached.sh`](./repository-attached.sh))
+runs `session-start.sh` for the clone that call names, so it gets your notes, your git identity and the package
+as a repository the session started in does. A clone that has an identity of its own keeps it. A session
+started outside any repository finds `$BASSTLER_PYTHON` once the first repository is set up. A clone never
+registered is not set up: run `session-start.sh` from its top before committing there.
 
 ## Attaching your plan repositories without a prompt
 

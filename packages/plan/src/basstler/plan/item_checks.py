@@ -8,7 +8,9 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
+from basstler.github.repository import Repository
 from basstler.plan.exceptions import (
+    BranchNotText,
     InvalidBlockers,
     InvalidDependsOn,
     InvalidExternalDependencies,
@@ -16,13 +18,16 @@ from basstler.plan.exceptions import (
     InvalidSources,
     ItemServesSeveralAreas,
     MalformedExperiment,
+    MalformedRepositoryName,
     MissingDifficulty,
     MissingRequiredKey,
     UnknownManifestValue,
     UnknownRecommendedModel,
     UnknownStatus,
     UnknownTrack,
+    UnreadablePullRequestNumber,
     ValidationProblem,
+    ValueNotText,
     VerdictWithoutExperiment,
 )
 from basstler.plan.difficulty import ItemDifficulty
@@ -30,7 +35,9 @@ from basstler.plan.model import (
     ExternalDependency,
     ItemStatus,
     ManifestKey,
+    PlanItem,
     ReferenceSource,
+    TextValue,
 )
 from basstler.plan.model_alias import ModelAlias
 from basstler.plan.work_classification import WorkKind
@@ -64,6 +71,85 @@ class ItemCheck(ABC):
 
 
 @dataclass(frozen=True, kw_only=True)
+class BranchCheck(ItemCheck):
+    """
+    An item's ``branch``, when it has one, is text.
+    """
+
+    def problems(
+        self, *, item: dict[str, Any], item_identifier: str
+    ) -> list[ValidationProblem]:
+        branch = item.get(ManifestKey.BRANCH.key)
+        if branch is None or isinstance(branch, str):
+            return []
+        return [BranchNotText(item_identifier=item_identifier, branch=branch)]
+
+
+@dataclass(frozen=True, kw_only=True)
+class RepositoryNameCheck(ItemCheck):
+    """
+    An item's ``repository``, when it is written as text, is ``owner/name``.
+    """
+
+    def problems(
+        self, *, item: dict[str, Any], item_identifier: str
+    ) -> list[ValidationProblem]:
+        written = item.get(ManifestKey.REPOSITORY.key)
+        if not isinstance(written, str) or not written:
+            return []
+        if Repository.is_full_name(text=written):
+            return []
+        return [
+            MalformedRepositoryName(
+                plan_identifier=self.validator.plan_id,
+                item_identifier=item_identifier,
+                written=written,
+            )
+        ]
+
+
+@dataclass(frozen=True, kw_only=True)
+class TextValueCheck(ItemCheck):
+    """
+    An item's ``repository``, ``session`` and ``notes`` hold what the site build takes.
+    """
+
+    def problems(
+        self, *, item: dict[str, Any], item_identifier: str
+    ) -> list[ValidationProblem]:
+        return [
+            ValueNotText(
+                plan_identifier=self.validator.plan_id,
+                item_identifier=item_identifier,
+                text_value=text_value,
+                written=item.get(text_value.key.key),
+            )
+            for text_value in TextValue.item_fields()
+            if text_value.stops_the_build(written=item.get(text_value.key.key))
+        ]
+
+
+@dataclass(frozen=True, kw_only=True)
+class PullRequestNumberCheck(ItemCheck):
+    """
+    An item's ``pull_request_number`` is one the site build takes.
+    """
+
+    def problems(
+        self, *, item: dict[str, Any], item_identifier: str
+    ) -> list[ValidationProblem]:
+        if PlanItem(content=item).has_readable_pull_request_number:
+            return []
+        return [
+            UnreadablePullRequestNumber(
+                item_identifier=item_identifier,
+                number=item[ManifestKey.PULL_REQUEST_NUMBER.key],
+                plan_identifier=self.validator.plan_id,
+            )
+        ]
+
+
+@dataclass(frozen=True, kw_only=True)
 class TrackCheck(ItemCheck):
     """
     An item's ``track`` names a declared track.
@@ -73,7 +159,7 @@ class TrackCheck(ItemCheck):
         self, *, item: dict[str, Any], item_identifier: str
     ) -> list[ValidationProblem]:
         track = item.get(ManifestKey.TRACK.key)
-        if track in self.validator.track_identifiers:
+        if track in tuple(self.validator.track_identifiers):
             return []
         return [UnknownTrack(item_identifier=item_identifier, track=track)]
 
@@ -88,7 +174,7 @@ class StatusCheck(ItemCheck):
         self, *, item: dict[str, Any], item_identifier: str
     ) -> list[ValidationProblem]:
         status = item.get(ManifestKey.STATUS.key)
-        if status in ItemStatus.accepted_spellings():
+        if status in tuple(ItemStatus.accepted_spellings()):
             return []
         return [UnknownStatus(item_identifier=item_identifier, status=status)]
 
@@ -116,7 +202,7 @@ class DifficultyCheck(ItemCheck):
             ]
         if item.get(ManifestKey.RECOMMENDED_MODEL.key) is not None:
             return []
-        if self.validator.is_new_item(item_identifier=item_identifier):
+        if self.validator.is_new_item(item=item):
             return [MissingDifficulty(item_identifier=item_identifier)]
         return []
 
@@ -208,7 +294,7 @@ class NewItemRequirementCheck(ItemCheck):
     def problems(
         self, *, item: dict[str, Any], item_identifier: str
     ) -> list[ValidationProblem]:
-        if not self.validator.is_new_item(item_identifier=item_identifier):
+        if not self.validator.is_new_item(item=item):
             return []
         return [
             MissingRequiredKey(item_identifier=item_identifier, key=requirement.key)
@@ -356,10 +442,11 @@ class VerdictCheck(ItemCheck):
         if not self.lacks_experiment(item=item):
             return []
         saved = self.validator.of_saved_copy
-        if saved is not None and any(
-            VerdictCheck(validator=saved).lacks_experiment(item=saved_item)
-            for saved_item in saved.items
-            if saved.identifier_of(item=saved_item) == item_identifier
+        saved_item = self.validator.saved_item_of(item=item)
+        if (
+            saved is not None
+            and saved_item is not None
+            and VerdictCheck(validator=saved).lacks_experiment(item=saved_item)
         ):
             return []
         return [VerdictWithoutExperiment(item_identifier=item_identifier)]

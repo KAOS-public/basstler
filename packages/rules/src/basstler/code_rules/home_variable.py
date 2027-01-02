@@ -15,11 +15,13 @@ from typing import override
 from libcst import matchers
 
 from basstler.class_property import classproperty
+from basstler.code_modification.code_shapes import AttributeCall, ItemAssignment
 from basstler.code_modification.patterns import CodePattern
 from basstler.code_modification.positions import PositionedModule
 from basstler.code_modification.references import ReferenceTo
 from basstler.code_rules.checker import CodeRuleViolation
 from basstler.code_rules.syntax_tree_checker import SyntaxTreeChecker
+from basstler.code_rules.environment_variable_setting import SetenvCall
 from basstler.environment import OperatingSystemVariable
 
 # %% the patterns
@@ -55,9 +57,9 @@ class HomeVariableName(CodePattern):
 @dataclass(frozen=True, kw_only=True)
 class HomeVariableSetting(CodePattern):
     """
-    Code setting ``HOME`` in this process: a call of a method named ``setenv``, as
-    :meth:`pytest.MonkeyPatch.setenv` is, or of one named ``setitem`` on
-    :data:`os.environ`, or an assignment to its item.
+    Code setting ``HOME`` in this process: a
+    :class:`~basstler.code_rules.environment_variable_setting.SetenvCall`, a call of a
+    method named ``setitem`` on :data:`os.environ`, or an assignment to its item.
 
         >>> source = "patch.setenv('HOME', home); patch.setenv('PATH', path)"
         >>> HomeVariableSetting.sources_in(source=source)
@@ -74,30 +76,15 @@ class HomeVariableSetting(CodePattern):
         environment = ReferenceTo(qualified_name=f"{os.__name__}.environ").exact_matcher
         variable = HomeVariableName.matcher
         return matchers.OneOf(
-            matchers.Call(
-                func=matchers.Attribute(attr=matchers.Name("setenv")),
-                args=[matchers.Arg(value=variable), matchers.ZeroOrMore()],
-            ),
-            matchers.Call(
-                func=matchers.Attribute(attr=matchers.Name("setitem")),
-                args=[
-                    matchers.Arg(value=environment),
-                    matchers.Arg(value=variable),
-                    matchers.ZeroOrMore(),
-                ],
+            SetenvCall.matcher_of_variable(variable=variable),
+            AttributeCall.matcher_of_attribute(
+                attribute_name="setitem", first_arguments=[environment, variable]
             ),
             matchers.Assign(
                 targets=[
                     matchers.ZeroOrMore(),
-                    matchers.AssignTarget(
-                        target=matchers.Subscript(
-                            value=environment,
-                            slice=[
-                                matchers.SubscriptElement(
-                                    slice=matchers.Index(value=variable)
-                                )
-                            ],
-                        )
+                    ItemAssignment.matcher_of_target(
+                        key=variable, container=environment
                     ),
                     matchers.ZeroOrMore(),
                 ]

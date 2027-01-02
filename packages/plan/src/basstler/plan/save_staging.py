@@ -1,9 +1,11 @@
 """
 Prepare a plan's save in a checkout of the notes branch, ready to commit.
 
-Usage:
-    "${BASSTLER_PYTHON}" -m basstler.plan.save_staging <plan-id> --read DIRECTORY
-        --session DIRECTORY --notes-checkout DIRECTORY --origin-url URL
+Usage::
+
+    "${BASSTLER_PYTHON}" -m basstler.plan.save_staging <plan-id> \\
+        --read DIRECTORY --session DIRECTORY --notes-checkout DIRECTORY \\
+        --origin-url URL
 """
 
 from __future__ import annotations

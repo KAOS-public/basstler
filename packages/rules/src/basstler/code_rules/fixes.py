@@ -34,6 +34,7 @@ from basstler.code_rules.commands import CodeRulesCommand
 from basstler.code_rules.exceptions import FixDoesNotConvergeError
 from basstler.code_rules.source_project import SourceProject
 from basstler.locations import PackageLocation, WorkspaceLocation
+from basstler.old_and_new import OldAndNew
 from basstler.python_module import PythonModule
 
 # %% behaviour
@@ -150,7 +151,7 @@ class KeywordArgumentFix(CodeFix[CallLackingKeywordArgument], ABC):
         if specification.superseded_argument is None:
             return call.append_argument(argument=argument)
         return call.replace_argument(
-            original=specification.superseded_argument, replacement=argument
+            arguments=OldAndNew(old=specification.superseded_argument, new=argument)
         )
 
 
@@ -256,7 +257,7 @@ class FixableChecker[SpecificationType: Specification](CodeRuleChecker, ABC):
             source_file=source_file
         ):
             return
-        module = PositionedModule(module=source_file.parse())
+        module = PositionedModule.from_source(source=source_file.read())
         fixable = [
             CodeRuleViolation(
                 path=path,
@@ -308,8 +309,10 @@ class FixablePlace:
         """
         return NodeReplacement(
             location=self.specification.location,
-            original=self.specification.node,
-            replacement=self.fix.replacement(specification=self.specification),
+            nodes=OldAndNew(
+                old=self.specification.node,
+                new=self.fix.replacement(specification=self.specification),
+            ),
         )
 
 

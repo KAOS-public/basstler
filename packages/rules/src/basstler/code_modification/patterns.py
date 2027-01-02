@@ -7,6 +7,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
+from functools import partial
 
 import libcst
 from libcst import matchers
@@ -81,9 +82,46 @@ class CodePattern(ABC):
         :return: Every node of *module* with the shape of the pattern, in the order of
             the source.
         """
-        return matchers.findall(
-            module.module, cls.matcher, metadata_resolver=module.metadata
-        )
+        matcher, metadata = cls.matcher, module.metadata
+        # matches() refuses a metadata matcher unless something holds it
+        if not isinstance(matcher, (matchers.OneOf, matchers.AllOf)):
+            matcher = matchers.OneOf(matcher)
+        return [
+            node
+            for node in module.nodes_of(
+                class_names=cls.candidate_class_names(
+                    matcher=matcher,
+                    present=frozenset(module.node_indices_by_class_name),
+                )
+            )
+            if matchers.matches(node, matcher, metadata_resolver=metadata)
+        ]
+
+    @classmethod
+    def candidate_class_names(
+        cls, *, matcher: matchers.BaseMatcherNode, present: frozenset[str]
+    ) -> frozenset[str]:
+        """
+        :param matcher: A matcher.
+        :param present: The names of the classes that a module has nodes of.
+        :return: Those of *present* whose nodes *matcher* may match, all of them where
+            it does not plainly name its classes.
+        """
+        candidates = partial(cls.candidate_class_names, present=present)
+        match matcher:
+            case matchers.OneOf() | matchers.TypeOf():
+                return frozenset().union(
+                    *(candidates(matcher=option) for option in matcher.options)
+                )
+            case matchers.AllOf():
+                return present.intersection(
+                    *(candidates(matcher=option) for option in matcher.options)
+                )
+            case matchers.BaseMatcherNode():
+                # libcst compares the two classes by name as well
+                return present & {type(matcher).__name__}
+            case _:
+                return present
 
     @classmethod
     def found_in(cls, *, module: PositionedModule) -> Iterator[Occurrence]:
@@ -99,7 +137,7 @@ class CodePattern(ABC):
         :param source: The source text of a module.
         :return: The source text of every node in it with the shape of the pattern.
         """
-        module = PositionedModule(module=libcst.parse_module(source))
+        module = PositionedModule.from_source(source=source)
         return [
             module.module.code_for_node(occurrence.node)
             for occurrence in cls.found_in(module=module)

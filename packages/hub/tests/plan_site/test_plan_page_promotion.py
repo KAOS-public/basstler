@@ -5,6 +5,7 @@ prefilled pull request form, and when it is disabled and why.
 
 from __future__ import annotations
 
+from basstler.github.pull_request_ends import PullRequestText
 import json
 from datetime import datetime
 from html import escape
@@ -34,6 +35,7 @@ from basstler.recommender.work_task import (
     PullRequestStage,
     ReadyButUntested,
     ReadyToMerge,
+    ReadyToPromote,
     WaitingReason,
 )
 from basstler.stack.promotability import PromotionBlocker
@@ -158,13 +160,15 @@ def test_a_promotable_item_links_to_the_prefilled_upstream_form():
                 fork=FORK,
             ),
             branch="a",
-            title="A title",
-            body=PromotionSummary().upstream_description(
-                fork_pull_request_url=FORK.pull_request_url(number=1)
+            text=PullRequestText(
+                title="A title",
+                body=PromotionSummary().upstream_description(
+                    fork_pull_request_url=FORK.pull_request_url(number=1)
+                ),
             ),
         ).url
     )
-    assert promotion.blockers == []
+    assert promotion.blockers == ()
 
 
 def test_the_link_opens_in_a_new_tab():
@@ -209,7 +213,7 @@ def test_a_pull_request_stacked_on_a_merged_item_is_promotable():
     page.live_pull_requests.pull_requests_by_repository[FORK]["2"] = a_ready_record(
         state=RestPullRequestState.CLOSED, merged_at=datetime(2026, 1, 1)
     )
-    assert promotion_of_first_item(page).blockers == []
+    assert promotion_of_first_item(page).blockers == ()
 
 
 # %% a disabled button
@@ -243,7 +247,7 @@ def test_a_pull_request_that_may_not_be_promoted_gets_a_disabled_button(
     page = a_page(record)
     promotion = promotion_of_first_item(page)
     assert promotion.url is None
-    assert promotion.blockers == [blocker]
+    assert promotion.blockers == (blocker,)
     assert f'title="{escape(blocker.value)}"' in page.render().html
 
 
@@ -253,7 +257,7 @@ def test_a_branch_with_an_open_upstream_pull_request_is_in_review_without_a_link
     """
     page = a_page(a_ready_record())
     page.live_pull_requests.upstream_pull_requests[FORK] = {"a": 7}
-    assert promotion_of_first_item(page).blockers == [PromotionBlocker.IN_REVIEW]
+    assert promotion_of_first_item(page).blockers == (PromotionBlocker.IN_REVIEW,)
 
 
 def test_an_item_spelling_the_fork_in_another_case_is_found_in_review():
@@ -264,7 +268,7 @@ def test_an_item_spelling_the_fork_in_another_case_is_found_in_review():
     an_item.repository = str(FORK).upper()
     page = a_page(a_ready_record(), [an_item])
     page.live_pull_requests.upstream_pull_requests[FORK] = {"a": 7}
-    assert promotion_of_first_item(page).blockers == [PromotionBlocker.IN_REVIEW]
+    assert promotion_of_first_item(page).blockers == (PromotionBlocker.IN_REVIEW,)
 
 
 @pytest.mark.parametrize(
@@ -297,7 +301,7 @@ def test_a_branch_in_review_shows_no_other_blocker():
         )
     )
     page.live_pull_requests.upstream_pull_requests[FORK] = {"a": 7}
-    assert promotion_of_first_item(page).blockers == [PromotionBlocker.IN_REVIEW]
+    assert promotion_of_first_item(page).blockers == (PromotionBlocker.IN_REVIEW,)
 
 
 def test_the_reason_a_button_is_disabled_is_visible_without_hovering():
@@ -326,7 +330,9 @@ def test_a_labelled_pull_request_that_no_longer_conflicts_is_promotable(
         labels=[StackLabel.NEEDS_RESOLUTION.value], mergeable_state=mergeable_state
     )
     expected = (
-        [PromotionBlocker.WITHHELD] if mergeable_state is MergeableState.UNKNOWN else []
+        (PromotionBlocker.WITHHELD,)
+        if mergeable_state is MergeableState.UNKNOWN
+        else ()
     )
     assert promotion_of_first_item(a_page(labelled)).blockers == expected
 
@@ -339,9 +345,9 @@ def test_a_pull_request_that_conflicts_is_withheld_with_or_without_the_label(
     A pull request that conflicts is withheld with or without the label.
     """
     conflicting = a_ready_record(labels=labels, mergeable_state=MergeableState.DIRTY)
-    assert promotion_of_first_item(a_page(conflicting)).blockers == [
-        PromotionBlocker.WITHHELD
-    ]
+    assert promotion_of_first_item(a_page(conflicting)).blockers == (
+        PromotionBlocker.WITHHELD,
+    )
 
 
 # %% overriding failed checks
@@ -449,15 +455,16 @@ def test_only_a_fork_whose_upstream_is_refused_waits_for_it_to_be_read(
 ):
     """
     An upstream GitHub does not let the build read may hold an open pull request, unlike
-    one it listed none for.
+    one it listed none for, which a fork's pull request is then to be opened on.
     """
     page = a_page_read_from_github(details, readable_upstream, check_state)
     page.render()
     work = RepositoryWork(repository=FORK, plans=(page.dependencies,))
     source = PullRequestStageSource()
 
+    due = ReadyToPromote if details is DatasetLocation.REPOSITORY_FORK else stage
     assert [task.stage for task in source.tasks_in(work=work)] == (
-        [] if waits else [stage]
+        [] if waits else [due]
     )
     assert [waiting.reason for waiting in source.waiting_work_in(work=work)] == (
         [WaitingReason.UPSTREAM_UNREAD] if waits else []
@@ -479,5 +486,5 @@ def test_the_promotion_button_is_the_same_whether_the_upstream_was_read_or_refus
         for readable_upstream in (True, False)
     )
 
-    assert read.blockers == []
+    assert read.blockers == ()
     assert refused == read

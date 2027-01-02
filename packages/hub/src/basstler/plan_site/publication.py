@@ -2,7 +2,8 @@
 Publish a repository's plans on the user's plan site, and start the site's build on every
 push to its notes branch and every change of a pull request's state.
 
-Usage:
+Usage::
+
     "${BASSTLER_PYTHON}" -m basstler.plan_site.publication \\
         [--site-repository <owner/name>] [--branch-or-tag <branch or tag>]
 """
@@ -20,6 +21,7 @@ from typing import Annotated
 
 from cyclopts import App, Parameter
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.git.remote_branch import RemoteBranch
 from basstler.git.branch import Branch
 from basstler.exit_codes import CommandFailure, StackExitCode
@@ -861,8 +863,12 @@ class PlanSitePublication:
         if notes_details.is_fork:
             return None
         removal = MergeWorkflowRemovalPullRequest(
-            base=Branch(repository=notes_repository, name=default_branch.name),
-            head=Branch(repository=notes_repository, name=self.merge_workflow_branch),
+            branches=BaseAndHead(
+                base=Branch(repository=notes_repository, name=default_branch.name),
+                head=Branch(
+                    repository=notes_repository, name=self.merge_workflow_branch
+                ),
+            )
         )
         if removal.is_declined(github=self.github):
             return None
@@ -884,7 +890,7 @@ class PlanSitePublication:
         location = SiteWorkflowLocation.PLAN_SITE_MERGE.as_posix()
         head = RemoteBranch(
             repository=GitHubRemote(git=self.git, location=self.notes_remote),
-            name=removal.head.name,
+            name=removal.branches.head.name,
         )
         head_tip = head.fetch()
         removed_on_head = (

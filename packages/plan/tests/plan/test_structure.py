@@ -373,6 +373,15 @@ def test_item_from_mapping_reads_required_and_optional_fields():
     assert item_instance.blockers == ["waiting on design review"]
 
 
+def test_item_from_mapping_reads_a_quoted_pull_request_number_as_the_number():
+    """
+    Item from mapping reads a quoted pull request number as the number.
+    """
+    quoted = Item.from_mapping(data=manifest_item("a", pull_request_number="11"))
+
+    assert quoted.pull_request_number == 11
+
+
 def test_item_from_mapping_defaults_every_optional_field_when_omitted():
     """
     Item from mapping defaults every optional field when omitted.
@@ -818,3 +827,12 @@ def test_work_set_aside_says_why_and_where_that_was_decided(set_aside, label, ur
     Each kind of set-aside names itself, and links the decision where one is recorded.
     """
     assert (set_aside.label, set_aside.url) == (label, url)
+
+
+def test_a_quoted_tracking_issue_is_read_as_its_number():
+    """
+    A plan's tracking issue is a number, whether or not it is written in quotes.
+    """
+    plan = Plan.from_mapping(data=minimal_plan(tracking_issue="5"))
+
+    assert plan.tracking_issue == 5

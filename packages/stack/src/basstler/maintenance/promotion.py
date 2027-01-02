@@ -6,6 +6,7 @@ the label that stops a later pass rebuilding it.
 
 from __future__ import annotations
 
+from basstler.github.pull_request_ends import PullRequestText
 import json
 from collections.abc import Mapping
 from dataclasses import dataclass, field
@@ -182,15 +183,17 @@ def promote(
         link = PromotionLink.build(
             configuration=stack.configuration,
             branch=branch.name,
-            title=summary.title
-            or str(
-                PullRequestField.TITLE.read(record=pull_request, number=number)
-                or branch.name
-            ),
-            body=summary.upstream_description(
-                fork_pull_request_url=stack.configuration.fork_repository.pull_request_url(
-                    number=number
-                )
+            text=PullRequestText(
+                title=summary.title
+                or str(
+                    PullRequestField.TITLE.read(record=pull_request, number=number)
+                    or branch.name
+                ),
+                body=summary.upstream_description(
+                    fork_pull_request_url=stack.configuration.fork_repository.pull_request_url(
+                        number=number
+                    )
+                ),
             ),
         )
         fork.set_description(

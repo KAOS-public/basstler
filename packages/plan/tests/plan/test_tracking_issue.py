@@ -14,6 +14,7 @@ import yaml
 from basstler.github.issue import Issue
 from basstler.github.repository import Repository
 from basstler.github.tooling_labels import GitHubLabel
+from basstler.old_and_new import OldAndNew
 from basstler.plan.change import PlanChange
 from basstler.plan.item_bootstrap.exceptions import TopLevelKeyMissingError
 from basstler.plan.item_bootstrap.manifest_text import ManifestText
@@ -63,34 +64,41 @@ def test_the_post_reads_back_from_its_markdown():
     assert PlanTrackingPost.from_markdown(markdown=post.markdown) == post
 
 
-PLAN_CHANGE = PlanChange.between(
-    before=read_version(), after=blocked(read_version(), FIRST_ITEM)
-)
-"""
-A change to the fixture plan: one item blocked.
-"""
-
-CHANGE_POST = PlanChangePost.from_change(
-    change=PLAN_CHANGE, reason="The owner agreed to it in the review of #1."
-)
-"""
-The post announcing :data:`PLAN_CHANGE`.
-"""
+@pytest.fixture
+def plan_change() -> PlanChange:
+    """
+    :return: A change to the fixture plan: one item blocked.
+    """
+    return PlanChange.between(
+        versions=OldAndNew(old=read_version(), new=blocked(read_version(), FIRST_ITEM))
+    )
 
 
-def test_a_change_post_reads_back_from_its_markdown():
+@pytest.fixture
+def change_post(plan_change: PlanChange) -> PlanChangePost:
+    """
+    :return: The post announcing ``plan_change``.
+    """
+    return PlanChangePost.from_change(
+        change=plan_change, reason="The owner agreed to it in the review of #1."
+    )
+
+
+def test_a_change_post_reads_back_from_its_markdown(change_post: PlanChangePost):
     """
     A post announcing a change to the plan renders to Markdown and parses back to the
     same post.
     """
-    assert PlanChangePost.from_markdown(markdown=CHANGE_POST.markdown) == CHANGE_POST
+    assert PlanChangePost.from_markdown(markdown=change_post.markdown) == change_post
 
 
-def test_a_change_post_lists_the_change():
+def test_a_change_post_lists_the_change(
+    change_post: PlanChangePost, plan_change: PlanChange
+):
     """
     The post's changes are the change's own list of the parts that differ.
     """
-    assert CHANGE_POST.changes == PLAN_CHANGE.markdown
+    assert change_post.changes == plan_change.markdown
 
 
 def test_the_post_links_the_plan_address():

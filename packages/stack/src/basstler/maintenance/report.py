@@ -324,7 +324,7 @@ class MaintenanceReport:
         for skipped in self.skipped:
             pull_request = skipped.pull_request
             logger.info(
-                f"{pull_request.head}\t#{pull_request.number}\t{skipped.reason}"
+                f"{pull_request.branch_names.head}\t#{pull_request.number}\t{skipped.reason}"
                 f"\t{pull_request.head_repository or ''}"
             )
 

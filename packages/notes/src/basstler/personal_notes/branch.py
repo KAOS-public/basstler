@@ -44,6 +44,8 @@ from basstler.personal_notes.exceptions import (
 from basstler.git.commands import GitCommandResult, GitCommandRunner
 from basstler.git.exceptions import NotesBranchMissingError
 from basstler.git.personal_notes import PersonalNotesBranch
+from basstler.github.client import GitHubAttemptClient, GitHubRestClient
+from basstler.personal_notes.git_identity import CommitAuthor
 from basstler.personal_notes.pointer import (
     NotesRepositoryPointer,
     PointerState,
@@ -461,6 +463,11 @@ class NotesBranchWriter:
     those.
     """
 
+    client: GitHubAttemptClient = field(default_factory=GitHubRestClient.asking_once)
+    """
+    Asks GitHub whose recorded identity a commit takes.
+    """
+
     def write(self, *, edit: NotesEdit, message: str) -> NotesWriteOutcome:
         """
         Apply *edit* to the latest notes branch in one commit, push it to the remote it
@@ -492,7 +499,13 @@ class NotesBranchWriter:
                     GitSubcommand.DIFF, GitOption.STAGED, GitOption.QUIET
                 ).succeeded:
                     return NotesWriteOutcome.UNCHANGED
-                worktree.run(
+                author = CommitAuthor.recorded_for_notes_commit(
+                    checkout=worktree, remote=fetched.remote, client=self.client
+                )
+                committing = (
+                    worktree if author is None else author.configure(git=worktree)
+                )
+                committing.run(
                     GitOption.CONFIGURATION,
                     GitCommandSetting.NO_HOOKS,
                     GitSubcommand.COMMIT,

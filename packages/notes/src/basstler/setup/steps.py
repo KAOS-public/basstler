@@ -4,10 +4,13 @@ Prints the setup steps held by a service rather than a file, filled in for the f
 clone points at, and performs the two a script can: naming the upstream, and installing
 ``/upstream-reviews``' Action on the fork.
 
-Usage:
+Usage::
+
     "${BASSTLER_PYTHON}" -m basstler.setup.steps
-    "${BASSTLER_PYTHON}" -m basstler.setup.steps configure-upstream --repository <owner>/<name>
-    "${BASSTLER_PYTHON}" -m basstler.setup.steps install-upstream-reviews-action --branch-or-tag <branch or tag>
+    "${BASSTLER_PYTHON}" -m basstler.setup.steps configure-upstream \\
+        --repository <owner>/<name>
+    "${BASSTLER_PYTHON}" -m basstler.setup.steps install-upstream-reviews-action \\
+        --branch-or-tag <branch or tag>
 """
 
 from __future__ import annotations
@@ -534,7 +537,9 @@ def _parse_arguments(argv: list[str] | None) -> argparse.Namespace:
     :param argv: The arguments to parse, defaulting to the process's own.
     :return: The parsed arguments, with no command when the checklist is wanted.
     """
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     commands = parser.add_subparsers(dest="command")
     configure_upstream = commands.add_parser(
         SetupCommand.CONFIGURE_UPSTREAM,

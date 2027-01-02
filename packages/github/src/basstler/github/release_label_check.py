@@ -1,8 +1,10 @@
 """
 The check that a pull request's label asks for the release its description declares.
 
-Usage:
-    python -m basstler.github.release_label_check <number> --repository <owner/name>
+Usage::
+
+    python -m basstler.github.release_label_check <number> \\
+        --repository <owner/name>
 """
 
 from __future__ import annotations

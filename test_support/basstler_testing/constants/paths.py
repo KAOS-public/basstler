@@ -1670,6 +1670,11 @@ class RuffSnippet(PathEnumeration):
     Conditions that could join, marked as a deliberate exception.
     """
 
+    IMPORT_BEHIND_OTHER_LETTERS = DIRECTORY / "import-behind-other-letters.py"
+    """
+    A class imported for type checkers only, in a line with a letter outside ASCII.
+    """
+
     TYPE_CHECKING_RUNTIME_IMPORT = DIRECTORY / "type-checking-runtime-import.py"
     """
     A class used at runtime but imported for type checkers only.
@@ -2584,6 +2589,11 @@ class PosixPathTextSnippet(PathEnumeration):
     """
     Text that is no path, or a path of a type the module does not show, and paths
     already written as POSIX text.
+    """
+
+    IMPORTED_PATH = DIRECTORY / "imported-path.py"
+    """
+    One imported path turned into text, and an import no path's text depends on.
     """
 
 

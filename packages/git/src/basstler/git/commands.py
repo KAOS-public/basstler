@@ -1035,7 +1035,7 @@ class GitCommandRunner:
         for name in names:
             content = self.object_stream.content(name=name)
             if content is not None:
-                text = content.decode(UTF_8)
+                text = content.decode(UTF_8, errors="surrogateescape")
                 texts[name] = text.replace("\r\n", "\n").replace("\r", "\n").strip()
         return texts
 

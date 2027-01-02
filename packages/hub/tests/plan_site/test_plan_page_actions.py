@@ -14,11 +14,18 @@ from basstler.github.pull_request_state import (
     PullRequestRecord,
 )
 from basstler.github.states import RestPullRequestState
+from basstler.locations import ProjectLocation
 from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.model import HandoverRecord, ItemStatus
-from basstler.plan.model_scale import ModelScale, ModelScaleSetting
+from basstler.plan.model_scale import (
+    ModelChoiceScale,
+    ModelScale,
+    ModelScaleSetting,
+    OwnScale,
+)
 from basstler.plan.structure import Plan, Track, Wave
 from basstler.plan_site.plan_page import PlanPage
+from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.fixture_plans import (
     PLAN_UNDER_TEST_ID,
     PLAN_UNDER_TEST_REPOSITORY,
@@ -41,7 +48,7 @@ def test_action_is_start_now_for_a_not_started_item():
     page = renderer.render()
     action = page.cards_by_identifier["a"].action
     assert action.label == "Start now"
-    assert action.command == "/plan-item-kickoff test-plan a"
+    assert action.invocation.command_line == "/plan-item-kickoff test-plan a"
 
 
 def test_action_none_for_a_not_started_item_while_a_dependency_is_not_ready():
@@ -68,7 +75,8 @@ def test_action_set_once_every_dependency_is_ready():
     renderer = make_renderer(items)
     page = renderer.render()
     assert (
-        page.cards_by_identifier["b"].action.command == "/plan-item-kickoff test-plan b"
+        page.cards_by_identifier["b"].action.invocation.command_line
+        == "/plan-item-kickoff test-plan b"
     )
 
 
@@ -126,7 +134,8 @@ def test_action_ready_check_is_order_independent():
     renderer = make_renderer(items)
     page = renderer.render()
     assert (
-        page.cards_by_identifier["b"].action.command == "/plan-item-kickoff test-plan b"
+        page.cards_by_identifier["b"].action.invocation.command_line
+        == "/plan-item-kickoff test-plan b"
     )
 
 
@@ -147,7 +156,7 @@ def test_action_is_resolve_for_a_blocked_item():
     page = renderer.render()
     action = page.cards_by_identifier["a"].action
     assert action.label == "Resolve"
-    assert action.command == "/plan-item-resolve test-plan a"
+    assert action.invocation.command_line == "/plan-item-resolve test-plan a"
 
 
 @pytest.mark.parametrize("dependency_status", [ItemStatus.DONE, ItemStatus.IN_PROGRESS])
@@ -163,7 +172,7 @@ def test_action_is_resolve_for_a_not_started_item_with_a_recorded_blocker(
     )
     page = make_renderer([item("a", dependency_status), waiting]).render()
     card = page.cards_by_identifier["b"]
-    assert card.action.command == "/plan-item-resolve test-plan b"
+    assert card.action.invocation.command_line == "/plan-item-resolve test-plan b"
     assert card.pending_start_action is None
 
 
@@ -186,7 +195,7 @@ def test_action_is_resolve_for_a_not_started_item_with_an_open_pull_request(
         },
     ).render()
     card = page.cards_by_identifier["b"]
-    assert card.action.command == "/plan-item-resolve test-plan b"
+    assert card.action.invocation.command_line == "/plan-item-resolve test-plan b"
     assert card.pending_start_action is None
 
 
@@ -198,7 +207,7 @@ def test_action_is_resume_for_an_in_progress_item():
     page = renderer.render()
     action = page.cards_by_identifier["a"].action
     assert action.label == "Resume"
-    assert action.command == "/plan-item-resolve test-plan a"
+    assert action.invocation.command_line == "/plan-item-resolve test-plan a"
 
 
 def test_action_is_reconsider_for_a_deferred_item():
@@ -209,7 +218,7 @@ def test_action_is_reconsider_for_a_deferred_item():
     page = renderer.render()
     action = page.cards_by_identifier["a"].action
     assert action.label == "Reconsider"
-    assert action.command == "/plan-item-resolve test-plan a"
+    assert action.invocation.command_line == "/plan-item-resolve test-plan a"
 
 
 # %% a plan handed over to someone else
@@ -360,8 +369,20 @@ The scale a page is rendered on for an owner who picked none.
 """
 
 
+@pytest.fixture
+def own_scale() -> OwnScale:
+    """
+    :return: The scale of the dataset's builder ``a-table-builder``.
+    """
+    return ModelScaleSetting.from_file(
+        path=DatasetLocation.SITE_PLANS.value
+        / ProjectLocation.PERSONAL_MODEL_SCALES.name
+        / ModelScaleSetting.personal_file_name(login="a-table-builder")
+    ).scale
+
+
 def render_item_page(
-    *items, model_scale: ModelScale = SCALE_UNTIL_ONE_IS_PICKED
+    *items, model_scale: ModelChoiceScale = SCALE_UNTIL_ONE_IS_PICKED
 ) -> str:
     """
     :param items: The plan's items.
@@ -428,6 +449,30 @@ def test_render_preselects_the_choice_of_the_owners_scale_on_the_action_button(
         f'data-model="{choice.model}" data-effort="{choice.effort}" '
         'onclick="planPageSelectModel(event, this)" '
         'class="model-picker-option-selected"'
+    ) in output
+    assert output.count(' class="model-picker-option-selected"') == 1
+
+
+def test_render_preselects_the_owners_own_scale_over_every_shipped_one(
+    own_scale: OwnScale,
+):
+    """
+    With a table of their own the picker holds its choice and offers it as one more
+    option, the only one selected.
+    """
+    choice = own_scale.choices[ItemDifficulty.INTRICATE]
+    output = render_item_page(
+        item("a", ItemStatus.NOT_STARTED, difficulty=ItemDifficulty.INTRICATE),
+        model_scale=own_scale,
+    )
+    assert (
+        f'<span class="model-picker" data-model="{choice.model}" '
+        f'data-effort="{choice.effort}"'
+    ) in output
+    assert (
+        f'data-model="{choice.model}" data-effort="{choice.effort}" '
+        'onclick="planPageSelectModel(event, this)" '
+        f'class="model-picker-option-selected" tabindex="0">{own_scale.label}: '
     ) in output
     assert output.count(' class="model-picker-option-selected"') == 1
 

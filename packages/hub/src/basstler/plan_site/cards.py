@@ -14,7 +14,10 @@ from basstler.class_property import classproperty
 from basstler.github.repository import Repository
 from basstler.plan.dependencies import DependencyWithoutTarget, PlanDependency
 from basstler.plan.difficulty import HasDifficulty
+from basstler.plan.contribution import PlanItemKickoffSkill, PlanItemResolveSkill
 from basstler.plan.model import SetAside
+from basstler.playbook.skill import SessionSkill, SkillInvocation
+from basstler.plan_site.offers import ContributeOffer, OfferLabel, RunnableOffer
 from basstler.plan_site.published_plan_pages import PublishedPlanPages
 from basstler.stack.promotability import PromotionBlocker
 
@@ -232,7 +235,8 @@ class DependencyChip:
 
         :param dependency: The dependency this chip stands for.
         """
-        return cls(dependency=dependency, tooltip=dependency.reference.text)
+        texts = [dependency.reference.text, *dependency.remarks]
+        return cls(dependency=dependency, tooltip=cls.tooltip_separator.join(texts))
 
     @classmethod
     def from_plan_dependency(
@@ -308,55 +312,100 @@ class DependencyChip:
         )
 
 
+# %% the skill runs the action buttons offer
+
+
+@dataclass(frozen=True, kw_only=True)
+class PlanItemInvocation(SkillInvocation):
+    """
+    A run of a skill on one plan item.
+    """
+
+    plan_id: str
+    """
+    The plan holding the item.
+    """
+
+    item_identifier: str
+    """
+    The item the skill works on.
+    """
+
+    @property
+    def arguments(self) -> tuple[str, ...]:
+        # An unquoted id is no text, and every command knows it by this text.
+        return (str(self.plan_id), str(self.item_identifier))
+
+
+@dataclass(frozen=True, kw_only=True)
+class PlanItemKickoffInvocation(PlanItemInvocation):
+    """
+    A run of ``/plan-item-kickoff``.
+    """
+
+    @classproperty
+    def skill(cls) -> type[SessionSkill]:
+        return PlanItemKickoffSkill
+
+
+@dataclass(frozen=True, kw_only=True)
+class PlanItemResolveInvocation(PlanItemInvocation):
+    """
+    A run of ``/plan-item-resolve``.
+    """
+
+    @classproperty
+    def skill(cls) -> type[SessionSkill]:
+        return PlanItemResolveSkill
+
+
 # %% action buttons
 
 
 @dataclass(frozen=True, kw_only=True)
-class PlanItemAction(HasDifficulty, ABC):
-    """One not-done item's actionable button - see
-    :attr:`ItemCard.action`. The label matches what the status actually calls
-    for (starting fresh work reads differently from resolving a blocker),
-    but every non-``done`` status gets one: there's always something
-    actionable to do next besides waiting.
-
-    Not a plain enum: each action carries the plan/item it targets, so its
-    members can't be fixed singletons - one subclass per ``/plan-item-...``
-    skill instead. Not instantiated directly - see :class:`StartNowAction`/
-    :class:`ResolveAction`."""
-
-    label: str
-    """The button's text, e.g. ``"Start now"`` or ``"Resolve"``."""
+class PlanItemAction(RunnableOffer, HasDifficulty, ABC):
+    """
+    Offers the skill run that takes up a plan item that is not done.
+    """
 
     plan_id: str
-    """The plan this action's command targets."""
+    """
+    The plan holding the item.
+    """
 
     item_identifier: str
-    """The item this action's command targets."""
-
-    @classproperty
-    @abstractmethod
-    def skill_command_name(cls) -> str:
-        """The ``/plan-item-...`` skill this action invokes - fixed per
-        subclass, since which skill an action routes to never varies per
-        instance (only :attr:`label` does, e.g. ``"Resolve"`` vs. ``"Resume"``
-        for the same :class:`ResolveAction`)."""
+    """
+    The item the button is for.
+    """
 
     @property
-    def command(self) -> str:
-        """The full command copied to the clipboard when the button is
-        clicked."""
-        return f"{self.skill_command_name} {self.plan_id} {self.item_identifier}"
+    @abstractmethod
+    def invocation(self) -> PlanItemInvocation:
+        """
+        The skill run the button offers.
+        """
+
+    @property
+    def command_line(self) -> str:
+        return self.invocation.command_line
 
 
 @dataclass(frozen=True, kw_only=True)
 class StartNowAction(PlanItemAction):
-    """Routes a not-started item, once every dependency is ready, to
-    ``plan-item-kickoff``."""
+    """
+    Offers to start an item whose dependencies are ready.
+    """
 
-    @classproperty
-    def skill_command_name(cls) -> str:
-        """:return: The ``plan-item-kickoff`` skill."""
-        return "/plan-item-kickoff"
+    label: str = OfferLabel.START
+    """
+    The same for every item.
+    """
+
+    @property
+    def invocation(self) -> PlanItemKickoffInvocation:
+        return PlanItemKickoffInvocation(
+            plan_id=self.plan_id, item_identifier=self.item_identifier
+        )
 
 
 class ResolveLabel(StrEnum):
@@ -382,24 +431,25 @@ class ResolveLabel(StrEnum):
 
 @dataclass(frozen=True, kw_only=True)
 class ResolveAction(PlanItemAction):
-    """Routes a blocked, in-progress, or deferred item to
-    ``plan-item-resolve`` - :attr:`PlanItemAction.label` is worded to match
-    which of those three it actually is."""
+    """
+    Offers to take up an item that is blocked, underway or set aside.
+    """
 
-    @classproperty
-    def skill_command_name(cls) -> str:
-        """:return: The ``plan-item-resolve`` skill."""
-        return "/plan-item-resolve"
+    @property
+    def invocation(self) -> PlanItemResolveInvocation:
+        return PlanItemResolveInvocation(
+            plan_id=self.plan_id, item_identifier=self.item_identifier
+        )
 
 
 # %% promotion button
 
 
 @dataclass(frozen=True, kw_only=True)
-class PromotionButton:
+class PromotionButton(ContributeOffer):
     """
-    The button on an item's card that opens its pull request's prefilled form on the
-    upstream, or says why it cannot.
+    Offers to open a plan item's pull request on the upstream, or says why it cannot be
+    opened yet.
     """
 
     upstream_repository: Repository
@@ -407,12 +457,7 @@ class PromotionButton:
     The repository the pull request would be opened in.
     """
 
-    form_url: str
-    """
-    The compare-and-create page, whether or not something blocks the promotion.
-    """
-
-    blockers: list[PromotionBlocker]
+    blockers: tuple[PromotionBlocker, ...]
     """
     Every reason the pull request may not be promoted yet.
     """
@@ -420,7 +465,7 @@ class PromotionButton:
     @property
     def url(self) -> str | None:
         """
-        :return: :attr:`form_url`, ``None`` while something blocks the promotion.
+        :attr:`ContributeOffer.url`, ``None`` while something blocks the promotion.
         """
         return None if self.blockers else self.form_url
 
@@ -451,13 +496,6 @@ class PromotionButton:
         ]
 
     @property
-    def label(self) -> str:
-        """
-        :return: The button's text.
-        """
-        return "Contribute"
-
-    @property
     def checks_override_label(self) -> str:
         """
         :return: The text of the checkbox overriding failed checks.
@@ -472,9 +510,9 @@ class PromotionButton:
         return f"Open a pull request on {self.upstream_repository}"
 
     @property
-    def reason(self) -> str:
+    def held_back_reason(self) -> str:
         """
-        :return: Why the button is disabled, empty when it is not.
+        :attr:`AddressOffer.held_back_reason`: every one of :attr:`blockers`.
         """
         return "; ".join(blocker.value for blocker in self.blockers)
 

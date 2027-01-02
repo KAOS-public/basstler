@@ -114,6 +114,9 @@ if [ -z "${PLAN_ID}" ]; then
 fi
 
 if ! fetch_personal_notes_branch; then
+  for remote in "${NOTES_REMOTE}" "$(current_branch_upstream_remote)"; do
+    ! notes_unread_line "${remote}" "this script again" >&2 || exit 1
+  done
   echo "Branch '${NOTES_BRANCH}' doesn't exist yet (tried: ${ATTEMPTED_NOTES_REMOTES})." >&2
   echo "Run ./create-personal-notes-branch.sh first, then re-run this script." >&2
   exit 1
@@ -147,7 +150,7 @@ fi
 echo
 
 TRACKING_ISSUE="$(git show "${PERSONAL_NOTES_REFERENCE}:${MANIFEST_PATH}" \
-  | grep -oE '^tracking_issue:[[:space:]]*[0-9]+' | head -1 | grep -oE '[0-9]+$' || true)"
+  | tracking_issue_number || true)"
 
 if [ -z "${TRACKING_ISSUE}" ]; then
   echo "=== Tracking issue ==="

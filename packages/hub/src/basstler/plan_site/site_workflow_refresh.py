@@ -2,7 +2,8 @@
 Write the plan site workflow as this release writes it when the site repository holds an
 older one, such as one calling basstler's build where it no longer lives.
 
-Usage:
+Usage::
+
     "${BASSTLER_PYTHON}" -m basstler.plan_site.site_workflow_refresh
 """
 

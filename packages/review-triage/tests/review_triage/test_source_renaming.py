@@ -21,9 +21,9 @@ def test_identifiers_imports_documentation_and_comments_are_renamed(
     """
     change = FileSample.IDENTIFIER_RENAMED.change()
     renamed = SourceRenaming(
-        source=PythonSource.from_text(text=change.base_text), renames=old_name_renamed
+        source=PythonSource.from_text(text=change.texts.base), renames=old_name_renamed
     )
-    assert renamed.renamed_text() == change.head_text
+    assert renamed.renamed_text() == change.texts.head
 
 
 def test_a_string_literal_is_not_renamed(old_name_renamed: RenameMap):
@@ -32,6 +32,6 @@ def test_a_string_literal_is_not_renamed(old_name_renamed: RenameMap):
     """
     change = FileSample.STRING_LITERAL_RENAMED.change()
     renamed = SourceRenaming(
-        source=PythonSource.from_text(text=change.base_text), renames=old_name_renamed
+        source=PythonSource.from_text(text=change.texts.base), renames=old_name_renamed
     )
-    assert renamed.renamed_text() == change.base_text
+    assert renamed.renamed_text() == change.texts.base

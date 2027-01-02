@@ -328,7 +328,7 @@ Ask once, with `AskUserQuestion` ("Not now (Recommended)", "Set it up"), whether
 *Viewed*. On "Set it up", follow
 [`setup-review-triage`](../setup-review-triage/SKILL.md) from its step 1.
 
-On Claude Max (ask), run `basstler model-scale set max`.
+On Claude Max (ask): `basstler model-scale set max`. Own table: `set-table`.
 
 Offer the `feature_tips` row's settings as [`feature-tips.md`](feature-tips.md) says.
 

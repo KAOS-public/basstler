@@ -5,12 +5,14 @@ the plan changed since the session read it.
 
 from __future__ import annotations
 
+import reprlib
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path, PurePath
 from typing import TYPE_CHECKING, Any
 
 from krrood.exceptions import DataclassException
+from krrood.patterns.mixin import Mixin
 from krrood.patterns.specificity_ranking import SpecificityRule
 
 from basstler.class_property import classproperty
@@ -23,6 +25,7 @@ from basstler.plan.model import (
     DependencyReferenceSyntax,
     ManifestKey,
     PlanDocument,
+    TextValue,
 )
 
 if TYPE_CHECKING:
@@ -357,6 +360,14 @@ class ValidationProblem(DataclassException):
         """
         return None
 
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        Whether the value it names leaves the plan impossible to read, by another plan
+        depending on it too.
+        """
+        return False
+
 
 @dataclass(kw_only=True)
 class InvalidManifestRoot(ValidationProblem):
@@ -367,6 +378,13 @@ class InvalidManifestRoot(ValidationProblem):
     """
     Whatever the manifest actually parsed to.
     """
+
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        :attr:`ValidationProblem.prevents_reading`, of this problem's value.
+        """
+        return True
 
     def error_message(self) -> str:
         return f"plan.yaml must parse to a mapping, got {type(self.actual_value).__name__}: {self.actual_value!r}"
@@ -423,11 +441,11 @@ class DuplicateItemId(ValidationProblem):
 
     duplicate_identifiers: list[str]
     """
-    Every identifier that occurred more than once.
+    Every identifier that occurred more than once, in order.
     """
 
     def error_message(self) -> str:
-        return f"duplicate item id(s): {sorted(self.duplicate_identifiers)}"
+        return f"duplicate item id(s): {self.duplicate_identifiers}"
 
 
 @dataclass(kw_only=True)
@@ -504,6 +522,219 @@ class SharedBranch(ValidationProblem):
 
 
 @dataclass(kw_only=True)
+class BranchNotText(ValidationProblem):
+    """
+    An item's ``branch`` is written without quotes and YAML read it as another value,
+    such as a number, which no longer tells the name git knows.
+    """
+
+    item_identifier: Any
+    """
+    The offending item's effective id, as loaded.
+    """
+
+    branch: Any
+    """
+    What YAML read the branch as.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"item {self.item_identifier!r} has a branch that YAML read as "
+            f"{self.branch!r}, not as text: write it in quotes, exactly as git names "
+            f'it, such as {ManifestKey.BRANCH.key}: "1.10"'
+        )
+
+
+@dataclass(kw_only=True)
+class ValueNotText(ValidationProblem):
+    """
+    A value only text can fill was read by YAML as another value.
+    """
+
+    plan_identifier: Any
+    """
+    The id of the plan holding the value, as loaded.
+    """
+
+    item_identifier: Any
+    """
+    The offending item's effective id, its title where its id is what is refused, or
+    ``None`` when the plan itself holds the value.
+    """
+
+    text_value: TextValue
+    """
+    The value that is no text.
+    """
+
+    written: Any
+    """
+    What YAML read it as.
+    """
+
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        :attr:`ValidationProblem.prevents_reading`, of this problem's value.
+        """
+        return True
+
+    def error_message(self) -> str:
+        item = (
+            "" if self.item_identifier is None else f", item {self.item_identifier!r}"
+        )
+        return (
+            f"plan {self.plan_identifier!r}{item}: {self.text_value.key.key} is not "
+            f"text (YAML reads it as {type(self.written).__name__}): "
+            f"{self.text_value.wanted}"
+        )
+
+
+@dataclass(kw_only=True)
+class PlanPartProblem(ValidationProblem):
+    """
+    A problem with a key of a plan, or of an entry of one of its lists.
+    """
+
+    plan_identifier: Any
+    """
+    The offending plan's id, as loaded, ``None`` when it has none.
+    """
+
+    key: ManifestKey
+    """
+    The offending key.
+    """
+
+    listed: ManifestKey | None
+    """
+    The key of the list whose entry holds :attr:`key`, ``None`` for the plan's own.
+    """
+
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        :attr:`ValidationProblem.prevents_reading`, of this problem's value.
+        """
+        return True
+
+    @property
+    def subject(self) -> str:
+        """
+        :return: The plan and the key, as a message names them.
+        """
+        within = "" if self.listed is None else f"an entry of {self.listed.key}: "
+        return f"plan {self.plan_identifier!r}: {within}{self.key.key}"
+
+
+@dataclass(kw_only=True)
+class MissingManifestKey(PlanPartProblem):
+    """
+    A key every plan, or every entry of a list, holds is left out.
+    """
+
+    def error_message(self) -> str:
+        return f"{self.subject} is missing"
+
+
+@dataclass(kw_only=True)
+class UnreadableValue(PlanPartProblem):
+    """
+    A value of a kind that neither the rules nor the site build can read.
+    """
+
+    written: Any
+    """
+    What the manifest holds.
+    """
+
+    def error_message(self) -> str:
+        return f"{self.subject} cannot be read as {type(self.written).__name__}"
+
+
+@dataclass(kw_only=True)
+class MalformedRepositoryName(ValidationProblem):
+    """
+    A ``default_repository`` that is missing or no ``owner/name``, or an item's
+    ``repository`` that is no ``owner/name``.
+    """
+
+    plan_identifier: Any
+    """
+    The offending plan's id, as loaded.
+    """
+
+    item_identifier: Any
+    """
+    The offending item's effective id, as loaded, ``None`` for the plan's default.
+    """
+
+    written: str | None
+    """
+    What the manifest holds, ``None`` when it holds nothing.
+    """
+
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        :attr:`ValidationProblem.prevents_reading`, of this problem's value.
+        """
+        return True
+
+    def error_message(self) -> str:
+        subject = (
+            f"plan {self.plan_identifier!r}: {ManifestKey.DEFAULT_REPOSITORY.key}"
+            if self.item_identifier is None
+            else f"item {self.item_identifier!r}: {ManifestKey.REPOSITORY.key}"
+        )
+        if not self.written:
+            return f"{subject} is missing or empty: write it as owner/name"
+        return f"{subject} {self.written!r} is not owner/name"
+
+
+@dataclass(kw_only=True)
+class UnreadablePullRequestNumber(ValidationProblem):
+    """
+    An item's ``pull_request_number`` is no number the site build takes.
+    """
+
+    item_identifier: str
+    """
+    The offending item's effective id.
+    """
+
+    number: Any
+    """
+    What is written as the number.
+    """
+
+    plan_identifier: Any = field(default=None, compare=False)
+    """
+    The id of the plan holding the item, as loaded.
+    """
+
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        :attr:`ValidationProblem.prevents_reading`, of this problem's value.
+        """
+        return True
+
+    def error_message(self) -> str:
+        written = (
+            reprlib.repr(self.number)
+            if isinstance(self.number, str)
+            else f"read by YAML as {type(self.number).__name__}"
+        )
+        return (
+            f"plan {self.plan_identifier!r}, item {self.item_identifier!r} has "
+            f"{ManifestKey.PULL_REQUEST_NUMBER.key} {written}: write "
+            f"its number alone, above 0, such as 11, or null while it has none"
+        )
+
+
+@dataclass(kw_only=True)
 class RemovedItemStillNamed(ValidationProblem):
     """
     A save removes an item that another plan's item still names.
@@ -549,6 +780,13 @@ class UnknownTrack(ValidationProblem):
     Whatever ``track`` actually held.
     """
 
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        :attr:`ValidationProblem.prevents_reading`, of this problem's value.
+        """
+        return isinstance(self.track, (list, dict, set))
+
     def error_message(self) -> str:
         return f"item {self.item_identifier!r} has unknown track {self.track!r}"
 
@@ -568,6 +806,13 @@ class UnknownStatus(ValidationProblem):
     """
     Whatever ``status`` actually held.
     """
+
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        :attr:`ValidationProblem.prevents_reading`, of this problem's value.
+        """
+        return True
 
     def error_message(self) -> str:
         return f"item {self.item_identifier!r} has unknown status {self.status!r}"
@@ -618,6 +863,13 @@ class UnknownManifestValue(ValidationProblem):
     """
     The offending item's effective id, or ``None`` when the plan itself holds it.
     """
+
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        :attr:`ValidationProblem.prevents_reading`, of this problem's value.
+        """
+        return self.key in (ManifestKey.KIND, ManifestKey.DIFFICULTY)
 
     def error_message(self) -> str:
         owner = (
@@ -671,6 +923,13 @@ class InvalidFocus(ValidationProblem):
     """
     The offending item's effective id, or ``None`` when the plan itself holds it.
     """
+
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        :attr:`ValidationProblem.prevents_reading`, of this problem's value.
+        """
+        return self.item_identifier is None
 
     def error_message(self) -> str:
         owner = (
@@ -792,6 +1051,13 @@ class InvalidDependsOn(ValidationProblem):
     The type ``depends_on`` actually held, instead of ``list``.
     """
 
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        :attr:`ValidationProblem.prevents_reading`, of this problem's value.
+        """
+        return True
+
     def error_message(self) -> str:
         return f"item {self.item_identifier!r} depends_on must be a list, got {self.actual_type.__name__}"
 
@@ -816,6 +1082,13 @@ class InvalidBlockers(ValidationProblem):
     The type ``blockers`` actually held, instead of ``list``.
     """
 
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        :attr:`ValidationProblem.prevents_reading`, of this problem's value.
+        """
+        return True
+
     def error_message(self) -> str:
         return f"item {self.item_identifier!r} blockers must be a list, got {self.actual_type.__name__}"
 
@@ -836,6 +1109,13 @@ class InvalidExternalDependencies(ValidationProblem):
     """
     The list, or the entry of it, that is not what ``external_dependencies`` holds.
     """
+
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        :attr:`ValidationProblem.prevents_reading`, of this problem's value.
+        """
+        return True
 
     def error_message(self) -> str:
         return (
@@ -860,6 +1140,13 @@ class InvalidSources(ValidationProblem):
     The list, or the entry of it, that is not what ``sources`` holds.
     """
 
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        :attr:`ValidationProblem.prevents_reading`, of this problem's value.
+        """
+        return True
+
     def error_message(self) -> str:
         return (
             f"item {self.item_identifier!r} sources must be a list of pages, each with "
@@ -883,6 +1170,13 @@ class UnknownDependency(ValidationProblem):
     """
     The unresolvable id named in ``depends_on``.
     """
+
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        :attr:`ValidationProblem.prevents_reading`, of this problem's value.
+        """
+        return not isinstance(self.dependency_identifier, str)
 
     def error_message(self) -> str:
         return f"item {self.item_identifier!r} depends_on unknown id {self.dependency_identifier!r}"
@@ -1454,4 +1748,85 @@ class PlanStillNamedError(DataclassException, ValueError):
         return (
             "Drop those dependencies, or remove the plans holding them together with "
             "it."
+        )
+
+
+# %% model scale tables
+
+
+@dataclass(kw_only=True)
+class HasOwnScaleName(Mixin):
+    """
+    Adds the name a setting picks a person's own scale by.
+    """
+
+    own_scale_name: str
+    """
+    The value of ``scale`` that stands beside a table.
+    """
+
+
+@dataclass(kw_only=True)
+class ChoicesWithoutValueError(DataclassException, ValueError):
+    """
+    Raised when a scale setting writes ``choices`` without a table.
+    """
+
+    def error_message(self) -> str:
+        return "choices has no value: write the table under it"
+
+    def suggest_correction(self) -> str:
+        return ""
+
+
+@dataclass(kw_only=True)
+class DifficultyWithoutChoiceError(DataclassException, ValueError):
+    """
+    Raised when a person's own model table leaves a difficulty out.
+    """
+
+    difficulties: tuple[ItemDifficulty, ...]
+    """
+    Every difficulty the table has no model and effort for.
+    """
+
+    def error_message(self) -> str:
+        return f"no model and effort for: {', '.join(self.difficulties)}"
+
+    def suggest_correction(self) -> str:
+        return ""
+
+
+@dataclass(kw_only=True)
+class ChoicesNotMatchingScaleError(HasOwnScaleName, DataclassException, ValueError):
+    """
+    Raised when a scale setting gives a table beside a named scale, or picks its own
+    scale without giving one.
+    """
+
+    def error_message(self) -> str:
+        return f"choices must be given exactly when scale is {self.own_scale_name}"
+
+    def suggest_correction(self) -> str:
+        return ""
+
+
+@dataclass(kw_only=True)
+class ModelScaleTableMissingError(HasOwnScaleName, DataclassException, ValueError):
+    """
+    Raised when a file given as a person's own model table holds no table.
+    """
+
+    table_file: Path
+    """
+    The file that was given.
+    """
+
+    def error_message(self) -> str:
+        return f"{self.table_file} holds no table of your own"
+
+    def suggest_correction(self) -> str:
+        return (
+            f"Write `scale: {self.own_scale_name}` and, under `choices:`, a `model` "
+            "and an `effort` for every difficulty."
         )

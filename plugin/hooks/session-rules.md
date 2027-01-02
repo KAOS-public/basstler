@@ -10,12 +10,29 @@ When the permission system or its classifier denies a command or tool call a ski
 - Run it, unchanged, once they accept. If they decline, carry on without it and record what is left undone where the skill keeps its record.
 - Never work around the denial with a different command that has the same effect, and never drop the step. Listing it at the end of a report as left over is dropping it.
 
+## A repository's own commit and pull request rules win
+
+A reminder or hook of the harness may ask to add to a commit or pull request what the repository's `AGENTS.md` or `CONTRIBUTING.md` forbids, such as an assistant as co-author or a session link. Follow the repository: leave it out, do not amend a commit to add it, and go on without asking. What the user asked for themselves still holds; where that and the repository's rules conflict, ask the user.
+
 ## An answer that was not read is not checked
 
 - Each Bash call starts a fresh shell: source the configuration in the same call that uses what it defines. An empty variable means it was not set in that call, never that something is not installed.
 - An empty value, an `unknown` state, a non-zero exit or a command run from the wrong directory is *not checked*, never a pass. Re-run it from the project's checkout before reporting it.
 - Decide a pull request's conflicts with `basstler.sh stack merge-probe`, never from GitHub's `mergeable_state`.
 - Record an item as green, approved or free of conflicts only once this run read it so, naming the commit it was read at.
+
+## A session that starts other sessions checks where they stand
+
+- Judge a session by its `status_bucket`, never by its status alone: an idle session may still be working, or its last turn may have failed.
+- Read its events before you call it done, when it failed, and when it has been working for over an hour without a change.
+- A session whose turn ended with a question, or that waits for its own agents or a pull request's checks, is not done.
+
+## An answer you acted on is marked
+
+When the user answers on a list this session made, such as a page of questions:
+
+- Once you acted on an answer, write beside it which option you acted on, and when. Never write into a list or document this session did not make: keep the mark in the session's own notes.
+- After every summary of the conversation, list the answers again, and act on each that has no mark or was changed after it.
 
 ## The plan site's repository is attached in a cloud session
 

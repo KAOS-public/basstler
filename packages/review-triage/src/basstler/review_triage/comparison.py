@@ -17,6 +17,7 @@ from pathlib import PurePosixPath
 from krrood.patterns.interface import Interface
 from krrood.patterns.specificity_ranking import SpecificityRule
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.class_property import classproperty
 from basstler.code_rules.ruff_rules import PytestPathPattern
 from basstler.git.commit_range import FileVersions
@@ -235,12 +236,12 @@ class UnprovenChange(ReviewReason):
         """
         if change.is_binary:
             return cls(line=1, changed_part=ChangedPart.BINARY_FILE)
-        if change.base_text is None:
+        if change.texts.base is None:
             return cls(line=1, changed_part=ChangedPart.ADDED_FILE)
-        if change.head_text is None:
+        if change.texts.head is None:
             return cls(line=1, changed_part=ChangedPart.DELETED_FILE)
-        head_lines = change.head_text.splitlines()
-        shared = os.path.commonprefix([change.base_text.splitlines(), head_lines])
+        head_lines = change.texts.head.splitlines()
+        shared = os.path.commonprefix([change.texts.base.splitlines(), head_lines])
         return cls(
             line=max(1, min(len(shared) + 1, len(head_lines))),
             changed_part=ChangedPart.TEXT,
@@ -299,18 +300,16 @@ class UnprovenImport(ReviewReason):
         *,
         bound_name: str,
         head: PythonSource,
-        base_bindings: NameBindings,
-        head_bindings: NameBindings,
+        bindings: BaseAndHead[NameBindings],
     ) -> UnprovenImport:
         """
         :param bound_name: A name the versions import differently.
         :param head: The file's head version.
-        :param base_bindings: The names its base version binds.
-        :param head_bindings: The names its head version binds.
+        :param bindings: The names each of its versions binds.
         :return: How they import it differently, at its import in the head version.
         """
-        base_sources = base_bindings.sources_of(bound_name=bound_name)
-        head_sources = head_bindings.sources_of(bound_name=bound_name)
+        base_sources = bindings.base.sources_of(bound_name=bound_name)
+        head_sources = bindings.head.sources_of(bound_name=bound_name)
         if not base_sources:
             mismatch = ImportMismatch.ONLY_HEAD
         elif not head_sources:
@@ -376,9 +375,13 @@ class JudgmentContext(HasCheckedExpressions):
     The renames the pull request makes throughout.
     """
 
-    base_definitions: DefinitionIndex = field(default_factory=DefinitionIndex)
+    definitions: BaseAndHead[DefinitionIndex] = field(
+        default_factory=lambda: BaseAndHead(
+            base=DefinitionIndex(), head=DefinitionIndex()
+        )
+    )
     """
-    The functions, methods and classes the base commit defines.
+    The functions, methods and classes each commit defines.
     """
 
     moved_definitions: MovedDefinitions = MovedDefinitions()
@@ -415,20 +418,12 @@ class JudgmentContext(HasCheckedExpressions):
     The reasons for review the judgments of the file being judged found so far.
     """
 
-    head_definitions: DefinitionIndex = field(default_factory=DefinitionIndex)
+    modules: BaseAndHead[CommitModules | None] = field(
+        default_factory=lambda: BaseAndHead(base=None, head=None)
+    )
     """
-    The functions, methods and classes the head commit defines.
-    """
-
-    base_modules: CommitModules | None = field(default=None)
-    """
-    The base commit's modules, which say the package each version of a file is in;
-    ``None`` leaves that to the directories holding the file.
-    """
-
-    head_modules: CommitModules | None = field(default=None)
-    """
-    The head commit's modules, as :attr:`base_modules`.
+    Each commit's modules, which say the package its version of a file is in; ``None``
+    leaves that to the directories holding the file.
     """
 
     reexports: ReexportResolution | None = None
@@ -450,16 +445,36 @@ class JudgmentContext(HasCheckedExpressions):
             return path.parent.parts
         return modules.package(path=path)
 
+    def sources_of(self, *, change: FileVersions) -> BaseAndHead[PythonSource]:
+        """
+        :param change: A Python file the pull request changes.
+        :return: Each of its versions, its relative imports starting from the package it
+            is in; an empty one where the commit has no such file.
+        """
+        return BaseAndHead(
+            base=PythonSource.from_text(
+                text=change.texts.base or "",
+                package=self.package_of(
+                    modules=self.modules.base, path=change.paths.old
+                ),
+            ),
+            head=PythonSource.from_text(
+                text=change.texts.head or "",
+                package=self.package_of(modules=self.modules.head, path=change.path),
+            ),
+        )
+
     def source_left_by(self, *, definition: MovedDefinition) -> PythonSource:
         """
         :param definition: A moved definition.
         :return: The base version of the module it left, the occurrences proven to
             refer to a renamed member renamed when it moved under a new name.
         """
-        if self.member_renamer is None or definition.old_name == definition.new_name:
+        names = definition.unqualified_names
+        if self.member_renamer is None or names.old == names.new:
             return definition.source
         renamed = self.member_renamer.renamed_file(
-            path=definition.source_path, text=definition.source_text
+            path=definition.file_paths.old, text=definition.source_text
         )
         return PythonSource.from_text(
             text=renamed.text, package=definition.source_package
@@ -556,11 +571,10 @@ class ContentComparison(FileJudgment, ABC):
 
     @abstractmethod
     def text_changes(
-        self, *, base_text: str, head_text: str, context: JudgmentContext
+        self, *, texts: BaseAndHead[str], context: JudgmentContext
     ) -> ChangeKinds | None:
         """
-        :param base_text: The file's content in the base commit.
-        :param head_text: The file's content in the head commit.
+        :param texts: The file's content in each commit.
         :param context: What the judgment may consult about the pull request.
         :return: What the change consists of, ``None`` when it needs review.
         """
@@ -568,17 +582,15 @@ class ContentComparison(FileJudgment, ABC):
     @classmethod
     def applies(cls, *, change: FileVersions) -> bool:
         return (
-            change.base_text is not None
-            and change.head_text is not None
+            change.texts.base is not None
+            and change.texts.head is not None
             and change.path.suffix in cls.suffixes
         )
 
     def changes(
         self, *, change: FileVersions, context: JudgmentContext
     ) -> ChangeKinds | None:
-        return self.text_changes(
-            base_text=change.base_text, head_text=change.head_text, context=context
-        )
+        return self.text_changes(texts=change.texts, context=context)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -598,21 +610,21 @@ class ProseComparison(ContentComparison):
         return frozenset({MechanicalChange.RENAME, MechanicalChange.FORMATTING})
 
     def text_changes(
-        self, *, base_text: str, head_text: str, context: JudgmentContext
+        self, *, texts: BaseAndHead[str], context: JudgmentContext
     ) -> ChangeKinds | None:
-        if base_text == head_text:
+        if texts.base == texts.head:
             return ChangeKind.no_change
-        renamed = context.renames.renamed_prose(text=base_text)
+        renamed = context.renames.renamed_prose(text=texts.base)
         candidates = tuple(
             dict.fromkeys(
                 (renamed, context.optional_prose_renames.renamed_prose(text=renamed))
             )
         )
-        if head_text in candidates:
+        if texts.head in candidates:
             return frozenset({MechanicalChange.RENAME})
-        if base_text.split() == head_text.split():
+        if texts.base.split() == texts.head.split():
             return frozenset({MechanicalChange.FORMATTING})
-        if head_text.split() in [candidate.split() for candidate in candidates]:
+        if texts.head.split() in [candidate.split() for candidate in candidates]:
             return frozenset({MechanicalChange.RENAME, MechanicalChange.FORMATTING})
         return None
 
@@ -623,14 +635,9 @@ class ComparedExample:
     A python code example of a docstring in both versions.
     """
 
-    base: PythonSource
+    sources: BaseAndHead[PythonSource]
     """
-    The code the base version shows.
-    """
-
-    head: PythonSource
-    """
-    The code the head version shows in its place.
+    The code the base version shows and the code the head version shows in its place.
     """
 
     lines_above: int
@@ -644,8 +651,8 @@ class ComparedExample:
         :return: Whether both import the same, renames aside. An example may show an
             import it does not read, so an unread one is no less a part of it.
         """
-        base = self.base.name_bindings(renames=renames)
-        head = self.head.name_bindings_as_written
+        base = self.sources.base.name_bindings(renames=renames)
+        head = self.sources.head.name_bindings_as_written
         return base.bound_names == head.bound_names and all(
             base.sources_of(bound_name=name) == head.sources_of(bound_name=name)
             for name in base.bound_names
@@ -658,14 +665,9 @@ class ComparedProse:
     Prose of a Python file in both versions: one docstring, or all of its comments.
     """
 
-    base_text: str
+    texts: BaseAndHead[str]
     """
-    What the base version says.
-    """
-
-    head_text: str
-    """
-    What the head version says in its place.
+    What the base version says and what the head version says in its place.
     """
 
     reason_when_reworded: UnprovenChange
@@ -685,50 +687,49 @@ class ComparedProse:
         :param statement: The statement holding the head version's in its place.
         :return: The two without their code examples when they show as many, else whole.
         """
-        head_text = statement.value.value
-        base = SplitDocstring.from_text(text=base_text)
-        head = SplitDocstring.from_text(text=head_text)
+        texts = BaseAndHead(base=base_text, head=statement.value.value)
+        docstrings = texts.apply_to_each(
+            function=lambda text: SplitDocstring.from_text(text=text)
+        )
         reason = UnprovenChange(
             line=statement.lineno, changed_part=ChangedPart.DOCSTRING
         )
-        if len(base.examples) != len(head.examples):
-            return cls(
-                base_text=base_text, head_text=head_text, reason_when_reworded=reason
-            )
+        if len(docstrings.base.examples) != len(docstrings.head.examples):
+            return cls(texts=texts, reason_when_reworded=reason)
         return cls(
-            base_text=base.prose,
-            head_text=head.prose,
+            texts=docstrings.apply_to_each(function=lambda docstring: docstring.prose),
             reason_when_reworded=reason,
             examples=tuple(
                 ComparedExample(
-                    base=base_example.source,
-                    head=head_example.source,
+                    sources=BaseAndHead(
+                        base=base_example.source, head=head_example.source
+                    ),
                     lines_above=statement.lineno - 1 + head_example.lines_above,
                 )
                 for base_example, head_example in zip(
-                    base.examples, head.examples, strict=True
+                    docstrings.base.examples, docstrings.head.examples, strict=True
                 )
             ),
         )
 
     @classmethod
     def in_versions(
-        cls, *, base: PythonSource, head: PythonSource
+        cls, *, sources: BaseAndHead[PythonSource]
     ) -> Iterator[ComparedProse]:
         """
-        :param base: A file's base version.
-        :param head: Its head version, with as many docstrings.
+        :param sources: A file's versions, holding as many docstrings as each other.
         :return: Each docstring, then the comments together.
         """
         for base_text, statement in zip(
-            base.documentation, head.documentation_statements, strict=True
+            sources.base.documentation,
+            sources.head.documentation_statements,
+            strict=True,
         ):
             yield cls.from_docstrings(base_text=base_text, statement=statement)
         yield cls(
-            base_text=base.comments,
-            head_text=head.comments,
+            texts=sources.apply_to_each(function=lambda source: source.comments),
             reason_when_reworded=UnprovenChange(
-                line=head.changed_comment_line(earlier=base),
+                line=sources.head.changed_comment_line(earlier=sources.base),
                 changed_part=ChangedPart.COMMENT,
             ),
         )
@@ -754,11 +755,12 @@ class PythonComparison(ContentComparison):
         }
 
     def text_changes(
-        self, *, base_text: str, head_text: str, context: JudgmentContext
+        self, *, texts: BaseAndHead[str], context: JudgmentContext
     ) -> ChangeKinds | None:
         return self.source_changes(
-            base=PythonSource.from_text(text=base_text),
-            head=PythonSource.from_text(text=head_text),
+            sources=texts.apply_to_each(
+                function=lambda text: PythonSource.from_text(text=text)
+            ),
             context=context,
         )
 
@@ -770,24 +772,19 @@ class PythonComparison(ContentComparison):
         against the package it is in, and leaving out the docstrings only one version
         has where a rule counts them as mechanical.
         """
-        base_path = change.previous_path or change.path
-        base = PythonSource.from_text(
-            text=change.base_text,
-            package=context.package_of(modules=context.base_modules, path=base_path),
-        )
-        head = PythonSource.from_text(
-            text=change.head_text,
-            package=context.package_of(modules=context.head_modules, path=change.path),
-        )
+        sources = context.sources_of(change=change)
         if (
-            not (base.parses and head.parses)
+            not all(source.parses for source in sources)
             or not context.allows_docstrings_added_or_removed(path=change.path)
-            or base.placed_docstrings.keys() == head.placed_docstrings.keys()
+            or sources.base.placed_docstrings.keys()
+            == sources.head.placed_docstrings.keys()
         ):
-            return self.source_changes(base=base, head=head, context=context)
+            return self.source_changes(sources=sources, context=context)
         kinds = self.source_changes(
-            base=base.without_docstrings_missing_from(other=head),
-            head=head.without_docstrings_missing_from(other=base),
+            sources=BaseAndHead(
+                base=sources.base.without_docstrings_missing_from(other=sources.head),
+                head=sources.head.without_docstrings_missing_from(other=sources.base),
+            ),
             context=context,
         )
         if kinds is None:
@@ -798,85 +795,119 @@ class PythonComparison(ContentComparison):
         }
 
     def source_changes(
-        self, *, base: PythonSource, head: PythonSource, context: JudgmentContext
+        self, *, sources: BaseAndHead[PythonSource], context: JudgmentContext
     ) -> ChangeKinds | None:
         """
-        :param base: The file's base version.
-        :param head: The file's head version.
+        :param sources: The file's versions.
         :param context: What the judgment may consult about the pull request.
         :return: What the change consists of, ``None`` when it is not provably
             mechanical, as for a version that is not valid Python.
         """
-        if not (base.parses and head.parses):
+        if not all(source.parses for source in sources):
             return None
-        skips_module_documentation = TriageRule.MODULE_DOCUMENTATION in context.rules
-        if skips_module_documentation:
-            kinds = self.compared_changes(
-                base=base.without_module_documentation,
-                head=head.without_module_documentation,
-                context=context,
+        compared = sources
+        if TriageRule.MODULE_DOCUMENTATION in context.rules:
+            compared = sources.apply_to_each(
+                function=lambda source: source.without_module_documentation
             )
-        else:
-            kinds = self.compared_changes(base=base, head=head, context=context)
+        kinds = self.compared_changes(sources=compared, context=context)
         if kinds is None:
             return None
-        kinds = set(kinds)
+        kinds |= self.module_documentation_changes(sources=sources, context=context)
+        if not kinds and sources.base.text != sources.head.text:
+            return frozenset({MechanicalChange.FORMATTING})
+        return kinds
+
+    @staticmethod
+    def module_documentation_changes(
+        *, sources: BaseAndHead[PythonSource], context: JudgmentContext
+    ) -> ChangeKinds:
+        """
+        :param sources: The file's versions.
+        :param context: What the judgment may consult about the pull request.
+        :return: That the module's documentation changed, nothing when it did not or no
+            rule in force counts it as mechanical.
+        """
         if (
-            skips_module_documentation
-            and base.module_documentation != head.module_documentation
+            TriageRule.MODULE_DOCUMENTATION not in context.rules
+            or sources.base.module_documentation == sources.head.module_documentation
         ):
-            kinds.add(MechanicalChange.MODULE_DOCUMENTATION)
-        if not kinds and base.text != head.text:
-            kinds.add(MechanicalChange.FORMATTING)
-        return frozenset(kinds)
+            return frozenset()
+        return frozenset({MechanicalChange.MODULE_DOCUMENTATION})
 
     def compared_changes(
-        self, *, base: PythonSource, head: PythonSource, context: JudgmentContext
+        self, *, sources: BaseAndHead[PythonSource], context: JudgmentContext
     ) -> ChangeKinds | None:
         """
-        :param base: The file's base version.
-        :param head: The file's head version.
+        :param sources: The file's versions.
         :param context: What the judgment may consult about the pull request.
         :return: What the change consists of, formatting of the whole file aside,
             ``None`` when it is not provably mechanical.
         """
-        code_kinds = self.code_changes(base=base, head=head, context=context)
-        if code_kinds is None:
-            return None
-        kinds = set(code_kinds)
-        imports_differ = base.import_statements != head.import_statements
-        base_bindings = base.name_bindings(
-            renames=context.renames if imports_differ else RenameMap()
+        kinds: ChangeKinds = frozenset()
+        for judge in (self.code_changes, self.import_changes, self.prose_changes):
+            found = judge(sources=sources, context=context)
+            if found is None:
+                return None
+            kinds |= found
+        return kinds
+
+    def import_changes(
+        self, *, sources: BaseAndHead[PythonSource], context: JudgmentContext
+    ) -> ChangeKinds | None:
+        """
+        :param sources: The file's versions.
+        :param context: What the judgment may consult about the pull request.
+        :return: What the change of the imports consists of, ``None`` when a name may no
+            longer be bound to the same.
+        """
+        imports_differ = (
+            sources.base.import_statements != sources.head.import_statements
         )
-        head_bindings = head.name_bindings_as_written
+        bindings = BaseAndHead(
+            base=sources.base.name_bindings(
+                renames=context.renames if imports_differ else RenameMap()
+            ),
+            head=sources.head.name_bindings_as_written,
+        )
         if imports_differ and context.reexports is not None:
-            base_bindings = context.reexports.resolved_bindings(bindings=base_bindings)
-            head_bindings = context.reexports.resolved_bindings(bindings=head_bindings)
-        head_bindings = head_bindings.without_readings_of(
-            names=self.identity_decorators_imported(
-                head=head,
-                head_bindings=head_bindings,
-                already_bound=base_bindings.bound_names,
-                context=context,
+            bindings = bindings.apply_to_each(
+                function=lambda bound: context.reexports.resolved_bindings(
+                    bindings=bound
+                )
             )
+        bindings = replace(
+            bindings,
+            head=bindings.head.without_readings_of(
+                names=self.identity_decorators_imported(
+                    head=sources.head, bindings=bindings, context=context
+                )
+            ),
         )
-        disagreeing_names = base_bindings.disagreeing_names(other=head_bindings)
+        disagreeing_names = bindings.base.disagreeing_names(other=bindings.head)
         if disagreeing_names:
             context.review_reasons.extend(
                 UnprovenImport.from_versions(
-                    bound_name=bound_name,
-                    head=head,
-                    base_bindings=base_bindings,
-                    head_bindings=head_bindings,
+                    bound_name=bound_name, head=sources.head, bindings=bindings
                 )
                 for bound_name in disagreeing_names
             )
             return None
-        if imports_differ:
-            kinds.add(MechanicalChange.IMPORTS)
-        for prose in ComparedProse.in_versions(base=base, head=head):
+        return frozenset({MechanicalChange.IMPORTS} if imports_differ else ())
+
+    def prose_changes(
+        self, *, sources: BaseAndHead[PythonSource], context: JudgmentContext
+    ) -> ChangeKinds | None:
+        """
+        :param sources: The file's versions.
+        :param context: What the judgment may consult about the pull request.
+        :return: What the change of the docstrings, their code examples and the comments
+            consists of, ``None`` when it is not provably mechanical.
+        """
+        kinds: ChangeKinds = frozenset()
+        for prose in ComparedProse.in_versions(sources=sources):
             prose_kinds = ProseComparison().text_changes(
-                base_text=prose.base_text, head_text=prose.head_text, context=context
+                texts=prose.texts, context=context
             )
             if prose_kinds is None:
                 context.review_reasons.append(prose.reason_when_reworded)
@@ -887,7 +918,7 @@ class PythonComparison(ContentComparison):
                 if example_kinds is None:
                     return None
                 kinds |= example_kinds
-        return frozenset(kinds)
+        return kinds
 
     def example_changes(
         self, *, example: ComparedExample, context: JudgmentContext
@@ -898,7 +929,7 @@ class PythonComparison(ContentComparison):
         :return: What the change of the example consists of, judged as the file's own
             code is, ``None`` when it is not provably mechanical.
         """
-        if example.base.text == example.head.text:
+        if example.sources.base.text == example.sources.head.text:
             return ChangeKind.no_change
         example_context = replace(
             context,
@@ -906,9 +937,7 @@ class PythonComparison(ContentComparison):
             rules=context.rules - {TriageRule.MODULE_DOCUMENTATION},
         )
         kinds = (
-            self.source_changes(
-                base=example.base, head=example.head, context=example_context
-            )
+            self.source_changes(sources=example.sources, context=example_context)
             if example.shows_same_imports(renames=context.renames)
             else None
         )
@@ -925,14 +954,12 @@ class PythonComparison(ContentComparison):
     def identity_decorators_imported(
         *,
         head: PythonSource,
-        head_bindings: NameBindings,
-        already_bound: frozenset[str],
+        bindings: BaseAndHead[NameBindings],
         context: JudgmentContext,
     ) -> frozenset[str]:
         """
         :param head: The file's head version.
-        :param head_bindings: The names it binds.
-        :param already_bound: The names its base version binds.
+        :param bindings: The names each of its versions binds.
         :param context: What the judgment may consult about the pull request.
         :return: The names it newly imports and reads only as whole decorators, each a
             function of the base commit returning what it decorates.
@@ -940,31 +967,30 @@ class PythonComparison(ContentComparison):
         return frozenset(
             name
             for name in head.decorator_only_names
-            & (head_bindings.bound_names - already_bound)
+            & (bindings.head.bound_names - bindings.base.bound_names)
             if all(
                 binding.source is not None
-                and context.base_definitions.is_identity(
+                and context.definitions.base.is_identity(
                     name=DottedPath.parse(text=binding.source).names[-1]
                 )
-                for binding in head_bindings.bindings
+                for binding in bindings.head.bindings
                 if binding.bound_name == name
             )
         )
 
     def code_changes(
-        self, *, base: PythonSource, head: PythonSource, context: JudgmentContext
+        self, *, sources: BaseAndHead[PythonSource], context: JudgmentContext
     ) -> ChangeKinds | None:
         """
-        :param base: The file's base version.
-        :param head: The file's head version.
+        :param sources: The file's versions.
         :param context: What the judgment may consult about the pull request.
         :return: What the change of the code, imports and docstrings aside, consists
             of, ``None`` when it is not provably mechanical.
         """
-        head_code = head.code(renames=RenameMap())
-        if base.code(renames=RenameMap()) == head_code:
+        head_code = sources.head.code(renames=RenameMap())
+        if sources.base.code(renames=RenameMap()) == head_code:
             return ChangeKind.no_change
-        if base.code(renames=context.renames) == head_code:
+        if sources.base.code(renames=context.renames) == head_code:
             return frozenset({MechanicalChange.RENAME})
         return None
 
@@ -982,15 +1008,15 @@ class EmptyPackageAddition(FileJudgment):
     @classmethod
     def applies(cls, *, change: FileVersions) -> bool:
         return (
-            change.base_text is None
-            and change.head_text is not None
+            change.texts.base is None
+            and change.texts.head is not None
             and change.path.name == PythonFileName.PACKAGE_INITIALIZER
         )
 
     def changes(
         self, *, change: FileVersions, context: JudgmentContext
     ) -> ChangeKinds | None:
-        if change.head_text.strip():
+        if change.texts.head.strip():
             return None
         return frozenset({MechanicalChange.EMPTY_PACKAGE})
 
@@ -1008,11 +1034,11 @@ class RenamedTextComparison(FileJudgment):
 
     @classmethod
     def applies(cls, *, change: FileVersions) -> bool:
-        return change.base_text is not None and change.head_text is not None
+        return change.texts.base is not None and change.texts.head is not None
 
     def changes(
         self, *, change: FileVersions, context: JudgmentContext
     ) -> ChangeKinds | None:
-        if context.renames.renamed_prose(text=change.base_text) == change.head_text:
+        if context.renames.renamed_prose(text=change.texts.base) == change.texts.head:
             return frozenset({MechanicalChange.RENAME})
         return None
