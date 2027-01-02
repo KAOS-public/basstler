@@ -12,7 +12,15 @@ from pathlib import Path
 from typing import Annotated, Any, Literal, Self
 from uuid import UUID
 
-from pydantic import AwareDatetime, ConfigDict, Field, Json, TypeAdapter
+from pydantic import (
+    AwareDatetime,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    Json,
+    StrictInt,
+    TypeAdapter,
+)
 
 from basstler.json_model import ValidatedJSONModel
 from basstler.recommender.exceptions import AnswerLogUnreadable
@@ -150,7 +158,9 @@ class AnswerLog(AnswerRecord):
     field removed or changed raises it.
     """
 
-    schema_version: Literal[1]
+    schema_version: Annotated[
+        Literal[1], BeforeValidator(TypeAdapter(StrictInt).validate_python)
+    ]
     """
     Which shape the log has.
     """

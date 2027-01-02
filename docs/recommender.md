@@ -297,7 +297,7 @@ that no longer holds is taken back by a further answer.
 | Part of an answer | What it holds |
 |---|---|
 | `answer_id` | A UUID of its own. |
-| `work` | The work it is about, by the name the day's JSON gives it. |
+| `work` | The work it is about, by the name the day's JSON gives it: `owner/repo:plan/item` or `owner/repo#12`. An item without an `id` goes by its branch, so its name may hold more `/`. |
 | `answered_at` | When you answered, with the time zone. |
 | `kind` | What you answered; see below. |
 
@@ -308,7 +308,8 @@ that no longer holds is taken back by a further answer.
 | `taken_back` | An earlier answer no longer holds. | `taken_back_id`: the `answer_id` of that answer. |
 
 When several answers put off the same work, the latest one that was not taken back decides.
-So once you take back the latest, the one before it holds again.
+So once you take back the latest, the one before it holds again. An answer of the kind
+`taken_back` cannot be taken back: to put the work off again, add a new answer.
 
 The schema is
 [`answer-log.schema.json`](https://github.com/KAOS-public/basstler/blob/main/packages/recommender/src/basstler/recommender/answer-log.schema.json),
