@@ -30,7 +30,7 @@ items:
   track: answers
   difficulty: design
   depends_on: []
-  status: in_progress
+  status: in progress
   kind: feature
   notes: One family of answers, each naming its work and moment, kept in a private log nothing is deleted
     from; undo is an answer too. put-off takes a day or the work it waits for, never a sentence to interpret.
