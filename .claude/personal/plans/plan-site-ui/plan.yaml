@@ -26,7 +26,7 @@ items:
   title: Plans and repositories are ordered by recent activity, the stalest last, with a stale
     mark
   track: display
-  status: not started
+  status: deferred
   recommended_model: sonnet
   kind: feature
   difficulty: routine
@@ -40,7 +40,7 @@ items:
   title: A refined, professional site design with easy navigation and the same progress card
     on every plan page
   track: display
-  status: not started
+  status: deferred
   recommended_model: opus
   kind: feature
   difficulty: design
@@ -55,7 +55,7 @@ items:
   title: Theme and colour options for the site and its chips, chosen on the page and set as
     site defaults
   track: display
-  status: in progress
+  status: deferred
   recommended_model: sonnet
   kind: feature
   branch: claude/plan-site-ui-themes-8hqtdk
@@ -74,7 +74,7 @@ items:
   title: 'Each item card shows what its pull request is based on: the default branch, another
     item, or another pull request'
   track: display
-  status: not started
+  status: deferred
   recommended_model: sonnet
   kind: feature
   difficulty: routine
@@ -90,7 +90,7 @@ items:
   track: lifecycle
   difficulty: routine
   depends_on: []
-  status: not started
+  status: deferred
   recommended_model: sonnet
   kind: feature
   session: https://claude.ai/code/session_018wfiv7jmDwVqQj2xLpXnwJ
@@ -105,7 +105,7 @@ items:
   track: lifecycle
   difficulty: intricate
   depends_on: []
-  status: not started
+  status: deferred
   recommended_model: sonnet
   kind: feature
   session: https://claude.ai/code/session_018wfiv7jmDwVqQj2xLpXnwJ
@@ -119,7 +119,7 @@ items:
   title: Highlight and comment on any rule or note on the site, then ask Claude or commit
     the change
   track: display
-  status: not started
+  status: deferred
   recommended_model: sonnet
   kind: feature
   difficulty: intricate
@@ -155,7 +155,7 @@ items:
   track: display
   difficulty: intricate
   depends_on: []
-  status: not started
+  status: deferred
   recommended_model: opus
   kind: feature
   session: https://claude.ai/code/session_018wfiv8Q3LnSawpSqXsYsWJ
@@ -200,18 +200,17 @@ items:
     '
 
 - id: unpublished-names-allowed
-  title: A published site names a repository that is not public only when its owner allowed it
+  title: A published site leaves out every repository that is not public
   track: lifecycle
-  difficulty: intricate
+  difficulty: routine
   depends_on: []
-  status: not started
-  kind: feature
-  notes: 'The user, 2 January 2027: which repositories may be named is configurable, and a private one
-    is not by default. This is about names only; plans of a repository that is not public stay out. Show
-    the owner the stored format first, and keep it when an older release rewrites the hub file. A site
-    that hides a name still says how many were left out. origin.unread[].repository may then be null:
-    agree it with its readers before. An existing owner allows their names in the same step. Document
-    that a public hub file still lists every name.'
+  status: in progress
+  kind: bug
+  session: https://claude.ai/code/session_018wfiv5YGrc6en3zBN6pz1L
+  notes: 'The user, 2 January 2027, replacing the list of allowed names: "just don''t put private repositories
+    there for the public plan site. It only makes sense for the local one." No card, banner row, day list
+    entry or log line names one; the day list keeps its schema. One whose visibility cannot be read is
+    counted without its name. A plan''s own text and links stay as written.'
 landed_item_count: 5
 focus:
 - tooling
