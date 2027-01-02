@@ -41,6 +41,7 @@ from basstler.plan.model import ItemStatus, ManifestKey, PlanDocument, PlanManif
 from basstler.plan.work_classification import WorkKind
 from basstler.plan_site import build_start
 from basstler.plan_site.hub import HubFileKey, PlanHub, SiteAddress
+from basstler.plan_site.site_repository import PlanSiteCommand
 from basstler.recommender.locations import RecommenderProjectLocation
 from basstler.text_file import TextFile
 
@@ -886,7 +887,7 @@ def test_a_save_names_the_command_that_starts_a_build_that_failed(
     )
 
     assert result.returncode == 0, result.stderr
-    assert build_start.BUILD_START_COMMAND in result.stdout
+    assert PlanSiteCommand.BUILD_START in result.stdout
 
 
 def test_a_save_reports_a_failed_page_lookup_as_a_failure_not_as_no_site(

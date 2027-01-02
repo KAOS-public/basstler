@@ -667,6 +667,13 @@ class IssueReference(HasRepository):
     The issue's or pull request's number in the repository.
     """
 
+    @property
+    def short_reference(self) -> str:
+        """
+        The ``owner/repo#12`` form GitHub links to the issue or pull request.
+        """
+        return f"{self.repository.full_name}#{self.number}"
+
 
 @dataclass(frozen=True, kw_only=True)
 class PullRequestReference(IssueReference):

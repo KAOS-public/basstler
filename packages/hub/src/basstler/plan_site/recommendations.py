@@ -5,32 +5,46 @@ the ranking from, and the hub's panel showing it.
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from enum import StrEnum
-
-from krrood.exceptions import DataclassException
+from pathlib import Path
+from typing import Self
 
 import pydantic
+from pydantic import Json, TypeAdapter
 
 from basstler.json_model import ValidatedJSONModel
-from basstler.playbook.session_start import StepReport
+from basstler.github.repository import Repository
+from basstler.github.repository_mentions import RepositoryMentions
+from basstler.plan.model import ItemStatus
 from basstler.plan.work_classification import HasWorkKind, WorkKind
 from basstler.plan_site.cards import (
     ItemCard,
     ResolveAction,
     ResolveLabel,
 )
-from basstler.plan_site.exceptions import CardWithoutOffer
-from basstler.plan_site.offers import (
+from basstler.plan_site.exceptions import CardWithoutOffer, RankingFileUnreadable
+from basstler.recommender.offers import (
     CommandOffer,
     ContributeOffer,
     HeldBackOffer,
     OpenPageOffer,
     WorkOffer,
+    WrittenOffer,
+)
+from basstler.recommender.day_list import (
+    AwaitingReview,
+    DayFinding,
+    DayList,
+    DayTask,
+    TaskReason,
 )
 from basstler.recommender.priority_policy import PriorityPolicy, SizeBucket
+from basstler.recommender.ranking_finding import RankingFinding
+from basstler.recommender.ranking_origin import RankingOrigin
 from basstler.recommender.work_ranker import (
     DayQueueBasis,
     QueueOfTheDay,
@@ -45,6 +59,7 @@ from basstler.recommender.work_task import (
     WaitingWork,
     WorkTask,
 )
+from basstler.text_file import TextFile
 
 # %% where a task is taken up
 
@@ -94,43 +109,6 @@ class TaskEntryPoint:
 
 
 # %% the published ranking
-
-
-class RankingFinding(ValidatedJSONModel):
-    """
-    Something the owner should fix about a task for the policy to rank it well.
-    """
-
-    message: str
-    """
-    What is wrong.
-    """
-
-    correction: str
-    """
-    How to fix it, empty when nothing is suggested.
-    """
-
-    @classmethod
-    def from_exception(cls, *, exception: DataclassException) -> RankingFinding:
-        """
-        :param exception: What the ranking found wrong with a task.
-        :return: The finding as published.
-        """
-        return cls(
-            message=exception.error_message(),
-            correction=exception.suggest_correction(),
-        )
-
-    @classmethod
-    def every_finding_of(cls, *, ranked: RankedTask) -> tuple[RankingFinding, ...]:
-        """
-        :param ranked: A task at its place in the ranking.
-        :return: What the ranking found wrong with it, as published.
-        """
-        return tuple(
-            cls.from_exception(exception=finding) for finding in ranked.findings
-        )
 
 
 class RecommendedTask(HasWorkKind, LinkedWork):
@@ -211,6 +189,17 @@ class RecommendedTask(HasWorkKind, LinkedWork):
     What the owner should fix about the task for the policy to rank it well.
     """
 
+    work: str
+    """
+    The name the work keeps while its title changes: ``owner/repo:plan/item`` or, for an
+    issue, ``owner/repo#12``.
+    """
+
+    focus_areas: tuple[str, ...]
+    """
+    The areas the work serves.
+    """
+
     contribution_url: pydantic.HttpUrl | None = None
     """
     The upstream's prefilled pull request form, for a task that opens it.
@@ -245,7 +234,56 @@ class RecommendedTask(HasWorkKind, LinkedWork):
             action_label=offer.label if offer else None,
             command=offer.command_line if offer else None,
             findings=RankingFinding.every_finding_of(ranked=ranked),
+            work=ranked.work_name,
+            focus_areas=ranked.focus_area_names,
             contribution_url=offer.url if offer else None,
+        )
+
+    def repositories_named(
+        self, *, offer: WrittenOffer, known: tuple[Repository, ...]
+    ) -> tuple[Repository, ...]:
+        """
+        :param offer: What takes the task up now.
+        :param known: The repositories named by their bare name too.
+        :return: The repository holding the work, then each other one the task's texts
+            name.
+        """
+        texts = (
+            self.title,
+            self.actionable_because,
+            self.pull_request_url,
+            offer.command,
+            offer.url,
+        )
+        mentions = RepositoryMentions(
+            text="\n".join(text for text in texts if text), known=known
+        )
+        return tuple(dict.fromkeys((self.repository, *mentions.repositories)))
+
+    def day_task(self, *, offer: WorkOffer, known: tuple[Repository, ...]) -> DayTask:
+        """
+        :param offer: What takes the task up now.
+        :param known: The repositories the task's texts name by their bare name too.
+        :return: The task on a day's list.
+        """
+        written = offer.written
+        reason = TaskReason(text=self.actionable_because, url=self.pull_request_url)
+        return DayTask(
+            work=self.work,
+            title=self.title,
+            repositories=self.repositories_named(offer=written, known=known),
+            focus_areas=self.focus_areas,
+            kind=self.kind,
+            owner_step=self.owner_step,
+            state=ItemStatus.NOT_STARTED
+            if self.starts_new_work
+            else ItemStatus.IN_PROGRESS,
+            size=self.size_bucket.name if self.size_bucket else None,
+            points=self.points if self.size_bucket else None,
+            reasons=(reason,),
+            offer=written,
+            page_url=self.page_url,
+            pull_request_url=self.pull_request_url,
         )
 
     @property
@@ -260,22 +298,6 @@ class RecommendedTask(HasWorkKind, LinkedWork):
                 label=self.action_label or self.command, command=self.command
             )
         return OpenPageOffer(page_url=self.page_url)
-
-
-class EmptyQueue(StrEnum):
-    """
-    What is said of a day's queue that holds no task.
-    """
-
-    NOTHING_NEEDS_YOU = "Nothing needs you right now."
-    """
-    The ranking holds no task at all.
-    """
-
-    NO_SLOT_FILLED = "Nothing of this day fills a slot of the daily queue."
-    """
-    Tasks are ranked, and the day takes none of them.
-    """
 
 
 class DayQueue(ValidatedJSONModel):
@@ -313,15 +335,32 @@ class DayQueue(ValidatedJSONModel):
         return sum(task.points for task in self.tasks)
 
 
-class Recommendations(ValidatedJSONModel):
+class DatedRanking(ValidatedJSONModel):
     """
-    The ranking of what to work on next across the hub's repositories, as the site
-    publishes it.
+    What a ranking of any release says: when it was made.
     """
 
     built_at: datetime
     """
     When the site build ranked the work.
+    """
+
+    @classmethod
+    def from_published_file(cls, *, content: bytes | str | None) -> Self | None:
+        """
+        :param content: What a site answered when asked for its ranking, ``None`` when it
+            gave no answer.
+        :return: What the answer says, ``None`` when it is no ranking.
+        """
+        if not TypeAdapter(Json[cls]).validator.isinstance_python(content):
+            return None
+        return cls.from_json(data=json.loads(content))
+
+
+class Recommendations(DatedRanking):
+    """
+    The ranking of what to work on next across the hub's repositories, as the site
+    publishes it.
     """
 
     tasks: tuple[RecommendedTask, ...]
@@ -360,6 +399,39 @@ class Recommendations(ValidatedJSONModel):
     What tells the owner that the default policy ranked the work and how to replace it,
     ``None`` when a policy of their own did.
     """
+
+    origin: RankingOrigin | None = None
+    """
+    For whom and from what the work was ranked, ``None`` in the file of a release that
+    did not say.
+    """
+
+    @classmethod
+    def from_published_file(cls, *, content: bytes | str | None) -> Self | None:
+        """
+        :meth:`DatedRanking.from_published_file`, ``None`` also for an older release's
+        ranking that lacks the diverse day or what was read for it.
+        """
+        ranking = super().from_published_file(content=content)
+        if ranking is None or DayQueueBasis.DIVERSE not in ranking.days_by_basis:
+            return None
+        return None if ranking.origin is None else ranking
+
+    @classmethod
+    def from_file(cls, *, path: Path) -> Recommendations:
+        """
+        :param path: A file a site build wrote its ranking to.
+        :return: The ranking.
+        :raises RankingFileUnreadable: If it holds none this release reads.
+        """
+        content = TextFile(path=path).read()
+        ranking = cls.from_published_file(content=content)
+        if ranking is not None:
+            return ranking
+        dated = DatedRanking.from_published_file(content=content)
+        raise RankingFileUnreadable(
+            path=path, built_at=None if dated is None else dated.built_at
+        )
 
     @classmethod
     def from_ranked_work(
@@ -474,40 +546,66 @@ class Recommendations(ValidatedJSONModel):
     def text_of(self, *, day: DayQueue) -> str:
         """
         :param day: One of :attr:`day_queues`.
-        :return: The day's tasks for a terminal, in the order of the policy's slots,
-            each with why it needs the owner and what takes it up, without any
-            character that does not print.
+        :return: :attr:`DayList.text` of that day.
         """
-        lines = self.opening_lines_of(day=day)
-        for position, task in enumerate(day.tasks, start=1):
-            lines += [
-                f"{position}. {task.title} ({task.repository})",
-                f"   {task.actionable_because}",
-                f"   {self.offer_of(task=task).instruction}",
-            ]
-        if self.slots_without_source:
-            lines.append(self.missing_sources_notice)
-        return "\n".join(StepReport.printable(text=line) for line in lines)
+        return self.day_list_of(day=day).text
 
-    def opening_lines_of(self, *, day: DayQueue) -> list[str]:
+    def day_list_of(self, *, day: DayQueue, next_task_count: int = 10) -> DayList:
         """
         :param day: One of :attr:`day_queues`.
-        :return: What :meth:`text_of` says before the day's tasks.
+        :param next_task_count: The most tasks listed after the day's own.
+        :return: The day on its own, for a reader without the ranking.
         """
-        lines = [
-            f"Ranked {self.built_at:%Y-%m-%d %H:%M %Z}. Tasks for the day: "
-            f"{len(day.tasks)}, {day.day_points} of "
-            f"{self.maximum_point_budget_for_the_day} points."
-        ]
-        if self.default_policy_notice:
-            lines.append(self.default_policy_notice)
-        if not day.tasks:
-            lines.append(
-                EmptyQueue.NO_SLOT_FILLED
-                if self.tasks
-                else EmptyQueue.NOTHING_NEEDS_YOU
+        following = [task for task in self.tasks if task not in day.tasks]
+        next_tasks = tuple(following[:next_task_count])
+        return DayList(
+            ranked_at=self.built_at,
+            origin=self.origin,
+            point_budget=self.maximum_point_budget_for_the_day,
+            tasks=self.day_tasks_of(tasks=day.tasks),
+            next_tasks=self.day_tasks_of(tasks=next_tasks),
+            awaiting_review=AwaitingReview(
+                count=self.awaiting_review_count, limit=self.awaiting_review_limit
+            ),
+            waiting_count=len(self.waiting),
+            findings=self.day_findings_of(listed=(*day.tasks, *next_tasks)),
+            policy_notice=self.default_policy_notice,
+        )
+
+    def day_tasks_of(
+        self, *, tasks: tuple[RecommendedTask, ...]
+    ) -> tuple[DayTask, ...]:
+        """
+        :param tasks: Some of the ranked tasks.
+        :return: Each as a day's list writes it, with what takes it up now.
+        """
+        return tuple(
+            task.day_task(
+                offer=self.offer_of(task=task), known=self.origin.ranked_repositories
             )
-        return lines
+            for task in tasks
+        )
+
+    def day_findings_of(
+        self, *, listed: tuple[RecommendedTask, ...]
+    ) -> tuple[DayFinding, ...]:
+        """
+        :param listed: The tasks a day lists.
+        :return: What is wrong with them, then with the policy.
+        """
+        found = tuple(
+            DayFinding(
+                message=finding.message, correction=finding.correction, work=task.work
+            )
+            for task in listed
+            for finding in task.findings
+        )
+        if not self.slots_without_source:
+            return found
+        return (
+            *found,
+            DayFinding(message=self.missing_sources_notice, correction="", work=None),
+        )
 
     @property
     def missing_sources_notice(self) -> str:

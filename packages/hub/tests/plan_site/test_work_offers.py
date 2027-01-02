@@ -24,7 +24,7 @@ from basstler.plan_site.cards import (
 )
 from basstler.plan_site.exceptions import CardWithoutOffer
 from basstler.plan_site.hub_page import HubPage, SiteSummary
-from basstler.plan_site.offers import (
+from basstler.recommender.offers import (
     CommandOffer,
     ContributeOffer,
     HeldBackOffer,

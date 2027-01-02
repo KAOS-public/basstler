@@ -262,6 +262,8 @@ def issue() -> RecommendedTask:
         action_label=None,
         command=None,
         findings=(),
+        work=f"{SiteRepository.PROJECT.value}#735",
+        focus_areas=(),
     )
 
 

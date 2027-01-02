@@ -1,0 +1,122 @@
+{
+  "ranked_at": "2030-03-04T07:30:00Z",
+  "origin": {
+    "account_id": 4711,
+    "basstler_version": "9.9.9",
+    "repositories": [
+      {
+        "repository": "acme/widgets",
+        "visibility": "public",
+        "plan_ids": ["faster-widgets"]
+      },
+      {"repository": "acme/parts", "visibility": "private", "plan_ids": []}
+    ],
+    "unread": [
+      {
+        "repository": "acme/tools",
+        "plan_id": null,
+        "reason": "its issues: GitHub's rate limit is reached"
+      }
+    ]
+  },
+  "point_budget": 8,
+  "tasks": [
+    {
+      "kind": "bug",
+      "work": "acme/widgets:faster-widgets/cache-lookup",
+      "title": "Look widgets up once, with the cache of acme/parts",
+      "repositories": ["acme/widgets", "acme/parts"],
+      "focus_areas": ["speed"],
+      "owner_step": "merge it",
+      "state": "in progress",
+      "size": "M",
+      "points": 2,
+      "reasons": [
+        {
+          "text": "pull request #41 needs you to merge it",
+          "url": "https://github.com/acme/widgets/pull/41"
+        }
+      ],
+      "offer": {
+        "label": "Resolve",
+        "command": "/plan-item-resolve faster-widgets cache-lookup",
+        "url": null,
+        "held_back_because": []
+      },
+      "page_url": "https://acme.example/plans/acme/widgets/faster-widgets/#cache-lookup",
+      "pull_request_url": "https://github.com/acme/widgets/pull/41"
+    },
+    {
+      "kind": "feature",
+      "work": "acme/widgets:faster-widgets/sort-widgets",
+      "title": "Sort widgets by weight",
+      "repositories": ["acme/widgets"],
+      "focus_areas": ["speed"],
+      "owner_step": "start it",
+      "state": "not started",
+      "size": "S",
+      "points": 1,
+      "reasons": [
+        {
+          "text": "not started, and everything it depends on is ready to build on",
+          "url": null
+        }
+      ],
+      "offer": {
+        "label": "Finish or park one first",
+        "command": null,
+        "url": null,
+        "held_back_because": [
+          "4 pull requests wait for review, more than the 3 your policy allows while new work starts"
+        ]
+      },
+      "page_url": "https://acme.example/plans/acme/widgets/faster-widgets/#sort-widgets",
+      "pull_request_url": null
+    }
+  ],
+  "next_tasks": [
+    {
+      "kind": "bug",
+      "work": "acme/parts#12",
+      "title": "A part without a name is lost",
+      "repositories": ["acme/parts"],
+      "focus_areas": [],
+      "owner_step": "take the issue",
+      "state": "not started",
+      "size": null,
+      "points": null,
+      "reasons": [
+        {
+          "text": "issue #12, opened by robin-example, is assigned to nobody",
+          "url": null
+        }
+      ],
+      "offer": {
+        "label": "Open",
+        "command": null,
+        "url": "https://github.com/acme/parts/issues/12",
+        "held_back_because": []
+      },
+      "page_url": "https://github.com/acme/parts/issues/12",
+      "pull_request_url": null
+    }
+  ],
+  "awaiting_review": {"count": 4, "limit": 3},
+  "waiting_count": 6,
+  "findings": [
+    {
+      "message": "item sort-widgets names no kind",
+      "correction": "set kind to one of bug, maintenance, feature",
+      "work": "acme/widgets:faster-widgets/sort-widgets"
+    },
+    {
+      "message": "The policy gives slots to task sources the ranking does not have yet: reading.",
+      "correction": "",
+      "work": null
+    }
+  ],
+  "policy_notice": "The default policy ranked this; save your own to replace it.",
+  "schema_version": 1,
+  "day": "2030-03-04",
+  "listed_points": 3
+}

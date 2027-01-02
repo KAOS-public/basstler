@@ -19,6 +19,7 @@ from basstler.git_subcommand import GitSubcommand, RemoteAction
 from basstler.github.repository import (
     NewTokenPage,
     GitHubAddress,
+    IssueReference,
     MalformedRepositoryError,
     PullRequestReference,
     Repository,
@@ -205,6 +206,15 @@ def test_a_workflow_run_url_is_the_run_s_page_under_the_repository_s_actions():
     A workflow run url is the run s page under the repository s actions.
     """
     assert REPOSITORY.workflow_run_url(run=7) == f"{REPOSITORY.url}/actions/runs/7"
+
+
+def test_an_issue_is_referred_to_by_its_repository_and_number():
+    """
+    In the form GitHub links.
+    """
+    issue = IssueReference(repository=Repository(owner="acme", name="parts"), number=12)
+
+    assert issue.short_reference == "acme/parts#12"
 
 
 def test_the_settings_url_is_the_settings_page_under_the_repository():

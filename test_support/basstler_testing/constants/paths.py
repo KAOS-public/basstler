@@ -469,6 +469,12 @@ class DatasetLocation(PathEnumeration):
     A repository's REST response for a fork.
     """
 
+    DAY_LIST_VERSION_1 = DIRECTORY / "day-list" / "version-1.json"
+    """
+    A made-up day as the first release writing it as JSON wrote it, every field filled.
+    Never edit what it holds; a field added later may be added to it.
+    """
+
     REPOSITORY_NOT_FORK = DIRECTORY / "repository-not-fork.json"
     """
     A repository's REST response for a public repository that is not a fork.

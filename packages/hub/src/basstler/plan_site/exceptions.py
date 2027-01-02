@@ -5,6 +5,7 @@ The errors publishing and building the plan site raise.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
 from enum import StrEnum
 from pathlib import Path, PurePath
 from typing import TYPE_CHECKING, Any
@@ -395,11 +396,19 @@ class RankingUnreadable(DataclassException, LookupError):
                 "address starting with http:// or https://, so there is no ranking of "
                 "what to work on next"
             )
+        return self.shown(
+            text=f"{self.site_url} gives no ranking of what to work on next: "
+            f"{self.site_answer}"
+        )
+
+    @staticmethod
+    def shown(*, text: str) -> str:
+        """
+        :param text: What is said of a site.
+        :return: It without a credential and without what steers a terminal.
+        """
         return CredentialRedaction.from_environment().redacted(
-            text=StepReport.printable(
-                text=f"{self.site_url} gives no ranking of what to work on next: "
-                f"{self.site_answer}"
-            )
+            text=StepReport.printable(text=text)
         )
 
     @property
@@ -432,6 +441,74 @@ class RankingUnreadable(DataclassException, LookupError):
         return (
             "open the address in a browser: it must show the plan site without a login. "
             "If it does, build the site again with the current release of basstler"
+        )
+
+
+@dataclass(kw_only=True)
+class RankingFileUnreadable(DataclassException, ValueError):
+    """
+    Raised when a file named as a ranking of what to work on next holds none.
+    """
+
+    path: Path
+    """
+    The file.
+    """
+
+    built_at: datetime | None = None
+    """
+    When an older release of basstler made the ranking it holds, ``None`` when it holds
+    none of any release.
+    """
+
+    def error_message(self) -> str:
+        if self.built_at is not None:
+            return (
+                f"an older release of basstler made the ranking of {self.built_at:%Y-%m-%d} "
+                f"in {self.path.as_posix()}, which does not say all this release reads"
+            )
+        return f"{self.path.as_posix()} holds no ranking this release of basstler reads"
+
+    def suggest_correction(self) -> str:
+        return (
+            "name the recommendations.json a site build of the current release wrote, or "
+            "leave the option out to read the published one"
+        )
+
+
+@dataclass(kw_only=True)
+class RankingOutdated(RankingUnreadable):
+    """
+    Raised when an older release of basstler made the site's ranking, which lacks what
+    this release reads.
+    """
+
+    built_at: datetime
+    """
+    When the ranking was made.
+    """
+
+    build_command: str
+    """
+    The command that starts the site's build.
+    """
+
+    def error_message(self) -> str:
+        """
+        :meth:`RankingUnreadable.error_message`, naming the older release as the cause.
+        """
+        return self.shown(
+            text=f"an older release of basstler made the ranking of {self.built_at:%Y-%m-%d} "
+            f"at {self.site_url}, which does not say all this release reads"
+        )
+
+    def suggest_correction(self) -> str:
+        """
+        :meth:`RankingUnreadable.suggest_correction`, which is always a new build.
+        """
+        return (
+            "build the site again, which uses the current release: run "
+            f"`{self.build_command}` in a checkout of {self.registry}"
         )
 
 

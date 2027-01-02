@@ -208,7 +208,8 @@ def test_build_reports_a_plan_whose_manifest_fails_validation(
     repository = site.build(output=tmp_path)
     assert repository.skipped_plans == [
         SkippedPage(
-            site_path=f"{NOTES_REPOSITORY}/{SitePlan.BROKEN}",
+            repository=NOTES_REPOSITORY,
+            plan_id=SitePlan.BROKEN,
             reason=PlanValidationError(problems=problems).error_message(),
         )
     ]
@@ -644,7 +645,10 @@ def test_the_site_reports_every_plan_and_repository_it_left_out(
     readable, unreadable = summary.repositories
     assert summary.skipped_pages == [
         *readable.skipped_plans,
-        SkippedPage(site_path=unreadable.name, reason=unreadable.left_out_reason),
+        SkippedPage(
+            repository=SiteRepository.MISSING.value,
+            reason=unreadable.left_out_reason,
+        ),
     ]
 
 

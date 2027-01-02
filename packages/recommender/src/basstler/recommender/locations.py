@@ -27,6 +27,14 @@ class RecommenderPackageLocation(PackageFile):
     :attr:`RecommenderProjectLocation.PRIORITY_POLICY`.
     """
 
+    DAY_LIST_SCHEMA = INSTALLED_PACKAGE.shipped(
+        path=Path("recommender") / "day-list.schema.json"
+    )
+    """
+    The JSON schema of :class:`~basstler.recommender.day_list.DayList`, for programs
+    that read it: what :meth:`~basstler.recommender.day_list.DayList.json_schema` gives.
+    """
+
 
 class RecommenderProjectLocation(ProjectFile):
     """
