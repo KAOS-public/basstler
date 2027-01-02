@@ -33,11 +33,10 @@ from basstler.github.repository_details import RepositoryDetailsRead
 from basstler.github.workflow_run import WorkflowDispatch
 from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.locations import ClaudeCodeVariable, WorkflowLocation
-from basstler.plan_site.environment import SiteBasstlerVariable
 from basstler.maintenance.landed_closing import ClosedAsLanded
 from basstler.maintenance.landed_closing_follow_up import LandedClosingFollowUp
 from basstler.git.personal_notes import PersonalNotesLocation
-from basstler.plan_site.site_repository import SiteRepository
+from basstler.plan_site.site_repository import PlanSiteCommand, SiteRepository
 from basstler.plan_site.workflows import PlanSiteSecret
 from basstler.shared_read import SharedRead
 from basstler.standard_streams import StandardStreamHandler
@@ -71,11 +70,6 @@ NO_SITE_REPOSITORY = (
 What is said where the notes record no site repository.
 """
 
-BUILD_START_COMMAND = f'"${{{SiteBasstlerVariable.PYTHON}}}" -m {__spec__.name}'
-"""
-The command line that starts the build again, once this session can.
-"""
-
 
 @dataclass(frozen=True, kw_only=True)
 class SiteAccess:
@@ -88,7 +82,7 @@ class SiteAccess:
     The repository whose build a plan save starts.
     """
 
-    retry_command: str = BUILD_START_COMMAND
+    retry_command: str = PlanSiteCommand.BUILD_START
     """
     The command that does what failed, once this session reaches :attr:`site`.
     """
@@ -262,7 +256,7 @@ class PlanSiteRebuild(LandedClosingFollowUp):
         if read.failure is not None:
             return (
                 "Could not start the plan site build: the personal notes, which record "
-                f"the site, could not be read. Run {BUILD_START_COMMAND} once they can."
+                f"the site, could not be read. Run {PlanSiteCommand.BUILD_START} once they can."
             )
         return None if read.site is None else start_build_in(site=read.site)
 
