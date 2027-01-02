@@ -530,3 +530,28 @@ class LocalSitePortTaken(DataclassException):
             f":{self.port}` names it, and on Windows `netstat -ano | findstr "
             f":{self.port}` its process id."
         )
+
+
+# %% ranking the work
+
+
+@dataclass(kw_only=True)
+class CardWithoutOffer(DataclassException, LookupError):
+    """
+    Raised when a plan item is ranked as work to take up and its card offers nothing
+    that does.
+    """
+
+    card_url: str
+    """
+    The address of the item's card.
+    """
+
+    def error_message(self) -> str:
+        return f"{self.card_url} is ranked as work to take up, and its card offers none"
+
+    def suggest_correction(self) -> str:
+        return (
+            "compare the item's status and pull request with what its card shows: the "
+            "ranking and the plan's page read them differently"
+        )
