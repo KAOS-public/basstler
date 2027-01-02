@@ -5,8 +5,7 @@ Pull request #824 (draft), plan item `plan-site-ui/unpublished-names-allowed`.
 
 **Done**
 - Code, tests and docs at 73154b246; pushed; draft opened, patch release (no label).
-- Ruff, types and code rules pass at that commit.
+- At that commit: ruff, types, code rules, every affected suite, Tests (53339268458) and Windows tests (53339265840) pass.
 
 **Next**
-- Read the runs at 73154b246: Tests 53339268458, Windows 53339265840.
 - The orchestrating session has it judged and merges it. `claude/put-off-answers` uses `PublicationScope.exclusion_of`, which this replaces by `select`.
