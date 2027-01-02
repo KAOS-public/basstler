@@ -13,7 +13,6 @@ from urllib.parse import urlsplit
 import pytest
 
 from basstler.github.repository import GitHubAddress
-from basstler.plan_site.hub import SiteAddress
 from basstler.plan_site.phone_widget import (
     PhoneWidgetComposer,
     TextLimit,
@@ -28,73 +27,14 @@ from basstler.plan_site.recommendations import (
 )
 from basstler.recommender.work_ranker import DayQueueBasis
 from basstler.recommender.work_task import (
-    IssueTask,
     OwnerStep,
     WaitingReason,
     WaitingWork,
 )
 
-from basstler_testing.constants.site import SiteRepository, SiteSampleText
+from basstler_testing.constants.site import SiteSampleText
 
 # %% the ranking
-
-
-@pytest.fixture
-def composer() -> PhoneWidgetComposer:
-    """
-    Composes the file of the site under test.
-    """
-    return PhoneWidgetComposer(
-        address=SiteAddress(site_url=SiteSampleText.SITE_URL.value)
-    )
-
-
-@pytest.fixture
-def issue() -> RecommendedTask:
-    """
-    A task with neither a page on the site nor a command.
-    """
-    return RecommendedTask(
-        repository=SiteRepository.PROJECT.value,
-        title="An issue",
-        page_url=SiteRepository.PROJECT.value.issue_url(number=735),
-        rank=1,
-        task_source_name=IssueTask.source_name,
-        kind=None,
-        actionable_because="issue #735, opened by someone, is assigned to nobody",
-        owner_step=OwnerStep.TAKE_ISSUE,
-        starts_new_work=True,
-        was_reviewed=False,
-        leverage=0,
-        freed_item_count=0,
-        size_bucket=None,
-        points=0,
-        pull_request_url=None,
-        action_label=None,
-        command=None,
-        findings=(),
-    )
-
-
-@pytest.fixture
-def plan_item(composer: PhoneWidgetComposer, issue: RecommendedTask) -> RecommendedTask:
-    """
-    A task whose plan item has a card on the site, and whose pull request is ready to
-    merge.
-    """
-    return dataclasses.replace(
-        issue,
-        title="A plan item",
-        page_url=composer.address.item_url(
-            repository=SiteRepository.NOTES.value,
-            plan_identifier="a-plan",
-            item_identifier="an-item",
-        ),
-        actionable_because="pull request #491 needs you to merge it",
-        owner_step=OwnerStep.MERGE,
-        action_label="Resume",
-        command="/plan-item-resolve a-plan an-item",
-    )
 
 
 def ranking(*tasks: RecommendedTask) -> Recommendations:

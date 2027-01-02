@@ -30,8 +30,6 @@ from basstler.plan_site.recommendations import (
     RankingAddressParameter,
     RankingPanel,
     EmptyQueue,
-    OverLimitAdvice,
-    TakeUpWay,
     RankingPanelAttribute,
     RankingStorageKey,
 )
@@ -704,18 +702,6 @@ class HubPageVocabulary(LiveStateVocabulary):
     empty_queue: type[EmptyQueue] = field(default=EmptyQueue, init=False)
     """
     What is said of a day, or a ranking, without a task.
-    """
-
-    over_limit_advice: type[OverLimitAdvice] = field(
-        default=OverLimitAdvice, init=False
-    )
-    """
-    What is said of new work while too many pull requests wait for review.
-    """
-
-    take_up_way: type[TakeUpWay] = field(default=TakeUpWay, init=False)
-    """
-    The ways the owner can take a ranked task up.
     """
 
     hub_tab: type[HubTab] = field(default=HubTab, init=False)
