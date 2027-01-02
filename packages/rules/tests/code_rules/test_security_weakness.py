@@ -9,11 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from basstler.code_rules.checker import (
-    CheckerSuite,
-    LinesChangedSince,
-    StagedLines,
-)
+from basstler.code_rules.changed_lines import LinesChangedSince, StagedLines
+from basstler.code_rules.checker import CheckerSuite
 from basstler.code_rules.ruff_rules import RuffRule, RuffRuleChecker
 from basstler.code_rules.rules.security import SecurityRules
 from basstler.code_rules.security_weakness import SecurityRuleLeftOut

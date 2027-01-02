@@ -43,7 +43,7 @@ from basstler.git_subcommand import (
 )
 from basstler.locations import RepositoryStateLocation
 from basstler.network_timeout import NETWORK_TIMEOUT
-from basstler.text_file import TextFile
+from basstler.text_file import UTF_8, TextFile
 
 import basstler_testing.interrupted_process
 import basstler_testing.leaving_process
@@ -187,6 +187,23 @@ def test_object_texts_read_as_each_file_alone_would(tmp_path: Path) -> None:
     assert git.object_texts(names=names) == {
         name: git.run(GitSubcommand.SHOW, name) for name in names
     }
+
+
+def test_an_object_that_is_no_utf_8_is_read_as_git_show_prints_it(
+    tmp_path: Path,
+) -> None:
+    """
+    Its other bytes are kept as surrogates.
+    """
+    git, _ = committed_repository(tmp_path, {"notes.txt": "notes"})
+    latin_text = "r\u00e9sum\u00e9".encode("latin-1")
+    (tmp_path / "latin.txt").write_bytes(latin_text)
+    git.run(GitSubcommand.ADD, "latin.txt")
+
+    [text] = git.object_texts(names=(":latin.txt",)).values()
+
+    assert text == git.run(GitSubcommand.SHOW, ":latin.txt")
+    assert text.encode(UTF_8, errors="surrogateescape") == latin_text
 
 
 def test_a_missing_object_fails_the_read(tmp_path: Path) -> None:
