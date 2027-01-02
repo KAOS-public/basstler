@@ -1,0 +1,163 @@
+schema_version: 1
+id: todays-list
+title: 'Today''s list: one day of work, filled by rules a policy names, answered by commands'
+description: 'basstler recommender next becomes the one list of the day: other programs can read it, a
+  person answers it by command, and rules the policy names fill it. Without new settings every list stays
+  as it is.'
+default_repository: KAOS-public/basstler
+waves:
+- id: list
+  name: 'Wave 1: A list others can read and a person can answer'
+- id: week
+  name: 'Wave 2: Rules over the day and the week'
+tracks:
+- id: output
+  name: The list and its output
+  wave: list
+- id: answers
+  name: Answers
+  wave: list
+- id: rules
+  name: Rules of the day and the week
+  wave: week
+items:
+- id: offer-once
+  size: L
+  title: Describe once what a task offers, and its kind
+  branch: null
+  pull_request_number: null
+  track: output
+  difficulty: routine
+  depends_on: []
+  status: not started
+  kind: maintenance
+  notes: 'Issues #765 and #766. The plan card and the recommended task work out their button apart. One
+    family of classes says what is offered (start, resolve, contribute, open) and one template renders
+    it. HasWorkKind beside WorkKind declares kind for the item, its bootstrap record and the recommended
+    task; the kind a day is spent on stays out. Pages render the same text as before. After #731, which
+    changes recommendations.py.'
+- id: day-list-output
+  size: L
+  title: Print today's list for other programs with next --json
+  branch: null
+  pull_request_number: null
+  track: output
+  difficulty: design
+  depends_on:
+  - offer-once
+  status: not started
+  kind: feature
+  notes: 'DayList in basstler.recommender is the one shape of a day: basstler recommender next prints
+    it as text or as JSON, from the published site or a ranking file. Fields: schema_version, day, ranked_at,
+    points, tasks, next_tasks, counts, findings; a task carries its work name, reasons and offer. Adding
+    a field keeps the version; removing or changing one raises it and is a major release. The JSON schema
+    is shipped and tested against the model. BasstlerHub reads this, never recommendations.json.'
+- id: put-off-answers
+  size: L
+  title: Put a task off by command, and take it back
+  branch: null
+  pull_request_number: null
+  track: answers
+  difficulty: design
+  depends_on:
+  - day-list-output
+  status: not started
+  kind: feature
+  notes: One family of answers, each naming its work and moment, kept in a private log nothing is deleted
+    from; undo is an answer too. put-off takes a day or the work it waits for, never a sentence to interpret.
+    The list leaves the work out and says so. basstler owns the shape and the effect; BasstlerHub keeps
+    the same records and hands them in. A published build never reads answers. The file lies in the person's
+    own configuration folder, or in a folder given by option; a public repository is refused.
+- id: done-and-wrong-answers
+  size: L
+  title: Say that a task is done, not yours or described wrongly
+  branch: null
+  pull_request_number: null
+  track: answers
+  difficulty: routine
+  depends_on:
+  - put-off-answers
+  status: not started
+  kind: feature
+  notes: 'Three more answers: done, only for work no plan or pull request shows as finished, with one
+    sentence or a link; not mine, which leaves the work out for good until undone; and a correction of
+    area, kind, size or deadline for this person alone. An area or size the policy lacks is refused. None
+    changes plan.yaml: closing an item for everybody is work-recommender/item-end-states.'
+- id: day-kept-in-place
+  size: L
+  title: Keep the other tasks of the day in place after an answer
+  branch: null
+  pull_request_number: null
+  track: answers
+  difficulty: intricate
+  depends_on:
+  - put-off-answers
+  status: not started
+  kind: feature
+  notes: next takes the list shown before. Tasks still possible keep their place, and the freed place
+    goes to the next task by the same rules. Undo gives the earlier day back. Where nothing fits, the
+    list says why. Lets a page answer within seconds without reading GitHub again.
+- id: day-rules
+  size: L
+  title: Fill the day by the rules a policy names
+  branch: null
+  pull_request_number: null
+  track: rules
+  difficulty: design
+  depends_on:
+  - day-list-output
+  status: not started
+  kind: feature
+  notes: 'A DayRule names the tasks it would take next and why; the policy orders the rules in an optional
+    section. Without the section the slots fill the day as now, and every output stays the same. First
+    rules: work that only needs merging, and the area furthest below its share today, with a most number
+    of tasks. Later items add a rule each and change no other. Releases without the section refuse a policy
+    that has it: the release note says to update the site first.'
+- id: week-finished-work
+  size: L
+  title: Show what this week already finished, by focus area
+  branch: null
+  pull_request_number: null
+  track: rules
+  difficulty: intricate
+  depends_on:
+  - day-list-output
+  status: not started
+  kind: feature
+  notes: Merged pull requests since Monday with the area and size of their item. Landed items are dropped
+    from the plan on save, so the notes branch history of the week says what they were. A merge no item
+    names counts for no area and is named. Answers saying done count too. Shown by next and in the list.
+    progress-meters builds its meters on this. Needs the reads of merged pull requests and of files at
+    many commits from the git and GitHub packages.
+- id: week-shares
+  size: L
+  title: Hold each focus area to its share of the week
+  branch: null
+  pull_request_number: null
+  track: rules
+  difficulty: intricate
+  depends_on:
+  - day-rules
+  - week-finished-work
+  status: not started
+  kind: feature
+  notes: 'Rules over the week, not one day: the area furthest behind its least share, no area beyond its
+    most share, and an area left alone longer than the policy allows. weekly_targets gains most_point_share_of_the_week
+    beside the least share. A share that cannot be met says why: no ready work, no room, other work first.
+    Proven by weeks played through on sample data in which no area with ready work starves.'
+- id: rest-passed-over
+  size: M
+  title: Let a task rest that was passed over for three days
+  branch: null
+  pull_request_number: null
+  track: rules
+  difficulty: routine
+  depends_on:
+  - day-kept-in-place
+  - day-rules
+  status: not started
+  kind: feature
+  notes: Work shown on three working days without an answer or a change rests for a week and another task
+    takes its place; its reason says so when it is back. Dated work never rests. The days shown are kept
+    in the private log of answers. The numbers are in the policy, and the rule is off until the policy
+    names it.
