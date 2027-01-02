@@ -1076,12 +1076,14 @@ class SiteBuildArguments:
             return None
         return ResponseStore.from_file(file=self.response_store)
 
-    def keep(self, *, response_store: ResponseStore) -> None:
+    def keep(self, *, response_store: ResponseStore | None) -> None:
         """
-        Write GitHub's answers for the next build.
+        Write GitHub's answers for the next build, when a file is to keep them.
 
         :param response_store: The answers this build read.
         """
+        if response_store is None:
+            return
         response_store.write_to(file=self.response_store)
         logger.info(
             f"{len(response_store.unchanged_reads)} GitHub reads were answered as "
@@ -1089,18 +1091,18 @@ class SiteBuildArguments:
         )
 
     def site_over(
-        self, *, hub: PlanHub, site_url: str, client: GitHubRestClient
+        self, *, hub: PlanHub, site_url: str, response_store: ResponseStore | None
     ) -> HubSite:
         """
         :param hub: The registry's hub file.
         :param site_url: The site's address.
-        :param client: What reads GitHub.
+        :param response_store: GitHub's answers the build before kept.
         :return: The site to publish, of public repositories only.
         """
         return HubSite(
             address=SiteAddress(site_url=site_url),
             pull_request_source=GitHubPullRequestSource(
-                client=client,
+                client=GitHubRestClient(response_store=response_store),
                 reads_mergeable_states=True,
                 reads_changed_line_counts=True,
                 reads_review_threads=True,
@@ -1131,15 +1133,11 @@ def main() -> int:
         logger.error("The hub file names no site_url; pass --site-url.")
         return 1
     response_store = arguments.read_response_store()
-    site = arguments.site_over(
-        hub=hub,
-        site_url=site_url,
-        client=GitHubRestClient(response_store=response_store),
-    )
-    summary = site.build(output=arguments.output)
+    summary = arguments.site_over(
+        hub=hub, site_url=site_url, response_store=response_store
+    ).build(output=arguments.output)
     logger.info(f"published {summary.progress_label} to {arguments.output}")
-    if response_store is not None:
-        arguments.keep(response_store=response_store)
+    arguments.keep(response_store=response_store)
     return 0
 
 
