@@ -10,8 +10,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from enum import StrEnum
-
-from krrood.exceptions import DataclassException
+from pathlib import Path
 
 import pydantic
 from pydantic import Json, TypeAdapter
@@ -24,8 +23,8 @@ from basstler.plan_site.cards import (
     ResolveAction,
     ResolveLabel,
 )
-from basstler.plan_site.exceptions import CardWithoutOffer
-from basstler.plan_site.offers import (
+from basstler.plan_site.exceptions import CardWithoutOffer, RankingFileUnreadable
+from basstler.recommender.offers import (
     CommandOffer,
     ContributeOffer,
     HeldBackOffer,
@@ -33,6 +32,7 @@ from basstler.plan_site.offers import (
     WorkOffer,
 )
 from basstler.recommender.priority_policy import PriorityPolicy, SizeBucket
+from basstler.recommender.ranking_finding import RankingFinding
 from basstler.recommender.ranking_origin import RankingOrigin
 from basstler.recommender.work_ranker import (
     DayQueueBasis,
@@ -48,6 +48,7 @@ from basstler.recommender.work_task import (
     WaitingWork,
     WorkTask,
 )
+from basstler.text_file import TextFile
 
 # %% where a task is taken up
 
@@ -97,43 +98,6 @@ class TaskEntryPoint:
 
 
 # %% the published ranking
-
-
-class RankingFinding(ValidatedJSONModel):
-    """
-    Something the owner should fix about a task for the policy to rank it well.
-    """
-
-    message: str
-    """
-    What is wrong.
-    """
-
-    correction: str
-    """
-    How to fix it, empty when nothing is suggested.
-    """
-
-    @classmethod
-    def from_exception(cls, *, exception: DataclassException) -> RankingFinding:
-        """
-        :param exception: What the ranking found wrong with a task.
-        :return: The finding as published.
-        """
-        return cls(
-            message=exception.error_message(),
-            correction=exception.suggest_correction(),
-        )
-
-    @classmethod
-    def every_finding_of(cls, *, ranked: RankedTask) -> tuple[RankingFinding, ...]:
-        """
-        :param ranked: A task at its place in the ranking.
-        :return: What the ranking found wrong with it, as published.
-        """
-        return tuple(
-            cls.from_exception(exception=finding) for finding in ranked.findings
-        )
 
 
 class RecommendedTask(HasWorkKind, LinkedWork):
@@ -214,6 +178,17 @@ class RecommendedTask(HasWorkKind, LinkedWork):
     What the owner should fix about the task for the policy to rank it well.
     """
 
+    work: str
+    """
+    The name the work keeps while its title changes: ``owner/repo:plan/item`` or, for an
+    issue, ``owner/repo#12``.
+    """
+
+    focus_areas: tuple[str, ...]
+    """
+    The areas the work serves.
+    """
+
     contribution_url: pydantic.HttpUrl | None = None
     """
     The upstream's prefilled pull request form, for a task that opens it.
@@ -248,6 +223,8 @@ class RecommendedTask(HasWorkKind, LinkedWork):
             action_label=offer.label if offer else None,
             command=offer.command_line if offer else None,
             findings=RankingFinding.every_finding_of(ranked=ranked),
+            work=ranked.work_name,
+            focus_areas=ranked.focus_area_names,
             contribution_url=offer.url if offer else None,
         )
 
@@ -371,7 +348,9 @@ class Recommendations(ValidatedJSONModel):
     """
 
     @classmethod
-    def from_published_file(cls, *, content: bytes | None) -> Recommendations | None:
+    def from_published_file(
+        cls, *, content: bytes | str | None
+    ) -> Recommendations | None:
         """
         :param content: What a site answered when asked for its ranking, ``None`` when it
             gave no answer.
@@ -384,6 +363,18 @@ class Recommendations(ValidatedJSONModel):
         if DayQueueBasis.DIVERSE not in ranking.days_by_basis:
             return None
         return None if ranking.origin is None else ranking
+
+    @classmethod
+    def from_file(cls, *, path: Path) -> Recommendations:
+        """
+        :param path: A file a site build wrote its ranking to.
+        :return: The ranking.
+        :raises RankingFileUnreadable: If it holds none this release reads.
+        """
+        ranking = cls.from_published_file(content=TextFile(path=path).read())
+        if ranking is None:
+            raise RankingFileUnreadable(path=path)
+        return ranking
 
     @classmethod
     def from_ranked_work(

@@ -405,6 +405,27 @@ class RankingUnreadable(DataclassException, LookupError):
 
 
 @dataclass(kw_only=True)
+class RankingFileUnreadable(DataclassException, ValueError):
+    """
+    Raised when a file named as a ranking of what to work on next holds none.
+    """
+
+    path: Path
+    """
+    The file.
+    """
+
+    def error_message(self) -> str:
+        return f"{self.path.as_posix()} holds no ranking this release of basstler reads"
+
+    def suggest_correction(self) -> str:
+        return (
+            "name the recommendations.json a site build of the current release wrote, or "
+            "leave the option out to read the published one"
+        )
+
+
+@dataclass(kw_only=True)
 class PlansCheckoutFailedError(DataclassException):
     """
     Raised when a fetched notes branch's plans cannot be written out, so publishing the

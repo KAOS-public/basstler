@@ -21,6 +21,7 @@ from basstler.github.issue import AuthoredIssue
 from basstler.github.pull_request_state import PullRequestRecord
 from basstler.github.repository import (
     HasRepository,
+    IssueReference,
     PullRequestReference,
     Repository,
 )
@@ -31,6 +32,7 @@ from basstler.github.stack_configuration import (
 from basstler.github.states import CombinedCheckState
 from basstler.github.wire_form import RepositoryFullName
 from basstler.json_model import ValidatedJSONModel
+from basstler.plan.dependencies import ItemReference
 from basstler.plan.exceptions import UnknownManifestValue
 from basstler.plan.model import ManifestKey
 from basstler.plan.structure import Item, Plan
@@ -420,6 +422,14 @@ class WorkTask(HasRepository, HyphenatedClassName, ABC):
         """
         return cls.hyphenated_class_name(suffix="Task")
 
+    @property
+    @abstractmethod
+    def work_name(self) -> str:
+        """
+        The name the work keeps while its title changes, which says where it is kept:
+        ``owner/repo:plan/item`` or, for an issue, ``owner/repo#12``.
+        """
+
     @classproperty
     @abstractmethod
     def starts_new_work(cls) -> bool:
@@ -528,6 +538,14 @@ class PlanItemTask(WorkTask, ABC):
     """
     The item to work on.
     """
+
+    @property
+    def work_name(self) -> str:
+        return ItemReference(
+            item_identifier=self.item.identifier,
+            plan_id=self.plan.id,
+            notes_repository=self.repository,
+        ).text
 
     @property
     def title(self) -> str:
@@ -706,6 +724,12 @@ class IssueTask(WorkTask):
     @classproperty
     def starts_new_work(cls) -> bool:
         return True
+
+    @property
+    def work_name(self) -> str:
+        return IssueReference(
+            repository=self.repository, number=self.issue.number
+        ).short_reference
 
     @property
     def title(self) -> str:

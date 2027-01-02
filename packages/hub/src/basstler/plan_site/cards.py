@@ -17,7 +17,7 @@ from basstler.plan.difficulty import HasDifficulty
 from basstler.plan.contribution import PlanItemKickoffSkill, PlanItemResolveSkill
 from basstler.plan.model import SetAside
 from basstler.playbook.skill import SessionSkill, SkillInvocation
-from basstler.plan_site.offers import ContributeOffer, OfferLabel, RunnableOffer
+from basstler.recommender.offers import ContributeOffer, OfferLabel, RunnableOffer
 from basstler.plan_site.published_plan_pages import PublishedPlanPages
 from basstler.stack.promotability import PromotionBlocker
 

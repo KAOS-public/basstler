@@ -59,7 +59,11 @@ from basstler.plan.structure import Plan
 from basstler.plan.work_classification import WorkKind
 from basstler.plan_site.__main__ import HubSite, PlanSource, SiteDigest, SiteFile
 from basstler.plan_site.cards import ResolveAction, ResolveLabel
-from basstler.plan_site.exceptions import RankingUnreadable, RegistryUnreadableError
+from basstler.plan_site.exceptions import (
+    RankingFileUnreadable,
+    RankingUnreadable,
+    RegistryUnreadableError,
+)
 from basstler.plan_site.hub import PlanHub, SiteAddress
 from basstler.plan_site.hub_page import HubPage, SiteSummary
 from basstler.plan_site.local_build import build_local_site
@@ -79,21 +83,23 @@ from basstler.plan_site.recommendations import (
     DayQueue,
     HubTab,
     RankingAddressParameter,
-    RankingFinding,
     RankingPanel,
     RankingPanelAttribute,
     Recommendations,
 )
 from basstler.plan_site.recommender_command import (
+    DayListOptions,
     PublishedRanking,
     RecommenderExitCode,
     print_next_tasks,
+    recommender_app,
 )
 from basstler.recommender.locations import RecommenderProjectLocation
 from basstler.recommender.priority_policy import (
     DefaultPriorityPolicy,
     PriorityPolicy,
 )
+from basstler.recommender.ranking_finding import RankingFinding
 from basstler.recommender.ranking_origin import (
     RankedRepository,
     RankingOrigin,
@@ -432,6 +438,38 @@ def test_what_was_not_read_is_said_before_the_day_s_tasks(
 
     assert unread.notice in printed.split("\n")
     assert printed.index(unread.notice) < printed.index(day.tasks[0].title)
+
+
+def test_the_day_is_printed_from_a_ranking_s_own_file(
+    built_site: Path,
+    recommendations: Recommendations,
+    capsys: pytest.CaptureFixture[str],
+):
+    """
+    Without a registry, whose site may not be published yet.
+    """
+    path = built_site / SiteFile.RECOMMENDATIONS
+
+    recommender_app(
+        ["next", "--ranking", path.as_posix()], result_action="return_value"
+    )
+
+    assert capsys.readouterr().out.rstrip("\n") == recommendations.text_of(
+        day=recommendations.diverse_day
+    )
+
+
+def test_a_file_that_holds_no_ranking_is_refused(tmp_path: Path):
+    """
+    Naming the file.
+    """
+    path = tmp_path / "notes.json"
+    TextFile(path=path).write(text="{}")
+
+    with pytest.raises(RankingFileUnreadable) as refused:
+        print_next_tasks(options=DayListOptions(ranking=path))
+
+    assert refused.value.path == path
 
 
 def test_a_registry_naming_no_site_is_told_of_the_local_one(tmp_path: Path):
@@ -830,6 +868,29 @@ def test_the_ranking_says_for_whom_and_from_what_it_was_made(
         ),
     )
     assert len(origin.unread) > 0
+
+
+def test_each_task_of_the_ranking_names_its_work_and_areas(
+    built_site: Path, hub_site: HubSite
+):
+    """
+    An issue serves no area; a plan item's are those its plan gives it.
+    """
+    written = json.loads(TextFile(path=built_site / SiteFile.RECOMMENDATIONS).read())
+    areas_by_work = {
+        f"{NOTES_REPOSITORY}:{resolver.plan.id}/{item.identifier}": item.focus
+        for site in hub_site.built_repositories.values()
+        for resolver in site.work_for(owner=None).plans
+        for item in resolver.plan.items
+    }
+    issue_work = f"{NOTES_REPOSITORY}#{UNASSIGNED_ISSUE.number}"
+
+    named = {task["work"]: task["focus_areas"] for task in written["tasks"]}
+
+    assert named == {
+        **{work: list(areas_by_work[work]) for work in named if work != issue_work},
+        issue_work: [],
+    }
 
 
 # %% the registry's policy
