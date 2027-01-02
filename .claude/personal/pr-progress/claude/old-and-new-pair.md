@@ -11,4 +11,4 @@ Issue #750: one generic class for the old and the new version of something.
 - Triage reports of #733, #741, #797 and #806 byte-identical to main.
 
 **Next**
-- Watch CI to the end and fix failures; then review and merge by Tom.
+- CI passed at 4c3f7743f. Left: review and merge by Tom.
