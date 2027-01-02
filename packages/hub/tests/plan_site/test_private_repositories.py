@@ -8,7 +8,7 @@ from __future__ import annotations
 import html
 import json
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from http import HTTPStatus
 from pathlib import Path
 
@@ -33,8 +33,17 @@ from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.constants.site import SiteRepository, SiteSampleText
-from basstler_testing.github.pull_request_api import refusal
-from basstler_testing.github.visibility_client import visibility_client
+from basstler_testing.github.pull_request_api import (
+    api_pull_request,
+    details_of,
+    listing_path,
+    refusal,
+)
+from basstler_testing.github.recorded_client import RecordedGitHubClient
+from basstler_testing.github.visibility_client import (
+    ForkedRepository,
+    visibility_client,
+)
 from basstler_testing.plan.first_plan import (
     ELSEWHERE_PULL_REQUEST,
     FIRST_PLAN,
@@ -311,22 +320,26 @@ def access_warning() -> str:
 @pytest.fixture
 def build_naming(
     remotes: Path, tmp_path: Path, capsys: pytest.CaptureFixture
-) -> Callable[[PublicationScope], PublishedBuild]:
+) -> Callable[..., PublishedBuild]:
     """
-    Builds the public notes alone in a scope, reading the pull requests of every
-    repository but the one only an item of the first plan names.
+    Builds the public notes alone in a scope, by default reading the pull requests of
+    every repository but the one only an item of the first plan names.
     """
     notes = SiteRepository.NOTES.value
 
-    def build_in(scope: PublicationScope) -> PublishedBuild:
+    def build_in(
+        scope: PublicationScope, client: RecordedGitHubClient | None = None
+    ) -> PublishedBuild:
         """
         :param scope: Which repositories the build may publish.
+        :param client: What answers the reads of pull requests.
         :return: What it published.
         """
         summary = HubSite(
             address=SiteAddress(site_url=SiteSampleText.SITE_URL),
             pull_request_source=GitHubPullRequestSource(
-                client=client_refused_the_other_repository()
+                client=client or client_refused_the_other_repository(),
+                reads_changed_line_counts=True,
             ),
             hub=PlanHub(registry=str(notes), repositories=[str(notes)]),
             publication_scope=scope,
@@ -358,7 +371,7 @@ def build_naming(
 )
 def test_a_repository_that_may_be_named_is_said_not_to_be_read(
     scope: PublicationScope,
-    build_naming: Callable[[PublicationScope], PublishedBuild],
+    build_naming: Callable[..., PublishedBuild],
     access_warning: str,
 ):
     """
@@ -379,7 +392,7 @@ def test_a_repository_that_may_be_named_is_said_not_to_be_read(
 )
 def test_a_repository_not_known_to_be_public_is_only_counted_as_not_read(
     private: list[Repository],
-    build_naming: Callable[[PublicationScope], PublishedBuild],
+    build_naming: Callable[..., PublishedBuild],
     access_warning: str,
 ):
     """
@@ -399,6 +412,130 @@ def test_a_repository_not_known_to_be_public_is_only_counted_as_not_read(
     assert access_warning not in built.naming_page
     assert str(ELSEWHERE_PULL_REQUEST.repository) in built.naming_page
     assert built.summary.number_of_unnamed_repositories == 1
+
+
+@pytest.fixture
+def client_reading_the_other_repository() -> RecordedGitHubClient:
+    """
+    Reads every repository the first plan names, but not the pull request of its item
+    elsewhere on its own, which the number of its changed lines takes.
+    """
+    client = client_refused_the_other_repository()
+    elsewhere = ELSEWHERE_PULL_REQUEST.repository
+    return replace(
+        client,
+        responses={**client.responses, **details_of(elsewhere)},
+        pages={
+            **client.pages,
+            listing_path(elsewhere): [[api_pull_request(ELSEWHERE_PULL_REQUEST)]],
+        },
+    )
+
+
+def test_the_log_names_no_repository_whose_pull_request_could_not_be_read(
+    build_naming: Callable[..., PublishedBuild],
+    client_reading_the_other_repository: RecordedGitHubClient,
+):
+    """
+    What failed is still logged, and the repository, which was read, is not counted.
+    """
+    warning = "cannot read how many lines"
+    local = build_naming(EveryRepository(), client_reading_the_other_repository)
+    assert f"{warning} {ELSEWHERE_PULL_REQUEST.short_reference} " in local.log
+
+    published = build_naming(
+        PublicRepositoriesOnly(
+            github=visibility_client(
+                public=[SiteRepository.NOTES.value, PLAN_REPOSITORY]
+            )
+        ),
+        client_reading_the_other_repository,
+    )
+
+    assert warning in published.log
+    assert str(ELSEWHERE_PULL_REQUEST.repository) not in published.log
+    assert published.summary.number_of_unnamed_repositories == 0
+
+
+# %% the upstream of a fork a public plan is on
+
+
+@pytest.fixture
+def upstream() -> Repository:
+    """
+    The repository the first plan's repository is a fork of.
+    """
+    return Repository(owner="an-upstream-owner", name="a-project")
+
+
+@pytest.fixture
+def client_of_a_fork(upstream: Repository) -> RecordedGitHubClient:
+    """
+    Reads the first plan's repository as a fork of one whose pull requests it cannot
+    read.
+    """
+    client = client_refused_the_other_repository()
+    fork = ForkedRepository(parent=upstream, parent_is_private=True)
+    return replace(
+        client,
+        responses={
+            **client.responses,
+            f"/{PLAN_REPOSITORY.api_path}": fork.fork_resource(),
+        },
+    )
+
+
+def test_a_site_that_may_name_the_upstream_offers_the_promotion_to_it(
+    build_naming: Callable[..., PublishedBuild],
+    client_of_a_fork: RecordedGitHubClient,
+    upstream: Repository,
+):
+    """
+    Its card names the upstream, as the log does where that cannot be read.
+    """
+    built = build_naming(EveryRepository(), client_of_a_fork)
+
+    assert f"Open a pull request on {upstream}" in built.naming_page
+    assert str(upstream) in built.log
+
+
+def test_a_published_site_offers_no_promotion_to_an_upstream_not_known_to_be_public(
+    build_naming: Callable[..., PublishedBuild],
+    client_of_a_fork: RecordedGitHubClient,
+    upstream: Repository,
+):
+    """
+    No file and no line of the log names it.
+    """
+    built = build_naming(
+        PublicRepositoriesOnly(
+            github=visibility_client(
+                public=[SiteRepository.NOTES.value, PLAN_REPOSITORY]
+            )
+        ),
+        client_of_a_fork,
+    )
+
+    assert files_holding(str(upstream), built.site) == []
+    assert str(upstream) not in built.log
+
+
+def test_a_published_site_offers_no_promotion_from_a_fork_not_known_to_be_public(
+    build_naming: Callable[..., PublishedBuild],
+    client_of_a_fork: RecordedGitHubClient,
+    upstream: Repository,
+):
+    """
+    Though its upstream is public.
+    """
+    built = build_naming(
+        PublicRepositoriesOnly(
+            github=visibility_client(public=[SiteRepository.NOTES.value, upstream])
+        ),
+        client_of_a_fork,
+    )
+
+    assert files_holding(str(upstream), built.site) == []
 
 
 # %% the local build

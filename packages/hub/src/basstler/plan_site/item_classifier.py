@@ -162,13 +162,18 @@ class ItemClassifier(HasPublishedPlanPages, HasUnnamedRepositories):
     def _lineage_to_promote_to(self, *, item: Item) -> ForkLineage | None:
         """
         :return: What the item's open pull request's fork was forked from, ``None`` when
-            it is not open in a fork or its plan was handed over.
+            it is not open in a fork, its plan was handed over, or either repository may
+            not be named.
         """
         if self.plan.handover_record is not None or not item.has_open_pull_request:
             return None
-        return self.live_pull_requests.fork_lineages.get(
-            self.plan.repository_of(item=item)
-        )
+        fork = self.plan.repository_of(item=item)
+        lineage = self.live_pull_requests.fork_lineages.get(fork)
+        if lineage is None or self.unnamed_repositories.include_any_of(
+            repositories=(fork, lineage.upstream_repository)
+        ):
+            return None
+        return lineage
 
     def _is_listed_upstream(self, *, item: Item) -> bool | None:
         """
@@ -185,8 +190,7 @@ class ItemClassifier(HasPublishedPlanPages, HasUnnamedRepositories):
     def _promotion_for(self, *, item: Item) -> PromotionButton | None:
         """
         :return: The button promoting the item's open pull request to the upstream of
-            the fork it is in, ``None`` when it is not open in a fork or its plan was
-            handed over.
+            the fork it is in, ``None`` when there is none to promote it to.
         """
         lineage = self._lineage_to_promote_to(item=item)
         record = item.pull_request_record

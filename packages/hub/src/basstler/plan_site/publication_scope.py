@@ -33,6 +33,18 @@ class PublicationSelection:
     The repositories left out since GitHub did not say who can read them.
     """
 
+    private_repositories: tuple[Repository, ...] = ()
+    """
+    The repositories left out since GitHub said they are private.
+    """
+
+    @property
+    def left_out_repositories(self) -> tuple[Repository, ...]:
+        """
+        Every repository not published.
+        """
+        return self.private_repositories + self.unreadable_repositories
+
 
 class PublicationScope(Interface):
     """
@@ -75,6 +87,7 @@ class PublicRepositoriesOnly(PublicationScope):
             unreadable_repositories=tuple(
                 by_visibility[RepositoryVisibility.UNREADABLE]
             ),
+            private_repositories=tuple(by_visibility[RepositoryVisibility.PRIVATE]),
         )
 
 
