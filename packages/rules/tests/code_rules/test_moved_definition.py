@@ -36,7 +36,7 @@ from basstler.git_option import GitOption
 from basstler.git_subcommand import GitSubcommand
 from basstler.locations import WorkspaceLocation
 from basstler.python_source_file import PythonSourceFile
-from basstler.text_file import TextFile
+from basstler.text_file import UTF_8, TextFile
 from basstler_testing.constants.moved_definitions import DefinitionSnippet
 
 # %% a repository whose functions are all reported
@@ -165,6 +165,26 @@ def test_a_definition_moved_unchanged_is_not_reported(
 
     reported = repository.reported_functions()
     assert reported == ([] if new_file == "module.py" else [(new_file, "count_up")])
+
+
+def test_a_definition_moved_into_a_file_that_is_no_utf_8_is_not_reported(repository):
+    """
+    The file says itself how its text is encoded.
+    """
+    moved = DefinitionSnippet.SHORT_FUNCTION.definition
+    kept = DefinitionSnippet.DECORATED_FUNCTION.definition
+    repository.commit(files={"module.py": (kept, moved)})
+    repository.write(files={"module.py": (kept,)})
+    latin_source = f"# -*- coding: latin-1 -*-\n# é\n{moved}".encode("latin-1")
+    with pytest.raises(UnicodeDecodeError):
+        latin_source.decode(UTF_8)
+
+    (repository.directory / "other.py").write_bytes(latin_source)
+    repository.write(files={})
+
+    change = StagedLines(git=repository.git)
+    assert repository.directory / "other.py" in change.files
+    assert repository.reported_functions() == []
 
 
 def test_a_definition_moved_out_of_a_renamed_module_is_not_reported(repository):
@@ -476,6 +496,19 @@ def test_a_method_that_loses_a_decorator_above_a_comment_is_reported(repository)
     assert repository.reported_functions() == [("other.py", "count_words")]
 
 
+def test_a_method_of_a_class_that_loses_a_decorator_is_reported(repository):
+    """
+    Some rules hold only for the methods of certain decorated classes.
+    """
+    undecorated = DefinitionSnippet.CLASS_WITH_METHOD.definition
+    kept = DefinitionSnippet.SHORT_FUNCTION.definition
+    repository.commit(files={"module.py": (kept, f"@final\n{undecorated}")})
+
+    repository.write(files={"module.py": (kept,), "other.py": (undecorated,)})
+
+    assert repository.reported_functions() == [("other.py", "count_up")]
+
+
 # %% code that comes under other rules
 
 
@@ -532,6 +565,8 @@ def test_a_definition_moved_out_of_an_excluded_file_is_reported(repository):
         ("# ruff: noqa\n", True),
         ("# flake8: noqa\n", True),
         ("# ruff: NOQA: ERA001\n", True),
+        ("# ruff: disable[TRY002]\n", True),
+        ("# ruff: file-ignore[TRY002]\n", True),
         ("# The words of a text.\n", False),
     ],
 )

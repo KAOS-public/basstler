@@ -47,7 +47,7 @@ class PythonSourceText:
         Whether the source is valid Python.
         """
         return not subprocess.run(
-            (sys.executable, "-m", ast.__name__),
+            (sys.executable, "-I", "-X", "utf8", "-m", ast.__name__),
             input=self.content,
             capture_output=True,
         ).returncode

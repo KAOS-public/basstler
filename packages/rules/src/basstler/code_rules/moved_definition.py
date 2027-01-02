@@ -147,7 +147,13 @@ class SourceVersion(PythonSourceText):
                 line.strip()
                 for line in self.lines
                 if line.lstrip().startswith("#")
-                and ToolDirective.LINT_SUPPRESSION in line.lower()
+                and any(
+                    directive in line.lower()
+                    for directive in (
+                        ToolDirective.LINT_SUPPRESSION,
+                        ToolDirective.RUFF,
+                    )
+                )
             ),
         )
 

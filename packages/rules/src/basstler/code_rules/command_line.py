@@ -53,7 +53,7 @@ class CheckNotice(StrEnum):
     """
 
     MOVED_VIOLATIONS_LEFT_OUT = (
-        "Not reported: %d violations in functions and classes the change only moves; "
+        "Violations not reported in functions and classes the change only moves: %d. "
         "--all-lines reports them."
     )
     """
