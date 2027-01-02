@@ -24,6 +24,7 @@ tracks:
 - id: github
   name: GitHub code for other projects
   wave: shared
+landed_item_count: 2
 items:
 - id: inputs-and-paths
   title: A changed function takes at most 3 inputs and has at most 5 paths
@@ -31,7 +32,9 @@ items:
   difficulty: routine
   kind: feature
   depends_on: []
-  status: not started
+  status: in progress
+  branch: claude/inputs-and-paths
+  pull_request_number: 793
   notes: 'Ruff PLR0913 (max-args 3) and C901 (max-complexity 5), read as the other ruff rules are
     (ruff_rules.py), on functions a change touches only. On main 89 functions have more inputs and 87
     more paths. An override that keeps the signature of a base of another library is no finding. Each
@@ -42,7 +45,9 @@ items:
   difficulty: routine
   kind: feature
   depends_on: [inputs-and-paths]
-  status: not started
+  status: in progress
+  branch: claude/function-and-module-length
+  pull_request_number: 794
   notes: 'The user, 2 January 2027: 20 lines per function blocks a merge and judges still aim for 10; 500 lines
     per module, and a longer one may not grow. A checker of our own. A function counts its body without its docstring. On main 1073 of 5061
     functions have more than 10 such lines, 353 more than 20, 126 more than 30; 74 of 541 modules have
@@ -53,7 +58,9 @@ items:
   difficulty: routine
   kind: feature
   depends_on: []
-  status: not started
+  status: in progress
+  branch: claude/security-rules
+  pull_request_number: 795
   notes: 'Ruff S rules beyond S101. On main 55 findings: 29 S603, 21 S105, 2 S607, 1 S107, 1 S310, 1
     S506. First sort them: a rule that only finds names such as token in an enum is left out with its
     reason, a real finding is repaired.'
@@ -135,25 +142,16 @@ items:
     enumerations are called PullRequestState today; keep one. Query results of GraphQL go through
     graphql.py.'
 
-- id: whole-file-write
-  title: A text file is written whole or not at all
-  track: github
-  difficulty: routine
+- id: moved-code-unchanged
+  title: A function or class that only moved does not count as changed
+  track: size
+  difficulty: intricate
   kind: feature
   depends_on: []
-  status: not started
-  notes: 'On TextFile: write beside the file, then replace it, also on Windows, keeping its permissions. A working version is
-    write_whole on experiment/work-recommender-hub; local_site.py on main replaces a file this way by
-    itself and should use the new method. Needed by todays-list item put-off-answers.'
-
-- id: merged-work-reads
-  title: 'Read what was merged in a period: pull requests, files at many commits, lines changed'
-  track: github
-  difficulty: routine
-  kind: feature
-  depends_on: []
-  status: not started
-  notes: 'Merged pull requests of a repository since a moment, files at many commits in one git call, lines added and deleted
-    of a merged pull request. Working versions are merged_since and texts_of on experiment/work-recommender-hub. Needed by
-    todays-list item week-finished-work.'
+  status: in progress
+  branch: claude/moved-lines-untouched
+  pull_request_number: 797
+  notes: 'Splitting a long module must not bring every function in it under the rules. Whole definitions
+    are compared before and after; when in doubt the code counts as changed. Moved lines still count
+    towards the growth of a module.'
 tracking_issue: 788
