@@ -5,7 +5,13 @@ encoding.
 
 from __future__ import annotations
 
+import os
+import stat
+import sys
+from multiprocessing import get_context
 from pathlib import Path
+
+import pytest
 
 from basstler.text_file import UTF_8, TextFile
 
@@ -67,3 +73,161 @@ def test_writing_keeps_every_line_ending_as_given(tmp_path: Path):
     TextFile(path=written).write(text=CRLF_TEXT)
 
     assert written.read_bytes() == CRLF_TEXT.encode(UTF_8)
+
+
+# %% writing whole
+
+
+@pytest.fixture
+def written_file(tmp_path: Path) -> TextFile:
+    """
+    :return: A file already holding a text.
+    """
+    file = TextFile(path=tmp_path / "list.json")
+    file.write(text="before")
+    return file
+
+
+def test_a_whole_write_makes_the_file(tmp_path: Path):
+    """
+    As a plain write does, with nothing left beside it.
+    """
+    file = TextFile(path=tmp_path / "list.json")
+
+    file.write_whole(text=CRLF_TEXT)
+
+    assert file.path.read_bytes() == CRLF_TEXT.encode(UTF_8)
+    assert list(tmp_path.iterdir()) == [file.path]
+
+
+def test_a_write_cut_short_leaves_the_file_as_it_was(
+    written_file: TextFile, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    A reader never finds half a file, whatever stopped the writer.
+    """
+    write_bytes = Path.write_bytes
+
+    def write_half(self: Path, data: bytes) -> None:
+        """
+        :param self: A file.
+        :param data: What to write to it, of which only half is.
+        """
+        write_bytes(self, data[: len(data) // 2])
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(Path, "write_bytes", write_half)
+    with pytest.raises(KeyboardInterrupt):
+        written_file.write_whole(text="after it all")
+
+    assert written_file.read() == "before"
+    assert list(written_file.path.parent.iterdir()) == [written_file.path]
+
+
+def test_two_writers_of_one_file_do_not_disturb_each_other(
+    written_file: TextFile, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    Another process writes the same file while the first has not finished.
+    """
+    other_writer = get_context("spawn").Process(
+        target=written_file.write_whole, kwargs={"text": "from the other"}
+    )
+    write_bytes = Path.write_bytes
+
+    def write_and_wait(self: Path, data: bytes) -> None:
+        """
+        :param self: A file.
+        :param data: What to write to it, before the other writer writes all of its own.
+        """
+        write_bytes(self, data)
+        other_writer.start()
+        other_writer.join()
+
+    monkeypatch.setattr(Path, "write_bytes", write_and_wait)
+    written_file.write_whole(text="from the first")
+
+    assert other_writer.exitcode == 0
+    assert written_file.read() == "from the first"
+    assert list(written_file.path.parent.iterdir()) == [written_file.path]
+
+
+@pytest.mark.parametrize("mode", [0o600, 0o640, 0o755, 0o444])
+@pytest.mark.skipif(
+    sys.platform == "win32", reason="Windows keeps no such permissions of a file"
+)
+def test_a_whole_write_keeps_the_file_s_permissions(mode: int, written_file: TextFile):
+    """
+    A private file stays private, and a script stays one that runs.
+    """
+    written_file.path.chmod(mode)
+
+    written_file.write_whole(text="after")
+
+    assert stat.S_IMODE(written_file.path.stat().st_mode) == mode
+    assert written_file.read() == "after"
+
+
+def test_a_new_file_gets_the_permissions_of_a_plain_write(tmp_path: Path):
+    """
+    Nothing makes it more private or more public than any other file written.
+    """
+    plain = TextFile(path=tmp_path / "plain.txt")
+    whole = TextFile(path=tmp_path / "whole.txt")
+
+    plain.write(text="text")
+    whole.write_whole(text="text")
+
+    assert whole.path.stat().st_mode == plain.path.stat().st_mode
+
+
+@pytest.mark.skipif(
+    sys.platform == "win32", reason="Windows allows links only to some users"
+)
+def test_a_whole_write_through_a_link_writes_the_file_it_points_to(
+    written_file: TextFile,
+):
+    """
+    As a plain write does, so the link stays one.
+    """
+    link = TextFile(path=written_file.path.with_name("link.json"))
+    os.symlink(written_file.path, link.path)
+
+    link.write_whole(text="after")
+
+    assert link.path.is_symlink()
+    assert written_file.read() == "after"
+
+
+@pytest.mark.skipif(
+    sys.platform != "win32", reason="elsewhere an open file can be replaced"
+)
+def test_windows_refuses_to_replace_a_file_a_reader_holds_open(
+    written_file: TextFile,
+):
+    """
+    The write fails, and the file stays as it was with nothing left beside it.
+    """
+    with written_file.path.open(encoding=UTF_8):
+        with pytest.raises(PermissionError):
+            written_file.write_whole(text="after")
+
+    assert written_file.read() == "before"
+    assert list(written_file.path.parent.iterdir()) == [written_file.path]
+
+
+@pytest.mark.skipif(
+    sys.platform != "win32", reason="elsewhere its directory decides who replaces it"
+)
+def test_windows_refuses_to_replace_a_read_only_file(written_file: TextFile):
+    """
+    As it refuses a plain write of one.
+    """
+    written_file.path.chmod(stat.S_IREAD)
+
+    with pytest.raises(PermissionError):
+        written_file.write_whole(text="after")
+
+    assert written_file.read() == "before"
+    assert list(written_file.path.parent.iterdir()) == [written_file.path]
+    written_file.path.chmod(stat.S_IWRITE)
