@@ -8,6 +8,7 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
+from basstler.github.repository import Repository
 from basstler.plan.exceptions import (
     BranchNotText,
     InvalidBlockers,
@@ -17,6 +18,7 @@ from basstler.plan.exceptions import (
     InvalidSources,
     ItemServesSeveralAreas,
     MalformedExperiment,
+    MalformedRepositoryName,
     MissingDifficulty,
     MissingRequiredKey,
     UnknownManifestValue,
@@ -79,6 +81,29 @@ class BranchCheck(ItemCheck):
         if branch is None or isinstance(branch, str):
             return []
         return [BranchNotText(item_identifier=item_identifier, branch=branch)]
+
+
+@dataclass(frozen=True, kw_only=True)
+class RepositoryNameCheck(ItemCheck):
+    """
+    An item's ``repository``, when it is written as text, is ``owner/name``.
+    """
+
+    def problems(
+        self, *, item: dict[str, Any], item_identifier: str
+    ) -> list[ValidationProblem]:
+        written = item.get(ManifestKey.REPOSITORY.key)
+        if not isinstance(written, str) or not written:
+            return []
+        if Repository.is_full_name(text=written):
+            return []
+        return [
+            MalformedRepositoryName(
+                plan_identifier=self.validator.plan_id,
+                item_identifier=item_identifier,
+                written=written,
+            )
+        ]
 
 
 @dataclass(frozen=True, kw_only=True)

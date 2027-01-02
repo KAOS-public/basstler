@@ -647,6 +647,13 @@ class UnresolvedDependency(DependencyWithoutTarget):
 
 
 @dataclass(frozen=True, kw_only=True)
+class RefusedPlanDependency(DependencyWithoutTarget):
+    """
+    A ``depends_on`` entry naming a plan that is refused, so it is not read.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
 class UnverifiedDependency(DependencyWithoutTarget):
     """
     A ``depends_on`` entry naming a plan in another repository's notes that could not be
@@ -730,7 +737,7 @@ class PlanDirectory:
         if plan_id in self.plans_by_id:
             return self.plans_by_id[plan_id]
         manifest = self.manifest(plan_id=plan_id)
-        if manifest is None:
+        if manifest is None or not manifest.has_readable_repository_names:
             return None
         plan = Plan.from_mapping(data=manifest.content)
         self.plans_by_id[plan_id] = plan
@@ -820,8 +827,9 @@ class PlanDirectory:
         :param reference: A reference naming another plan, here or in another
             repository's notes.
         :return: The resolved dependency; an :class:`UnverifiedDependency` when the
-            notes it names cannot be read, an :class:`UnresolvedDependency` when the
-            plan, or the item it names within, doesn't exist.
+            notes it names cannot be read, a :class:`RefusedPlanDependency` when the
+            plan is refused, an :class:`UnresolvedDependency` when the plan, or the item
+            it names within, doesn't exist.
         """
         local = reference.relative_to(notes_repository=self.repository)
         if (
@@ -830,9 +838,21 @@ class PlanDirectory:
         ):
             return UnverifiedDependency(reference=local)
         plan = self.plan_named(reference=local)
-        if plan is None:
-            return UnresolvedDependency(reference=local)
-        return local.resolve_in(plan=plan)
+        if plan is not None:
+            return local.resolve_in(plan=plan)
+        if self.holds_plan_named(reference=local):
+            return RefusedPlanDependency(reference=local)
+        return UnresolvedDependency(reference=local)
+
+    def holds_plan_named(self, *, reference: DependencyReference) -> bool:
+        """
+        :param reference: A reference naming another plan.
+        :return: Whether the notes it names hold that plan.
+        """
+        plans = self
+        if reference.notes_repository is not None:
+            plans = self.plans_of(repository=reference.notes_repository)
+        return plans.manifest(plan_id=reference.plan_id) is not None
 
 
 @dataclass(kw_only=True)
