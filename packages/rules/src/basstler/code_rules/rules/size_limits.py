@@ -32,11 +32,13 @@ class SizeLimitsRules(Section):
         return DesignPrinciplesRules
 
     FEW_INPUTS = (
-        f"A function takes at most {FunctionLimit.INPUTS} inputs, `self` and `cls` "
-        "aside: more values, the options of a command included, are passed as a "
-        "dataclass of those that belong together. Exempt are the functions of test "
-        "modules, whose inputs pytest passes, and a method marked with `override` "
-        "from `typing`, whose inputs its base class chose",
+        f"A function takes at most {FunctionLimit.INPUTS} inputs, `self`, `cls`, "
+        "`*args`, `**kwargs` and names starting with `_` aside: more values, the "
+        "options of a command included, are passed as a dataclass of those that "
+        "belong together. Exempt are a method marked with `override` from `typing`, "
+        "whose inputs its base class chose, and the functions of test modules, "
+        "`conftest.py` included, whose inputs pytest passes; a fixture in any other "
+        "module is not exempt",
         (),
         RuffRuleChecker(
             lint_rules=(RuffRule.TOO_MANY_ARGUMENTS,),
@@ -47,7 +49,10 @@ class SizeLimitsRules(Section):
 
     FEW_PATHS = (
         f"A function has at most {FunctionLimit.PATHS} paths: one, and one more for "
-        "each `if`, `elif`, loop, `except` and `case` in it",
+        "each `if`, `elif`, `for`, `while`, `except` and `case` statement and each "
+        "`else` of a `try` in it, but none for a last `case` matching everything. A "
+        "function defined in it, or a method of a class defined in it, adds one, and "
+        "one more for each such statement of its own",
         (),
         RuffRuleChecker(
             lint_rules=(RuffRule.COMPLEX_STRUCTURE,),

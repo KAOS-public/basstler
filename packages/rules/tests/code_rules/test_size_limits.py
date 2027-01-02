@@ -5,7 +5,6 @@ keeps to.
 
 from __future__ import annotations
 
-
 import pytest
 
 from basstler.code_rules.checker import CheckerSuite, StagedLines
@@ -28,6 +27,7 @@ from .new_repository_file import NewRepositoryFile
     [
         (SizeLimitsRules.FEW_INPUTS, SizeLimitSnippet.MANY_INPUTS),
         (SizeLimitsRules.FEW_PATHS, SizeLimitSnippet.MANY_PATHS),
+        (SizeLimitsRules.FEW_PATHS, SizeLimitSnippet.COUNTED_PATHS),
     ],
 )
 def test_a_function_over_a_limit_is_reported(
@@ -91,9 +91,14 @@ def test_a_rule_states_the_limit_it_is_checked_with(
 @pytest.mark.parametrize(
     ("written", "rewritten", "is_reported"),
     [
-        ("sizes: list[int]) -> int:  # violation", "sizes: list[int]):", True),
+        ("sizes: tuple[int, ...]", "sizes: tuple[int]", True),
         ("count += 3", "count += 4", True),
+        ("return count", "return count + 1", True),
+        ('"empty"', '"blank"', True),
+        ("lru_cache(maxsize=8)", "lru_cache(maxsize=9)", False),
         ("Count the sizes", "Count all sizes", False),
+        ("Keep the first letters", "Keep three letters", False),
+        ("Cuts a label", "Shortens a label", False),
         ("return sum(sizes)", "return sum(sizes) + 1", False),
         ('return "huge"', 'return "vast"', False),
     ],
@@ -102,7 +107,8 @@ def test_a_change_touches_a_function_in_its_signature_and_body(
     written: str, rewritten: str, is_reported: bool, tmp_path, monkeypatch
 ):
     """
-    Neither its docstring nor the functions beside it are the function's own code.
+    Neither its decorators, nor a docstring in it, nor the functions beside it are the
+    function's own code.
     """
     monkeypatch.chdir(tmp_path)
     path = NewRepositoryFile(source=SizeLimitSnippet.MANY_PATHS).commit_into(

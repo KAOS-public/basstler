@@ -101,7 +101,7 @@ class FindingCause:
     def code_of_function(self) -> frozenset[int]:
         """
         :return: The lines of the signature and the body of the function defined at the
-            reported line, its docstring left out.
+            reported line, docstrings left out.
         """
         return frozenset(
             line
