@@ -56,10 +56,11 @@ items:
   difficulty: design
   kind: feature
   depends_on: []
-  status: in progress
-  notes: 'Keys and tokens by their known forms, e-mail addresses outside author lines, local home folders.
-    The finding names the place, never the value. Compare existing scanners with a small check of our
-    own first; a scanner is a new dependency and needs the user''s word.'
+  status: blocked
+  notes: 'GitHub''s own secret scanning and push protection cover known keys and tokens; they are off for this
+    repository and only its owner can turn them on. No scanner of our own for keys. Left for a small check
+    before a push (150 to 200 lines): e-mail addresses and home folders in the added lines of every
+    commit not yet published. Whether it is worth it depends on counts on main, not taken yet.'
 - id: script-and-workflow-linters
   title: shellcheck runs on the scripts a change touches
   track: tooling
@@ -77,10 +78,11 @@ items:
   difficulty: intricate
   kind: feature
   depends_on: []
-  status: not started
-  notes: 'pyright at its default level. Start with the types other projects read: classproperty''s
-    accessor takes any type today and needs an exact one. Then one distribution at a time, lowest first;
-    a distribution that passes is held to zero errors.'
+  status: in progress
+  notes: 'Measured on 7fe387617, pyright 1.1.414, Python 3.12: 1246 errors in src, 573 once the hint of
+    classproperty is honest. At zero then: basstler, build, packaging, orchestration; next reviews 9,
+    recommender 11, stack 19, git 20, notes 21, core 32. 24 s for all of src. First the hint, alone; then
+    how pyright can be locked; then one distribution at a time, lowest first.'
 - id: changed-lines-tested
   title: Every changed line and branch of the source runs in a test
   track: tooling
