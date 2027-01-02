@@ -285,6 +285,11 @@ class SummaryMessage(StrEnum):
     Whose identity the clone takes could not be told, so none was written.
     """
 
+    GIT_IDENTITY_ACCOUNT_UNKNOWN = "git_identity_line_account_unknown"
+    """
+    GitHub could not say who is working, so no recorded identity was taken.
+    """
+
     GIT_IDENTITY_WRITTEN = "git_identity_line_written"
     """
     The recorded identity was written into this clone's repository-local config.

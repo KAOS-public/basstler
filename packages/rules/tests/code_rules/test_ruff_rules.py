@@ -250,6 +250,13 @@ def test_a_failing_ruff_run_raises(copy_snippet, monkeypatch):
         ),
         (
             CodeStyleRules.NO_RUNTIME_IMPORTS_UNDER_TYPE_CHECKING,
+            RuffSnippet.IMPORT_BEHIND_OTHER_LETTERS,
+            "return width",
+            "return Width(width)",
+            True,
+        ),
+        (
+            CodeStyleRules.NO_RUNTIME_IMPORTS_UNDER_TYPE_CHECKING,
             RuffSnippet.TYPE_CHECKING_RUNTIME_IMPORT,
             "return value / 2",
             "return value / 3",
