@@ -1,0 +1,25 @@
+# Written by basstler's /setup-personal-notes (python -m basstler.plan_site.publication);
+# re-run that to update it rather than editing it here.
+name: Plan site daily
+
+# Starts the plan site's build once a day, so a new release or a lost start still reaches
+# the site. GitHub turns a workflow with a schedule off once a public repository had no
+# activity for 60 days, so the schedule is kept out of {{ site_workflow_name }}.
+on:
+  workflow_dispatch: {}
+  schedule:
+    - cron: "{{ schedule }}"
+
+permissions:
+  actions: write
+
+jobs:
+  {{ job }}:
+    name: Start the plan site build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Start the build
+        env:
+          {{ token_variable }}: {{ '${{' }} github.token {{ '}}' }}
+        run: gh workflow run {{ site_workflow_name }} {{ repository_option }} "$GITHUB_REPOSITORY"

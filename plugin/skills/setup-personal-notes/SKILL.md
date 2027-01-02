@@ -272,7 +272,8 @@ repository is refused (403) until it is attached: attach it with `add_repo`
 When the build reads a private repository, follow
 [`plan-site-publication.md`](./plan-site-publication.md).
 
-It then writes the site repository's workflow onto its default branch, lists
+It then writes the site repository's workflow and the one starting it daily onto its
+default branch, lists
 this repository in the hub file of the registry that workflow names (this
 repository itself, the first time), and commits the notes branch's dispatch
 workflow, which starts the build on every push to the notes branch. Plan pages
@@ -309,6 +310,12 @@ that follows a run shows that run's address, so the log says why it failed. Pass
 the lines and the browser steps on exactly as printed, never shortened to one of
 the two; once the user has done them, run the command again: it counts a step
 done when a run that needs it succeeded.
+
+**A `plan_site_builds` row that is `needs-setup`** means the site repository builds
+nothing, or its latest build failed. Pass on what the row says with its link. A failed
+build: read its log and name the failing step. A daily build GitHub turned off: the user
+presses **Enable workflow** on the page the row names. No site workflow: run the
+publication command above.
 
 ## 9. `plugin_updates` — keep the plugin current
 

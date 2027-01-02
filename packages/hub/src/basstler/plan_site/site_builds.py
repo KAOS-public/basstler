@@ -11,12 +11,12 @@ from datetime import UTC, datetime, timedelta
 from krrood.patterns.specificity_ranking import SpecificityRule
 
 from basstler.class_property import classproperty
-from basstler.github.client import GitHubAttemptReader
+from basstler.github.client import GitHubAttemptReader, GitHubResponse
 from basstler.github.exceptions import GitHubCallFailed
 from basstler.github.repository import Repository
 from basstler.github.run_listing import ListedRun, RunListing
 from basstler.plan_site.site_repository import SiteRepository
-from basstler.plan_site.workflows import SiteWorkflow
+from basstler.plan_site.workflows import DailyBuildWorkflow, SiteWorkflow
 from basstler.setup.report import CheckResult, CheckStatus
 
 # %% the builds
@@ -43,6 +43,19 @@ class SiteBuilds:
     Why the builds could not be listed, ``None`` when they were.
     """
 
+    has_no_workflow: bool = False
+    """
+    Whether the repository answers, but GitHub finds no site workflow in it.
+    """
+
+    scheduled_starts: RunListing = field(
+        default_factory=lambda: RunListing(workflow_runs=[])
+    )
+    """
+    The latest run of the daily workflow its schedule started, read only for an overdue
+    site; empty too when it could not be read.
+    """
+
     checked_at: datetime = field(default_factory=lambda: datetime.now(UTC))
     """
     The time the builds' age is measured at.
@@ -67,19 +80,38 @@ class SiteBuilds:
         :param checked_at: The time to measure from, now when ``None``.
         :return: Its builds, or why they could not be listed.
         """
+        repository = site.repository
         answer = client.attempt_get(
-            path=RunListing.every_branch_path(repository=site.repository)
+            path=RunListing.workflow_path(
+                repository=repository, workflow=SiteWorkflow.location
+            )
         )
         builds = cls(
             site=site,
-            runs=RunListing(workflow_runs=[])
-            if answer.failure is not None
-            else RunListing.from_json(data=answer.body).select(
-                workflow=SiteWorkflow.location
-            ),
+            runs=cls.listing_from(answer=answer),
             failure=answer.failure,
+            has_no_workflow=answer.is_not_found
+            and client.attempt_get(path=repository.api_path).failure is None,
+            checked_at=checked_at or datetime.now(UTC),
         )
-        return builds if checked_at is None else replace(builds, checked_at=checked_at)
+        if not builds.is_overdue:
+            return builds
+        starts = client.attempt_get(
+            path=RunListing.latest_scheduled_run_path(
+                repository=repository, workflow=DailyBuildWorkflow.location
+            )
+        )
+        return replace(builds, scheduled_starts=cls.listing_from(answer=starts))
+
+    @staticmethod
+    def listing_from(*, answer: GitHubResponse) -> RunListing:
+        """
+        :param answer: GitHub's answer listing runs.
+        :return: The runs, none when GitHub refused.
+        """
+        if answer.failure is not None:
+            return RunListing(workflow_runs=[])
+        return RunListing.from_json(data=answer.body)
 
     @property
     def latest_run(self) -> ListedRun | None:
@@ -106,6 +138,13 @@ class SiteBuilds:
             and self.checked_at - self.latest_success.created_at
             > self.success_allowance
         )
+
+    @property
+    def is_built_daily(self) -> bool:
+        """
+        :return: Whether GitHub is known to have started a build by schedule.
+        """
+        return bool(self.scheduled_starts.workflow_runs)
 
     @property
     def repository(self) -> Repository:
@@ -225,20 +264,75 @@ class SiteBuildsStopped(SiteBuildState):
             builds.latest_run is not None
             and not builds.latest_run.failed
             and builds.is_overdue
+            and builds.is_built_daily
+        )
+
+    def describe(self) -> str:
+        repository = self.builds.repository
+        return (
+            f"the plan site is not being updated: {repository.full_name} last built it "
+            f"on {self.builds.latest_success.created_at:%Y-%m-%d}, though it is built "
+            f"daily. GitHub turns {DailyBuildWorkflow.location.name} off once a public "
+            "repository had no activity for 60 days: if it says so at "
+            f"{repository.workflow_page_url(workflow=DailyBuildWorkflow.location)}, "
+            "press Enable workflow there; otherwise look at the builds at "
+            f"{repository.workflow_page_url(workflow=SiteWorkflow.location)}"
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class SiteNotKnownToBuildDaily(SiteBuildState):
+    """
+    No build has succeeded lately, but nothing shows the site is built without a push.
+    """
+
+    @classproperty
+    def status(cls) -> CheckStatus:
+        return CheckStatus.INFORMATIONAL
+
+    @classmethod
+    def applies(cls, *, builds: SiteBuilds) -> bool:
+        return (
+            builds.latest_run is not None
+            and not builds.latest_run.failed
+            and builds.is_overdue
+            and not builds.is_built_daily
         )
 
     def describe(self) -> str:
         return (
-            f"the plan site is not being updated: {self.builds.repository.full_name} "
-            f"last built it on {self.builds.latest_success.created_at:%Y-%m-%d} - see "
-            f"{self.builds.repository.actions_url}"
+            f"{self.builds.repository.full_name} last built the plan site on "
+            f"{self.builds.latest_success.created_at:%Y-%m-%d}; no daily build of it is "
+            "known, so there may have been no push since"
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class SiteWorkflowMissing(SiteBuildState):
+    """
+    The site repository holds no workflow that builds the site.
+    """
+
+    @classproperty
+    def status(cls) -> CheckStatus:
+        return CheckStatus.NEEDS_SETUP
+
+    @classmethod
+    def applies(cls, *, builds: SiteBuilds) -> bool:
+        return builds.has_no_workflow
+
+    def describe(self) -> str:
+        return (
+            f"GitHub finds no {SiteWorkflow.location.name} in "
+            f"{self.builds.repository.full_name}, so nothing builds the plan site - "
+            "publish it again to write the workflow"
         )
 
 
 @dataclass(frozen=True, kw_only=True)
 class SiteNeverBuilt(SiteBuildState):
     """
-    The site repository has no build.
+    The site repository holds the workflow, which has never run.
     """
 
     @classproperty
@@ -289,7 +383,7 @@ class SiteBuildsUnreadable(SiteBuildState):
 
     @classmethod
     def applies(cls, *, builds: SiteBuilds) -> bool:
-        return builds.failure is not None
+        return builds.failure is not None and not builds.has_no_workflow
 
     def describe(self) -> str:
         return (

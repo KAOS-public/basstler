@@ -559,6 +559,14 @@ class Repository(GitRepository):
         """
         return f"{self.api_path}/actions/workflows/{workflow.name}"
 
+    def single_workflow_run_listing_path(self, *, workflow: Path, query: str) -> str:
+        """
+        :param workflow: The workflow's file in the repository.
+        :param query: Which of its runs to list, as an encoded query string.
+        :return: The REST path listing them, newest first.
+        """
+        return f"{self.workflow_resource_path(workflow=workflow)}/runs?{query}"
+
     def workflow_dispatch_path(self, *, workflow: Path) -> str:
         """
         :param workflow: The workflow's file in the repository.

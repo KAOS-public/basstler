@@ -349,6 +349,11 @@ class DatasetLocation(PathEnumeration):
     A site repository's run listing whose latest plan-site run succeeded.
     """
 
+    PLAN_SITE_DAILY_RUNS = DIRECTORY / "plan-site-daily-runs.json"
+    """
+    A site repository's listing of the latest run its daily workflow's schedule started.
+    """
+
     NOTES_HEAD_DISPATCHED = DIRECTORY / "notes-head-dispatched.json"
     """
     A notes branch's latest commit, made when its latest dispatch run started.

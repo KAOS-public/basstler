@@ -94,6 +94,14 @@ def dispatching_branch_of(repository: Repository) -> Branch[Repository]:
     return Branch(repository=repository, name=NOTES_BRANCH)
 
 
+def commit_path_of(repository: Repository) -> str:
+    """
+    :param repository: A repository the plan site publishes.
+    :return: The REST path of its notes branch's latest commit.
+    """
+    return repository.latest_commit_path(branch=dispatching_branch_of(repository))
+
+
 # %% recorded answers
 
 
@@ -162,13 +170,17 @@ def runs_replaying(
     """
     :param listing: The recorded run listing of the repository's notes branch.
     :param repository: The repository.
-    :return: A client answering with that listing.
+    :return: A client answering with that listing, and with a latest commit made
+        when its first run started.
     """
     return ReplayingRestClient(
         responses={
             RunListing.path(branch=dispatching_branch_of(repository)): json.loads(
                 listing.read_text(encoding="utf-8")
-            )
+            ),
+            commit_path_of(repository): json.loads(
+                TextFile(path=DatasetLocation.NOTES_HEAD_DISPATCHED).read()
+            ),
         }
     )
 
@@ -368,7 +380,9 @@ def test_a_run_failing_after_an_earlier_success_links_that_success():
     """
     listing = DatasetLocation.PLAN_SITE_DISPATCH_RUNS_FAILED
     latest_success = RunListing.read(
-        client=runs_replaying(listing), repository=NOTES_REPOSITORY, branch=NOTES_BRANCH
+        client=runs_replaying(listing),
+        repository=NOTES_REPOSITORY,
+        branch_name=NOTES_BRANCH,
     ).latest_success(workflow=DispatchWorkflow.location)
 
     assert (
@@ -422,7 +436,9 @@ def test_a_failed_run_is_linked():
     """
     listing = DatasetLocation.PLAN_SITE_DISPATCH_RUNS_FAILED
     latest = RunListing.read(
-        client=runs_replaying(listing), repository=NOTES_REPOSITORY, branch=NOTES_BRANCH
+        client=runs_replaying(listing),
+        repository=NOTES_REPOSITORY,
+        branch_name=NOTES_BRANCH,
     ).latest(workflow=DispatchWorkflow.location)
 
     assert latest.web_url in dispatch_of(listing, TOKEN_BEFORE_FAILURE).describe()
@@ -434,7 +450,9 @@ def test_every_failed_run_is_counted():
     """
     listing = DatasetLocation.PLAN_SITE_DISPATCH_RUNS_NEVER_SUCCEEDED
     recorded = RunListing.read(
-        client=runs_replaying(listing), repository=NOTES_REPOSITORY, branch=NOTES_BRANCH
+        client=runs_replaying(listing),
+        repository=NOTES_REPOSITORY,
+        branch_name=NOTES_BRANCH,
     )
 
     dispatch = dispatch_of(listing, TOKEN_BEFORE_FAILURE)
@@ -1050,6 +1068,7 @@ def test_a_repository_timing_out_beside_one_that_answers_is_not_verified(
                 DatasetLocation.PLAN_SITE_DISPATCH_RUNS_SUCCEEDED, answering
             ).attempt_get(path=answered_path),
             TokenSecret.path(repository=answering): TOKEN_BEFORE_FAILURE,
+            commit_path_of(answering): stored(DatasetLocation.NOTES_HEAD_DISPATCHED),
         },
         other_answer=GitHubResponse(body=None, failure=timeout),
     )
@@ -1107,6 +1126,9 @@ def check_with_refused(refused_paths: list[str]) -> OneRefusedRead:
         ).attempt_get(path=runs_path)
         answers[TokenSecret.path(repository=repository)] = TOKEN_BEFORE_FAILURE
         answers[repository.api_path] = stored(DatasetLocation.REPOSITORY_NOT_FORK)
+        answers[commit_path_of(repository)] = stored(
+            DatasetLocation.NOTES_HEAD_DISPATCHED
+        )
     refusal = GitHubRequestFailed(
         status=HTTPStatus.FORBIDDEN,
         detail="refused",
@@ -1163,6 +1185,21 @@ def test_only_an_unread_secret_is_said_of_a_repository_starting_the_build():
         for repository in repositories
     ]
     assert read.check.result().status is CheckStatus.OK
+
+
+def test_an_unread_latest_commit_is_said_of_a_repository_starting_the_build():
+    """
+    Whether the latest push started a run is then not known, and the row says why.
+    """
+    repositories = [NOTES_REPOSITORY, OTHER_REPOSITORY]
+    read = check_with_refused(
+        [commit_path_of(repository) for repository in repositories]
+    )
+
+    reason = ReadRefusal(failure=read.refusal).describe()
+    started = [starting_the_build(repository).describe() for repository in repositories]
+    assert [reason in description for description in started] == [False, False]
+    assert [row.detail.endswith(reason) for row in read.check.rows()] == [True, True]
 
 
 def test_a_repository_whose_runs_cannot_be_read_gives_one_reason():
@@ -1284,11 +1321,9 @@ def dispatch_with_head(
     :return: The repository's dispatch, read from those answers.
     """
     runs = runs_replaying(listing)
-    runs.responses[
-        NOTES_REPOSITORY.latest_commit_path(
-            branch=dispatching_branch_of(NOTES_REPOSITORY)
-        )
-    ] = json.loads(TextFile(path=head).read())
+    runs.responses[commit_path_of(NOTES_REPOSITORY)] = json.loads(
+        TextFile(path=head).read()
+    )
     return RepositoryDispatch.read(
         runs=runs,
         secrets=SecretAnsweringClient(

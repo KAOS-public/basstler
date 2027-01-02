@@ -1,6 +1,7 @@
 """
-Write the plan site workflow as this release writes it when the site repository holds an
-older one, such as one calling basstler's build where it no longer lives.
+Write the plan site's workflows as this release writes them when the site repository
+holds older ones, such as one calling basstler's build where it no longer lives, or
+lacks the one building daily.
 
 Usage::
 
@@ -25,8 +26,9 @@ from basstler.github.release_version import (
 )
 from basstler.package_map import Distribution
 from basstler.plan_site.build_start import recorded_site
-from basstler.plan_site.publication import clone_publication
+from basstler.plan_site.publication import SiteWorkflowsWrite, clone_publication
 from basstler.plan_site.site_repository import SiteRepository
+from basstler.plan_site.workflows import DailyBuildWorkflow
 from basstler.shell_configuration import ShellConfigurationFunction
 from basstler.standard_streams import StandardStreamHandler
 from basstler.upstream_reviews.action.branch import BasstlerSource
@@ -42,7 +44,7 @@ This module's logger, which is also what its command prints through.
 @dataclass(frozen=True, kw_only=True)
 class SiteWorkflowRefresh:
     """
-    Brings the site workflow :attr:`site` holds up to date with this release.
+    Brings the workflows :attr:`site` holds up to date with this release.
     """
 
     site: SiteRepository
@@ -52,12 +54,12 @@ class SiteWorkflowRefresh:
 
     def prepare(self) -> Callable[[], str] | None:
         """
-        Read whether the site workflow is out of date, changing nothing.
+        Read whether the site's workflows are out of date, changing nothing.
 
-        :return: What writes the current one and answers what was written; ``None`` when
-            the site repository holds the current one or none, or a newer release than
-            this one is published, whose workflow this one would revert. For a build
-            that may lack the latest release, what answers why nothing is written.
+        :return: What writes the current ones and answers what was written; ``None``
+            when the site repository holds those or no site workflow, or a newer release
+            is published, whose workflows this one would revert. For a build that may
+            lack the latest release, what answers why nothing is written.
         """
         releases = SharedPublishedReleases(
             git=GitCommandRunner.build_with_network_timeout(
@@ -76,7 +78,17 @@ class SiteWorkflowRefresh:
         write = clone_publication(
             BasstlerSource.LATEST_RELEASE.value, self.site.repository.full_name
         ).prepare_site_workflow_refresh()
-        return None if write is None else lambda: self.write_and_describe(write=write)
+        return None if write is None else lambda: self.carry_out(write=write)
+
+    def carry_out(self, *, write: SiteWorkflowsWrite) -> str:
+        """
+        :param write: What writes the site's outdated workflows.
+        :return: What was written, once it is: a site missing only its daily build was
+            not failing, and is not said to have been.
+        """
+        if write.replaces_the_build:
+            return self.write_and_describe(write=write)
+        return self.add_daily_build_and_describe(write=write)
 
     def describe_left_alone(
         self, *, build: InstalledBuild, release: ReleaseVersion
@@ -114,6 +126,17 @@ class SiteWorkflowRefresh:
         return (
             f"the site workflow on {self.site.repository.full_name} was out of date, so "
             "its builds could fail; it now calls basstler's current build"
+        )
+
+    def add_daily_build_and_describe(self, *, write: Callable[[], None]) -> str:
+        """
+        :param write: What writes the workflow starting the daily build.
+        :return: What was written, once it is.
+        """
+        write()
+        return (
+            f"{self.site.repository.full_name} now also builds the plan site daily, "
+            f"started by {DailyBuildWorkflow.location.name}"
         )
 
 

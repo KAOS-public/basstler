@@ -70,6 +70,7 @@ from basstler.plan_site.user_steps import (
     UserSteps,
 )
 from basstler.plan_site.workflows import (
+    DailyBuildWorkflow,
     DispatchWorkflow,
     PlanSiteSecret,
     PlanSiteWorkflow,
@@ -203,6 +204,13 @@ class PublicationReport:
         return not self.pending and (
             self.mark_viewed is None or self.mark_viewed.is_complete
         )
+
+    def add_pending(self, *, step: PendingStep | None) -> None:
+        """
+        :param step: A step to leave to the user, ``None`` where there is none to add.
+        """
+        if step is not None:
+            self.pending.append(step)
 
     def render(self) -> str:
         """:return: The report as it is printed."""
@@ -455,12 +463,12 @@ class PlanSitePublication:
             report.pending.extend(self.site_repository_creation(access=access))
             return report
         site_runs = RunListing.read(
-            client=self.github, repository=site.repository, branch=site_branch.name
+            client=self.github, repository=site.repository, branch_name=site_branch.name
         )
         notes_runs = RunListing.read(
             client=self.github,
             repository=notes_repository,
-            branch=self.dispatch_workflow.notes_branch,
+            branch_name=self.dispatch_workflow.notes_branch,
         )
         if access is not None and access.holds_back(registered=registered):
             report.pending.append(access.pending)
@@ -469,6 +477,12 @@ class PlanSitePublication:
             branch=site_branch,
             workflow=site_workflow,
             message=f"Build the plan site with basstler {site_workflow.branch_or_tag}",
+            report=report,
+        )
+        self.write(
+            branch=site_branch,
+            workflow=DailyBuildWorkflow(),
+            message="Build the plan site daily",
             report=report,
         )
         hub = self.register(registry=site_workflow.registry, report=report)
@@ -491,8 +505,7 @@ class PlanSitePublication:
             if viewed is None
             else (viewed.token_use(details=notes_details),),
         )
-        if access is not None:
-            report.pending.append(access.pending)
+        report.add_pending(step=None if access is None else access.pending)
         report.pending.extend(
             user_steps.pending_until_success(
                 steps=[UserStep.TURN_ON_PAGES],
@@ -515,8 +528,7 @@ class PlanSitePublication:
             report.pending.extend(
                 self.pending_token_steps(user_steps=user_steps, runs=notes_runs)
             )
-        if removal is not None:
-            report.pending.append(removal)
+        report.add_pending(step=removal)
         return report
 
     def pending_token_steps(
@@ -923,14 +935,14 @@ class PlanSitePublication:
         write()
         return True
 
-    def prepare_site_workflow_refresh(self) -> Callable[[], None] | None:
+    def prepare_site_workflow_refresh(self) -> SiteWorkflowsWrite | None:
         """
-        Read whether the site repository holds an older site workflow than this release
-        writes, changing nothing.
+        Read whether the site repository holds the site workflow and the daily one as
+        this release writes them, changing nothing.
 
-        :return: What writes the current one in its place, keeping the branch or tag it
-            runs and its registry; ``None`` when the site repository is missing or holds
-            no site workflow (writing the first one is publishing's), or the current one.
+        :return: What writes those it does not, keeping the branch or tag the site
+            workflow runs and its registry; ``None`` when there are none, or when the
+            repository or its site workflow is missing, which publishing writes.
         """
         site_branch = self.site_branch()
         if site_branch is None:
@@ -938,15 +950,18 @@ class PlanSitePublication:
         installed = site_branch.read_latest(path=SiteWorkflow.location)
         if not installed:
             return None
-        workflow = SiteWorkflow.from_yaml(workflow_text=installed)
-        if installed == workflow.text:
+        outdated = tuple(
+            workflow
+            for workflow in (
+                SiteWorkflow.from_yaml(workflow_text=installed),
+                DailyBuildWorkflow(),
+            )
+            if site_branch.read_latest(path=workflow.location) != workflow.text
+        )
+        if not outdated:
             return None
-        return lambda: self.write_file(
-            branch=site_branch,
-            path=workflow.location.as_posix(),
-            text=workflow.text,
-            message=f"Build the plan site with basstler {workflow.branch_or_tag} as this "
-            "release calls it",
+        return SiteWorkflowsWrite(
+            publication=self, branch=site_branch, workflows=outdated
         )
 
     def register(self, *, registry: Repository, report: PublicationReport) -> PlanHub:
@@ -981,6 +996,53 @@ class PlanSitePublication:
             )
             report.written.append(f"{path} on {branch.repository.description}")
         return hub
+
+
+# %% bringing the site's workflows up to date
+
+
+@dataclass(frozen=True, kw_only=True)
+class SiteWorkflowsWrite:
+    """
+    Writing workflows of the site repository as this release writes them, in one commit.
+    """
+
+    publication: PlanSitePublication
+    """
+    The publication they belong to.
+    """
+
+    branch: RemoteBranch[GitHubRemote]
+    """
+    The site repository's default branch.
+    """
+
+    workflows: tuple[PlanSiteWorkflow, ...]
+    """
+    The workflows to write.
+    """
+
+    @property
+    def replaces_the_build(self) -> bool:
+        """
+        :return: Whether the workflow that builds the site is among them.
+        """
+        return any(isinstance(workflow, SiteWorkflow) for workflow in self.workflows)
+
+    def __call__(self) -> None:
+        """
+        Commit and push them.
+
+        :raises PublicationPushRefusedError: If the branch refuses the push.
+        """
+        written = self.branch.attempt_write(
+            files={
+                workflow.location.as_posix(): workflow.text
+                for workflow in self.workflows
+            },
+            message="Build the plan site as this release of basstler does",
+        )
+        self.publication.raise_if_refused(push=written.push)
 
 
 # %% command line

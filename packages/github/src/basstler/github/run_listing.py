@@ -77,13 +77,36 @@ class RunListing(ValidatedJSONModel):
         return branch.repository.workflow_run_listing_path(query=query)
 
     @staticmethod
-    def every_branch_path(*, repository: Repository) -> str:
+    def workflow_path(
+        *,
+        repository: Repository,
+        workflow: ActionsWorkflowFile,
+        number_of_runs: int = 10,
+    ) -> str:
         """
         :param repository: The repository.
-        :return: The REST path listing its latest runs, whatever branch they ran on.
+        :param workflow: One of its workflows.
+        :param number_of_runs: The most runs to list.
+        :return: The REST path listing the workflow's latest runs on any branch.
         """
-        query = urlencode({"per_page": MAXIMUM_RUNS_PER_PAGE})
-        return repository.workflow_run_listing_path(query=query)
+        return repository.single_workflow_run_listing_path(
+            workflow=workflow, query=urlencode({"per_page": number_of_runs})
+        )
+
+    @staticmethod
+    def latest_scheduled_run_path(
+        *, repository: Repository, workflow: ActionsWorkflowFile
+    ) -> str:
+        """
+        :param repository: The repository.
+        :param workflow: One of its workflows.
+        :return: The REST path listing only the workflow's latest run that its schedule
+            started.
+        """
+        query = urlencode({"event": TriggerEvent.SCHEDULE, "per_page": 1})
+        return repository.single_workflow_run_listing_path(
+            workflow=workflow, query=query
+        )
 
     @staticmethod
     def pull_request_runs_path(*, repository: Repository, commit: GitCommit) -> str:
@@ -103,17 +126,17 @@ class RunListing(ValidatedJSONModel):
 
     @classmethod
     def read(
-        cls, *, client: GitHubReader, repository: Repository, branch: str
+        cls, *, client: GitHubReader, repository: Repository, branch_name: str
     ) -> RunListing:
         """
         :param client: What reads the listing.
         :param repository: The repository.
-        :param branch: The branch the runs ran on.
+        :param branch_name: The name of the branch the runs ran on.
         :return: The listing.
         """
         return cls.from_json(
             data=client.get(
-                path=cls.path(branch=Branch(repository=repository, name=branch))
+                path=cls.path(branch=Branch(repository=repository, name=branch_name))
             )
         )
 

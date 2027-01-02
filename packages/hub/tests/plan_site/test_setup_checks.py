@@ -41,7 +41,7 @@ from basstler.plan_site.site_builds import SiteBuilds
 from basstler.plan_site.site_record import FetchedSiteRecord
 from basstler.plan_site.site_repository import SiteRepository
 from basstler.plan_site.user_steps import LocalSiteRecommendation
-from basstler.plan_site.workflows import DispatchWorkflow
+from basstler.plan_site.workflows import DispatchWorkflow, SiteWorkflow
 from basstler.plugin_root import PluginRoot
 from basstler.setup.report import CheckResult, CheckStatus, InspectedClone
 from basstler.shell_configuration import FetchedBranchReference
@@ -586,9 +586,9 @@ def test_a_listed_site_that_never_built_needs_setup(
     start_build_on_push(notes_repository)
     client = PathAnsweringClient(
         answers={
-            RunListing.every_branch_path(repository=SITE.repository): {
-                "workflow_runs": []
-            }
+            RunListing.workflow_path(
+                repository=SITE.repository, workflow=SiteWorkflow.location
+            ): {"workflow_runs": []}
         }
     )
 

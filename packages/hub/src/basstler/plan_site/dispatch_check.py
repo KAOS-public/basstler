@@ -261,9 +261,10 @@ class DispatchReading(HasRepository, ABC):
             runs=RunListing.from_json(data=answer.body).select(
                 workflow=DispatchWorkflow.location
             ),
-            pushed_at=None
+            committed_at=None
             if head.failure is not None
             else RestCommit.from_json(data=head.body).committed_at,
+            commit_failure=head.failure,
         )
 
 
@@ -311,9 +312,16 @@ class RepositoryDispatch(DispatchReading):
     Its latest dispatch runs, newest first.
     """
 
-    pushed_at: datetime | None = None
+    committed_at: datetime | None = None
     """
     When the notes branch's latest commit was made, ``None`` when it could not be read.
+    GitHub does not say when it was pushed, so a commit pushed days after it was made
+    looks older than its push, and a push that started no run may go unnoticed.
+    """
+
+    commit_failure: GitHubCallFailed | None = None
+    """
+    Why the latest commit could not be read, ``None`` when it was.
     """
 
     unstarted_allowance: timedelta = timedelta(days=1)
@@ -577,6 +585,13 @@ class DispatchStartsBuild(DispatchState):
                 f"started {latest_run.created_at:%Y-%m-%d %H:%M %Z}, is "
                 f"{latest_run.outcome} ({latest_run.web_url})"
             )
+        if self.dispatch.commit_failure is not None:
+            refusal = ReadRefusal(failure=self.dispatch.commit_failure).describe()
+            starts = (
+                f"{starts}, as far as its runs tell: whether the latest push to "
+                f"'{self.dispatch.notes_branch_name}' started one is not known, as its "
+                f"latest commit could not be read: {refusal}"
+            )
         if self.dispatch.token.state is SecretState.UNREADABLE:
             return f"{starts}; {self.dispatch.token_description}"
         return starts
@@ -613,7 +628,7 @@ class DispatchResultPending(DispatchState):
 @dataclass(frozen=True, kw_only=True)
 class PushesStartNoRun(DispatchState):
     """
-    The notes branch was pushed long after its latest dispatch run started.
+    The notes branch was committed to long after its latest dispatch run started.
     """
 
     @classproperty
@@ -628,8 +643,8 @@ class PushesStartNoRun(DispatchState):
     def applies(cls, *, dispatch: RepositoryDispatch) -> bool:
         return (
             dispatch.latest_run is not None
-            and dispatch.pushed_at is not None
-            and dispatch.pushed_at - dispatch.latest_run.created_at
+            and dispatch.committed_at is not None
+            and dispatch.committed_at - dispatch.latest_run.created_at
             > dispatch.unstarted_allowance
         )
 
@@ -638,7 +653,7 @@ class PushesStartNoRun(DispatchState):
         return (
             f"{self.dispatch.repository.full_name}'s pushes start no plan site build: "
             f"'{self.dispatch.notes_branch_name}' was committed to on "
-            f"{self.dispatch.pushed_at:%Y-%m-%d}, but its latest dispatch run started "
+            f"{self.dispatch.committed_at:%Y-%m-%d}, but its latest dispatch run started "
             f"on {latest_run.created_at:%Y-%m-%d} ({latest_run.web_url}); "
             f"{self.dispatch.actions_advice}"
         )

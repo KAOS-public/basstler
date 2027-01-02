@@ -5,9 +5,6 @@ name: Plan site
 # Started by each registered repository's notes branch on every push to it, and by hand.
 on:
   workflow_dispatch: {}
-  # And daily, so a new release or a lost start still reaches the site.
-  schedule:
-    - cron: "{{ schedule }}"
 
 permissions:
   contents: read
