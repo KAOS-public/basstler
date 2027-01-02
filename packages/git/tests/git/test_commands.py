@@ -232,6 +232,29 @@ def test_existing_object_texts_leave_out_a_missing_object(tmp_path: Path) -> Non
     assert texts == {name: git.run(GitSubcommand.SHOW, name) for name in present}
 
 
+@pytest.mark.skipif(os.name == "nt", reason="Windows allows no such file name")
+def test_a_file_whose_name_holds_a_line_break_is_read(tmp_path: Path) -> None:
+    """
+    The name is read as one, and the next one answered by its own file.
+    """
+    git, commit = committed_repository(
+        tmp_path, {"two\nlines.txt": "in two lines", "notes.txt": "notes"}
+    )
+
+    texts = git.existing_object_texts(
+        names=(
+            f"{commit}:two\nlines.txt",
+            f"{commit}:absent\nlines.txt",
+            f"{commit}:notes.txt",
+        )
+    )
+
+    assert texts == {
+        f"{commit}:two\nlines.txt": "in two lines",
+        f"{commit}:notes.txt": "notes",
+    }
+
+
 def test_a_runner_that_read_objects_reads_them_in_another_process_too(
     tmp_path: Path,
 ) -> None:

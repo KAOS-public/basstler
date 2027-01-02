@@ -6,6 +6,8 @@ kind each reads and the code a staged change touches.
 from __future__ import annotations
 
 import ast
+import os
+import shutil
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
@@ -124,6 +126,71 @@ def test_the_lines_of_a_file_whose_name_is_not_ascii_are_its_own(repository):
     git.run(GitSubcommand.ADD, path.name)
 
     assert StagedLines(git=git).lines_by_file == {path.resolve(): {1, 2}}
+
+
+@pytest.fixture(
+    params=[
+        'double"quote.py',
+        "back\\slash.py",
+        "tab\tstop.py",
+        "line\nbreak.py",
+        "control\x01.py",
+        'ü" "b.py',
+    ]
+)
+def quoted_name(request: pytest.FixtureRequest) -> str:
+    """
+    :return: A file name git prints in quotes, with what is special in it escaped.
+    """
+    if os.name == "nt":
+        pytest.skip("Windows allows no such file name")
+    return request.param
+
+
+def test_a_violation_in_a_file_whose_name_git_quotes_is_reported(
+    repository: Path, quoted_name: str
+):
+    """
+    The name is read as the file has it, and its lines are its own.
+    """
+    git = GitCommandRunner(working_directory=repository)
+    change = StagedLines(git=git)
+    assert change.files == []
+    path = repository / quoted_name
+    shutil.copy(ProseSnippet.OVERLONG_MODULE_DOCSTRING, path)
+    git.run(GitSubcommand.ADD, quoted_name)
+
+    change = StagedLines(git=git)
+
+    assert change.files == [path.resolve()]
+    suite = CheckerSuite(checkers=(ProseLengthChecker(),), changed_lines=change)
+    assert suite.violations(paths=change.files) == list(
+        ProseLengthChecker().violations(path=path.resolve())
+    )
+
+
+def test_a_file_whose_name_git_quotes_is_compared_with_what_it_was(
+    repository: Path, quoted_name: str
+):
+    """
+    Renamed from or to such a name, a file keeps its committed lines and its text before
+    the change is found.
+    """
+    git = GitCommandRunner(working_directory=repository)
+    committed = repository / "module.py"
+    committed_text = git.file_at(revision=UnresolvedRevision.head, path=committed.name)
+    git.run(GitSubcommand.MOVE, committed.name, quoted_name)
+    change = StagedLines(git=git)
+    assert change.lines_by_file == {(repository / quoted_name).resolve(): set()}
+    git.run(GitSubcommand.COMMIT, GitOption.QUIET, GitOption.MESSAGE, "Rename")
+
+    git.run(GitSubcommand.MOVE, quoted_name, committed.name)
+
+    change = StagedLines(git=git)
+    assert change.lines_by_file == {committed.resolve(): set()}
+    (earlier,) = change.earlier_versions
+    assert earlier.path == (repository / quoted_name).resolve()
+    assert earlier.text.strip() == committed_text.strip()
 
 
 @pytest.mark.parametrize(

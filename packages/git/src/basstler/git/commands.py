@@ -1033,11 +1033,22 @@ class GitCommandRunner:
         """
         texts: dict[str, str] = {}
         for name in names:
-            content = self.object_stream.content(name=name)
+            # The stream is asked line by line, so it cannot read a name of two lines.
+            asked_name = self.object_hash(name=name) if "\n" in name else name
+            content = self.object_stream.content(name=asked_name)
             if content is not None:
                 text = content.decode(UTF_8, errors="surrogateescape")
                 texts[name] = text.replace("\r\n", "\n").replace("\r", "\n").strip()
         return texts
+
+    def object_hash(self, *, name: str) -> str:
+        """
+        :param name: An object git names, such as ``<commit>:<path>`` for a file.
+        :return: The object's hash, empty when git has no such object.
+        """
+        return self.attempt(
+            GitSubcommand.REVISION_PARSE, GitOption.VERIFY, GitOption.QUIET, name
+        ).output
 
     @cached_property
     def object_stream(self) -> ObjectStream:

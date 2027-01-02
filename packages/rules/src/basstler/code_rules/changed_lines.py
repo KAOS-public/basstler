@@ -4,6 +4,7 @@ The lines a change touches, which a check is restricted to.
 
 from __future__ import annotations
 
+import ast
 import re
 from abc import abstractmethod
 from dataclasses import dataclass
@@ -23,6 +24,7 @@ from basstler.git_subcommand import GitSubcommand
 from basstler.regular_expression import (
     Anchor,
     CharacterClass,
+    CharacterSet,
     RegularExpression,
     Separator,
     Wildcard,
@@ -44,6 +46,17 @@ class DiffHeaderGroup(StrEnum):
     CHANGED_FILE = "changed_file"
     """
     The path of a file the change touches, after the change.
+    """
+
+    QUOTED_EARLIER_FILE = "quoted_earlier_file"
+    """
+    What stands for :attr:`EARLIER_FILE` where git prints it in quotes, with its special
+    characters escaped.
+    """
+
+    QUOTED_CHANGED_FILE = "quoted_changed_file"
+    """
+    What stands for :attr:`CHANGED_FILE` where git prints it in quotes.
     """
 
     FIRST_LINE = "first_line"
@@ -135,11 +148,31 @@ class ChangedLines(CodeChange):
         The paths, before the change, of the files it touches; the new path of a file it
         adds.
         """
-        return [
-            match[DiffHeaderGroup.EARLIER_FILE]
+        earlier_files = (
+            self.path_read_from(
+                match=match,
+                group=DiffHeaderGroup.EARLIER_FILE,
+                quoted_group=DiffHeaderGroup.QUOTED_EARLIER_FILE,
+            )
             for match in self.diff_header.finditer(self.diff)
-            if match[DiffHeaderGroup.EARLIER_FILE] is not None
-        ]
+        )
+        return [path for path in earlier_files if path is not None]
+
+    @staticmethod
+    def path_read_from(
+        *, match: re.Match[str], group: DiffHeaderGroup, quoted_group: DiffHeaderGroup
+    ) -> str | None:
+        """
+        :param match: A match of :attr:`diff_header`.
+        :param group: The part holding the path as it is.
+        :param quoted_group: The part holding it with its special characters escaped.
+        :return: The path as the file has it, ``None`` in a changed block's header.
+        """
+        escaped_path = match[quoted_group]
+        if escaped_path is None:
+            return match[group]
+        # Every escape git writes means the same in a Python string.
+        return ast.literal_eval(f'"{escaped_path}"')
 
     @classproperty
     def diff_header(cls) -> re.Pattern[str]:
@@ -154,13 +187,17 @@ class ChangedLines(CodeChange):
         """
         file_header = RegularExpression.sequence(
             Anchor.LINE_START,
-            "diff --git a/",
-            Wildcard.ANY_CHARACTER_EXCEPT_LINE_BREAK.one_or_more().captured_as(
-                group=DiffHeaderGroup.EARLIER_FILE
+            "diff --git ",
+            cls.path_pattern(
+                prefix="a/",
+                group=DiffHeaderGroup.EARLIER_FILE,
+                quoted_group=DiffHeaderGroup.QUOTED_EARLIER_FILE,
             ),
-            " b/",
-            Wildcard.ANY_CHARACTER_EXCEPT_LINE_BREAK.one_or_more().captured_as(
-                group=DiffHeaderGroup.CHANGED_FILE
+            " ",
+            cls.path_pattern(
+                prefix="b/",
+                group=DiffHeaderGroup.CHANGED_FILE,
+                quoted_group=DiffHeaderGroup.QUOTED_CHANGED_FILE,
             ),
             Anchor.LINE_END,
         )
@@ -182,6 +219,36 @@ class ChangedLines(CodeChange):
             " @@",
         )
         return RegularExpression.either(file_header, block_header).compiled()
+
+    @staticmethod
+    def path_pattern(
+        *, prefix: str, group: DiffHeaderGroup, quoted_group: DiffHeaderGroup
+    ) -> RegularExpression:
+        """
+        :param prefix: What git writes before the path.
+        :param group: The part a path written as it is is read back from.
+        :param quoted_group: The part a path written in quotes is read back from.
+        :return: The pattern of a path in a file's header.
+        """
+        escaped_character = RegularExpression.sequence(
+            "\\", Wildcard.ANY_CHARACTER_EXCEPT_LINE_BREAK
+        )
+        quoted_path = RegularExpression.sequence(
+            f'"{prefix}',
+            RegularExpression.either(
+                CharacterSet.any_except('"', "\\"), escaped_character
+            )
+            .one_or_more()
+            .captured_as(group=quoted_group),
+            '"',
+        )
+        path = RegularExpression.sequence(
+            prefix,
+            Wildcard.ANY_CHARACTER_EXCEPT_LINE_BREAK.one_or_more().captured_as(
+                group=group
+            ),
+        )
+        return RegularExpression.either(quoted_path, path)
 
     @property
     def files(self) -> list[Path]:
@@ -221,7 +288,11 @@ class ChangedLines(CodeChange):
         lines_by_file: dict[Path, set[int]] = {}
         lines: set[int] = set()
         for match in self.diff_header.finditer(self.diff):
-            changed_file = match[DiffHeaderGroup.CHANGED_FILE]
+            changed_file = self.path_read_from(
+                match=match,
+                group=DiffHeaderGroup.CHANGED_FILE,
+                quoted_group=DiffHeaderGroup.QUOTED_CHANGED_FILE,
+            )
             if changed_file is not None:
                 lines = lines_by_file.setdefault(
                     (self.git.working_directory / changed_file).resolve(), set()
