@@ -572,10 +572,7 @@ class DesignPrinciplesRules(Section):
     OBJECT_ORIENTED_AND_SOLID = (
         ("Use strictly object-oriented design and always apply the SOLID principles:"),
         (
-            (
-                "Single Responsibility: each class and method does one thing. If a "
-                "method has cyclomatic complexity in the hundreds, refactor"
-            ),
+            "Single Responsibility: each class and method does one thing",
             "Open/Closed: open for extension, closed for modification",
             (
                 "Liskov Substitution: subtypes are substitutable for their base "
