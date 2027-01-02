@@ -255,8 +255,10 @@ class RecommendedTask(HasWorkKind, LinkedWork):
         """
         if self.contribution_url:
             return ContributeOffer(form_url=str(self.contribution_url))
-        if self.command and self.action_label:
-            return CommandOffer(label=self.action_label, command=self.command)
+        if self.command:
+            return CommandOffer(
+                label=self.action_label or self.command, command=self.command
+            )
         return OpenPageOffer(page_url=self.page_url)
 
 

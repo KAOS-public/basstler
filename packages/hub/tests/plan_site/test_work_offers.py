@@ -259,13 +259,17 @@ def test_work_underway_is_offered_past_the_limit(plan_item: RecommendedTask):
     assert passed.offer_of(task=underway) == underway.offer
 
 
-def test_a_command_without_a_label_is_not_offered(plan_item: RecommendedTask):
+def test_a_command_without_a_label_is_offered_under_its_own_text(
+    plan_item: RecommendedTask,
+):
     """
-    A button needs a text, so the task is taken up by its page.
+    The button then says what it runs.
     """
     task = dataclasses.replace(plan_item, action_label=None)
 
-    assert task.offer == OpenPageOffer(page_url=plan_item.page_url)
+    assert task.offer == CommandOffer(
+        label=plan_item.command, command=plan_item.command
+    )
 
 
 def test_a_published_task_that_names_no_kind_has_none(plan_item: RecommendedTask):
