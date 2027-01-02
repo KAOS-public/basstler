@@ -9,6 +9,7 @@ from enum import StrEnum
 
 import pytest
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.git.commit_tree import CommitTree
 from basstler.git.revision import UnresolvedRevision
 from basstler.review_triage.commit_tree import CommitModules

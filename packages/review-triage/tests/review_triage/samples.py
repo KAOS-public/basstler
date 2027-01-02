@@ -9,6 +9,7 @@ from enum import StrEnum
 from pathlib import Path, PurePosixPath
 from typing import Any
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.class_property import classproperty
 from basstler.git.commit_range import FileVersions
 from basstler.review_triage.definitions import DefinitionIndex, SourceDefinitions

@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandRunner
 from basstler.git.remote import Remote

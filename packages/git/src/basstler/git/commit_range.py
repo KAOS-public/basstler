@@ -4,11 +4,12 @@ The files changed between two commits, by how many lines and in both their versi
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from functools import cached_property
 from io import StringIO
 from pathlib import PurePosixPath
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.git_option import GitOption
 from basstler.git.commands import GitCommandRunner, GitOutputMarker
 from basstler.git.commit import GitCommit

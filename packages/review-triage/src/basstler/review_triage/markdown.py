@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.class_property import classproperty
 from basstler.review_triage.comparison import (
     ChangeKind,

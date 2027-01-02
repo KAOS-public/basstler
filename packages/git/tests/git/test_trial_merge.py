@@ -11,6 +11,7 @@ from pathlib import Path
 
 import pytest
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.environment import GitCheckoutVariable
 from basstler.git_configuration import (
     GitConfigurationKey,

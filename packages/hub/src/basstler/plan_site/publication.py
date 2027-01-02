@@ -21,6 +21,7 @@ from typing import Annotated
 
 from cyclopts import App, Parameter
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.git.remote_branch import RemoteBranch
 from basstler.git.branch import Branch
 from basstler.exit_codes import CommandFailure, StackExitCode

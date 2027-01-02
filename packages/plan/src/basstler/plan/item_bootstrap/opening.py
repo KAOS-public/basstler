@@ -10,6 +10,7 @@ from pathlib import Path
 
 from krrood.patterns.interface import Interface
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandRunner
 from basstler.environment import GitHubCredentialVariable

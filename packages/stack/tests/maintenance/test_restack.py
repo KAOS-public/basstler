@@ -11,6 +11,7 @@ from pathlib import Path
 
 import pytest
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.directory_tree import DirectoryTree
 from basstler.exit_codes import StackExitCode
 from basstler.git_configuration import (

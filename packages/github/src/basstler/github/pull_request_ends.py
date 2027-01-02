@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.git.branch import Branch
 from basstler.github.repository import Repository
 

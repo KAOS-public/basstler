@@ -4,6 +4,7 @@ Tests for the overview of every open branch's checks that the ``checks`` command
 
 from __future__ import annotations
 
+from dataclasses import replace
 import argparse
 
 import pytest

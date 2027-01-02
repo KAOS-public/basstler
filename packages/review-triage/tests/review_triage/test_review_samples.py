@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from pathlib import PurePosixPath
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.git.commit_range import FileVersions
 from basstler.review_triage.comparison import MechanicalFile
 from basstler.review_triage.outputs import MarkdownReport, ViewedMarking

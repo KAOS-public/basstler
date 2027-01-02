@@ -9,6 +9,7 @@ import ast
 
 import pytest
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.review_triage.comparison import (
     FileNeedingReview,
     FileVerdict,
@@ -25,6 +26,7 @@ from basstler.review_triage.keyword_arguments import (
     UnprovenDecorator,
     UnprovenKeywordCall,
 )
+from basstler.review_triage.definitions import DefinitionIndex
 from basstler.review_triage.python_source import NameBindings, PythonSource
 from basstler.review_triage.renames import RenameMap
 from basstler.review_triage.tree_matching import (

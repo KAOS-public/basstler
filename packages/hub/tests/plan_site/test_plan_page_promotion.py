@@ -5,6 +5,7 @@ prefilled pull request form, and when it is disabled and why.
 
 from __future__ import annotations
 
+from basstler.github.pull_request_ends import PullRequestText
 import json
 from datetime import datetime
 from html import escape

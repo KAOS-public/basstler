@@ -8,6 +8,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.class_property import classproperty
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit_range import CommitRange, FileChange

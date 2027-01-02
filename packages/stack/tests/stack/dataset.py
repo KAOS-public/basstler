@@ -10,6 +10,7 @@ from enum import Enum, IntEnum, StrEnum
 from urllib.parse import parse_qs as parse_query_string
 from urllib.parse import urlsplit as split_url
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.github.repository import Repository
 from basstler.stack.model import (
     PullRequest,

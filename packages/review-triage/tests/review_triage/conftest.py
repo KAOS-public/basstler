@@ -14,6 +14,7 @@ from typing import Any
 
 import pytest
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.git.commit import GitCommit
 from basstler.git.revision import UnresolvedRevision
 from basstler.git_option import GitOption

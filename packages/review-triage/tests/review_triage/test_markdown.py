@@ -8,6 +8,7 @@ from pathlib import PurePosixPath
 
 import pytest
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.git.commit_range import FileVersions
 from basstler.review_triage.comparison import (
     FileJudgment,

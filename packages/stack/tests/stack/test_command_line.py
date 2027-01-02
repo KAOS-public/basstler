@@ -5,10 +5,12 @@ status table it prints.
 
 from __future__ import annotations
 
+from basstler.github.pull_request_ends import PullRequestText
 import subprocess
 
 import pytest
 
+from basstler.git.base_and_head import BaseAndHead
 import basstler.stack.__main__
 from basstler.environment import GitHubCredentialVariable
 from basstler.exit_codes import StackExitCode

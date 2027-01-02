@@ -5,6 +5,7 @@ and what that makes the branch build on.
 
 from __future__ import annotations
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.stack.model import (
     BranchStatus,
     EffectiveParent,

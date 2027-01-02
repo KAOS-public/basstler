@@ -9,6 +9,7 @@ import ast
 from collections.abc import Iterator
 from dataclasses import dataclass
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.class_property import classproperty
 from basstler.git.commit_range import FileVersions
 from basstler.github.pull_request_changes import PullRequestChanges

@@ -13,6 +13,7 @@ from dataclasses import asdict, replace
 
 import pytest
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.exceptions import UnresolvableReferenceError
 from basstler.exit_codes import StackExitCode
 from basstler.git.commit import GitCommit

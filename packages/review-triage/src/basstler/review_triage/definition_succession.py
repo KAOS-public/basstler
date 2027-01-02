@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from functools import cached_property
 from typing import TypeVar
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.github.pull_request_changes import PullRequestChanges
 from basstler.locations import FileSuffix
 from basstler.review_triage.commit_tree import CommitModules

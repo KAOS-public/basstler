@@ -5,6 +5,7 @@ it, against a real scratch fork.
 
 from __future__ import annotations
 
+from basstler.github.pull_request_ends import PullRequestText
 import argparse
 import json
 from dataclasses import asdict

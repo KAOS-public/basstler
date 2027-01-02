@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import pytest
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.text_file import TextFile
 
 from basstler.review_triage.call_targets import (

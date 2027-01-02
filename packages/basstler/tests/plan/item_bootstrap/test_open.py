@@ -10,6 +10,7 @@ from http import HTTPStatus
 import pytest
 import yaml
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.environment import GitHubCredentialVariable
 from basstler.git.branch import Branch
 from basstler.git_option import GitOption

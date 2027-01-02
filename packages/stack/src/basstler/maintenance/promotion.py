@@ -6,6 +6,7 @@ the label that stops a later pass rebuilding it.
 
 from __future__ import annotations
 
+from basstler.github.pull_request_ends import PullRequestText
 import json
 from collections.abc import Mapping
 from dataclasses import dataclass, field

@@ -24,6 +24,7 @@ from unittest.mock import Mock
 import pytest
 import yaml
 
+from basstler.git.base_and_head import BaseAndHead
 import basstler.plan_site.publication
 
 from basstler.git.commit import GitCommit

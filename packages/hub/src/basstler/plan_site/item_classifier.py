@@ -4,6 +4,7 @@ Fill in what each item of a plan shows on its page, from live pull request data.
 
 from __future__ import annotations
 
+from basstler.github.pull_request_ends import PullRequestText
 from dataclasses import dataclass, field
 
 from basstler.git.branch import Branch

@@ -11,6 +11,7 @@ from pathlib import PurePosixPath
 
 import pytest
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.code_rules import rules
 from basstler.code_rules.rule import Section
 from basstler.code_rules.rule_module import RuleModule

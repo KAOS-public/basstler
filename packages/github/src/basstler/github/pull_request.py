@@ -4,6 +4,8 @@ The requests GitHub's pull request endpoints read.
 
 from __future__ import annotations
 
+from typing import Any
+
 from krrood.patterns.called_positionally import called_positionally
 
 from basstler.git.branch import Branch

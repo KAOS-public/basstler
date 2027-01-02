@@ -7,6 +7,9 @@ from __future__ import annotations
 
 from urllib.parse import parse_qs, urlsplit
 
+import pytest
+
+from basstler.git.base_and_head import BaseAndHead
 from basstler.git.branch import Branch
 from basstler.github.pull_request_ends import PullRequestEnds
 from basstler.github.repository import Repository

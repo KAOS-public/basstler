@@ -9,6 +9,7 @@ from dataclasses import replace
 import pytest
 
 from krrood.patterns.dataclass_instance_enumeration import DataclassInstanceEnum
+from basstler.git.base_and_head import BaseAndHead
 from basstler.review_triage.declaration import DescriptionDeclaration
 from basstler.review_triage.detection import MemberRenameDetection, RenameDetection
 from basstler.review_triage.python_source import PythonSource

@@ -22,12 +22,14 @@ Commands (run from the repo root; ``--help`` on any of them for its flags)::
 
 from __future__ import annotations
 
+from basstler.github.pull_request_ends import PullRequestText
 from enum import StrEnum
 from pathlib import Path
 from typing import Annotated
 
 from cyclopts import App, Parameter
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.exit_codes import CommandFailure, ExitCode, StackExitCode
 from basstler.git.commands import GitCommandRunner
 from basstler.stack.commit_move import (

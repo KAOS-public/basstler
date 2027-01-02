@@ -10,6 +10,7 @@ from enum import StrEnum
 from functools import cached_property
 from pathlib import PurePosixPath
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.git_subcommand import GitSubcommand
 from basstler.regular_expression import (
     CharacterRange,

@@ -9,6 +9,7 @@ from typing import Any
 
 import pytest
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.github.client import GitHubWrite
 from basstler.github.issue import (
     ClosingReason,

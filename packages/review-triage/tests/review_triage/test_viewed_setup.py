@@ -13,6 +13,7 @@ from typing import Any
 import pytest
 import yaml
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.git.revision import UnresolvedRevision
 from basstler.github.cron_expression import CronExpression
 from basstler.github.actions_secret import ActionsSecret

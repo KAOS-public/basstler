@@ -8,11 +8,13 @@ from __future__ import annotations
 from abc import abstractmethod
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Annotated
+from typing import Annotated, Any
 
+from krrood.patterns.called_positionally import called_positionally
 from krrood.patterns.interface import Interface
-from pydantic import Field
+from pydantic import Field, model_validator
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit import GitCommit
 from basstler.git.commit_range import CommitRange, FileVersions

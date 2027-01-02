@@ -9,6 +9,7 @@ from collections.abc import Iterable
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.github.pull_request_description import PullRequestDescription
 from basstler.github.pull_request_record import (
     CommitChecks,

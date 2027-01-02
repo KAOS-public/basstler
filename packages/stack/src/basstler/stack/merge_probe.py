@@ -14,7 +14,6 @@ from pathlib import Path
 from typing import Annotated
 
 from pydantic import TypeAdapter
-
 from basstler.exit_codes import StackExitCode
 from basstler.git_option import GitOption
 from basstler.git.commands import GitCommandRunner

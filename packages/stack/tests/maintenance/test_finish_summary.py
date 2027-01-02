@@ -4,6 +4,7 @@ Tests for the finish summary a whole pass prints: what it lists, and in what ord
 
 from __future__ import annotations
 
+from dataclasses import replace
 import argparse
 import json
 import shlex
@@ -11,6 +12,7 @@ from pathlib import Path
 
 import pytest
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.bash import LocatedProgram
 from basstler.git.commit import GitCommit
 from basstler.git_subcommand import GitSubcommand

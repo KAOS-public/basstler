@@ -9,6 +9,7 @@ import dataclasses
 from collections.abc import Iterable
 from enum import StrEnum
 
+from basstler.git.base_and_head import BaseAndHead
 import basstler.maintenance.__main__
 import basstler.maintenance.restack_procedure
 from basstler.git.revision import UnresolvedRevision

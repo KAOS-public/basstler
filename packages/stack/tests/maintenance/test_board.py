@@ -6,6 +6,7 @@ except for the one git call.
 from __future__ import annotations
 
 import argparse
+import json
 from dataclasses import dataclass
 from dataclasses import field as dataclasses_field
 from http import HTTPStatus
@@ -13,6 +14,7 @@ from pathlib import Path
 
 import pytest
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.git_option import GitOption
 from basstler.git_subcommand import GitSubcommand, WorktreeAction
@@ -32,7 +34,7 @@ from basstler.github.repository_access import PullRequestReader
 from basstler.github.states import CombinedCheckState
 from basstler.stack.locations import StackStateLocation
 from basstler.maintenance.commands import BoardCommand, MaintenancePass
-from basstler.stack.model import PullRequest
+from basstler.stack.model import BoardKey, PullRequest
 
 from basstler_testing.constants.stack import StackBranch, StackLabel
 from basstler_testing.github.listed_repository import (

@@ -10,6 +10,7 @@ import ast
 from dataclasses import dataclass
 from enum import Enum, StrEnum
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.class_property import classproperty
 from basstler.review_triage.call_targets import CallTarget, ReachableDefinition
 from basstler.review_triage.callee_resolutions import CalleeResolution

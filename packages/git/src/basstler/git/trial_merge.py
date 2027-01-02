@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.git_configuration import GitConfigurationKey
 from basstler.git_option import GitOption
 from basstler.git.commands import (

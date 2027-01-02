@@ -5,6 +5,7 @@ move has to pass, and promotion links.
 
 from __future__ import annotations
 
+from basstler.github.pull_request_ends import PullRequestText
 from collections.abc import Container
 
 import pytest

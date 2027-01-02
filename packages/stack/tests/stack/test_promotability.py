@@ -5,8 +5,10 @@ be promoted to the upstream, and the link target the promotion link is built for
 
 from __future__ import annotations
 
+from basstler.github.pull_request_ends import PullRequestText
 import pytest
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.git.branch import Branch
 from basstler.stack.model import BranchStatus, PullRequest
 from basstler.stack.promotability import PromotionBlocker, PromotionReadiness

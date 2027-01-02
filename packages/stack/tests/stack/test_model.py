@@ -15,6 +15,7 @@ from pathlib import Path
 
 import pytest
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.github.states import EARLIER_NOT_REPORTED_VALUE, CombinedCheckState
 from basstler.stack.locations import StackStateLocation
 from basstler.stack.exceptions import BaseBranchScopeError

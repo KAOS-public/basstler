@@ -17,6 +17,7 @@ from pathlib import PurePosixPath
 from krrood.patterns.interface import Interface
 from krrood.patterns.specificity_ranking import SpecificityRule
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.class_property import classproperty
 from basstler.code_rules.ruff_rules import PytestPathPattern
 from basstler.git.commit_range import FileVersions

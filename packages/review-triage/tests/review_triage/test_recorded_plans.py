@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import pytest
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.git.commands import CommitTrailer
 from basstler.git.commit_range import CommitRange
 from basstler.git.revision import UnresolvedRevision

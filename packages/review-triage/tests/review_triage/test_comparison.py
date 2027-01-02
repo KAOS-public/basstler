@@ -10,6 +10,7 @@ from pathlib import PurePosixPath
 
 import pytest
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.git.commit_range import FileVersions
 from krrood.patterns.specificity_ranking import concrete_subclasses, mro_depth
 

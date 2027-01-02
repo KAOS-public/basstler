@@ -5,6 +5,7 @@ against in-memory board exports.
 
 from __future__ import annotations
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.stack.model import PullRequest, RestackPlanEntry
 from basstler.git.commands import IntegrationStrategy
 

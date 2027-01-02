@@ -10,6 +10,7 @@ from typing import Annotated
 
 from pydantic import Field
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.class_property import classproperty
 from basstler.git.branch import Branch
 from basstler.git.commit import GitCommit

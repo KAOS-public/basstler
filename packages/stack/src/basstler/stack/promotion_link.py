@@ -6,8 +6,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.git.branch import Branch
 from basstler.class_property import classproperty
+from basstler.github.pull_request_ends import PullRequestText
 from basstler.github.pull_request_form import (
     PrefilledPullRequestLink,
     PullRequestForm,

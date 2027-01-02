@@ -11,6 +11,7 @@ from pathlib import Path, PurePosixPath
 
 import pytest
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.git.commands import CommitTrailer
 from basstler.git.commit_range import CommitRange
 from basstler.git.revision import UnresolvedRevision

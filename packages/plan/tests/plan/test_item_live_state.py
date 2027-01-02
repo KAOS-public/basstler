@@ -13,6 +13,7 @@ from typing import Any
 
 import pytest
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.github.client import HttpMethod
 from basstler.github.credential import CredentialProvider
 from basstler.github.exceptions import GitHubRequestFailed

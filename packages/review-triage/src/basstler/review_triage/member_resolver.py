@@ -14,6 +14,7 @@ from pathlib import PurePosixPath
 
 from krrood.patterns.mixin import Mixin
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.review_triage.commit_tree import CommitModules, PythonFileName
 from basstler.review_triage.python_source import PythonSource
 from basstler.review_triage.referents import (

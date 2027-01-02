@@ -8,6 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from enum import StrEnum
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.git.commit_range import CommitRange, FileVersions
 from basstler.github.pull_request_changes import PullRequestChanges
 

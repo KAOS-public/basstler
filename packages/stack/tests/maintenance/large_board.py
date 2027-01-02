@@ -5,9 +5,11 @@ network, for the tests that bound how much a pass prints.
 
 from __future__ import annotations
 
+from basstler.github.pull_request_ends import PullRequestText
 from dataclasses import dataclass, replace
 from enum import IntEnum
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.git.commit import GitCommit
 from basstler.github.states import CombinedCheckState
 from basstler.github.tooling_labels import GitHubLabel

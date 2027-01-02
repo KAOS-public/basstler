@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from krrood.patterns.interface import Interface
 from krrood.patterns.specificity_ranking import SpecificityRule
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.class_property import classproperty
 from basstler.review_triage.call_scope import BaseFileContext, CallScope
 from basstler.review_triage.call_targets import BaseCommitReach, CallTarget

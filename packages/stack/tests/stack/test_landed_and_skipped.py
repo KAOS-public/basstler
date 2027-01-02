@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import pytest
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.stack.model import (
     PullRequest,
     Reparent,

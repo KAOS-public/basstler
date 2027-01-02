@@ -17,6 +17,7 @@ from typing import Any
 
 from krrood.patterns.interface import Interface
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.class_property import classproperty
 from basstler.git.commands import GitCommandRunner
 from basstler.github.client import GitHubReader

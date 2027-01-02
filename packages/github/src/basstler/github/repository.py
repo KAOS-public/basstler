@@ -13,6 +13,7 @@ from urllib.parse import quote, urlencode, urlsplit
 
 from pydantic import Field
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.credential_redaction import CredentialRedaction
 from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandRunner
