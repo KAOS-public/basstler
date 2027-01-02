@@ -18,13 +18,12 @@ from basstler.class_property import classproperty
 from basstler.code_modification import patterns, positions
 from basstler.code_rules import rules
 from basstler.code_rules.bash_by_name import BashByNameChecker
+from basstler.code_rules.changed_lines import LinesChangedSince, StagedLines
 from basstler.code_rules.checker import (
     CheckedFile,
     CheckerSuite,
     CodeRuleChecker,
     CodeRuleViolation,
-    LinesChangedSince,
-    StagedLines,
 )
 from basstler.code_rules.file_uri import FileUriChecker
 from basstler.code_rules.github_command_line_post import GitHubCommandLinePostChecker

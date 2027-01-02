@@ -14,10 +14,9 @@ from cyclopts.types import ExistingPath
 from cyclopts.validators import MutuallyExclusive
 
 from basstler.code_modification.source_file import EditablePythonSourceFile
+from basstler.code_rules.changed_lines import LinesChangedSince, StagedLines
 from basstler.code_rules.checker import (
     CheckerSuite,
-    LinesChangedSince,
-    StagedLines,
 )
 from basstler.code_rules.commands import CodeRulesCommand
 from basstler.code_rules.exceptions import FixDoesNotConvergeError

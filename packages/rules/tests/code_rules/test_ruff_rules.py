@@ -14,7 +14,8 @@ from pathlib import Path
 import pytest
 
 from basstler.code_rules import ruff_rules
-from basstler.code_rules.checker import CheckerSuite, LinesChangedSince
+from basstler.code_rules.changed_lines import LinesChangedSince
+from basstler.code_rules.checker import CheckerSuite
 from basstler.code_rules.exceptions import RuffCheckFailed
 from basstler.code_rules.ruff_rules import (
     CheckedModules,
