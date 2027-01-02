@@ -135,4 +135,25 @@ items:
     enumerations are called PullRequestState today; keep one. Query results of GraphQL go through
     graphql.py.'
 
+- id: whole-file-write
+  title: A text file is written whole or not at all
+  track: github
+  difficulty: routine
+  kind: feature
+  depends_on: []
+  status: not started
+  notes: 'On TextFile: write beside the file, then replace it, also on Windows, keeping its permissions. A working version is
+    write_whole on experiment/work-recommender-hub; local_site.py on main replaces a file this way by
+    itself and should use the new method. Needed by todays-list item put-off-answers.'
+
+- id: merged-work-reads
+  title: 'Read what was merged in a period: pull requests, files at many commits, lines changed'
+  track: github
+  difficulty: routine
+  kind: feature
+  depends_on: []
+  status: not started
+  notes: 'Merged pull requests of a repository since a moment, files at many commits in one git call, lines added and deleted
+    of a merged pull request. Working versions are merged_since and texts_of on experiment/work-recommender-hub. Needed by
+    todays-list item week-finished-work.'
 tracking_issue: 788
