@@ -96,7 +96,7 @@ class MemberRenamer:
         :return: Its base version with the proven occurrences renamed.
         """
         return self.renamed_file(
-            path=change.previous_path or change.path, text=change.base_text
+            path=change.previous_path or change.path, text=change.texts.base
         )
 
     def renamed_file(self, *, path: PurePosixPath, text: str) -> RenamedBase:
@@ -143,7 +143,7 @@ class MemberRenamer:
         :return: Its base version with the proven occurrences in its python code
             blocks renamed, the blocks read as one module run in order.
         """
-        text = change.base_text
+        text = change.texts.base
         return self.renamed_code(
             text=text,
             code=MarkdownCode(text=text).module_text,

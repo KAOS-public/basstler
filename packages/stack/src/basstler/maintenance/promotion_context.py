@@ -8,6 +8,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.class_property import classproperty
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit_range import CommitRange, FileChange
@@ -200,8 +201,10 @@ class PromotionContextReader:
         ).splitlines()
         commits = CommitRange(
             git=self.git,
-            base_commit=self.git.merge_base(first=compared_with, second=tip),
-            head_commit=self.git.commit_at(revision=tip),
+            end_commits=BaseAndHead(
+                base=self.git.merge_base(first=compared_with, second=tip),
+                head=self.git.commit_at(revision=tip),
+            ),
         )
         return PromotionContext(
             pull_request_number=number,

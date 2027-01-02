@@ -10,6 +10,7 @@ from pathlib import Path
 
 from krrood.patterns.interface import Interface
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandRunner
 from basstler.environment import GitHubCredentialVariable
@@ -92,7 +93,7 @@ class GitHubPullRequestOpener(PullRequestOpener):
         if response.failure is not None:
             raise PullRequestRefusedError(detail=response.failure.error_message())
         return PullRequestReference(
-            repository=pull_request.base.repository,
+            repository=pull_request.branches.base.repository,
             number=response.body[PullRequestField.NUMBER.key],
         )
 
@@ -273,8 +274,10 @@ class WorkOpener:
             if request.pull_request_number is not None
             else opener.open_pull_request(
                 pull_request=NewPullRequest(
-                    base=Branch(repository=repository, name=request.base_branch),
-                    head=Branch(repository=repository, name=request.branch),
+                    branches=BaseAndHead(
+                        base=Branch(repository=repository, name=request.base_branch),
+                        head=Branch(repository=repository, name=request.branch),
+                    ),
                     title=request.pull_request_title,
                     body=request.pull_request_body,
                 )

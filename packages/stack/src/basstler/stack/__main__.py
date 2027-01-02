@@ -22,12 +22,14 @@ Commands (run from the repo root; ``--help`` on any of them for its flags)::
 
 from __future__ import annotations
 
+from basstler.github.pull_request_ends import PullRequestText
 from enum import StrEnum
 from pathlib import Path
 from typing import Annotated
 
 from cyclopts import App, Parameter
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.exit_codes import CommandFailure, ExitCode, StackExitCode
 from basstler.git.commands import GitCommandRunner
 from basstler.stack.commit_move import (
@@ -283,7 +285,9 @@ def promotion_link(
     :param body: The description to prefill.
     """
     PromotionLink.build(
-        configuration=Configuration.load(), branch=branch, title=title, body=body
+        configuration=Configuration.load(),
+        branch=branch,
+        text=PullRequestText(title=title, body=body),
     ).print_url()
     return StackExitCode.SUCCESS
 
@@ -304,10 +308,11 @@ def merge_probe(
     :param head: The branch merged.
     """
     result = MergeProbe(
-        head_location=remote,
-        base_location=Configuration.location_of(branch=base, fork_location=remote),
-        base=base,
-        head=head,
+        locations=BaseAndHead(
+            base=Configuration.location_of(branch=base, fork_location=remote),
+            head=remote,
+        ),
+        branch_names=BaseAndHead(base=base, head=head),
     ).run(working_directory=Path.cwd())
     result.print_report()
     return result.exit_code

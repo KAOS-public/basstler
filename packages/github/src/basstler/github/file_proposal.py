@@ -10,6 +10,7 @@ from typing import Annotated
 
 from pydantic import Field
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.class_property import classproperty
 from basstler.git.branch import Branch
 from basstler.git.commit import GitCommit
@@ -285,8 +286,7 @@ class FileProposal:
         opened ready to merge.
         """
         return NewPullRequest(
-            base=self.base,
-            head=self.commit.branch,
+            branches=BaseAndHead(base=self.base, head=self.commit.branch),
             title=self.commit.message,
             body=self.description,
             draft=False,
@@ -299,7 +299,7 @@ class FileProposal:
         """
         opening = self.opening
         return PullRequestForm(
-            base=opening.base, head=opening.head, title=opening.title, body=opening.body
+            branches=opening.branches, title=opening.title, body=opening.body
         )
 
     @property

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import pytest
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.stack.model import (
     PullRequest,
     Reparent,
@@ -36,8 +37,9 @@ def test_restack_plan_reparents_child_of_a_landed_parent_with_no_open_pull_reque
     pull_requests = [
         PullRequest(
             number=2,
-            head=StackBranch.CHILD,
-            base=StackBranch.LANDED_ELSEWHERE,
+            branch_names=BaseAndHead(
+                base=StackBranch.LANDED_ELSEWHERE, head=StackBranch.CHILD
+            ),
             draft=False,
             head_repository=StackRepository.FORK.value.full_name,
         )
@@ -61,8 +63,9 @@ def test_ready_child_blocked_when_its_only_parent_is_an_unlanded_off_board_branc
     pull_requests = [
         PullRequest(
             number=2,
-            head=StackBranch.CHILD,
-            base=StackBranch.UNLANDED_ELSEWHERE,
+            branch_names=BaseAndHead(
+                base=StackBranch.UNLANDED_ELSEWHERE, head=StackBranch.CHILD
+            ),
             draft=False,
             head_repository=StackRepository.FORK.value.full_name,
         )
@@ -77,8 +80,9 @@ def test_ready_child_promotable_when_its_off_board_parent_has_landed():
     pull_requests = [
         PullRequest(
             number=2,
-            head=StackBranch.CHILD,
-            base=StackBranch.LANDED_ELSEWHERE,
+            branch_names=BaseAndHead(
+                base=StackBranch.LANDED_ELSEWHERE, head=StackBranch.CHILD
+            ),
             draft=False,
             head_repository=StackRepository.FORK.value.full_name,
         )
@@ -103,8 +107,7 @@ def a_pull_request_with_its_head_in(
     """
     return PullRequest(
         number=2,
-        head=StackBranch.CHILD,
-        base=base,
+        branch_names=BaseAndHead(base=base, head=StackBranch.CHILD),
         draft=False,
         head_repository=head_repository,
     )
@@ -202,8 +205,7 @@ def test_only_heads_outside_the_fork_are_listed_as_skipped():
     """
     on_the_fork = PullRequest(
         number=1,
-        head=StackBranch.PARENT,
-        base=StackBranch.BASE,
+        branch_names=BaseAndHead(base=StackBranch.BASE, head=StackBranch.PARENT),
         draft=False,
         head_repository=StackRepository.FORK.value.full_name,
     )
@@ -255,8 +257,9 @@ def test_a_child_of_a_landed_parent_with_no_open_pull_request_is_still_named():
         [
             PullRequest(
                 number=2,
-                head=StackBranch.ENGINE_UI,
-                base=StackBranch.ENGINE,
+                branch_names=BaseAndHead(
+                    base=StackBranch.ENGINE, head=StackBranch.ENGINE_UI
+                ),
                 draft=True,
                 head_repository=StackRepository.FORK.value.full_name,
             )

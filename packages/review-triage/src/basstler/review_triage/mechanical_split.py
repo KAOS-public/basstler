@@ -9,6 +9,7 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import PurePosixPath
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.class_property import classproperty
 from basstler.git_option import GitOption
 from basstler.git.commands import (
@@ -115,7 +116,7 @@ class MechanicalTree:
                 continue
             text = self.mechanical_text(change=change)
             if text is None or (
-                text == change.base_text and change.previous_path is None
+                text == change.texts.base and change.previous_path is None
             ):
                 continue
             if change.previous_path is not None:
@@ -134,7 +135,7 @@ class MechanicalTree:
         """
         if change.previous_path is not None:
             files.left.add(change.previous_path)
-        if self.changes.commits.head_tree.holds(path=change.path):
+        if self.changes.commits.trees.head.holds(path=change.path):
             files.copied.add(change.path)
         else:
             files.left.add(change.path)
@@ -148,10 +149,10 @@ class MechanicalTree:
         start = self.start_text(change=change)
         if (
             start is None
-            or change.head_text is None
+            or change.texts.head is None
             or change.path.suffix not in PythonComparison.suffixes
             or not PythonSource.every_version_parses(
-                change=replace(change, base_text=start)
+                change=replace(change, texts=replace(change.texts, base=start))
             )
         ):
             return start
@@ -159,7 +160,7 @@ class MechanicalTree:
         for candidate in self.renamed_starts(change=change, start=start):
             if merge.is_mechanical(text=candidate):
                 return merge.merged_text(start=candidate)
-        return change.base_text
+        return change.texts.base
 
     def renamed_starts(self, *, change: FileVersions, start: str) -> tuple[str, ...]:
         """
@@ -172,7 +173,7 @@ class MechanicalTree:
         members_renamed = start
         if context.member_renamer is not None:
             members_renamed = context.member_renamer.renamed_base(
-                change=replace(change, base_text=start)
+                change=replace(change, texts=replace(change.texts, base=start))
             ).text
         all_renamed = SourceRenaming(
             source=PythonSource.from_text(text=members_renamed),
@@ -190,7 +191,7 @@ class MechanicalTree:
         text = (
             self.cut(path=base_path)
             if self.moved.leaving(path=base_path)
-            else change.base_text
+            else change.texts.base
         )
         if not self.moved.arriving_at(path=change.path):
             return text
@@ -218,7 +219,7 @@ class MechanicalTree:
             its new name, in the order the head version holds them, two blank lines
             apart, without its final newline.
         """
-        head = PythonSource.from_text(text=change.head_text or "")
+        head = PythonSource.from_text(text=change.texts.head or "")
         arriving = sorted(
             self.moved.arriving_at(path=change.path),
             key=lambda moved: head.definition_span(name=moved.new_name).lower,
@@ -324,7 +325,7 @@ class MechanicalSplit:
         :raises GitCommandFailed: If git refuses, as when the branch has moved since the
             pull request was read.
         """
-        head = self.pull_request.head
+        head = self.pull_request.tips.head
         reference = f"{ReferenceNamespace.BRANCHES}/{head.branch}"
         git.push(
             proposed=ProposedPush(
@@ -365,10 +366,10 @@ class MechanicalSplitter(HasGitCommandRunner):
         if files.is_empty:
             return None
         draft = self.draft(changes=changes, files=files)
-        head = changes.commits.head_commit
+        head = changes.commits.end_commits.head
         head_tree = self.git.tree_of(revision=head)
         mechanical_tree = self.git.tree_of(revision=draft)
-        start_tree = self.git.tree_of(revision=changes.commits.base_commit)
+        start_tree = self.git.tree_of(revision=changes.commits.end_commits.base)
         if mechanical_tree in (head_tree, start_tree):
             return None
         outcome = self.prove(changes=changes, mechanical_commit=draft, triager=triager)
@@ -376,7 +377,7 @@ class MechanicalSplitter(HasGitCommandRunner):
         date = self.committer_date(commit=head)
         mechanical_commit = self.git.commit_tree(
             tree_hash=mechanical_tree,
-            parents=(changes.commits.base_commit,),
+            parents=(changes.commits.end_commits.base,),
             message=f"Make the mechanical changes of #{number}\n\n"
             f"{MechanicalSummary().render(outcome=outcome)}",
             date=date,
@@ -401,9 +402,9 @@ class MechanicalSplitter(HasGitCommandRunner):
         :raises BaseBranchMergedError: If the base branch was merged into it since the
             commit its change starts from.
         """
-        base_branch = changes.pull_request.base.commit
-        start = changes.commits.base_commit
-        head = changes.commits.head_commit
+        base_branch = changes.pull_request.tips.base.commit
+        start = changes.commits.end_commits.base
+        head = changes.commits.end_commits.head
         if self.git.merge_base(first=base_branch, second=start) != self.git.merge_base(
             first=base_branch, second=head
         ):
@@ -421,11 +422,11 @@ class MechanicalSplitter(HasGitCommandRunner):
             from.
         """
         return self.git.commit_files(
-            parent=changes.commits.base_commit,
+            parent=changes.commits.end_commits.base,
             files={path.as_posix(): text for path, text in files.texts.items()},
             message="Make the mechanical changes",
             removed_paths=[path.as_posix() for path in files.removed],
-            copied_files=dict.fromkeys(files.copied, changes.commits.head_commit),
+            copied_files=dict.fromkeys(files.copied, changes.commits.end_commits.head),
         )
 
     def committer_date(self, *, commit: GitCommit) -> datetime:
@@ -460,8 +461,9 @@ class MechanicalSplitter(HasGitCommandRunner):
         """
         mechanical = CommitRange(
             git=changes.commits.git,
-            base_commit=changes.commits.base_commit,
-            head_commit=mechanical_commit,
+            end_commits=BaseAndHead(
+                base=changes.commits.end_commits.base, head=mechanical_commit
+            ),
         )
         outcome = TriageOutcome(
             pull_request=changes.pull_request,

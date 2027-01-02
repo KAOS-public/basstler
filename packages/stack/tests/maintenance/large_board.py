@@ -5,9 +5,11 @@ network, for the tests that bound how much a pass prints.
 
 from __future__ import annotations
 
+from basstler.github.pull_request_ends import PullRequestText
 from dataclasses import dataclass, replace
 from enum import IntEnum
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.git.commit import GitCommit
 from basstler.github.states import CombinedCheckState
 from basstler.github.tooling_labels import GitHubLabel
@@ -147,29 +149,25 @@ class LargeBoard:
         linked_end = self.promoted + self.pending_links
         failing_end = linked_end + self.failing_checks
         return [
-            a_board_entry(
-                index,
-                self.branch_name(index=index),
-                (
+            replace(
+                a_board_entry(
+                    index,
+                    self.branch_name(index=index),
                     UPSTREAM_BASE
                     if index == 0 or linked_end <= index < failing_end
-                    else self.branch_name(index=index - 1)
+                    else self.branch_name(index=index - 1),
                 ),
-                labels=(
-                    [GitHubLabel.PROMOTION_LINK_SENT]
-                    if self.promoted <= index < linked_end
-                    else []
-                ),
+                labels=[GitHubLabel.PROMOTION_LINK_SENT]
+                if self.promoted <= index < linked_end
+                else [],
                 title=self.title(index=index),
                 session=A_SESSION_LINK,
-                check_state=(
-                    CombinedCheckState.FAILURE
-                    if linked_end <= index < failing_end
-                    else (
-                        CombinedCheckState.PENDING
-                        if failing_end <= index < failing_end + self.pushed
-                        else CombinedCheckState.SUCCESS
-                    )
+                check_state=CombinedCheckState.FAILURE
+                if linked_end <= index < failing_end
+                else (
+                    CombinedCheckState.PENDING
+                    if failing_end <= index < failing_end + self.pushed
+                    else CombinedCheckState.SUCCESS
                 ),
             )
             for index in range(self.pull_requests)
@@ -261,8 +259,10 @@ class LargeBoard:
                 url=PromotionLink.build(
                     configuration=stack.configuration,
                     branch=self.branch_name(index=index),
-                    title=self.title(index=index),
-                    body="A point an upstream reviewer reads. " * 400,
+                    text=PullRequestText(
+                        title=self.title(index=index),
+                        body="A point an upstream reviewer reads. " * 400,
+                    ),
                 ).url,
                 body_was_truncated=True,
             )
@@ -297,8 +297,10 @@ class LargeBoard:
                 SkippedPullRequest(
                     pull_request=PullRequest(
                         number=self.pull_requests + index,
-                        head=self.branch_name(index=self.pull_requests + index),
-                        base=UPSTREAM_BASE,
+                        branch_names=BaseAndHead(
+                            base=UPSTREAM_BASE,
+                            head=self.branch_name(index=self.pull_requests + index),
+                        ),
                         draft=False,
                         head_repository=other_fork.full_name,
                     ),

@@ -13,6 +13,7 @@ import os
 from dataclasses import dataclass
 from pathlib import PurePosixPath
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.class_property import classproperty
 from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandRunner
@@ -225,8 +226,7 @@ class HandoverOffer:
             receiver_login=self.receiver_login,
         )
         opening = NewPullRequest(
-            base=self.base,
-            head=handover_branch,
+            branches=BaseAndHead(base=self.base, head=handover_branch),
             title=description.title,
             body=description.render(),
         )

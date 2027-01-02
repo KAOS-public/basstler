@@ -10,11 +10,11 @@ from __future__ import annotations
 
 import json
 from collections.abc import Container
-from dataclasses import asdict
 from pathlib import Path
 
 import pytest
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.github.states import EARLIER_NOT_REPORTED_VALUE, CombinedCheckState
 from basstler.stack.locations import StackStateLocation
 from basstler.stack.exceptions import BaseBranchScopeError
@@ -91,8 +91,9 @@ def test_in_review_derived_from_the_open_upstream_pull_request():
         [
             PullRequest(
                 number=3,
-                head=StackBranch.FEATURE,
-                base=StackBranch.BASE,
+                branch_names=BaseAndHead(
+                    base=StackBranch.BASE, head=StackBranch.FEATURE
+                ),
                 draft=False,
                 head_repository=StackRepository.FORK.value.full_name,
                 upstream_pull_request=UpstreamPullRequestNumber.OPEN,
@@ -110,8 +111,9 @@ def test_a_stale_in_review_label_without_an_upstream_pull_request_is_not_in_revi
         [
             PullRequest(
                 number=3,
-                head=StackBranch.FEATURE,
-                base=StackBranch.BASE,
+                branch_names=BaseAndHead(
+                    base=StackBranch.BASE, head=StackBranch.FEATURE
+                ),
                 draft=False,
                 labels=[StackLabel.IN_REVIEW],
                 head_repository=StackRepository.FORK.value.full_name,
@@ -129,8 +131,9 @@ def test_merged_derived_from_predicate_not_labels():
         [
             PullRequest(
                 number=9,
-                head=StackBranch.LANDED,
-                base=StackBranch.BASE,
+                branch_names=BaseAndHead(
+                    base=StackBranch.BASE, head=StackBranch.LANDED
+                ),
                 draft=False,
                 labels=[],
                 head_repository=StackRepository.FORK.value.full_name,
@@ -149,8 +152,9 @@ def test_rebase_label_sets_strategy():
         [
             PullRequest(
                 number=1,
-                head=StackBranch.FEATURE,
-                base=StackBranch.BASE,
+                branch_names=BaseAndHead(
+                    base=StackBranch.BASE, head=StackBranch.FEATURE
+                ),
                 draft=True,
                 labels=[StackLabel.REBASE],
                 head_repository=StackRepository.FORK.value.full_name,
@@ -162,8 +166,9 @@ def test_rebase_label_sets_strategy():
         [
             PullRequest(
                 number=1,
-                head=StackBranch.FEATURE,
-                base=StackBranch.BASE,
+                branch_names=BaseAndHead(
+                    base=StackBranch.BASE, head=StackBranch.FEATURE
+                ),
                 draft=True,
                 labels=[],
                 head_repository=StackRepository.FORK.value.full_name,
@@ -183,15 +188,13 @@ def test_order_places_parent_before_child():
     pull_requests = [
         PullRequest(
             number=3,
-            head=StackBranch.CHILD,
-            base=StackBranch.PARENT,
+            branch_names=BaseAndHead(base=StackBranch.PARENT, head=StackBranch.CHILD),
             draft=True,
             head_repository=StackRepository.FORK.value.full_name,
         ),
         PullRequest(
             number=2,
-            head=StackBranch.PARENT,
-            base=StackBranch.BASE,
+            branch_names=BaseAndHead(base=StackBranch.BASE, head=StackBranch.PARENT),
             draft=True,
             head_repository=StackRepository.FORK.value.full_name,
         ),
@@ -210,8 +213,7 @@ def test_promotes_ready_root():
     pull_requests = [
         PullRequest(
             number=11,
-            head=StackBranch.FEATURE,
-            base=StackBranch.BASE,
+            branch_names=BaseAndHead(base=StackBranch.BASE, head=StackBranch.FEATURE),
             draft=False,
             head_repository=StackRepository.FORK.value.full_name,
         )
@@ -228,8 +230,9 @@ def test_nothing_promotes_when_all_draft():
     pull_requests = [
         PullRequest(
             number=5,
-            head=StackBranch.WORK_IN_PROGRESS,
-            base=StackBranch.BASE,
+            branch_names=BaseAndHead(
+                base=StackBranch.BASE, head=StackBranch.WORK_IN_PROGRESS
+            ),
             draft=True,
             head_repository=StackRepository.FORK.value.full_name,
         )
@@ -244,15 +247,13 @@ def test_ready_child_blocked_until_parent_lands():
     pull_requests = [
         PullRequest(
             number=1,
-            head=StackBranch.PARENT,
-            base=StackBranch.BASE,
+            branch_names=BaseAndHead(base=StackBranch.BASE, head=StackBranch.PARENT),
             draft=True,
             head_repository=StackRepository.FORK.value.full_name,
         ),  # still draft, not upstream
         PullRequest(
             number=2,
-            head=StackBranch.CHILD,
-            base=StackBranch.PARENT,
+            branch_names=BaseAndHead(base=StackBranch.PARENT, head=StackBranch.CHILD),
             draft=False,
             head_repository=StackRepository.FORK.value.full_name,
         ),  # approved but parent hasn't landed
@@ -267,16 +268,14 @@ def test_child_blocked_while_parent_is_only_in_review():
     pull_requests = [
         PullRequest(
             number=1,
-            head=StackBranch.PARENT,
-            base=StackBranch.BASE,
+            branch_names=BaseAndHead(base=StackBranch.BASE, head=StackBranch.PARENT),
             draft=False,
             head_repository=StackRepository.FORK.value.full_name,
             upstream_pull_request=UpstreamPullRequestNumber.OPEN,
         ),
         PullRequest(
             number=2,
-            head=StackBranch.CHILD,
-            base=StackBranch.PARENT,
+            branch_names=BaseAndHead(base=StackBranch.PARENT, head=StackBranch.CHILD),
             draft=False,
             head_repository=StackRepository.FORK.value.full_name,
         ),
@@ -291,15 +290,13 @@ def test_child_promotable_once_parent_merged():
     pull_requests = [
         PullRequest(
             number=1,
-            head=StackBranch.PARENT,
-            base=StackBranch.BASE,
+            branch_names=BaseAndHead(base=StackBranch.BASE, head=StackBranch.PARENT),
             draft=False,
             head_repository=StackRepository.FORK.value.full_name,
         ),
         PullRequest(
             number=2,
-            head=StackBranch.CHILD,
-            base=StackBranch.PARENT,
+            branch_names=BaseAndHead(base=StackBranch.PARENT, head=StackBranch.CHILD),
             draft=False,
             head_repository=StackRepository.FORK.value.full_name,
         ),
@@ -318,22 +315,25 @@ def test_promotion_order_includes_every_ready_unblocked_branch_in_dependency_ord
     pull_requests = [
         PullRequest(
             number=1,
-            head=StackBranch.FIRST_ROOT,
-            base=StackBranch.BASE,
+            branch_names=BaseAndHead(
+                base=StackBranch.BASE, head=StackBranch.FIRST_ROOT
+            ),
             draft=False,
             head_repository=StackRepository.FORK.value.full_name,
         ),
         PullRequest(
             number=2,
-            head=StackBranch.CHILD_OF_FIRST_ROOT,
-            base=StackBranch.FIRST_ROOT,
+            branch_names=BaseAndHead(
+                base=StackBranch.FIRST_ROOT, head=StackBranch.CHILD_OF_FIRST_ROOT
+            ),
             draft=False,
             head_repository=StackRepository.FORK.value.full_name,
         ),  # its parent is only ready
         PullRequest(
             number=3,
-            head=StackBranch.SECOND_ROOT,
-            base=StackBranch.BASE,
+            branch_names=BaseAndHead(
+                base=StackBranch.BASE, head=StackBranch.SECOND_ROOT
+            ),
             draft=False,
             head_repository=StackRepository.FORK.value.full_name,
         ),
@@ -351,16 +351,14 @@ def test_promotion_order_withholds_a_branch_delegated_for_conflict_resolution():
     pull_requests = [
         PullRequest(
             number=1,
-            head=StackBranch.STUCK,
-            base=StackBranch.BASE,
+            branch_names=BaseAndHead(base=StackBranch.BASE, head=StackBranch.STUCK),
             draft=False,
             labels=[StackLabel.NEEDS_RESOLUTION],
             head_repository=StackRepository.FORK.value.full_name,
         ),
         PullRequest(
             number=2,
-            head=StackBranch.FINE,
-            base=StackBranch.BASE,
+            branch_names=BaseAndHead(base=StackBranch.BASE, head=StackBranch.FINE),
             draft=False,
             head_repository=StackRepository.FORK.value.full_name,
         ),
@@ -377,8 +375,9 @@ def test_check_state_and_session_carried_onto_branch():
         [
             PullRequest(
                 number=11,
-                head=StackBranch.FEATURE,
-                base=StackBranch.BASE,
+                branch_names=BaseAndHead(
+                    base=StackBranch.BASE, head=StackBranch.FEATURE
+                ),
                 draft=False,
                 check_state=CombinedCheckState.FAILURE,
                 session=StackSampleText.SESSION_LINK,
@@ -397,8 +396,7 @@ def a_ready_branch_whose_checks_reached(check_state: CombinedCheckState) -> Pull
     """
     return PullRequest(
         number=1,
-        head=StackBranch.FEATURE,
-        base=StackBranch.BASE,
+        branch_names=BaseAndHead(base=StackBranch.BASE, head=StackBranch.FEATURE),
         draft=False,
         check_state=check_state,
         head_repository=StackRepository.FORK.value.full_name,
@@ -443,16 +441,18 @@ def test_only_branches_promotion_would_otherwise_take_count_as_held_by_their_che
             a_ready_branch_whose_checks_reached(CombinedCheckState.FAILURE),
             PullRequest(
                 number=2,
-                head=StackBranch.CHILD,
-                base=StackBranch.FEATURE,
+                branch_names=BaseAndHead(
+                    base=StackBranch.FEATURE, head=StackBranch.CHILD
+                ),
                 draft=False,
                 check_state=CombinedCheckState.FAILURE,
                 head_repository=StackRepository.FORK.value.full_name,
             ),
             PullRequest(
                 number=3,
-                head=StackBranch.PARSER,
-                base=StackBranch.BASE,
+                branch_names=BaseAndHead(
+                    base=StackBranch.BASE, head=StackBranch.PARSER
+                ),
                 draft=True,
                 check_state=CombinedCheckState.FAILURE,
                 head_repository=StackRepository.FORK.value.full_name,
@@ -476,8 +476,8 @@ def test_the_board_reads_the_check_state_back_as_its_verdict(
     """
     written = a_ready_branch_whose_checks_reached(state)
     board = tmp_path / StackStateLocation.BOARD.name
-    board.write_text(
-        json.dumps({BoardKey.PULL_REQUESTS: [asdict(written)]}), encoding="utf-8"
+    TextFile(path=board).write(
+        text=json.dumps({BoardKey.PULL_REQUESTS: [written.to_board_entry()]})
     )
 
     assert PullRequest.read_board(path=board) == [written]
@@ -488,7 +488,7 @@ def test_a_board_an_earlier_release_wrote_is_still_read(tmp_path: Path):
     Earlier releases wrote another word for a head no check tested.
     """
     untested = a_ready_branch_whose_checks_reached(CombinedCheckState.NOT_REPORTED)
-    written = {**asdict(untested), "check_state": EARLIER_NOT_REPORTED_VALUE}
+    written = {**untested.to_board_entry(), "check_state": EARLIER_NOT_REPORTED_VALUE}
     board = tmp_path / StackStateLocation.BOARD.name
     TextFile(path=board).write(text=json.dumps({BoardKey.PULL_REQUESTS: [written]}))
 
@@ -505,23 +505,24 @@ def test_restack_plan_excludes_merged_only():
     pull_requests = [
         PullRequest(
             number=1,
-            head=StackBranch.LANDED,
-            base=StackBranch.BASE,
+            branch_names=BaseAndHead(base=StackBranch.BASE, head=StackBranch.LANDED),
             draft=False,
             head_repository=StackRepository.FORK.value.full_name,
         ),
         PullRequest(
             number=2,
-            head=StackBranch.UNDER_REVIEW,
-            base=StackBranch.BASE,
+            branch_names=BaseAndHead(
+                base=StackBranch.BASE, head=StackBranch.UNDER_REVIEW
+            ),
             draft=False,
             head_repository=StackRepository.FORK.value.full_name,
             upstream_pull_request=UpstreamPullRequestNumber.OPEN,
         ),
         PullRequest(
             number=3,
-            head=StackBranch.WORK_IN_PROGRESS,
-            base=StackBranch.UNDER_REVIEW,
+            branch_names=BaseAndHead(
+                base=StackBranch.UNDER_REVIEW, head=StackBranch.WORK_IN_PROGRESS
+            ),
             draft=True,
             head_repository=StackRepository.FORK.value.full_name,
         ),
@@ -542,8 +543,9 @@ def test_restack_plan_carries_parent_and_strategy():
     pull_requests = [
         PullRequest(
             number=2,
-            head=StackBranch.WORK_IN_PROGRESS,
-            base=StackBranch.OFF_BOARD_PARENT,
+            branch_names=BaseAndHead(
+                base=StackBranch.OFF_BOARD_PARENT, head=StackBranch.WORK_IN_PROGRESS
+            ),
             draft=True,
             labels=[StackLabel.REBASE],
             head_repository=StackRepository.FORK.value.full_name,
@@ -568,15 +570,13 @@ def test_restack_plan_reparents_child_of_merged_parent_onto_base():
     pull_requests = [
         PullRequest(
             number=1,
-            head=StackBranch.PARENT,
-            base=StackBranch.BASE,
+            branch_names=BaseAndHead(base=StackBranch.BASE, head=StackBranch.PARENT),
             draft=False,
             head_repository=StackRepository.FORK.value.full_name,
         ),
         PullRequest(
             number=2,
-            head=StackBranch.CHILD,
-            base=StackBranch.PARENT,
+            branch_names=BaseAndHead(base=StackBranch.PARENT, head=StackBranch.CHILD),
             draft=False,
             head_repository=StackRepository.FORK.value.full_name,
         ),
@@ -608,8 +608,7 @@ def a_three_deep_stack(
         """:return: The draft pull request *number*, of *branch* onto *parent*."""
         return PullRequest(
             number=number,
-            head=branch,
-            base=parent,
+            branch_names=BaseAndHead(base=parent, head=branch),
             draft=True,
             labels=[configuration.rebase_label] if branch in rebasing else [],
             head_repository=StackRepository.FORK.value.full_name,

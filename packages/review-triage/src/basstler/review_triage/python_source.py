@@ -1012,7 +1012,7 @@ class PythonSource:
         """
         return all(
             PythonSource.from_text(text=text).parses
-            for text in (change.base_text, change.head_text)
+            for text in change.texts
             if text is not None
         )
 
