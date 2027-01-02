@@ -46,9 +46,7 @@ class SitePublication(HasUnnamedRepositories):
         known = self.named_repositories | self.unnamed_repositories.repositories
         selection = self.scope.select(
             repositories=tuple(
-                repository
-                for repository in dict.fromkeys(repositories)
-                if repository not in known
+                repository for repository in repositories if repository not in known
             )
         )
         self.named_repositories.update(selection.published_repositories)
@@ -85,14 +83,14 @@ class SitePublication(HasUnnamedRepositories):
             if (plan := directory.plan(plan_id=manifest.parent.name)) is not None
         ]
         self.select(
-            repositories=(
+            repositories={
                 repository
                 for plan in plans
                 for repository in (
                     Repository.parse(text=plan.default_repository),
                     *(plan.repository_of(item=item) for item in plan.items),
                 )
-            )
+            }
         )
 
     def leave_unnamed_upstreams_of(
@@ -112,11 +110,11 @@ class SitePublication(HasUnnamedRepositories):
             for reference in references
         )
         self.select(
-            repositories=(
+            repositories={
                 lineage.upstream_repository
                 for lineage in lineages
                 if lineage is not None
-            )
+            }
         )
 
     def without_unnamed_repositories(self, *, origin: RankingOrigin) -> RankingOrigin:
