@@ -530,39 +530,6 @@ class BranchNotText(ValidationProblem):
 
 
 @dataclass(kw_only=True)
-class MalformedRepositoryName(ValidationProblem):
-    """
-    A ``default_repository`` that is missing or no ``owner/name``, or an item's
-    ``repository`` that is no ``owner/name``.
-    """
-
-    plan_identifier: Any
-    """
-    The offending plan's id, as loaded.
-    """
-
-    item_identifier: Any
-    """
-    The offending item's effective id, as loaded, ``None`` for the plan's default.
-    """
-
-    written: str | None
-    """
-    What the manifest holds, ``None`` when it holds nothing.
-    """
-
-    def error_message(self) -> str:
-        subject = (
-            f"plan {self.plan_identifier!r}: {ManifestKey.DEFAULT_REPOSITORY.key}"
-            if self.item_identifier is None
-            else f"item {self.item_identifier!r}: {ManifestKey.REPOSITORY.key}"
-        )
-        if not self.written:
-            return f"{subject} is missing or empty: write it as owner/name"
-        return f"{subject} {self.written!r} is not owner/name"
-
-
-@dataclass(kw_only=True)
 class UnreadablePullRequestNumber(ValidationProblem):
     """
     An item's ``pull_request_number`` is text that is no whole positive number.

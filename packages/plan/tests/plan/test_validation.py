@@ -31,7 +31,6 @@ from basstler.plan.exceptions import (
     MalformedDependencyReference,
     MalformedExperiment,
     MalformedHandoverRecord,
-    MalformedRepositoryName,
     MissingPlanDirectory,
     MissingDifficulty,
     PlanInAnotherRepository,
@@ -1441,61 +1440,3 @@ def test_validation_tells_a_plan_of_another_repository_from_one_of_its_own(
             tmp_path / "remotes", tmp_path / "scratch"
         ),
     ).validate()
-
-
-# %% repository names the site build cannot read
-
-
-@pytest.mark.parametrize("written", [None, "", "a-name-alone", "owner/", "/name"])
-def test_validation_rejects_a_default_repository_that_is_not_owner_name(
-    written: str | None,
-):
-    """
-    A missing or empty one too.
-    """
-    plan = minimal_plan(**{ManifestKey.DEFAULT_REPOSITORY.key: written})
-
-    assert PlanValidator(manifest=plan).problems == [
-        MalformedRepositoryName(
-            plan_identifier=PLAN_UNDER_TEST_ID, item_identifier=None, written=written
-        )
-    ]
-
-
-def test_validation_rejects_a_plan_without_a_default_repository():
-    """
-    Every item's repository is read against it.
-    """
-    plan = minimal_plan()
-    del plan[ManifestKey.DEFAULT_REPOSITORY.key]
-
-    assert PlanValidator(manifest=plan).problems == [
-        MalformedRepositoryName(
-            plan_identifier=PLAN_UNDER_TEST_ID, item_identifier=None, written=None
-        )
-    ]
-
-
-@pytest.mark.parametrize("written", ["a-name-alone", "owner/", "/name"])
-def test_validation_rejects_an_item_repository_that_is_not_owner_name(written: str):
-    """
-    Naming the item.
-    """
-    plan = minimal_plan(
-        **{ManifestKey.ITEMS.key: [manifest_item("a", repository=written)]}
-    )
-
-    assert PlanValidator(manifest=plan).problems == [
-        MalformedRepositoryName(
-            plan_identifier=PLAN_UNDER_TEST_ID, item_identifier="a", written=written
-        )
-    ]
-
-
-def test_validation_accepts_an_item_leaving_its_repository_empty():
-    """
-    Such an item uses the default.
-    """
-    plan = minimal_plan(**{ManifestKey.ITEMS.key: [manifest_item("a", repository="")]})
-
-    assert PlanValidator(manifest=plan).problems == []

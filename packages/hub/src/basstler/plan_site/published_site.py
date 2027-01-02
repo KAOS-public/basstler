@@ -7,9 +7,11 @@ from __future__ import annotations
 import string
 import urllib.parse
 import urllib.request
+import urllib.response
 from dataclasses import dataclass
 from enum import StrEnum
-from http.client import HTTPMessage, HTTPResponse
+from http.client import HTTPMessage, HTTPResponse, IncompleteRead
+from io import BytesIO
 from typing import IO
 
 from pydantic import HttpUrl, TypeAdapter
@@ -44,19 +46,28 @@ class WebAddressPrefix(StrEnum):
 # %% following a site that moved
 
 
+@dataclass(kw_only=True)
 class RedirectionFollower(ErrorResponsePassThrough, urllib.request.HTTPRedirectHandler):
     """
-    Follows a redirection to another address, and hands every other response back.
+    Follows a redirection to another address, and hands every other response back once
+    its body arrived whole.
+    """
+
+    longest_body_length: int
+    """
+    The most bytes read of a body; what lies beyond them is left out.
     """
 
     def http_response(
         self, request: urllib.request.Request, response: HTTPResponse
-    ) -> HTTPResponse:
+    ) -> HTTPResponse | urllib.response.addinfourl:
         """
         :meth:`ErrorResponsePassThrough.http_response`, following a redirection.
+
+        :raises IncompleteRead: If a body ends before the length it declares.
         """
         if response.status not in REDIRECTION_STATUSES:
-            return response
+            return self.read_whole(response=response)
         target = response.headers.get("Location") or response.headers.get("URI")
         if target and not self.leads_to_a_web_address(target=target):
             return response
@@ -65,6 +76,21 @@ class RedirectionFollower(ErrorResponsePassThrough, urllib.request.HTTPRedirectH
         )
 
     https_response = http_response
+
+    def read_whole(self, *, response: HTTPResponse) -> urllib.response.addinfourl:
+        """
+        :param response: An answer whose body is not read yet.
+        :return: The same answer, its body read.
+        :raises IncompleteRead: If it ends before the length it declares.
+        """
+        body = response.read(self.longest_body_length)
+        # a read of at most so many bytes does not raise for a short answer itself
+        if response.length and len(body) < self.longest_body_length:
+            raise IncompleteRead(body, response.length)
+        response.close()
+        return urllib.response.addinfourl(
+            BytesIO(body), response.headers, response.url, response.status
+        )
 
     @staticmethod
     def leads_to_a_web_address(*, target: str) -> bool:
@@ -145,7 +171,7 @@ class SiteFileClient(UnauthenticatedGitHubRestClient):
         """
         :attr:`GitHubHttpClient.status_handler`, following a redirection.
         """
-        return RedirectionFollower()
+        return RedirectionFollower(longest_body_length=self.longest_body_length)
 
     @staticmethod
     def read_body(*, method: HttpMethod, path: str, raw_body: bytes) -> GitHubResponse:

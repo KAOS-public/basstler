@@ -738,20 +738,6 @@ class GitHubHttpClient(GitHubFullClient, ABC):
         cause = error.reason if isinstance(error, urllib.error.URLError) else error
         return isinstance(cause, TimeoutError)
 
-    def _read_body_bytes(self, *, response: HTTPResponse) -> bytes:
-        """
-        :param response: An answer whose body is not read yet.
-        :return: Its body, cut at :attr:`longest_body_length`.
-        :raises IncompleteRead: If it ends before the length it declares.
-        """
-        if self.longest_body_length is None:
-            return response.read()
-        raw_body = response.read(self.longest_body_length)
-        # a read of at most so many bytes does not raise for a short answer itself
-        if response.length and len(raw_body) < self.longest_body_length:
-            raise IncompleteRead(raw_body, response.length)
-        return raw_body
-
     def _exchange(
         self,
         *,
@@ -790,7 +776,7 @@ class GitHubHttpClient(GitHubFullClient, ABC):
                 request, timeout=self.request_timeout.total_seconds()
             ) as response:
                 status = response.status
-                raw_body = self._read_body_bytes(response=response)
+                raw_body = response.read(self.longest_body_length)
                 links = response.headers.get(ResponseHeader.LINK) or ""
                 entity_tag = response.headers.get(ResponseHeader.ENTITY_TAG)
                 retry_time = ResponseHeader.retry_time(headers=response.headers)
