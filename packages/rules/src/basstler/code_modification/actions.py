@@ -21,6 +21,7 @@ from krrood.patterns.subclass_safe_generic import SubClassSafeGeneric
 
 from basstler.code_modification.exceptions import ActionTargetMissingError
 from basstler.code_modification.positions import PositionedModule
+from basstler.old_and_new import OldAndNew
 
 # %% actions
 

@@ -20,6 +20,7 @@ from basstler.code_modification.actions import (
 )
 from basstler.code_modification.exceptions import ActionTargetMissingError
 from basstler.code_modification.positions import PositionedModule
+from basstler.old_and_new import OldAndNew
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import CodeModificationSnippet

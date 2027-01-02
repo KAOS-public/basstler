@@ -22,6 +22,7 @@ from basstler.code_modification.exceptions import UnrewritableImportError
 from basstler.code_modification.file_actions import FileMove, ModuleEdit
 from basstler.code_modification.positions import PositionedModule
 from basstler.code_modification.source_tree import SourceTree
+from basstler.old_and_new import OldAndNew
 
 # %% module names
 

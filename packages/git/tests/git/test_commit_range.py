@@ -15,6 +15,7 @@ from basstler.git.revision import UnresolvedRevision
 from basstler.git_configuration import GitConfigurationKey
 from basstler.git_option import GitOption
 from basstler.git_subcommand import GitSubcommand
+from basstler.old_and_new import OldAndNew
 
 # %% a range of two commits
 

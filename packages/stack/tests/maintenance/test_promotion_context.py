@@ -28,6 +28,7 @@ from basstler.maintenance.promotion_context import (
     ChangeSize,
     PromotionContextReader,
 )
+from basstler.old_and_new import OldAndNew
 from basstler.stack.promotion_link import PromotionLink
 
 from basstler_testing.constants.stack import RemoteName, StackBranch

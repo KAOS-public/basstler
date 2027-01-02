@@ -13,6 +13,7 @@ from basstler.git_option import GitOption
 from basstler.git.commit import GitCommit
 from basstler.git.commit_range import CommitRange, FileVersions
 from basstler.git_subcommand import GitSubcommand
+from basstler.old_and_new import OldAndNew
 from basstler.review_triage.recorded_plans import PlanRecord
 
 # %% the replay

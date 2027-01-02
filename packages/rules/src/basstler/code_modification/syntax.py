@@ -11,6 +11,8 @@ from functools import cached_property
 
 import libcst
 
+from basstler.old_and_new import OldAndNew
+
 # %% names
 
 

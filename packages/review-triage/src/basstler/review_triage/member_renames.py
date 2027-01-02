@@ -8,9 +8,11 @@ from __future__ import annotations
 import io
 import tokenize
 from dataclasses import dataclass, field
+from functools import cached_property
 from pathlib import PurePosixPath
 
 from basstler.git.commit_range import FileVersions
+from basstler.old_and_new import OldAndNew
 from basstler.regular_expression import RegularExpression
 from basstler.review_triage.commit_tree import PythonFileName
 from basstler.review_triage.definitions import (

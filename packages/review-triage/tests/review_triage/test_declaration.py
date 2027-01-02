@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import pytest
 
+from basstler.old_and_new import OldAndNew
 from basstler.review_triage.declaration import DeclarationGroup, TriageDeclaration
 from basstler.review_triage.detection import RenameDetection
 from basstler.review_triage.renames import Rename, RenameDecisions

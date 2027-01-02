@@ -13,6 +13,7 @@ from enum import auto
 from functools import cached_property
 
 from basstler.class_property import classproperty
+from basstler.old_and_new import OldAndNew
 from basstler.review_triage.member_resolver import MemberResolver
 from basstler.review_triage.name_scopes import Comprehension, NameScope
 from basstler.review_triage.python_source import PythonSource

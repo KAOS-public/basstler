@@ -16,6 +16,7 @@ from basstler.git.base_and_head import BaseAndHead
 from basstler.class_property import classproperty
 from basstler.git.commit_range import FileVersions
 from basstler.github.pull_request_changes import PullRequestChanges
+from basstler.old_and_new import OldAndNew
 from basstler.review_triage.commit_tree import CommitModules
 from basstler.review_triage.comparison import PythonComparison
 from basstler.review_triage.python_source import PythonSource

@@ -15,6 +15,7 @@ from pydantic import Field
 from basstler.class_property import classproperty
 from basstler.github.pull_request_changes import PullRequestChanges
 from basstler.json_model import ValidatedJSONModel
+from basstler.old_and_new import OldAndNew
 from basstler.regular_expression import HtmlComment, Separator, Wildcard
 from basstler.review_triage.rename_sources import RenameSource
 from basstler.review_triage.renames import Rename, RenameDecisions

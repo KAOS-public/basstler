@@ -7,6 +7,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import StrEnum
 
+from basstler.old_and_new import OldAndNew
 from basstler.plan.merge import Absence, PlanPart, PlanVersion
 
 # %% one part's change

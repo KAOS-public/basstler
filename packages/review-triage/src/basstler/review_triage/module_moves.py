@@ -9,6 +9,7 @@ from dataclasses import dataclass
 
 
 from basstler.class_property import classproperty
+from basstler.old_and_new import OldAndNew
 from basstler.review_triage.commit_tree import CommitModules, PythonFileName
 from basstler.github.pull_request_changes import PullRequestChanges
 from basstler.review_triage.rename_sources import RenameSource

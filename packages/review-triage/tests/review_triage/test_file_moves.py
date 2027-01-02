@@ -8,6 +8,7 @@ from pathlib import PurePosixPath
 
 import pytest
 
+from basstler.old_and_new import OldAndNew
 from basstler.review_triage.file_moves import FileMoveDetection
 from basstler.github.pull_request_changes import PullRequestChanges
 from basstler.review_triage.renames import Rename, RenameDecisions

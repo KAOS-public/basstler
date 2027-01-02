@@ -12,6 +12,7 @@ import pytest
 
 from basstler.class_property import classproperty
 from basstler.github.pull_request_changes import PullRequestChanges
+from basstler.old_and_new import OldAndNew
 from basstler.review_triage.attribute_moves import AttributeMoveDetection
 from basstler.review_triage.renames import (
     AttributeMove,

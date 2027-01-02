@@ -11,6 +11,7 @@ from dataclasses import dataclass, replace
 
 from basstler.git.base_and_head import BaseAndHead
 from basstler.class_property import classproperty
+from basstler.old_and_new import OldAndNew
 from basstler.review_triage.commit_tree import (
     PythonFileName,
     CommitModules,

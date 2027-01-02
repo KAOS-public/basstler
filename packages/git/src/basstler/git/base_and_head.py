@@ -12,11 +12,6 @@ from krrood.patterns.subclass_safe_generic import SubClassSafeGeneric
 
 # %% the pair
 
-Side = TypeVar("Side")
-"""
-The type of what stands on each side of a pair.
-"""
-
 
 @dataclass(kw_only=True)
 # krrood narrows no field whose type is a parameter in the `class Name[Side]` syntax.

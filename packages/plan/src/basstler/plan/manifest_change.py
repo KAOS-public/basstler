@@ -13,6 +13,7 @@ from typing import Any
 
 import yaml
 
+from basstler.old_and_new import OldAndNew
 from basstler.plan.item_bootstrap.manifest_text import ManifestText
 from basstler.plan.item_bootstrap.vocabulary import BlockScalarStyle
 from basstler.plan.model import ManifestKey, PlanItem, PlanManifest

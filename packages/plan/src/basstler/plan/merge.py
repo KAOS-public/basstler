@@ -15,6 +15,7 @@ from typing import Any
 
 import yaml
 
+from basstler.old_and_new import OldAndNew
 from basstler.plan.exceptions import (
     ConcurrentEditError,
     MergeDisagreesError,

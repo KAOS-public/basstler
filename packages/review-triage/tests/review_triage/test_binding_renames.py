@@ -10,6 +10,7 @@ from pathlib import PurePosixPath
 import pytest
 
 from basstler.github.pull_request_changes import PullRequestChanges
+from basstler.old_and_new import OldAndNew
 from basstler.review_triage.comparison import MechanicalChange
 from basstler.review_triage.detection import MemberRenameDetection
 from basstler.review_triage.keyword_arguments import (

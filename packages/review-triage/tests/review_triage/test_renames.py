@@ -10,6 +10,7 @@ import pytest
 
 from krrood.patterns.dataclass_instance_enumeration import DataclassInstanceEnum
 from basstler.git.base_and_head import BaseAndHead
+from basstler.old_and_new import OldAndNew
 from basstler.review_triage.declaration import DescriptionDeclaration
 from basstler.review_triage.detection import MemberRenameDetection, RenameDetection
 from basstler.review_triage.python_source import PythonSource
@@ -27,12 +28,12 @@ from .samples import FileSample
 
 # %% combining sources
 
-DETECTED = Rename(old="old_name", new="new_name", found_by=RenameDetection())
+detected = Rename(old="old_name", new="new_name", found_by=RenameDetection())
 """
 A rename an earlier source finds.
 """
 
-DECLARED = Rename(old="old_name", new="newer_name", found_by=DescriptionDeclaration())
+declared = Rename(old="old_name", new="newer_name", found_by=DescriptionDeclaration())
 """
 A later source's rename of the same identifier.
 """
@@ -50,11 +51,11 @@ def test_a_later_source_outranks_an_earlier_one():
     """
     renames = RenameMap.from_decisions(
         decisions=[
-            RenameDecisions(accepted=(DETECTED, OTHER)),
-            RenameDecisions(accepted=(DECLARED,)),
+            RenameDecisions(accepted=(detected, OTHER)),
+            RenameDecisions(accepted=(declared,)),
         ]
     )
-    assert renames.renames == (DECLARED, OTHER)
+    assert renames.renames == (declared, OTHER)
 
 
 def test_a_rejection_drops_an_earlier_source_rename():
@@ -63,7 +64,7 @@ def test_a_rejection_drops_an_earlier_source_rename():
     """
     renames = RenameMap.from_decisions(
         decisions=[
-            RenameDecisions(accepted=(DETECTED, OTHER)),
+            RenameDecisions(accepted=(detected, OTHER)),
             RenameDecisions(rejected=frozenset({"old_name"})),
         ]
     )
@@ -98,9 +99,9 @@ def test_a_member_rename_the_word_rename_makes_everywhere_is_dropped():
     A member rename to the name its old name is renamed to everywhere adds nothing.
     """
     renames = RenameMap.from_decisions(
-        decisions=[RenameDecisions(accepted=(DETECTED, MEMBER))]
+        decisions=[RenameDecisions(accepted=(detected, MEMBER))]
     )
-    assert renames.renames == (DETECTED,)
+    assert renames.renames == (detected,)
 
 
 def test_a_member_rename_into_another_module_is_kept_beside_the_word_rename():
@@ -109,9 +110,9 @@ def test_a_member_rename_into_another_module_is_kept_beside_the_word_rename():
     """
     moved = replace(MEMBER, new="package.other.new_name")
     renames = RenameMap.from_decisions(
-        decisions=[RenameDecisions(accepted=(DETECTED, moved))]
+        decisions=[RenameDecisions(accepted=(detected, moved))]
     )
-    assert renames.renames == (DETECTED, moved)
+    assert renames.renames == (detected, moved)
 
 
 def test_a_member_rename_to_another_name_than_the_word_rename_is_kept():
@@ -119,9 +120,9 @@ def test_a_member_rename_to_another_name_than_the_word_rename_is_kept():
     A member rename is kept when the word rename gives its old name another name.
     """
     renames = RenameMap.from_decisions(
-        decisions=[RenameDecisions(accepted=(DECLARED, MEMBER))]
+        decisions=[RenameDecisions(accepted=(declared, MEMBER))]
     )
-    assert renames.renames == (DECLARED, MEMBER)
+    assert renames.renames == (declared, MEMBER)
 
 
 # %% pairing old and new names by the diff
@@ -197,7 +198,7 @@ def test_every_renamed_component_of_a_dotted_identifier_is_replaced():
     """
     Each renamed component of a dotted path is replaced.
     """
-    renames = RenameMap(renames=(DETECTED,))
+    renames = RenameMap(renames=(detected,))
     assert (
         renames.renamed_identifier(identifier="package.old_name.size")
         == "package.new_name.size"
@@ -208,7 +209,7 @@ def test_prose_is_renamed_only_at_whole_words():
     """
     An identifier inside a longer word is left alone.
     """
-    renames = RenameMap(renames=(DETECTED,))
+    renames = RenameMap(renames=(detected,))
     assert (
         renames.renamed_prose(text="old_name, not old_names")
         == "new_name, not old_names"
@@ -249,8 +250,8 @@ def test_an_original_identifier_is_found_from_its_replacement():
     The identifier the base commit used is found from the one replacing it.
     """
     assert (
-        RenameMap(renames=(DETECTED,)).original_identifier(identifier=DETECTED.new)
-        == DETECTED.old
+        RenameMap(renames=(detected,)).original_identifier(identifier=detected.new)
+        == detected.old
     )
 
 
@@ -338,7 +339,7 @@ def test_an_old_identifier_is_replaced_only_where_it_is_a_whole_word(
     """
     Each prose is listed beside the text it becomes.
     """
-    assert RenameMap(renames=(DETECTED, OTHER)).renamed_prose(text=prose) == renamed
+    assert RenameMap(renames=(detected, OTHER)).renamed_prose(text=prose) == renamed
 
 
 # %% dotted paths

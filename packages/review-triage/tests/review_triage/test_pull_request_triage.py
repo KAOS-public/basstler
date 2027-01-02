@@ -20,6 +20,7 @@ from basstler.git_configuration import NamedConfigurationKey
 from basstler.git_option import GitOption
 from basstler.git_reference import ReferenceNamespace
 from basstler.git_subcommand import GitSubcommand, RemoteSubcommand
+from basstler.old_and_new import OldAndNew
 from basstler.text_file import TextFile
 
 from basstler.git.commands import GitCommandRunner

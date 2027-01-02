@@ -9,6 +9,7 @@ from pathlib import PurePosixPath
 
 import pytest
 
+from basstler.old_and_new import OldAndNew
 from basstler.review_triage.comparison import MechanicalChange
 from basstler.review_triage.module_moves import ModuleMoveDetection
 from basstler.github.pull_request_changes import PullRequestChanges

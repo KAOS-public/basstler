@@ -15,6 +15,7 @@ from basstler.git.commit_range import FileVersions
 from krrood.patterns.specificity_ranking import concrete_subclasses, mro_depth
 
 from basstler.class_property import classproperty
+from basstler.old_and_new import OldAndNew
 from basstler.review_triage.comparison import (
     ChangeKind,
     ChangeKindDetector,

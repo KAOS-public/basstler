@@ -39,6 +39,7 @@ from basstler.github.pull_request_changes import (
 )
 from basstler.github.repository import Repository
 from basstler.github.review_models import Author, PageInfo
+from basstler.old_and_new import OldAndNew
 from basstler.review_triage.locations import ReviewTriageLocation
 from basstler.review_triage.detection import RenameDetection
 from basstler.review_triage.file_listing import (

@@ -4,6 +4,7 @@ Tests for what changed in a plan between two of its versions.
 
 from __future__ import annotations
 
+from basstler.old_and_new import OldAndNew
 from basstler.plan.change import PartChange, PartChangeKind, PlanChange
 from basstler.plan.merge import ItemPart, RoadmapPart
 from basstler.plan.model import ItemStatus, ManifestKey

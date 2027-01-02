@@ -15,6 +15,7 @@ from basstler.git.commands import GitCommandRunner, GitOutputMarker
 from basstler.git.commit import GitCommit
 from basstler.git.commit_tree import CommitTree
 from basstler.git_subcommand import GitSubcommand
+from basstler.old_and_new import OldAndNew
 from basstler.text_file import UTF_8
 
 # %% one file's change

@@ -8,6 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import PurePosixPath
 
+from basstler.old_and_new import OldAndNew
 from basstler.review_triage.python_source import PythonSource
 from basstler.review_triage.renames import DottedPath
 

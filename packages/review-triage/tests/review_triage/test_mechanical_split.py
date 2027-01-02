@@ -27,7 +27,7 @@ from basstler.review_triage.mechanical_split import (
     MechanicalSplitter,
     MechanicalSummary,
 )
-from basstler.review_triage.triage import PullRequestTriager
+from basstler.review_triage.triage import PullRequestTriager, TriageOutcome
 from basstler.text_file import UTF_8, TextFile
 
 from basstler_testing.scratch_repository import ScratchRepository

@@ -13,6 +13,7 @@ from enum import StrEnum
 from functools import cached_property
 
 from basstler.git.commit_range import FileVersions
+from basstler.old_and_new import OldAndNew
 from basstler.review_triage.comparison import MechanicalFile
 from basstler.review_triage.python_source import LineSpan, PythonSource
 from basstler.review_triage.source_positions import SourcePositions, TextEdit
@@ -185,7 +186,7 @@ class StatementAlignment:
     """
 
     @cached_property
-    def earlier_positions(self) -> SourcePositions:
+    def old_positions(self) -> SourcePositions:
         """
         The positions in the earlier version's text.
         """
@@ -217,9 +218,9 @@ class StatementAlignment:
             autojunk=False,
         )
         candidates: list[MergeCandidate | None] = []
-        for tag, start, end, later_start, later_end in matcher.get_opcodes():
+        for tag, start, end, new_start, new_end in matcher.get_opcodes():
             earlier_run = earlier.statements[start:end]
-            later_run = later.statements[later_start:later_end]
+            later_run = later.statements[new_start:new_end]
             if tag == MatchedRun.SHARED:
                 candidates += [
                     self.pair_candidate(earlier=first, later=second, tries_whole=True)
@@ -251,7 +252,7 @@ class StatementAlignment:
         :param later: The statements of the later version in their place.
         :return: Each earlier definition with the later one of the same kind and name.
         """
-        later_definitions = {
+        new_definitions = {
             (type(each.statement), each.statement.name): each
             for each in later
             if each.is_definition
@@ -260,7 +261,7 @@ class StatementAlignment:
         for each in earlier:
             if not each.is_definition:
                 continue
-            partner = later_definitions.get((type(each.statement), each.statement.name))
+            partner = new_definitions.get((type(each.statement), each.statement.name))
             if partner is not None:
                 pairs.append((each, partner))
         return pairs
@@ -333,7 +334,7 @@ class StatementAlignment:
         :param text: Whole lines replacing them.
         :return: That edit of the earlier version.
         """
-        starts = self.earlier_positions.line_starts
+        starts = self.old_positions.line_starts
         return TextEdit(
             start=starts[span.lower - 1], end=starts[span.upper], replacement=text
         )

@@ -12,6 +12,7 @@ from typing import Any
 from basstler.git.base_and_head import BaseAndHead
 from basstler.class_property import classproperty
 from basstler.git.commit_range import FileVersions
+from basstler.old_and_new import OldAndNew
 from basstler.review_triage.definitions import DefinitionIndex, SourceDefinitions
 from basstler.text_file import TextFile
 

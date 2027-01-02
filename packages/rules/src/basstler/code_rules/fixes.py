@@ -34,6 +34,7 @@ from basstler.code_rules.commands import CodeRulesCommand
 from basstler.code_rules.exceptions import FixDoesNotConvergeError
 from basstler.code_rules.source_project import SourceProject
 from basstler.locations import PackageLocation, WorkspaceLocation
+from basstler.old_and_new import OldAndNew
 from basstler.python_module import PythonModule
 
 # %% behaviour

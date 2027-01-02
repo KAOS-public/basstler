@@ -12,11 +12,12 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from functools import cached_property
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Self
 
 from krrood.patterns.called_positionally import called_positionally
 from krrood.patterns.interface import Interface
 
+from basstler.old_and_new import OldAndNew
 from basstler.regular_expression import (
     Anchor,
     CharacterClass,

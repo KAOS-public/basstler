@@ -13,6 +13,7 @@ from pathlib import PurePosixPath
 from basstler.class_property import classproperty
 from basstler.git_subcommand import GitSubcommand
 from basstler.github.pull_request_changes import PullRequestChanges
+from basstler.old_and_new import OldAndNew
 from basstler.review_triage.rename_sources import RenameSource
 from basstler.review_triage.renames import Rename, RenameDecisions
 from basstler.git_option import GitOption
