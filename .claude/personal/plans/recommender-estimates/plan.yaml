@@ -44,12 +44,12 @@ items:
   status: not started
   recommended_model: opus
   kind: feature
-  notes: 'From the owner''s review of #419. Today an item without a size ranks after the sized
-    ones and carries a finding. Give it an estimated size bucket instead, marked as an estimate
-    on its entry; the owner''s stated size always wins. Decide at kickoff what the estimate
-    reads (the item''s notes, the paths it names, like items that merged). A class diagram
-    per item would size the design better than lines: read it once plans carry one, which
-    is not this item''s work.'
+  notes: 'From the owner''s review of #419. Today an item without a size ranks after the sized ones and
+    carries a finding. Give it an estimated size bucket instead, marked as an estimate on its entry; the
+    owner''s stated size always wins. Decide at kickoff what the estimate reads (the item''s notes, the
+    paths it names, like items that merged). A class diagram per item would size the design better than
+    lines: read it once plans carry one, which is not this item''s work. A trial on finished work found
+    no estimate closer than the plan''s own size: decide first whether this item stays.'
 - id: estimate-against-actual
   size: M
   title: Compare each merged item's size estimate with the lines its pull request changed
@@ -68,25 +68,22 @@ items:
     before that. The report only proposes; the owner changes the estimates or the buckets.'
 - id: item-deadlines
   size: M
-  title: An item takes a deadline and an expected duration, and ranks higher as the slack
-    shrinks
+  title: An item takes a deadline and an expected duration, and ranks higher as the slack shrinks
   branch: null
   pull_request_number: null
   track: estimates
   difficulty: design
   depends_on:
-  - prioritisation-literature
+  - todays-list/day-rules
   status: not started
   recommended_model: opus
   kind: feature
-  notes: >
-    From the owner's review of #419. Two optional keys: a deadline and the time the work is expected
-    to take. Per plan-model-unification the deadline is declared once on the dependency target: an
-    item, a plan and a goal take it, and a target without one inherits it from its plan and from
-    each goal whose path reaches it. Slack is the time to the deadline less the duration; an item
-    with little slack left ranks above the rest, and one past it carries a finding. Decide at
-    kickoff where the rule sits among the ranking rules, the duration's unit and whether the policy
-    sets the threshold.
+  notes: 'From the owner''s review of #419; built without waiting for prioritisation-literature, which
+    may change the rule later (owner, 2 January 2027). Two optional keys, a deadline and the expected
+    time. The deadline is declared once on the dependency target (plan-model-unification): an item, a
+    plan and a goal take it, and a target without one inherits it from its plan and each goal whose path
+    reaches it. Slack is the time left less the duration; little slack ranks first, as a rule of todays-list/day-rules,
+    and a passed deadline is a finding. The policy sets the threshold in days.'
 - id: work-timeline
   size: L
   title: A page of the coming weeks, from the queue and the deadlines
@@ -146,12 +143,13 @@ items:
   difficulty: design
   kind: feature
   size: M
-  depends_on: []
-  notes: 'From the owner''s review of #422. A preferences section of _priorities.yaml names
-    plans, focus areas or paths the owner wants first, each with an end date so it lapses instead
-    of going stale. Preferences only break ties the ranking rules leave, and a preferred task
-    shows it as a reason chip. Editing them in one click from the local site comes with work-recommender/local-site-actions.'
-
+  depends_on:
+  - todays-list/put-off-answers
+  - todays-list/day-rules
+  notes: 'From the owner''s review of #422. A person''s wish for more or less of a plan, focus area or
+    path, with an end date so it lapses instead of going stale. It is given by a command and kept as a
+    private answer (todays-list/put-off-answers), not as a public key of _priorities.yaml. Preferences
+    only break ties the ranking rules leave, and a preferred task shows it as a reason chip.'
 - id: topic-priorities
   title: Rank by the topics the owner judges to have the most potential
   track: estimates
