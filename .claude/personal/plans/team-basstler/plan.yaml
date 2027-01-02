@@ -63,4 +63,19 @@ items:
 
     '
 
+- id: plans-live-state-output
+  size: L
+  title: Print a repository's plans with their live state as JSON, for other programs to draw
+  status: not started
+  recommended_model: opus
+  kind: feature
+  track: site
+  difficulty: design
+  depends_on: []
+  notes: 'plan.yaml holds only the written state; the live one appears only in the built pages. One
+    read-only command prints both. Per plan: id, title, tracks, waves, due date or focus, items done and
+    in all. Per item: id, title, track, wave, kind, size, points, state, what it waits for with links,
+    its one offer or why it is held back, page and pull request. Names and schema version as in next
+    --json (todays-list/day-list-output), so start once that is merged. The pages read the same model.
+    What could not be read is named, never left out.'
 focus: [tooling, startup]
