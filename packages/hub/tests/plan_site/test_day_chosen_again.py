@@ -5,6 +5,7 @@ filled, the rest stays, and an answer taken back gives the same day as before.
 
 from __future__ import annotations
 
+import os
 from concurrent.futures import ThreadPoolExecutor, wait
 from dataclasses import replace
 from datetime import timedelta
@@ -26,8 +27,10 @@ from basstler.plan_site.private_day.task_actions import (
     QuestionToAnswer,
     QuietLabel,
 )
+from basstler.recommender.locations import PrivateInputFile
 from basstler.recommender.private_files import AnsweredFiles
 from basstler.recommender.shown_days import ShownDays
+from basstler.text_file import TextFile
 
 from .private_day_making import MONDAY, REFRESHED_AT, RefreshedMorning
 
@@ -267,3 +270,22 @@ def test_a_choice_waits_for_a_refresh_that_writes_its_day(refreshed: RefreshedMo
     assert unfinished == {choice}
     assert not is_chosen
     assert refreshed.day == tomorrow
+
+
+def test_what_another_writer_has_not_finished_is_not_kept(
+    refreshed: RefreshedMorning, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    It may be gone before it is copied; the files it writes are kept.
+    """
+    shown_file = refreshed.morning.private_folder / PrivateInputFile.SHOWN
+    with monkeypatch.context() as stopped:
+        stopped.setattr(os, "replace", lambda *_: None)
+        TextFile(path=shown_file).write_whole(text="")
+    [unfinished] = refreshed.morning.private_folder.glob(f".{shown_file.name}.*")
+
+    refreshed.refresh()
+
+    kept = RefreshedDay.of_place(place=refreshed.place).place.private_folder
+    assert not (kept / unfinished.name).exists()
+    assert (kept / shown_file.name).exists()

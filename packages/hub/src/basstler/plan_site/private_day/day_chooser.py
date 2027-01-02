@@ -40,6 +40,7 @@ from basstler.recommender.page_documents import (
 from basstler.recommender.page_export import PageExport
 from basstler.recommender.private_files import AnsweredFiles
 from basstler.recommender.shown_days import ShownDays, ShownEntry, ShownQuestion
+from basstler.text_file import TextFile
 
 # %% the answers since
 
@@ -171,7 +172,7 @@ class RefreshedDay:
         coming.lists_folder.mkdir(parents=True)
         coming.place.documents_folder.mkdir(parents=True)
         for file in place.private_folder.iterdir():
-            if file.is_file():
+            if file.is_file() and not TextFile(path=file).is_unfinished:
                 shutil.copy2(file, coming.place.private_folder)
         shutil.copyfile(files.daily_list, coming.place.list_file)
         shutil.copyfile(files.recommendations, coming.recommendations)

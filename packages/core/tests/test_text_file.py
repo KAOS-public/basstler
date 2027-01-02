@@ -5,6 +5,7 @@ encoding.
 
 from __future__ import annotations
 
+import os
 from multiprocessing import get_context
 from pathlib import Path
 
@@ -98,6 +99,22 @@ def test_a_write_cut_short_leaves_the_file_as_it_was(
         file.write_whole(text="after it all")
 
     assert file.read() == "before"
+
+
+def test_a_file_a_write_left_unfinished_is_told_from_the_others(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    The write stops before its file takes the place of the earlier one.
+    """
+    file = TextFile(path=tmp_path / "list.json")
+    file.write_whole(text="before")
+    monkeypatch.setattr(os, "replace", lambda *_: None)
+    file.write_whole(text="after")
+
+    [unfinished] = (path for path in tmp_path.iterdir() if path != file.path)
+    assert TextFile(path=unfinished).is_unfinished
+    assert not file.is_unfinished
 
 
 def test_two_writers_of_one_file_do_not_disturb_each_other(

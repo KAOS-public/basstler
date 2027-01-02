@@ -280,9 +280,12 @@ One place a day keeps a second goal of the same area moving, so that it does not
 behind the first: where a task of your area's first goal is in the day, and the last day to
 start another goal of that area is at most four weeks away or past, that goal's first step
 that is ready gets a place. In a full day the last task of the first goal gives way, never
-its first, one you began or a priority issue; without such a task, or without room in the
-day's points, nothing changes. Nobody gives way once you answered on the day's list. The
-reason says "Keeps “…” moving.", or names the work that waits for it.
+its first, one you began, one due soon or a priority issue; without such a task, or without
+room in the day's points, nothing changes. The other goal gets one place a day and no more
+while the first has work left, also where points stay free; only its work due soon still
+comes in. When an answer changes the day's list, no task gives way. A Refresh makes the list
+anew, also later that day, so a task may give way then. The reason says "Keeps “…” moving.",
+or names the work that waits for it.
 
 An area served by 2, 4 or 5 gives what is due soon first, then what you aim at, then what is
 half finished, and a new idea only without any of them. In all of them the order decides
@@ -370,7 +373,8 @@ form, so a long answer of your own, or one that names a commit, counts as a sess
 With a conversation nobody answered yet, or where you spoke last in your own, the entry is a
 session's to resume. Where a conversation a colleague began was answered from your side, or
 only a colleague is asked for the review, it waits for them and stays off the list. A review
-app is no colleague: what it remarked, or that it is asked for a review, changes nothing.
+app is no colleague: what it remarked, also as the last one in a conversation, or that it
+is asked for a review, changes nothing.
 Your name in code, in a quote or in a mail address is no call, and a question to you stays
 one, whoever speaks after it, until something under your account answers.
 

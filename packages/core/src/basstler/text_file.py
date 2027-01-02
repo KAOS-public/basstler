@@ -16,6 +16,12 @@ UTF_8 = "utf-8"
 The encoding every text is read and written in.
 """
 
+UNFINISHED_SUFFIX = ".unfinished"
+"""
+What ends the name of a file that :meth:`TextFile.write_whole` writes before the file it
+is for.
+"""
+
 # %% the file
 
 
@@ -49,9 +55,19 @@ class TextFile:
         several at once the last to finish holds.
         """
         writer = f"{os.getpid()}-{threading.get_ident()}"
-        unfinished = self.path.with_name(f".{self.path.name}.{writer}.unfinished")
+        unfinished = self.path.with_name(
+            f".{self.path.name}.{writer}{UNFINISHED_SUFFIX}"
+        )
         TextFile(path=unfinished).write(text=text)
         os.replace(unfinished, self.path)
+
+    @property
+    def is_unfinished(self) -> bool:
+        """
+        Whether it belongs to a :meth:`write_whole` still going on or cut short, so it
+        may be gone at any moment.
+        """
+        return self.path.suffix == UNFINISHED_SUFFIX
 
 
 # %% text read from elsewhere than the file system

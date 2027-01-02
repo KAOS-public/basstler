@@ -2720,12 +2720,28 @@ def test_no_place_is_kept_for_a_goal_that_needs_none(others: tuple[Goal, ...]):
 
 
 @pytest.mark.parametrize(
+    "far_work", ["first-1", "next-1"], ids=["of the first goal", "of the next goal"]
+)
+def test_a_goal_far_away_does_not_take_the_place_of_the_next_one(far_work: str):
+    """
+    Although it shares a step with one of the two.
+    """
+    far = goal(
+        far_work, "far-1", identifier="far", deadline=MONDAY + timedelta(days=90)
+    )
+    plan = day_of_goals(next_goal("next-1"), far)
+
+    assert [title for title, _ in listed(plan)] == [*FIRST_STEPS[:4], "next-1"]
+
+
+@pytest.mark.parametrize(
     "inputs",
     [
         {"held": HeldWorks(held=(held_until_answered("next-1"),))},
         {"snoozed": put_off_since_yesterday(item_reference("next-1"))},
+        {"shown": shown_on(*LAST_WORKING_DAYS, works=("next-1",))},
     ],
-    ids=["held", "put off"],
+    ids=["held", "put off", "resting"],
 )
 def test_the_kept_place_never_goes_to_work_that_is_not_ready(inputs: dict[str, Any]):
     """
@@ -2751,6 +2767,178 @@ def test_begun_work_never_gives_its_place():
         "next-1",
     ]
     assert [title for title, _ in listed(unmoved)] == list(FIRST_STEPS)
+
+
+def test_work_with_a_near_deadline_never_gives_its_place():
+    """
+    The last step that is not due soon does, and without one nothing changes.
+    """
+    plan = day_of_goals(
+        next_goal("next-1"), corrections=due_soon("first-1", *FIRST_STEPS[2:])
+    )
+    unmoved = day_of_goals(next_goal("next-1"), corrections=due_soon(*FIRST_STEPS))
+
+    assert {title for title, _ in listed(plan)} == {*FIRST_STEPS, "next-1"} - {
+        "first-2"
+    }
+    assert [title for title, _ in listed(unmoved)] == list(FIRST_STEPS)
+
+
+def test_an_issue_that_goes_first_never_gives_its_place():
+    """
+    Two of them and three begun steps take all of the day's places.
+    """
+    issues = (issue_of(number=8, days_old=4), issue_of(number=9, days_old=1))
+    steps = FIRST_STEPS[:3]
+    due_first = replace(
+        first_goal(),
+        works=(*(issue.work for issue in issues), *map(item_reference, steps)),
+    )
+    plan = plan_day(
+        *map(item, (*steps, "next-1")),
+        knowledge=knowing(
+            *steps,
+            "next-1",
+            goals=Goals(goals=(due_first, next_goal("next-1"))),
+            settings=OwnerSettings(priority_issue_authors=(CLIENT,)),
+            observations=replace(begun(*steps), priority_issues=issues),
+        ),
+    )
+
+    assert [title for title, _ in listed(plan)] == [
+        *(issue.title for issue in issues),
+        *steps,
+    ]
+
+
+def test_a_task_of_the_next_goal_done_today_was_its_one():
+    """
+    The day's first list gives that goal no place more.
+    """
+    plan = day_of_goals(
+        next_goal("next-1", "next-2"),
+        work_log=WorkLog(
+            work_done=(
+                WorkDone(
+                    work=item_reference("next-1"),
+                    focus_area_name="teaching",
+                    day=MONDAY,
+                    points=1,
+                ),
+            )
+        ),
+    )
+
+    assert [title for title, _ in listed(plan)] == list(FIRST_STEPS)
+
+
+def test_an_idea_the_owner_keeps_back_never_takes_the_kept_place():
+    """
+    A step of the next goal is none, although nobody began it.
+    """
+    names = (*FIRST_STEPS, "next-1", "idea")
+    first, *_ = goals = (first_goal(), next_goal("next-1"))
+    knowledge = knowing(*names[:-1], best=names[-1:], goals=Goals(goals=goals))
+    plan = plan_day(
+        *map(item, names), knowledge=knowledge, new_work=NewWorkRule.GOALS_ONLY
+    )
+    without_next = plan_day(
+        *map(item, names),
+        knowledge=replace(knowledge, goals=Goals(goals=(first,))),
+        new_work=NewWorkRule.GOALS_ONLY,
+    )
+
+    assert [title for title, _ in listed(plan)] == [*FIRST_STEPS[:4], "next-1"]
+    assert [title for title, _ in listed(without_next)] == list(FIRST_STEPS)
+
+
+LARGE_LATER_STEPS = dict.fromkeys(FIRST_STEPS[2:], "L")
+"""
+Sizes with which three steps of the goal due first fill a day of six points, the last
+with four of them.
+"""
+
+
+def test_the_room_a_large_task_leaves_holds_no_second_step_of_the_next_goal():
+    """
+    Three points stay free, and no other task is there for them.
+    """
+    plan = day_of_goals(
+        next_goal("next-1", "next-2", "next-3"), sizes=LARGE_LATER_STEPS
+    )
+
+    assert listed(plan) == [
+        *((name, ListingReason.GOAL_STEP) for name in FIRST_STEPS[:2]),
+        ("next-1", ListingReason.NEXT_GOAL),
+    ]
+
+
+def test_a_step_of_both_goals_is_the_one_of_the_next_goal():
+    """
+    Two points stay free once it has the place.
+    """
+    plan = day_of_goals(
+        next_goal("first-5", "next-1", "next-2"),
+        sizes={**LARGE_LATER_STEPS, "first-5": "M"},
+    )
+
+    assert listed(plan) == [
+        *((name, ListingReason.GOAL_STEP) for name in FIRST_STEPS[:2]),
+        ("first-5", ListingReason.NEXT_GOAL),
+    ]
+
+
+def test_the_room_a_large_task_leaves_goes_to_other_work():
+    """
+    A new idea that belongs to no goal.
+    """
+    names = (*FIRST_STEPS, "next-1", "next-2", "other")
+    plan = plan_day(
+        *(item(name, size=LARGE_LATER_STEPS.get(name, "S")) for name in names[:-1]),
+        item("other", size="M"),
+        knowledge=knowing(
+            *names,
+            goals=Goals(goals=(first_goal(), next_goal("next-1", "next-2"))),
+        ),
+        new_work=NewWorkRule.FREE,
+    )
+
+    assert [title for title, _ in listed(plan)] == [
+        *FIRST_STEPS[:2],
+        "next-1",
+        "other",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("steps_left", "listed_after"),
+    [
+        (FIRST_STEPS[1:], ["first-2", "next-1"]),
+        ((), ["next-1", "next-2", "next-3"]),
+    ],
+    ids=["a large step is left", "the first goal has none left"],
+)
+def test_an_answer_gives_the_next_goal_no_second_place_before_the_first_is_done(
+    steps_left: tuple[str, ...], listed_after: list[str]
+):
+    """
+    What was listed for it stays, and what the answer freed goes to no other step of it.
+    """
+    others = ("next-1", "next-2", "next-3")
+    goals = (first_goal(), next_goal(*others))
+    seen = day_of_goals(goals[1], sizes=LARGE_LATER_STEPS)
+    names = (*steps_left, *others)
+    again = plan_day(
+        *(item(name, size=LARGE_LATER_STEPS.get(name, "S")) for name in names),
+        knowledge=knowing(
+            *names,
+            goals=Goals(goals=goals),
+            work_log=done(points=1, area="teaching"),
+        ),
+        standing=tuple(StandingEntry.of_entry(entry=entry) for entry in seen.entries),
+    )
+
+    assert [title for title, _ in listed(again)] == listed_after
 
 
 def test_the_kept_place_never_goes_past_the_points_of_the_day():

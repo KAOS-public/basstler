@@ -641,6 +641,32 @@ class DayPlanDraft:
         """
         return task.work_name not in self.last_shown_by_resting_name
 
+    def _goal_has_its_place(self, *, task: AssessedTask) -> bool:
+        """
+        :param task: A task not listed.
+        :return: Whether the day keeps one place for its goal and holds it already,
+            while a goal before it in the area has work left; never so for a task with a
+            near deadline.
+        """
+        own = self.review.outlook_by_work_name.get(task.work_name)
+        if own is None or self.benefit_order.is_due_soon(task=task):
+            return False
+        if not any(
+            entry.listed_because is ListingReason.NEXT_GOAL
+            and entry.task.work_name in own.aim.step_names
+            for entry in self.entries
+        ):
+            return False
+        ready = [*(entry.task for entry in self.entries), *self.unlisted]
+        ready_names = {other.work_name for other in ready}
+        in_order = self.review.in_order_of_need
+        return any(
+            earlier.aim.goal is not None
+            and earlier.aim.focus_area_name == own.aim.focus_area_name
+            and not ready_names.isdisjoint(earlier.aim.step_names)
+            for earlier in in_order[: in_order.index(own)]
+        )
+
     def passing_over_reason_of(self, *, task: AssessedTask) -> ShareShortfallReason:
         """
         :param task: One of :attr:`unlisted`.
@@ -754,12 +780,15 @@ class DayPlanDraft:
     @property
     def _fitting(self) -> list[AssessedTask]:
         """
-        The tasks not listed that fit the day and the week.
+        The tasks not listed that fit the day and the week, and whose goal has not had
+        its one place.
         """
         return [
             task
             for task in self.unlisted
-            if self.fits_day(task=task) and self.fits_week(task=task)
+            if self.fits_day(task=task)
+            and self.fits_week(task=task)
+            and not self._goal_has_its_place(task=task)
         ]
 
     def _list_first_of(
@@ -1232,7 +1261,7 @@ class NextGoalPlace:
         """
         :param area_name: An area.
         :return: The list with a step of the area's next goal, as it was where the day
-            moves no goal of the area, or more than one already.
+            moves no goal of the area, or a later one that starts soon already.
         """
         review = self.draft.review
         goals = [
@@ -1248,14 +1277,19 @@ class NextGoalPlace:
             for outlook in goals
             if not names_moved.isdisjoint(outlook.aim.step_names)
         ]
-        if len(moved) != 1:
+        if not moved:
             return self.draft
-        [first] = moved
+        first, *moved_later = moved
         last_start = review.ledger.day + self.lead
+        starting_soon = [
+            outlook
+            for outlook in goals[goals.index(first) + 1 :]
+            if outlook.start_by is not None and outlook.start_by <= last_start
+        ]
+        if any(outlook in starting_soon for outlook in moved_later):
+            return self.draft
         drafts = tuple(self._drafts_with_room(first=first))
-        for outlook in goals[goals.index(first) + 1 :]:
-            if outlook.start_by is None or outlook.start_by > last_start:
-                continue
+        for outlook in starting_soon:
             for draft in drafts:
                 if draft.add_step_of(outlook=outlook, order=self.order):
                     return draft
@@ -1265,7 +1299,8 @@ class NextGoalPlace:
         """
         :param first: The goal that fills the area's places.
         :return: A copy of the list while it has a place left, then one without the last
-            entry of the goal that may give way; its first one and begun work never do.
+            entry of the goal that may give way; its first one, begun work and work with a
+            near deadline never do.
         """
         if len(self.draft.entries) < self.most_entries:
             yield replace(
@@ -1284,6 +1319,8 @@ class NextGoalPlace:
             entry
             for entry in steps[1:]
             if entry.listed_because is not ListingReason.PRIORITY_ISSUE
+            and not entry.listed_because.is_about_deadline
+            and not self.draft.benefit_order.is_due_soon(task=entry.task)
             and not self._is_begun(task=entry.task)
         ]
         if replaceable:

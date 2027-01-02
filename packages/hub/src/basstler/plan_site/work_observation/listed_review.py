@@ -164,13 +164,25 @@ class ConversationTurn(StrEnum):
     """
 
 
+PARAGRAPH_END = RegularExpression.sequence(
+    Separator.LINE_BREAK, Separator.WHITESPACE.zero_or_more(), Separator.LINE_BREAK
+)
+"""
+The blank line after a paragraph.
+"""
+
 NOT_SAID = RegularExpression.either(
     RegularExpression.sequence(
         CodeFenceMark.BACKTICKS,
         Wildcard.ANY_CHARACTER.zero_or_more(shortest=True),
         CodeFenceMark.BACKTICKS,
     ),
-    BacktickQuoted(CharacterSet.any_except("`").one_or_more()),
+    BacktickQuoted(
+        RegularExpression.sequence(
+            RegularExpression.negative_lookahead(piece=PARAGRAPH_END),
+            CharacterSet.any_except("`"),
+        ).one_or_more()
+    ),
     RegularExpression.sequence(
         Anchor.LINE_START,
         Separator.SPACE.zero_or_more(),
@@ -245,9 +257,17 @@ class ReviewConversations(AccountReading):
         """
         :param comments: A conversation's comments, the oldest first.
         :return: Whom it waits for, ``None`` for nobody: an app began it and the owner
-            did not go on with it.
+            did not go on with it. What an app answers changes nothing.
         """
-        first, last = comments[0], comments[-1]
+        first, *answers = comments
+        last = next(
+            (
+                comment
+                for comment in reversed(answers)
+                if comment.author is None or not comment.author.is_app
+            ),
+            first,
+        )
         is_from_owner = self._is_under_account(comment=last) and self.rule.is_typed(
             comment=last
         )

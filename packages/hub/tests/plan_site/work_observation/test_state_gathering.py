@@ -1830,6 +1830,22 @@ def bots_conversation(
             OwnerTurn.CONVERSATIONS_ANSWERED,
         ),
         (
+            {"unresolved_thread_openings": (OPENING,)},
+            conversation(BOT_SPEAKS),
+            None,
+        ),
+        (
+            {"unresolved_thread_openings": (OPENING, OPENING + 1)},
+            (
+                *bots_conversation(
+                    OWNER_ASKS_AGAIN,
+                    replace(BOT_SPEAKS, created_at=THIRD_PERSON_SPEAKS.created_at),
+                ),
+                *conversation(SESSION_ANSWERS, opening=OPENING + 1),
+            ),
+            None,
+        ),
+        (
             {"unresolved_review_thread_count": 0, "requested_reviewers": [REVIEW_BOT]},
             (),
             None,
@@ -1849,6 +1865,8 @@ def bots_conversation(
         "a colleague asks the owner below an app's remark",
         "the owner asks a session below an app's remark",
         "an app remarked in the owner's answered conversation",
+        "an app alone remarked in the owner's conversation",
+        "an app remarked after the owner below its own remark",
         "an app is asked for a review",
         "GitHub's own reviewer is asked",
     ],
@@ -1879,7 +1897,10 @@ def test_an_app_that_reviews_never_takes_the_owners_turn(
         (f"Which red, (@{OWNER_ACCOUNT.login})?", True),
         (f"`x` or `y`, @{OWNER_ACCOUNT.login}?", True),
         (f"> which red?\n\n@{OWNER_ACCOUNT.login}?", True),
+        (f"The ` key.\n\n@{OWNER_ACCOUNT.login}?\n\nOr the ` key.", True),
+        (f"The ` key.\r\n\r\n@{OWNER_ACCOUNT.login}, or the ` key?", True),
         (f"`@{OWNER_ACCOUNT.login}` is the decorator.", False),
+        (f"`paint(\n@{OWNER_ACCOUNT.login})` is the decorator.", False),
         (f"```python\n@{OWNER_ACCOUNT.login}\nx = `y`\n```\nlooks wrong", False),
         (f"> @{OWNER_ACCOUNT.login}, which red?\n\nThe dark one.", False),
         (f"Write to paint@{OWNER_ACCOUNT.login}.example.", False),
@@ -1939,6 +1960,24 @@ def test_a_question_to_the_owner_stays_one_until_it_is_answered(
     seen = reviewing_world.observed(item_identifier="paint-door").pull_request
 
     assert (seen.owner_turn is OwnerTurn.CONVERSATIONS_ANSWERED) is is_owners_turn
+
+
+def test_an_app_that_speaks_last_leaves_a_colleague_their_turn(
+    reviewing_world: ObservedWorld,
+):
+    """
+    A session answered the colleague before.
+    """
+    reference = PullRequestReference(repository=FORK, number=7)
+    source = reviewing_world.pull_requests
+    source.records[reference] = replace(
+        source.records[reference], unresolved_thread_openings=(OPENING,)
+    )
+    source.review_comments[FORK] = colleagues_conversation(SESSION_ANSWERS, BOT_SPEAKS)
+
+    seen = reviewing_world.observed(item_identifier="paint-door").pull_request
+
+    assert (seen.owner_turn, seen.is_colleagues_turn) == (None, True)
 
 
 def test_a_review_the_owner_sent_is_seen_once_a_pull_request_and_day(
