@@ -31,7 +31,17 @@ class FindingCause:
 
     column: int
     """
-    The column ruff reports, counting from one.
+    The column ruff reports, counting from one the bytes that :mod:`ast` counts.
+    """
+
+    end_line: int
+    """
+    The line the reported place ends in.
+    """
+
+    end_column: int
+    """
+    The column behind the reported place, counted as :attr:`column` is.
     """
 
     def runtime_uses_of_import(self) -> frozenset[int]:
@@ -109,4 +119,24 @@ class FindingCause:
             if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef)
             and node.lineno == self.line
             for line in FunctionLines(node=node).code
+        )
+
+    def code_of_call(self) -> frozenset[int]:
+        """
+        :return: The lines of the call whose function the reported place names; none
+            where it is no such name.
+        """
+        reported_place = (self.line, self.column, self.end_line, self.end_column)
+        return frozenset(
+            line
+            for node in ast.walk(self.module)
+            if isinstance(node, ast.Call)
+            and (
+                node.func.lineno,
+                node.func.col_offset + 1,
+                node.func.end_lineno,
+                node.func.end_col_offset + 1,
+            )
+            == reported_place
+            for line in range(node.lineno, node.end_lineno + 1)
         )
