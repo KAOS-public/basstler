@@ -136,6 +136,7 @@ def test_pull_requests_a_plan_names_that_were_refused_are_unread():
             repository=ExampleRepository.NAMED_BY_ITS_PLAN.value,
             plan_id=None,
             reason=f"its pull requests: {failure.error_message()}",
+            listing=RepositoryListing.PULL_REQUESTS,
         ),
     )
 
@@ -163,6 +164,7 @@ def test_what_could_not_be_listed_is_unread(
             repository=repository.value,
             plan_id=None,
             reason=f"its {listing}: the rate limit is reached",
+            listing=listing,
         ),
     )
 
@@ -272,5 +274,6 @@ def test_a_pull_request_waiting_on_an_unread_upstream_is_unread():
             repository=ExampleRepository.RANKED.value,
             plan_id=None,
             reason=f"{unread.title}: {WaitingReason.UPSTREAM_UNREAD}",
+            listing=RepositoryListing.UPSTREAM_PULL_REQUESTS,
         ),
     )

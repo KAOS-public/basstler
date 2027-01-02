@@ -9,6 +9,7 @@ from pathlib import Path
 from basstler.locations import (
     INSTALLED_PACKAGE,
     PackageFile,
+    PathEnumeration,
     ProjectFile,
     ProjectLocation,
 )
@@ -35,6 +36,13 @@ class RecommenderPackageLocation(PackageFile):
     that read it: what :meth:`~basstler.recommender.day_list.DayList.json_schema` gives.
     """
 
+    ANSWERED_DAY_LIST_SCHEMA = INSTALLED_PACKAGE.shipped(
+        path=Path("recommender") / "answered-day-list.schema.json"
+    )
+    """
+    The JSON schema of :class:`~basstler.recommender.answered_day_list.AnsweredDayList`.
+    """
+
     ANSWER_LOG_SCHEMA = INSTALLED_PACKAGE.shipped(
         path=Path("recommender") / "answer-log.schema.json"
     )
@@ -54,4 +62,15 @@ class RecommenderProjectLocation(ProjectFile):
     The priority policy, kept beside the hub file on a registry's notes.
 
     Mirrors ``PRIORITY_POLICY_PATH`` in ``resolve-personal-notes-config.sh``.
+    """
+
+
+class RecommenderUserLocation(PathEnumeration):
+    """
+    What the recommender keeps for one person on their computer.
+    """
+
+    ANSWER_LOG = Path("answers.json")
+    """
+    The log of the person's answers, in the folder that holds them.
     """

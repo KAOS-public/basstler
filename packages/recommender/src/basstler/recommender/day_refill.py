@@ -105,6 +105,17 @@ class DayRefill(ValidatedJSONModel):
     set aside and waiting work included, and tracking issues left out.
     """
 
+    def work_stacked_on(self, *, names: frozenset[str]) -> frozenset[str]:
+        """
+        :param names: The name of some ranked work.
+        :return: The name of each ranked work stacked on any of it.
+        """
+        return frozenset(
+            stacked.work
+            for stacked in self.stacked_work
+            if not names.isdisjoint(stacked.stacked_on)
+        )
+
     @staticmethod
     def unfinished_work_in(*, repository_work: RepositoryWork) -> tuple[str, ...]:
         """

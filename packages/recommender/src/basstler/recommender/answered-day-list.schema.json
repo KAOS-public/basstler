@@ -1,0 +1,642 @@
+{
+  "$defs": {
+    "AwaitingReview": {
+      "description": "The pull requests that wait for someone else's review.",
+      "properties": {
+        "count": {
+          "title": "Count",
+          "type": "integer"
+        },
+        "limit": {
+          "title": "Limit",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "count",
+        "limit"
+      ],
+      "title": "AwaitingReview",
+      "type": "object"
+    },
+    "DayFinding": {
+      "description": "Something the owner should fix for the policy to rank the day's work well.",
+      "properties": {
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "correction": {
+          "title": "Correction",
+          "type": "string"
+        },
+        "work": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Work"
+        }
+      },
+      "required": [
+        "message",
+        "correction",
+        "work"
+      ],
+      "title": "DayFinding",
+      "type": "object"
+    },
+    "DayTask": {
+      "description": "One task of the day, with what its owner does next.",
+      "properties": {
+        "work": {
+          "description": "The work's name, which stays while its title changes: ``owner/repo:plan/item`` or,\nfor an issue, ``owner/repo#12``.",
+          "title": "Work",
+          "type": "string"
+        },
+        "title": {
+          "description": "What the work is.",
+          "title": "Title",
+          "type": "string"
+        },
+        "repositories": {
+          "description": "The repository holding the work, then each other one the task's texts name.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Repositories",
+          "type": "array"
+        },
+        "focus_areas": {
+          "description": "The areas the work serves.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Focus Areas",
+          "type": "array"
+        },
+        "owner_step": {
+          "$ref": "#/$defs/OwnerStep",
+          "description": "What the owner does next, in a few words."
+        },
+        "state": {
+          "description": "Whether the work was started.",
+          "enum": [
+            "not started",
+            "in progress"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "size": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The name of the policy's size bucket holding the work, ``None`` while it is not\nsized.",
+          "title": "Size"
+        },
+        "points": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the task counts towards the day's point budget, ``None`` while it is not sized.",
+          "title": "Points"
+        },
+        "reasons": {
+          "description": "Why the task is on the list, at least one.",
+          "items": {
+            "$ref": "#/$defs/TaskReason"
+          },
+          "title": "Reasons",
+          "type": "array"
+        },
+        "offer": {
+          "$ref": "#/$defs/WrittenOffer",
+          "description": "What takes the task up."
+        },
+        "page_url": {
+          "description": "The page showing the work.",
+          "title": "Page Url",
+          "type": "string"
+        },
+        "pull_request_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The open pull request that is the task or that its plan item has, whichever state\nthe task is in; ``None`` when there is none.",
+          "title": "Pull Request Url"
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WorkKind"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "work",
+        "title",
+        "repositories",
+        "focus_areas",
+        "owner_step",
+        "state",
+        "size",
+        "points",
+        "reasons",
+        "offer",
+        "page_url",
+        "pull_request_url",
+        "kind"
+      ],
+      "title": "DayTask",
+      "type": "object"
+    },
+    "NamedWork": {
+      "type": "string"
+    },
+    "OwnerStep": {
+      "description": "What a task asks of its owner, in at most three words.",
+      "enum": [
+        "resolve conflicts",
+        "fix checks",
+        "answer review",
+        "contribute it",
+        "review it",
+        "test and merge",
+        "merge it",
+        "start it",
+        "take the issue"
+      ],
+      "title": "OwnerStep",
+      "type": "string"
+    },
+    "PutOffTask": {
+      "description": "One ranked task the day leaves out, as its owner put it off.",
+      "properties": {
+        "title": {
+          "description": "What the work is.",
+          "title": "Title",
+          "type": "string"
+        },
+        "repository": {
+          "description": "The repository holding the work.",
+          "title": "Repository",
+          "type": "string"
+        },
+        "answer": {
+          "description": "The answer that put it off, which names the work and says until when.",
+          "discriminator": {
+            "mapping": {
+              "put_off_until_day": "#/$defs/PutOffUntilDay",
+              "put_off_until_over": "#/$defs/PutOffUntilOver"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/PutOffUntilDay"
+            },
+            {
+              "$ref": "#/$defs/PutOffUntilOver"
+            }
+          ],
+          "title": "Answer"
+        }
+      },
+      "required": [
+        "title",
+        "repository",
+        "answer"
+      ],
+      "title": "PutOffTask",
+      "type": "object"
+    },
+    "PutOffUntilDay": {
+      "additionalProperties": false,
+      "description": "The work is back on a day.",
+      "properties": {
+        "answer_id": {
+          "format": "uuid",
+          "title": "Answer Id",
+          "type": "string"
+        },
+        "work": {
+          "$ref": "#/$defs/NamedWork"
+        },
+        "answered_at": {
+          "format": "date-time",
+          "title": "Answered At",
+          "type": "string"
+        },
+        "back_at": {
+          "description": "The start of that day in the person's zone.",
+          "format": "date-time",
+          "title": "Back At",
+          "type": "string"
+        },
+        "kind": {
+          "const": "put_off_until_day",
+          "default": "put_off_until_day",
+          "description": "What kind of answer this is.",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "answer_id",
+        "work",
+        "answered_at",
+        "back_at",
+        "kind"
+      ],
+      "title": "PutOffUntilDay",
+      "type": "object"
+    },
+    "PutOffUntilOver": {
+      "additionalProperties": false,
+      "description": "The work is back once other work is finished or gone.",
+      "properties": {
+        "answer_id": {
+          "format": "uuid",
+          "title": "Answer Id",
+          "type": "string"
+        },
+        "work": {
+          "$ref": "#/$defs/NamedWork"
+        },
+        "answered_at": {
+          "format": "date-time",
+          "title": "Answered At",
+          "type": "string"
+        },
+        "awaited_work": {
+          "$ref": "#/$defs/NamedWork",
+          "description": "That other work, named as :attr:`WorkAnswer.work` is."
+        },
+        "kind": {
+          "const": "put_off_until_over",
+          "default": "put_off_until_over",
+          "description": "What kind of answer this is.",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "answer_id",
+        "work",
+        "answered_at",
+        "awaited_work",
+        "kind"
+      ],
+      "title": "PutOffUntilOver",
+      "type": "object"
+    },
+    "RankedRepository": {
+      "description": "One repository whose plans and open issues were ranked.",
+      "properties": {
+        "repository": {
+          "title": "Repository",
+          "type": "string"
+        },
+        "visibility": {
+          "$ref": "#/$defs/RepositoryVisibility"
+        },
+        "plan_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Plan Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "repository",
+        "visibility",
+        "plan_ids"
+      ],
+      "title": "RankedRepository",
+      "type": "object"
+    },
+    "RankingOrigin": {
+      "description": "For whom a ranking was made, by which release, and from what.",
+      "properties": {
+        "account_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Account Id"
+        },
+        "basstler_version": {
+          "title": "Basstler Version",
+          "type": "string"
+        },
+        "repositories": {
+          "items": {
+            "$ref": "#/$defs/RankedRepository"
+          },
+          "title": "Repositories",
+          "type": "array"
+        },
+        "unread": {
+          "items": {
+            "$ref": "#/$defs/UnreadWork"
+          },
+          "title": "Unread",
+          "type": "array"
+        }
+      },
+      "required": [
+        "account_id",
+        "basstler_version",
+        "repositories",
+        "unread"
+      ],
+      "title": "RankingOrigin",
+      "type": "object"
+    },
+    "RepositoryListing": {
+      "description": "What is listed of a whole repository, whose refusal leaves work unseen.",
+      "enum": [
+        "issues",
+        "pull requests",
+        "review threads",
+        "upstream pull requests"
+      ],
+      "title": "RepositoryListing",
+      "type": "string"
+    },
+    "RepositoryVisibility": {
+      "description": "Who can read a repository, as far as this run could tell.",
+      "enum": [
+        "public",
+        "private",
+        "unreadable"
+      ],
+      "title": "RepositoryVisibility",
+      "type": "string"
+    },
+    "TaskReason": {
+      "description": "One reason a task is on the list.",
+      "properties": {
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Url"
+        }
+      },
+      "required": [
+        "text",
+        "url"
+      ],
+      "title": "TaskReason",
+      "type": "object"
+    },
+    "UnreadWork": {
+      "description": "Work the ranking may lack, since reading it failed or the site leaves it out.",
+      "properties": {
+        "repository": {
+          "title": "Repository",
+          "type": "string"
+        },
+        "plan_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Plan Id"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "listing": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RepositoryListing"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "repository",
+        "plan_id",
+        "reason",
+        "listing"
+      ],
+      "title": "UnreadWork",
+      "type": "object"
+    },
+    "WorkKind": {
+      "description": "What a plan item does to the code.",
+      "enum": [
+        "bug",
+        "maintenance",
+        "feature"
+      ],
+      "title": "WorkKind",
+      "type": "string"
+    },
+    "WrittenOffer": {
+      "description": "An offer as other programs read it: its command, its address, or why it waits.",
+      "properties": {
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "command": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Command"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Url"
+        },
+        "held_back_because": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Held Back Because",
+          "type": "array"
+        }
+      },
+      "required": [
+        "label",
+        "command",
+        "url",
+        "held_back_because"
+      ],
+      "title": "WrittenOffer",
+      "type": "object"
+    }
+  },
+  "description": "A :class:`DayList` without the work its owner put off.",
+  "properties": {
+    "ranked_at": {
+      "format": "date-time",
+      "title": "Ranked At",
+      "type": "string"
+    },
+    "origin": {
+      "$ref": "#/$defs/RankingOrigin"
+    },
+    "point_budget": {
+      "title": "Point Budget",
+      "type": "integer"
+    },
+    "tasks": {
+      "items": {
+        "$ref": "#/$defs/DayTask"
+      },
+      "title": "Tasks",
+      "type": "array"
+    },
+    "next_tasks": {
+      "items": {
+        "$ref": "#/$defs/DayTask"
+      },
+      "title": "Next Tasks",
+      "type": "array"
+    },
+    "awaiting_review": {
+      "$ref": "#/$defs/AwaitingReview"
+    },
+    "waiting_count": {
+      "title": "Waiting Count",
+      "type": "integer"
+    },
+    "findings": {
+      "items": {
+        "$ref": "#/$defs/DayFinding"
+      },
+      "title": "Findings",
+      "type": "array"
+    },
+    "policy_notice": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Policy Notice"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "put_off": {
+      "items": {
+        "$ref": "#/$defs/PutOffTask"
+      },
+      "title": "Put Off",
+      "type": "array"
+    },
+    "unfilled_because": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Unfilled Because"
+    },
+    "day": {
+      "description": "The day of :attr:`ranked_at` in its own zone, which is UTC on a published site.",
+      "format": "date",
+      "readOnly": true,
+      "title": "Day",
+      "type": "string"
+    },
+    "listed_points": {
+      "description": "What the points of :attr:`tasks` add up to.",
+      "readOnly": true,
+      "title": "Listed Points",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "ranked_at",
+    "origin",
+    "point_budget",
+    "tasks",
+    "next_tasks",
+    "awaiting_review",
+    "waiting_count",
+    "findings",
+    "policy_notice",
+    "schema_version",
+    "put_off",
+    "unfilled_because",
+    "day",
+    "listed_points"
+  ],
+  "title": "AnsweredDayList",
+  "type": "object"
+}

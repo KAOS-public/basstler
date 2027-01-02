@@ -156,6 +156,11 @@ class EmptyQueue(StrEnum):
     Tasks are ranked, and the day takes none of them.
     """
 
+    EVERYTHING_PUT_OFF = "You put off everything that needs you right now."
+    """
+    Tasks are ranked, and their owner put off every one.
+    """
+
 
 # %% the day
 
@@ -256,8 +261,24 @@ class DayList(ValidatedJSONModel):
                 *(f"   {reason.text}" for reason in task.reasons),
                 f"   {task.offer.instruction}",
             ]
-        lines += [finding.message for finding in self.findings if finding.work is None]
+        lines += self.closing_lines
         return "\n".join(StepReport.printable(text=line) for line in lines)
+
+    @property
+    def closing_lines(self) -> list[str]:
+        """
+        What :attr:`text` says after the tasks.
+        """
+        return [finding.message for finding in self.findings if finding.work is None]
+
+    @property
+    def empty_queue(self) -> EmptyQueue:
+        """
+        Why a day without :attr:`tasks` holds none.
+        """
+        if self.next_tasks:
+            return EmptyQueue.NO_SLOT_FILLED
+        return EmptyQueue.NOTHING_NEEDS_YOU
 
     @property
     def opening_lines(self) -> list[str]:
@@ -271,9 +292,5 @@ class DayList(ValidatedJSONModel):
         if self.policy_notice:
             lines.append(self.policy_notice)
         if not self.tasks:
-            lines.append(
-                EmptyQueue.NO_SLOT_FILLED
-                if self.next_tasks
-                else EmptyQueue.NOTHING_NEEDS_YOU
-            )
+            lines.append(self.empty_queue)
         return lines + [unread.notice for unread in self.origin.unread]

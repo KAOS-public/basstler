@@ -12,6 +12,7 @@ from uuid import UUID, uuid4
 
 import pytest
 
+from basstler.github.pull_request_source import RepositoryListing
 from basstler.github.repository import Repository
 from basstler.github.repository_visibility import RepositoryVisibility
 from basstler.plan.dependencies import ItemReference
@@ -121,6 +122,23 @@ def listed_work(*names: str, unread: tuple[UnreadWork, ...] = ()) -> ListedWork:
             ),
             unread=unread,
         ),
+    )
+
+
+def without_listing(listing: RepositoryListing) -> ListedWork:
+    """
+    :param listing: What of acme/widgets was not read whole.
+    :return: What a ranking of it knows that holds no unfinished work.
+    """
+    return listed_work(
+        unread=(
+            UnreadWork(
+                repository="acme/widgets",
+                plan_id=None,
+                reason="GitHub did not answer",
+                listing=listing,
+            ),
+        )
     )
 
 
@@ -407,6 +425,14 @@ def test_taking_back_an_answer_the_log_does_not_hold_changes_nothing():
             ),
             True,
         ),
+        ("acme/widgets#7", without_listing(RepositoryListing.ISSUES), True),
+        ("acme/widgets#7", without_listing(RepositoryListing.PULL_REQUESTS), True),
+        ("acme/widgets#7", without_listing(RepositoryListing.REVIEW_THREADS), False),
+        (
+            "acme/widgets#7",
+            without_listing(RepositoryListing.UPSTREAM_PULL_REQUESTS),
+            False,
+        ),
     ],
     ids=[
         "an unfinished item",
@@ -416,7 +442,11 @@ def test_taking_back_an_answer_the_log_does_not_hold_changes_nothing():
         "a closed issue",
         "a repository not ranked",
         "a plan not read",
+        "nobody knows what of the repository was not read",
         "issues not read",
+        "pull requests not read",
+        "some review threads not read",
+        "an upstream not read",
     ],
 )
 def test_work_waits_until_the_awaited_work_is_known_to_be_over(
