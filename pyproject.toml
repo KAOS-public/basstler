@@ -116,6 +116,23 @@ ban-relative-imports = "all"
 # Lower case like the builtin property it stands beside.
 "packages/core/src/basstler/class_property.py" = ["N801"]
 
+# The distributions whose sources hold no type error. Each other one joins in a change of
+# its own, once its annotations are honest without excusing more lines than it corrects.
+# An excuse is `# pyrefly: ignore[<kind>]`, followed on its line by the reason in words.
+[tool.pyrefly]
+project-includes = [
+    "packages/basstler/src",
+    "packages/build/src",
+    "packages/orchestration/src",
+    "packages/packaging/src",
+]
+python-version = "3.12"
+preset = "default"
+enabled-ignores = ["pyrefly"]
+
+[tool.pyrefly.errors]
+unused-ignore = "error"
+
 # Each distribution's tests are run on their own; the helpers several of them share are
 # imported from test_support.
 [tool.pytest.ini_options]
