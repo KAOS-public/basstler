@@ -107,11 +107,6 @@ class GitOption(StrEnum):
     Deletes the named reference.
     """
 
-    DESTINATION_PREFIX = "--dst-prefix"
-    """
-    Puts its value before every path a diff names on the new side.
-    """
-
     DETACH = "--detach"
     """
     Checks out a commit without a branch.
@@ -512,6 +507,17 @@ class GitOption(StrEnum):
     Prints nothing but errors; for a diff, answers only in the exit status.
     """
 
+    PATCH = "--patch"
+    """
+    Shows the changed lines, also beside a list of the changed files.
+    """
+
+    RAW = "--raw"
+    """
+    Lists each changed file with its modes, its objects and the letter of its kind of
+    change.
+    """
+
     RECURSIVE = "-r"
     """
     Lists the files of every subdirectory too.
@@ -547,9 +553,9 @@ class GitOption(StrEnum):
     Prints the checked-out branch's name.
     """
 
-    SOURCE_PREFIX = "--src-prefix"
+    SUBMODULES_AS_FILES = "--submodule=short"
     """
-    Puts its value before every path a diff names on the old side.
+    Shows a changed submodule like a changed file that holds its commit.
     """
 
     STAGED = "--cached"

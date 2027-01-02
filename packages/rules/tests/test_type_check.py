@@ -22,8 +22,37 @@ def test_every_directory_the_type_check_lists_holds_python_files():
     directories = TypeCheckSettings.read(directory=root).project_includes
 
     assert [
-        directory for directory in directories if any((root / directory).rglob("*.py"))
+        directory
+        for directory in directories
+        if TypeCheckSettings.checked_files(directory=root / directory)
     ] == list(directories)
+
+
+@pytest.mark.parametrize(
+    ("file_name", "is_checked"),
+    [
+        ("module.py", True),
+        ("module.pyi", True),
+        ("module.pyw", True),
+        ("notebook.ipynb", True),
+        ("module.pyc", False),
+        ("notes.md", False),
+    ],
+)
+def test_every_kind_of_file_pyrefly_checks_is_read(
+    file_name: str, is_checked: bool, tmp_path
+):
+    """
+    Also in a directory below the one listed.
+    """
+    path = tmp_path / "package" / file_name
+    path.parent.mkdir()
+    assert TypeCheckSettings.checked_files(directory=tmp_path) == []
+
+    path.touch()
+
+    checked = TypeCheckSettings.checked_files(directory=tmp_path)
+    assert checked == ([path] if is_checked else [])
 
 
 # %% the excuses
@@ -66,6 +95,6 @@ def test_every_excuse_in_the_checked_sources_names_its_kind_of_error():
     assert {
         path.relative_to(root): excuses
         for directory in TypeCheckSettings.read(directory=root).project_includes
-        for path in (root / directory).rglob("*.py")
+        for path in TypeCheckSettings.checked_files(directory=root / directory)
         if (excuses := TypeCheckSettings.unspecific_excuses(path=path))
     } == {}
