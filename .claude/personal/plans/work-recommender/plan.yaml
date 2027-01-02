@@ -111,7 +111,7 @@ items:
     start (light: by the day''s end); the ratio in _priorities.yaml.'
 - id: local-site-actions
   size: L
-  title: The locally served site carries out decisions and feedback with one click
+  title: Every decision and piece of feedback on the work list is a command the site copies
   branch: null
   pull_request_number: null
   track: recommender
@@ -121,11 +121,11 @@ items:
   status: not started
   recommended_model: opus
   kind: feature
-  notes: 'On the local site (local_server.py), run as the user with their gh: Decide (finish,
-    close as not needed, postpone with its condition), move a problem''s stage, ''not now''
-    and ''wrong rank'' on a recommendation (recorded for habit-statistics), and accepting
-    a proposed priority change. The Pages site keeps links and copied commands; hosted editing
-    from any device is BasstlerHub''s.
+  notes: 'Commands only, no writing buttons on the local site (owner, 1 January 2027); BasstlerHub
+    has the page that takes answers. Each is a basstler command run with the user''s gh: Decide
+    (finish, close as not needed, postpone with its condition), move a problem''s stage, ''not
+    now'' and ''wrong rank'' (recorded for habit-statistics), accept a proposed priority change.
+    basstler owns an answer''s shape and effect; the sites copy the command.
 
 
     From #422''s review: a cheaper Refresh that re-ranks first and rebuilds the pages after,

@@ -9,6 +9,6 @@
 - Ideas are not debt: only committed items count, and every item ends done, not needed, merged into another or postponed with a wake condition.
 - Every ranked entry shows its reasons; habit findings only propose priorities.yaml changes, which the owner accepts.
 - The pages reward finishing and never punish a missed day: weekly summaries, no daily streaks.
-- Hosted, multi-device and team versions of these pages are BasstlerHub's; every action is reachable in basstler first.
+- basstler decides, the plan site shows and never writes, BasstlerHub remembers answers and runs the same commands on a server (decided by the owner on 1 January 2027). Hosted, multi-device and team versions of these pages are BasstlerHub's; every action is reachable in basstler first, as a command.
 - The recommender is a personal feature of the plan site, deciding what to implement and in which order, not a playbook component: its configuration, focus areas included, is policy data that one person keeps, or that a team keeps together for shared project focus areas. Its ranker and policy model are general, so team-repository/malloche ranks with it too.
 - The ranked list splits by each item's recommended_model: opus items stay in the owner's queue; sonnet and haiku items go to a hand-out list teammates can take into their own sessions on their own accounts. basstler decides the split; BasstlerHub's teams/task-handout presents and hands them out.
