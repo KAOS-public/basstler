@@ -1,4 +1,4 @@
-Pull request #824 (draft), plan item `plan-site-ui/unpublished-names-allowed`.
+Pull request #824 (ready), plan item `plan-site-ui/unpublished-names-allowed`.
 
 **Plan**
 - A published site names no repository not known to be public in what basstler writes: pages, day list and log. Those not read are only counted. A plan's own text and links stay.
@@ -8,5 +8,5 @@ Pull request #824 (draft), plan item `plan-site-ui/unpublished-names-allowed`.
 - Promotion change taken out again, as the judge asked. Pushed head 300be6677; patch release (no label). Ruff, types, code rules and the tests of the changed parts pass on it.
 
 **Next**
-- Read at 300be6677: Tests 53345915794, Windows 53345907948, and the affected suites run locally; send them to the orchestrating session, which has it judged again and merges it.
+- Judged fit at 300be6677 and marked ready. The orchestrating session waits for the runs 53346266509 (Linux) and 53346266503 (Windows) and merges; push nothing more unless it asks. Tell it if the local affected suites fail.
 - `claude/put-off-answers` uses `PublicationScope.exclusion_of`, which this replaces by `select`.
