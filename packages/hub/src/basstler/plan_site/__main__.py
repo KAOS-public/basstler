@@ -94,13 +94,18 @@ from basstler.plan_site.recommendations import (
     TaskEntryPoint,
 )
 from basstler.plan_site.site_assets import SiteAssets
+from basstler.recommender.day_refill import (
+    DayFillingRules,
+    DayRefill,
+    StackedWork,
+)
 from basstler.recommender.locations import RecommenderProjectLocation
 from basstler.recommender.priority_policy import (
     DefaultPriorityPolicy,
     PriorityPolicy,
 )
 from basstler.recommender.task_source import RepositoryWork
-from basstler.recommender.work_ranker import WorkRanker
+from basstler.recommender.work_ranker import RankedWork, WorkRanker
 from basstler.recommender.work_task import IssueTask, PlanItemTask, WorkTask
 from basstler.regular_expression import (
     CharacterSet,
@@ -678,6 +683,12 @@ class HubSite(SiteSection[SiteSummary]):
     The policy what to work on next is ranked by.
     """
 
+    policy_repository: Repository | None = None
+    """
+    The repository whose notes hold :attr:`priority_policy`, ``None`` when it is
+    unknown.
+    """
+
     built_repositories: dict[Repository, RepositorySite] = field(
         init=False, default_factory=dict
     )
@@ -900,6 +911,40 @@ class HubSite(SiteSection[SiteSummary]):
                 built_at=self.built_at,
             ),
             origin=origin,
+            refill=self.refill_of(ranked_work=ranked_work, repositories=repositories),
+        )
+
+    def refill_of(
+        self, *, ranked_work: RankedWork, repositories: tuple[RepositoryWork, ...]
+    ) -> DayRefill:
+        """
+        :param ranked_work: The ranking.
+        :param repositories: What was ranked.
+        :return: What a reader of the published ranking fills its day again from.
+        """
+        return DayRefill(
+            rules=DayFillingRules.from_policy(
+                policy=self.priority_policy,
+                publishes_shares=self.publishes_weekly_targets,
+            ),
+            stacked_work=StackedWork.every_one_among(tasks=ranked_work.tasks),
+            unfinished_work=tuple(
+                name
+                for work in repositories
+                for name in DayRefill.unfinished_work_in(repository_work=work)
+            ),
+        )
+
+    @property
+    def publishes_weekly_targets(self) -> bool:
+        """
+        Whether the site may show the policy's weekly targets: it has some, and was read
+        from a repository the site may publish.
+        """
+        return bool(
+            self.priority_policy.weekly_targets
+        ) and self.publication_scope.may_show_content_of(
+            repository=self.policy_repository
         )
 
     @property
@@ -988,6 +1033,7 @@ def main() -> int:
         publication_scope=PublicRepositoriesOnly(),
         remote_root=arguments.remote_root,
         priority_policy=priority_policy,
+        policy_repository=Repository.parse(text=arguments.registry),
     )
     summary = site.build(output=arguments.output)
     logger.info(f"published {summary.progress_label} to {arguments.output}")

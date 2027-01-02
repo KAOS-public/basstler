@@ -109,7 +109,17 @@ pull request whose changed lines cannot be read is still ranked, without a size,
 whose checks cannot be read stops the build. The account is the one the build reads GitHub
 with, so an organisation's published site built with a person's token names that person by
 number. Each of its `tasks` names its `work`, as `owner/repo:plan/item` or
-`owner/repo#12`, and the `focus_areas` it serves. The hub shows the ranking:
+`owner/repo#12`, and the `focus_areas` it serves.
+
+Its `refill` holds what a reader needs to fill the diverse day again without some of the
+work: the `rules`, which are the policy's `slots` and `weekly_targets`; each task that is
+stacked on another (`stacked_work`); and the names of all the work that is not finished
+(`unfinished_work`), deferred and waiting work included. So everyone who can read the
+site can read the slots of your policy, also when the repository of your notes is private.
+They can read the weekly shares only when that repository is public: else `weekly_targets`
+is `null`. The site on your own computer always holds both.
+
+The hub shows the ranking:
 
 | Part of the hub | What it shows |
 |---|---|

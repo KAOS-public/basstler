@@ -10,8 +10,10 @@ from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from enum import StrEnum
+from typing import Self
 
 from krrood.exceptions import DataclassException
+from krrood.patterns.interface import Interface
 from krrood.patterns.role import Role
 
 from basstler.class_property import classproperty
@@ -126,8 +128,57 @@ class JudgedTask(Role[WorkTask]):
         return self.size_bucket.points
 
 
+class DayCandidate(Interface):
+    """
+    A task as a day's queue sees it when it picks the tasks it holds.
+    """
+
+    @property
+    @abstractmethod
+    def work_name(self) -> str:
+        """
+        The name the task's work keeps while its title changes.
+        """
+
+    @property
+    @abstractmethod
+    def source_name(self) -> str:
+        """
+        The name the policy's slots give the source that drew the task.
+        """
+
+    @property
+    @abstractmethod
+    def points(self) -> int:
+        """
+        What the task counts towards the day's point budget.
+        """
+
+    @property
+    @abstractmethod
+    def kind(self) -> WorkKind | None:
+        """
+        What the task's work does to the code, ``None`` when nothing says.
+        """
+
+    @property
+    @abstractmethod
+    def focus_area_names(self) -> tuple[str, ...]:
+        """
+        The focus areas the task's work serves.
+        """
+
+    @abstractmethod
+    def is_stacked_on_any_of(self, *, tasks: Iterable[Self]) -> bool:
+        """
+        :param tasks: Other tasks.
+        :return: Whether the task's pull request is stacked on that of one of them,
+            directly or through others.
+        """
+
+
 @dataclass(eq=False, kw_only=True)
-class RankedTask(Role[JudgedTask]):
+class RankedTask(Role[JudgedTask], DayCandidate):
     """
     A judged task at its place in the ranking.
     """
@@ -137,8 +188,30 @@ class RankedTask(Role[JudgedTask]):
     The task's place in the ranking, 1 for the task ranked first.
     """
 
+    @property
+    def work_name(self) -> str:
+        return self.associated_object.work_name
 
-# %% the day's queue
+    @property
+    def source_name(self) -> str:
+        return self.associated_object.source_name
+
+    @property
+    def points(self) -> int:
+        return self.associated_object.points
+
+    @property
+    def kind(self) -> WorkKind | None:
+        return self.associated_object.kind
+
+    @property
+    def focus_area_names(self) -> tuple[str, ...]:
+        return self.associated_object.focus_area_names
+
+    def is_stacked_on_any_of(self, *, tasks: Iterable[RankedTask]) -> bool:
+        return not self.base_pull_requests.isdisjoint(
+            task.pull_request for task in tasks
+        )
 
 
 # %% the day's choices
@@ -186,16 +259,16 @@ class DayQueueChoice(ABC):
         The day's name among the choices of its basis.
         """
 
-    def admits(self, *, ranked: RankedTask) -> bool:
+    def admits(self, *, ranked: DayCandidate) -> bool:
         """
         :param ranked: A ranked task.
         :return: Whether the day may hold it.
         """
         return True
 
-    def next_task(
-        self, *, fitting: list[RankedTask], queue: QueueOfTheDay
-    ) -> RankedTask:
+    def next_task[Task: DayCandidate](
+        self, *, fitting: list[Task], queue: QueueOfTheDay[Task]
+    ) -> Task:
         """
         :param fitting: The tasks the day admits that fit it, first ranked first.
         :param queue: The day's queue so far.
@@ -225,14 +298,14 @@ class DiverseDay(DayQueueChoice):
     def label(cls) -> str:
         return "Diverse"
 
-    def next_task(
-        self, *, fitting: list[RankedTask], queue: QueueOfTheDay
-    ) -> RankedTask:
+    def next_task[Task: DayCandidate](
+        self, *, fitting: list[Task], queue: QueueOfTheDay[Task]
+    ) -> Task:
         """
         :return: The first ranked of the fitting tasks of the area furthest below its
             share once the day holds one task more; the higher ranked area wins a tie.
         """
-        first_of_area: dict[str | None, RankedTask] = {}
+        first_of_area: dict[str | None, Task] = {}
         for ranked in fitting:
             first_of_area.setdefault(self.first_focus_area_of(ranked=ranked), ranked)
         shares = self.shares_among(areas=tuple(first_of_area))
@@ -247,7 +320,7 @@ class DiverseDay(DayQueueChoice):
         return first_of_area[furthest_below]
 
     @staticmethod
-    def first_focus_area_of(*, ranked: RankedTask) -> str | None:
+    def first_focus_area_of(*, ranked: DayCandidate) -> str | None:
         """
         :param ranked: A ranked task.
         :return: The first focus area its work serves, ``None`` when it serves none.
@@ -294,7 +367,7 @@ class DayOfOneFocusArea(DayQueueChoice):
     def label(self) -> str:
         return self.focus_area_name
 
-    def admits(self, *, ranked: RankedTask) -> bool:
+    def admits(self, *, ranked: DayCandidate) -> bool:
         """
         :meth:`DayQueueChoice.admits`: a task serving the day's focus area.
         """
@@ -320,7 +393,7 @@ class DayOfOneKind(DayQueueChoice):
     def label(self) -> str:
         return self.kind.value
 
-    def admits(self, *, ranked: RankedTask) -> bool:
+    def admits(self, *, ranked: DayCandidate) -> bool:
         """
         :meth:`DayQueueChoice.admits`: a task of the day's kind.
         """
@@ -331,7 +404,7 @@ class DayOfOneKind(DayQueueChoice):
 
 
 @dataclass(kw_only=True)
-class QueueOfTheDay:
+class QueueOfTheDay[Task: DayCandidate]:
     """
     The tasks of one day as one choice picks them, taken from the highest ranked of each
     task source the policy gives slots.
@@ -352,7 +425,7 @@ class QueueOfTheDay:
     Each task source name the policy gives slots that the ranking draws no tasks from.
     """
 
-    tasks: list[RankedTask] = field(default_factory=list)
+    tasks: list[Task] = field(default_factory=list)
     """
     The day's tasks, ordered by the policy's slots and, within one source, as the choice
     took them.
@@ -365,7 +438,7 @@ class QueueOfTheDay:
         """
         return sum(ranked.points for ranked in self.tasks)
 
-    def has_room_for(self, *, ranked: RankedTask) -> bool:
+    def has_room_for(self, *, ranked: Task) -> bool:
         """
         :param ranked: A task not in the queue.
         :return: Whether the task fits the points left; the first task of the day
@@ -377,7 +450,7 @@ class QueueOfTheDay:
         )
 
     def fill(
-        self, *, slot: TaskSourceSlotsOfTheDay, ranked_tasks: Iterable[RankedTask]
+        self, *, slot: TaskSourceSlotsOfTheDay, ranked_tasks: Iterable[Task]
     ) -> None:
         """
         Add the tasks of one source the choice admits and takes that fit the day, one
@@ -394,16 +467,12 @@ class QueueOfTheDay:
             and self.choice.admits(ranked=ranked)
         ]
         while self.count_of(slot=slot) < slot.slot_count:
-            untaken = {
-                ranked.pull_request
-                for ranked in ranked_tasks
-                if ranked not in self.tasks
-            }
+            untaken = [ranked for ranked in ranked_tasks if ranked not in self.tasks]
             fitting = [
                 ranked
                 for ranked in candidates
                 if self.has_room_for(ranked=ranked)
-                and not ranked.base_pull_requests & untaken
+                and not ranked.is_stacked_on_any_of(tasks=untaken)
             ]
             if not fitting:
                 return
@@ -438,13 +507,13 @@ class RankedWork:
     The work that waits on someone else or is held by a blocker, which is never ranked.
     """
 
-    day_queues: tuple[QueueOfTheDay, ...]
+    day_queues: tuple[QueueOfTheDay[RankedTask], ...]
     """
     The day's queue as each of :attr:`WorkRanker.day_choices` fills it, in their order.
     """
 
     @property
-    def diverse_day(self) -> QueueOfTheDay:
+    def diverse_day(self) -> QueueOfTheDay[RankedTask]:
         """
         The day's queue as the :class:`DiverseDay` fills it.
         """
@@ -523,7 +592,7 @@ class WorkRanker:
 
     def day_queues_from(
         self, *, tasks: tuple[RankedTask, ...]
-    ) -> tuple[QueueOfTheDay, ...]:
+    ) -> tuple[QueueOfTheDay[RankedTask], ...]:
         """
         :param tasks: Every task, first ranked first.
         :return: The day's queue of each of :attr:`day_choices`, each slot of the policy
