@@ -424,11 +424,11 @@ class DuplicateItemId(ValidationProblem):
 
     duplicate_identifiers: list[str]
     """
-    Every identifier that occurred more than once.
+    Every identifier that occurred more than once, in order.
     """
 
     def error_message(self) -> str:
-        return f"duplicate item id(s): {sorted(self.duplicate_identifiers)}"
+        return f"duplicate item id(s): {self.duplicate_identifiers}"
 
 
 @dataclass(kw_only=True)
@@ -501,6 +501,54 @@ class SharedBranch(ValidationProblem):
             "Keep the branch on the one item that owns it; fold each other item into "
             "it, or leave the branch off that item and say in its notes that it lands "
             "there."
+        )
+
+
+@dataclass(kw_only=True)
+class BranchNotText(ValidationProblem):
+    """
+    An item's ``branch`` is written without quotes and YAML read it as another value,
+    such as a number, which no longer tells the name git knows.
+    """
+
+    item_identifier: Any
+    """
+    The offending item's effective id, as loaded.
+    """
+
+    branch: Any
+    """
+    What YAML read the branch as.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"item {self.item_identifier!r} has a branch that YAML read as "
+            f"{self.branch!r}, not as text: write it in quotes, exactly as git names "
+            f'it, such as {ManifestKey.BRANCH.key}: "1.10"'
+        )
+
+
+@dataclass(kw_only=True)
+class UnreadablePullRequestNumber(ValidationProblem):
+    """
+    An item's ``pull_request_number`` is text that is no whole positive number.
+    """
+
+    item_identifier: str
+    """
+    The offending item's effective id.
+    """
+
+    number: str
+    """
+    The text written as the number.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"item {self.item_identifier!r} has {ManifestKey.PULL_REQUEST_NUMBER.key} "
+            f"{self.number!r}: write the number alone, such as 11"
         )
 
 

@@ -6,6 +6,7 @@ module.
 from __future__ import annotations
 
 import importlib.util
+from collections.abc import Container, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -59,7 +60,7 @@ class ImportableSourceFile(EditablePythonSourceFile):
 class SubclassNameFinder:
     """
     Finds the names modules bind to the subclasses of one class, which they define or
-    import by absolute name, and remembers those of each module it had to read.
+    import by absolute name, reading only the modules a name asked about leads to.
     """
 
     base_class: type
@@ -76,59 +77,134 @@ class SubclassNameFinder:
     The directories whose packages are read whether or not they are installed.
     """
 
-    names_by_module: dict[str, frozenset[str]] = field(default_factory=dict)
+    statements_by_module: dict[str, Sequence[libcst.CSTNode]] = field(
+        default_factory=dict
+    )
     """
-    The names found so far in each module imported from, by its absolute name.
+    The statements of each module read so far, by its absolute name.
     """
 
-    def names_in(self, *, module: libcst.Module) -> frozenset[str]:
-        """
-        :return: The names *module* binds to a subclass of :attr:`base_class`.
-        """
-        names: set[str] = set()
-        for statement in BodySyntax(body=module).statements:
-            if isinstance(statement, libcst.ImportFrom):
-                names |= self.imported_names(statement=statement)
-            if isinstance(statement, libcst.ClassDef) and any(
-                get_full_name_for_node(base.value) in {self.base_class.__name__, *names}
-                for base in statement.bases
-            ):
-                names.add(statement.name.value)
-        return frozenset(names)
+    bindings: dict[tuple[str, str], bool] = field(default_factory=dict)
+    """
+    Whether a module binds a name to a subclass, by module name and that name.
+    """
 
-    def imported_names(self, *, statement: libcst.ImportFrom) -> set[str]:
+    def bound_names(self, *, statement: libcst.CSTNode) -> dict[str, str]:
         """
-        :return: The names *statement* binds to a subclass of :attr:`base_class`; none
-            for a relative or star import.
+        :return: The names *statement* defines as a class or imports by absolute name,
+            each mapped to its name where it comes from.
         """
+        if isinstance(statement, libcst.ClassDef):
+            return {statement.name.value: statement.name.value}
         if (
-            statement.relative
+            not isinstance(statement, libcst.ImportFrom)
+            or statement.relative
             or statement.module is None
             or isinstance(statement.names, libcst.ImportStar)
         ):
-            return set()
-        exported = self.names_in_module(
-            dotted_name=get_full_name_for_node(statement.module)
-        )
+            return {}
         return {
-            alias.evaluated_alias or alias.evaluated_name
+            alias.evaluated_alias or alias.evaluated_name: alias.evaluated_name
             for alias in statement.names
-            if alias.evaluated_name in exported
         }
 
-    def names_in_module(self, *, dotted_name: str) -> frozenset[str]:
+    def binds_subclass(
+        self, *, statements: Sequence[libcst.CSTNode], name: str
+    ) -> bool:
+        """
+        :param statements: The statements of a module.
+        :return: Whether one of them binds *name* to a subclass of :attr:`base_class`.
+        """
+        needed = self.names_leading_to(statements=statements, name=name)
+        subclass_names: set[str] = set()
+        for statement in statements:
+            if isinstance(statement, libcst.ImportFrom):
+                subclass_names |= {
+                    bound
+                    for bound, original in self.bound_names(statement=statement).items()
+                    if bound in needed
+                    and self.module_binds_subclass(
+                        dotted_name=get_full_name_for_node(statement.module),
+                        name=original,
+                    )
+                }
+            if (
+                isinstance(statement, libcst.ClassDef)
+                and statement.name.value in needed
+            ):
+                bases = (get_full_name_for_node(base.value) for base in statement.bases)
+                if any(
+                    base == self.base_class.__name__ or base in subclass_names
+                    for base in bases
+                ):
+                    subclass_names.add(statement.name.value)
+        return name in subclass_names
+
+    def names_leading_to(
+        self, *, statements: Sequence[libcst.CSTNode], name: str
+    ) -> set[str]:
+        """
+        :param statements: The statements of a module.
+        :return: *name* and the names of the classes it derives from there, through any
+            number of classes.
+        """
+        needed = {name}
+        for statement in reversed(statements):
+            if (
+                isinstance(statement, libcst.ClassDef)
+                and statement.name.value in needed
+            ):
+                needed.update(
+                    get_full_name_for_node(base.value) for base in statement.bases
+                )
+        return needed
+
+    def module_binds_subclass(self, *, dotted_name: str, name: str) -> bool:
         """
         :param dotted_name: The absolute name of a module.
-        :return: The names it binds to a subclass of :attr:`base_class`; none where its
-            source is not found, or is still being read in an import cycle.
+        :return: Whether it binds *name* to a subclass of :attr:`base_class`; not so
+            while that is still being read in an import cycle.
         """
-        if dotted_name not in self.names_by_module:
-            self.names_by_module[dotted_name] = frozenset()
+        key = (dotted_name, name)
+        if key not in self.bindings:
+            self.bindings[key] = False
+            self.bindings[key] = self.binds_subclass(
+                statements=self.statements_of(dotted_name=dotted_name), name=name
+            )
+        return self.bindings[key]
+
+    def statements_of(self, *, dotted_name: str) -> Sequence[libcst.CSTNode]:
+        """
+        :param dotted_name: The absolute name of a module.
+        :return: Its statements; none where its source is not found.
+        """
+        if dotted_name not in self.statements_by_module:
             source_file = ImportableSourceFile.from_module(
                 dotted_name=dotted_name, source_directories=self.source_directories
             )
-            if source_file is not None:
-                self.names_by_module[dotted_name] = self.names_in(
-                    module=source_file.parse()
-                )
-        return self.names_by_module[dotted_name]
+            self.statements_by_module[dotted_name] = (
+                ()
+                if source_file is None
+                else BodySyntax(body=source_file.parse()).statements
+            )
+        return self.statements_by_module[dotted_name]
+
+
+@dataclass(frozen=True, kw_only=True)
+class SubclassNames(Container[str]):
+    """
+    The names one module binds to a subclass, each looked up when asked about.
+    """
+
+    finder: SubclassNameFinder
+    """
+    Looks the names up.
+    """
+
+    statements: Sequence[libcst.CSTNode]
+    """
+    The statements of the module.
+    """
+
+    def __contains__(self, name: object) -> bool:
+        return self.finder.binds_subclass(statements=self.statements, name=name)

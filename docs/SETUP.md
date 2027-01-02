@@ -40,7 +40,8 @@ Colleagues can share one notes branch, and the plans on it. The repository's own
 their identity at `.claude/personal/git-identity`; everyone else records theirs at
 `.claude/personal/git-identities/<their GitHub login>`, so each session authors commits
 as the person it works for. A colleague who may push to the repository joins its notes
-branch by running the same setup once its owner has created it.
+branch by running the same setup once its owner has created it. Where GitHub
+cannot say who is working, a session start takes no recorded identity.
 
 Without a session, the same setup is one command, once the package's environment exists:
 

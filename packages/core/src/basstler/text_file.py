@@ -6,8 +6,11 @@ locale encoding and newline are.
 from __future__ import annotations
 
 import io
+import os
+import stat
 from dataclasses import dataclass
 from pathlib import Path, PurePath
+from tempfile import TemporaryDirectory
 
 UTF_8 = "utf-8"
 """
@@ -40,6 +43,26 @@ class TextFile:
         is written the same bytes on every platform.
         """
         self.path.write_bytes(text.encode(UTF_8))
+
+    def write_whole(self, *, text: str) -> None:
+        """
+        :meth:`write`, except that a write cut short leaves the file as it was, the last of
+        several at once holds and the permissions stay; owner and group do not, and other
+        hard links keep the old text. Linux and macOS replace a read-only file.
+
+        :raises PermissionError: In a directory one cannot write in, and on Windows if
+            the file is read-only or a reader holds it open; the file stays as it was.
+        """
+        target = Path(os.path.realpath(self.path))
+        if target.is_symlink():
+            # Only links in a loop stay one once resolved: this raises what write would.
+            target.stat()
+        with TemporaryDirectory(dir=target.parent, prefix=".unfinished-") as directory:
+            unfinished = Path(directory) / target.name
+            TextFile(path=unfinished).write(text=text)
+            if target.exists():
+                unfinished.chmod(stat.S_IMODE(target.stat().st_mode))
+            os.replace(unfinished, target)
 
 
 # %% text read from elsewhere than the file system

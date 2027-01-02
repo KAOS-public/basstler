@@ -16,8 +16,16 @@ from basstler.class_property import classproperty
 from basstler.exit_codes import CommandFailure, StackExitCode
 from basstler.git.commands import GitCommandFailed, GitCommandResult
 from basstler.github.credential import GitHubCommand
-from basstler.github.exceptions import GitHubCallFailed
+from basstler.github.exceptions import (
+    GitHubCallFailed,
+    GitHubRequestFailed,
+    GitHubUnreachableError,
+    REDIRECTION_STATUSES,
+)
 from basstler.github.repository import GitHubAddress, Repository
+from basstler.plan_site.locations import SiteProjectLocation
+from basstler.plan_site.published_site import SiteFileClient
+from basstler.playbook.session_start import StepReport
 
 if TYPE_CHECKING:
     from basstler.plan_site.hub import HubFileKey
@@ -207,7 +215,8 @@ class RegistryUnreadableError(DataclassException):
     def suggest_correction(self) -> str:
         return (
             f"Check that {self.registry} exists, that it has a {self.notes_branch} "
-            "branch, and that the build's credential can read it: "
+            f"branch, and that you can read it: log in with `{GitHubCommand.LOG_IN}` on "
+            "your own computer. The site's build reads it with a credential of its own: "
             f"{self.private_repository_correction}."
         )
 
@@ -328,6 +337,71 @@ class RegistryFileMissing(DataclassException, LookupError):
 
     def suggest_correction(self) -> str:
         return f"save {self.path.name} to the notes branch of {self.registry}"
+
+
+@dataclass(kw_only=True)
+class RankingUnreadable(DataclassException, LookupError):
+    """
+    Raised when the ranking of what to work on next cannot be read from the plan site.
+    """
+
+    registry: Repository
+    """
+    The repository whose hub file names the site.
+    """
+
+    site_url: str | None
+    """
+    The site's address, ``None`` when the hub file names none.
+    """
+
+    failure: GitHubCallFailed | None = None
+    """
+    Why reading the site failed, ``None`` when there was no site to read or what it
+    answered is no ranking.
+    """
+
+    def error_message(self) -> str:
+        if self.site_url is None:
+            return f"the hub file of {self.registry} names no plan site"
+        if not SiteFileClient.can_read(address=self.site_url):
+            answer = "it is no web address starting with http:// or https://"
+        else:
+            match self.failure:
+                case GitHubRequestFailed(status=status) if (
+                    status in REDIRECTION_STATUSES
+                ):
+                    answer = "it redirects to what is no such web address"
+                case GitHubRequestFailed(status=status):
+                    answer = f"it answered with status {status}"
+                case GitHubUnreachableError(reason=reason):
+                    answer = f"it did not answer: {reason}"
+                case _:
+                    answer = (
+                        "what it answered is no ranking this release of basstler reads"
+                    )
+        return CredentialRedaction.from_environment().redacted(
+            text=StepReport.printable(
+                text=f"{self.site_url} gives no ranking of what to work on next: "
+                f"{answer}"
+            )
+        )
+
+    def suggest_correction(self) -> str:
+        if self.site_url is None:
+            return (
+                "publish the plan site with /setup-personal-notes; a site served on "
+                "your own computer shows its ranking with `basstler plan-site open`"
+            )
+        if not SiteFileClient.can_read(address=self.site_url):
+            return (
+                f"name the site's whole address as site_url in the "
+                f"{SiteProjectLocation.PLAN_HUB.name} of {self.registry}"
+            )
+        return (
+            "open the address in a browser: it must show the plan site without a login. "
+            "If it does, build the site again with the current release of basstler"
+        )
 
 
 @dataclass(kw_only=True)
@@ -478,4 +552,29 @@ class LocalSitePortTaken(DataclassException):
             f"Stop that server, or choose a free port with --port; `ss -ltnp | grep "
             f":{self.port}` names it, and on Windows `netstat -ano | findstr "
             f":{self.port}` its process id."
+        )
+
+
+# %% ranking the work
+
+
+@dataclass(kw_only=True)
+class CardWithoutOffer(DataclassException, LookupError):
+    """
+    Raised when a plan item is ranked as work to take up and its card offers nothing
+    that does.
+    """
+
+    card_url: str
+    """
+    The address of the item's card.
+    """
+
+    def error_message(self) -> str:
+        return f"{self.card_url} is ranked as work to take up, and its card offers none"
+
+    def suggest_correction(self) -> str:
+        return (
+            "compare the item's status and pull request with what its card shows: the "
+            "ranking and the plan's page read them differently"
         )

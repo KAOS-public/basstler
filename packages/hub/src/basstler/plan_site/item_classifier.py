@@ -200,7 +200,7 @@ class ItemClassifier(HasPublishedPlanPages):
         return PromotionButton(
             upstream_repository=lineage.upstream_repository,
             form_url=link.url,
-            blockers=blockers,
+            blockers=tuple(blockers),
         )
 
     def _readiness_of(
@@ -276,7 +276,6 @@ class ItemClassifier(HasPublishedPlanPages):
         Build the action that starts one not-started item.
         """
         return StartNowAction(
-            label="Start now",
             plan_id=self.plan.id,
             item_identifier=item.identifier,
             difficulty=item.difficulty,
