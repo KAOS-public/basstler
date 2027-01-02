@@ -133,24 +133,7 @@ items:
 
     '
 
-- id: unreadable-visibility-error
-  title: "A distinct error when a repository's visibility cannot be read"
-  branch: claude/unreadable-visibility-error
-  track: record
-  pull_request_number: 496
-  session: https://claude.ai/code/session_018wfiv85SAJUxTvCfcLWQcH
-  notes: >
-    When a repository's visibility reads as UNREADABLE, the privacy guard raises a distinct error
-    naming that repository and the read access to grant, in the same cases it refuses today, so it
-    still fails closed.
-
-    Base: claude/review-criteria-catalogue-481 (PR 484), which moves the check into
-    PrivateCommentGuard; from main it conflicts on the same lines.
-  depends_on: []
-  status: in progress
-  difficulty: routine
-  kind: bug
 tracking_issue: 385
-landed_item_count: 1
+landed_item_count: 2
 
 focus: [tooling, startup]
