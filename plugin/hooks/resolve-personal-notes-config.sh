@@ -1016,6 +1016,14 @@ git_identity_path() {
   printf '%s\n' "${identity_path:-${PERSONAL_GIT_IDENTITY_PATH}}"
 }
 
+# tracking_issue_number: prints the plan's tracking_issue, bare or in quotes, from the
+# manifest on stdin; nothing where it is no number above zero.
+tracking_issue_number() {
+  local number="[\"']?0*[1-9][0-9]*[\"']?"
+  grep -oE "^tracking_issue:[[:space:]]*${number}([[:space:]]+#.*)?[[:space:]]*$" \
+    | head -1 | grep -oE '[0-9]+' | head -1
+}
+
 # PLANS_DIR / PLAN_MANIFEST_FILENAME / PLAN_ROADMAP_FILENAME: the one,
 # shared definition of where a plan's files live, so no caller re-derives
 # these path fragments itself (session-start.sh and save-plan.sh both used

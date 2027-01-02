@@ -330,7 +330,7 @@ class PlanDocuments:
             identifier = candidate.get(ManifestKey.IDENTIFIER.key) or candidate.get(
                 ManifestKey.BRANCH.key
             )
-            if identifier == item_identifier:
+            if str(identifier) == item_identifier:
                 return candidate
         raise UnknownItemError(
             plan_identifier=self.plan_identifier, item_identifier=item_identifier

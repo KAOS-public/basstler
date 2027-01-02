@@ -81,7 +81,8 @@ class ReviewSampling:
         defining = sorted(
             file.change.path
             for file in files
-            if self.unqualified_name(path=rename.new) in self.defined_names(file=file)
+            if self.unqualified_name(path=rename.identifiers.new)
+            in self.defined_names(file=file)
         )
         if defining:
             return next((path for path in defining if path in picked), defining[0])
@@ -111,10 +112,10 @@ class ReviewSampling:
             new one.
         """
         old = RegularExpression.whole_word(
-            text=cls.unqualified_name(path=rename.old)
+            text=cls.unqualified_name(path=rename.identifiers.old)
         ).compiled()
         new = RegularExpression.whole_word(
-            text=cls.unqualified_name(path=rename.new)
+            text=cls.unqualified_name(path=rename.identifiers.new)
         ).compiled()
         return bool(
             old.search(file.change.texts.base or "")
@@ -129,7 +130,7 @@ class ReviewSampling:
         :return: How often its head version uses the new name.
         """
         new = RegularExpression.whole_word(
-            text=cls.unqualified_name(path=rename.new)
+            text=cls.unqualified_name(path=rename.identifiers.new)
         ).compiled()
         return len(new.findall(file.change.texts.head))
 

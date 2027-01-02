@@ -235,7 +235,8 @@ class DependencyChip:
 
         :param dependency: The dependency this chip stands for.
         """
-        return cls(dependency=dependency, tooltip=dependency.reference.text)
+        texts = [dependency.reference.text, *dependency.remarks]
+        return cls(dependency=dependency, tooltip=cls.tooltip_separator.join(texts))
 
     @classmethod
     def from_plan_dependency(
@@ -332,7 +333,8 @@ class PlanItemInvocation(SkillInvocation):
 
     @property
     def arguments(self) -> tuple[str, ...]:
-        return (self.plan_id, self.item_identifier)
+        # An unquoted id is no text, and every command knows it by this text.
+        return (str(self.plan_id), str(self.item_identifier))
 
 
 @dataclass(frozen=True, kw_only=True)

@@ -135,9 +135,7 @@ class CheckedExpressions:
         modules = CommitModules(tree=changes.commits.trees.base)
         importable = frozenset(modules.unambiguous_python_files)
         files = (
-            ChangedBaseFile(
-                path=change.previous_path or change.path, text=change.texts.base
-            )
+            ChangedBaseFile(path=change.paths.old, text=change.texts.base)
             for change in changes.files
             if change.texts.base is not None
         )

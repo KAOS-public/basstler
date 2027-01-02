@@ -75,7 +75,8 @@ items:                         # the actual trackable units of work - flat,
                                  # unique. Prefer the real branch name unless
                                  # it's an auto-generated session slug, in
                                  # which case a readable id is worth the
-                                 # divergence.
+                                 # divergence. Quote one YAML reads as a
+                                 # number or a date: "1.10"
     title: "What this item does"
     branch: <branch-name>       # the actual git branch, once one exists; no other
                                  # item, in this plan or another, names it. Quote a

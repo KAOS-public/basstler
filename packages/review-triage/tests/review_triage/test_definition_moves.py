@@ -12,6 +12,7 @@ from pathlib import PurePosixPath
 import pytest
 
 from basstler.git.base_and_head import BaseAndHead
+from basstler.old_and_new import OldAndNew
 from basstler.review_triage.comparison import (
     ChangedPart,
     MechanicalChange,
@@ -147,13 +148,15 @@ def test_a_moved_definition_is_a_rename_of_its_dotted_path(
     ) == RenameDecisions(
         accepted=(
             Rename(
-                old="package.board.Field",
-                new="package.record.Field",
+                identifiers=OldAndNew(
+                    old="package.board.Field", new="package.record.Field"
+                ),
                 found_by=DefinitionMoveDetection(),
             ),
             Rename(
-                old="package.board.Priority",
-                new="package.priority.Priority",
+                identifiers=OldAndNew(
+                    old="package.board.Priority", new="package.priority.Priority"
+                ),
                 found_by=DefinitionMoveDetection(),
             ),
         )
@@ -194,8 +197,9 @@ def test_a_definition_leaving_a_moved_module_is_a_rename_of_its_dotted_path(
     ) == RenameDecisions(
         accepted=(
             Rename(
-                old="package.old_home.Route",
-                new="package.route.Route",
+                identifiers=OldAndNew(
+                    old="package.old_home.Route", new="package.route.Route"
+                ),
                 found_by=DefinitionMoveDetection(),
             ),
         )
@@ -366,8 +370,10 @@ def test_a_definition_moved_within_a_namespace_package_is_a_rename_of_its_path(
     assert detection.decisions(changes=changes) == RenameDecisions(
         accepted=(
             Rename(
-                old="tool.locations.CommitScratchFile",
-                new="tool.git.locations.CommitScratchFile",
+                identifiers=OldAndNew(
+                    old="tool.locations.CommitScratchFile",
+                    new="tool.git.locations.CommitScratchFile",
+                ),
                 found_by=detection,
             ),
         )
@@ -480,8 +486,9 @@ def test_a_definition_moved_under_a_new_name_is_a_rename_of_its_dotted_path(
     assert detection.decisions(changes=changes) == RenameDecisions(
         accepted=(
             MemberRename(
-                old="package.shapes.Square",
-                new="package.polygons.RegularSquare",
+                identifiers=OldAndNew(
+                    old="package.shapes.Square", new="package.polygons.RegularSquare"
+                ),
                 found_by=detection,
             ),
         )
