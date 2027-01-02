@@ -22,7 +22,7 @@ from basstler.plan.exceptions import UnknownManifestValue
 from basstler.plan.structure import Plan
 from basstler.plan.validation import PlanValidator
 from basstler.plan_site.__main__ import HubSite, PlanSource, SiteFile
-from basstler.plan_site.build_start import BUILD_START_COMMAND
+from basstler.plan_site.site_repository import PlanSiteCommand
 from basstler.plan_site.exceptions import (
     NoRegistryNamed,
     RankingOutdated,
@@ -226,7 +226,7 @@ class PublishedRanking:
                 registry=self.registry,
                 site_url=hub.site_url,
                 built_at=dated.built_at,
-                build_command=BUILD_START_COMMAND,
+                build_command=PlanSiteCommand.BUILD_START,
             )
         raise RankingUnreadable(
             registry=self.registry, site_url=hub.site_url, failure=answer.failure

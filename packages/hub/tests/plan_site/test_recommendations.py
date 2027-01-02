@@ -59,7 +59,7 @@ from basstler.plan.model import (
 from basstler.plan.structure import Plan
 from basstler.plan.work_classification import WorkKind
 from basstler.plan_site.__main__ import HubSite, PlanSource, SiteDigest, SiteFile
-from basstler.plan_site.build_start import BUILD_START_COMMAND
+from basstler.plan_site.site_repository import PlanSiteCommand
 from basstler.plan_site.cards import ResolveAction, ResolveLabel
 from basstler.plan_site.exceptions import (
     RankingFileUnreadable,
@@ -579,7 +579,7 @@ def test_a_ranking_that_does_not_say_what_it_read_is_refused(
     assert refused.value.site_url == served_site_url
     assert refused.value.built_at == built_at
     assert f"{built_at:%Y-%m-%d}" in refused.value.error_message()
-    assert BUILD_START_COMMAND in refused.value.suggest_correction()
+    assert PlanSiteCommand.BUILD_START in refused.value.suggest_correction()
 
 
 def test_a_site_that_moved_is_followed_without_the_proxys_credential(
