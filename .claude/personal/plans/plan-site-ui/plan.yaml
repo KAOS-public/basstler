@@ -198,6 +198,20 @@ items:
     issue and each pull request worked on in this session. Its own pull request.
 
     '
+
+- id: unpublished-names-allowed
+  title: A published site names a repository that is not public only when its owner allowed it
+  track: lifecycle
+  difficulty: intricate
+  depends_on: []
+  status: not started
+  kind: feature
+  notes: 'The user, 2 January 2027: which repositories may be named is configurable, and a private one
+    is not by default. This is about names only; plans of a repository that is not public stay out. Show
+    the owner the stored format first, and keep it when an older release rewrites the hub file. A site
+    that hides a name still says how many were left out. origin.unread[].repository may then be null:
+    agree it with its readers before. An existing owner allows their names in the same step. Document
+    that a public hub file still lists every name.'
 landed_item_count: 5
 focus:
 - tooling
