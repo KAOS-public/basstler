@@ -276,7 +276,6 @@ class ItemClassifier(HasPublishedPlanPages):
         Build the action that starts one not-started item.
         """
         return StartNowAction(
-            label="Start now",
             plan_id=self.plan.id,
             item_identifier=item.identifier,
             difficulty=item.difficulty,
