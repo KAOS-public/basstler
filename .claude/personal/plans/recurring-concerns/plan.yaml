@@ -126,7 +126,8 @@ items:
   status: not started
   recommended_model: sonnet
   kind: feature
-  notes: 'A landed criterion covers its concern. A later comment of that concern is an escape,
+  notes: 'Shows too how often a concern comes up per 1,000 added lines before and after its
+    criterion landed. A landed criterion covers its concern. A later comment of that concern is an escape,
     fed to plan-run/run-metrics'' escape rate; a concern whose criterion keeps missing
     it is reopened and reported again. Tests on sample records and pull request merges. The
     escape rate is defined in research/agent-loops section 5.
