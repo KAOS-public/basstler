@@ -10,7 +10,7 @@ import json
 import subprocess
 from collections.abc import Iterator
 from dataclasses import dataclass
-from enum import Enum, StrEnum, auto
+from enum import Enum, IntEnum, StrEnum, auto
 from fnmatch import fnmatchcase
 from pathlib import Path
 from typing import override
@@ -233,6 +233,32 @@ class RuffRule(StrEnum):
     An import under ``TYPE_CHECKING`` that the module uses when it runs.
     """
 
+    TOO_MANY_ARGUMENTS = "PLR0913"
+    """
+    A function or method with more parameters than the settings allow.
+    """
+
+    COMPLEX_STRUCTURE = "C901"
+    """
+    A function or method with more paths through it than the settings allow.
+    """
+
+
+class FunctionLimit(IntEnum):
+    """
+    The most a function may hold of what ruff counts.
+    """
+
+    INPUTS = 3
+    """
+    Its parameters, ``self``, ``cls`` and variadic ones aside.
+    """
+
+    PATHS = 5
+    """
+    Its paths, known as its cyclomatic complexity.
+    """
+
 
 class RuffSetting(StrEnum):
     """
@@ -281,6 +307,16 @@ class RuffSetting(StrEnum):
     PREVIEW_ENABLED = "lint.preview = true"
     """
     Lint rules still in preview run.
+    """
+
+    INPUTS_LIMITED = f"lint.pylint.max-args = {FunctionLimit.INPUTS}"
+    """
+    A function takes at most :attr:`FunctionLimit.INPUTS` inputs.
+    """
+
+    PATHS_LIMITED = f"lint.mccabe.max-complexity = {FunctionLimit.PATHS}"
+    """
+    A function has at most :attr:`FunctionLimit.PATHS` paths.
     """
 
 
@@ -434,6 +470,8 @@ class RuffRuleChecker(CodeRuleChecker):
                 return cause.runtime_uses_of_import()
             case RuffRule.SUPERFLUOUS_ELSE_RETURN | RuffRule.SUPERFLUOUS_ELSE_RAISE:
                 return cause.end_of_branch_before_else()
+            case RuffRule.TOO_MANY_ARGUMENTS | RuffRule.COMPLEX_STRUCTURE:
+                return cause.code_of_function()
             case _:
                 return frozenset()
 
