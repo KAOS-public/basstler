@@ -8,9 +8,10 @@ from __future__ import annotations
 
 import json
 import subprocess
+from abc import ABC, abstractmethod
 from collections.abc import Iterator
 from dataclasses import dataclass
-from enum import Enum, IntEnum, StrEnum, auto
+from enum import Enum, StrEnum, auto
 from fnmatch import fnmatchcase
 from pathlib import Path
 from typing import override
@@ -19,7 +20,11 @@ from ruff import find_ruff_bin
 
 from basstler.code_rules.checker import CodeRuleChecker, CodeRuleViolation
 from basstler.code_rules.exceptions import RuffCheckFailed
-from basstler.code_rules.ruff_command_line import RuffCheckArgument, RuffDiagnostic
+from basstler.code_rules.ruff_command_line import (
+    RuffCheckArgument,
+    RuffDiagnostic,
+    RuffSetting,
+)
 from basstler.code_rules.ruff_finding_cause import FindingCause
 from basstler.python_source_file import PythonSourceFile
 from basstler.text_file import UTF_8
@@ -244,82 +249,6 @@ class RuffRule(StrEnum):
     """
 
 
-class FunctionLimit(IntEnum):
-    """
-    The most a function may hold of what ruff counts.
-    """
-
-    INPUTS = 3
-    """
-    Its parameters, ``self``, ``cls`` and variadic ones aside.
-    """
-
-    PATHS = 5
-    """
-    Its paths, known as its cyclomatic complexity.
-    """
-
-
-class RuffSetting(StrEnum):
-    """
-    The settings lint rules are run with, each a TOML key-value pair of ruff's
-    configuration.
-    """
-
-    FUTURE_ANNOTATIONS_REQUIRED = (
-        'lint.isort.required-imports = ["from __future__ import annotations"]'
-    )
-    """
-    Every module that holds code postpones its annotations.
-    """
-
-    RELATIVE_IMPORTS_BANNED = 'lint.flake8-tidy-imports.ban-relative-imports = "all"'
-    """
-    Relative imports are banned from the same package too, not only from parents.
-    """
-
-    TYPING_BANNED = (
-        'lint.flake8-tidy-imports.banned-api."typing".msg = '
-        '"import it from `typing_extensions`"'
-    )
-    """
-    ``typing`` is banned in favour of ``typing_extensions``.
-    """
-
-    UNITTEST_TEST_CASE_BANNED = (
-        'lint.flake8-tidy-imports.banned-api."unittest.TestCase".msg = '
-        '"write a plain pytest test"'
-    )
-    """
-    :class:`unittest.TestCase` is banned in favour of plain pytest tests.
-    """
-
-    PROTOCOL_BANNED = (
-        "lint.flake8-tidy-imports.banned-api = { "
-        '"typing.Protocol" = { msg = "declare an explicit superclass or mixin" }, '
-        '"typing_extensions.Protocol" = { msg = "declare an explicit superclass or '
-        'mixin" } }'
-    )
-    """
-    ``Protocol`` is banned, from ``typing`` and ``typing_extensions`` alike.
-    """
-
-    PREVIEW_ENABLED = "lint.preview = true"
-    """
-    Lint rules still in preview run.
-    """
-
-    INPUTS_LIMITED = f"lint.pylint.max-args = {FunctionLimit.INPUTS}"
-    """
-    A function takes at most :attr:`FunctionLimit.INPUTS` inputs.
-    """
-
-    PATHS_LIMITED = f"lint.mccabe.max-complexity = {FunctionLimit.PATHS}"
-    """
-    A function has at most :attr:`FunctionLimit.PATHS` paths.
-    """
-
-
 # %% the modules a rule covers
 
 
@@ -415,15 +344,10 @@ class CheckedModules(Enum):
 
 
 @dataclass(frozen=True, kw_only=True)
-class RuffRuleChecker(CodeRuleChecker):
+class RuffChecker(CodeRuleChecker, ABC):
     """
-    Finds the code breaking any of :attr:`lint_rules`, in the modules :attr:`modules`
-    covers.
-    """
-
-    lint_rules: tuple[RuffRule, ...]
-    """
-    The lint rules that together enforce the rule.
+    Finds the code ruff reports under the lint rules the checker selects, in the modules
+    :attr:`modules` covers.
     """
 
     settings: tuple[RuffSetting, ...] = ()
@@ -436,32 +360,52 @@ class RuffRuleChecker(CodeRuleChecker):
     The modules the rule covers.
     """
 
+    @property
+    @abstractmethod
+    def selected_codes(self) -> tuple[str, ...]:
+        """
+        The codes ruff is told to report, each a lint rule's or the start of several.
+        """
+
+    @abstractmethod
+    def is_selected(self, *, code: str | None) -> bool:
+        """
+        :param code: The code ruff gives a finding, which it also reports for what is no
+            lint rule, such as a syntax error.
+        :return: Whether the finding breaks the rule.
+        """
+
     @override
     def violations(self, *, path: Path) -> Iterator[CodeRuleViolation]:
         if not self.modules.includes(path=path):
             return
         for diagnostic in self.find_diagnostics(path=path):
-            if diagnostic.code not in self.lint_rules:
-                continue
-            cause = FindingCause(
-                module=PythonSourceFile(path=path).syntax_tree(),
-                line=diagnostic.location.row,
-                column=diagnostic.location.column,
-            )
-            yield CodeRuleViolation(
-                path=path,
-                first_line=diagnostic.location.row,
-                last_line=diagnostic.end_location.row,
-                description=f"{diagnostic.message} (ruff {diagnostic.code})",
-                cause_lines=self.cause_lines(
-                    lint_rule=RuffRule(diagnostic.code), cause=cause
-                ),
-            )
+            if self.is_selected(code=diagnostic.code):
+                yield self.violation(path=path, diagnostic=diagnostic)
+
+    def violation(self, *, path: Path, diagnostic: RuffDiagnostic) -> CodeRuleViolation:
+        """
+        :param path: The file ruff checked.
+        :param diagnostic: What it found there.
+        :return: It, as what breaks the rule.
+        """
+        cause = FindingCause(
+            module=PythonSourceFile(path=path).syntax_tree(),
+            line=diagnostic.location.row,
+            column=diagnostic.location.column,
+        )
+        return CodeRuleViolation(
+            path=path,
+            first_line=diagnostic.location.row,
+            last_line=diagnostic.end_location.row,
+            description=f"{diagnostic.message} (ruff {diagnostic.code})",
+            cause_lines=self.cause_lines(lint_rule=diagnostic.code, cause=cause),
+        )
 
     @staticmethod
-    def cause_lines(*, lint_rule: RuffRule, cause: FindingCause) -> frozenset[int]:
+    def cause_lines(*, lint_rule: str, cause: FindingCause) -> frozenset[int]:
         """
-        :param lint_rule: The lint rule broken.
+        :param lint_rule: The code of the lint rule broken.
         :param cause: The place ruff reports.
         :return: The lines elsewhere in the file that make the code break the rule.
         """
@@ -478,32 +422,12 @@ class RuffRuleChecker(CodeRuleChecker):
     def find_diagnostics(self, *, path: Path) -> list[RuffDiagnostic]:
         """
         :param path: A Python source file.
-        :return: What ruff finds in it with :attr:`lint_rules` and :attr:`settings`,
-            ignoring every configuration file.
+        :return: What ruff finds in it with :attr:`selected_codes` and
+            :attr:`settings`, ignoring every configuration file.
         :raises RuffCheckFailed: If ruff exits with an error.
         """
-        settings = [
-            argument
-            for setting in self.settings
-            for argument in (RuffCheckArgument.CONFIG, setting)
-        ]
         result = subprocess.run(
-            [
-                find_ruff_bin(),
-                RuffCheckArgument.CHECK,
-                RuffCheckArgument.ISOLATED,
-                RuffCheckArgument.NO_CACHE,
-                RuffCheckArgument.EXIT_ZERO,
-                RuffCheckArgument.OUTPUT_FORMAT,
-                RuffCheckArgument.JSON,
-                RuffCheckArgument.TARGET_VERSION,
-                RuffCheckArgument.OLDEST_SUPPORTED_PYTHON,
-                RuffCheckArgument.SELECT,
-                ",".join(self.lint_rules),
-                *settings,
-                RuffCheckArgument.PATHS_FOLLOW,
-                path.as_posix(),
-            ],
+            [find_ruff_bin(), *self.command_arguments(path=path)],
             capture_output=True,
             encoding=UTF_8,
         )
@@ -512,3 +436,50 @@ class RuffRuleChecker(CodeRuleChecker):
         return [
             RuffDiagnostic.from_json(data=data) for data in json.loads(result.stdout)
         ]
+
+    def command_arguments(self, *, path: Path) -> list[str]:
+        """
+        :param path: A Python source file.
+        :return: What ruff is run with to check it.
+        """
+        settings = [
+            argument
+            for setting in self.settings
+            for argument in (RuffCheckArgument.CONFIG, setting)
+        ]
+        return [
+            RuffCheckArgument.CHECK,
+            RuffCheckArgument.ISOLATED,
+            RuffCheckArgument.NO_CACHE,
+            RuffCheckArgument.EXIT_ZERO,
+            RuffCheckArgument.OUTPUT_FORMAT,
+            RuffCheckArgument.JSON,
+            RuffCheckArgument.TARGET_VERSION,
+            RuffCheckArgument.OLDEST_SUPPORTED_PYTHON,
+            RuffCheckArgument.SELECT,
+            ",".join(self.selected_codes),
+            *settings,
+            RuffCheckArgument.PATHS_FOLLOW,
+            path.as_posix(),
+        ]
+
+
+@dataclass(frozen=True, kw_only=True)
+class RuffRuleChecker(RuffChecker):
+    """
+    Finds the code breaking any of :attr:`lint_rules`.
+    """
+
+    lint_rules: tuple[RuffRule, ...]
+    """
+    The lint rules that together enforce the rule.
+    """
+
+    @property
+    @override
+    def selected_codes(self) -> tuple[RuffRule, ...]:
+        return self.lint_rules
+
+    @override
+    def is_selected(self, *, code: str | None) -> bool:
+        return code in self.lint_rules

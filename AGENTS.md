@@ -219,6 +219,10 @@
 - When you work in a fork, never push to the upstream repository - no branch, no tag, whatever the reason. Push only to the fork; work reaches upstream only through a pull request opened from the fork. Before any push, read the full, untruncated `git remote -v` output and confirm the target remote is the fork
 - Never comment on or modify pull requests on the upstream repository unless the user has explicitly allowed it - through existing personal notes or instructions, or by accepting when you ask
 
+## Security
+<!-- from SecurityRules in basstler/code_rules/rules/security.py -->
+- Code outside the tests has none of the weaknesses ruff's security rules (`S`) report, such as a command given to a shell, text run as code, a loader that builds any object, a hash that is no longer safe or a request without a timeout. Not among them are S101, S105, S106, S107, S310, S603, S607, which report style, names or safe calls (checked by `basstler code-rules check`)
+
 # Project
 
 ## Package and plugin

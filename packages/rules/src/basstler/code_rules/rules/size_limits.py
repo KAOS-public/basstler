@@ -7,12 +7,11 @@ from __future__ import annotations
 from typing import override
 
 from basstler.class_property import classproperty
+from basstler.code_rules.ruff_command_line import FunctionLimit, RuffSetting
 from basstler.code_rules.ruff_rules import (
     CheckedModules,
-    FunctionLimit,
     RuffRule,
     RuffRuleChecker,
-    RuffSetting,
 )
 from basstler.code_rules.rule import Section
 from basstler.code_rules.rules.code_quality import DesignPrinciplesRules

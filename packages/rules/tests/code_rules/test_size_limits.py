@@ -10,7 +10,7 @@ import pytest
 
 from basstler.code_rules.checker import CheckerSuite, StagedLines
 from basstler.code_rules.rule import AgentRule
-from basstler.code_rules.ruff_rules import FunctionLimit
+from basstler.code_rules.ruff_command_line import FunctionLimit
 from basstler.code_rules.rules.size_limits import SizeLimitsRules
 from basstler.git.commands import GitCommandRunner
 from basstler.git_subcommand import GitSubcommand
