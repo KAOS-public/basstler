@@ -100,3 +100,10 @@ class RankingOrigin(ValidatedJSONModel):
     A pull request whose changed lines could not be read is left out: its task is listed
     without a size.
     """
+
+    @property
+    def ranked_repositories(self) -> tuple[Repository, ...]:
+        """
+        The repository of each of :attr:`repositories`.
+        """
+        return tuple(ranked.repository for ranked in self.repositories)

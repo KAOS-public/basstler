@@ -82,7 +82,6 @@ from basstler.plan_site.publication_scope import (
     PublicRepositoriesOnly,
 )
 from basstler.plan_site.recommendations import (
-    EmptyQueue,
     DayQueue,
     HubTab,
     RankingAddressParameter,
@@ -96,6 +95,13 @@ from basstler.plan_site.recommender_command import (
     RecommenderExitCode,
     print_next_tasks,
     recommender_app,
+)
+from basstler.recommender.day_list import (
+    DayFinding,
+    DayList,
+    DayTask,
+    EmptyQueue,
+    TaskReason,
 )
 from basstler.recommender.locations import RecommenderProjectLocation
 from basstler.recommender.priority_policy import (
@@ -1037,6 +1043,180 @@ def test_only_so_much_of_a_site_s_file_is_read(served_site_url: str, built_site:
 
     assert len(published) > 10
     assert answer.body == published[:10]
+
+
+# %% the day for other programs
+
+
+def printed_day(
+    site_directory: Path, capsys: pytest.CaptureFixture[str], *options: str
+) -> str:
+    """
+    :param site_directory: The directory a ranking site was built into.
+    :param capsys: What catches the command's output.
+    :param options: What ``next`` is called with besides the site's ranking file.
+    :return: What it prints.
+    """
+    ranking_path = (site_directory / SiteFile.RECOMMENDATIONS).as_posix()
+    recommender_app(
+        ["next", "--ranking", ranking_path, *options], result_action="return_value"
+    )
+    return capsys.readouterr().out
+
+
+def queue_on_the_hub(site_directory: Path, day: DayQueue) -> str:
+    """
+    :param site_directory: The directory a ranking site was built into.
+    :param day: One of the ranking's days.
+    :return: The part of the hub's page showing the day's queue.
+    """
+    page = TextFile(path=site_directory / SiteFile.PAGE).read()
+    _, _, queue = page.partition(
+        f'{RankingPanelAttribute.DAY_QUEUE}="{day.identifier}"'
+    )
+    return queue.partition(f"{RankingPanelAttribute.DAY_QUEUE}=")[0]
+
+
+def test_a_day_holds_the_same_tasks_wherever_it_is_shown(
+    built_site: Path, capsys: pytest.CaptureFixture[str]
+):
+    """
+    As text, as JSON, on the hub's page and on a phone's widget, in one order.
+    """
+    day_list = DayList.from_json(
+        data=json.loads(printed_day(built_site, capsys, "--json"))
+    )
+    text = printed_day(built_site, capsys)
+    queue = queue_on_the_hub(
+        built_site, published_recommendations(built_site).diverse_day
+    )
+    widget = json.loads(TextFile(path=built_site / SiteFile.PHONE_WIDGET).read())
+
+    titles = [task.title for task in day_list.tasks]
+    assert len(titles) == 2
+    assert text.rstrip("\n") == day_list.text
+    assert [
+        text.count(f"{place}. {title}") for place, title in enumerate(titles, 1)
+    ] == [
+        1,
+        1,
+    ]
+    assert queue.count("<h3>") == len(titles)
+    assert sorted(titles, key=lambda title: queue.index(html.escape(title))) == titles
+    assert [task["title"] for task in widget["tasks"]] == titles
+
+
+def test_a_plan_item_s_task_is_written_for_other_programs(
+    recommendations: Recommendations,
+):
+    """
+    Under the name its plan gives it, with the repository its pull request is on.
+    """
+    day = recommendations.diverse_day
+    published = day.tasks[0]
+    size_bucket = PriorityPolicy.from_yaml(text=POLICY_TEXT).size_buckets[0]
+    elsewhere = PullRequestReference(
+        repository=Repository(owner="acme", name="parts"), number=3
+    )
+    task = dataclasses.replace(
+        published,
+        title=f"Follow {NOTES_REPOSITORY}",
+        pull_request_url=elsewhere.url,
+        focus_areas=("speed",),
+        size_bucket=size_bucket,
+        points=size_bucket.points,
+    )
+    ranking = dataclasses.replace(recommendations, tasks=(task,))
+
+    [written] = ranking.day_list_of(day=dataclasses.replace(day, tasks=(task,))).tasks
+
+    assert written == DayTask(
+        work=published.work,
+        title=task.title,
+        repositories=(NOTES_REPOSITORY, elsewhere.repository),
+        focus_areas=task.focus_areas,
+        kind=task.kind,
+        owner_step=task.owner_step,
+        state=ItemStatus.NOT_STARTED
+        if task.starts_new_work
+        else ItemStatus.IN_PROGRESS,
+        size=size_bucket.name,
+        points=size_bucket.points,
+        reasons=(TaskReason(text=task.actionable_because, url=elsewhere.url),),
+        offer=task.offer.written,
+        page_url=task.page_url,
+        pull_request_url=elsewhere.url,
+    )
+
+
+def test_the_repositories_a_task_names_follow_its_own(
+    recommendations: Recommendations,
+):
+    """
+    Each once, whichever text names it; one named by its bare name only when known.
+    """
+    parts, tools = (Repository(owner="acme", name=name) for name in ("parts", "tools"))
+    task = dataclasses.replace(
+        recommendations.tasks[0],
+        title=f"Follow {parts}#3 with {tools} in {NOTES_REPOSITORY}",
+        pull_request_url=f"{parts.url}/pull/4",
+    )
+    offer = task.offer.written
+
+    assert task.repositories_named(offer=offer, known=()) == (NOTES_REPOSITORY, parts)
+    assert task.repositories_named(offer=offer, known=(tools,)) == (
+        NOTES_REPOSITORY,
+        parts,
+        tools,
+    )
+
+
+def test_the_tasks_ranked_after_the_day_s_are_listed_apart(
+    recommendations: Recommendations,
+):
+    """
+    As many as asked for, in rank order.
+    """
+    first, second = recommendations.tasks
+    day = dataclasses.replace(recommendations.diverse_day, tasks=(second,))
+    shorter_day = dataclasses.replace(day, tasks=())
+
+    day_list = recommendations.day_list_of(day=day)
+    cut_short = recommendations.day_list_of(day=shorter_day, next_task_count=1)
+
+    assert [task.work for task in day_list.tasks] == [second.work]
+    assert [task.work for task in day_list.next_tasks] == [first.work]
+    assert [task.work for task in cut_short.next_tasks] == [first.work]
+
+
+def test_what_to_fix_is_said_of_the_listed_tasks_and_the_policy(
+    recommendations: Recommendations,
+):
+    """
+    A finding about a task no program is shown would name work out of nowhere.
+    """
+    finding = RankingFinding(message="It names no kind", correction="set one")
+    listed, unlisted = (
+        dataclasses.replace(task, findings=(finding,))
+        for task in recommendations.tasks[:2]
+    )
+    ranking = dataclasses.replace(
+        recommendations,
+        tasks=(listed, unlisted),
+        slots_without_source=("reading",),
+    )
+
+    day_list = ranking.day_list_of(
+        day=dataclasses.replace(ranking.diverse_day, tasks=(listed,)),
+        next_task_count=0,
+    )
+
+    assert day_list.findings == (
+        DayFinding(
+            message=finding.message, correction=finding.correction, work=listed.work
+        ),
+        DayFinding(message=ranking.missing_sources_notice, correction="", work=None),
+    )
 
 
 # %% what the ranking was made from

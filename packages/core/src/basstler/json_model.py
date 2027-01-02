@@ -73,9 +73,14 @@ class ValidatedJSONModel(JSONModel, JSONSerializable, Mixin):
     Copied from krrood's ``ValidatedDataclass`` :cite:`krrood`.
     """
 
-    __pydantic_config__ = ConfigDict(validate_by_name=True, validate_by_alias=True)
+    __pydantic_config__ = ConfigDict(
+        validate_by_name=True,
+        validate_by_alias=True,
+        json_schema_serialization_defaults_required=True,
+    )
     """
-    The pydantic settings every subclass starts from.
+    The pydantic settings every subclass starts from: :meth:`to_json` writes a field
+    with a default too, so the schema of what it writes requires it.
     """
 
     def __init_subclass__(cls, config: ConfigDict | None = None, **kwargs: Any) -> None:

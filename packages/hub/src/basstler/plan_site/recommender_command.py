@@ -5,9 +5,11 @@ priority policy and the plans against it.
 
 from __future__ import annotations
 
+import json
 import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Annotated
 
 import yaml
 from cyclopts import App, Parameter
@@ -35,6 +37,7 @@ from basstler.plan_site.local_repositories import RepositorySelection
 from basstler.plan_site.locations import SiteProjectLocation
 from basstler.plan_site.published_site import SiteFileClient
 from basstler.plan_site.recommendations import DatedRanking, Recommendations
+from basstler.recommender.day_list import DayList
 from basstler.recommender.locations import RecommenderProjectLocation
 from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.standard_streams import StandardStreamHandler
@@ -251,20 +254,34 @@ class PublishedRanking:
         return hub
 
 
-# %% which ranking the day is read from
+# %% how the day is printed
 
 
 @Parameter(name="*")
 @dataclass(frozen=True, kw_only=True)
 class DayListOptions:
     """
-    Which ranking ``next`` reads the day from.
+    Which ranking ``next`` reads the day from, and how it prints it.
     """
 
     ranking: ExistingFile | None = None
     """
     A ``recommendations.json`` a site build wrote, read in place of the published one.
     """
+
+    is_json: Annotated[bool, Parameter(name="--json", negative="")] = False
+    """
+    Whether the day is printed as JSON, for other programs.
+    """
+
+    def printed_form_of(self, *, day_list: DayList) -> str:
+        """
+        :param day_list: The day.
+        :return: The day as :attr:`is_json` asks for it.
+        """
+        if self.is_json:
+            return json.dumps(day_list.to_json(), indent=2)
+        return day_list.text
 
 
 # %% reporting
@@ -319,7 +336,8 @@ def print_next_tasks(
         registry the checkout's notes name.
     :param remote_root: Where repositories are fetched from: GitHub, or a directory
         standing in for it.
-    :param options: Which ranking is read; ``None`` for the published one.
+    :param options: Which ranking is read, and how the day is printed; ``None`` for the
+        published one, printed as text.
     :raises NoRegistryNamed: If no registry is given and the checkout's notes name none.
     :raises RegistryFileMissing: If the registry's notes hold no hub file.
     :raises RankingUnreadable: If the registry's site gives no ranking this release
@@ -334,7 +352,8 @@ def print_next_tasks(
             remote_root=remote_root
         )
     )
-    logger.info(ranking.text_of(day=ranking.diverse_day))
+    day_list = ranking.day_list_of(day=ranking.diverse_day)
+    logger.info(chosen.printed_form_of(day_list=day_list))
     return RecommenderExitCode.SUCCESS
 
 

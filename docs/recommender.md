@@ -232,6 +232,34 @@ in place of the published one.
 Build the site again: it uses the current release, started from a checkout of the registry
 with `"${BASSTLER_PYTHON}" -m basstler.plan_site.build_start`.
 
+## The day for other programs
+
+`basstler recommender next --json` prints the same day as one JSON object, of the
+published ranking or of a file's:
+
+```bash
+basstler recommender next --ranking site/recommendations.json --json
+```
+
+| Part | What it holds |
+|---|---|
+| `day`, `ranked_at` | When the work was ranked, with its zone, and the day of that moment in the same zone: UTC on a published site, so near midnight it can differ from your own day. |
+| `origin` | For whom it was ranked (`account_id`) and by which release, every repository read with its `visibility` and plans, and as `unread` what could not be read: the `repository`, the `plan_id` or `null` when it is no single plan, and the `reason`. While `unread` is not empty, tasks may be missing. |
+| `tasks`, `next_tasks` | The day's tasks in order, and the ten ranked first after them. A task's `work` is the name it keeps while its title changes, `owner/repo:plan/item` or `owner/repo#12`; `repositories` are its own and each other its texts name by an address or as `owner/repo#12`, a repository of `origin` also as `owner/repo` alone; `offer` holds a `command`, a `url`, or in `held_back_because` why it has to wait; `pull_request_url` is set whenever the task is a pull request or its plan item has an open one, whichever `state` the task is in. |
+| `point_budget`, `listed_points` | The day's budget and what its tasks add up to. |
+| `awaiting_review`, `waiting_count` | The pull requests waiting for review against the policy's limit, and how much work waits at all. |
+| `findings`, `policy_notice` | What to fix, and that the default policy ranked the work. |
+
+The shape is
+[`day-list.schema.json`](https://github.com/KAOS-public/basstler/blob/main/packages/recommender/src/basstler/recommender/day-list.schema.json),
+or `DayList` of `basstler.recommender.day_list` in Python. A new field keeps
+`schema_version`, so ignore fields you do not know. One removed or changed raises it: when
+the number is higher than the one you know, update rather than read the list in part. The
+schema lists the values of `kind`, `state`, `visibility` and `owner_step`, and a release may
+add one without a new `schema_version`: show a value you do not know as plain text. `size`
+is the name of one of the policy's own [size buckets](#size-buckets), so it is any text. Read
+this object rather than `recommendations.json`, which belongs to one release of the site.
+
 ## Size buckets
 
 Effort is counted in points, never in items. A size bucket is a size class of a change,
