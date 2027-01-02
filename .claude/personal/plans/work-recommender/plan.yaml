@@ -27,11 +27,11 @@ items:
   status: not started
   recommended_model: sonnet
   kind: feature
-  notes: Fetches open PRs not authored by the owner and not yet reviewed by them, on every
-    repository the owner works on or has a fork of (the fork's upstream included). Ranked
-    deterministically by topic relatedness to the owner's queued PR stages (shared changed
-    paths first, then repository, linked issues, labels, keyword overlap with priorities.yaml
-    topics), then by size, smaller first. Fills the queue's three review slots.
+  notes: Fetches open PRs not authored by the owner and not yet reviewed by them, on every repository
+    the owner works on or has a fork of (the fork's upstream included). Ranked deterministically by topic
+    relatedness to the owner's queued PR stages (shared changed paths first, then repository, linked issues,
+    labels, keyword overlap with priorities.yaml topics), then by size, smaller first. Fills the queue's
+    three review slots. Pull requests that ask for the owner's review are todays-list-goals/waits-for-you.
 - id: daily-queue-refresh
   size: M
   title: Refresh the recommendations on every change, on Refresh and each morning
@@ -60,18 +60,16 @@ items:
   depends_on:
   - daily-queue-refresh
   - reading-writing/progress-from-git
+  - todays-list/week-finished-work
   status: not started
   recommended_model: sonnet
   kind: feature
-  notes: 'Weekly meters in points: PhD share, review share, writing sessions, points finished
-    against recent weeks. An item counts fully toward every focus area it serves (plan-model-unification).
-    Done stages and reviews come from GitHub, reading and writing progress from reading-writing/progress-from-git.
-    Thesis meter, read from the thesis deliverable: compiled pages against 150, words / 250,
-    trend, finish. A weekly ''closed N, backlog down M'' line rewards finishing; no daily
-    streaks. The reading slot picks related .bib entries. The writing slot names the chapter,
-    by its topic, of finished PRs.
-
-    '
+  notes: 'Weekly meters in points: PhD share, review share, writing sessions, points finished against
+    recent weeks. An item counts fully toward every focus area it serves (plan-model-unification). Finished
+    points come from todays-list/week-finished-work, reviews from GitHub, reading and writing progress
+    from reading-writing/progress-from-git. Thesis meter, read from the thesis deliverable: compiled pages
+    against 150, words / 250, trend, finish. A weekly ''closed N, backlog down M'' line rewards finishing;
+    no daily streaks. The writing slot names the chapter, by its topic, of finished PRs.'
 - id: item-end-states
   size: M
   title: Every item ends done, not needed, merged into another or postponed with a wake condition
@@ -83,32 +81,30 @@ items:
   status: not started
   recommended_model: opus
   kind: feature
-  notes: 'Closing an item records why: done, not needed, merged into <item>, or postponed
-    until a date, an item or a problem; a postponed item returns to the ranking by itself
-    once its condition holds. New ideas go to an inbox that is not counted as debt; an idea
-    becomes an item, and debt, only once committed, and one addressing no proven problem stays
-    in the inbox.'
+  notes: 'Closing an item records why: done, not needed, merged into <item>, or postponed until a date,
+    an item or a problem; a postponed item returns to the ranking by itself once its condition holds.
+    New ideas go to an inbox that is not counted as debt; an idea becomes an item, and debt, only once
+    committed, and one addressing no proven problem stays in the inbox. An item''s end stands in plan.yaml
+    and holds for everybody; ''not now'' is one person''s private answer (todays-list) and never changes
+    the plan.'
 - id: backlog-reduction
   size: M
-  title: The ranking reduces the backlog - finish before starting, decide on stalled items
+  title: The ranking finishes begun work before it starts new work
   branch: null
   pull_request_number: null
   track: recommender
   difficulty: intricate
   depends_on:
-  - item-end-states
+  - todays-list/day-rules
+  - todays-list/week-finished-work
   status: not started
   recommended_model: opus
   kind: feature
-  notes: 'Over the work-in-progress limit, startable items drop out of the queue. Items close
-    to done rank above new ones. The decide slot takes the oldest stalled item: finish, close
-    or postpone. A debt meter compares items added with items finished or closed each week,
-    aiming at no growth. A 15-minute weekly review lists what has stalled longest. Leverage
-    comes from the problems items address (problems/item-addresses) where they name any.
-
-
-    From #422''s review: a day that finishes more started work than it starts, two per new
-    start (light: by the day''s end); the ratio in _priorities.yaml.'
+  notes: 'Over the work-in-progress limit, startable items drop out of the queue. Items close to done
+    rank above new ones, as a rule of todays-list/day-rules, off until the policy names it. From #422''s
+    review: a day that finishes more started work than it starts, two per new start (light: by the day''s
+    end); the number stands in _priorities.yaml. Leverage comes from the problems items address (problems/item-addresses)
+    where they name any. What ended this week is read by todays-list/week-finished-work.'
 - id: local-site-actions
   size: L
   title: Every decision and piece of feedback on the work list is a command the site copies
@@ -118,18 +114,19 @@ items:
   difficulty: intricate
   depends_on:
   - item-end-states
+  - todays-list/put-off-answers
   status: not started
   recommended_model: opus
   kind: feature
-  notes: 'Commands only, no writing buttons on the local site (owner, 1 January 2027); BasstlerHub
-    has the page that takes answers. Each is a basstler command run with the user''s gh: Decide
-    (finish, close as not needed, postpone with its condition), move a problem''s stage, ''not
-    now'' and ''wrong rank'' (recorded for habit-statistics), accept a proposed priority change.
-    basstler owns an answer''s shape and effect; the sites copy the command.
+  notes: 'Commands only, no writing buttons on the local site (owner, 1 January 2027); BasstlerHub has
+    the page that takes answers. Each is a basstler command run with the user''s gh: close an item, move
+    a problem''s stage, ''wrong rank'' (recorded for habit-statistics), accept a proposed priority change.
+    Put off, done and not mine are todays-list''s answers. basstler owns an answer''s shape and effect;
+    the sites copy the command.
 
 
-    From #422''s review: a cheaper Refresh that re-ranks first and rebuilds the pages after,
-    and weekly_targets shares set from the site, re-ranked at once.'
+    From #422''s review: a cheaper Refresh that re-ranks first and rebuilds the pages after, and weekly_targets
+    shares set from the site, re-ranked at once.'
 - id: habit-statistics
   size: L
   title: Learn the owner's working habits and propose priority changes from them
@@ -252,6 +249,22 @@ items:
     pattern, a tool) so later items name what they use; such a count is marked an estimate
     until used. Nobody types a leverage number. Benefit (leverage, then the topic order) ranks
     above kind, below finishing started work.'
+
+- id: stalled-work-review
+  size: M
+  title: Decide on what has stalled longest, and see whether the backlog grows
+  branch: null
+  pull_request_number: null
+  track: recommender
+  difficulty: intricate
+  depends_on:
+  - item-end-states
+  - backlog-reduction
+  status: not started
+  kind: feature
+  notes: 'Split from backlog-reduction. A decide slot takes the oldest stalled item: finish, close or
+    postpone. A debt meter compares items added with items finished or closed each week, aiming at no
+    growth. A 15-minute weekly review lists what has stalled longest.'
 landed_item_count: 6
 focus:
 - tooling
