@@ -99,7 +99,8 @@ class RedirectionFollower(ErrorResponsePassThrough, urllib.request.HTTPRedirectH
         :return: Whether following it reads a web address.
         """
         # a request takes no host name outside ASCII, as it is or percent-encoded
-        if not RedirectionFollower.host_name_of(target=target).isascii():
+        host_name = RedirectionFollower.host_name_of(target=target)
+        if not urllib.parse.unquote(host_name).isascii():
             return False
         # percent-encoded as urllib encodes it before following it
         target = urllib.parse.quote(
