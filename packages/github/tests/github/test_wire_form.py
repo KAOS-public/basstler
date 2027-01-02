@@ -4,10 +4,10 @@ Tests for the forms GitHub's payloads write a branch, a pull request or a reposi
 
 from __future__ import annotations
 
-from typing import Annotated
+from typing import Annotated, Any
 
 import pytest
-from pydantic import ValidationError
+from pydantic import TypeAdapter, ValidationError
 
 from basstler.git.branch import Branch
 from basstler.github.exceptions import RepositoryUnknown
@@ -19,7 +19,7 @@ from basstler.github.repository import (
 from basstler.github.repository_details import RepositoryDetails, RepositoryDetailsRead
 from basstler.git.commit import GitCommit
 from basstler.github.rest_models import PullRequestEnd, PullRequestEndForm, RestReview
-from basstler.github.wire_form import RepositoryFullName
+from basstler.github.wire_form import CommitObjectHash, RepositoryFullName, WireForm
 from basstler.json_model import ValidatedJSONModel
 
 
@@ -222,3 +222,25 @@ def test_a_review_without_the_commit_key_cannot_be_read():
 
     with pytest.raises(ValidationError):
         RestReview.from_json(data=payload)
+
+
+# %% what a JSON schema says of a form
+
+
+@pytest.mark.parametrize(
+    ("form", "value_type", "described"),
+    [
+        (RepositoryFullName(), Repository, {"type": "string"}),
+        (CommitObjectHash(), GitCommit, {}),
+    ],
+    ids=["says what it writes", "does not say"],
+)
+def test_a_schema_describes_what_a_form_writes(
+    form: WireForm[Any], value_type: type, described: dict[str, Any]
+):
+    """
+    A form that does not say may write anything.
+    """
+    field = TypeAdapter(Annotated[value_type, form])
+
+    assert field.json_schema(mode="serialization") == described

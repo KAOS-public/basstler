@@ -244,6 +244,7 @@ class ShellScriptChecker(CodeRuleChecker):
             ],
             capture_output=True,
             encoding=UTF_8,
+            errors="replace",
             env={
                 name: value
                 for name, value in os.environ.items()

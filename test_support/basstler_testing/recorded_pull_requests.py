@@ -5,18 +5,20 @@ GitHub.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
 from basstler.github.account import GitHubAccount
 from basstler.github.exceptions import GitHubCallFailed, GitHubUnreachableError
 from basstler.github.issue import AuthoredIssue
-from basstler.github.pull_request_source import PullRequestSource
+from basstler.github.pull_request_source import PullRequestSource, RepositoryListing
 from basstler.github.pull_request_state import (
     ForkLineage,
     PullRequestRecord,
 )
 from basstler.github.repository import PullRequestReference, Repository
+from basstler.github.repository_visibility import RepositoryVisibility
 from basstler.github.states import RestPullRequestState
 
 # %% the pull requests GitHub reports
@@ -73,6 +75,18 @@ class RecordedPullRequestSource(PullRequestSource):
     The open issues of each repository that has any.
     """
 
+    listing_failures: dict[Repository, dict[RepositoryListing, str]] = field(
+        default_factory=dict
+    )
+    """
+    Why each listing of a repository that cannot be read cannot be.
+    """
+
+    visibilities: dict[Repository, RepositoryVisibility] = field(default_factory=dict)
+    """
+    Who can read each repository the source can tell that of.
+    """
+
     reading_account: GitHubAccount | None = None
     """
     The account GitHub is read with, ``None`` when it is unknown.
@@ -125,6 +139,21 @@ class RecordedPullRequestSource(PullRequestSource):
         :meth:`PullRequestSource.open_issues`, answered from :attr:`issues`.
         """
         return self.issues.get(repository, [])
+
+    def listing_failures_of(
+        self, *, repository: Repository
+    ) -> Mapping[RepositoryListing, str]:
+        """
+        :meth:`PullRequestSource.listing_failures_of`, answered from
+        :attr:`listing_failures`.
+        """
+        return self.listing_failures.get(repository, {})
+
+    def visibility_of(self, *, repository: Repository) -> RepositoryVisibility:
+        """
+        :meth:`PullRequestSource.visibility_of`, answered from :attr:`visibilities`.
+        """
+        return self.visibilities.get(repository, RepositoryVisibility.UNREADABLE)
 
     def account(self) -> GitHubAccount | None:
         """
