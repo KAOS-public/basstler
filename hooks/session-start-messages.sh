@@ -217,7 +217,8 @@ git_identity_line_already_set() {
 # git_identity_line_account_unknown: GitHub did not say who is working, so none of the
 # recorded identities was taken.
 git_identity_line_account_unknown() {
-  printf 'not set - GitHub could not say who is working, so no recorded identity was taken'
+  printf 'not set - GitHub could not say who is working, so no recorded identity was taken - %s' \
+    'set git config user.name and user.email here, or sign in to a reachable GitHub (gh auth login) and start a new session'
 }
 
 # git_identity_line_written: the recorded identity was written into this
