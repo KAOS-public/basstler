@@ -831,11 +831,20 @@ def test_github_source_names_a_pull_request_whose_unresolved_threads_are_unknown
     """
     #13 has more threads than the resolved one read; #14 has an unresolved one, so its
     owner hears of it anyway.
+
+    Anybody can read the repository.
     """
     source = a_source_reading_review_threads(
         OPEN_PULL_REQUEST,
         [RecordedRankedWorkAnswer.OPEN_PULL_REQUEST_THREADS_BEYOND_ONE_PAGE],
     )
+    repository = OPEN_PULL_REQUEST.repository
+    source.client.responses = {
+        **source.client.responses,
+        repository.api_path: json.loads(
+            DatasetLocation.REPOSITORY_NOT_FORK.read_text(encoding="utf-8")
+        ),
+    }
 
     source.pull_request(reference=OPEN_PULL_REQUEST)
 

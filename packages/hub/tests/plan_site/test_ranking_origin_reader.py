@@ -235,11 +235,9 @@ def test_only_a_public_repository_s_unread_threads_are_numbered(
     answer = RecordedRankedWorkAnswer.OPEN_PULL_REQUEST_THREADS_BEYOND_ONE_PAGE
     source = GitHubPullRequestSource(
         client=RecordedGitHubClient(
-            responses={
-                f"/{repository.api_path}": json.loads(TextFile(path=details).read())
-                if details
-                else refusal(repository, HTTPStatus.NOT_FOUND)
-            },
+            responses={repository.api_path: json.loads(TextFile(path=details).read())}
+            if details
+            else {},
             write_answers=[json.loads(TextFile(path=answer.value).read())],
         ),
         reads_check_states=False,
