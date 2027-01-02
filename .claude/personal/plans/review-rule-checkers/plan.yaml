@@ -130,3 +130,26 @@ items:
     from nothing but another argument of the same call (`Shelf(books=books, number_of_books=len(books))`).
     Count and judge the findings first. A fix, a cached property in place of the field, only where every
     constructor call computes it the same way.'
+
+- id: docstring-types
+  title: Find a type in a docstring that only repeats the type hint, and delete it
+  track: fixable
+  depends_on: []
+  status: not started
+  difficulty: routine
+  kind: feature
+  notes: 'A `:type:` or `:rtype:` field beside a type hint that says the same. The fix deletes the field and
+    changes no code. Where the two differ, one of them is wrong: report only. In a study of another public
+    Python project every finding read was right. Count on basstler first.'
+
+- id: own-exceptions
+  title: Find a raised built-in exception, and an exception class with only built-in bases
+  track: check-only
+  depends_on: []
+  status: not started
+  difficulty: routine
+  kind: feature
+  notes: 'Extends the rule that checks only `Exception` itself today. Left out: what Python asks for by name,
+    such as AttributeError in `__getattr__`, StopIteration and NotImplementedError. In a study of another
+    public Python project 59 of 60 findings read were right. Count on basstler first; the rule text is
+    the owner''s to accept.'
