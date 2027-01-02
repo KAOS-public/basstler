@@ -24,7 +24,7 @@ tracks:
 - id: github
   name: GitHub code for other projects
   wave: shared
-landed_item_count: 4
+landed_item_count: 5
 items:
 - id: function-and-module-length
   title: A changed function and a changed module stay under a length
@@ -121,16 +121,4 @@ items:
     enumerations are called PullRequestState today; keep one. Query results of GraphQL go through
     graphql.py.'
 
-- id: moved-code-unchanged
-  title: A function or class that only moved does not count as changed
-  track: size
-  difficulty: intricate
-  kind: feature
-  depends_on: []
-  status: in progress
-  branch: claude/moved-lines-untouched
-  pull_request_number: 797
-  notes: 'Splitting a long module must not bring every function in it under the rules. Whole definitions
-    are compared before and after; when in doubt the code counts as changed. Moved lines still count
-    towards the growth of a module.'
 tracking_issue: 788
