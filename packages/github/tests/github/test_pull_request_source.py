@@ -842,7 +842,7 @@ def test_github_source_names_a_pull_request_whose_unresolved_threads_are_unknown
     source.client.responses = {
         **source.client.responses,
         repository.api_path: json.loads(
-            DatasetLocation.REPOSITORY_NOT_FORK.read_text(encoding="utf-8")
+            TextFile(path=DatasetLocation.REPOSITORY_NOT_FORK.value).read()
         ),
     }
 
