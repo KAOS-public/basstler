@@ -132,14 +132,12 @@ class CheckedExpressions:
         :param checker: The type checker to ask.
         :return: The expressions of its changed Python files, not checked yet.
         """
-        modules = CommitModules(tree=changes.commits.base_tree)
+        modules = CommitModules(tree=changes.commits.trees.base)
         importable = frozenset(modules.unambiguous_python_files)
         files = (
-            ChangedBaseFile(
-                path=change.previous_path or change.path, text=change.base_text
-            )
+            ChangedBaseFile(path=change.paths.old, text=change.texts.base)
             for change in changes.files
-            if change.base_text is not None
+            if change.texts.base is not None
         )
         return cls(
             modules=modules,

@@ -13,6 +13,7 @@ from enum import auto
 from functools import cached_property
 
 from basstler.class_property import classproperty
+from basstler.old_and_new import OldAndNew
 from basstler.review_triage.member_resolver import MemberResolver
 from basstler.review_triage.name_scopes import Comprehension, NameScope
 from basstler.review_triage.python_source import PythonSource
@@ -462,12 +463,12 @@ class AttributeReadSearch:
     """
 
     def is_read_only_outside(
-        self, *, attribute_name: str, new_class: ModuleMember, old_class: ModuleMember
+        self, *, attribute_name: str, classes: OldAndNew[ModuleMember]
     ) -> bool:
         """
         :param attribute_name: An attribute's name.
-        :param new_class: A class of the commit lacking the attribute.
-        :param old_class: The class of the commit giving its members the attribute.
+        :param classes: The class of the commit giving its members the attribute, and
+            one lacking it.
         :return: Whether every use of the name is a read from the old class, one of
             its members, another class or a module.
         """
@@ -479,11 +480,11 @@ class AttributeReadSearch:
             isinstance(read_source, ModuleObject)
             or (
                 isinstance(read_source, ClassAttribute)
-                and read_source.owner == old_class
+                and read_source.owner == classes.old
             )
             or (
                 isinstance(read_source, ModuleMember)
-                and read_source != new_class
+                and read_source != classes.new
                 and self.member_resolver.class_definition(member=read_source)
                 is not None
             )

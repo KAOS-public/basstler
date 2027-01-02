@@ -782,3 +782,16 @@ def test_two_saved_branches_with_one_title_can_be_put_in_quotes(tmp_path):
     )
 
     assert problems == []
+
+
+@pytest.mark.parametrize(("read_as", "quoted"), [(5, "5"), (1.1, "1.10")])
+def test_a_saved_id_can_be_put_in_quotes(tmp_path, read_as: Any, quoted: str):
+    """
+    The corrected item is the saved one, so it needs no difficulty it never had.
+    """
+    saved = manifest_item("a", id=read_as, difficulty=None)
+    corrected = manifest_item("a", id=quoted, difficulty=None)
+
+    problems = problems_of_save(tmp_path, saved=[saved], saving=[corrected])
+
+    assert problems == []

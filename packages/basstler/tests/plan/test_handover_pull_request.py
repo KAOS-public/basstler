@@ -147,10 +147,10 @@ class PullRequestHostingClient(GitHubClient):
         :return: It, as REST describes it.
         """
         number = len(self.pull_requests) + 1
-        head_remote = self.bare_remote_of(opening.head.repository)
+        head_remote = self.bare_remote_of(opening.branches.head.repository)
         commit = head_remote.commit_at(
             revision=UnresolvedRevision(
-                expression=f"{ReferenceNamespace.BRANCHES}/{opening.head.name}"
+                expression=f"{ReferenceNamespace.BRANCHES}/{opening.branches.head.name}"
             )
         )
         head_remote.run(
@@ -162,20 +162,22 @@ class PullRequestHostingClient(GitHubClient):
         pull_request = {
             "number": number,
             "node_id": f"PR_{number}",
-            "html_url": opening.base.repository.pull_request_url(number=number),
+            "html_url": opening.branches.base.repository.pull_request_url(
+                number=number
+            ),
             "title": opening.title,
             "state": "open",
             "body": opening.body,
             "base": {
                 "sha": str(commit),
-                "ref": opening.base.name,
-                "repo": {"full_name": opening.base.repository.full_name},
+                "ref": opening.branches.base.name,
+                "repo": {"full_name": opening.branches.base.repository.full_name},
             },
             "head": {
                 "sha": str(commit),
-                "ref": opening.head.name,
-                "user": {"login": opening.head.repository.owner},
-                "repo": {"full_name": opening.head.repository.full_name},
+                "ref": opening.branches.head.name,
+                "user": {"login": opening.branches.head.repository.owner},
+                "repo": {"full_name": opening.branches.head.repository.full_name},
             },
         }
         self.pull_requests.append(pull_request)

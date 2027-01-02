@@ -6,9 +6,10 @@ from __future__ import annotations
 
 import json
 from collections.abc import Iterable
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from pathlib import Path
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.github.pull_request_description import PullRequestDescription
 from basstler.github.pull_request_record import (
     CommitChecks,
@@ -87,8 +88,10 @@ class BoardExport:
         )
         return PullRequest(
             number=number,
-            head=head.branch,
-            base=PullRequestField.BASE.read(record=record, number=number),
+            branch_names=BaseAndHead(
+                base=PullRequestField.BASE.read(record=record, number=number),
+                head=head.branch,
+            ),
             draft=bool(PullRequestField.DRAFT.read(record=record, number=number)),
             head_repository=head.repository,
             labels=PullRequestField.LABELS.read(record=record, number=number),
@@ -103,7 +106,11 @@ class BoardExport:
     def to_json_text(self) -> str:
         """:return: The export, in the document :meth:`basstler.stack.model.PullRequest.read_board` parses."""
         return json.dumps(
-            {BoardKey.PULL_REQUESTS: [asdict(entry) for entry in self.pull_requests]},
+            {
+                BoardKey.PULL_REQUESTS: [
+                    entry.to_board_entry() for entry in self.pull_requests
+                ]
+            },
             indent=2,
         )
 

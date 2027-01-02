@@ -4244,3 +4244,25 @@ def test_every_summary_message_renders_something():
     """
     for message in SummaryMessage:
         assert summary_message(message, "first", "second", "third").strip() != ""
+
+
+def test_reports_a_tracking_issue_written_in_quotes(
+    session_start_repository: ScratchRepository,
+):
+    """A quoted number names the same tracking issue as a bare one."""
+    result = publish_and_run(
+        session_start_repository,
+        {
+            PersonalNotesPath.BRANCH_INDEX: branch_index(
+                {ScratchBranch.WORK: PLAN_IDENTIFIER}
+            ),
+            MANIFEST_PATH: TextFile(
+                path=DatasetLocation.DIRECTORY / "plan-with-quoted-tracking-issue.yaml"
+            ).read(),
+        },
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert summary_value(result.stdout, SummaryLine.PLAN) == summary_message(
+        SummaryMessage.BRANCH_TRACKED_IN_PLAN, PLAN_IDENTIFIER, TRACKING_ISSUE
+    )

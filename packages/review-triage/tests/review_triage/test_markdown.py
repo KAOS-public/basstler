@@ -8,7 +8,9 @@ from pathlib import PurePosixPath
 
 import pytest
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.git.commit_range import FileVersions
+from basstler.old_and_new import OldAndNew
 from basstler.review_triage.comparison import (
     FileJudgment,
     FileNeedingReview,
@@ -35,9 +37,11 @@ def change_to(head: MarkdownSample) -> FileVersions:
     :return: The change from the base version to it.
     """
     return FileVersions(
-        path=PurePosixPath("guide.md"),
-        base_text=TextFile(path=MarkdownSample.BASE).read(),
-        head_text=TextFile(path=head).read(),
+        paths=OldAndNew.from_unchanged(side=PurePosixPath("guide.md")),
+        texts=BaseAndHead(
+            base=TextFile(path=MarkdownSample.BASE).read(),
+            head=TextFile(path=head).read(),
+        ),
     )
 
 
@@ -50,8 +54,9 @@ def triaged(head: MarkdownSample) -> FileVerdict:
     definitions = TextFile(path=MarkdownSample.DEFINITIONS).read()
     context = JudgmentContext(
         renames=RenameMap(),
-        base_definitions=DefinitionIndex(
-            search=SourceDefinitions(texts=(definitions,))
+        definitions=BaseAndHead(
+            base=DefinitionIndex(search=SourceDefinitions(texts=(definitions,))),
+            head=DefinitionIndex(),
         ),
     )
     return FileTriager(context=context).triage(change=change_to(head))

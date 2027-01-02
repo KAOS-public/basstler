@@ -8,12 +8,14 @@ from pathlib import Path, PurePosixPath
 
 import pytest
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit_range import CommitRange
 from basstler.git.revision import UnresolvedRevision
 from basstler.git_configuration import GitConfigurationKey
 from basstler.git_option import GitOption
 from basstler.git_subcommand import GitSubcommand
+from basstler.old_and_new import OldAndNew
 
 # %% a range of two commits
 
@@ -63,8 +65,7 @@ def commit_range(tmp_path: Path) -> CommitRange:
     )
     return CommitRange(
         git=git,
-        base_commit=base,
-        head_commit=head,
+        end_commits=BaseAndHead(base=base, head=head),
     )
 
 
@@ -87,6 +88,73 @@ def test_a_file_the_range_leaves_alone_has_no_edited_lines(
     A file both commits hold unchanged has no edited lines.
     """
     assert commit_range.edited_lines(path=UNTOUCHED) == ()
+
+
+# %% moved files
+
+
+@pytest.fixture
+def new_path() -> PurePosixPath:
+    """
+    :return: Where a file moves to.
+    """
+    return PurePosixPath("moved.txt")
+
+
+@pytest.fixture
+def moving_range(commit_range: CommitRange, new_path: PurePosixPath) -> CommitRange:
+    """
+    :return: The change after the one of ``commit_range``, moving a file it keeps.
+    """
+    git = commit_range.git
+    git.run(
+        GitSubcommand.RESET,
+        GitOption.QUIET,
+        GitOption.HARD,
+        commit_range.end_commits.head.object_hash,
+    )
+    (git.working_directory / KEPT).rename(git.working_directory / new_path)
+    git.run(GitSubcommand.ADD, KEPT.as_posix(), new_path.as_posix())
+    git.run(GitSubcommand.COMMIT, GitOption.QUIET, GitOption.MESSAGE, "Move")
+    return CommitRange(
+        git=git,
+        end_commits=BaseAndHead(
+            base=commit_range.end_commits.head,
+            head=git.commit_at(revision=UnresolvedRevision.head),
+        ),
+    )
+
+
+def test_a_file_changed_or_added_in_place_has_one_path_on_both_sides(
+    commit_range: CommitRange,
+):
+    """
+    A file the range does not move has the same path before and after it.
+    """
+    changes = commit_range.file_changes()
+
+    assert {change.paths for change in changes} == {
+        OldAndNew(old=KEPT, new=KEPT),
+        OldAndNew(old=ADDED, new=ADDED),
+    }
+    assert not any(change.is_moved for change in changes)
+
+
+def test_a_moved_file_is_read_at_each_of_its_paths(
+    moving_range: CommitRange, new_path: PurePosixPath
+):
+    """
+    A moved file has both its paths, and its text in each commit is read at that
+    commit's path.
+    """
+    (moved,) = moving_range.file_versions()
+
+    assert moved.is_moved
+    assert moved.paths == OldAndNew(old=KEPT, new=new_path)
+    assert moved.path == new_path
+    text = moving_range.utf_8_text(commit=moving_range.end_commits.base, path=KEPT)
+    assert text is not None
+    assert moved.texts == BaseAndHead(base=text, head=text)
 
 
 # %% file versions
@@ -113,7 +181,7 @@ def test_a_file_that_is_not_utf_8_has_no_text_in_its_versions(
         GitSubcommand.RESET,
         GitOption.QUIET,
         GitOption.HARD,
-        commit_range.head_commit.object_hash,
+        commit_range.end_commits.head.object_hash,
     )
     file = git.working_directory / LATIN_1.name
     commits = []
@@ -125,12 +193,16 @@ def test_a_file_that_is_not_utf_8_has_no_text_in_its_versions(
     before, after = commits
 
     added = CommitRange(
-        git=git, base_commit=commit_range.base_commit, head_commit=before
+        git=git,
+        end_commits=BaseAndHead(base=commit_range.end_commits.base, head=before),
     )
-    edited = CommitRange(git=git, base_commit=before, head_commit=after)
+    edited = CommitRange(
+        git=git,
+        end_commits=BaseAndHead(base=before, head=after),
+    )
 
     assert {
-        file.path: (file.base_text, file.head_text)
+        file.path: (file.texts.base, file.texts.head)
         for file in (*added.file_versions(), *edited.file_versions())
     } == {
         KEPT: ("one\ntwo\nthree\n", "one\nTWO\nthree\n"),
@@ -147,7 +219,7 @@ def test_an_added_submodule_has_no_text_in_its_versions(commit_range: CommitRang
     """
     git = commit_range.git
     submodule = PurePosixPath("submodule")
-    head = commit_range.head_commit
+    head = commit_range.end_commits.head
     commit_elsewhere = "1" * len(head.object_hash)
     git.run(GitSubcommand.RESET, GitOption.QUIET, GitOption.HARD, head.object_hash)
     git.run(
@@ -159,12 +231,13 @@ def test_an_added_submodule_has_no_text_in_its_versions(commit_range: CommitRang
     git.run(GitSubcommand.COMMIT, GitOption.QUIET, GitOption.MESSAGE, "Add a submodule")
     added = CommitRange(
         git=git,
-        base_commit=head,
-        head_commit=git.commit_at(revision=UnresolvedRevision.head),
+        end_commits=BaseAndHead(
+            base=head, head=git.commit_at(revision=UnresolvedRevision.head)
+        ),
     )
 
     assert {
-        file.path: (file.base_text, file.head_text) for file in added.file_versions()
+        file.path: (file.texts.base, file.texts.head) for file in added.file_versions()
     } == {submodule: (None, None)}
 
 
@@ -182,6 +255,6 @@ def test_each_end_of_the_range_holds_its_own_files(
     The base and head trees hold the files of their own commit.
     """
     assert (
-        commit_range.base_tree.holds(path=path),
-        commit_range.head_tree.holds(path=path),
+        commit_range.trees.base.holds(path=path),
+        commit_range.trees.head.holds(path=path),
     ) == (in_base, in_head)

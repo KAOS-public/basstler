@@ -5,10 +5,12 @@ status table it prints.
 
 from __future__ import annotations
 
+from basstler.github.pull_request_ends import PullRequestText
 import subprocess
 
 import pytest
 
+from basstler.git.base_and_head import BaseAndHead
 import basstler.stack.__main__
 from basstler.environment import GitHubCredentialVariable
 from basstler.exit_codes import StackExitCode
@@ -283,8 +285,7 @@ def test_a_promotion_link_is_built_from_the_resolved_repositories(
         PromotionLink.build(
             configuration=make_configuration(),
             branch=StackBranch.ENGINE,
-            title=StackSampleText.TITLE,
-            body="",
+            text=PullRequestText(title=StackSampleText.TITLE, body=""),
         ).url
     )
 
@@ -310,8 +311,7 @@ def a_ready_branch_whose_checks_failed() -> PullRequest:
     """
     return PullRequest(
         number=1,
-        head=StackBranch.FEATURE,
-        base=StackBranch.BASE,
+        branch_names=BaseAndHead(base=StackBranch.BASE, head=StackBranch.FEATURE),
         draft=False,
         check_state=CombinedCheckState.FAILURE,
         head_repository=StackRepository.FORK.value.full_name,

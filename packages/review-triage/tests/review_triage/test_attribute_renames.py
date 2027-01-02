@@ -56,7 +56,7 @@ def test_renamed_attributes_are_renames_of_their_qualified_paths(
     """
     decisions = MemberRenameDetection().decisions(changes=attribute_rename)
     assert {
-        (rename.old, rename.new)
+        (rename.identifiers.old, rename.identifiers.new)
         for rename in decisions.accepted
         if isinstance(rename, AttributeRename)
     } == {
@@ -133,7 +133,7 @@ def test_an_attribute_the_head_class_inherits_is_not_renamed(
         AttributeInheritedInHeadSample.head_tree,
     )
     assert [
-        (rename.old, rename.new)
+        (rename.identifiers.old, rename.identifiers.new)
         for rename in MemberRenameDetection().decisions(changes=changes).accepted
         if isinstance(rename, AttributeRename)
     ] == []

@@ -9,6 +9,7 @@ from enum import StrEnum
 
 import pytest
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.git.commit_tree import CommitTree
 from basstler.git.revision import UnresolvedRevision
 from basstler.review_triage.commit_tree import CommitModules
@@ -205,7 +206,7 @@ def test_a_property_of_a_class_whose_hierarchy_cannot_be_read_needs_review(
 
     assert call.unproven_reason(
         evidence=ProofEvidence(
-            base_signatures=reader, head_signatures=reader, renames=RenameMap()
+            signatures=BaseAndHead(base=reader, head=reader), renames=RenameMap()
         )
     ) == UnprovenPropertyCall(
         line=call.line,

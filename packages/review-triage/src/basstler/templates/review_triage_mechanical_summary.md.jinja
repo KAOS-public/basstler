@@ -6,7 +6,7 @@
 | Old | New |
 | --- | --- |
 {% for rename in renames %}
-| `{{ rename.old }}` | `{{ rename.new }}` |
+| `{{ rename.identifiers.old }}` | `{{ rename.identifiers.new }}` |
 {% endfor %}
 
 </details>
@@ -18,7 +18,7 @@
 | From | To |
 | --- | --- |
 {% for rename in moves %}
-| `{{ rename.old }}` | `{{ rename.new }}` |
+| `{{ rename.identifiers.old }}` | `{{ rename.identifiers.new }}` |
 {% endfor %}
 
 </details>
@@ -29,7 +29,7 @@
 | File | Change |
 | --- | --- |
 {% for file in outcome.mechanical_files %}
-| `{{ file.change.path }}`{% if file.change.previous_path %} (from `{{ file.change.previous_path }}`){% endif %} | {{ file.kinds | map(attribute="description") | sort | join(", ") }} |
+| `{{ file.change.path }}`{% if file.change.is_moved %} (from `{{ file.change.paths.old }}`){% endif %} | {{ file.kinds | map(attribute="description") | sort | join(", ") }} |
 {% endfor %}
 
 </details>

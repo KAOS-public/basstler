@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 
 from krrood.exceptions import DataclassException
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.class_property import classproperty
 from basstler.exit_codes import CommandFailure, StackExitCode
 from basstler.github.repository import Repository
@@ -130,19 +131,15 @@ class SharedHistoryIncomplete(StackError, RuntimeError):
         """:return: The status this kind of error ends a command with."""
         return StackExitCode.HISTORY_INCOMPLETE
 
-    base: str
+    branch_names: BaseAndHead[str]
     """
-    The branch merged into.
-    """
-    head: str
-    """
-    The branch merged.
+    The branch merged into and the branch merged.
     """
 
     def error_message(self) -> str:
         return (
-            f"whether '{self.head}' merges into '{self.base}' is not known: the last "
-            f"commit they share may be missing here and on the remote"
+            f"whether '{self.branch_names.head}' merges into "
+            f"'{self.branch_names.base}' is not known: the last commit they share may be missing here and on the remote"
         )
 
     def suggest_correction(self) -> str:

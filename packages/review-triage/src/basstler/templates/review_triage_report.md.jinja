@@ -15,7 +15,7 @@ Renames applied - check them once here instead of in every file:
 | Old | New | Found by |
 | --- | --- | --- |
 {% for rename in outcome.renames.identifier_renames %}
-| `{{ rename.old }}` | `{{ rename.new }}` | {{ rename.found_by.label }} |
+| `{{ rename.identifiers.old }}` | `{{ rename.identifiers.new }}` | {{ rename.found_by.label }} |
 {% endfor %}
 
 {% endif %}
@@ -36,7 +36,7 @@ Nothing.
 Mechanical, but left unviewed so you see each new name once:
 
 {% for sample in outcome.samples %}
-- `{{ sample.path }}`: `{{ sample.rename.old }}` → `{{ sample.rename.new }}`
+- `{{ sample.path }}`: `{{ sample.rename.identifiers.old }}` → `{{ sample.rename.identifiers.new }}`
 {% endfor %}
 
 {% endif %}
@@ -46,7 +46,7 @@ Mechanical, but left unviewed so you see each new name once:
 | File | Change |
 | --- | --- |
 {% for file in outcome.mechanical_files %}
-| `{{ file.change.path }}`{% if file.change.previous_path %} (from `{{ file.change.previous_path }}`){% endif %} | {{ file.kinds | map(attribute="description") | sort | join(", ") }} |
+| `{{ file.change.path }}`{% if file.change.is_moved %} (from `{{ file.change.paths.old }}`){% endif %} | {{ file.kinds | map(attribute="description") | sort | join(", ") }} |
 {% endfor %}
 {% else %}
 Nothing.
