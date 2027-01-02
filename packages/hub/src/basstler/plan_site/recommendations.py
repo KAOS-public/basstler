@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from enum import StrEnum
 from pathlib import Path
+from typing import Self
 
 import pydantic
 from pydantic import Json, TypeAdapter
@@ -334,15 +335,32 @@ class DayQueue(ValidatedJSONModel):
         return sum(task.points for task in self.tasks)
 
 
-class Recommendations(ValidatedJSONModel):
+class DatedRanking(ValidatedJSONModel):
     """
-    The ranking of what to work on next across the hub's repositories, as the site
-    publishes it.
+    What a ranking of any release says: when it was made.
     """
 
     built_at: datetime
     """
     When the site build ranked the work.
+    """
+
+    @classmethod
+    def from_published_file(cls, *, content: bytes | str | None) -> Self | None:
+        """
+        :param content: What a site answered when asked for its ranking, ``None`` when it
+            gave no answer.
+        :return: What the answer says, ``None`` when it is no ranking.
+        """
+        if not TypeAdapter(Json[cls]).validator.isinstance_python(content):
+            return None
+        return cls.from_json(data=json.loads(content))
+
+
+class Recommendations(DatedRanking):
+    """
+    The ranking of what to work on next across the hub's repositories, as the site
+    publishes it.
     """
 
     tasks: tuple[RecommendedTask, ...]
@@ -389,19 +407,13 @@ class Recommendations(ValidatedJSONModel):
     """
 
     @classmethod
-    def from_published_file(
-        cls, *, content: bytes | str | None
-    ) -> Recommendations | None:
+    def from_published_file(cls, *, content: bytes | str | None) -> Self | None:
         """
-        :param content: What a site answered when asked for its ranking, ``None`` when it
-            gave no answer.
-        :return: The ranking, ``None`` when it is none, or an older release's that lacks
-            the diverse day or what was read for it.
+        :meth:`DatedRanking.from_published_file`, ``None`` also for an older release's
+        ranking that lacks the diverse day or what was read for it.
         """
-        if not TypeAdapter(Json[cls]).validator.isinstance_python(content):
-            return None
-        ranking = cls.from_json(data=json.loads(content))
-        if DayQueueBasis.DIVERSE not in ranking.days_by_basis:
+        ranking = super().from_published_file(content=content)
+        if ranking is None or DayQueueBasis.DIVERSE not in ranking.days_by_basis:
             return None
         return None if ranking.origin is None else ranking
 
@@ -412,10 +424,14 @@ class Recommendations(ValidatedJSONModel):
         :return: The ranking.
         :raises RankingFileUnreadable: If it holds none this release reads.
         """
-        ranking = cls.from_published_file(content=TextFile(path=path).read())
-        if ranking is None:
-            raise RankingFileUnreadable(path=path)
-        return ranking
+        content = TextFile(path=path).read()
+        ranking = cls.from_published_file(content=content)
+        if ranking is not None:
+            return ranking
+        dated = DatedRanking.from_published_file(content=content)
+        raise RankingFileUnreadable(
+            path=path, built_at=None if dated is None else dated.built_at
+        )
 
     @classmethod
     def from_ranked_work(
@@ -541,25 +557,33 @@ class Recommendations(ValidatedJSONModel):
         :return: The day on its own, for a reader without the ranking.
         """
         following = [task for task in self.tasks if task not in day.tasks]
-        listed = (*day.tasks, *following[:next_task_count])
-        written = tuple(
-            task.day_task(
-                offer=self.offer_of(task=task), known=self.origin.ranked_repositories
-            )
-            for task in listed
-        )
+        next_tasks = tuple(following[:next_task_count])
         return DayList(
             ranked_at=self.built_at,
             origin=self.origin,
             point_budget=self.maximum_point_budget_for_the_day,
-            tasks=written[: len(day.tasks)],
-            next_tasks=written[len(day.tasks) :],
+            tasks=self.day_tasks_of(tasks=day.tasks),
+            next_tasks=self.day_tasks_of(tasks=next_tasks),
             awaiting_review=AwaitingReview(
                 count=self.awaiting_review_count, limit=self.awaiting_review_limit
             ),
             waiting_count=len(self.waiting),
-            findings=self.day_findings_of(listed=listed),
+            findings=self.day_findings_of(listed=(*day.tasks, *next_tasks)),
             policy_notice=self.default_policy_notice,
+        )
+
+    def day_tasks_of(
+        self, *, tasks: tuple[RecommendedTask, ...]
+    ) -> tuple[DayTask, ...]:
+        """
+        :param tasks: Some of the ranked tasks.
+        :return: Each as a day's list writes it, with what takes it up now.
+        """
+        return tuple(
+            task.day_task(
+                offer=self.offer_of(task=task), known=self.origin.ranked_repositories
+            )
+            for task in tasks
         )
 
     def day_findings_of(

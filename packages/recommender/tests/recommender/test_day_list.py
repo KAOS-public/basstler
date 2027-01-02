@@ -7,14 +7,20 @@ from __future__ import annotations
 
 import dataclasses
 import json
+from collections.abc import Iterable
 from datetime import date, datetime, timedelta, timezone, UTC
+from enum import StrEnum
 from typing import Any
 
 import pydantic
 import pytest
 
+from basstler.github.repository_visibility import RepositoryVisibility
+from basstler.plan.model import ItemStatus
+from basstler.plan.work_classification import WorkKind
 from basstler.recommender.day_list import DayList, EmptyQueue
 from basstler.recommender.locations import RecommenderPackageLocation
+from basstler.recommender.work_task import OwnerStep
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import DatasetLocation
@@ -61,6 +67,54 @@ def test_the_stored_schema_is_the_model_s():
     stored = TextFile(path=RecommenderPackageLocation.DAY_LIST_SCHEMA.value).read()
 
     assert json.loads(stored) == DayList.json_schema()
+
+
+def test_the_schema_requires_every_field():
+    """
+    All are always written, so a reader need not ask whether one is there.
+    """
+    schema = DayList.json_schema()
+
+    for described in (schema, *schema["$defs"].values()):
+        properties = described.get("properties", {})
+        assert set(described.get("required", [])) == set(properties)
+
+
+@pytest.mark.parametrize(
+    ("field_name", "values"),
+    [
+        ("kind", WorkKind),
+        ("owner_step", OwnerStep),
+        ("visibility", RepositoryVisibility),
+        ("state", [ItemStatus.NOT_STARTED, ItemStatus.IN_PROGRESS]),
+    ],
+)
+def test_the_schema_lists_the_values_of_a_fixed_set(
+    field_name: str, values: Iterable[StrEnum]
+):
+    """
+    The size buckets are the policy's own, so they are no fixed set.
+    """
+    schema = DayList.json_schema()
+    [described] = [
+        model["properties"][field_name]
+        for model in schema["$defs"].values()
+        if field_name in model.get("properties", {})
+    ]
+    [listed] = [
+        choice["enum"]
+        for choice in (
+            described,
+            *(
+                schema["$defs"][choice["$ref"].rpartition("/")[2]]
+                for choice in (described, *described.get("anyOf", []))
+                if "$ref" in choice
+            ),
+        )
+        if "enum" in choice
+    ]
+
+    assert listed == [value.value for value in values]
 
 
 def test_every_field_ever_written_is_still_written(

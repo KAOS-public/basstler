@@ -11,6 +11,7 @@ from pathlib import PurePosixPath
 
 import pytest
 
+from basstler.old_and_new import OldAndNew
 from basstler.review_triage.comparison import MechanicalChange
 from basstler.github.pull_request_changes import PullRequestChanges
 from basstler.review_triage.renames import Rename, RenameDecisions
@@ -80,7 +81,7 @@ def replace_subclass_module(
     return replace(
         changes,
         files=tuple(
-            replace(change, head_text=head_text)
+            replace(change, texts=replace(change.texts, head=head_text))
             if change.path == SubclassSubstitutionFile.SUBCLASS_MODULE.path
             else change
             for change in changes.files
@@ -99,10 +100,13 @@ def test_a_subclass_of_members_moved_down_substitutes_its_class(
     """
     detection = SubclassSubstitutionDetection()
     assert detection.decisions(changes=subclass_substitution).accepted == (
-        Rename(old="Branch", new="NamedBranch", found_by=detection),
         Rename(
-            old="package.branch.Branch",
-            new="package.named_branch.NamedBranch",
+            identifiers=OldAndNew(old="Branch", new="NamedBranch"), found_by=detection
+        ),
+        Rename(
+            identifiers=OldAndNew(
+                old="package.branch.Branch", new="package.named_branch.NamedBranch"
+            ),
             found_by=detection,
         ),
     )
@@ -118,7 +122,7 @@ def test_a_class_whose_module_does_not_parse_is_not_substituted(
     changes = replace(
         subclass_substitution,
         files=tuple(
-            replace(change, base_text=conflicted.base_text)
+            replace(change, texts=replace(change.texts, base=conflicted.texts.base))
             if change.path == SubclassSubstitutionFile.CLASS_MODULE.path
             else change
             for change in subclass_substitution.files

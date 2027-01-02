@@ -8,7 +8,7 @@ from datetime import date
 from enum import StrEnum
 from typing import Annotated, Any, Literal
 
-from pydantic import AwareDatetime, TypeAdapter, computed_field
+from pydantic import AwareDatetime, ConfigDict, TypeAdapter, computed_field
 
 from basstler.github.repository import Repository
 from basstler.github.wire_form import RepositoryFullName
@@ -40,7 +40,9 @@ class TaskReason(ValidatedJSONModel):
     """
 
 
-class DayTask(HasWorkKind, ValidatedJSONModel):
+class DayTask(
+    HasWorkKind, ValidatedJSONModel, config=ConfigDict(use_attribute_docstrings=True)
+):
     """
     One task of the day, with what its owner does next.
     """
@@ -104,7 +106,8 @@ class DayTask(HasWorkKind, ValidatedJSONModel):
 
     pull_request_url: str | None
     """
-    The open pull request holding the work, ``None`` without one.
+    The open pull request that is the task or that its plan item has, whichever state
+    the task is in; ``None`` when there is none.
     """
 
 
@@ -161,7 +164,8 @@ class DayList(ValidatedJSONModel):
     """
     What one person does on one day, and what a reader has to know about the list.
 
-    A new field keeps :attr:`schema_version`; one removed or changed raises it.
+    A new field, or a new value of one, keeps :attr:`schema_version`; a field removed or
+    changed raises it.
     """
 
     ranked_at: AwareDatetime
@@ -220,8 +224,7 @@ class DayList(ValidatedJSONModel):
     @property
     def day(self) -> date:
         """
-        The day the list is for: the one it was ranked on, in the zone of
-        :attr:`ranked_at`.
+        The day of :attr:`ranked_at` in its own zone, which is UTC on a published site.
         """
         return self.ranked_at.date()
 

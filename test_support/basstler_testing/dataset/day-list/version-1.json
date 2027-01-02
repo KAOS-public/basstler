@@ -13,7 +13,8 @@
     ],
     "unread": [
       {
-        "place": "acme/tools",
+        "repository": "acme/tools",
+        "plan_id": null,
         "reason": "its issues: GitHub's rate limit is reached"
       }
     ]

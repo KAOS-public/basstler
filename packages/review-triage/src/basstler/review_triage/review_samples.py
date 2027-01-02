@@ -81,7 +81,8 @@ class ReviewSampling:
         defining = sorted(
             file.change.path
             for file in files
-            if self.unqualified_name(path=rename.new) in self.defined_names(file=file)
+            if self.unqualified_name(path=rename.identifiers.new)
+            in self.defined_names(file=file)
         )
         if defining:
             return next((path for path in defining if path in picked), defining[0])
@@ -111,14 +112,14 @@ class ReviewSampling:
             new one.
         """
         old = RegularExpression.whole_word(
-            text=cls.unqualified_name(path=rename.old)
+            text=cls.unqualified_name(path=rename.identifiers.old)
         ).compiled()
         new = RegularExpression.whole_word(
-            text=cls.unqualified_name(path=rename.new)
+            text=cls.unqualified_name(path=rename.identifiers.new)
         ).compiled()
         return bool(
-            old.search(file.change.base_text or "")
-            and new.search(file.change.head_text or "")
+            old.search(file.change.texts.base or "")
+            and new.search(file.change.texts.head or "")
         )
 
     @classmethod
@@ -129,9 +130,9 @@ class ReviewSampling:
         :return: How often its head version uses the new name.
         """
         new = RegularExpression.whole_word(
-            text=cls.unqualified_name(path=rename.new)
+            text=cls.unqualified_name(path=rename.identifiers.new)
         ).compiled()
-        return len(new.findall(file.change.head_text))
+        return len(new.findall(file.change.texts.head))
 
     @staticmethod
     def defined_names(*, file: FileVerdict) -> frozenset[str]:
@@ -142,7 +143,7 @@ class ReviewSampling:
         """
         if file.change.path.suffix not in (FileSuffix.PYTHON, FileSuffix.PYTHON_STUB):
             return frozenset()
-        tree = PythonSource.from_text(text=file.change.head_text).tree
+        tree = PythonSource.from_text(text=file.change.texts.head).tree
         blocks = [tree.body] + [
             node.body for node in ast.walk(tree) if isinstance(node, ast.ClassDef)
         ]

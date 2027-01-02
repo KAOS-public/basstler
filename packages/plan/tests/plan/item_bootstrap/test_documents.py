@@ -4,6 +4,7 @@ Tests for the plan documents an item is looked up in.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -58,6 +59,23 @@ def test_an_item_with_no_id_is_found_by_its_branch():
     item = documents.item(item_identifier=BRANCH_WITHOUT_ITEM_ID)
 
     assert item[ManifestKey.BRANCH.key] == BRANCH_WITHOUT_ITEM_ID
+
+
+@pytest.mark.parametrize("written", ["5", "1.5", "true", "2027-01-02"])
+def test_an_item_with_an_unquoted_id_is_found_by_its_text(written: str):
+    """
+    A command names an item by text.
+    """
+    documents = documents_holding_an_item_without_an_id()
+    documents = replace(
+        documents,
+        manifest_text=f"{documents.manifest_text}  {ManifestKey.IDENTIFIER.key}: {written}\n",
+    )
+    (loaded,) = documents.manifest[ManifestKey.ITEMS.key]
+
+    item = documents.item(item_identifier=str(loaded[ManifestKey.IDENTIFIER.key]))
+
+    assert item == loaded
 
 
 # %% finding the plan of a branch

@@ -23,7 +23,10 @@ from basstler.github.pull_request_record import (
     PullRequestField,
     PullRequestHeadKey,
 )
-from basstler.github.pull_request_source import GitHubPullRequestSource
+from basstler.github.pull_request_source import (
+    GitHubPullRequestSource,
+    RepositoryListing,
+)
 from basstler.github.pull_request_state import (
     ChangedLineCounts,
     ForkLineage,
@@ -804,6 +807,26 @@ def test_github_source_leaves_review_threads_of_an_odd_answer_unread(
     assert str(OPEN_PULL_REQUEST.repository) in caplog.text
 
 
+def test_github_source_keeps_why_review_threads_could_not_be_listed(
+    caplog: pytest.LogCaptureFixture,
+):
+    """
+    In the words it reports the refusal in, once the repository was listed.
+    """
+    repository = OPEN_PULL_REQUEST.repository
+    source = a_source_reading_review_threads(
+        OPEN_PULL_REQUEST, [RecordedRankedWorkAnswer.OPEN_PULL_REQUEST_THREADS_REFUSED]
+    )
+    assert source.listing_failures_of(repository=repository) == {}
+
+    source.pull_request(reference=OPEN_PULL_REQUEST)
+
+    [reported] = caplog.messages
+    [(listing, failure)] = source.listing_failures_of(repository=repository).items()
+    assert listing is RepositoryListing.REVIEW_THREADS
+    assert reported.endswith(f"stay unknown: {failure}")
+
+
 def test_github_source_reading_no_review_threads_sends_no_listing():
     """
     Reading review threads is off unless asked for.
@@ -967,12 +990,14 @@ def test_github_source_keeps_why_issues_could_not_be_listed(
     source = GitHubPullRequestSource(
         client=RecordedGitHubClient(refusal=HTTPStatus.FORBIDDEN)
     )
-    assert source.issue_listing_failure_of(repository=repository) is None
+    assert source.listing_failures_of(repository=repository) == {}
 
     source.open_issues(repository=repository)
 
     [reported] = caplog.messages
-    failure = source.issue_listing_failure_of(repository=repository)
+    failure = source.listing_failures_of(repository=repository)[
+        RepositoryListing.ISSUES
+    ]
     assert reported.endswith(f"left out: {failure}")
 
 
@@ -986,7 +1011,7 @@ def test_issues_that_are_turned_off_are_not_unread():
     )
 
     assert source.open_issues(repository=repository) == []
-    assert source.issue_listing_failure_of(repository=repository) is None
+    assert source.listing_failures_of(repository=repository) == {}
 
 
 @pytest.mark.parametrize(

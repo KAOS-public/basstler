@@ -28,7 +28,7 @@ def test_the_changes_start_at_the_commit_given(reviewed_history: ReviewedHistory
     changes = reviewed_history.read(
         start=CommitStart(revision=reviewed_history.reviewed_commit)
     )
-    assert changes.commits.base_commit == reviewed_history.reviewed_commit
+    assert changes.commits.end_commits.base == reviewed_history.reviewed_commit
 
 
 def test_the_changes_start_at_the_viewers_last_submitted_review(
@@ -79,7 +79,7 @@ def test_the_last_commits_count_a_merge_as_one(reviewed_history: ReviewedHistory
     start at the reviewed commit, not at a commit of the base branch.
     """
     changes = reviewed_history.read(start=LastCommitsStart(count=2))
-    assert changes.commits.base_commit == reviewed_history.reviewed_commit
+    assert changes.commits.end_commits.base == reviewed_history.reviewed_commit
 
 
 # %% the files read

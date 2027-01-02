@@ -40,17 +40,17 @@ class ReexportResolution(HasCommitResolvers):
         if binding.source is None or binding.bound_path != binding.source:
             return binding
         imported = ModuleMember.from_dotted_path(dotted_path=binding.source)
-        defined = self.base_commit_resolver.member_referent(
+        defined = self.commit_resolvers.base.member_referent(
             module=imported.module, member_name=imported.member_name
         )
         if not isinstance(defined, ModuleMember) or defined == imported:
             return binding
-        still_defined = self.head_commit_resolver.member_referent(
+        still_defined = self.commit_resolvers.head.member_referent(
             module=defined.module, member_name=defined.member_name
         )
         if not isinstance(
             still_defined, ModuleMember
-        ) or still_defined != self.head_commit_resolver.member_referent(
+        ) or still_defined != self.commit_resolvers.head.member_referent(
             module=imported.module, member_name=imported.member_name
         ):
             return binding

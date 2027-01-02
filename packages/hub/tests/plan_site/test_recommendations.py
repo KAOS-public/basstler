@@ -59,9 +59,11 @@ from basstler.plan.model import (
 from basstler.plan.structure import Plan
 from basstler.plan.work_classification import WorkKind
 from basstler.plan_site.__main__ import HubSite, PlanSource, SiteDigest, SiteFile
+from basstler.plan_site.build_start import BUILD_START_COMMAND
 from basstler.plan_site.cards import ResolveAction, ResolveLabel
 from basstler.plan_site.exceptions import (
     RankingFileUnreadable,
+    RankingOutdated,
     RankingUnreadable,
     RegistryUnreadableError,
 )
@@ -434,7 +436,9 @@ def test_what_was_not_read_is_said_before_the_day_s_tasks(
     A day that may lack tasks never looks whole.
     """
     unread = UnreadWork(
-        place=str(SiteRepository.MISSING.value), reason="it could not be fetched"
+        repository=SiteRepository.MISSING.value,
+        plan_id=None,
+        reason="it could not be fetched",
     )
     ranking = dataclasses.replace(
         recommendations,
@@ -479,6 +483,24 @@ def test_a_file_that_holds_no_ranking_is_refused(tmp_path: Path):
         print_next_tasks(options=DayListOptions(ranking=path))
 
     assert refused.value.path == path
+    assert refused.value.built_at is None
+
+
+def test_a_file_an_older_release_wrote_is_refused_with_its_date(
+    recommendations: Recommendations, tmp_path: Path
+):
+    """
+    The cause is its age, not its content.
+    """
+    path = tmp_path / SiteFile.RECOMMENDATIONS.name
+    ranking = recommendations.to_json()
+    del ranking["origin"]
+    TextFile(path=path).write(text=json.dumps(ranking))
+
+    with pytest.raises(RankingFileUnreadable) as refused:
+        Recommendations.from_file(path=path)
+
+    assert refused.value.built_at == recommendations.built_at
 
 
 def test_a_registry_naming_no_site_is_told_of_the_local_one(tmp_path: Path):
@@ -553,13 +575,17 @@ def test_a_ranking_that_does_not_say_what_it_read_is_refused(
     remotes = publish_registry(tmp_path / "registry", {}, site_url=served_site_url)
     published = TextFile(path=built_site / SiteFile.RECOMMENDATIONS)
     ranking = json.loads(published.read())
+    built_at = Recommendations.from_json(data=ranking).built_at
     assert ranking.pop("origin") is not None
     published.write(text=json.dumps(ranking))
 
-    with pytest.raises(RankingUnreadable) as refused:
+    with pytest.raises(RankingOutdated) as refused:
         PublishedRanking(registry=NOTES_REPOSITORY).read(remote_root=str(remotes))
 
     assert refused.value.site_url == served_site_url
+    assert refused.value.built_at == built_at
+    assert f"{built_at:%Y-%m-%d}" in refused.value.error_message()
+    assert BUILD_START_COMMAND in refused.value.suggest_correction()
 
 
 def test_a_site_that_moved_is_followed_without_the_proxys_credential(
@@ -1229,7 +1255,9 @@ def test_the_ranking_says_for_whom_and_from_what_it_was_made(
             ),
         ),
         unread=tuple(
-            UnreadWork(place=page.site_path, reason=page.reason)
+            UnreadWork(
+                repository=page.repository, plan_id=page.plan_id, reason=page.reason
+            )
             for page in summary.skipped_pages
         ),
     )
@@ -2589,7 +2617,10 @@ def test_refresh_on_the_local_site_asks_its_server_to_build_anew(
     )
     served.rankings = [recommendations]
     served.open_page()
-    served.page.locator(f"[{RankingPanelAttribute.REFRESH}]").click()
+    with served.page.expect_response(
+        lambda response: response.request.method == HTTPMethod.POST
+    ):
+        served.page.locator(f"[{RankingPanelAttribute.REFRESH}]").click()
     expect(ranking_status(served.page)).to_have_text("Waiting for a newer ranking…")
     assert served.posts == [SiteSampleText.SITE_URL]
 

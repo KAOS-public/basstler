@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from functools import cached_property
 from typing import TypeVar
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.github.pull_request_changes import PullRequestChanges
 from basstler.locations import FileSuffix
 from basstler.review_triage.commit_tree import CommitModules
@@ -128,14 +129,9 @@ class DefinitionSuccession:
     most like it, where each of the two is the other's single closest match.
     """
 
-    base_commit_definitions: CommitDefinitions
+    definitions: BaseAndHead[CommitDefinitions]
     """
-    The definitions of the changed modules in the base commit.
-    """
-
-    head_commit_definitions: CommitDefinitions
-    """
-    The definitions of the changed modules in the head commit.
+    The definitions of the changed modules in each commit.
     """
 
     @classmethod
@@ -150,39 +146,37 @@ class DefinitionSuccession:
             if change.path.suffix == FileSuffix.PYTHON
             and PythonSource.every_version_parses(change=change)
         ]
-        base_modules = CommitModules(tree=changes.commits.base_tree)
-        head_modules = CommitModules(tree=changes.commits.head_tree)
-        return cls(
-            base_commit_definitions=CommitDefinitions.from_modules(
+        commit_modules = CommitModules.from_trees(trees=changes.commits.trees)
+        definitions = BaseAndHead(
+            base=CommitDefinitions.from_modules(
                 modules=(
                     (
-                        base_modules.module_path(
-                            path=change.previous_path or change.path
-                        ),
-                        PythonSource.from_text(text=change.base_text),
+                        commit_modules.base.module_path(path=change.paths.old),
+                        PythonSource.from_text(text=change.texts.base),
                     )
                     for change in modules
-                    if change.base_text is not None
+                    if change.texts.base is not None
                 )
             ),
-            head_commit_definitions=CommitDefinitions.from_modules(
+            head=CommitDefinitions.from_modules(
                 modules=(
                     (
-                        head_modules.module_path(path=change.path),
-                        PythonSource.from_text(text=change.head_text),
+                        commit_modules.head.module_path(path=change.path),
+                        PythonSource.from_text(text=change.texts.head),
                     )
                     for change in modules
-                    if change.head_text is not None
+                    if change.texts.head is not None
                 )
             ),
         )
+        return cls(definitions=definitions)
 
     @cached_property
     def successors(self) -> Mapping[ModuleMember, ModuleMember]:
         """
         The added definition carrying on each removed one that has one.
         """
-        base, head = self.base_commit_definitions, self.head_commit_definitions
+        base, head = self.definitions
         removed = base.definitions_missing_from(other_commit=head)
         added = head.definitions_missing_from(other_commit=base)
         likeness = {

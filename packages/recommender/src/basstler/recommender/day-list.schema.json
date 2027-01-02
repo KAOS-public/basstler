@@ -54,14 +54,17 @@
       "description": "One task of the day, with what its owner does next.",
       "properties": {
         "work": {
+          "description": "The work's name, which stays while its title changes: ``owner/repo:plan/item`` or,\nfor an issue, ``owner/repo#12``.",
           "title": "Work",
           "type": "string"
         },
         "title": {
+          "description": "What the work is.",
           "title": "Title",
           "type": "string"
         },
         "repositories": {
+          "description": "The repository holding the work, then each other one the task's texts name.",
           "items": {
             "type": "string"
           },
@@ -69,6 +72,7 @@
           "type": "array"
         },
         "focus_areas": {
+          "description": "The areas the work serves.",
           "items": {
             "type": "string"
           },
@@ -76,9 +80,11 @@
           "type": "array"
         },
         "owner_step": {
-          "$ref": "#/$defs/OwnerStep"
+          "$ref": "#/$defs/OwnerStep",
+          "description": "What the owner does next, in a few words."
         },
         "state": {
+          "description": "Whether the work was started.",
           "enum": [
             "not started",
             "in progress"
@@ -95,6 +101,7 @@
               "type": "null"
             }
           ],
+          "description": "The name of the policy's size bucket holding the work, ``None`` while it is not\nsized.",
           "title": "Size"
         },
         "points": {
@@ -106,9 +113,11 @@
               "type": "null"
             }
           ],
+          "description": "What the task counts towards the day's point budget, ``None`` while it is not sized.",
           "title": "Points"
         },
         "reasons": {
+          "description": "Why the task is on the list, at least one.",
           "items": {
             "$ref": "#/$defs/TaskReason"
           },
@@ -116,9 +125,11 @@
           "type": "array"
         },
         "offer": {
-          "$ref": "#/$defs/WrittenOffer"
+          "$ref": "#/$defs/WrittenOffer",
+          "description": "What takes the task up."
         },
         "page_url": {
+          "description": "The page showing the work.",
           "title": "Page Url",
           "type": "string"
         },
@@ -131,6 +142,7 @@
               "type": "null"
             }
           ],
+          "description": "The open pull request that is the task or that its plan item has, whichever state\nthe task is in; ``None`` when there is none.",
           "title": "Pull Request Url"
         },
         "kind": {
@@ -157,7 +169,8 @@
         "reasons",
         "offer",
         "page_url",
-        "pull_request_url"
+        "pull_request_url",
+        "kind"
       ],
       "title": "DayTask",
       "type": "object"
@@ -285,9 +298,20 @@
     "UnreadWork": {
       "description": "Work the ranking may lack, since reading it failed or the site leaves it out.",
       "properties": {
-        "place": {
-          "title": "Place",
+        "repository": {
+          "title": "Repository",
           "type": "string"
+        },
+        "plan_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Plan Id"
         },
         "reason": {
           "title": "Reason",
@@ -295,7 +319,8 @@
         }
       },
       "required": [
-        "place",
+        "repository",
+        "plan_id",
         "reason"
       ],
       "title": "UnreadWork",
@@ -358,7 +383,7 @@
       "type": "object"
     }
   },
-  "description": "What one person does on one day, and what a reader has to know about the list.\n\nA new field keeps :attr:`schema_version`; one removed or changed raises it.",
+  "description": "What one person does on one day, and what a reader has to know about the list.\n\nA new field, or a new value of one, keeps :attr:`schema_version`; a field removed or\nchanged raises it.",
   "properties": {
     "ranked_at": {
       "format": "date-time",
@@ -418,7 +443,7 @@
       "type": "integer"
     },
     "day": {
-      "description": "The day the list is for: the one it was ranked on, in the zone of\n:attr:`ranked_at`.",
+      "description": "The day of :attr:`ranked_at` in its own zone, which is UTC on a published site.",
       "format": "date",
       "readOnly": true,
       "title": "Day",
@@ -441,6 +466,7 @@
     "waiting_count",
     "findings",
     "policy_notice",
+    "schema_version",
     "day",
     "listed_points"
   ],

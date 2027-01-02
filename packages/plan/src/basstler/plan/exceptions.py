@@ -5,8 +5,9 @@ the plan changed since the session read it.
 
 from __future__ import annotations
 
+import reprlib
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path, PurePath
 from typing import TYPE_CHECKING, Any
 
@@ -24,6 +25,7 @@ from basstler.plan.model import (
     DependencyReferenceSyntax,
     ManifestKey,
     PlanDocument,
+    TextValue,
 )
 
 if TYPE_CHECKING:
@@ -358,6 +360,14 @@ class ValidationProblem(DataclassException):
         """
         return None
 
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        Whether the value it names leaves the plan impossible to read, by another plan
+        depending on it too.
+        """
+        return False
+
 
 @dataclass(kw_only=True)
 class InvalidManifestRoot(ValidationProblem):
@@ -368,6 +378,13 @@ class InvalidManifestRoot(ValidationProblem):
     """
     Whatever the manifest actually parsed to.
     """
+
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        :attr:`ValidationProblem.prevents_reading`, of this problem's value.
+        """
+        return True
 
     def error_message(self) -> str:
         return f"plan.yaml must parse to a mapping, got {type(self.actual_value).__name__}: {self.actual_value!r}"
@@ -530,6 +547,113 @@ class BranchNotText(ValidationProblem):
 
 
 @dataclass(kw_only=True)
+class ValueNotText(ValidationProblem):
+    """
+    A value only text can fill was read by YAML as another value.
+    """
+
+    plan_identifier: Any
+    """
+    The id of the plan holding the value, as loaded.
+    """
+
+    item_identifier: Any
+    """
+    The offending item's effective id, its title where its id is what is refused, or
+    ``None`` when the plan itself holds the value.
+    """
+
+    text_value: TextValue
+    """
+    The value that is no text.
+    """
+
+    written: Any
+    """
+    What YAML read it as.
+    """
+
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        :attr:`ValidationProblem.prevents_reading`, of this problem's value.
+        """
+        return True
+
+    def error_message(self) -> str:
+        item = (
+            "" if self.item_identifier is None else f", item {self.item_identifier!r}"
+        )
+        return (
+            f"plan {self.plan_identifier!r}{item}: {self.text_value.key.key} is not "
+            f"text (YAML reads it as {type(self.written).__name__}): "
+            f"{self.text_value.wanted}"
+        )
+
+
+@dataclass(kw_only=True)
+class PlanPartProblem(ValidationProblem):
+    """
+    A problem with a key of a plan, or of an entry of one of its lists.
+    """
+
+    plan_identifier: Any
+    """
+    The offending plan's id, as loaded, ``None`` when it has none.
+    """
+
+    key: ManifestKey
+    """
+    The offending key.
+    """
+
+    listed: ManifestKey | None
+    """
+    The key of the list whose entry holds :attr:`key`, ``None`` for the plan's own.
+    """
+
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        :attr:`ValidationProblem.prevents_reading`, of this problem's value.
+        """
+        return True
+
+    @property
+    def subject(self) -> str:
+        """
+        :return: The plan and the key, as a message names them.
+        """
+        within = "" if self.listed is None else f"an entry of {self.listed.key}: "
+        return f"plan {self.plan_identifier!r}: {within}{self.key.key}"
+
+
+@dataclass(kw_only=True)
+class MissingManifestKey(PlanPartProblem):
+    """
+    A key every plan, or every entry of a list, holds is left out.
+    """
+
+    def error_message(self) -> str:
+        return f"{self.subject} is missing"
+
+
+@dataclass(kw_only=True)
+class UnreadableValue(PlanPartProblem):
+    """
+    A value of a kind that neither the rules nor the site build can read.
+    """
+
+    written: Any
+    """
+    What the manifest holds.
+    """
+
+    def error_message(self) -> str:
+        return f"{self.subject} cannot be read as {type(self.written).__name__}"
+
+
+@dataclass(kw_only=True)
 class MalformedRepositoryName(ValidationProblem):
     """
     A ``default_repository`` that is missing or no ``owner/name``, or an item's
@@ -551,6 +675,13 @@ class MalformedRepositoryName(ValidationProblem):
     What the manifest holds, ``None`` when it holds nothing.
     """
 
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        :attr:`ValidationProblem.prevents_reading`, of this problem's value.
+        """
+        return True
+
     def error_message(self) -> str:
         subject = (
             f"plan {self.plan_identifier!r}: {ManifestKey.DEFAULT_REPOSITORY.key}"
@@ -565,7 +696,7 @@ class MalformedRepositoryName(ValidationProblem):
 @dataclass(kw_only=True)
 class UnreadablePullRequestNumber(ValidationProblem):
     """
-    An item's ``pull_request_number`` is text that is no whole positive number.
+    An item's ``pull_request_number`` is no number the site build takes.
     """
 
     item_identifier: str
@@ -573,15 +704,33 @@ class UnreadablePullRequestNumber(ValidationProblem):
     The offending item's effective id.
     """
 
-    number: str
+    number: Any
     """
-    The text written as the number.
+    What is written as the number.
     """
 
+    plan_identifier: Any = field(default=None, compare=False)
+    """
+    The id of the plan holding the item, as loaded.
+    """
+
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        :attr:`ValidationProblem.prevents_reading`, of this problem's value.
+        """
+        return True
+
     def error_message(self) -> str:
+        written = (
+            reprlib.repr(self.number)
+            if isinstance(self.number, str)
+            else f"read by YAML as {type(self.number).__name__}"
+        )
         return (
-            f"item {self.item_identifier!r} has {ManifestKey.PULL_REQUEST_NUMBER.key} "
-            f"{self.number!r}: write the number alone, such as 11"
+            f"plan {self.plan_identifier!r}, item {self.item_identifier!r} has "
+            f"{ManifestKey.PULL_REQUEST_NUMBER.key} {written}: write "
+            f"its number alone, above 0, such as 11, or null while it has none"
         )
 
 
@@ -631,6 +780,13 @@ class UnknownTrack(ValidationProblem):
     Whatever ``track`` actually held.
     """
 
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        :attr:`ValidationProblem.prevents_reading`, of this problem's value.
+        """
+        return isinstance(self.track, (list, dict, set))
+
     def error_message(self) -> str:
         return f"item {self.item_identifier!r} has unknown track {self.track!r}"
 
@@ -650,6 +806,13 @@ class UnknownStatus(ValidationProblem):
     """
     Whatever ``status`` actually held.
     """
+
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        :attr:`ValidationProblem.prevents_reading`, of this problem's value.
+        """
+        return True
 
     def error_message(self) -> str:
         return f"item {self.item_identifier!r} has unknown status {self.status!r}"
@@ -700,6 +863,13 @@ class UnknownManifestValue(ValidationProblem):
     """
     The offending item's effective id, or ``None`` when the plan itself holds it.
     """
+
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        :attr:`ValidationProblem.prevents_reading`, of this problem's value.
+        """
+        return self.key in (ManifestKey.KIND, ManifestKey.DIFFICULTY)
 
     def error_message(self) -> str:
         owner = (
@@ -753,6 +923,13 @@ class InvalidFocus(ValidationProblem):
     """
     The offending item's effective id, or ``None`` when the plan itself holds it.
     """
+
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        :attr:`ValidationProblem.prevents_reading`, of this problem's value.
+        """
+        return self.item_identifier is None
 
     def error_message(self) -> str:
         owner = (
@@ -874,6 +1051,13 @@ class InvalidDependsOn(ValidationProblem):
     The type ``depends_on`` actually held, instead of ``list``.
     """
 
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        :attr:`ValidationProblem.prevents_reading`, of this problem's value.
+        """
+        return True
+
     def error_message(self) -> str:
         return f"item {self.item_identifier!r} depends_on must be a list, got {self.actual_type.__name__}"
 
@@ -898,6 +1082,13 @@ class InvalidBlockers(ValidationProblem):
     The type ``blockers`` actually held, instead of ``list``.
     """
 
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        :attr:`ValidationProblem.prevents_reading`, of this problem's value.
+        """
+        return True
+
     def error_message(self) -> str:
         return f"item {self.item_identifier!r} blockers must be a list, got {self.actual_type.__name__}"
 
@@ -918,6 +1109,13 @@ class InvalidExternalDependencies(ValidationProblem):
     """
     The list, or the entry of it, that is not what ``external_dependencies`` holds.
     """
+
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        :attr:`ValidationProblem.prevents_reading`, of this problem's value.
+        """
+        return True
 
     def error_message(self) -> str:
         return (
@@ -942,6 +1140,13 @@ class InvalidSources(ValidationProblem):
     The list, or the entry of it, that is not what ``sources`` holds.
     """
 
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        :attr:`ValidationProblem.prevents_reading`, of this problem's value.
+        """
+        return True
+
     def error_message(self) -> str:
         return (
             f"item {self.item_identifier!r} sources must be a list of pages, each with "
@@ -965,6 +1170,13 @@ class UnknownDependency(ValidationProblem):
     """
     The unresolvable id named in ``depends_on``.
     """
+
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        :attr:`ValidationProblem.prevents_reading`, of this problem's value.
+        """
+        return not isinstance(self.dependency_identifier, str)
 
     def error_message(self) -> str:
         return f"item {self.item_identifier!r} depends_on unknown id {self.dependency_identifier!r}"

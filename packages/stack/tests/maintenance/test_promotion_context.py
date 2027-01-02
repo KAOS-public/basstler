@@ -5,6 +5,7 @@ it, against a real scratch fork.
 
 from __future__ import annotations
 
+from basstler.github.pull_request_ends import PullRequestText
 import argparse
 import json
 from dataclasses import asdict
@@ -27,6 +28,7 @@ from basstler.maintenance.promotion_context import (
     ChangeSize,
     PromotionContextReader,
 )
+from basstler.old_and_new import OldAndNew
 from basstler.stack.promotion_link import PromotionLink
 
 from basstler_testing.constants.stack import RemoteName, StackBranch
@@ -115,11 +117,17 @@ def test_a_branch_awaiting_its_link_is_described_from_its_pull_request_and_commi
     assert context.change_size == ChangeSize.from_file_changes(
         changes=[
             FileChange(
-                path=PurePosixPath(ForkCheckout.own_file(branch=StackBranch.PARENT)),
+                paths=OldAndNew.from_unchanged(
+                    side=PurePosixPath(ForkCheckout.own_file(branch=StackBranch.PARENT))
+                ),
                 insertions=1,
                 deletions=0,
             ),
-            FileChange(path=PurePosixPath("a-second-file"), insertions=1, deletions=0),
+            FileChange(
+                paths=OldAndNew.from_unchanged(side=PurePosixPath("a-second-file")),
+                insertions=1,
+                deletions=0,
+            ),
         ],
         file_limit=reader.file_limit,
     )
@@ -270,11 +278,13 @@ def test_a_summary_written_for_every_listed_pull_request_is_what_each_opens_with
                 for context in document[PreparationKey.TO_SUMMARIZE]
                 if context[PromotionContextKey.PULL_REQUEST_NUMBER] == number
             ),
-            title=summary.title,
-            body=summary.upstream_description(
-                fork_pull_request_url=configuration.fork_repository.pull_request_url(
-                    number=number
-                )
+            text=PullRequestText(
+                title=summary.title,
+                body=summary.upstream_description(
+                    fork_pull_request_url=configuration.fork_repository.pull_request_url(
+                        number=number
+                    )
+                ),
             ),
         ).url
         for number, summary in summaries.by_pull_request_number.items()
