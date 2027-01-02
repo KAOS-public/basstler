@@ -437,6 +437,12 @@ class DatasetLocation(PathEnumeration):
     Never edit what it holds; a field added later may be added to it.
     """
 
+    ANSWER_LOG_VERSION_1 = DIRECTORY / "answer-log" / "version-1.json"
+    """
+    A made-up log of answers as the first release with one writes it, holding every kind
+    of answer that release knows. Never edit what it holds.
+    """
+
     REPOSITORY_NOT_FORK = DIRECTORY / "repository-not-fork.json"
     """
     A repository's REST response for a public repository that is not a fork.

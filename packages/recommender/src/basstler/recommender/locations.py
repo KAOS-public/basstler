@@ -35,6 +35,14 @@ class RecommenderPackageLocation(PackageFile):
     that read it: what :meth:`~basstler.recommender.day_list.DayList.json_schema` gives.
     """
 
+    ANSWER_LOG_SCHEMA = INSTALLED_PACKAGE.shipped(
+        path=Path("recommender") / "answer-log.schema.json"
+    )
+    """
+    The JSON schema of :class:`~basstler.recommender.work_answer.AnswerLog`, for
+    programs that write or read one.
+    """
+
 
 class RecommenderProjectLocation(ProjectFile):
     """

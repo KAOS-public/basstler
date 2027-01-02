@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "answers": [
+    {
+      "answer_id": "6f1d2c1e-3a44-4f0e-9d61-0c8f6b1d7a01",
+      "work": "acme/widgets:faster-widgets/cache-lookup",
+      "answered_at": "2030-03-04T08:15:00+01:00",
+      "back_at": "2030-03-06T00:00:00+01:00",
+      "kind": "put_off_until_day"
+    },
+    {
+      "answer_id": "6f1d2c1e-3a44-4f0e-9d61-0c8f6b1d7a02",
+      "work": "acme/parts#12",
+      "answered_at": "2030-03-04T08:16:00+01:00",
+      "awaited_work": "acme/widgets:faster-widgets/sort-widgets",
+      "kind": "put_off_until_over"
+    },
+    {
+      "answer_id": "6f1d2c1e-3a44-4f0e-9d61-0c8f6b1d7a03",
+      "work": "acme/widgets:faster-widgets/cache-lookup",
+      "answered_at": "2030-03-04T17:40:00+01:00",
+      "taken_back_id": "6f1d2c1e-3a44-4f0e-9d61-0c8f6b1d7a01",
+      "kind": "taken_back"
+    }
+  ]
+}
