@@ -29,6 +29,7 @@ from basstler.plan_site.recommendations import (
     HubTab,
     RankingAddressParameter,
     RankingPanel,
+    EmptyQueue,
     RankingPanelAttribute,
     RankingStorageKey,
 )
@@ -696,6 +697,11 @@ class HubPageVocabulary(LiveStateVocabulary):
     )
     """
     The attributes that mark what the hub's ranking script reads and rewrites.
+    """
+
+    empty_queue: type[EmptyQueue] = field(default=EmptyQueue, init=False)
+    """
+    What is said of a day, or a ranking, without a task.
     """
 
     hub_tab: type[HubTab] = field(default=HubTab, init=False)

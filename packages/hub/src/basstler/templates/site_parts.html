@@ -69,6 +69,19 @@ siteRecheckWhenShown(siteRecountProgress);
 {% if not chip.card_url %}<span class="{{ chip_class }}" title="{{ chip_title }}"{{ draft_recheck_attributes(chip) }}>{{ identifier }}</span>{% elif chip.dependency.is_in_another_plan %}<a class="{{ chip_class }}" href="{{ chip.card_url }}" target="_blank" rel="noopener" title="{{ chip_title }}"{{ draft_recheck_attributes(chip) }}>{{ identifier }}</a>{% else %}<a class="{{ chip_class }}" href="{{ chip.card_url }}" data-item-identifier="{{ identifier }}" onclick="planPageHighlightItem(event, this)" title="{{ chip_title }}"{{ draft_recheck_attributes(chip) }}>{{ identifier }}</a>{% endif %}
 {% endmacro %}
 
+{# What a piece of work offers: a button copying its command with the page's copy_script, a link to its address, or why it waits. recheck_attributes mark one the page's script turns into the link once nothing holds it back. #}
+{% macro offer_button(offer, copy_script="", title="", recheck_attributes="") %}
+{% if offer.command_line %}
+<button type="button" class="{{ offer.css_class }}" data-action-command="{{ offer.command_line }}"{% if title %} title="{{ title }}"{% endif %} onclick="{{ copy_script }}">▸ {{ offer.label }}</button>
+{%- elif offer.url %}
+<a class="{{ offer.css_class }}" href="{{ offer.url }}" target="_blank" rel="noopener"{% if title %} title="{{ title }}"{% endif %}{% if recheck_attributes %} {{ recheck_attributes }}{% endif %}>{{ offer.label }} ↗</a>
+{%- elif recheck_attributes %}
+<a class="{{ offer.css_class }} {{ offer.css_class }}-disabled" aria-disabled="true" title="{{ offer.held_back_reason }}" {{ recheck_attributes }}>{{ offer.label }} ↗</a>
+{%- else %}
+<button type="button" class="{{ offer.css_class }}" disabled title="{{ offer.held_back_reason }}">{{ offer.label }}</button>
+{%- endif %}
+{% endmacro %}
+
 {# The action group is hidden, marked for the page's script to reveal, when hidden is true. #}
 {% macro action_button(action, hidden=False) %}
 {% if action %}
@@ -78,14 +91,14 @@ siteRecheckWhenShown(siteRecountProgress);
   <span class="model-picker" data-model="{{ owner_choice.model.value }}" data-effort="{{ owner_choice.effort.value }}" aria-label="Model for {{ action.label }}">
     <button type="button" class="model-picker-toggle" onclick="planPageToggleModelPicker(event, this)">{{ owner_choice.label }} ▾</button>
     <ul class="model-picker-list" role="listbox">
-      {% for scale in model_scales %}
+      {% for scale in ([] if owner_model_scale in model_scales else [owner_model_scale]) + model_scales %}
       {%- set choice = scale.choices[action.difficulty] %}
       <li role="option" data-model="{{ choice.model.value }}" data-effort="{{ choice.effort.value }}" onclick="planPageSelectModel(event, this)"{% if scale == owner_model_scale %} class="model-picker-option-selected"{% endif %} tabindex="0">{{ scale.label }}: <span class="model-picker-choice">{{ choice.label }}</span></li>
       {% endfor %}
     </ul>
   </span>
   {% endif %}
-  <button type="button" class="action-button" data-action-command="{{ action.invocation.command_line }}" onclick="planPageCopyActionCommand(this)">▸ {{ action.label }}</button>
+  {{ offer_button(action, copy_script="planPageCopyActionCommand(this)") }}
 </span>
 {% endif %}
 {% endmacro %}
@@ -94,12 +107,8 @@ siteRecheckWhenShown(siteRecountProgress);
 {% macro promotion_button(promotion) %}
 {% if promotion %}
 {%- set attributes %}{{ vocabulary.promotion_attribute.FORM_URL }}="{{ promotion.form_url }}" {{ vocabulary.promotion_attribute.ENABLED_TITLE }}="{{ promotion.enabled_title }}" {{ vocabulary.promotion_attribute.OTHER_BLOCKERS }}="{{ promotion.other_blockers | tojson | forceescape }}"{% if promotion.is_draft %} {{ vocabulary.promotion_attribute.DRAFT }}{% endif %}{% endset %}
-{% if promotion.url %}
-<a class="promote-button" href="{{ promotion.url }}" target="_blank" rel="noopener" title="{{ promotion.enabled_title }}" {{ attributes }}>{{ promotion.label }} ↗</a>
-{% else %}
-<a class="promote-button promote-button-disabled" aria-disabled="true" title="{{ promotion.reason }}" {{ attributes }}>{{ promotion.label }} ↗</a>
-{% endif %}
-<span class="promote-reason">{{ promotion.reason }}</span>
+{{ offer_button(promotion, title=promotion.enabled_title, recheck_attributes=attributes) }}
+<span class="promote-reason">{{ promotion.held_back_reason }}</span>
 {% if promotion.checks_failed %}
 <label class="promote-override"><input type="checkbox" {{ vocabulary.promotion_attribute.CHECKS_OVERRIDE }} onchange="planPageApplyPromotion(this.closest('.item'))"> {{ promotion.checks_override_label }}</label>
 {% endif %}

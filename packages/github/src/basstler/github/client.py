@@ -25,7 +25,7 @@ from functools import cached_property
 from http import HTTPStatus
 from http.client import BadStatusLine, HTTPResponse, IncompleteRead
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, Self
 
 from krrood.patterns.interface import Interface
 from pydantic import BeforeValidator, Field
@@ -621,6 +621,39 @@ class GitHubHttpClient(GitHubFullClient, ABC):
         Where the token the requests authenticate with comes from.
         """
 
+    @property
+    def longest_body_length(self) -> int | None:
+        """
+        The most bytes read of an answer's body, ``None`` for all of them.
+        """
+        return None
+
+    @property
+    def status_handler(self) -> urllib.request.HTTPErrorProcessor:
+        """
+        What decides which answers are handed back, whatever their status.
+        """
+        return ErrorResponsePassThrough()
+
+    @staticmethod
+    def read_body(*, method: HttpMethod, path: str, raw_body: bytes) -> GitHubResponse:
+        """
+        :param method: The HTTP method of the call.
+        :param path: The path asked for.
+        :param raw_body: The body of a successful answer.
+        :return: The answer holding the body's JSON, ``None`` when it is empty, or
+            carrying the failure when it is no JSON.
+        """
+        document = JSONDocument.from_json_if_valid(data={"content": raw_body or "null"})
+        if document is None:
+            return GitHubResponse(
+                body=None,
+                failure=GitHubUnreachableError(
+                    method=method, path=path, reason="what answered sent no JSON"
+                ),
+            )
+        return GitHubResponse(body=document.content)
+
     def get(self, *, path: str) -> Any:
         return self.attempt_get(path=path).raise_if_failed()
 
@@ -737,13 +770,13 @@ class GitHubHttpClient(GitHubFullClient, ABC):
                 RequestHeader.CONTENT_TYPE: "application/json",
             },
         )
-        opener = urllib.request.build_opener(ErrorResponsePassThrough)
+        opener = urllib.request.build_opener(self.status_handler)
         try:
             with opener.open(
                 request, timeout=self.request_timeout.total_seconds()
             ) as response:
                 status = response.status
-                raw_body = response.read()
+                raw_body = response.read(self.longest_body_length)
                 links = response.headers.get(ResponseHeader.LINK) or ""
                 entity_tag = response.headers.get(ResponseHeader.ENTITY_TAG)
                 retry_time = ResponseHeader.retry_time(headers=response.headers)
@@ -771,16 +804,11 @@ class GitHubHttpClient(GitHubFullClient, ABC):
                     retry_time=retry_time,
                 ),
             )
-        document = JSONDocument.from_json_if_valid(data={"content": raw_body or "null"})
-        if document is None:
-            return GitHubResponse(
-                body=None,
-                failure=GitHubUnreachableError(
-                    method=method, path=path, reason="what answered sent no JSON"
-                ),
-            )
-        return GitHubResponse(
-            body=document.content,
+        answer = self.read_body(method=method, path=path, raw_body=raw_body)
+        if answer.failure is not None:
+            return answer
+        return replace(
+            answer,
             has_next_page=NEXT_PAGE_RELATION in links,
             entity_tag=entity_tag,
         )
@@ -797,6 +825,13 @@ class GitHubRestClient(GitHubHttpClient):
     The credential the requests authenticate with; ``None`` reads it, at the first
     request, from the first token variable set, else from ``gh``'s login.
     """
+
+    @classmethod
+    def asking_once(cls) -> Self:
+        """
+        :return: A client for a read whose answer is not worth a wait.
+        """
+        return cls(retry_policy=RetryPolicy(retries=0))
 
     @cached_property
     def found_credential(self) -> GitHubCredential | None:

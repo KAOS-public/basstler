@@ -13,8 +13,13 @@ from basstler.personal_notes.access import NotesRepositoryAccess
 from basstler.review_comments.exceptions import (
     CommentsOutsideTheirNotesError,
     PrivateCommentsInPublicNotesError,
+    UnreadableVisibilityError,
 )
-from basstler.review_comments.notes import ReviewCommentNotes, ReviewCommentWrite
+from basstler.review_comments.notes import (
+    PrivateCommentGuard,
+    ReviewCommentNotes,
+    ReviewCommentWrite,
+)
 from basstler.review_comments.records import PullRequestReviewRecord
 
 from basstler_testing.github.visibility_client import visibility_client
@@ -187,3 +192,50 @@ def test_comments_that_may_be_private_never_reach_notes_that_may_be_public(
         ReviewCommentNotes.from_access(
             access=access, branch=notes_branch, github=github
         )
+
+
+# %% a visibility that cannot be read
+
+
+@pytest.mark.parametrize(
+    ("public", "private", "notes_repository", "unreadable_repository"),
+    [
+        pytest.param(
+            [PUBLIC_NOTES], [], PUBLIC_NOTES, UPSTREAM, id="unreadable comments"
+        ),
+        pytest.param(
+            [], [UPSTREAM], PRIVATE_NOTES, PRIVATE_NOTES, id="unreadable notes"
+        ),
+        pytest.param([], [], PUBLIC_NOTES, UPSTREAM, id="both unreadable"),
+    ],
+)
+def test_a_visibility_that_cannot_be_read_is_named_in_the_refusal(
+    public, private, notes_repository, unreadable_repository
+):
+    """
+    Refusing comments because a visibility is unreadable names that repository.
+    """
+    guard = PrivateCommentGuard(
+        notes_repository=notes_repository,
+        github=visibility_client(public=public, private=private),
+    )
+
+    with pytest.raises(UnreadableVisibilityError) as refusal:
+        guard.ensure_may_keep(repository=UPSTREAM)
+
+    assert refusal.value.unreadable_repository == unreadable_repository
+
+
+def test_a_repository_known_to_be_private_is_not_reported_as_unreadable():
+    """
+    Visibility that was read and is private keeps the original refusal.
+    """
+    guard = PrivateCommentGuard(
+        notes_repository=PUBLIC_NOTES,
+        github=visibility_client(public=[PUBLIC_NOTES], private=[UPSTREAM]),
+    )
+
+    with pytest.raises(PrivateCommentsInPublicNotesError) as refusal:
+        guard.ensure_may_keep(repository=UPSTREAM)
+
+    assert type(refusal.value) is PrivateCommentsInPublicNotesError

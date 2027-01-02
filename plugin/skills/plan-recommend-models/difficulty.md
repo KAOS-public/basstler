@@ -31,6 +31,13 @@ you own the notes repository, or when GitHub does not name you. A plan page pres
 choice of the scale of the person who built the site, else the branch default, and lists
 every other scale's, so a reader on another subscription picks theirs.
 
+A person whose plan has a different mix of models writes their own table, one model and
+effort per difficulty, in a YAML file with `scale: own` and the five difficulties under
+`choices:` (`{model: sonnet, effort: medium}` each), and picks it with `basstler
+model-scale set-table <file>`. `show` then prints that table, and the plan page preselects
+it as "Yours". A file with a missing difficulty, an unknown model, effort or key, or
+`choices` without `scale: own` is refused, never read as `standard`.
+
 Every new item carries a difficulty: `save-plan.sh` refuses an item the saved plan does not
 hold yet unless it has one, `item_bootstrap record` refuses a new item without
 `--difficulty`, and `/plan-create` and `/add-plan-item` set it from the task. Nothing fills

@@ -1,32 +1,42 @@
 """
-The ``basstler recommender`` commands: checking the owner's priority policy and the plans
-against it.
+The ``basstler recommender`` commands: printing the day's tasks, and checking the owner's
+priority policy and the plans against it.
 """
 
 from __future__ import annotations
 
+import json
 import tempfile
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import yaml
 from cyclopts import App
+from pydantic import Json, TypeAdapter
 
 from basstler.exit_codes import ExitCode
+from basstler.github.client import RetryPolicy
 from basstler.github.repository import GitHubAddress, Repository
 from basstler.github.repository_option import RepositoryOption
 from basstler.plan.dependencies import PlanDirectory
 from basstler.plan.exceptions import UnknownManifestValue
 from basstler.plan.structure import Plan
 from basstler.plan.validation import PlanValidator
-from basstler.plan_site.__main__ import HubSite, PlanSource
-from basstler.plan_site.exceptions import NoRegistryNamed, RegistryFileMissing
+from basstler.plan_site.__main__ import HubSite, PlanSource, SiteFile
+from basstler.plan_site.exceptions import (
+    NoRegistryNamed,
+    RankingUnreadable,
+    RegistryFileMissing,
+)
 from basstler.plan_site.hub import NotesBranch, PlanHub
 from basstler.plan_site.local_commands import ServeSettings
 from basstler.plan_site.local_repositories import RepositorySelection
 from basstler.plan_site.locations import SiteProjectLocation
+from basstler.plan_site.published_site import SiteFileClient
+from basstler.plan_site.recommendations import Recommendations
 from basstler.recommender.locations import RecommenderProjectLocation
 from basstler.recommender.priority_policy import PriorityPolicy
+from basstler.recommender.work_ranker import DayQueueBasis
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
 
@@ -52,6 +62,22 @@ class RecommenderExitCode(ExitCode):
     """
     A plan or an item serves a focus area the policy does not declare.
     """
+
+
+# %% the registry a command reads
+
+
+def named_registry(registry: Repository | None) -> Repository:
+    """
+    :param registry: The registry a command was given, ``None`` for the one the notes of
+        the working directory's checkout name.
+    :return: That registry.
+    :raises NoRegistryNamed: If none is given and that checkout's notes name none.
+    """
+    found = registry or ServeSettings.registry_of_checkout(project_root=Path.cwd())
+    if found is None:
+        raise NoRegistryNamed(working_directory=Path.cwd())
+    return found
 
 
 # %% a hub's policy
@@ -89,11 +115,7 @@ class HubPriorityPolicy:
         :raises pydantic.ValidationError: If the policy file breaks a rule of the policy.
         :return: The registry's policy, else the default one, beside its hub file.
         """
-        registry = registry or ServeSettings.registry_of_checkout(
-            project_root=Path.cwd()
-        )
-        if registry is None:
-            raise NoRegistryNamed(working_directory=Path.cwd())
+        registry = named_registry(registry)
         policy = HubSite.read_priority_policy(
             registry=registry, remote_root=remote_root
         )
@@ -159,6 +181,60 @@ class HubPriorityPolicy:
         return undeclared
 
 
+# %% the published ranking
+
+
+@dataclass(frozen=True, kw_only=True)
+class PublishedRanking:
+    """
+    The ranking of what to work on next, as a registry's plan site publishes it.
+    """
+
+    registry: Repository
+    """
+    The repository whose hub file names the site.
+    """
+
+    retry_policy: RetryPolicy = field(default_factory=RetryPolicy)
+    """
+    When a read is asked again: the site answered with a server error or did not
+    answer, a refused connection and a redirect loop among these.
+    """
+
+    def read(self, *, remote_root: str = GitHubAddress.WEB) -> Recommendations:
+        """
+        :param remote_root: Where the registry's notes are fetched from.
+        :return: The ranking of the site's latest build, which holds the diverse day.
+        :raises RegistryFileMissing: If the registry's notes hold no hub file.
+        :raises RankingUnreadable: If the hub file names no site, or the site gives no
+            ranking this release reads.
+        """
+        hub = PlanHub.from_registry(registry=self.registry, remote_root=remote_root)
+        if hub is None:
+            raise RegistryFileMissing(
+                registry=self.registry, path=SiteProjectLocation.PLAN_HUB
+            )
+        if hub.site_address is None:
+            raise RankingUnreadable(registry=self.registry, site_url=None)
+        if not SiteFileClient.can_read(address=hub.site_url):
+            raise RankingUnreadable(registry=self.registry, site_url=hub.site_url)
+        answer = SiteFileClient(
+            api_root=hub.site_address.hub_url.rstrip("/"),
+            retry_policy=self.retry_policy,
+        ).attempt_get(path=SiteFile.RECOMMENDATIONS.as_posix())
+        unreadable = RankingUnreadable(
+            registry=self.registry, site_url=hub.site_url, failure=answer.failure
+        )
+        if not TypeAdapter(Json[Recommendations]).validator.isinstance_python(
+            answer.body
+        ):
+            raise unreadable
+        ranking = Recommendations.from_json(data=json.loads(answer.body))
+        if DayQueueBasis.DIVERSE not in ranking.days_by_basis:
+            raise unreadable
+        return ranking
+
+
 # %% reporting
 
 
@@ -195,6 +271,30 @@ recommender_app = App(
 """
 The ``recommender`` command group.
 """
+
+
+@recommender_app.command(name="next")
+def print_next_tasks(
+    registry: RepositoryOption = None, remote_root: str = GitHubAddress.WEB.value
+) -> RecommenderExitCode:
+    """
+    Print the day's tasks from the ranking the plan site publishes, in the order of the
+    policy's slots, each with the command or the page that takes it up.
+
+    :param registry: The repository whose hub file names the site, by default the
+        registry the checkout's notes name.
+    :param remote_root: Where repositories are fetched from: GitHub, or a directory
+        standing in for it.
+    :raises NoRegistryNamed: If no registry is given and the checkout's notes name none.
+    :raises RegistryFileMissing: If the registry's notes hold no hub file.
+    :raises RankingUnreadable: If the registry's site gives no ranking this release
+        reads.
+    """
+    recommendations = PublishedRanking(registry=named_registry(registry)).read(
+        remote_root=remote_root
+    )
+    logger.info(recommendations.text_of(day=recommendations.diverse_day))
+    return RecommenderExitCode.SUCCESS
 
 
 @recommender_app.command(name="show-policy")

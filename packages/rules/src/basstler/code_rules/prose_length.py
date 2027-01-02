@@ -174,7 +174,7 @@ class SourceProse:
         :return: The docstring of the module and of every class and function, and every
             attribute docstring directly below an assignment in a module or class body.
         """
-        module = PositionedModule(module=libcst.parse_module(self.source))
+        module = PositionedModule.from_source(source=self.source)
         for node in module.positions:
             if not isinstance(node, libcst.ClassDef | libcst.FunctionDef):
                 continue

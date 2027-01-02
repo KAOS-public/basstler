@@ -23,7 +23,7 @@ team dashboards.
 
 A rule of thumb for a new feature: if it *decides* what a change or a plan's state is, it
 belongs in basstler. If it *presents* that decision, *runs* it for people, or *remembers*
-state for a team, it may belong in BasstlerHub.
+state for a team, or for one person on several devices, it may belong in BasstlerHub.
 
 ## What we promise
 

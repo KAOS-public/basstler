@@ -1,0 +1,35 @@
+"""
+The sources the size limits are tested on.
+"""
+
+from __future__ import annotations
+
+from basstler.locations import PathEnumeration
+
+from basstler_testing.constants.paths import DatasetLocation
+
+
+class SizeLimitSnippet(PathEnumeration):
+    """
+    Python sources at and over the size limits, each named for the limit it passes.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "size-limits"
+    """
+    The directory holding them.
+    """
+
+    MANY_INPUTS = DIRECTORY / "many-inputs.py"
+    """
+    Functions, methods and a constructor at and over the limit of inputs.
+    """
+
+    MANY_PATHS = DIRECTORY / "many-paths.py"
+    """
+    Functions at and over the limit of paths.
+    """
+
+    COUNTED_PATHS = DIRECTORY / "counted-paths.py"
+    """
+    Pairs of functions showing what counts as a path and what does not.
+    """

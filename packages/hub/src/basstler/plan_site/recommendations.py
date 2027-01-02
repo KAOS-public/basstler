@@ -15,14 +15,20 @@ from krrood.exceptions import DataclassException
 import pydantic
 
 from basstler.json_model import ValidatedJSONModel
-from basstler.playbook.skill import SkillInvocation
-from basstler.plan.work_classification import WorkKind
+from basstler.playbook.session_start import StepReport
+from basstler.plan.work_classification import HasWorkKind, WorkKind
 from basstler.plan_site.cards import (
-    PlanItemAction,
     ItemCard,
-    PromotionButton,
     ResolveAction,
     ResolveLabel,
+)
+from basstler.plan_site.exceptions import CardWithoutOffer
+from basstler.plan_site.offers import (
+    CommandOffer,
+    ContributeOffer,
+    HeldBackOffer,
+    OpenPageOffer,
+    WorkOffer,
 )
 from basstler.recommender.priority_policy import PriorityPolicy, SizeBucket
 from basstler.recommender.work_ranker import (
@@ -54,30 +60,14 @@ class TaskEntryPoint:
     The page showing the task's work: its item's card on the site, or its issue.
     """
 
-    @property
-    def button_label(self) -> str | None:
-        """
-        What the task's button does, ``None`` for a task only its page takes up.
-        """
-        return None
+    offer: WorkOffer | None = None
+    """
+    What its item's card offers, ``None`` for a task only its page takes up.
+    """
 
-    @property
-    def invocation(self) -> SkillInvocation | None:
-        """
-        The skill run that starts or resolves the task's plan item, ``None`` for none.
-        """
-        return None
-
-    @property
-    def contribution_url(self) -> str | None:
-        """
-        The upstream's prefilled pull request form, ``None`` for a task opening none.
-        """
-        return None
-
-    @staticmethod
+    @classmethod
     def on_item_card(
-        *, task: PlanItemTask, card: ItemCard, card_url: str
+        cls, *, task: PlanItemTask, card: ItemCard, card_url: str
     ) -> TaskEntryPoint:
         """
         :param task: A task on a plan item.
@@ -85,72 +75,22 @@ class TaskEntryPoint:
         :param card_url: The card's address.
         :return: The card with what it offers; a task moving a pull request on
             resolves the item, whatever status the item records.
+        :raises CardWithoutOffer: If the card offers nothing for the task.
         """
         if task.opens_upstream_pull_request:
-            return ContributionEntryPoint(page_url=card_url, button=card.promotion)
-        if task.starts_new_work or isinstance(card.action, ResolveAction):
-            return ActionEntryPoint(page_url=card_url, action=card.action)
-        return ActionEntryPoint(
-            page_url=card_url,
-            action=ResolveAction(
+            offer = card.promotion
+        elif task.starts_new_work or isinstance(card.action, ResolveAction):
+            offer = card.action
+        else:
+            offer = ResolveAction(
                 label=ResolveLabel.RESOLVE,
                 plan_id=task.plan.id,
                 item_identifier=task.item.identifier,
                 difficulty=task.item.difficulty,
-            ),
-        )
-
-
-@dataclass(frozen=True, kw_only=True)
-class ActionEntryPoint(TaskEntryPoint):
-    """
-    A task taken up by the command of its item's card.
-    """
-
-    action: PlanItemAction
-    """
-    What starts or resolves the task's plan item.
-    """
-
-    @property
-    def button_label(self) -> str:
-        """
-        :attr:`TaskEntryPoint.button_label`: the action's label.
-        """
-        return self.action.label
-
-    @property
-    def invocation(self) -> SkillInvocation:
-        """
-        :attr:`TaskEntryPoint.invocation`: the run the action offers.
-        """
-        return self.action.invocation
-
-
-@dataclass(frozen=True, kw_only=True)
-class ContributionEntryPoint(TaskEntryPoint):
-    """
-    A task taken up by the Contribute button of its item's card.
-    """
-
-    button: PromotionButton
-    """
-    The card's button opening the task's pull request upstream.
-    """
-
-    @property
-    def button_label(self) -> str:
-        """
-        :attr:`TaskEntryPoint.button_label`: the button's label.
-        """
-        return self.button.label
-
-    @property
-    def contribution_url(self) -> str | None:
-        """
-        :attr:`TaskEntryPoint.contribution_url`: the button's address.
-        """
-        return self.button.url
+            )
+        if offer is None:
+            raise CardWithoutOffer(card_url=card_url)
+        return cls(page_url=card_url, offer=offer)
 
 
 # %% the published ranking
@@ -182,8 +122,18 @@ class RankingFinding(ValidatedJSONModel):
             correction=exception.suggest_correction(),
         )
 
+    @classmethod
+    def every_finding_of(cls, *, ranked: RankedTask) -> tuple[RankingFinding, ...]:
+        """
+        :param ranked: A task at its place in the ranking.
+        :return: What the ranking found wrong with it, as published.
+        """
+        return tuple(
+            cls.from_exception(exception=finding) for finding in ranked.findings
+        )
 
-class RecommendedTask(LinkedWork):
+
+class RecommendedTask(HasWorkKind, LinkedWork):
     """
     One task of the ranking, as the site publishes it.
     """
@@ -196,11 +146,6 @@ class RecommendedTask(LinkedWork):
     task_source_name: str
     """
     The name the policy's daily queue gives the task source that drew the task.
-    """
-
-    kind: WorkKind | None
-    """
-    What the task's work does to the code, ``None`` when nothing says.
     """
 
     actionable_because: str
@@ -280,7 +225,7 @@ class RecommendedTask(LinkedWork):
         :param entry_point: Where the task is taken up.
         :return: The task as published.
         """
-        invocation = entry_point.invocation
+        offer = entry_point.offer
         return cls(
             repository=ranked.repository,
             title=ranked.title,
@@ -297,14 +242,40 @@ class RecommendedTask(LinkedWork):
             size_bucket=ranked.size_bucket,
             points=ranked.points,
             pull_request_url=ranked.pull_request_url,
-            action_label=entry_point.button_label,
-            command=None if invocation is None else invocation.command_line,
-            contribution_url=entry_point.contribution_url,
-            findings=tuple(
-                RankingFinding.from_exception(exception=finding)
-                for finding in ranked.findings
-            ),
+            action_label=offer.label if offer else None,
+            command=offer.command_line if offer else None,
+            findings=RankingFinding.every_finding_of(ranked=ranked),
+            contribution_url=offer.url if offer else None,
         )
+
+    @property
+    def offer(self) -> WorkOffer:
+        """
+        What takes the task up: the upstream's form, else its command, else its page.
+        """
+        if self.contribution_url:
+            return ContributeOffer(form_url=str(self.contribution_url))
+        if self.command:
+            return CommandOffer(
+                label=self.action_label or self.command, command=self.command
+            )
+        return OpenPageOffer(page_url=self.page_url)
+
+
+class EmptyQueue(StrEnum):
+    """
+    What is said of a day's queue that holds no task.
+    """
+
+    NOTHING_NEEDS_YOU = "Nothing needs you right now."
+    """
+    The ranking holds no task at all.
+    """
+
+    NO_SLOT_FILLED = "Nothing of this day fills a slot of the daily queue."
+    """
+    Tasks are ranked, and the day takes none of them.
+    """
 
 
 class DayQueue(ValidatedJSONModel):
@@ -476,6 +447,77 @@ class Recommendations(ValidatedJSONModel):
         Each task of :attr:`tasks` that has a finding.
         """
         return tuple(task for task in self.tasks if task.findings)
+
+    def offer_of(self, *, task: RecommendedTask) -> WorkOffer:
+        """
+        :param task: One of :attr:`tasks`.
+        :return: What takes it up now: nothing for new work while too many pull requests
+            wait for review.
+        """
+        if task.starts_new_work and self.is_over_awaiting_review_limit:
+            return HeldBackOffer(reason=self.over_limit_reason)
+        return task.offer
+
+    @property
+    def over_limit_reason(self) -> str:
+        """
+        Why new work waits while :attr:`is_over_awaiting_review_limit`.
+        """
+        count = self.awaiting_review_count
+        waiting = "pull request waits" if count == 1 else "pull requests wait"
+        policy = "the default" if self.default_policy_notice else "your"
+        return (
+            f"{count} {waiting} for review, more than the "
+            f"{self.awaiting_review_limit} {policy} policy allows while new work starts"
+        )
+
+    def text_of(self, *, day: DayQueue) -> str:
+        """
+        :param day: One of :attr:`day_queues`.
+        :return: The day's tasks for a terminal, in the order of the policy's slots,
+            each with why it needs the owner and what takes it up, without any
+            character that does not print.
+        """
+        lines = self.opening_lines_of(day=day)
+        for position, task in enumerate(day.tasks, start=1):
+            lines += [
+                f"{position}. {task.title} ({task.repository})",
+                f"   {task.actionable_because}",
+                f"   {self.offer_of(task=task).instruction}",
+            ]
+        if self.slots_without_source:
+            lines.append(self.missing_sources_notice)
+        return "\n".join(StepReport.printable(text=line) for line in lines)
+
+    def opening_lines_of(self, *, day: DayQueue) -> list[str]:
+        """
+        :param day: One of :attr:`day_queues`.
+        :return: What :meth:`text_of` says before the day's tasks.
+        """
+        lines = [
+            f"Ranked {self.built_at:%Y-%m-%d %H:%M %Z}. Tasks for the day: "
+            f"{len(day.tasks)}, {day.day_points} of "
+            f"{self.maximum_point_budget_for_the_day} points."
+        ]
+        if self.default_policy_notice:
+            lines.append(self.default_policy_notice)
+        if not day.tasks:
+            lines.append(
+                EmptyQueue.NO_SLOT_FILLED
+                if self.tasks
+                else EmptyQueue.NOTHING_NEEDS_YOU
+            )
+        return lines
+
+    @property
+    def missing_sources_notice(self) -> str:
+        """
+        What is said of :attr:`slots_without_source`.
+        """
+        return (
+            "The policy gives slots to task sources the ranking does not have yet: "
+            f"{', '.join(self.slots_without_source)}."
+        )
 
     @property
     def held_by_blocker(self) -> tuple[WaitingWork, ...]:

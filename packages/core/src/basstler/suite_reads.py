@@ -537,11 +537,10 @@ class SuiteReads:
 
 class RecordSuffix(StrEnum):
     """
-    The suffixes of a record's file, whole and while it is written.
+    The suffix of a record's file.
     """
 
     WHOLE = ".json"
-    PARTIAL = ".partial"
 
 
 class SuiteRecord(ValidatedJSONModel):
@@ -587,9 +586,7 @@ class SuiteRecord(ValidatedJSONModel):
         writing it leaves no record of the suite rather than part of one.
         """
         whole = directory / f"{'-'.join(self.suite.parts)}{RecordSuffix.WHOLE}"
-        partial = whole.with_name(f"{whole.name}{RecordSuffix.PARTIAL}")
-        TextFile(path=partial).write(text=json.dumps(self.to_json()))
-        partial.replace(whole)
+        TextFile(path=whole).write_whole(text=json.dumps(self.to_json()))
 
     def merged_with(self, *, other: SuiteRecord) -> SuiteRecord:
         """

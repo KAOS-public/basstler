@@ -15,10 +15,11 @@ import threading
 import time
 from collections.abc import Iterator
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import timedelta
 from enum import StrEnum
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from io import BytesIO
 from pathlib import Path
 from typing import BinaryIO
 
@@ -76,6 +77,22 @@ class SlowUploadPack:
         :param answer: Where the fetching git reads.
         :return: Whether some of the answer was left unsent.
         """
+        left = self.bytes_before_silence
+        with self.answer_stream(*options, request=request) as stream:
+            while left > 0 and (piece := stream.read1(self.piece_size)):
+                answer.write(piece)
+                answer.flush()
+                left -= len(piece)
+                time.sleep(self.pause.total_seconds())
+        return left <= 0
+
+    @contextmanager
+    def answer_stream(self, *options: str, request: BinaryIO) -> Iterator[BinaryIO]:
+        """
+        :param options: The options of ``git upload-pack``.
+        :param request: What the fetching git sent.
+        :return: What the repository answers, until the block ends.
+        """
         upload_pack = subprocess.Popen(
             [
                 LocatedProgram.GIT,
@@ -91,16 +108,36 @@ class SlowUploadPack:
                 if name not in (GitVariable.TRACE_PACKETS, GitVariable.TRACE_PACKFILE)
             },
         )
-        left = self.bytes_before_silence
-        while left > 0 and (piece := upload_pack.stdout.read1(self.piece_size)):
-            answer.write(piece)
-            answer.flush()
-            left -= len(piece)
-            time.sleep(self.pause.total_seconds())
-        if left <= 0:
-            upload_pack.kill()
+        yield upload_pack.stdout
+        upload_pack.kill()
         upload_pack.wait()
-        return left <= 0
+
+
+@dataclass(frozen=True, kw_only=True)
+class PreparedUploadPack(SlowUploadPack):
+    """
+    A remote that answers a request it has answered before from memory, so it starts
+    sending at once however long git takes to answer.
+
+    .. note:: It keeps its answers only over :attr:`SlowTransport.HTTP`.
+    """
+
+    answers: dict[tuple[tuple[str, ...], bytes], bytes] = field(default_factory=dict)
+    """
+    What the repository answered, by the options and the request it answered.
+    """
+
+    @contextmanager
+    def answer_stream(self, *options: str, request: BinaryIO) -> Iterator[BinaryIO]:
+        """
+        As :meth:`SlowUploadPack.answer_stream`, from memory once it has answered.
+        """
+        asked = (options, request.read())
+        if asked not in self.answers:
+            request.seek(0)
+            with super().answer_stream(*options, request=request) as stream:
+                self.answers[asked] = stream.read()
+        yield BytesIO(self.answers[asked])
 
 
 # %% reaching the remote over each transport

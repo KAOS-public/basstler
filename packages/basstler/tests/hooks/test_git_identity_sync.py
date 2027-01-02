@@ -9,11 +9,13 @@ A local bare repository stands in for the personal-notes remote.
 from __future__ import annotations
 
 import subprocess
+from pathlib import PurePath
 
 import pytest
 
 from basstler.git_option import GitOption
 from basstler.git_subcommand import RemoteSubcommand
+from basstler.github.repository import Repository
 from basstler.locations import PluginLocation, ProjectLocation
 from basstler.personal_notes.locations import PersonalNotesProjectLocation
 from basstler.setup.locations import SetupPluginLocation
@@ -32,6 +34,7 @@ from basstler_testing.scratch_repository import (
     GitIdentity,
     ScratchRepository,
 )
+from basstler_testing.unreachable_github import UnreachableGitHub
 
 RECORDED_IDENTITY = GitIdentity(name="Ada Lovelace", email="ada@example.com")
 """
@@ -481,4 +484,135 @@ def test_the_identity_paths_match_the_shell_configuration_that_owns_them(
     assert (
         contributors_directory
         == PersonalNotesProjectLocation.CONTRIBUTOR_GIT_IDENTITIES.as_posix()
+    )
+
+
+# %% GitHub cannot say who is working
+
+
+def run_session_start_without_an_answer_from_github(
+    repository: ScratchRepository,
+) -> subprocess.CompletedProcess[str]:
+    """
+    Run session-start.sh where the notes are on a GitHub repository and GitHub cannot be
+    reached.
+
+    :param repository: A scratch repository whose notes branch is published.
+    :return: The finished subprocess.
+    """
+    shared_notes = Repository.parse(text="an-owner/a-team-project")
+    repository.serve_notes_remote_as(clone_url=shared_notes.clone_url)
+    with UnreachableGitHub.serve() as github:
+        return repository.run_hook_script(
+            **github.variables,
+            script_name=PluginLocation.SESSION_START_SCRIPT.name,
+        )
+
+
+@pytest.mark.parametrize(
+    "recorded_identities",
+    [
+        pytest.param(
+            {ProjectLocation.GIT_IDENTITY: RECORDED_IDENTITY},
+            id="only the owner's is recorded",
+        ),
+        pytest.param(
+            {
+                ProjectLocation.GIT_IDENTITY: RECORDED_IDENTITY,
+                COLLEAGUE_IDENTITY_PATH: COLLEAGUE_IDENTITY,
+            },
+            id="a colleague's is recorded too",
+        ),
+    ],
+)
+def test_no_recorded_identity_is_taken_where_github_cannot_say_who_is_working(
+    git_identity_repository: ScratchRepository,
+    recorded_identities: dict[PurePath, GitIdentity],
+):
+    """
+    The session may be a colleague's, whose commits would then carry the owner's name.
+    """
+    # a set up machine, as the refused network installs nothing
+    git_identity_repository.install_package()
+    git_identity_repository.install_package_environment()
+    git_identity_repository.publish_notes_branch(
+        files={
+            ProjectLocation.PERSONAL_NOTES_DOCUMENT: "personal notes\n",
+            **{
+                path: identity.to_git_config_file()
+                for path, identity in recorded_identities.items()
+            },
+        }
+    )
+    git_identity_repository.clear_local_git_identity()
+
+    result = run_session_start_without_an_answer_from_github(git_identity_repository)
+
+    assert result.returncode == 0, result.stderr
+    assert git_identity_repository.local_git_identity() is None
+    assert summary_value(result.stdout, SummaryLine.GIT_IDENTITY) == summary_message(
+        SummaryMessage.GIT_IDENTITY_ACCOUNT_UNKNOWN
+    )
+
+
+def test_a_clone_s_own_identity_is_reported_where_github_cannot_say_who_is_working(
+    git_identity_repository: ScratchRepository,
+):
+    """
+    There is nothing to take, so there is nothing to ask about.
+    """
+    # a set up machine, as the refused network installs nothing
+    git_identity_repository.install_package()
+    git_identity_repository.install_package_environment()
+    publish_notes_branch(
+        git_identity_repository, RECORDED_IDENTITY.to_git_config_file()
+    )
+
+    result = run_session_start_without_an_answer_from_github(git_identity_repository)
+
+    assert result.returncode == 0, result.stderr
+    assert git_identity_repository.local_git_identity() == SCRATCH_IDENTITY
+    assert summary_value(result.stdout, SummaryLine.GIT_IDENTITY) == summary_message(
+        SummaryMessage.CLONE_HAS_ITS_OWN_GIT_IDENTITY,
+        f"{SCRATCH_IDENTITY.name} <{SCRATCH_IDENTITY.email}>",
+    )
+
+
+@pytest.mark.parametrize(
+    ("owner_identity_file", "message", "message_arguments"),
+    [
+        pytest.param(
+            None,
+            SummaryMessage.NO_GIT_IDENTITY_RECORDED,
+            (ScratchBranch.PERSONAL_NOTES, ProjectLocation.GIT_IDENTITY),
+            id="the owner's is not recorded",
+        ),
+        pytest.param(
+            IDENTITY_FILE_WITHOUT_EMAIL,
+            SummaryMessage.GIT_IDENTITY_INCOMPLETE,
+            (ProjectLocation.GIT_IDENTITY, ScratchBranch.PERSONAL_NOTES),
+            id="the owner's is incomplete",
+        ),
+    ],
+)
+def test_what_the_owner_s_record_lacks_is_said_where_github_is_silent(
+    git_identity_repository: ScratchRepository,
+    owner_identity_file: str | None,
+    message: SummaryMessage,
+    message_arguments: tuple[str, ...],
+):
+    """
+    A clone with an identity of its own takes none, and can still record the owner's.
+    """
+    # a set up machine, as the refused network installs nothing
+    git_identity_repository.install_package()
+    git_identity_repository.install_package_environment()
+    publish_notes_branch(git_identity_repository, owner_identity_file)
+
+    result = run_session_start_without_an_answer_from_github(git_identity_repository)
+
+    assert result.returncode == 0, result.stderr
+    assert git_identity_repository.local_git_identity() == SCRATCH_IDENTITY
+    assert summary_value(result.stdout, SummaryLine.GIT_IDENTITY) == summary_message(
+        message, *message_arguments
     )
