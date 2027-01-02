@@ -6,6 +6,8 @@ pull requests from GitHub.
 from __future__ import annotations
 
 import json
+from datetime import UTC, datetime, timedelta
+from enum import Enum
 from http import HTTPStatus
 from typing import Any
 
@@ -23,6 +25,7 @@ from basstler.github.pull_request_record import (
 )
 from basstler.github.pull_request_source import GitHubPullRequestSource
 from basstler.github.pull_request_state import (
+    ChangedLineCounts,
     ForkLineage,
     PullRequestRecord,
     LiveState,
@@ -56,6 +59,7 @@ from basstler_testing.github.pull_request_api import (
 )
 from basstler_testing.github.pull_request_samples import (
     ELSEWHERE_PULL_REQUEST,
+    MERGED_PULL_REQUEST,
     OPEN_PULL_REQUEST,
     TRACKING_ISSUE,
     UPSTREAM_REPOSITORY,
@@ -416,6 +420,166 @@ def test_github_source_leaves_changed_lines_of_an_odd_answer_unknown(
 
     assert record.changed_line_count is None
     assert str(OPEN_PULL_REQUEST) in caplog.text
+
+
+# %% reading what was merged in a period
+
+
+class MergePeriod(Enum):
+    """
+    The period merged work is read over.
+    """
+
+    START = datetime(2027, 1, 4, tzinfo=UTC)
+    """
+    The moment it is read from.
+    """
+
+
+def merged_pull_request(
+    reference: PullRequestReference, merged_at: datetime
+) -> dict[str, Any]:
+    """
+    :param reference: The pull request to describe.
+    :param merged_at: When it was merged.
+    :return: It as the pulls API describes it once merged.
+    """
+    return api_pull_request(
+        reference,
+        {
+            PullRequestField.STATE: RestPullRequestState.CLOSED.value,
+            PullRequestField.MERGED_AT: merged_at.isoformat(),
+        },
+    )
+
+
+def a_source_listing(*listed: dict[str, Any]) -> GitHubPullRequestSource:
+    """
+    :param listed: The pull requests of :data:`UPSTREAM_REPOSITORY`.
+    :return: A source that reads them from the repository's listing.
+    """
+    return GitHubPullRequestSource(
+        client=RecordedGitHubClient(
+            responses=details_of(UPSTREAM_REPOSITORY),
+            pages={listing_path(UPSTREAM_REPOSITORY): [list(listed)]},
+        )
+    )
+
+
+@pytest.mark.parametrize(
+    ("since_the_start", "is_read"),
+    [(timedelta(seconds=-1), False), (timedelta(), True), (timedelta(days=2), True)],
+    ids=["a second before", "at the moment", "two days later"],
+)
+def test_github_source_reads_the_pull_requests_merged_from_a_moment_on(
+    since_the_start: timedelta, is_read: bool
+):
+    """
+    A merge at the moment itself counts.
+    """
+    merged = merged_pull_request(
+        MERGED_PULL_REQUEST, MergePeriod.START.value + since_the_start
+    )
+    source = a_source_listing(merged)
+
+    read = source.merged_since(
+        repository=UPSTREAM_REPOSITORY, moment=MergePeriod.START.value
+    )
+
+    expected = {MERGED_PULL_REQUEST: PullRequestRecord.from_api(api_record=merged)}
+    assert read == (expected if is_read else {})
+
+
+@pytest.mark.parametrize(
+    "state", [RestPullRequestState.OPEN, RestPullRequestState.CLOSED]
+)
+def test_github_source_leaves_an_unmerged_pull_request_out_of_the_merged(
+    state: RestPullRequestState,
+):
+    """
+    Neither an open pull request nor one closed without a merge was merged.
+    """
+    source = a_source_listing(
+        api_pull_request(OPEN_PULL_REQUEST, {PullRequestField.STATE: state.value})
+    )
+
+    assert (
+        source.merged_since(
+            repository=UPSTREAM_REPOSITORY, moment=MergePeriod.START.value
+        )
+        == {}
+    )
+
+
+def test_github_source_reads_only_the_merges_of_the_repository_asked_about():
+    """
+    A pull request of another repository the source has read is left out.
+    """
+    merged = merged_pull_request(MERGED_PULL_REQUEST, MergePeriod.START.value)
+    source = a_source_listing(merged)
+    source.pull_requests[ELSEWHERE_PULL_REQUEST] = PullRequestRecord.from_api(
+        api_record=merged_pull_request(ELSEWHERE_PULL_REQUEST, MergePeriod.START.value)
+    )
+
+    read = source.merged_since(
+        repository=UPSTREAM_REPOSITORY, moment=MergePeriod.START.value
+    )
+
+    assert list(read) == [MERGED_PULL_REQUEST]
+
+
+def test_github_source_reads_no_merges_of_a_repository_it_cannot_read():
+    """
+    Why it cannot be read stays with :meth:`read_failure_of`.
+    """
+    source = GitHubPullRequestSource(
+        client=RecordedGitHubClient(refusal=HTTPStatus.FORBIDDEN)
+    )
+
+    assert (
+        source.merged_since(
+            repository=UPSTREAM_REPOSITORY, moment=MergePeriod.START.value
+        )
+        == {}
+    )
+
+
+# %% reading the lines a pull request changes
+
+
+def test_github_source_reads_the_lines_a_merged_pull_request_adds_and_deletes():
+    """
+    The lines added and deleted stay apart, as its read on its own gives them.
+    """
+    own_read = merged_pull_request(MERGED_PULL_REQUEST, MergePeriod.START.value) | {
+        PullRequestField.ADDITIONS.key: 120,
+        PullRequestField.DELETIONS.key: 30,
+    }
+    source = GitHubPullRequestSource(
+        client=RecordedGitHubClient(
+            responses={pull_request_path(MERGED_PULL_REQUEST): own_read}
+        )
+    )
+
+    read = source.changed_line_counts(reference=MERGED_PULL_REQUEST)
+
+    assert read == ChangedLineCounts.from_json(data=own_read)
+
+
+def test_github_source_leaves_the_changed_lines_of_an_odd_answer_unread(
+    caplog: pytest.LogCaptureFixture,
+):
+    """
+    An answer without the counts is reported rather than read as no lines.
+    """
+    source = GitHubPullRequestSource(
+        client=RecordedGitHubClient(
+            responses={pull_request_path(MERGED_PULL_REQUEST): {}}
+        )
+    )
+
+    assert source.changed_line_counts(reference=MERGED_PULL_REQUEST) is None
+    assert str(MERGED_PULL_REQUEST) in caplog.text
 
 
 # %% reading unresolved review threads

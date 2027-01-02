@@ -7,6 +7,7 @@ from __future__ import annotations
 from abc import abstractmethod
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
+from datetime import datetime
 from http import HTTPStatus
 from typing import Any
 
@@ -142,6 +143,26 @@ class PullRequestSource(Interface):
         """
         :param login: The name an account signs in with.
         :return: The account, ``None`` unless it is known to be a person's.
+        """
+        return None
+
+    def merged_since(
+        self, *, repository: Repository, moment: datetime
+    ) -> dict[PullRequestReference, PullRequestRecord]:
+        """
+        :param repository: A repository.
+        :param moment: The earliest merge to count, with its time zone.
+        :return: Its pull requests merged from then on, as GitHub recorded their merges;
+            none when the source cannot read or list them.
+        """
+        return {}
+
+    def changed_line_counts(
+        self, *, reference: PullRequestReference
+    ) -> ChangedLineCounts | None:
+        """
+        :param reference: A pull request of a repository that can be read.
+        :return: The lines it adds and deletes, ``None`` when the source cannot tell.
         """
         return None
 
@@ -414,9 +435,18 @@ class GitHubPullRequestSource(PullRequestSource):
     def changed_line_count(self, *, reference: PullRequestReference) -> int | None:
         """
         :param reference: An open pull request.
-        :return: How many lines reading it on its own says it adds and deletes - a
-            listing leaves that out - or ``None`` when it cannot be read, which is
-            reported.
+        :return: How many lines it adds and deletes together, or ``None`` when
+            :meth:`changed_line_counts` cannot tell.
+        """
+        changed_lines = self.changed_line_counts(reference=reference)
+        return None if changed_lines is None else changed_lines.total
+
+    def changed_line_counts(
+        self, *, reference: PullRequestReference
+    ) -> ChangedLineCounts | None:
+        """
+        :meth:`PullRequestSource.changed_line_counts`, from a read of the pull request
+        alone, which a listing leaves them out of; an unreadable one is reported.
         """
         answer = self.read_on_its_own(reference=reference)
         changed_lines = ChangedLineCounts.from_json_if_valid(data=answer.body)
@@ -425,8 +455,7 @@ class GitHubPullRequestSource(PullRequestSource):
                 f"cannot read how many lines {reference} changes, so it stays unknown: "
                 f"{self.reason_unread(answer=answer)}"
             )
-            return None
-        return changed_lines.total
+        return changed_lines
 
     @staticmethod
     def reason_unread(*, answer: GitHubResponse) -> str:
@@ -648,6 +677,23 @@ class GitHubPullRequestSource(PullRequestSource):
             logger.warning(f"cannot read {login}: {self.reason_unread(answer=answer)}")
         person = PersonalGitHubAccountProfile.from_json_if_valid(data=answer.body)
         return None if person is None else GitHubAccount(login=person.login)
+
+    def merged_since(
+        self, *, repository: Repository, moment: datetime
+    ) -> dict[PullRequestReference, PullRequestRecord]:
+        """
+        :meth:`PullRequestSource.merged_since`, from the repository's listing.
+        """
+        if self.read_failure_of(repository=repository) is not None:
+            return {}
+        self.list_pull_requests_of(repository=repository)
+        return {
+            reference: record
+            for reference, record in self.pull_requests.items()
+            if reference.repository == repository
+            and record.merged_at is not None
+            and record.merged_at >= moment
+        }
 
     def list_pull_requests_of(self, *, repository: Repository) -> None:
         """
