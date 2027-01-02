@@ -6,18 +6,21 @@ from __future__ import annotations
 
 import re
 from abc import abstractmethod
+from collections.abc import Iterator
 from dataclasses import dataclass
 from enum import StrEnum
 from functools import cached_property
+from itertools import islice
 from pathlib import Path
 from typing import override
 
 from basstler.class_property import classproperty
 from basstler.code_rules.checker import CheckedFile, CodeChange
+from basstler.code_rules.exceptions import ChangedFilesNotMatched
 from basstler.code_rules.moved_definition import ComparedSource, SourceVersion
 from basstler.git_configuration import GitCommandSetting
 from basstler.git_option import GitOption
-from basstler.git.commands import GitCommandRunner
+from basstler.git.commands import GitCommandRunner, GitOutputMarker
 from basstler.git.revision import Revision, UnresolvedRevision
 from basstler.git_subcommand import GitSubcommand
 from basstler.regular_expression import (
@@ -25,25 +28,15 @@ from basstler.regular_expression import (
     CharacterClass,
     RegularExpression,
     Separator,
-    Wildcard,
 )
+from basstler.text_file import UTF_8
 
 # %% reading a change
 
 
-class DiffHeaderGroup(StrEnum):
+class BlockHeaderGroup(StrEnum):
     """
-    The parts of a diff header read back from its match.
-    """
-
-    EARLIER_FILE = "earlier_file"
-    """
-    The path of a file the change touches, before the change.
-    """
-
-    CHANGED_FILE = "changed_file"
-    """
-    The path of a file the change touches, after the change.
+    The parts of a changed block's header read back from its match.
     """
 
     FIRST_LINE = "first_line"
@@ -55,6 +48,133 @@ class DiffHeaderGroup(StrEnum):
     """
     How many lines the changed block has after the change, absent for one line.
     """
+
+
+class ChangeStatus(StrEnum):
+    """
+    The letters of the kinds of change git lists in another way than the rest.
+    """
+
+    RENAMED = "R"
+    """
+    The file has another path, and both are listed.
+    """
+
+    TYPE_CHANGED = "T"
+    """
+    A file became a link or the other way round, shown as a deleted and an added file.
+    """
+
+    UNMERGED = "U"
+    """
+    The file is in conflict, so that no lines of it are shown.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class ListedFile:
+    """
+    A file a change touches, as git lists it.
+    """
+
+    status: str
+    """
+    The letter of the kind of change, one of :class:`ChangeStatus` or another.
+    """
+
+    earlier_path: str
+    """
+    Its path before the change; the new path of an added file.
+    """
+
+    path: str
+    """
+    Its path after the change; the earlier path of a deleted file.
+    """
+
+    @classmethod
+    def read_all(cls, *, listing: str) -> Iterator[ListedFile]:
+        """
+        :param listing: What git lists under :attr:`GitOption.RAW` and
+            :attr:`GitOption.NUL_TERMINATED`.
+        :return: The files, in the order git lists them.
+        """
+        fields = iter(listing.split(GitOutputMarker.PATH_TERMINATOR))
+        for description in fields:
+            status = description.rpartition(" ")[2][:1]
+            earlier_path = next(fields)
+            path = next(fields) if status == ChangeStatus.RENAMED else earlier_path
+            yield cls(status=status, earlier_path=earlier_path, path=path)
+
+    @property
+    def patch_count(self) -> int:
+        """
+        How many files' patches git shows for it.
+        """
+        match self.status:
+            case ChangeStatus.UNMERGED:
+                return 0
+            case ChangeStatus.TYPE_CHANGED:
+                return 2
+            case _:
+                return 1
+
+
+@dataclass(frozen=True, kw_only=True)
+class FilePatches:
+    """
+    What a change does to one file.
+    """
+
+    file: ListedFile
+    """
+    The file.
+    """
+
+    patches: tuple[str, ...]
+    """
+    The patches git shows for it, without their first line.
+    """
+
+    @classproperty
+    def block_header(cls) -> re.Pattern[str]:
+        """
+        A changed block's header in a diff without context lines.
+
+        >>> FilePatches.block_header.match("@@ -3 +7,4 @@")[BlockHeaderGroup.FIRST_LINE]
+        '7'
+        """
+        line_count = RegularExpression.sequence(
+            Separator.COMMA,
+            CharacterClass.DIGIT.one_or_more().captured_as(
+                group=BlockHeaderGroup.LINE_COUNT
+            ),
+        )
+        return RegularExpression.sequence(
+            Anchor.LINE_START,
+            "@@ -",
+            CharacterClass.NON_WHITESPACE.one_or_more(),
+            " +",
+            CharacterClass.DIGIT.one_or_more().captured_as(
+                group=BlockHeaderGroup.FIRST_LINE
+            ),
+            line_count.optional(),
+            " @@",
+        ).compiled()
+
+    @property
+    def lines(self) -> set[int]:
+        """
+        The lines the change adds or alters.
+        """
+        lines: set[int] = set()
+        for patch in self.patches:
+            for match in self.block_header.finditer(patch):
+                start = int(match[BlockHeaderGroup.FIRST_LINE])
+                line_count = match[BlockHeaderGroup.LINE_COUNT]
+                count = 1 if line_count is None else int(line_count)
+                lines.update(range(start, start + count))
+        return lines
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -135,53 +255,7 @@ class ChangedLines(CodeChange):
         The paths, before the change, of the files it touches; the new path of a file it
         adds.
         """
-        return [
-            match[DiffHeaderGroup.EARLIER_FILE]
-            for match in self.diff_header.finditer(self.diff)
-            if match[DiffHeaderGroup.EARLIER_FILE] is not None
-        ]
-
-    @classproperty
-    def diff_header(cls) -> re.Pattern[str]:
-        """
-        A file's header, or a changed block's, in a diff without context lines.
-
-        >>> pattern = ChangedLines.diff_header
-        >>> pattern.match("diff --git a/old.py b/new.py")[DiffHeaderGroup.CHANGED_FILE]
-        'new.py'
-        >>> ChangedLines.diff_header.match("@@ -3 +7,4 @@")[DiffHeaderGroup.FIRST_LINE]
-        '7'
-        """
-        file_header = RegularExpression.sequence(
-            Anchor.LINE_START,
-            "diff --git a/",
-            Wildcard.ANY_CHARACTER_EXCEPT_LINE_BREAK.one_or_more().captured_as(
-                group=DiffHeaderGroup.EARLIER_FILE
-            ),
-            " b/",
-            Wildcard.ANY_CHARACTER_EXCEPT_LINE_BREAK.one_or_more().captured_as(
-                group=DiffHeaderGroup.CHANGED_FILE
-            ),
-            Anchor.LINE_END,
-        )
-        line_count = RegularExpression.sequence(
-            Separator.COMMA,
-            CharacterClass.DIGIT.one_or_more().captured_as(
-                group=DiffHeaderGroup.LINE_COUNT
-            ),
-        )
-        block_header = RegularExpression.sequence(
-            Anchor.LINE_START,
-            "@@ -",
-            CharacterClass.NON_WHITESPACE.one_or_more(),
-            " +",
-            CharacterClass.DIGIT.one_or_more().captured_as(
-                group=DiffHeaderGroup.FIRST_LINE
-            ),
-            line_count.optional(),
-            " @@",
-        )
-        return RegularExpression.either(file_header, block_header).compiled()
+        return [changed.file.earlier_path for changed in self.file_patches]
 
     @property
     def files(self) -> list[Path]:
@@ -193,23 +267,62 @@ class ChangedLines(CodeChange):
     @cached_property
     def diff(self) -> str:
         """
-        What git prints for the change, the same whatever a person's settings.
+        What git prints for the change, the same whatever a person's settings: the list
+        of the changed files, and after an empty path their patches in the same order.
         """
-        return self.git.run(
+        printed = self.git.run_for_bytes(
             GitOption.CONFIGURATION,
-            GitCommandSetting.UNQUOTED_PATHS,
+            GitCommandSetting.ONLY_FILES_THAT_DIFFER,
             GitSubcommand.DIFF,
+            GitOption.RAW,
+            GitOption.NUL_TERMINATED,
+            GitOption.PATCH,
             GitOption.FIND_RENAMES,
             GitOption.NO_CONTEXT,
             GitOption.NO_JOINED_HUNKS,
             GitOption.NO_COLOR,
             GitOption.NO_EXTERNAL_DIFF,
             GitOption.NO_TEXT_CONVERSION,
-            GitOption.SOURCE_PREFIX.join_value(value="a/"),
-            GitOption.DESTINATION_PREFIX.join_value(value="b/"),
+            GitOption.SUBMODULES_AS_FILES,
             GitOption.RELATIVE,
             self.compared_version,
             GitOption.END_OF_OPTIONS,
+        )
+        return printed.decode(UTF_8, errors="surrogateescape")
+
+    @classproperty
+    def patch_start(cls) -> re.Pattern[str]:
+        """
+        What the patch of each file begins with.
+
+        >>> len(ChangedLines.patch_start.findall("diff --git a/x b/x\\n+diff --git"))
+        1
+        """
+        return RegularExpression.sequence(Anchor.LINE_START, "diff --git ").compiled()
+
+    @cached_property
+    def file_patches(self) -> tuple[FilePatches, ...]:
+        """
+        The files the change touches, each with its patches, without those in conflict.
+
+        :raises ChangedFilesNotMatched: If git shows other files than it lists.
+        """
+        if not self.diff:
+            return ()
+        listing, _, shown = self.diff.partition(GitOutputMarker.PATH_TERMINATOR * 2)
+        _, *patches = self.patch_start.split(shown)
+        files = [
+            file for file in ListedFile.read_all(listing=listing) if file.patch_count
+        ]
+        expected_count = sum(file.patch_count for file in files)
+        if expected_count != len(patches):
+            raise ChangedFilesNotMatched(
+                expected_count=expected_count, shown_count=len(patches)
+            )
+        remaining = iter(patches)
+        return tuple(
+            FilePatches(file=file, patches=tuple(islice(remaining, file.patch_count)))
+            for file in files
         )
 
     @cached_property
@@ -219,18 +332,9 @@ class ChangedLines(CodeChange):
             with moves detected so a moved file keeps its committed lines.
         """
         lines_by_file: dict[Path, set[int]] = {}
-        lines: set[int] = set()
-        for match in self.diff_header.finditer(self.diff):
-            changed_file = match[DiffHeaderGroup.CHANGED_FILE]
-            if changed_file is not None:
-                lines = lines_by_file.setdefault(
-                    (self.git.working_directory / changed_file).resolve(), set()
-                )
-                continue
-            start = int(match[DiffHeaderGroup.FIRST_LINE])
-            line_count = match[DiffHeaderGroup.LINE_COUNT]
-            count = 1 if line_count is None else int(line_count)
-            lines.update(range(start, start + count))
+        for changed in self.file_patches:
+            path = (self.git.working_directory / changed.file.path).resolve()
+            lines_by_file.setdefault(path, set()).update(changed.lines)
         return lines_by_file
 
 

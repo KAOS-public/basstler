@@ -6,12 +6,13 @@ from __future__ import annotations
 
 import re
 import tomllib
+from enum import StrEnum
 from pathlib import Path
 from typing import Annotated
 
 from basstler.class_property import classproperty
 from basstler.json_model import ValidatedJSONModel
-from basstler.locations import WorkspaceLocation
+from basstler.locations import FileSuffix, WorkspaceLocation
 from basstler.regular_expression import (
     RegularExpression,
     Separator,
@@ -21,6 +22,32 @@ from basstler.text_file import TextFile
 from pydantic import Field
 
 # %% the settings
+
+
+class CheckedFileSuffix(StrEnum):
+    """
+    The endings of the files Pyrefly checks.
+    """
+
+    SOURCE = FileSuffix.PYTHON
+    """
+    A Python source file.
+    """
+
+    STUB = FileSuffix.PYTHON_STUB
+    """
+    The types of a module, without its code.
+    """
+
+    WINDOWS_SOURCE = ".pyw"
+    """
+    A Python source file Windows runs without a console.
+    """
+
+    NOTEBOOK = ".ipynb"
+    """
+    A Jupyter notebook.
+    """
 
 
 class TypeCheckSettings(ValidatedJSONModel):
@@ -67,6 +94,18 @@ class TypeCheckSettings(ValidatedJSONModel):
             TextFile(path=directory / WorkspaceLocation.METADATA).read()
         )
         return cls.from_json(data=metadata["tool"]["pyrefly"])
+
+    @staticmethod
+    def checked_files(*, directory: Path) -> list[Path]:
+        """
+        :param directory: A directory to check.
+        :return: The files Pyrefly checks in it, at any depth.
+        """
+        return [
+            path
+            for path in sorted(directory.rglob("*"))
+            if path.suffix in set(CheckedFileSuffix)
+        ]
 
     @classmethod
     def unspecific_excuses(cls, *, path: Path) -> list[str]:
