@@ -1775,6 +1775,11 @@ BOT_SPEAKS = comment_on(number=7, days_ago=3, account=REVIEW_BOT, body="A typo h
 What it posted.
 """
 
+BOT_CALLS_OWNER = replace(BOT_SPEAKS, body=f"@{OWNER_ACCOUNT.login}, a typo here?")
+"""
+The same, with the owner called by name.
+"""
+
 THIRD_PERSON_SPEAKS = comment_on(
     number=7, days_ago=2, account=GitHubAccount(login="guest"), body="Blue is nicer."
 )
@@ -1835,6 +1840,16 @@ def bots_conversation(
             None,
         ),
         (
+            {"unresolved_thread_openings": (OPENING,)},
+            conversation(BOT_CALLS_OWNER),
+            None,
+        ),
+        (
+            {"unresolved_thread_openings": (OPENING,)},
+            bots_conversation(BOT_CALLS_OWNER),
+            None,
+        ),
+        (
             {"unresolved_thread_openings": (OPENING, OPENING + 1)},
             (
                 *bots_conversation(
@@ -1866,6 +1881,8 @@ def bots_conversation(
         "the owner asks a session below an app's remark",
         "an app remarked in the owner's answered conversation",
         "an app alone remarked in the owner's conversation",
+        "an app calls the owner in their own conversation",
+        "an app calls the owner below its own remark",
         "an app remarked after the owner below its own remark",
         "an app is asked for a review",
         "GitHub's own reviewer is asked",

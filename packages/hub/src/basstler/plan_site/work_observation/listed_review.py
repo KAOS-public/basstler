@@ -257,21 +257,21 @@ class ReviewConversations(AccountReading):
         """
         :param comments: A conversation's comments, the oldest first.
         :return: Whom it waits for, ``None`` for nobody: an app began it and the owner
-            did not go on with it. What an app answers changes nothing.
+            did not go on with it. What an app says changes nothing.
         """
-        first, *answers = comments
-        last = next(
-            (
-                comment
-                for comment in reversed(answers)
-                if comment.author is None or not comment.author.is_app
-            ),
-            first,
-        )
+        first = comments[0]
+        from_people = [
+            comment
+            for comment in comments
+            if comment.author is None or not comment.author.is_app
+        ]
+        if not from_people:
+            return None
+        last = from_people[-1]
         is_from_owner = self._is_under_account(comment=last) and self.rule.is_typed(
             comment=last
         )
-        if self._asks_owner(comments=comments):
+        if self._asks_owner(comments=from_people):
             return ConversationTurn.OWNER
         if first.author is not None and first.author.is_app:
             return ConversationTurn.SESSION if is_from_owner else None

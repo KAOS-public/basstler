@@ -281,9 +281,10 @@ behind the first: where a task of your area's first goal is in the day, and the 
 start another goal of that area is at most four weeks away or past, that goal's first step
 that is ready gets a place. In a full day the last task of the first goal gives way, never
 its first, one you began, one due soon or a priority issue; without such a task, or without
-room in the day's points, nothing changes. The other goal gets one place a day and no more
-while the first has work left, also where points stay free; only its work due soon still
-comes in. When an answer changes the day's list, no task gives way. A Refresh makes the list
+room in the day's points, nothing changes. While the first goal has work left that day,
+listed or not, all later goals of the area together get one place and no more, also where
+points stay free; only their work due soon still comes in. The rest of their work is left out
+because "the earlier goal comes first". When an answer changes the day's list, no task gives way. A Refresh makes the list
 anew, also later that day, so a task may give way then. The reason says "Keeps “…” moving.",
 or names the work that waits for it.
 
@@ -324,7 +325,8 @@ The findings name what the list cannot do:
   a waiting plan item by its pull request alone, so its area is unknown, and such work is
   counted apart;
 - an area short of its least share whose useful ready work the list leaves out, and why:
-  dated work comes first, another area comes first, the list is full, or the work does not
+  dated work comes first, another area comes first, an earlier goal of the area comes
+  first, the list is full, or the work does not
   fit what is left of the day or of the area's most share. An area is given enough once it
   takes, on the day, an equal part of what it misses for each working day left of the week;
 - a last week below its plan, and each area that ended it below its least share;

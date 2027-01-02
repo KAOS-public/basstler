@@ -2468,6 +2468,27 @@ class RandomDay:
         return self.draw.choice(list(NewWorkRule))
 
     @cached_property
+    def goals(self) -> tuple[Goal, ...]:
+        """
+        On every second day two goals that share out the items of the thesis, the first
+        due before the second.
+        """
+        names = [name for name, area in self.area_by_name.items() if area == "thesis"]
+        if self.number % 2 or len(names) < 2:
+            return ()
+        return tuple(
+            replace(
+                goal(*works, identifier=identifier),
+                focus_area_name="thesis",
+                deadline=due,
+            )
+            for identifier, works, due in (
+                ("earlier", names[:1], MONDAY + timedelta(days=20)),
+                ("later", names[1:], MONDAY + timedelta(days=30)),
+            )
+        )
+
+    @cached_property
     def plan(self) -> DayPlan:
         """
         Its list.
@@ -2479,6 +2500,7 @@ class RandomDay:
             ),
             knowledge=knowing(
                 *self.useful,
+                goals=Goals(goals=self.goals),
                 settings=OwnerSettings(priority_issue_authors=(CLIENT,)),
                 observations=Observations(made_at=NOW, priority_issues=self.issues),
                 shown=shown_on(*LAST_WORKING_DAYS, works=tuple(self.resting)),
@@ -2558,6 +2580,18 @@ class RandomDay:
                 )
             case ShareShortfallReason.OTHER_AREA_FIRST:
                 return is_kept_out and bool(others)
+            case ShareShortfallReason.EARLIER_GOAL_FIRST:
+                listed_names = {entry.task.title for entry in self.listed}
+                earlier, later = (
+                    {work.item_identifier for work in aimed.works}
+                    for aimed in self.goals
+                )
+                can_be_done = self.useful - self.put_off - self.resting
+                return (
+                    name in later
+                    and not listed_names.isdisjoint(later)
+                    and not (listed_names | can_be_done).isdisjoint(earlier)
+                )
             case None:
                 return False
 
@@ -2784,6 +2818,23 @@ def test_work_with_a_near_deadline_never_gives_its_place():
     assert [title for title, _ in listed(unmoved)] == list(FIRST_STEPS)
 
 
+def test_work_due_soon_of_a_goal_out_of_reach_never_gives_its_place():
+    """
+    It is listed as a step of its goal, not for its deadline.
+    """
+    late = ("next-1", "next-2", "next-3")
+    names = (*FIRST_STEPS, *late)
+    goals = (replace(first_goal(), deadline=MONDAY), next_goal(*late, days=1))
+    plan = plan_day(
+        *(item(name, size="L" if name in late[1:] else "S") for name in names),
+        knowledge=knowing(
+            *names, goals=Goals(goals=goals), corrections=due_soon(*FIRST_STEPS)
+        ),
+    )
+
+    assert listed(plan) == [(name, ListingReason.GOAL_STEP) for name in FIRST_STEPS]
+
+
 def test_an_issue_that_goes_first_never_gives_its_place():
     """
     Two of them and three begun steps take all of the day's places.
@@ -2886,6 +2937,169 @@ def test_a_step_of_both_goals_is_the_one_of_the_next_goal():
         *((name, ListingReason.GOAL_STEP) for name in FIRST_STEPS[:2]),
         ("first-5", ListingReason.NEXT_GOAL),
     ]
+
+
+MEDIUM_FIRST_STEPS = dict.fromkeys(FIRST_STEPS, "M")
+"""
+Sizes with which three steps of the goal due first fill a day of six points.
+"""
+
+
+def test_a_step_the_goals_share_leaves_the_next_goal_its_one():
+    """
+    The shared step is all there is of the first goal, and places stay free.
+    """
+    names = ("first-1", "next-1", "next-2")
+    goals = (goal("first-1", identifier="first"), next_goal(*names))
+    plan = plan_day(
+        *map(item, names), knowledge=knowing(*names, goals=Goals(goals=goals))
+    )
+
+    assert [title for title, _ in listed(plan)] == ["first-1", "next-1"]
+
+
+def test_all_later_goals_of_an_area_share_one_place():
+    """
+    The third goal gets none when the second has it, although a point stays free.
+    """
+    plan = day_of_goals(
+        next_goal("next-1", "next-2"),
+        goal("last-1", identifier="last", deadline=MONDAY + timedelta(days=90)),
+        sizes=MEDIUM_FIRST_STEPS,
+    )
+
+    assert [title for title, _ in listed(plan)] == [*FIRST_STEPS[:2], "next-1"]
+
+
+@pytest.mark.parametrize("days", [30, 90], ids=["starts soon", "starts late"])
+def test_points_the_first_goal_cannot_use_take_one_step_of_a_later_goal(days: int):
+    """
+    Three points stay free after two steps of the first goal, whose others need four.
+    """
+    plan = day_of_goals(
+        next_goal("next-1", "next-2", "next-3", days=days),
+        sizes={**LARGE_LATER_STEPS, "first-2": "M"},
+    )
+
+    assert [title for title, _ in listed(plan)] == [*FIRST_STEPS[:2], "next-1"]
+    assert {piece.reason for piece in plan.account.left_out} <= {
+        ShareShortfallReason.EARLIER_GOAL_FIRST,
+        ShareShortfallReason.NO_ROOM_LEFT,
+    }
+    assert ShareShortfallReason.EARLIER_GOAL_FIRST in {
+        piece.reason for piece in plan.account.left_out
+    }
+
+
+def test_the_step_of_a_later_goal_done_today_was_the_one_where_points_stay_free():
+    """
+    Two steps of the first goal leave one point, and a step of one point is ready.
+    """
+    plan = day_of_goals(
+        next_goal("next-1", "next-2"),
+        sizes=MEDIUM_FIRST_STEPS,
+        work_log=WorkLog(
+            work_done=(
+                WorkDone(
+                    work=item_reference("next-1"),
+                    focus_area_name="teaching",
+                    day=MONDAY,
+                    points=1,
+                ),
+            )
+        ),
+    )
+
+    assert [title for title, _ in listed(plan)] == list(FIRST_STEPS[:2])
+
+
+def test_listed_work_of_the_first_goal_is_work_left():
+    """
+    Its only step is in the day, so the next goal has one place.
+    """
+    names = ("first-1", "next-1", "next-2")
+    goals = (goal("first-1", identifier="first"), next_goal("next-1", "next-2"))
+    plan = plan_day(
+        *map(item, names), knowledge=knowing(*names, goals=Goals(goals=goals))
+    )
+
+    assert [title for title, _ in listed(plan)] == ["first-1", "next-1"]
+
+
+def test_an_earlier_goal_of_another_area_leaves_a_goal_all_its_places():
+    """
+    Only the goals of one area share a place.
+    """
+    names = ("first-1", "next-1", "next-2")
+    other_area = replace(goal("first-1", identifier="first"), focus_area_name="tooling")
+    plan = plan_day(
+        item("first-1", area="tooling"),
+        *map(item, names[1:]),
+        knowledge=knowing(
+            *names, goals=Goals(goals=(other_area, next_goal("next-1", "next-2")))
+        ),
+    )
+
+    assert [title for title, _ in listed(plan)] == list(names)
+
+
+def test_resting_work_of_the_first_goal_is_no_work_left():
+    """
+    It cannot be done today, so the day is the next goal's.
+    """
+    names = ("first-1", "next-1", "next-2")
+    goals = (goal("first-1", identifier="first"), next_goal("next-1", "next-2"))
+    plan = plan_day(
+        *map(item, names),
+        knowledge=knowing(
+            *names,
+            goals=Goals(goals=goals),
+            shown=shown_on(*LAST_WORKING_DAYS, works=names[:1]),
+        ),
+    )
+
+    assert [title for title, _ in listed(plan)] == ["next-1", "next-2"]
+
+
+def test_a_step_due_soon_comes_in_although_the_next_goal_has_its_place():
+    """
+    Once the owner puts off the large task that left no room for it.
+    """
+    sizes = {
+        "urgent": "L",
+        "first-1": "S",
+        "first-2": "L",
+        "next-1": "S",
+        "next-2": "L",
+    }
+    knowledge = knowing(
+        *sizes,
+        goals=Goals(
+            goals=(
+                goal("first-1", "first-2", identifier="first"),
+                next_goal("next-1", "next-2"),
+            )
+        ),
+        corrections=Corrections(
+            corrections=tuple(
+                Correction(work=item_reference(work), deadline=MONDAY + timedelta(days))
+                for days, work in enumerate(("urgent", "next-2"), start=1)
+            )
+        ),
+    )
+    items = tuple(item(name, size=size) for name, size in sizes.items())
+    before = plan_day(*items, knowledge=knowledge)
+    after = plan_day(
+        *items,
+        knowledge=replace(
+            knowledge, snoozed=put_off_since_yesterday(item_reference("urgent"))
+        ),
+        standing=tuple(StandingEntry.of_entry(entry=entry) for entry in before.entries),
+    )
+
+    kept = ["first-1", "next-1"]
+    assert [title for title, _ in listed(before)] == ["urgent", *kept]
+    assert [title for title, _ in listed(after)] == [*kept, "next-2"]
 
 
 def test_the_room_a_large_task_leaves_goes_to_other_work():

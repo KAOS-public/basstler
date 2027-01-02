@@ -155,6 +155,7 @@ class ShareShortfallReason(StrEnum):
     ONLY_IDEAS_LEFT = "your rule keeps new ideas back"
     RESTS = "rests a week after three days unanswered"
     LIST_FULL = "the list was full"
+    EARLIER_GOAL_FIRST = "the earlier goal comes first"
 
     @property
     def holds_in_every_order(self) -> bool:
@@ -503,6 +504,96 @@ class ListingChoice:
     """
 
 
+@dataclass(frozen=True, kw_only=True)
+class AreaGoals:
+    """
+    The goals of one area on a day. While the first has work left, the later ones share
+    one place, except that their steps due soon always come in.
+    """
+
+    first: GoalOutlook
+    """
+    The one in most need of those with work left on the day.
+    """
+
+    later: tuple[GoalOutlook, ...]
+    """
+    The ones after it, the one in most need leading.
+    """
+
+    names_worked_on: frozenset[str]
+    """
+    The work the owner did something for on the day.
+    """
+
+    last_start: date
+    """
+    Until when the last day to start a goal is soon.
+    """
+
+    @cached_property
+    def starting_soon(self) -> tuple[GoalOutlook, ...]:
+        """
+        Those of :attr:`later` that have to start soon.
+        """
+        return tuple(
+            outlook
+            for outlook in self.later
+            if outlook.start_by is not None and outlook.start_by <= self.last_start
+        )
+
+    @cached_property
+    def later_step_names(self) -> frozenset[str]:
+        """
+        The steps of :attr:`later` that are none of :attr:`first`.
+        """
+        return self._steps_of(outlooks=self.later).difference(self.first.aim.step_names)
+
+    def is_place_taken_by(self, *, entries: list[DayPlanEntry]) -> bool:
+        """
+        :param entries: What is listed.
+        :return: Whether the later goals have their place: by a step of their own listed
+            or done on the day, or by one shared with :attr:`first` that got it.
+        """
+        given_names = {
+            entry.task.work_name
+            for entry in entries
+            if entry.listed_because is ListingReason.NEXT_GOAL
+        }
+        own_names = self.later_step_names
+        return not (
+            own_names.isdisjoint(self._names_moved_by(entries=entries))
+            and given_names.isdisjoint(self._steps_of(outlooks=self.later))
+        )
+
+    def is_one_moved_by(self, *, entries: list[DayPlanEntry]) -> bool:
+        """
+        :param entries: What is listed.
+        :return: Whether the day keeps a later goal moving: the place is taken, or a
+            step shared with :attr:`first` moves one that starts soon.
+        """
+        return self.is_place_taken_by(entries=entries) or not self._steps_of(
+            outlooks=self.starting_soon
+        ).isdisjoint(self._names_moved_by(entries=entries))
+
+    def _names_moved_by(self, *, entries: list[DayPlanEntry]) -> frozenset[str]:
+        """
+        :param entries: What is listed.
+        :return: Their work, and what the owner did something for on the day.
+        """
+        return self.names_worked_on.union(entry.task.work_name for entry in entries)
+
+    @staticmethod
+    def _steps_of(*, outlooks: tuple[GoalOutlook, ...]) -> frozenset[str]:
+        """
+        :param outlooks: Some goals.
+        :return: The name of each step of them.
+        """
+        return frozenset(
+            name for outlook in outlooks for name in outlook.aim.step_names
+        )
+
+
 @dataclass(kw_only=True)
 class DayPlanDraft:
     """
@@ -542,6 +633,12 @@ class DayPlanDraft:
     ideas_left: int | None
     """
     How many more new ideas that rule lets in, ``None`` for as many as there are.
+    """
+
+    next_goal_lead: timedelta
+    """
+    How long before its last day to start a goal gets a place beside the first one of
+    its area.
     """
 
     last_shown_by_resting_name: dict[str, date] = field(default_factory=dict)
@@ -641,30 +738,53 @@ class DayPlanDraft:
         """
         return task.work_name not in self.last_shown_by_resting_name
 
-    def _goal_has_its_place(self, *, task: AssessedTask) -> bool:
+    def goals_of_area(self, *, area_name: str) -> AreaGoals | None:
         """
-        :param task: A task not listed.
-        :return: Whether the day keeps one place for its goal and holds it already,
-            while a goal before it in the area has work left; never so for a task with a
-            near deadline.
+        :param area_name: An area.
+        :return: Its goals from the first one on that has work left, listed or not, which
+            can be done on the day; ``None`` without any.
         """
-        own = self.review.outlook_by_work_name.get(task.work_name)
-        if own is None or self.benefit_order.is_due_soon(task=task):
-            return False
-        if not any(
-            entry.listed_because is ListingReason.NEXT_GOAL
-            and entry.task.work_name in own.aim.step_names
-            for entry in self.entries
-        ):
-            return False
-        ready = [*(entry.task for entry in self.entries), *self.unlisted]
-        ready_names = {other.work_name for other in ready}
-        in_order = self.review.in_order_of_need
-        return any(
-            earlier.aim.goal is not None
-            and earlier.aim.focus_area_name == own.aim.focus_area_name
-            and not ready_names.isdisjoint(earlier.aim.step_names)
-            for earlier in in_order[: in_order.index(own)]
+        names_left = {entry.task.work_name for entry in self.entries} | {
+            task.work_name
+            for task in self.unlisted
+            if self._is_awake(task=task) and self.fits_week(task=task)
+        }
+        goals = [
+            outlook
+            for outlook in self.review.in_order_of_need
+            if outlook.aim.goal is not None and outlook.aim.focus_area_name == area_name
+        ]
+        for position, outlook in enumerate(goals):
+            if not names_left.isdisjoint(outlook.aim.step_names):
+                return AreaGoals(
+                    first=outlook,
+                    later=tuple(goals[position + 1 :]),
+                    names_worked_on=self.review.knowledge.names_worked_on(
+                        day=self.review.ledger.day
+                    ),
+                    last_start=self.review.ledger.day + self.next_goal_lead,
+                )
+        return None
+
+    @property
+    def _names_behind_earlier_goal(self) -> frozenset[str]:
+        """
+        The steps that stay off the list because the later goals of their area have the
+        one place they share.
+        """
+        area_names = {
+            outlook.aim.focus_area_name
+            for outlook in self.review.in_order_of_need
+            if outlook.aim.goal is not None
+        }
+        return frozenset(
+            task.work_name
+            for area_name in area_names
+            if (goals := self.goals_of_area(area_name=area_name)) is not None
+            and goals.is_place_taken_by(entries=self.entries)
+            for task in self.unlisted
+            if task.work_name in goals.later_step_names
+            and not self.benefit_order.is_due_soon(task=task)
         )
 
     def passing_over_reason_of(self, *, task: AssessedTask) -> ShareShortfallReason:
@@ -695,6 +815,11 @@ class DayPlanDraft:
         )
         if not replace(self, entries=[]).fits_day(task=task):
             return too_large
+        if (
+            self.fits_day(task=task)
+            and task.work_name in self._names_behind_earlier_goal
+        ):
+            return ShareShortfallReason.EARLIER_GOAL_FIRST
         decisive_entries = [
             entry
             for position, entry in enumerate(self.entries, start=1)
@@ -743,14 +868,10 @@ class DayPlanDraft:
 
         :param outlook: How the goal stands.
         :param order: The order proposing the step.
-        :return: Whether any is ready that fits, does not rest and may be listed.
+        :return: Whether any is ready that fits and does not rest.
         """
         awake = [task for task in self._fitting if self._is_awake(task=task)]
-        steps = [
-            task
-            for task in awake
-            if task.work_name in outlook.aim.step_names and self._lets_in(task=task)
-        ]
+        steps = [task for task in awake if task.work_name in outlook.aim.step_names]
         if not steps:
             return False
         self._list_first_of(
@@ -780,15 +901,16 @@ class DayPlanDraft:
     @property
     def _fitting(self) -> list[AssessedTask]:
         """
-        The tasks not listed that fit the day and the week, and whose goal has not had
-        its one place.
+        The tasks not listed that fit the day and the week and for which no earlier goal
+        comes first.
         """
+        names_behind = self._names_behind_earlier_goal
         return [
             task
             for task in self.unlisted
             if self.fits_day(task=task)
             and self.fits_week(task=task)
-            and not self._goal_has_its_place(task=task)
+            and task.work_name not in names_behind
         ]
 
     def _list_first_of(
@@ -1237,11 +1359,6 @@ class NextGoalPlace:
     The most entries the list holds.
     """
 
-    lead: timedelta
-    """
-    How long before its last day to start a goal gets a place.
-    """
-
     may_replace: bool
     """
     Whether an entry may give way where the list has no room.
@@ -1260,36 +1377,14 @@ class NextGoalPlace:
     def _filled_for(self, *, area_name: str) -> DayPlanDraft:
         """
         :param area_name: An area.
-        :return: The list with a step of the area's next goal, as it was where the day
-            moves no goal of the area, or a later one that starts soon already.
+        :return: The list with a step of the area's next goal that starts soon, as it was
+            where the day moves a later goal of the area already.
         """
-        review = self.draft.review
-        goals = [
-            outlook
-            for outlook in review.in_order_of_need
-            if outlook.aim.goal is not None and outlook.aim.focus_area_name == area_name
-        ]
-        names_moved = review.knowledge.names_worked_on(day=review.ledger.day) | {
-            entry.task.work_name for entry in self.draft.entries
-        }
-        moved = [
-            outlook
-            for outlook in goals
-            if not names_moved.isdisjoint(outlook.aim.step_names)
-        ]
-        if not moved:
+        goals = self.draft.goals_of_area(area_name=area_name)
+        if goals is None or goals.is_one_moved_by(entries=self.draft.entries):
             return self.draft
-        first, *moved_later = moved
-        last_start = review.ledger.day + self.lead
-        starting_soon = [
-            outlook
-            for outlook in goals[goals.index(first) + 1 :]
-            if outlook.start_by is not None and outlook.start_by <= last_start
-        ]
-        if any(outlook in starting_soon for outlook in moved_later):
-            return self.draft
-        drafts = tuple(self._drafts_with_room(first=first))
-        for outlook in starting_soon:
+        drafts = tuple(self._drafts_with_room(first=goals.first))
+        for outlook in goals.starting_soon:
             for draft in drafts:
                 if draft.add_step_of(outlook=outlook, order=self.order):
                     return draft
@@ -1858,6 +1953,7 @@ class DayPlanner:
             ).total(),
             review=review,
             new_work=self.new_work,
+            next_goal_lead=self.next_goal_lead,
             ideas_left=NewIdeaAllowance(
                 rule=self.new_work, knowledge=self.knowledge
             ).count,
@@ -1872,7 +1968,6 @@ class DayPlanner:
             draft=draft,
             order=self.orders[0],
             most_entries=self.most_tasks_a_day,
-            lead=self.next_goal_lead,
             may_replace=not self.standing,
         ).filled_draft
         self._fill(draft=draft)
