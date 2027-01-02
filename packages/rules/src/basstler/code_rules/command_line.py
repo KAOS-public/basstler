@@ -52,6 +52,14 @@ class CheckNotice(StrEnum):
     There was no line to check.
     """
 
+    MOVED_VIOLATIONS_LEFT_OUT = (
+        "Not reported: %d violations in functions and classes the change only moves; "
+        "--all-lines reports them."
+    )
+    """
+    Code that was moved breaks rules, followed by how often.
+    """
+
 
 class CodeRulesExitCode(ExitCode):
     """
@@ -98,7 +106,7 @@ def check(
     """
     Report the code in *paths* that breaks a rule a checker enforces and the project
     holding it chose. Files a project excludes are left out. A function or class that the
-    change moves within its project without altering it is not reported.
+    change moves within its project without altering it is not reported, only counted.
 
     :param paths: The Python files and ``pyproject.toml`` files to check, the files the
         checked change touches when none are given.
@@ -127,14 +135,30 @@ def check(
         logger.info(CheckNotice.NO_LINE_CHECKED)
     exit_code = CodeRulesExitCode.SUCCESS
     for project, suite in suites.items():
-        violations = suite.violations(paths=project.paths)
-        for violation in violations:
+        if report_violations(project=project, suite=suite):
             exit_code = CodeRulesExitCode.CHANGES_NEEDED
-            logger.error(violation.render())
-        notice = project.unchosen_rules_notice(found_violations=bool(violations))
-        if notice:
-            logger.warning(notice)
     return exit_code
+
+
+def report_violations(*, project: ProjectFiles, suite: CheckerSuite) -> bool:
+    """
+    Print the violations in a project's files, and how many were left out.
+
+    :param project: The project, with the files to check.
+    :param suite: The checkers of the rules it chose.
+    :return: Whether any violation was printed.
+    """
+    touched_violations = suite.touched_violations(paths=project.paths)
+    violations = suite.leave_out_moved(violations=touched_violations)
+    for violation in violations:
+        logger.error(violation.render())
+    notice = project.unchosen_rules_notice(found_violations=bool(violations))
+    if notice:
+        logger.warning(notice)
+    moved_count = len(touched_violations) - len(violations)
+    if moved_count:
+        logger.info(CheckNotice.MOVED_VIOLATIONS_LEFT_OUT, moved_count)
+    return bool(violations)
 
 
 @code_rules_app.command(name=CodeRulesCommand.FIX)

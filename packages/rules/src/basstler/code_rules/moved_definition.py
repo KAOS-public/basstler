@@ -5,107 +5,39 @@ Which functions and classes a change moves without altering them.
 from __future__ import annotations
 
 import ast
-from collections.abc import Iterator
+from collections import Counter, defaultdict
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
-from enum import StrEnum
+from functools import cached_property
 from pathlib import Path
 from typing import Self
 
+from basstler.code_rules.prose_length import ToolDirective
 from basstler.code_rules.pytest_path import PytestPathPattern
+from basstler.code_rules.ruleset import ProjectFiles
 from basstler.code_rules.source_project import SourceProject
-from basstler.python_source_file import PythonSourceFile
+from basstler.python_source_file import PythonSourceText
 from basstler.text_file import UTF_8
 
-# %% the text of a source file
-
-
-class DefinitionKeyword(StrEnum):
-    """
-    What the line starts with that opens a function or class.
-    """
-
-    CLASS = "class "
-    """
-    A class.
-    """
-
-    FUNCTION = "def "
-    """
-    A function.
-    """
-
-    ASYNCHRONOUS_FUNCTION = "async def "
-    """
-    A coroutine function.
-    """
+# %% one definition
 
 
 @dataclass(frozen=True, kw_only=True)
-class SourceLines:
+class DefinitionCode:
     """
-    The text of a source file, line by line.
+    The code of a function or class, which is the same wherever it stands.
     """
 
     lines: tuple[str, ...]
     """
-    The lines, top to bottom, without their line breaks.
+    Its source, line by line, decorators included.
     """
 
-    @classmethod
-    def from_text(cls, *, text: str) -> Self:
-        """
-        :param text: The text of a source file.
-        :return: Its lines, counted as Python counts them.
-        """
-        return cls(lines=tuple(text.split("\n")))
-
-    @classmethod
-    def from_file(cls, *, path: Path) -> Self:
-        """
-        :param path: A source file.
-        :return: Its lines, bytes that are no UTF-8 kept as surrogates, as git's output
-            is read.
-        """
-        with path.open(encoding=UTF_8, errors="surrogateescape") as file:
-            return cls.from_text(text=file.read())
-
-    @staticmethod
-    def indentation(*, line: str) -> int:
-        """
-        :param line: A line.
-        :return: How many characters it is indented by.
-        """
-        return len(line) - len(line.lstrip())
-
-    def enclosing_line(self, *, index: int) -> str | None:
-        """
-        :param index: The index of a line.
-        :return: The nearest line above it that is indented less; none at top level.
-        """
-        indentation = self.indentation(line=self.lines[index])
-        return next(
-            (
-                line
-                for line in reversed(self.lines[:index])
-                if line.strip() and self.indentation(line=line) < indentation
-            ),
-            None,
-        )
-
-    def find_passages(self, *, passage: tuple[str, ...]) -> Iterator[int]:
-        """
-        :param passage: Consecutive lines.
-        :return: The index of each line they start at.
-        """
-        for index, line in enumerate(self.lines):
-            if (
-                line == passage[0]
-                and self.lines[index : index + len(passage)] == passage
-            ):
-                yield index
-
-
-# %% one definition
+    enclosing_headers: tuple[tuple[str, ...], ...]
+    """
+    The lines in front of the body of each function and class around it, outermost
+    first.
+    """
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -114,73 +46,24 @@ class PlacedDefinition:
     A function or class, as a source file holds it.
     """
 
-    source: SourceLines
+    code: DefinitionCode
     """
-    The text of the file.
-    """
-
-    lines: range
-    """
-    Its lines in the file, counting from one, decorators included.
+    Its code.
     """
 
-    @classmethod
-    def from_source_file(cls, *, path: Path) -> Iterator[Self]:
-        """
-        :param path: A Python source file.
-        :return: Every function and class in it, nested ones too.
-        """
-        source = SourceLines.from_file(path=path)
-        for node in ast.walk(PythonSourceFile(path=path).syntax_tree()):
-            if not isinstance(
-                node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef
-            ):
-                continue
-            first_line = min(
-                [node.lineno, *(decorator.lineno for decorator in node.decorator_list)]
-            )
-            yield cls(source=source, lines=range(first_line, node.end_lineno + 1))
+    line_numbers: range
+    """
+    The numbers of its lines in the file, counting from one.
+    """
 
-    @property
-    def text(self) -> tuple[str, ...]:
+    def holds(self, *, line_numbers: range) -> bool:
         """
-        Its source, line by line, as indented in the file.
+        :param line_numbers: The numbers of consecutive lines in the file.
+        :return: Whether all of them are among its own.
         """
-        return self.source.lines[self.lines.start - 1 : self.lines.stop - 1]
-
-    def count_in(self, *, source: SourceLines) -> int:
-        """
-        :param source: The text of another version or file.
-        :return: How often it certainly holds this very definition, in an enclosing
-            class or function of the same header.
-        """
-        return sum(
-            self.is_whole_at(source=source, index=index)
-            for index in source.find_passages(passage=self.text)
-        )
-
-    def is_whole_at(self, *, source: SourceLines, index: int) -> bool:
-        """
-        :param source: A text holding the definition's lines.
-        :param index: The index of the first of them.
-        :return: Whether the definition there has no line before or after them and is
-            enclosed as here; not where the text leaves it in doubt.
-        """
-        indentation = source.indentation(line=self.text[0])
-        before = source.lines[index - 1] if index else ""
-        if before.strip() and source.indentation(line=before) >= indentation:
-            return False
-        after = next(
-            (line for line in source.lines[index + len(self.text) :] if line.strip()),
-            "",
-        )
-        if source.indentation(line=after) > indentation:
-            return False
-        enclosing_line = source.enclosing_line(index=index)
-        if enclosing_line != self.source.enclosing_line(index=self.lines.start - 1):
-            return False
-        return enclosing_line is None or enclosing_line.lstrip().startswith(
-            tuple(DefinitionKeyword)
+        return (
+            line_numbers.start in self.line_numbers
+            and line_numbers.stop - 1 in self.line_numbers
         )
 
 
@@ -198,69 +81,225 @@ class CodeArea:
     The project it belongs to.
     """
 
+    is_excluded: bool
+    """
+    Whether the project leaves it unchecked.
+    """
+
     is_test_code: bool
     """
     Whether it is part of a test suite.
     """
 
+    suppressions: frozenset[str]
+    """
+    The comments on a line of their own that may keep lint rules off the whole file.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class SourceVersion(PythonSourceText):
+    """
+    A source file as it is before or after a change.
+    """
+
+    path: Path
+    """
+    Where the file is in this version, which may be gone by now.
+    """
+
     @classmethod
-    def from_source_file(cls, *, path: Path) -> Self:
+    def from_file(cls, *, path: Path) -> Self:
         """
-        :param path: A source file, which may be gone.
-        :return: The area it is in.
+        :param path: A source file.
+        :return: The version of it that is there now.
         """
-        return cls(
-            project=SourceProject.from_source_file(path=path),
-            is_test_code=PytestPathPattern.is_test_module(path=path),
+        with path.open(encoding=UTF_8, errors="surrogateescape") as file:
+            return cls(path=path, text=file.read())
+
+    @cached_property
+    def lines(self) -> tuple[str, ...]:
+        """
+        The lines, top to bottom, counted as Python counts them.
+        """
+        return tuple(self.text.split("\n"))
+
+    @cached_property
+    def indices_by_line(self) -> Mapping[str, Sequence[int]]:
+        """
+        Where in :attr:`lines` each line stands.
+        """
+        indices = defaultdict(list)
+        for index, line in enumerate(self.lines):
+            indices[line].append(index)
+        return dict(indices)
+
+    @cached_property
+    def area(self) -> CodeArea:
+        """
+        The area the file is in.
+        """
+        return CodeArea(
+            project=SourceProject.from_source_file(path=self.path),
+            is_excluded=not ProjectFiles.group_by_project(paths=(self.path,)),
+            is_test_code=PytestPathPattern.is_test_module(path=self.path),
+            suppressions=frozenset(
+                line.strip()
+                for line in self.lines
+                if line.lstrip().startswith("#")
+                and ToolDirective.LINT_SUPPRESSION in line.lower()
+            ),
+        )
+
+    @cached_property
+    def definitions(self) -> tuple[PlacedDefinition, ...]:
+        """
+        Every function and class that only functions and classes enclose; none where the
+        source is not valid Python.
+        """
+        if not self.parses:
+            return ()
+        return tuple(
+            self.find_definitions(
+                statements=self.syntax_tree.body, enclosing_headers=()
+            )
+        )
+
+    @cached_property
+    def definition_counts(self) -> Counter[DefinitionCode]:
+        """
+        How often :attr:`definitions` holds the same code.
+        """
+        return Counter(definition.code for definition in self.definitions)
+
+    def find_definitions(
+        self,
+        *,
+        statements: Sequence[ast.stmt],
+        enclosing_headers: tuple[tuple[str, ...], ...],
+    ) -> Iterator[PlacedDefinition]:
+        """
+        :param statements: The body of the module or of a function or class in it.
+        :param enclosing_headers: The headers of that function or class and of those
+            around it.
+        :return: The functions and classes among the statements and within those.
+        """
+        for statement in statements:
+            if not isinstance(
+                statement, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef
+            ):
+                continue
+            first_line = self.first_line_of(statement=statement)
+            line_numbers = range(first_line, statement.end_lineno + 1)
+            yield PlacedDefinition(
+                code=DefinitionCode(
+                    lines=self.lines_at(line_numbers=line_numbers),
+                    enclosing_headers=enclosing_headers,
+                ),
+                line_numbers=line_numbers,
+            )
+            header = range(first_line, self.first_line_of(statement=statement.body[0]))
+            yield from self.find_definitions(
+                statements=statement.body,
+                enclosing_headers=(
+                    *enclosing_headers,
+                    self.lines_at(line_numbers=header),
+                ),
+            )
+
+    @staticmethod
+    def first_line_of(*, statement: ast.stmt) -> int:
+        """
+        :param statement: A statement.
+        :return: The number of its first line, which may be a decorator's.
+        """
+        if not isinstance(
+            statement, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef
+        ):
+            return statement.lineno
+        return min(part.lineno for part in (statement, *statement.decorator_list))
+
+    def lines_at(self, *, line_numbers: range) -> tuple[str, ...]:
+        """
+        :param line_numbers: The numbers of consecutive lines, counting from one.
+        :return: The lines.
+        """
+        return self.lines[line_numbers.start - 1 : line_numbers.stop - 1]
+
+    def may_hold(self, *, code: DefinitionCode) -> bool:
+        """
+        :param code: The code of a definition.
+        :return: Whether each of its lines stands somewhere in the source.
+        """
+        return all(line in self.indices_by_line for line in code.lines)
+
+    def count_passages(self, *, code: DefinitionCode) -> int:
+        """
+        :param code: The code of a definition.
+        :return: How often its lines stand in the source, be it as code or not.
+        """
+        return sum(
+            self.lines[index : index + len(code.lines)] == code.lines
+            for index in self.indices_by_line.get(code.lines[0], ())
         )
 
 
 @dataclass(frozen=True, kw_only=True)
-class MovedDefinitions:
+class ComparedSource:
     """
-    Tells the definitions a change only moves from those it writes.
-    """
-
-    earlier_sources: dict[Path, SourceLines]
-    """
-    The Python source files the change touches as they were before, by their paths then.
+    A source file a change touches, compared with all that the change touches.
     """
 
-    sources: dict[Path, SourceLines]
+    source: SourceVersion
     """
-    The Python source files the change touches as they are now.
+    The file as it is now.
     """
 
-    def lines_around(self, *, path: Path, lines: range) -> frozenset[int]:
+    earlier_versions: tuple[SourceVersion, ...]
+    """
+    Every Python source file the change touches, as it was before.
+    """
+
+    versions: tuple[SourceVersion, ...]
+    """
+    Every Python source file the change touches, as it is now.
+    """
+
+    @cached_property
+    def moved_definitions(self) -> tuple[PlacedDefinition, ...]:
         """
-        :param path: A Python source file the change touches.
-        :param lines: Consecutive lines in it.
-        :return: The lines of every moved definition that holds all of them.
+        The functions and classes of :attr:`source` that the change only moves.
         """
-        return frozenset(
-            line
-            for definition in PlacedDefinition.from_source_file(path=path)
-            if lines.start in definition.lines
-            and lines.stop - 1 in definition.lines
-            and self.is_moved(definition=definition, path=path)
-            for line in definition.lines
+        return tuple(
+            definition
+            for definition in self.source.definitions
+            if self.is_moved(code=definition.code)
         )
 
-    def is_moved(self, *, definition: PlacedDefinition, path: Path) -> bool:
+    def is_moved(self, *, code: DefinitionCode) -> bool:
         """
-        :param definition: A definition in a file the change touches.
-        :param path: The file.
+        :param code: The code of a definition of :attr:`source`.
         :return: Whether the same area held it before the change, at least as often as
             the changed files hold its lines now; not for a copy.
         """
-        area = CodeArea.from_source_file(path=path)
         earlier_count = sum(
-            definition.count_in(source=source)
-            for earlier_path, source in self.earlier_sources.items()
-            if CodeArea.from_source_file(path=earlier_path) == area
+            earlier.definition_counts[code]
+            for earlier in self.earlier_versions
+            if earlier.may_hold(code=code) and earlier.area == self.source.area
         )
-        count = sum(
-            len(list(source.find_passages(passage=definition.text)))
-            for source in self.sources.values()
-        )
+        if not earlier_count:
+            return False
+        count = sum(version.count_passages(code=code) for version in self.versions)
         return count <= earlier_count
+
+    def find_moved_lines_around(self, *, line_numbers: range) -> frozenset[int]:
+        """
+        :param line_numbers: The numbers of consecutive lines of :attr:`source`.
+        :return: The numbers of the lines of every moved definition holding all of them.
+        """
+        return frozenset(
+            line_number
+            for definition in self.moved_definitions
+            if definition.holds(line_numbers=line_numbers)
+            for line_number in definition.line_numbers
+        )

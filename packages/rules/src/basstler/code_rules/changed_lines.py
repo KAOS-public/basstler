@@ -14,7 +14,7 @@ from typing import override
 
 from basstler.class_property import classproperty
 from basstler.code_rules.checker import CheckedFile, CodeChange
-from basstler.code_rules.moved_definition import MovedDefinitions, SourceLines
+from basstler.code_rules.moved_definition import ComparedSource, SourceVersion
 from basstler.git_configuration import GitCommandSetting
 from basstler.git_option import GitOption
 from basstler.git.commands import GitCommandRunner
@@ -88,14 +88,33 @@ class ChangedLines(CodeChange):
 
     @override
     def find_moved_lines(self, *, path: Path, lines: range) -> frozenset[int]:
-        if not path.match(CheckedFile.PYTHON_SOURCE):
+        compared_source = self.compared_sources.get(path.resolve())
+        if compared_source is None:
             return frozenset()
-        return self.moved_definitions.lines_around(path=path, lines=lines)
+        return compared_source.find_moved_lines_around(line_numbers=lines)
 
     @cached_property
-    def moved_definitions(self) -> MovedDefinitions:
+    def compared_sources(self) -> dict[Path, ComparedSource]:
         """
-        The Python source files the change touches, before and after it.
+        Each Python source file the change touches, by its path after the change.
+        """
+        earlier_versions = self.earlier_versions
+        versions = tuple(
+            SourceVersion.from_file(path=path)
+            for path in self.files
+            if path.match(CheckedFile.PYTHON_SOURCE)
+        )
+        return {
+            version.path: ComparedSource(
+                source=version, earlier_versions=earlier_versions, versions=versions
+            )
+            for version in versions
+        }
+
+    @property
+    def earlier_versions(self) -> tuple[SourceVersion, ...]:
+        """
+        The Python source files the change touches, as they were before it.
         """
         earlier_files = {
             f"{self.earlier_revision}:./{earlier_file}": Path(
@@ -105,16 +124,9 @@ class ChangedLines(CodeChange):
             if Path(earlier_file).match(CheckedFile.PYTHON_SOURCE)
         }
         earlier_texts = self.git.existing_object_texts(names=tuple(earlier_files))
-        return MovedDefinitions(
-            earlier_sources={
-                earlier_files[name]: SourceLines.from_text(text=text)
-                for name, text in earlier_texts.items()
-            },
-            sources={
-                path: SourceLines.from_file(path=path)
-                for path in self.files
-                if path.match(CheckedFile.PYTHON_SOURCE)
-            },
+        return tuple(
+            SourceVersion(path=earlier_files[name], text=text)
+            for name, text in earlier_texts.items()
         )
 
     @property

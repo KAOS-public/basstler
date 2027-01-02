@@ -85,15 +85,21 @@ class CodeRuleViolation:
             self.first_line <= line <= self.last_line for line in lines
         )
 
+    def is_touched_by(self, *, change: CodeChange) -> bool:
+        """
+        :param change: A change to the file, among others.
+        :return: Whether the change touches the offending code or what causes it.
+        """
+        return self.touches(lines=change.find_changed_lines(path=self.path))
+
     def is_caused_by(self, *, change: CodeChange) -> bool:
         """
         :param change: A change to the file, among others.
         :return: Whether the change touches the offending code or what causes it, other
             than by moving the function or class that holds the offending code.
         """
-        changed_lines = change.find_changed_lines(path=self.path)
-        return self.touches(lines=changed_lines) and self.touches(
-            lines=changed_lines
+        return self.is_touched_by(change=change) and self.touches(
+            lines=change.find_changed_lines(path=self.path)
             - change.find_moved_lines(
                 path=self.path, lines=range(self.first_line, self.last_line + 1)
             )
@@ -224,6 +230,14 @@ class CheckerSuite:
         :param paths: The files to check, each by the checkers reading its kind.
         :return: Their violations, file by file, top to bottom.
         """
+        return self.leave_out_moved(violations=self.touched_violations(paths=paths))
+
+    def touched_violations(self, *, paths: Sequence[Path]) -> list[CodeRuleViolation]:
+        """
+        :param paths: The files to check, each by the checkers reading its kind.
+        :return: Their violations, file by file, top to bottom, those in code that the
+            change only moves included.
+        """
         violations: list[CodeRuleViolation] = []
         for path in paths:
             found = [
@@ -231,7 +245,21 @@ class CheckerSuite:
                 for checker in self.checkers_reading(path=path)
                 for violation in checker.violations(path=path)
                 if self.changed_lines is None
-                or violation.is_caused_by(change=self.changed_lines)
+                or violation.is_touched_by(change=self.changed_lines)
             ]
             violations.extend(sorted(found, key=lambda violation: violation.first_line))
         return violations
+
+    def leave_out_moved(
+        self, *, violations: Sequence[CodeRuleViolation]
+    ) -> list[CodeRuleViolation]:
+        """
+        :param violations: What :meth:`touched_violations` found.
+        :return: Those that the change does not merely move along.
+        """
+        return [
+            violation
+            for violation in violations
+            if self.changed_lines is None
+            or violation.is_caused_by(change=self.changed_lines)
+        ]

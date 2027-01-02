@@ -12,7 +12,7 @@ from basstler_testing.constants.paths import DatasetLocation
 
 class DefinitionSnippet(PathEnumeration):
     """
-    Python sources holding one function or class each, some with an import.
+    Python sources holding at most one function or class each, some with an import.
     """
 
     DIRECTORY = DatasetLocation.DIRECTORY / "moved-definitions"
@@ -53,6 +53,27 @@ class DefinitionSnippet(PathEnumeration):
     RUN_TIME_IMPORT = DIRECTORY / "run-time-import.py"
     """
     The same class imported as usual, and a function using it when it runs.
+    """
+
+    FUNCTION_BELOW_COMMENT = DIRECTORY / "function-below-comment.py"
+    """
+    A function that a comment and a blank line part from its decorator, and a comment
+    that is not indented from its last line.
+    """
+
+    FUNCTION_IN_A_STRING = DIRECTORY / "function-in-a-string.py"
+    """
+    A string literal holding :attr:`SHORT_FUNCTION`.
+    """
+
+    COROUTINE_FUNCTION = DIRECTORY / "coroutine-function.py"
+    """
+    A function defined with ``async def``.
+    """
+
+    DOCUMENTED_MODULE_START = DIRECTORY / "documented-module-start.py"
+    """
+    What a module holds in front of its functions, and no function.
     """
 
     @property
