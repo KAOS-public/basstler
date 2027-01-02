@@ -532,7 +532,9 @@ def test_no_recorded_identity_is_taken_where_github_cannot_say_who_is_working(
     """
     The session may be a colleague's, whose commits would then carry the owner's name.
     """
+    # a set up machine, as the refused network installs nothing
     git_identity_repository.install_package()
+    git_identity_repository.install_package_environment()
     git_identity_repository.publish_notes_branch(
         files={
             ProjectLocation.PERSONAL_NOTES_DOCUMENT: "personal notes\n",
@@ -559,7 +561,9 @@ def test_a_clone_s_own_identity_is_reported_where_github_cannot_say_who_is_worki
     """
     There is nothing to take, so there is nothing to ask about.
     """
+    # a set up machine, as the refused network installs nothing
     git_identity_repository.install_package()
+    git_identity_repository.install_package_environment()
     publish_notes_branch(
         git_identity_repository, RECORDED_IDENTITY.to_git_config_file()
     )
@@ -600,7 +604,9 @@ def test_what_the_owner_s_record_lacks_is_said_where_github_is_silent(
     """
     A clone with an identity of its own takes none, and can still record the owner's.
     """
+    # a set up machine, as the refused network installs nothing
     git_identity_repository.install_package()
+    git_identity_repository.install_package_environment()
     publish_notes_branch(git_identity_repository, owner_identity_file)
 
     result = run_session_start_without_an_answer_from_github(git_identity_repository)
