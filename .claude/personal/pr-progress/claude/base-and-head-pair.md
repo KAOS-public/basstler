@@ -5,9 +5,9 @@ Issue #749: one generic `BaseAndHead[Side]`, held as a field, for every pair of 
 ### Done
 
 - `basstler.git.base_and_head.BaseAndHead`, and every pair of the issue's table converted.
-- Touched functions brought in line with the code rules; `code-rules check` and pre-commit pass.
-- Every suite passes on neem-4 (hub at a414a7e01, the others at befb32840); pull request opened.
+- It inherits krrood's `SubClassSafeGeneric` and is not frozen; one `noqa: UP046` (Tom, 2027-01-02), until cram2/cognitive_robot_abstract_machine#1321 is fixed.
+- Every suite passes on neem-4 at f22c9fa5c, whose tree 874f8d2cd holds after the mechanical split of pull request 806.
 
 ### Next
 
-- Every check of pull request 806 passes at a414a7e01; it waits for review.
+- Watch the checks of 874f8d2cd; then it waits for review of that commit.
