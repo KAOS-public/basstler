@@ -91,9 +91,19 @@ class RepositoryListing(StrEnum):
     Its open issues.
     """
 
+    PULL_REQUESTS = "pull requests"
+    """
+    Its pull requests.
+    """
+
     REVIEW_THREADS = "review threads"
     """
     The review threads of its open pull requests.
+    """
+
+    UPSTREAM_PULL_REQUESTS = "upstream pull requests"
+    """
+    The pull requests its own wait on in the repositories upstream of it.
     """
 
 

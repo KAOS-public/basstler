@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from typing import Annotated
 
+from basstler.github.pull_request_source import RepositoryListing
 from basstler.github.repository import Repository
 from basstler.github.repository_visibility import RepositoryVisibility
 from basstler.github.wire_form import RepositoryFullName
@@ -59,6 +60,23 @@ class UnreadWork(ValidatedJSONModel):
     """
     Why it was not read.
     """
+
+    listing: RepositoryListing | None = None
+    """
+    What of the repository was not read whole, ``None`` when it is all of it or one
+    plan, or when an older release made the ranking, which does not say.
+    """
+
+    @property
+    def may_hide_issues(self) -> bool:
+        """
+        Whether an open issue of the repository may be missing from the ranking.
+        """
+        return self.plan_id is None and self.listing in (
+            None,
+            RepositoryListing.ISSUES,
+            RepositoryListing.PULL_REQUESTS,
+        )
 
     @property
     def notice(self) -> str:

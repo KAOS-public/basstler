@@ -9,6 +9,7 @@ from pathlib import Path
 from basstler.locations import (
     INSTALLED_PACKAGE,
     PackageFile,
+    PathEnumeration,
     ProjectFile,
     ProjectLocation,
 )
@@ -61,4 +62,15 @@ class RecommenderProjectLocation(ProjectFile):
     The priority policy, kept beside the hub file on a registry's notes.
 
     Mirrors ``PRIORITY_POLICY_PATH`` in ``resolve-personal-notes-config.sh``.
+    """
+
+
+class RecommenderUserLocation(PathEnumeration):
+    """
+    What the recommender keeps for one person on their computer.
+    """
+
+    ANSWER_LOG = Path("answers.json")
+    """
+    The log of the person's answers, in the folder that holds them.
     """

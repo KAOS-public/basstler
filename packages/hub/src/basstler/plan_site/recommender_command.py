@@ -14,7 +14,7 @@ from typing import Annotated
 
 import yaml
 from cyclopts import App, Parameter
-from cyclopts.types import ExistingFile
+from cyclopts.types import ExistingDirectory, ExistingFile
 
 from basstler.exit_codes import ExitCode
 from basstler.github.repository import GitHubAddress, Repository
@@ -36,7 +36,10 @@ from basstler.plan_site.locations import SiteProjectLocation
 from basstler.plan_site.published_ranking import PublishedRanking
 from basstler.plan_site.recommendations import Recommendations
 from basstler.recommender.day_list import DayList
-from basstler.recommender.locations import RecommenderProjectLocation
+from basstler.recommender.locations import (
+    RecommenderProjectLocation,
+    RecommenderUserLocation,
+)
 from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.recommender.work_answer import AnswerLog
 from basstler.standard_streams import StandardStreamHandler
@@ -198,9 +201,9 @@ class DayListOptions:
     A ``recommendations.json`` a site build wrote, read in place of the published one.
     """
 
-    answers: ExistingFile | None = None
+    answers_folder: ExistingDirectory | None = None
     """
-    A log of answers about the work, whose put-off tasks the day leaves out.
+    The folder of a log of answers, whose put-off tasks the day leaves out.
     """
 
     is_json: Annotated[bool, Parameter(name="--json", negative="")] = False
@@ -208,17 +211,28 @@ class DayListOptions:
     Whether the day is printed as JSON, for other programs.
     """
 
+    @property
+    def answer_log(self) -> AnswerLog | None:
+        """
+        The log in :attr:`answers_folder`, ``None`` when there is none.
+        """
+        if self.answers_folder is None:
+            return None
+        path = self.answers_folder / RecommenderUserLocation.ANSWER_LOG
+        return AnswerLog.from_file(path=path) if path.exists() else None
+
     def day_list_of(self, *, ranking: Recommendations) -> DayList:
         """
         :param ranking: A ranking.
-        :return: Its diverse day, filled as :attr:`answers` asks.
-        :raises AnswerLogUnreadable: If that file holds no log this release reads.
+        :return: Its diverse day, filled as :attr:`answer_log` asks.
+        :raises AnswerLogUnreadable: If its file holds no log this release reads.
         """
-        if self.answers is None:
+        answer_log = self.answer_log
+        if answer_log is None:
             return ranking.day_list_of(day=ranking.diverse_day)
         return AnsweredDay(
             recommendations=ranking,
-            answer_log=AnswerLog.from_file(path=self.answers),
+            answer_log=answer_log,
             read_at=datetime.now(UTC),
         ).day_list
 
@@ -291,7 +305,7 @@ def print_next_tasks(
     :raises RankingUnreadable: If the registry's site gives no ranking this release
         reads.
     :raises RankingFileUnreadable: If the file named holds no such ranking.
-    :raises AnswerLogUnreadable: If the file of answers named holds no such log.
+    :raises AnswerLogUnreadable: If the log of answers is none this release reads.
     """
     chosen = options or DayListOptions()
     ranking = (

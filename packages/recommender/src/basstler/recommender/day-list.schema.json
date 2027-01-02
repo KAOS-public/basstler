@@ -259,6 +259,17 @@
       "title": "RankingOrigin",
       "type": "object"
     },
+    "RepositoryListing": {
+      "description": "What is listed of a whole repository, whose refusal leaves work unseen.",
+      "enum": [
+        "issues",
+        "pull requests",
+        "review threads",
+        "upstream pull requests"
+      ],
+      "title": "RepositoryListing",
+      "type": "string"
+    },
     "RepositoryVisibility": {
       "description": "Who can read a repository, as far as this run could tell.",
       "enum": [
@@ -316,12 +327,24 @@
         "reason": {
           "title": "Reason",
           "type": "string"
+        },
+        "listing": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RepositoryListing"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [
         "repository",
         "plan_id",
-        "reason"
+        "reason",
+        "listing"
       ],
       "title": "UnreadWork",
       "type": "object"

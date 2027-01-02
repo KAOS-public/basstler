@@ -6,13 +6,16 @@ what its owner put off, and what a terminal prints of it.
 from __future__ import annotations
 
 import json
+from dataclasses import replace
+
+import pytest
 
 from basstler.recommender.answered_day_list import (
     AnsweredDayList,
     PutOffTask,
     UnfilledDay,
 )
-from basstler.recommender.day_list import DayList
+from basstler.recommender.day_list import DayList, EmptyQueue
 from basstler.recommender.locations import RecommenderPackageLocation
 from basstler.recommender.work_answer import AnswerLog
 from basstler.text_file import TextFile
@@ -86,3 +89,33 @@ def test_a_terminal_is_told_what_is_put_off_and_why_its_place_is_empty():
         "A lost part (acme/parts)"
     )
     assert unfilled == UnfilledDay.RULES_NOT_PUBLISHED
+
+
+@pytest.mark.parametrize(
+    ("holds_next_tasks", "expected"),
+    [(False, EmptyQueue.EVERYTHING_PUT_OFF), (True, EmptyQueue.NO_SLOT_FILLED)],
+)
+def test_a_day_whose_every_task_is_put_off_does_not_say_nothing_needs_its_owner(
+    holds_next_tasks: bool, expected: EmptyQueue
+):
+    """
+    Nor does it blame its owner for tasks the day has no slot for.
+    """
+    until_a_day, *_ = AnswerLog.from_file(
+        path=DatasetLocation.ANSWER_LOG_VERSION_1.value
+    ).answers
+    day_list = first_release_day()
+    emptied = replace(
+        day_list, tasks=(), next_tasks=day_list.tasks if holds_next_tasks else ()
+    )
+
+    answered = AnsweredDayList.from_day_list(
+        day_list=emptied,
+        put_off=(
+            PutOffTask(title="Cache", repository="acme/widgets", answer=until_a_day),
+        ),
+        unfilled_because=None,
+    )
+
+    said = [line for line in answered.text.split("\n") if line in list(EmptyQueue)]
+    assert said == [expected]
