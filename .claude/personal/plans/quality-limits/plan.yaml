@@ -24,7 +24,7 @@ tracks:
 - id: github
   name: GitHub code for other projects
   wave: shared
-landed_item_count: 3
+landed_item_count: 4
 items:
 - id: function-and-module-length
   title: A changed function and a changed module stay under a length
@@ -39,18 +39,6 @@ items:
     per module, and a longer one may not grow. A checker of our own. A function counts its body without its docstring. On main 1073 of 5061
     functions have more than 10 such lines, 353 more than 20, 126 more than 30; 74 of 541 modules have
     more than 500 lines, 25 more than 800.'
-- id: security-rules
-  title: Ruff's security rules hold for what a change touches
-  track: security
-  difficulty: routine
-  kind: feature
-  depends_on: []
-  status: in progress
-  branch: claude/security-rules
-  pull_request_number: 795
-  notes: 'Ruff S rules beyond S101. On main 55 findings: 29 S603, 21 S105, 2 S607, 1 S107, 1 S310, 1
-    S506. First sort them: a rule that only finds names such as token in an enum is left out with its
-    reason, a real finding is repaired.'
 - id: repository-layout
   title: The layout of the repository is checked against one description of it
   track: security
@@ -72,13 +60,16 @@ items:
     The finding names the place, never the value. Compare existing scanners with a small check of our
     own first; a scanner is a new dependency and needs the user''s word.'
 - id: script-and-workflow-linters
-  title: shellcheck and actionlint run on scripts and workflows
+  title: shellcheck runs on the scripts a change touches
   track: tooling
   difficulty: routine
   kind: feature
   depends_on: []
-  status: not started
-  notes: 'Development dependencies only. Count the findings on main first; hold what a change touches.'
+  status: in progress
+  notes: 'Counted on main (d36e6aa85, 2 January): shellcheck 86 findings in 20 of 60 scripts, 2 s, none a
+    real fault; its package is a locked wheel. Errors and warnings in changed lines only, without SC2034
+    and SC1091. actionlint is left out: 0 findings in 18 workflows, and installing its package runs code
+    that the lock file does not cover.'
 - id: type-check
   title: basstler passes a type checker on its oldest Python
   track: tooling
