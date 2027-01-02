@@ -89,9 +89,9 @@ from basstler.plan_site.recommendations import (
     RankingPanelAttribute,
     Recommendations,
 )
+from basstler.plan_site.published_ranking import PublishedRanking
 from basstler.plan_site.recommender_command import (
     DayListOptions,
-    PublishedRanking,
     RecommenderExitCode,
     print_next_tasks,
     recommender_app,
@@ -503,6 +503,23 @@ def test_a_file_an_older_release_wrote_is_refused_with_its_date(
     assert refused.value.built_at == recommendations.built_at
 
 
+def test_a_file_a_newer_release_wrote_is_not_called_older(
+    recommendations: Recommendations, tmp_path: Path
+):
+    """
+    It says what was read for it, which no older release's ranking does.
+    """
+    path = tmp_path / SiteFile.RECOMMENDATIONS.name
+    ranking = recommendations.to_json() | {"tasks": "written in another way"}
+    TextFile(path=path).write(text=json.dumps(ranking))
+
+    with pytest.raises(RankingFileUnreadable) as refused:
+        Recommendations.from_file(path=path)
+
+    assert refused.value.built_at is None
+    assert "update basstler" in refused.value.suggest_correction()
+
+
 def test_a_registry_naming_no_site_is_told_of_the_local_one(tmp_path: Path):
     """
     A private repository's ranking is only on a site served on the owner's computer.
@@ -563,6 +580,7 @@ def test_an_answer_that_is_no_usable_ranking_is_refused(
     with pytest.raises(RankingUnreadable) as refused:
         PublishedRanking(registry=NOTES_REPOSITORY).read(remote_root=str(remotes))
 
+    assert type(refused.value) is RankingUnreadable
     assert served_site_url in refused.value.error_message()
 
 
