@@ -62,6 +62,35 @@ class RuffCheckFailed(DataclassException, RuntimeError):
 
 
 @dataclass(kw_only=True)
+class ChangedFilesNotMatched(DataclassException, RuntimeError):
+    """
+    Raised when the changed files git lists are not those it shows the lines of.
+    """
+
+    expected_count: int
+    """
+    How many files the list says git shows.
+    """
+
+    shown_count: int
+    """
+    How many files git showed.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"git listed changes it shows as {self.expected_count} files, but showed "
+            f"the lines of {self.shown_count}"
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "Run the check again once nothing else writes to the repository. If it "
+            "fails again, `git diff` shows some change in a form basstler does not read."
+        )
+
+
+@dataclass(kw_only=True)
 class UnknownDisabledRules(DataclassException, ValueError):
     """
     Raised when a project disables rules that no checker enforces or that do not exist.

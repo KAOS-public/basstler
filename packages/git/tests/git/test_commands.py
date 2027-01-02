@@ -255,6 +255,47 @@ def test_a_file_whose_name_holds_a_line_break_is_read(tmp_path: Path) -> None:
     }
 
 
+@pytest.mark.skipif(
+    sys.platform != "linux", reason="Only Linux keeps any byte in a file name"
+)
+def test_a_file_whose_name_is_not_utf_8_is_read(tmp_path: Path) -> None:
+    """
+    Its name is given as Python reads it from the directory.
+    """
+    git, commit = committed_repository(tmp_path, {"notes\udcff.txt": "notes"})
+    name = f"{commit}:notes\udcff.txt"
+
+    assert git.existing_object_texts(names=(name,)) == {name: "notes"}
+
+
+def test_bytes_git_prints_are_kept_as_they_are(tmp_path: Path) -> None:
+    """
+    A line's end and a byte that is not UTF-8 among them, which text would change.
+    """
+    git, _ = committed_repository(tmp_path, {"notes.txt": "notes"})
+    content = b"  carriage\r\nreturn\r\xff\n"
+    (tmp_path / "bytes.bin").write_bytes(content)
+    git.run(GitSubcommand.CONFIGURATION, "core.autocrlf", "false")
+    git.run(GitSubcommand.ADD, "bytes.bin")
+
+    assert git.run_for_bytes(GitSubcommand.SHOW, ":bytes.bin") == content
+
+
+def test_a_failed_command_read_as_bytes_is_an_error(tmp_path: Path) -> None:
+    """
+    It says what git said.
+    """
+    git, _ = committed_repository(tmp_path, {"notes.txt": "notes"})
+
+    with pytest.raises(GitCommandFailed) as raised:
+        git.run_for_bytes(GitSubcommand.SHOW, ":absent.txt")
+
+    assert (
+        raised.value.detail
+        == git.attempt(GitSubcommand.SHOW, ":absent.txt").error_output
+    )
+
+
 def test_a_runner_that_read_objects_reads_them_in_another_process_too(
     tmp_path: Path,
 ) -> None:

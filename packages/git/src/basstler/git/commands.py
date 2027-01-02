@@ -522,7 +522,7 @@ class ObjectStream:
             that name.
         :raises GitCommandFailed: If git has ended or answers the name ambiguously.
         """
-        self.process.stdin.write(f"{name}\n".encode(UTF_8))
+        self.process.stdin.write(f"{name}\n".encode(UTF_8, errors="surrogateescape"))
         self.process.stdin.flush()
         header_line = self.process.stdout.readline()
         header = header_line.split()
@@ -532,7 +532,7 @@ class ObjectStream:
             detail = header_line or self.process.stderr.read()
             raise GitCommandFailed(
                 status=self.process.poll() or 0,
-                detail=detail.decode(UTF_8).strip(),
+                detail=detail.decode(UTF_8, errors="surrogateescape").strip(),
                 arguments=self.arguments,
             )
         return self.process.stdout.read(int(header[ObjectHeaderField.SIZE]) + 1)[:-1]
@@ -754,6 +754,31 @@ class GitCommandRunner:
         return (
             self.attempt(*arguments, environment=environment).raise_if_failed().output
         )
+
+    def run_for_bytes(self, *arguments: str) -> bytes:
+        """
+        :meth:`run`, for a command whose output is not text throughout.
+
+        :param arguments: The git subcommand and its arguments.
+        :return: Git's stdout as it wrote it.
+        :raises GitCommandFailed: If git exits non-zero.
+        """
+        with (
+            CommandOutputFile.opened() as error_output,
+            self._start(
+                *arguments, environment={}, error_output=error_output.file
+            ) as process,
+        ):
+            output = process.stdout.buffer.read()
+            exit_status = process.wait()
+            GitCommandResult.of_exited_process(
+                arguments=arguments,
+                exit_status=exit_status,
+                output="",
+                error_output=error_output.text(),
+                strip_output=False,
+            ).raise_if_failed()
+        return output
 
     def repository_state_path(self, *, location: RepositoryStateFile) -> Path:
         """
