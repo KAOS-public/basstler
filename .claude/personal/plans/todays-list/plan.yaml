@@ -20,23 +20,8 @@ tracks:
 - id: rules
   name: Rules of the day and the week
   wave: week
+landed_item_count: 1
 items:
-- id: offer-once
-  size: L
-  title: Describe once what a task offers, and its kind
-  branch: claude/offer-once
-  pull_request_number: 799
-  track: output
-  difficulty: routine
-  session: https://claude.ai/code/session_018wfiv7zk8NDNzhKqz9iMy2
-  depends_on: []
-  status: in progress
-  kind: maintenance
-  notes: 'Issues #765 and #766. The plan card and the recommended task work out their button apart. One
-    family of classes says what is offered (start, resolve, contribute, open) and one template renders
-    it. HasWorkKind beside WorkKind declares kind for the item, its bootstrap record and the recommended
-    task; the kind a day is spent on stays out. Pages render the same text as before. After #731, which
-    changes recommendations.py.'
 - id: day-list-output
   size: L
   title: Print today's list for other programs with next --json
@@ -44,8 +29,7 @@ items:
   pull_request_number: null
   track: output
   difficulty: design
-  depends_on:
-  - offer-once
+  depends_on: []
   status: not started
   kind: feature
   notes: 'DayList in basstler.recommender is the one shape of a day: next prints it as text or JSON, from
