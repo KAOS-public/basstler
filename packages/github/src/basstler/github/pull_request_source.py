@@ -148,14 +148,14 @@ class PullRequestSource(Interface):
 
     def merged_since(
         self, *, repository: Repository, moment: datetime
-    ) -> dict[PullRequestReference, PullRequestRecord]:
+    ) -> dict[PullRequestReference, PullRequestRecord] | None:
         """
         :param repository: A repository.
         :param moment: The earliest merge to count, with its time zone.
-        :return: Its pull requests merged from then on, as GitHub recorded their merges;
-            none when the source cannot read or list them.
+        :return: Its pull requests merged from then on, as GitHub recorded their merges,
+            ``None`` when the source cannot tell.
         """
-        return {}
+        return None
 
     def changed_line_counts(
         self, *, reference: PullRequestReference
@@ -680,12 +680,15 @@ class GitHubPullRequestSource(PullRequestSource):
 
     def merged_since(
         self, *, repository: Repository, moment: datetime
-    ) -> dict[PullRequestReference, PullRequestRecord]:
+    ) -> dict[PullRequestReference, PullRequestRecord] | None:
         """
-        :meth:`PullRequestSource.merged_since`, from the repository's listing.
+        :meth:`PullRequestSource.merged_since`, into any branch, from the listing, which
+        is read even when :attr:`lists_pull_requests` is off.
+
+        :raises GitHubRequestFailed: If the listing is refused, at its start or midway.
         """
         if self.read_failure_of(repository=repository) is not None:
-            return {}
+            return None
         self.list_pull_requests_of(repository=repository)
         return {
             reference: record

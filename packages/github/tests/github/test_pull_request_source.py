@@ -65,6 +65,7 @@ from basstler_testing.github.pull_request_samples import (
     UPSTREAM_REPOSITORY,
 )
 from basstler_testing.github.recorded_client import RecordedGitHubClient
+from basstler_testing.recorded_pull_requests import RecordedPullRequestSource
 
 from .api_stand_in import CannedResponse, RecordingApiServer, RequestLine
 
@@ -528,20 +529,61 @@ def test_github_source_reads_only_the_merges_of_the_repository_asked_about():
     assert list(read) == [MERGED_PULL_REQUEST]
 
 
-def test_github_source_reads_no_merges_of_a_repository_it_cannot_read():
+def test_github_source_cannot_tell_the_merges_of_a_repository_it_cannot_read():
     """
-    Why it cannot be read stays with :meth:`read_failure_of`.
+    That is not the same as nothing merged.
     """
     source = GitHubPullRequestSource(
         client=RecordedGitHubClient(refusal=HTTPStatus.FORBIDDEN)
     )
 
-    assert (
+    read = source.merged_since(
+        repository=UPSTREAM_REPOSITORY, moment=MergePeriod.START.value
+    )
+
+    assert read is None
+
+
+@pytest.mark.parametrize(
+    "pages_before_the_refusal",
+    [0, 1],
+    ids=["the whole listing", "a later page"],
+)
+def test_github_source_raises_when_the_listing_of_merges_is_refused(
+    pages_before_the_refusal: int,
+):
+    """
+    A part of the listing would read as all that was merged.
+    """
+    path = listing_path(UPSTREAM_REPOSITORY)
+    merged = merged_pull_request(MERGED_PULL_REQUEST, MergePeriod.START.value)
+    source = GitHubPullRequestSource(
+        client=RecordedGitHubClient(
+            responses=details_of(UPSTREAM_REPOSITORY),
+            pages={path: [[merged]] * pages_before_the_refusal},
+            listings_cut_short=frozenset({path}),
+            refusal=HTTPStatus.FORBIDDEN,
+        )
+    )
+
+    with pytest.raises(GitHubRequestFailed):
         source.merged_since(
             repository=UPSTREAM_REPOSITORY, moment=MergePeriod.START.value
         )
-        == {}
+
+
+def test_a_source_that_lists_nothing_cannot_tell_what_was_merged():
+    """
+    Neither which pull requests nor how many lines.
+    """
+    source = RecordedPullRequestSource()
+
+    read = source.merged_since(
+        repository=UPSTREAM_REPOSITORY, moment=MergePeriod.START.value
     )
+
+    assert read is None
+    assert source.changed_line_counts(reference=MERGED_PULL_REQUEST) is None
 
 
 # %% reading the lines a pull request changes
