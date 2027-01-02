@@ -29,6 +29,13 @@ class PublicationScope(Interface):
         :return: Why the build leaves it out, ``None`` when it publishes it.
         """
 
+    def may_show_content_of(self, *, repository: Repository) -> bool:
+        """
+        :param repository: Where the content was read.
+        :return: Whether the site's readers may see it.
+        """
+        return self.exclusion_of(repository=repository) is None
+
 
 @dataclass(frozen=True, kw_only=True)
 class PublicRepositoriesOnly(PublicationScope):

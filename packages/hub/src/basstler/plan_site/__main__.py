@@ -32,7 +32,7 @@ from functools import cached_property
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Self
 
 import yaml
 
@@ -94,13 +94,18 @@ from basstler.plan_site.recommendations import (
     TaskEntryPoint,
 )
 from basstler.plan_site.site_assets import SiteAssets
+from basstler.recommender.day_refill import (
+    DayFillingRules,
+    DayRefill,
+    StackedWork,
+)
 from basstler.recommender.locations import RecommenderProjectLocation
 from basstler.recommender.priority_policy import (
     DefaultPriorityPolicy,
     PriorityPolicy,
 )
 from basstler.recommender.task_source import RepositoryWork
-from basstler.recommender.work_ranker import WorkRanker
+from basstler.recommender.work_ranker import RankedWork, WorkRanker
 from basstler.recommender.work_task import IssueTask, PlanItemTask, WorkTask
 from basstler.regular_expression import (
     CharacterSet,
@@ -678,6 +683,12 @@ class HubSite(SiteSection[SiteSummary]):
     The policy what to work on next is ranked by.
     """
 
+    policy_repository: Repository | None = None
+    """
+    The repository whose notes hold :attr:`priority_policy`, ``None`` when none does or
+    it is unknown.
+    """
+
     built_repositories: dict[Repository, RepositorySite] = field(
         init=False, default_factory=dict
     )
@@ -900,6 +911,42 @@ class HubSite(SiteSection[SiteSummary]):
                 built_at=self.built_at,
             ),
             origin=origin,
+            refill=self.refill_of(ranked_work=ranked_work, repositories=repositories),
+        )
+
+    def refill_of(
+        self, *, ranked_work: RankedWork, repositories: tuple[RepositoryWork, ...]
+    ) -> DayRefill:
+        """
+        :param ranked_work: The ranking.
+        :param repositories: What was ranked.
+        :return: What a reader of the published ranking fills its day again from.
+        """
+        return DayRefill(
+            rules=DayFillingRules.from_policy(policy=self.priority_policy)
+            if self.may_show_policy
+            else None,
+            stacked_work=StackedWork.every_one_among(tasks=ranked_work.tasks),
+            unfinished_work=tuple(
+                name
+                for work in repositories
+                for name in DayRefill.unfinished_work_in(repository_work=work)
+            ),
+        )
+
+    @property
+    def may_show_policy(self) -> bool:
+        """
+        Whether the site's readers may see the policy: basstler ships it, or it was read
+        from a repository whose content they may see.
+        """
+        if isinstance(self.priority_policy, DefaultPriorityPolicy):
+            return True
+        return (
+            self.policy_repository is not None
+            and self.publication_scope.may_show_content_of(
+                repository=self.policy_repository
+            )
         )
 
     @property
@@ -927,43 +974,156 @@ class HubSite(SiteSection[SiteSummary]):
                 return TaskEntryPoint(page_url=task.issue.url)
 
 
+# %% the command
+
+
+@dataclass(frozen=True, kw_only=True)
+class SiteBuildArguments:
+    """
+    What the command line asks to build. See the module docstring for its contract.
+    """
+
+    registry: Repository
+    """
+    The repository whose notes hold the hub file.
+    """
+
+    output: Path
+    """
+    The directory to write the site to.
+    """
+
+    site_url: str | None
+    """
+    The site's address, ``None`` for the hub file's.
+    """
+
+    remote_root: str
+    """
+    Where repositories are fetched from, as ``<root>/<owner>/<repo>.git``.
+    """
+
+    response_store: Path | None
+    """
+    The file keeping GitHub's answers between builds, ``None`` to keep none.
+    """
+
+    @classmethod
+    def from_command_line(cls) -> Self:
+        """
+        :return: What this process was started with.
+        """
+        parser = argparse.ArgumentParser(
+            description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+        )
+        cls.add_site_options(parser=parser)
+        cls.add_source_options(parser=parser)
+        arguments = parser.parse_args()
+        return cls(
+            registry=Repository.parse(text=arguments.registry),
+            output=arguments.output,
+            site_url=arguments.site_url,
+            remote_root=arguments.remote_root,
+            response_store=arguments.response_store,
+        )
+
+    @staticmethod
+    def add_site_options(*, parser: argparse.ArgumentParser) -> None:
+        """
+        Add the options saying which site is built, and where to.
+
+        :param parser: The command line's parser.
+        """
+        parser.add_argument(
+            "--registry",
+            required=True,
+            help="The repository whose notes hold the hub file",
+        )
+        parser.add_argument(
+            "--output",
+            required=True,
+            type=Path,
+            help="The directory to write the site to",
+        )
+        parser.add_argument(
+            "--site-url", default=None, help="The site's address, if not the hub file's"
+        )
+
+    @staticmethod
+    def add_source_options(*, parser: argparse.ArgumentParser) -> None:
+        """
+        Add the options saying where the site's content is read from.
+
+        :param parser: The command line's parser.
+        """
+        parser.add_argument(
+            "--remote-root",
+            default=GitHubAddress.WEB.value,
+            help="Where repositories are fetched from, as <root>/<owner>/<repo>.git",
+        )
+        parser.add_argument(
+            "--response-store",
+            type=Path,
+            default=None,
+            help="The file keeping GitHub's answers between builds",
+        )
+
+    def read_response_store(self) -> ResponseStore | None:
+        """
+        :return: GitHub's answers the build before kept, ``None`` to keep none.
+        """
+        if self.response_store is None:
+            return None
+        return ResponseStore.from_file(file=self.response_store)
+
+    def keep(self, *, response_store: ResponseStore | None) -> None:
+        """
+        Write GitHub's answers for the next build, when a file is to keep them.
+
+        :param response_store: The answers this build read.
+        """
+        if response_store is None:
+            return
+        response_store.write_to(file=self.response_store)
+        logger.info(
+            f"{len(response_store.unchanged_reads)} GitHub reads were answered as "
+            f"unchanged; {len(response_store.responses)} answers kept"
+        )
+
+    def site_over(
+        self, *, hub: PlanHub, site_url: str, response_store: ResponseStore | None
+    ) -> HubSite:
+        """
+        :param hub: The registry's hub file.
+        :param site_url: The site's address.
+        :param response_store: GitHub's answers the build before kept.
+        :return: The site to publish, of public repositories only.
+        """
+        return HubSite(
+            address=SiteAddress(site_url=site_url),
+            pull_request_source=GitHubPullRequestSource(
+                client=GitHubRestClient(response_store=response_store),
+                reads_mergeable_states=True,
+                reads_changed_line_counts=True,
+                reads_review_threads=True,
+            ),
+            hub=hub,
+            publication_scope=PublicRepositoriesOnly(),
+            remote_root=self.remote_root,
+            priority_policy=HubSite.read_priority_policy(
+                registry=self.registry, remote_root=self.remote_root
+            ),
+            policy_repository=self.registry,
+        )
+
+
 def main() -> int:
     """
     Parse arguments and build the site. See the module docstring for the CLI contract.
     """
-    parser = argparse.ArgumentParser(
-        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
-    )
-    parser.add_argument(
-        "--registry", required=True, help="The repository whose notes hold the hub file"
-    )
-    parser.add_argument(
-        "--output", required=True, type=Path, help="The directory to write the site to"
-    )
-    parser.add_argument(
-        "--site-url", default=None, help="The site's address, if not the hub file's"
-    )
-    parser.add_argument(
-        "--remote-root",
-        default=GitHubAddress.WEB.value,
-        help="Where repositories are fetched from, as <root>/<owner>/<repo>.git",
-    )
-    parser.add_argument(
-        "--response-store",
-        type=Path,
-        default=None,
-        help="The file keeping GitHub's answers between builds",
-    )
-    arguments = parser.parse_args()
-    response_store = (
-        None
-        if arguments.response_store is None
-        else ResponseStore.from_file(file=arguments.response_store)
-    )
-
+    arguments = SiteBuildArguments.from_command_line()
     hub = PlanHub.from_registry(
-        registry=Repository.parse(text=arguments.registry),
-        remote_root=arguments.remote_root,
+        registry=arguments.registry, remote_root=arguments.remote_root
     )
     if hub is None:
         logger.error(f"{arguments.registry} has no hub file on its notes branch.")
@@ -972,31 +1132,12 @@ def main() -> int:
     if not site_url:
         logger.error("The hub file names no site_url; pass --site-url.")
         return 1
-    priority_policy = HubSite.read_priority_policy(
-        registry=Repository.parse(text=arguments.registry),
-        remote_root=arguments.remote_root,
-    )
-    site = HubSite(
-        address=SiteAddress(site_url=site_url),
-        pull_request_source=GitHubPullRequestSource(
-            client=GitHubRestClient(response_store=response_store),
-            reads_mergeable_states=True,
-            reads_changed_line_counts=True,
-            reads_review_threads=True,
-        ),
-        hub=hub,
-        publication_scope=PublicRepositoriesOnly(),
-        remote_root=arguments.remote_root,
-        priority_policy=priority_policy,
-    )
-    summary = site.build(output=arguments.output)
+    response_store = arguments.read_response_store()
+    summary = arguments.site_over(
+        hub=hub, site_url=site_url, response_store=response_store
+    ).build(output=arguments.output)
     logger.info(f"published {summary.progress_label} to {arguments.output}")
-    if response_store is not None:
-        response_store.write_to(file=arguments.response_store)
-        logger.info(
-            f"{len(response_store.unchanged_reads)} GitHub reads were answered as "
-            f"unchanged; {len(response_store.responses)} answers kept"
-        )
+    arguments.keep(response_store=response_store)
     return 0
 
 

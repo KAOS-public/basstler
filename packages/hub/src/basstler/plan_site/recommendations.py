@@ -42,6 +42,7 @@ from basstler.recommender.day_list import (
     DayTask,
     TaskReason,
 )
+from basstler.recommender.day_refill import DayRefill
 from basstler.recommender.priority_policy import PriorityPolicy, SizeBucket
 from basstler.recommender.ranking_finding import RankingFinding
 from basstler.recommender.ranking_origin import RankingOrigin
@@ -417,6 +418,12 @@ class Recommendations(DatedRanking):
     did not say.
     """
 
+    refill: DayRefill | None = None
+    """
+    What the diverse day is filled again from, ``None`` in the file of a release that
+    did not publish it.
+    """
+
     @classmethod
     def from_published_file(cls, *, content: bytes | str | None) -> Self | None:
         """
@@ -485,7 +492,7 @@ class Recommendations(DatedRanking):
     @staticmethod
     def published_day(
         *,
-        day: QueueOfTheDay,
+        day: QueueOfTheDay[RankedTask],
         ranked_work: RankedWork,
         published: tuple[RecommendedTask, ...],
     ) -> DayQueue:

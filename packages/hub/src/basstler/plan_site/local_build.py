@@ -17,11 +17,11 @@ from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 
-from cyclopts import App
+from cyclopts import App, Parameter
 
 from basstler.git.commands import TransientGitSetting
 from basstler.git_configuration import NamedConfigurationKey
-from basstler.github.client import GitHubRestClient, GitHubWriter
+from basstler.github.client import GitHubRestClient
 from basstler.github.login_lending import GitHubLoginLendingRunner
 from basstler.github.pull_request_source import (
     GitHubPullRequestSource,
@@ -35,7 +35,6 @@ from basstler.plan_site.local_repositories import RepositorySelection
 from basstler.plan_site.local_server import LocalSiteServer
 from basstler.plan_site.local_site import SiteBuild
 from basstler.plan_site.publication_scope import EveryRepository
-from basstler.recommender.priority_policy import PriorityPolicy
 
 # %% building
 
@@ -49,31 +48,44 @@ class LocalBuildOption(StrEnum):
     SITE_URL = "--site-url"
 
 
-def build_local_site(
-    selection: RepositorySelection,
-    address: SiteAddress,
-    pull_request_source: PullRequestSource,
-    output: Path,
-    priority_policy: PriorityPolicy,
-    github: GitHubWriter | None = None,
-) -> None:
+@dataclass(frozen=True, kw_only=True)
+class LocalSiteBuild:
     """
-    :param selection: Which repositories to publish.
-    :param address: The address the site is served from.
-    :param pull_request_source: Where the live pull request state comes from.
-    :param output: The directory to write the site into.
-    :param priority_policy: The policy to rank what to work on next by.
-    :param github: What lists the viewer's repositories.
+    Builds the locally served site in this process.
     """
-    hub = selection.hub(github=github or GitHubRestClient(), site_url=address.site_url)
-    HubSite(
-        address=address,
-        pull_request_source=pull_request_source,
-        hub=hub,
-        publication_scope=EveryRepository(),
-        remote_root=selection.remote_root,
-        priority_policy=priority_policy,
-    ).build(output=output)
+
+    selection: RepositorySelection
+    """
+    Which repositories to publish, and whose policy ranks what to work on next.
+    """
+
+    address: SiteAddress
+    """
+    The address the site is served from.
+    """
+
+    pull_request_source: PullRequestSource
+    """
+    Where the live pull request state comes from.
+    """
+
+    def build(self, *, output: Path) -> None:
+        """
+        :param output: The directory to write the site into.
+        :raises RegistryUnreadableError: If the registry's notes branch cannot be
+            fetched.
+        """
+        HubSite(
+            address=self.address,
+            pull_request_source=self.pull_request_source,
+            hub=self.selection.hub(
+                github=GitHubRestClient(), site_url=self.address.site_url
+            ),
+            publication_scope=EveryRepository(),
+            remote_root=self.selection.remote_root,
+            priority_policy=self.selection.priority_policy(),
+            policy_repository=self.selection.registry,
+        ).build(output=output)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -111,6 +123,35 @@ class SubprocessSiteBuild(SiteBuild):
 
 # %% the command
 
+
+@Parameter(name="*")
+@dataclass(frozen=True, kw_only=True)
+class ServedDirectory:
+    """
+    Where a build goes, and the address it is served at from there.
+    """
+
+    output: Path
+    """
+    The directory to write the site into.
+    """
+
+    site_url: str
+    """
+    The address the site is served from, by the server its pages read GitHub through.
+    """
+
+    @property
+    def address(self) -> SiteAddress:
+        """
+        The site's address, with the root its pages read GitHub under.
+        """
+        return SiteAddress(
+            site_url=self.site_url,
+            api_root=LocalSiteServer.api_root_under(site_url=self.site_url),
+        )
+
+
 app = App(help=__doc__)
 """
 The command.
@@ -120,35 +161,26 @@ The command.
 @app.default
 def build(
     *,
-    output: Path,
-    site_url: str,
+    directory: ServedDirectory,
     registry: RepositoryOption = None,
     repository: RepositoryArguments = (),
 ) -> None:
     """
     Build the site as the viewer ``gh`` is logged in as.
 
-    :param output: The directory to write the site into.
-    :param site_url: The address the site is served from, by the server its pages read
-        GitHub through.
+    :param directory: Where the build goes.
     :param registry: The repository whose notes hold the hub file.
     :param repository: The only repositories to publish, every one when none is named.
     """
-    selection = RepositorySelection(registry=registry, narrowed_to=repository)
-    build_local_site(
-        selection,
-        SiteAddress(
-            site_url=site_url,
-            api_root=LocalSiteServer.api_root_under(site_url=site_url),
-        ),
-        GitHubPullRequestSource.from_environment(
+    LocalSiteBuild(
+        selection=RepositorySelection(registry=registry, narrowed_to=repository),
+        address=directory.address,
+        pull_request_source=GitHubPullRequestSource.from_environment(
             reads_mergeable_states=True,
             reads_changed_line_counts=True,
             reads_review_threads=True,
         ),
-        output,
-        priority_policy=selection.priority_policy(),
-    )
+    ).build(output=directory.output)
 
 
 if __name__ == "__main__":

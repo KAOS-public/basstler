@@ -69,7 +69,7 @@ from basstler.plan_site.exceptions import (
 )
 from basstler.plan_site.hub import PlanHub, SiteAddress
 from basstler.plan_site.hub_page import HubPage, SiteSummary
-from basstler.plan_site.local_build import build_local_site
+from basstler.plan_site.local_build import LocalSiteBuild
 from basstler.plan_site.local_commands import LocalSiteCommand
 from basstler.plan_site.local_repositories import RepositorySelection
 from basstler.plan_site.local_server import BuiltPage
@@ -81,6 +81,7 @@ from basstler.plan_site.publication_scope import (
     EveryRepository,
     PublicRepositoriesOnly,
 )
+from basstler.plan_site.refilled_day import RefilledDay
 from basstler.plan_site.recommendations import (
     DayQueue,
     HubTab,
@@ -88,6 +89,7 @@ from basstler.plan_site.recommendations import (
     RankingPanel,
     RankingPanelAttribute,
     Recommendations,
+    RecommendedTask,
 )
 from basstler.plan_site.published_ranking import PublishedRanking
 from basstler.plan_site.recommender_command import (
@@ -103,10 +105,15 @@ from basstler.recommender.day_list import (
     EmptyQueue,
     TaskReason,
 )
+from basstler.recommender.day_refill import DayFillingRules, StackedWork
 from basstler.recommender.locations import RecommenderProjectLocation
 from basstler.recommender.priority_policy import (
+    DailyQueue,
     DefaultPriorityPolicy,
+    FocusArea,
     PriorityPolicy,
+    TaskSourceSlotsOfTheDay,
+    WeeklyTarget,
 )
 from basstler.recommender.ranking_finding import RankingFinding
 from basstler.recommender.ranking_origin import (
@@ -130,9 +137,10 @@ from basstler_testing.constants.paths import (
     RecordedRankedWorkAnswer,
 )
 from basstler_testing.constants.site import SitePlan, SiteRepository, SiteSampleText
+from basstler_testing.fixture_plans import PLAN_UNDER_TEST_ID
 from basstler_testing.github.pull_request_api import api_pull_request
 from basstler_testing.github.visibility_client import visibility_client
-from basstler_testing.manifest_builders import manifest_item
+from basstler_testing.manifest_builders import manifest_item, minimal_plan
 from basstler_testing.plan.first_plan import (
     FIRST_PLAN,
     OPEN_PULL_REQUEST,
@@ -257,6 +265,7 @@ def hub_site_over(
         priority_policy=HubSite.read_priority_policy(
             registry=NOTES_REPOSITORY, remote_root=str(remote_root)
         ),
+        policy_repository=NOTES_REPOSITORY,
     )
 
 
@@ -1305,6 +1314,268 @@ def test_each_task_of_the_ranking_names_its_work_and_areas(
     }
 
 
+# %% what the day is filled again from
+
+
+def shared_week_policy() -> PriorityPolicy:
+    """
+    :return: A policy with a weekly share, giving three slots to new work.
+    """
+    return dataclasses.replace(
+        PriorityPolicy.from_yaml(text=POLICY_TEXT),
+        focus_areas=(FocusArea(name="writing"), FocusArea(name="tooling")),
+        weekly_targets=(
+            WeeklyTarget(focus_area_name="writing", least_point_share_of_the_week=0.7),
+        ),
+        daily_queue=DailyQueue(
+            maximum_point_budget_for_the_day=5,
+            slots=(
+                TaskSourceSlotsOfTheDay(
+                    task_source_name="startable-item", slot_count=3
+                ),
+            ),
+        ),
+    )
+
+
+def new_items() -> list[dict[str, Any]]:
+    """
+    :return: New work of both areas, more than :func:`shared_week_policy` gives a day.
+    """
+    return [
+        manifest_item("first", size="S", focus="tooling"),
+        manifest_item("second", size="S", focus="tooling"),
+        manifest_item("third", size="S", focus="writing"),
+        manifest_item("fourth", size="L", focus="writing"),
+        manifest_item("fifth", size="M", focus="writing"),
+    ]
+
+
+def ranking_of_new_items(
+    tmp_path: Path, pull_request_source: RecordedPullRequestSource, **site: Any
+) -> Recommendations:
+    """
+    :param tmp_path: An empty directory.
+    :param pull_request_source: What GitHub answers.
+    :param site: The fields of the site to replace.
+    :return: The ranking of :func:`new_items` by :func:`shared_week_policy`, read back from the
+        file the site's build wrote.
+    """
+    plan = minimal_plan(items=new_items())
+    remotes = publish_registry(
+        tmp_path / "remotes",
+        {Path(PLAN_UNDER_TEST_ID) / PlanDocument.MANIFEST: yaml.safe_dump(plan)},
+    )
+    dataclasses.replace(
+        hub_site_over(remotes, pull_request_source),
+        **{
+            "priority_policy": shared_week_policy(),
+            **site,
+        },
+    ).build(output=tmp_path / "site")
+    return published_recommendations(tmp_path / "site")
+
+
+def item_identifiers(day: DayQueue) -> list[str]:
+    """
+    :param day: A day of :func:`new_items`.
+    :return: The id of each item it holds, in its order.
+    """
+    return [task.work.rpartition("/")[2] for task in day.tasks]
+
+
+@pytest.mark.parametrize(
+    ("left_out", "expected"),
+    [
+        ((), ["third", "first", "fifth"]),
+        (("first",), ["third", "second", "fifth"]),
+        (("third",), ["fifth", "first", "second"]),
+        (("first", "second"), ["third", "fifth"]),
+    ],
+    ids=["nothing", "a task", "the task first of its area", "a whole area"],
+)
+def test_a_day_without_some_work_is_filled_by_the_rules_that_filled_the_first(
+    left_out: tuple[str, ...],
+    expected: list[str],
+    tmp_path: Path,
+    pull_request_source: RecordedPullRequestSource,
+):
+    """
+    The policy's shares, slots and budget decide what takes a free place.
+    """
+    ranking = ranking_of_new_items(tmp_path, pull_request_source)
+    names = {
+        identifier: f"{NOTES_REPOSITORY}:{PLAN_UNDER_TEST_ID}/{identifier}"
+        for identifier in left_out
+    }
+
+    day = RefilledDay(
+        recommendations=ranking, left_out=frozenset(names.values())
+    ).day_queue
+
+    assert item_identifiers(day) == expected
+    assert (day == ranking.diverse_day) is (not left_out)
+
+
+def test_a_task_stacked_on_work_left_out_is_not_taken_before_it(
+    recommendations: Recommendations,
+):
+    """
+    The day holds both while neither is left out.
+    """
+    base, stacked = recommendations.diverse_day.tasks
+    stacked_ranking = dataclasses.replace(
+        recommendations,
+        refill=dataclasses.replace(
+            recommendations.refill,
+            stacked_work=(StackedWork(work=stacked.work, stacked_on=(base.work,)),),
+        ),
+    )
+
+    def day_without(*left_out: str) -> tuple[RecommendedTask, ...]:
+        """
+        :param left_out: The work left out.
+        :return: The tasks of the day filled again.
+        """
+        return RefilledDay(
+            recommendations=stacked_ranking, left_out=frozenset(left_out)
+        ).day_queue.tasks
+
+    assert day_without() == (base, stacked)
+    assert stacked not in day_without(base.work)
+
+
+class PolicyHome(StrEnum):
+    """
+    Where a build read its policy from.
+    """
+
+    PUBLIC_REPOSITORY = "a public repository"
+    """
+    Everyone can read the policy there.
+    """
+
+    PRIVATE_REPOSITORY = "a private repository"
+    """
+    Only its owner can.
+    """
+
+    UNKNOWN = "an unknown place"
+    """
+    The build was not told.
+    """
+
+
+@pytest.mark.parametrize(
+    ("home", "is_shown"),
+    [
+        (PolicyHome.PUBLIC_REPOSITORY, True),
+        (PolicyHome.PRIVATE_REPOSITORY, False),
+        (PolicyHome.UNKNOWN, False),
+    ],
+)
+def test_a_public_site_shows_the_rules_of_a_public_policy_only(
+    home: PolicyHome,
+    is_shown: bool,
+    tmp_path: Path,
+    pull_request_source: RecordedPullRequestSource,
+):
+    """
+    Neither slots nor weekly shares come from a repository that is not public.
+    """
+    ranking = ranking_of_new_items(
+        tmp_path,
+        pull_request_source,
+        policy_repository={
+            PolicyHome.PUBLIC_REPOSITORY: NOTES_REPOSITORY,
+            PolicyHome.PRIVATE_REPOSITORY: SiteRepository.PRIVATE.value,
+            PolicyHome.UNKNOWN: None,
+        }[home],
+        publication_scope=PublicRepositoriesOnly(
+            github=visibility_client(
+                public=[NOTES_REPOSITORY], private=[SiteRepository.PRIVATE.value]
+            )
+        ),
+    )
+
+    policy = shared_week_policy()
+    shown = DayFillingRules(
+        slots=policy.daily_queue.slots, weekly_targets=policy.weekly_targets
+    )
+    assert ranking.refill.rules == (shown if is_shown else None)
+
+
+def test_a_public_site_shows_the_rules_of_the_default_policy(
+    tmp_path: Path, pull_request_source: RecordedPullRequestSource
+):
+    """
+    basstler ships them, so they come from nobody's repository.
+    """
+    policy = DefaultPriorityPolicy.read_shipped()
+
+    ranking = ranking_of_new_items(
+        tmp_path,
+        pull_request_source,
+        priority_policy=policy,
+        policy_repository=SiteRepository.PRIVATE.value,
+        publication_scope=PublicRepositoriesOnly(
+            github=visibility_client(public=[NOTES_REPOSITORY])
+        ),
+    )
+
+    assert ranking.refill.rules == DayFillingRules.from_policy(policy=policy)
+
+
+def test_what_the_day_is_filled_again_from_changes_nothing_shown(
+    recommendations: Recommendations, hub_site: HubSite, built: SiteSummary
+):
+    """
+    The hub's page, the phone's widget and the day's list read the same with and without
+    it, and a file without it is still read.
+    """
+    written = recommendations.to_json()
+    assert written.pop("refill") is not None
+    without = Recommendations.from_published_file(content=json.dumps(written))
+
+    def shown(ranking: Recommendations) -> tuple[str, Any, str, Any]:
+        """
+        :param ranking: A ranking.
+        :return: Everything a build or a command shows of it.
+        """
+        day_list = ranking.day_list_of(day=ranking.diverse_day)
+        return (
+            HubPage(
+                site=built,
+                site_assets=SampleSiteAssets.SAMPLE_SITE.value,
+                ranking_panel=RankingPanel(
+                    recommendations=ranking, file_url=RANKING_FILE_URL
+                ),
+            ).render(),
+            PhoneWidgetComposer(address=hub_site.address)
+            .compose(recommendations=ranking)
+            .to_json(),
+            day_list.text,
+            day_list.to_json(),
+        )
+
+    assert without == dataclasses.replace(recommendations, refill=None)
+    assert shown(without) == shown(recommendations)
+
+
+def test_a_ranking_with_a_part_this_release_does_not_know_is_read(
+    recommendations: Recommendations,
+):
+    """
+    So a release before the refill reads a file that holds one.
+    """
+    written = {**recommendations.to_json(), "part_of_a_later_release": {}}
+
+    assert (
+        Recommendations.from_published_file(content=json.dumps(written))
+        == recommendations
+    )
+
+
 # %% the registry's policy
 
 
@@ -2195,7 +2466,8 @@ def test_the_local_site_ranks_the_work_of_private_repositories(
     private_registry_remotes: Path, tmp_path: Path
 ):
     """
-    The local build reads the registry's policy and ranks the private plan's item.
+    The local build reads the registry's policy and ranks the private plan's item. Only
+    the owner reads it, so it holds the policy's rules too.
     """
     output = tmp_path / "site"
     selection = RepositorySelection(
@@ -2203,15 +2475,16 @@ def test_the_local_site_ranks_the_work_of_private_repositories(
         narrowed_to=(NOTES_REPOSITORY, SiteRepository.PRIVATE.value),
         remote_root=str(private_registry_remotes),
     )
-    build_local_site(
-        selection,
-        SiteAddress(site_url=SiteSampleText.SITE_URL.value),
-        RecordedPullRequestSource(),
-        output,
-        priority_policy=selection.priority_policy(),
+    LocalSiteBuild(
+        selection=selection,
+        address=SiteAddress(site_url=SiteSampleText.SITE_URL.value),
+        pull_request_source=RecordedPullRequestSource(),
+    ).build(output=output)
+    ranking = published_recommendations(output)
+    assert PRIVATE_ITEM_TITLE in [task.title for task in ranking.tasks]
+    assert ranking.refill.rules == DayFillingRules.from_policy(
+        policy=selection.priority_policy()
     )
-    titles = [task.title for task in published_recommendations(output).tasks]
-    assert PRIVATE_ITEM_TITLE in titles
 
 
 @pytest.mark.parametrize("file", [SiteFile.RECOMMENDATIONS, SiteFile.PHONE_WIDGET])
