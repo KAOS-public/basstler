@@ -11,7 +11,7 @@ import basstler.plan_site.entry_point_approval
 from basstler.class_property import classproperty
 from basstler.locations import PluginLocation
 from basstler.plan_site.local_commands import plan_site_app
-from basstler.plan_site.recommender_command import recommender_app
+from basstler.plan_site.answer_commands import recommender_app
 from basstler.plan_site.session_page import SessionPageReport
 from basstler.plan_site.session_start_steps import (
     LocalServiceUpdate,

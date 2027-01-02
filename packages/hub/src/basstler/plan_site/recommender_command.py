@@ -42,6 +42,7 @@ from basstler.plan_site.recommendations import DatedRanking, Recommendations
 from basstler.recommender.day_list import DayList
 from basstler.recommender.locations import RecommenderProjectLocation
 from basstler.recommender.priority_policy import PriorityPolicy
+from basstler.recommender.answer_store import AnswerStore
 from basstler.recommender.work_answer import AnswerLog
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
@@ -257,6 +258,42 @@ class PublishedRanking:
         return hub
 
 
+@dataclass(frozen=True, kw_only=True)
+class RankingSource:
+    """
+    Where a command reads the ranking: a file, else a registry's published site.
+    """
+
+    file: Path | None
+    """
+    A ``recommendations.json`` a site build wrote, ``None`` for the published one.
+    """
+
+    registry: Repository | None
+    """
+    The repository whose hub file names the site, ``None`` for the one the checkout's
+    notes name.
+    """
+
+    remote_root: str
+    """
+    Where repositories are fetched from.
+    """
+
+    def read(self) -> Recommendations:
+        """
+        :return: The ranking.
+        :raises NoRegistryNamed: If neither is named, nor by the checkout's notes.
+        :raises RankingUnreadable: If the site gives no ranking this release reads.
+        :raises RankingFileUnreadable: If the file holds no such ranking.
+        """
+        if self.file is not None:
+            return Recommendations.from_file(path=self.file)
+        return PublishedRanking(registry=named_registry(self.registry)).read(
+            remote_root=self.remote_root
+        )
+
+
 # %% how the day is printed
 
 
@@ -274,7 +311,8 @@ class DayListOptions:
 
     answers: ExistingFile | None = None
     """
-    A log of answers about the work, whose put-off tasks the day leaves out.
+    The log of answers whose put-off tasks the day leaves out, by default the one in the
+    user's configuration directory, if there is one.
     """
 
     is_json: Annotated[bool, Parameter(name="--json", negative="")] = False
@@ -282,17 +320,28 @@ class DayListOptions:
     Whether the day is printed as JSON, for other programs.
     """
 
+    @property
+    def answer_log(self) -> AnswerLog | None:
+        """
+        The log of :attr:`answers`, ``None`` when there is none.
+        """
+        if self.answers is not None:
+            return AnswerLog.from_file(path=self.answers)
+        store = AnswerStore.from_current_user()
+        return store.read() if store.log_path.exists() else None
+
     def day_list_of(self, *, ranking: Recommendations) -> DayList:
         """
         :param ranking: A ranking.
-        :return: Its diverse day, filled as :attr:`answers` asks.
+        :return: Its diverse day, filled as :attr:`answer_log` asks.
         :raises AnswerLogUnreadable: If that file holds no log this release reads.
         """
-        if self.answers is None:
+        answer_log = self.answer_log
+        if answer_log is None:
             return ranking.day_list_of(day=ranking.diverse_day)
         return AnsweredDay(
             recommendations=ranking,
-            answer_log=AnswerLog.from_file(path=self.answers),
+            answer_log=answer_log,
             read_at=datetime.now(UTC),
         ).day_list
 
@@ -365,16 +414,12 @@ def print_next_tasks(
     :raises RankingUnreadable: If the registry's site gives no ranking this release
         reads.
     :raises RankingFileUnreadable: If the file named holds no such ranking.
-    :raises AnswerLogUnreadable: If the file of answers named holds no such log.
+    :raises AnswerLogUnreadable: If the file of answers holds no such log.
     """
     chosen = options or DayListOptions()
-    ranking = (
-        Recommendations.from_file(path=chosen.ranking)
-        if chosen.ranking
-        else PublishedRanking(registry=named_registry(registry)).read(
-            remote_root=remote_root
-        )
-    )
+    ranking = RankingSource(
+        file=chosen.ranking, registry=registry, remote_root=remote_root
+    ).read()
     day_list = chosen.day_list_of(ranking=ranking)
     logger.info(chosen.printed_form_of(day_list=day_list))
     return RecommenderExitCode.SUCCESS

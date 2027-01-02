@@ -632,3 +632,40 @@ class CardWithoutOffer(DataclassException, LookupError):
             "compare the item's status and pull request with what its card shows: the "
             "ranking and the plan's page read them differently"
         )
+
+
+# %% a person's answers
+
+
+@dataclass(kw_only=True)
+class AnswerFolderRefused(DataclassException, PermissionError):
+    """
+    Raised instead of keeping a person's answers where others may read them.
+    """
+
+    folder: Path
+    """
+    The folder they were to be kept in.
+    """
+
+    checkout: Path
+    """
+    The checkout holding it.
+    """
+
+    public_repository: Repository | None
+    """
+    The public repository it is a checkout of, ``None`` when nobody could say who can
+    read its repository.
+    """
+
+    def error_message(self) -> str:
+        place = (
+            f"{self.folder.as_posix()} lies in the checkout {self.checkout.as_posix()}"
+        )
+        if self.public_repository is not None:
+            return f"{place} of {self.public_repository}, which is public"
+        return f"{place}, and it cannot be read whether its repository is public"
+
+    def suggest_correction(self) -> str:
+        return "name a folder outside it with --folder; your answers are yours alone"

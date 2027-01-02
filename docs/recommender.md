@@ -228,12 +228,14 @@ policy does not declare, and exits with a status of its own when there is one.
 | Command | What it does |
 |---|---|
 | `basstler recommender next` | Prints the diverse day's tasks from the ranking the published site holds, each with the command or the page that takes it up, and first what could not be read, so tasks may be missing. |
+| `basstler recommender put-off <work>` | Leaves a task out of your day [until a day, or until other work is over](#putting-a-task-off). |
+| `basstler recommender undo <work>` | Puts a task you put off back on the list. |
 | `basstler recommender show-policy` | Reads the registry's policy, checks it and prints it. Prints the default when the registry holds no policy or no registry is named. |
 | `basstler recommender check-focus` | Checks every hub plan's `focus` against the policy's focus areas. |
 | `basstler recommender check-plan-focus <plan.yaml> --policy <file>` | Checks one plan's `focus` against a policy file. A plan save runs it. |
 
-The first three take `--registry <owner/repository>`; without it they use the registry the
-checkout's notes name.
+`next`, `put-off`, `show-policy` and `check-focus` take `--registry <owner/repository>`;
+without it they use the registry the checkout's notes name.
 
 `next --ranking <file>` reads the `recommendations.json` a site build wrote in that file,
 in place of the published one.
@@ -243,7 +245,8 @@ off now. The next task takes the free place by the same rules: the slots, the bu
 the weekly shares. After the tasks, one line for each task put off says until when. Work
 in the log that is no longer ranked is not mentioned. The place stays empty, and `next`
 says why, in two cases: an older release made the ranking, or the site does not show your
-weekly shares, as the repository of your notes is not public.
+weekly shares, as the repository of your notes is not public. Without `--answers`, `next`
+reads the log `put-off` keeps, if there is one.
 
 `next` refuses a ranking an older release made, which does not say what was read for it.
 Build the site again: it uses the current release, started from a checkout of the registry
@@ -285,6 +288,35 @@ add one without a new `schema_version`: show a value you do not know as plain te
 is the name of one of the policy's own [size buckets](#size-buckets), so it is any text. Read
 this object rather than `recommendations.json`, which belongs to one release of the site.
 
+## Putting a task off
+
+```bash
+basstler recommender put-off acme/widgets:faster-widgets/cache-lookup --until 2030-03-06
+basstler recommender put-off acme/widgets#12 --until-over acme/widgets:faster-widgets/cache-lookup
+basstler recommender undo acme/widgets#12
+```
+
+Name the work as `next --json` does in its field `work`. A name the list does not know is
+refused, with the names most like it. Give one of the two ends:
+
+- `--until <day>`: the task is back at the start of that day, in your computer's time zone.
+  The day has to be after today.
+- `--until-over <work>`: the task is back once the other work is over.
+
+`undo` brings the task back at once, also when you put it off several times.
+
+Your answers are kept in `basstler/recommender/answers.json` in your configuration
+directory, which is `~/.config` unless `XDG_CONFIG_HOME` names another. A site build never
+reads them. To keep them elsewhere, give `put-off` and `undo` a `--folder <folder>`, and
+name its `answers.json` to `next --answers`.
+
+Your answers are yours alone. So a folder inside a git checkout is refused when one of the
+checkout's remotes is a public repository, or when it cannot be read that each is a private
+one on GitHub.
+
+`put-off` reads the published ranking to know what work there is. `--ranking <file>` reads
+the file of a site build instead.
+
 ## The log of answers
 
 What you answer about your work is kept as a log: one JSON file, which
@@ -320,13 +352,18 @@ that no longer holds is taken back by a further answer.
 | `taken_back` | An earlier answer no longer holds. | `taken_back_id`: the `answer_id` of that answer. |
 
 When several answers put off the same work, the latest one that was not taken back decides.
-So once you take back the latest, the one before it holds again.
+So once you take back the latest, the one before it holds again. `undo` takes back all of
+them.
 
 The schema is
 [`answer-log.schema.json`](https://github.com/KAOS-public/basstler/blob/main/packages/recommender/src/basstler/recommender/answer-log.schema.json),
 or `AnswerLog` of `basstler.recommender.work_answer` in Python. A later release may add a
 `kind` without a new `schema_version`. A release refuses a log that holds a `kind` or a key
 it does not know, and leaves the file as it is.
+
+`put-off` and `undo` lock the file `answers.json.lock` beside the log while they write, and
+replace the log as a whole. A program that writes to the same file should do the same, as
+`AnswerStore` of `basstler.recommender.answer_store` does in Python.
 
 ## Size buckets
 
