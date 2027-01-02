@@ -7,6 +7,7 @@ from __future__ import annotations
 import shlex
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from enum import StrEnum
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -15,6 +16,7 @@ from basstler.git.remote_branch import RemoteBranch
 from basstler.github import token_form
 from basstler.github.permission_level import PermissionLevel
 from basstler.github.repository import HasRepository, Repository
+from basstler.plan_site.environment import SiteBasstlerVariable
 from basstler.plan_site.locations import SiteWorkflowLocation, SiteProjectLocation
 from basstler.plan_site.hub import PlanHub
 from basstler.plan_site.workflows import (
@@ -28,6 +30,22 @@ PAGES_HOST_SUFFIX = ".github.io"
 """
 What the host of every address GitHub Pages serves a user's site from ends with.
 """
+
+# %% its commands
+
+
+class PlanSiteCommand(StrEnum):
+    """
+    The command lines a message tells its reader to run for the plan site.
+    """
+
+    BUILD_START = (
+        f'"${{{SiteBasstlerVariable.PYTHON}}}" -m basstler.plan_site.build_start'
+    )
+    """
+    Starts the site's build again, once this session can.
+    """
+
 
 # %% the site repository
 

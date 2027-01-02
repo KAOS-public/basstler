@@ -8,6 +8,7 @@ from abc import abstractmethod
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
+from enum import StrEnum
 from http import HTTPStatus
 from typing import Any
 
@@ -51,6 +52,7 @@ from basstler.github.repository_access import (
     PullRequestListState,
 )
 from basstler.github.repository_details import RepositoryDetailsRead
+from basstler.github.repository_visibility import RepositoryVisibility
 from basstler.github.states import RestPullRequestState
 from basstler.standard_streams import StandardStreamHandler
 
@@ -71,6 +73,25 @@ ABSENT_NUMBER_STATUSES = frozenset(
 What GitHub answers for a number a repository it lets the token read does not have: one
 never opened, one deleted, and one transferred to another repository.
 """
+
+# %% what is listed of a repository
+
+
+class RepositoryListing(StrEnum):
+    """
+    What is listed of a whole repository, whose refusal leaves work unseen.
+    """
+
+    ISSUES = "issues"
+    """
+    Its open issues.
+    """
+
+    REVIEW_THREADS = "review threads"
+    """
+    The review threads of its open pull requests.
+    """
+
 
 # %% live pull request state
 
@@ -131,6 +152,24 @@ class PullRequestSource(Interface):
         :return: Its open issues, pull requests left out.
         """
         return []
+
+    def listing_failures_of(
+        self, *, repository: Repository
+    ) -> Mapping[RepositoryListing, str]:
+        """
+        :param repository: A repository.
+        :return: Why each listing of it asked for so far that could not be read whole
+            could not be; empty unless the source finds otherwise. Issues turned off are
+            no failure.
+        """
+        return {}
+
+    def visibility_of(self, *, repository: Repository) -> RepositoryVisibility:
+        """
+        :param repository: A repository a site publishes.
+        :return: Who can read it; unreadable unless the source can tell.
+        """
+        return RepositoryVisibility.UNREADABLE
 
     def account(self) -> GitHubAccount | None:
         """
@@ -264,6 +303,13 @@ class GitHubPullRequestSource(PullRequestSource):
     """
     Whether the unresolved review threads of open pull requests are read, a listing per
     repository; off, they stay unknown.
+    """
+
+    listing_failures: dict[Repository, dict[RepositoryListing, str]] = field(
+        default_factory=dict
+    )
+    """
+    Why each listing of a repository that could not be read whole so far could not be.
     """
 
     own_reads: dict[PullRequestReference, GitHubResponse] = field(default_factory=dict)
@@ -528,10 +574,14 @@ class GitHubPullRequestSource(PullRequestSource):
             )
         )
         if attempt.refusals:
+            reason = "; ".join(attempt.refusals)
             logger.warning(
                 f"cannot list the review threads of {repository}'s open pull "
-                f"requests, so they stay unknown: {'; '.join(attempt.refusals)}"
+                f"requests, so they stay unknown: {reason}"
             )
+            self.listing_failures.setdefault(repository, {})[
+                RepositoryListing.REVIEW_THREADS
+            ] = reason
         return {
             pull_request.reference: pull_request
             for result in attempt.pages
@@ -645,13 +695,44 @@ class GitHubPullRequestSource(PullRequestSource):
         for answer in self.client.attempt_pages(path=listing_path):
             page = AuthoredIssuePage.from_json_if_valid(data={"issues": answer.body})
             if page is None:
+                reason = self.reason_unread(answer=answer)
                 logger.warning(
                     f"cannot list the issues of {repository}, so they are left out: "
-                    f"{self.reason_unread(answer=answer)}"
+                    f"{reason}"
                 )
+                if not self.has_issues_turned_off(answer=answer):
+                    self.listing_failures.setdefault(repository, {})[
+                        RepositoryListing.ISSUES
+                    ] = reason
                 return []
             listed.extend(page.issues)
         return [issue for issue in listed if issue.pull_request_links is None]
+
+    def listing_failures_of(
+        self, *, repository: Repository
+    ) -> Mapping[RepositoryListing, str]:
+        """
+        :meth:`PullRequestSource.listing_failures_of`, as the listings met them.
+        """
+        return self.listing_failures.get(repository, {})
+
+    @staticmethod
+    def has_issues_turned_off(*, answer: GitHubResponse) -> bool:
+        """
+        :param answer: GitHub's answer to a listing of a repository's issues.
+        :return: Whether the repository has its issues turned off.
+        """
+        failure = answer.failure
+        return (
+            isinstance(failure, GitHubRequestFailed)
+            and failure.status == HTTPStatus.GONE
+        )
+
+    def visibility_of(self, *, repository: Repository) -> RepositoryVisibility:
+        """
+        :meth:`PullRequestSource.visibility_of`, which takes a request of its own.
+        """
+        return RepositoryVisibility.read_from(github=self.client, repository=repository)
 
     def account(self) -> GitHubAccount | None:
         """
@@ -676,7 +757,9 @@ class GitHubPullRequestSource(PullRequestSource):
         if answer.failure is not None:
             logger.warning(f"cannot read {login}: {self.reason_unread(answer=answer)}")
         person = PersonalGitHubAccountProfile.from_json_if_valid(data=answer.body)
-        return None if person is None else GitHubAccount(login=person.login)
+        if person is None:
+            return None
+        return GitHubAccount(login=person.login, account_id=person.account_id)
 
     def merged_since(
         self, *, repository: Repository, moment: datetime

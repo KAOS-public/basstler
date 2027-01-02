@@ -5,14 +5,12 @@ priority policy and the plans against it.
 
 from __future__ import annotations
 
-import json
 import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
 import yaml
 from cyclopts import App
-from pydantic import Json, TypeAdapter
 
 from basstler.exit_codes import ExitCode
 from basstler.github.client import RetryPolicy
@@ -23,8 +21,10 @@ from basstler.plan.exceptions import UnknownManifestValue
 from basstler.plan.structure import Plan
 from basstler.plan.validation import PlanValidator
 from basstler.plan_site.__main__ import HubSite, PlanSource, SiteFile
+from basstler.plan_site.site_repository import PlanSiteCommand
 from basstler.plan_site.exceptions import (
     NoRegistryNamed,
+    RankingOutdated,
     RankingUnreadable,
     RegistryFileMissing,
 )
@@ -33,10 +33,9 @@ from basstler.plan_site.local_commands import ServeSettings
 from basstler.plan_site.local_repositories import RepositorySelection
 from basstler.plan_site.locations import SiteProjectLocation
 from basstler.plan_site.published_site import SiteFileClient
-from basstler.plan_site.recommendations import Recommendations
+from basstler.plan_site.recommendations import DatedRanking, Recommendations
 from basstler.recommender.locations import RecommenderProjectLocation
 from basstler.recommender.priority_policy import PriorityPolicy
-from basstler.recommender.work_ranker import DayQueueBasis
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
 
@@ -206,8 +205,9 @@ class PublishedRanking:
         :param remote_root: Where the registry's notes are fetched from.
         :return: The ranking of the site's latest build, which holds the diverse day.
         :raises RegistryFileMissing: If the registry's notes hold no hub file.
+        :raises RankingOutdated: If an older release made the site's ranking.
         :raises RankingUnreadable: If the hub file names no site, or the site gives no
-            ranking this release reads.
+            ranking.
         """
         hub = self.readable_hub(remote_root=remote_root)
         answer = SiteFileClient(
@@ -216,17 +216,20 @@ class PublishedRanking:
             ).rstrip("/"),
             retry_policy=self.retry_policy,
         ).attempt_get(path=SiteFile.RECOMMENDATIONS.as_posix())
-        unreadable = RankingUnreadable(
+        ranking = Recommendations.from_published_file(content=answer.body)
+        if ranking is not None:
+            return ranking
+        dated = DatedRanking.from_published_file(content=answer.body)
+        if dated is not None:
+            raise RankingOutdated(
+                registry=self.registry,
+                site_url=hub.site_url,
+                built_at=dated.built_at,
+                build_command=PlanSiteCommand.BUILD_START,
+            )
+        raise RankingUnreadable(
             registry=self.registry, site_url=hub.site_url, failure=answer.failure
         )
-        if not TypeAdapter(Json[Recommendations]).validator.isinstance_python(
-            answer.body
-        ):
-            raise unreadable
-        ranking = Recommendations.from_json(data=json.loads(answer.body))
-        if DayQueueBasis.DIVERSE not in ranking.days_by_basis:
-            raise unreadable
-        return ranking
 
     def readable_hub(self, *, remote_root: str) -> PlanHub:
         """

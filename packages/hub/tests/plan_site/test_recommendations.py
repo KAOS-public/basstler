@@ -32,6 +32,7 @@ import pytest
 import yaml
 from playwright.sync_api import Locator, Page, Route, expect
 
+from basstler.github.account import GitHubAccount
 from basstler.github.client import RetryPolicy
 from basstler.github.credential import GitHubCommand
 from basstler.github.exceptions import GitHubUnreachableError
@@ -42,9 +43,12 @@ from basstler.github.pull_request_description import (
 )
 from basstler.github.pull_request_record import PullRequestField
 from basstler.github.pull_request_state import ForkLineage, PullRequestRecord
+from basstler.github.release_version import InstalledBuild
 from basstler.github.repository import PullRequestReference, Repository
+from basstler.github.repository_visibility import RepositoryVisibility
 from basstler.github.states import CombinedCheckState, RestPullRequestState
 from basstler.locations import ProjectLocation
+from basstler.package_map import Distribution
 from basstler.plan.dependencies import ItemReference
 from basstler.plan.model import (
     HandoverRecord,
@@ -55,8 +59,13 @@ from basstler.plan.model import (
 from basstler.plan.structure import Plan
 from basstler.plan.work_classification import WorkKind
 from basstler.plan_site.__main__ import HubSite, PlanSource, SiteDigest, SiteFile
+from basstler.plan_site.site_repository import PlanSiteCommand
 from basstler.plan_site.cards import ResolveAction, ResolveLabel
-from basstler.plan_site.exceptions import RankingUnreadable, RegistryUnreadableError
+from basstler.plan_site.exceptions import (
+    RankingOutdated,
+    RankingUnreadable,
+    RegistryUnreadableError,
+)
 from basstler.plan_site.hub import PlanHub, SiteAddress
 from basstler.plan_site.hub_page import HubPage, SiteSummary
 from basstler.plan_site.local_build import build_local_site
@@ -90,6 +99,11 @@ from basstler.recommender.locations import RecommenderProjectLocation
 from basstler.recommender.priority_policy import (
     DefaultPriorityPolicy,
     PriorityPolicy,
+)
+from basstler.recommender.ranking_origin import (
+    RankedRepository,
+    RankingOrigin,
+    UnreadWork,
 )
 from basstler.recommender.work_ranker import WorkRanker
 from basstler.recommender.work_task import (
@@ -406,6 +420,30 @@ def test_a_day_without_a_task_says_why(
     assert sentence in ranking.text_of(day=day)
 
 
+def test_what_was_not_read_is_said_before_the_day_s_tasks(
+    recommendations: Recommendations,
+):
+    """
+    A day that may lack tasks never looks whole.
+    """
+    unread = UnreadWork(
+        repository=SiteRepository.MISSING.value,
+        plan_id=None,
+        reason="it could not be fetched",
+    )
+    ranking = dataclasses.replace(
+        recommendations,
+        origin=dataclasses.replace(recommendations.origin, unread=(unread,)),
+    )
+    day = ranking.diverse_day
+    assert unread.notice not in recommendations.text_of(day=day)
+
+    printed = ranking.text_of(day=day)
+
+    assert unread.notice in printed.split("\n")
+    assert printed.index(unread.notice) < printed.index(day.tasks[0].title)
+
+
 def test_a_registry_naming_no_site_is_told_of_the_local_one(tmp_path: Path):
     """
     A private repository's ranking is only on a site served on the owner's computer.
@@ -467,6 +505,28 @@ def test_an_answer_that_is_no_usable_ranking_is_refused(
         PublishedRanking(registry=NOTES_REPOSITORY).read(remote_root=str(remotes))
 
     assert served_site_url in refused.value.error_message()
+
+
+def test_a_ranking_that_does_not_say_what_it_read_is_refused(
+    served_site_url: str, built_site: Path, tmp_path: Path
+):
+    """
+    An older release wrote it, and it could lack work without a word.
+    """
+    remotes = publish_registry(tmp_path / "registry", {}, site_url=served_site_url)
+    published = TextFile(path=built_site / SiteFile.RECOMMENDATIONS)
+    ranking = json.loads(published.read())
+    built_at = Recommendations.from_json(data=ranking).built_at
+    assert ranking.pop("origin") is not None
+    published.write(text=json.dumps(ranking))
+
+    with pytest.raises(RankingOutdated) as refused:
+        PublishedRanking(registry=NOTES_REPOSITORY).read(remote_root=str(remotes))
+
+    assert refused.value.site_url == served_site_url
+    assert refused.value.built_at == built_at
+    assert f"{built_at:%Y-%m-%d}" in refused.value.error_message()
+    assert PlanSiteCommand.BUILD_START in refused.value.suggest_correction()
 
 
 def test_a_site_that_moved_is_followed_without_the_proxys_credential(
@@ -924,6 +984,51 @@ def test_only_so_much_of_a_site_s_file_is_read(served_site_url: str, built_site:
 
     assert len(published) > 10
     assert answer.body == published[:10]
+
+
+# %% what the ranking was made from
+
+
+def test_the_ranking_says_for_whom_and_from_what_it_was_made(
+    hub_site: HubSite,
+    pull_request_source: RecordedPullRequestSource,
+    tmp_path: Path,
+):
+    """
+    The registry is the one repository ranked; one of its plans is not valid, so the site
+    leaves it out.
+    """
+    pull_request_source.reading_account = GitHubAccount(
+        login="the-owner", account_id=4711
+    )
+    pull_request_source.visibilities[NOTES_REPOSITORY] = RepositoryVisibility.PUBLIC
+
+    summary = hub_site.build(output=tmp_path / "site")
+
+    origin = published_recommendations(tmp_path / "site").origin
+    [work] = [
+        site.work_for(owner=None) for site in hub_site.built_repositories.values()
+    ]
+    assert origin == RankingOrigin(
+        account_id=4711,
+        basstler_version=InstalledBuild.read(
+            distribution=Distribution.RECOMMENDER
+        ).version,
+        repositories=(
+            RankedRepository(
+                repository=NOTES_REPOSITORY,
+                visibility=RepositoryVisibility.PUBLIC,
+                plan_ids=tuple(resolver.plan.id for resolver in work.plans),
+            ),
+        ),
+        unread=tuple(
+            UnreadWork(
+                repository=page.repository, plan_id=page.plan_id, reason=page.reason
+            )
+            for page in summary.skipped_pages
+        ),
+    )
+    assert len(origin.unread) > 0
 
 
 # %% the registry's policy

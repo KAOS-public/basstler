@@ -21,7 +21,6 @@ from basstler.github.workflow_run import WorkflowDispatch
 from basstler.locations import WorkflowLocation
 from basstler.maintenance.landed_closing_follow_up import LandedClosingFollowUps
 from basstler.plan_site.build_start import (
-    BUILD_START_COMMAND,
     BuildStart,
     BuildStartExitCode,
     PlanSiteRebuild,
@@ -35,7 +34,7 @@ from basstler.environment import EnvironmentFlag
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.git.environment import GitBasstlerVariable
 from basstler.network_timeout import NETWORK_TIMEOUT
-from basstler.plan_site.site_repository import SiteRepository
+from basstler.plan_site.site_repository import PlanSiteCommand, SiteRepository
 
 from .site_answering_client import SITE_DETAILS, SiteAnsweringClient
 
@@ -156,7 +155,7 @@ def test_a_build_that_did_not_start_names_the_command_that_starts_it_again(
         in_cloud_session=in_cloud_session
     )
 
-    assert BUILD_START_COMMAND in description
+    assert PlanSiteCommand.BUILD_START in description
 
 
 @pytest.mark.parametrize("in_cloud_session", [True, False])
@@ -175,7 +174,9 @@ def test_the_retry_command_runs_this_module():
     """
     The retry command runs this module.
     """
-    assert BUILD_START_COMMAND.endswith(f"-m {basstler.plan_site.build_start.__name__}")
+    assert PlanSiteCommand.BUILD_START.endswith(
+        f"-m {basstler.plan_site.build_start.__name__}"
+    )
 
 
 # %% checking the access before any save
@@ -321,7 +322,9 @@ def test_a_maintenance_pass_is_told_how_to_start_the_build_it_could_not(
     The pass closed pull requests already, so its report names the command left to run
     instead of the pass failing.
     """
-    assert BUILD_START_COMMAND in PlanSiteRebuild().respond_to_closing(closed=[])
+    assert PlanSiteCommand.BUILD_START in PlanSiteRebuild().respond_to_closing(
+        closed=[]
+    )
 
 
 def test_a_maintenance_pass_keeps_its_report_when_the_notes_stop_answering(
@@ -330,7 +333,9 @@ def test_a_maintenance_pass_keeps_its_report_when_the_notes_stop_answering(
     """
     The notes are read once, so none of the reads of them ends the pass.
     """
-    assert BUILD_START_COMMAND in PlanSiteRebuild().respond_to_closing(closed=[])
+    assert PlanSiteCommand.BUILD_START in PlanSiteRebuild().respond_to_closing(
+        closed=[]
+    )
 
 
 # %% a clone without a remote for its notes

@@ -101,8 +101,14 @@ finding says how to fix it:
 | Neither the item nor its plan names a `focus`, while the policy declares areas | Set `focus` on the item or its plan. |
 | The task counts more points than a day's budget | Split the item, or raise the budget. |
 
-The build writes the result to `recommendations.json` at the site's root, and the hub
-shows it:
+The build writes the result to `recommendations.json` at the site's root. Its `origin` says
+whom the work was ranked for (the GitHub account's number), by which release of basstler,
+from which repositories and plans, whether each repository is public or private, and what
+could not be read: a repository, a plan, or a whole listing of issues or review threads. A
+pull request whose changed lines cannot be read is still ranked, without a size, and one
+whose checks cannot be read stops the build. The account is the one the build reads GitHub
+with, so an organisation's published site built with a person's token names that person by
+number. The hub shows the ranking:
 
 | Part of the hub | What it shows |
 |---|---|
@@ -210,13 +216,17 @@ policy does not declare, and exits with a status of its own when there is one.
 
 | Command | What it does |
 |---|---|
-| `basstler recommender next` | Prints the diverse day's tasks from the ranking the published site holds, each with the command or the page that takes it up. |
+| `basstler recommender next` | Prints the diverse day's tasks from the ranking the published site holds, each with the command or the page that takes it up, and first what could not be read, so tasks may be missing. |
 | `basstler recommender show-policy` | Reads the registry's policy, checks it and prints it. Prints the default when the registry holds no policy or no registry is named. |
 | `basstler recommender check-focus` | Checks every hub plan's `focus` against the policy's focus areas. |
 | `basstler recommender check-plan-focus <plan.yaml> --policy <file>` | Checks one plan's `focus` against a policy file. A plan save runs it. |
 
 The first three take `--registry <owner/repository>`; without it they use the registry the
 checkout's notes name.
+
+`next` refuses a ranking an older release made, which does not say what was read for it.
+Build the site again: it uses the current release, started from a checkout of the registry
+with `"${BASSTLER_PYTHON}" -m basstler.plan_site.build_start`.
 
 ## Size buckets
 
