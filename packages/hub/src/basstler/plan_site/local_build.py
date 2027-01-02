@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 
-from cyclopts import App
+from cyclopts import App, Parameter
 
 from basstler.git.commands import TransientGitSetting
 from basstler.git_configuration import NamedConfigurationKey
@@ -123,6 +123,35 @@ class SubprocessSiteBuild(SiteBuild):
 
 # %% the command
 
+
+@Parameter(name="*")
+@dataclass(frozen=True, kw_only=True)
+class ServedDirectory:
+    """
+    Where a build goes, and the address it is served at from there.
+    """
+
+    output: Path
+    """
+    The directory to write the site into.
+    """
+
+    site_url: str
+    """
+    The address the site is served from, by the server its pages read GitHub through.
+    """
+
+    @property
+    def address(self) -> SiteAddress:
+        """
+        The site's address, with the root its pages read GitHub under.
+        """
+        return SiteAddress(
+            site_url=self.site_url,
+            api_root=LocalSiteServer.api_root_under(site_url=self.site_url),
+        )
+
+
 app = App(help=__doc__)
 """
 The command.
@@ -132,33 +161,26 @@ The command.
 @app.default
 def build(
     *,
-    output: Path,
-    site_url: str,
+    directory: ServedDirectory,
     registry: RepositoryOption = None,
     repository: RepositoryArguments = (),
 ) -> None:
     """
     Build the site as the viewer ``gh`` is logged in as.
 
-    :param output: The directory to write the site into.
-    :param site_url: The address the site is served from, by the server its pages read
-        GitHub through.
+    :param directory: Where the build goes.
     :param registry: The repository whose notes hold the hub file.
     :param repository: The only repositories to publish, every one when none is named.
     """
-    selection = RepositorySelection(registry=registry, narrowed_to=repository)
     LocalSiteBuild(
-        selection=selection,
-        address=SiteAddress(
-            site_url=site_url,
-            api_root=LocalSiteServer.api_root_under(site_url=site_url),
-        ),
+        selection=RepositorySelection(registry=registry, narrowed_to=repository),
+        address=directory.address,
         pull_request_source=GitHubPullRequestSource.from_environment(
             reads_mergeable_states=True,
             reads_changed_line_counts=True,
             reads_review_threads=True,
         ),
-    ).build(output=output)
+    ).build(output=directory.output)
 
 
 if __name__ == "__main__":
