@@ -35,10 +35,10 @@ items:
   status: in progress
   branch: claude/function-and-module-length
   pull_request_number: 794
-  notes: 'The user, 2 January 2027: 20 lines per function blocks a merge and judges still aim for 10; 500 lines
-    per module, and a longer one may not grow. A checker of our own. A function counts its body without its docstring. On main 1073 of 5061
-    functions have more than 10 such lines, 353 more than 20, 126 more than 30; 74 of 541 modules have
-    more than 500 lines, 25 more than 800.'
+  notes: 'The user, 2 January 2027: 20 lines per function blocks a merge and judges still aim for 10; 500
+    lines per module. Source code only; for tests, judges watch the length. A change that takes a module
+    past 500 lines fails; growth of a module that was longer already is printed until the longest are
+    split, then it fails too. A function counts its body without docstrings, comments and blank lines.'
 - id: repository-layout
   title: The layout of the repository is checked against one description of it
   track: security
@@ -98,4 +98,14 @@ items:
     enumerations are called PullRequestState today; keep one. Query results of GraphQL go through
     graphql.py.'
 
+- id: longest-modules-split
+  title: The longest modules are split, and then growth of a long module fails
+  track: size
+  difficulty: intricate
+  kind: maintenance
+  depends_on: [function-and-module-length]
+  status: not started
+  notes: '78 of 651 modules outside the tests are over 500 lines on 2 January 2027. One module per pull
+    request, which only moves code; no import path another distribution or project uses may break. Once
+    few are left, the printed growth becomes a failure, as the user decided.'
 tracking_issue: 788
