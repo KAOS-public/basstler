@@ -744,9 +744,11 @@ class GitHubHttpClient(GitHubFullClient, ABC):
         :return: Its body, cut at :attr:`longest_body_length`.
         :raises IncompleteRead: If it ends before the length it declares.
         """
+        if self.longest_body_length is None:
+            return response.read()
         raw_body = response.read(self.longest_body_length)
         # a read of at most so many bytes does not raise for a short answer itself
-        if response.length and len(raw_body) != self.longest_body_length:
+        if response.length and len(raw_body) < self.longest_body_length:
             raise IncompleteRead(raw_body, response.length)
         return raw_body
 
