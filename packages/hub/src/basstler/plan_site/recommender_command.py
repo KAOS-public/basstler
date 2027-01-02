@@ -9,10 +9,11 @@ import json
 import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Annotated
 
 import yaml
-from cyclopts import App
-from pydantic import Json, TypeAdapter
+from cyclopts import App, Parameter
+from cyclopts.types import ExistingFile
 
 from basstler.exit_codes import ExitCode
 from basstler.github.client import RetryPolicy
@@ -23,8 +24,10 @@ from basstler.plan.exceptions import UnknownManifestValue
 from basstler.plan.structure import Plan
 from basstler.plan.validation import PlanValidator
 from basstler.plan_site.__main__ import HubSite, PlanSource, SiteFile
+from basstler.plan_site.site_repository import PlanSiteCommand
 from basstler.plan_site.exceptions import (
     NoRegistryNamed,
+    RankingOutdated,
     RankingUnreadable,
     RegistryFileMissing,
 )
@@ -33,10 +36,10 @@ from basstler.plan_site.local_commands import ServeSettings
 from basstler.plan_site.local_repositories import RepositorySelection
 from basstler.plan_site.locations import SiteProjectLocation
 from basstler.plan_site.published_site import SiteFileClient
-from basstler.plan_site.recommendations import Recommendations
+from basstler.plan_site.recommendations import DatedRanking, Recommendations
+from basstler.recommender.day_list import DayList
 from basstler.recommender.locations import RecommenderProjectLocation
 from basstler.recommender.priority_policy import PriorityPolicy
-from basstler.recommender.work_ranker import DayQueueBasis
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
 
@@ -206,8 +209,9 @@ class PublishedRanking:
         :param remote_root: Where the registry's notes are fetched from.
         :return: The ranking of the site's latest build, which holds the diverse day.
         :raises RegistryFileMissing: If the registry's notes hold no hub file.
+        :raises RankingOutdated: If an older release made the site's ranking.
         :raises RankingUnreadable: If the hub file names no site, or the site gives no
-            ranking this release reads.
+            ranking.
         """
         hub = self.readable_hub(remote_root=remote_root)
         answer = SiteFileClient(
@@ -216,17 +220,20 @@ class PublishedRanking:
             ).rstrip("/"),
             retry_policy=self.retry_policy,
         ).attempt_get(path=SiteFile.RECOMMENDATIONS.as_posix())
-        unreadable = RankingUnreadable(
+        ranking = Recommendations.from_published_file(content=answer.body)
+        if ranking is not None:
+            return ranking
+        dated = DatedRanking.from_published_file(content=answer.body)
+        if dated is not None:
+            raise RankingOutdated(
+                registry=self.registry,
+                site_url=hub.site_url,
+                built_at=dated.built_at,
+                build_command=PlanSiteCommand.BUILD_START,
+            )
+        raise RankingUnreadable(
             registry=self.registry, site_url=hub.site_url, failure=answer.failure
         )
-        if not TypeAdapter(Json[Recommendations]).validator.isinstance_python(
-            answer.body
-        ):
-            raise unreadable
-        ranking = Recommendations.from_json(data=json.loads(answer.body))
-        if DayQueueBasis.DIVERSE not in ranking.days_by_basis:
-            raise unreadable
-        return ranking
 
     def readable_hub(self, *, remote_root: str) -> PlanHub:
         """
@@ -245,6 +252,36 @@ class PublishedRanking:
         if not SiteFileClient.can_read(address=hub.site_url):
             raise RankingUnreadable(registry=self.registry, site_url=hub.site_url)
         return hub
+
+
+# %% how the day is printed
+
+
+@Parameter(name="*")
+@dataclass(frozen=True, kw_only=True)
+class DayListOptions:
+    """
+    Which ranking ``next`` reads the day from, and how it prints it.
+    """
+
+    ranking: ExistingFile | None = None
+    """
+    A ``recommendations.json`` a site build wrote, read in place of the published one.
+    """
+
+    is_json: Annotated[bool, Parameter(name="--json", negative="")] = False
+    """
+    Whether the day is printed as JSON, for other programs.
+    """
+
+    def printed_form_of(self, *, day_list: DayList) -> str:
+        """
+        :param day_list: The day.
+        :return: The day as :attr:`is_json` asks for it.
+        """
+        if self.is_json:
+            return json.dumps(day_list.to_json(), indent=2)
+        return day_list.text
 
 
 # %% reporting
@@ -287,7 +324,9 @@ The ``recommender`` command group.
 
 @recommender_app.command(name="next")
 def print_next_tasks(
-    registry: RepositoryOption = None, remote_root: str = GitHubAddress.WEB.value
+    registry: RepositoryOption = None,
+    remote_root: str = GitHubAddress.WEB.value,
+    options: DayListOptions | None = None,
 ) -> RecommenderExitCode:
     """
     Print the day's tasks from the ranking the plan site publishes, in the order of the
@@ -297,15 +336,24 @@ def print_next_tasks(
         registry the checkout's notes name.
     :param remote_root: Where repositories are fetched from: GitHub, or a directory
         standing in for it.
+    :param options: Which ranking is read, and how the day is printed; ``None`` for the
+        published one, printed as text.
     :raises NoRegistryNamed: If no registry is given and the checkout's notes name none.
     :raises RegistryFileMissing: If the registry's notes hold no hub file.
     :raises RankingUnreadable: If the registry's site gives no ranking this release
         reads.
+    :raises RankingFileUnreadable: If the file named holds no such ranking.
     """
-    recommendations = PublishedRanking(registry=named_registry(registry)).read(
-        remote_root=remote_root
+    chosen = options or DayListOptions()
+    ranking = (
+        Recommendations.from_file(path=chosen.ranking)
+        if chosen.ranking
+        else PublishedRanking(registry=named_registry(registry)).read(
+            remote_root=remote_root
+        )
     )
-    logger.info(recommendations.text_of(day=recommendations.diverse_day))
+    day_list = ranking.day_list_of(day=ranking.diverse_day)
+    logger.info(chosen.printed_form_of(day_list=day_list))
     return RecommenderExitCode.SUCCESS
 
 

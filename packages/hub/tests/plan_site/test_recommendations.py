@@ -32,6 +32,7 @@ import pytest
 import yaml
 from playwright.sync_api import Locator, Page, Route, expect
 
+from basstler.github.account import GitHubAccount
 from basstler.github.client import RetryPolicy
 from basstler.github.credential import GitHubCommand
 from basstler.github.exceptions import GitHubUnreachableError
@@ -42,9 +43,12 @@ from basstler.github.pull_request_description import (
 )
 from basstler.github.pull_request_record import PullRequestField
 from basstler.github.pull_request_state import ForkLineage, PullRequestRecord
+from basstler.github.release_version import InstalledBuild
 from basstler.github.repository import PullRequestReference, Repository
+from basstler.github.repository_visibility import RepositoryVisibility
 from basstler.github.states import CombinedCheckState, RestPullRequestState
 from basstler.locations import ProjectLocation
+from basstler.package_map import Distribution
 from basstler.plan.dependencies import ItemReference
 from basstler.plan.model import (
     HandoverRecord,
@@ -55,8 +59,14 @@ from basstler.plan.model import (
 from basstler.plan.structure import Plan
 from basstler.plan.work_classification import WorkKind
 from basstler.plan_site.__main__ import HubSite, PlanSource, SiteDigest, SiteFile
+from basstler.plan_site.site_repository import PlanSiteCommand
 from basstler.plan_site.cards import ResolveAction, ResolveLabel
-from basstler.plan_site.exceptions import RankingUnreadable, RegistryUnreadableError
+from basstler.plan_site.exceptions import (
+    RankingFileUnreadable,
+    RankingOutdated,
+    RankingUnreadable,
+    RegistryUnreadableError,
+)
 from basstler.plan_site.hub import PlanHub, SiteAddress
 from basstler.plan_site.hub_page import HubPage, SiteSummary
 from basstler.plan_site.local_build import build_local_site
@@ -72,24 +82,37 @@ from basstler.plan_site.publication_scope import (
     PublicRepositoriesOnly,
 )
 from basstler.plan_site.recommendations import (
-    EmptyQueue,
     DayQueue,
     HubTab,
     RankingAddressParameter,
-    RankingFinding,
     RankingPanel,
     RankingPanelAttribute,
     Recommendations,
 )
 from basstler.plan_site.recommender_command import (
+    DayListOptions,
     PublishedRanking,
     RecommenderExitCode,
     print_next_tasks,
+    recommender_app,
+)
+from basstler.recommender.day_list import (
+    DayFinding,
+    DayList,
+    DayTask,
+    EmptyQueue,
+    TaskReason,
 )
 from basstler.recommender.locations import RecommenderProjectLocation
 from basstler.recommender.priority_policy import (
     DefaultPriorityPolicy,
     PriorityPolicy,
+)
+from basstler.recommender.ranking_finding import RankingFinding
+from basstler.recommender.ranking_origin import (
+    RankedRepository,
+    RankingOrigin,
+    UnreadWork,
 )
 from basstler.recommender.work_ranker import WorkRanker
 from basstler.recommender.work_task import (
@@ -406,6 +429,80 @@ def test_a_day_without_a_task_says_why(
     assert sentence in ranking.text_of(day=day)
 
 
+def test_what_was_not_read_is_said_before_the_day_s_tasks(
+    recommendations: Recommendations,
+):
+    """
+    A day that may lack tasks never looks whole.
+    """
+    unread = UnreadWork(
+        repository=SiteRepository.MISSING.value,
+        plan_id=None,
+        reason="it could not be fetched",
+    )
+    ranking = dataclasses.replace(
+        recommendations,
+        origin=dataclasses.replace(recommendations.origin, unread=(unread,)),
+    )
+    day = ranking.diverse_day
+    assert unread.notice not in recommendations.text_of(day=day)
+
+    printed = ranking.text_of(day=day)
+
+    assert unread.notice in printed.split("\n")
+    assert printed.index(unread.notice) < printed.index(day.tasks[0].title)
+
+
+def test_the_day_is_printed_from_a_ranking_s_own_file(
+    built_site: Path,
+    recommendations: Recommendations,
+    capsys: pytest.CaptureFixture[str],
+):
+    """
+    Without a registry, whose site may not be published yet.
+    """
+    path = built_site / SiteFile.RECOMMENDATIONS
+
+    recommender_app(
+        ["next", "--ranking", path.as_posix()], result_action="return_value"
+    )
+
+    assert capsys.readouterr().out.rstrip("\n") == recommendations.text_of(
+        day=recommendations.diverse_day
+    )
+
+
+def test_a_file_that_holds_no_ranking_is_refused(tmp_path: Path):
+    """
+    Naming the file.
+    """
+    path = tmp_path / "notes.json"
+    TextFile(path=path).write(text="{}")
+
+    with pytest.raises(RankingFileUnreadable) as refused:
+        print_next_tasks(options=DayListOptions(ranking=path))
+
+    assert refused.value.path == path
+    assert refused.value.built_at is None
+
+
+def test_a_file_an_older_release_wrote_is_refused_with_its_date(
+    recommendations: Recommendations, tmp_path: Path
+):
+    """
+    The cause is its age, not its content.
+    """
+    path = tmp_path / SiteFile.RECOMMENDATIONS.name
+    ranking = recommendations.to_json()
+    del ranking["origin"]
+    TextFile(path=path).write(text=json.dumps(ranking))
+
+    with pytest.raises(RankingFileUnreadable) as refused:
+        Recommendations.from_file(path=path)
+
+    assert refused.value.built_at == recommendations.built_at
+
+
 def test_a_registry_naming_no_site_is_told_of_the_local_one(tmp_path: Path):
     """
     A private repository's ranking is only on a site served on the owner's computer.
@@ -467,6 +564,28 @@ def test_an_answer_that_is_no_usable_ranking_is_refused(
         PublishedRanking(registry=NOTES_REPOSITORY).read(remote_root=str(remotes))
 
     assert served_site_url in refused.value.error_message()
+
+
+def test_a_ranking_that_does_not_say_what_it_read_is_refused(
+    served_site_url: str, built_site: Path, tmp_path: Path
+):
+    """
+    An older release wrote it, and it could lack work without a word.
+    """
+    remotes = publish_registry(tmp_path / "registry", {}, site_url=served_site_url)
+    published = TextFile(path=built_site / SiteFile.RECOMMENDATIONS)
+    ranking = json.loads(published.read())
+    built_at = Recommendations.from_json(data=ranking).built_at
+    assert ranking.pop("origin") is not None
+    published.write(text=json.dumps(ranking))
+
+    with pytest.raises(RankingOutdated) as refused:
+        PublishedRanking(registry=NOTES_REPOSITORY).read(remote_root=str(remotes))
+
+    assert refused.value.site_url == served_site_url
+    assert refused.value.built_at == built_at
+    assert f"{built_at:%Y-%m-%d}" in refused.value.error_message()
+    assert PlanSiteCommand.BUILD_START in refused.value.suggest_correction()
 
 
 def test_a_site_that_moved_is_followed_without_the_proxys_credential(
@@ -924,6 +1043,248 @@ def test_only_so_much_of_a_site_s_file_is_read(served_site_url: str, built_site:
 
     assert len(published) > 10
     assert answer.body == published[:10]
+
+
+# %% the day for other programs
+
+
+def printed_day(
+    site_directory: Path, capsys: pytest.CaptureFixture[str], *options: str
+) -> str:
+    """
+    :param site_directory: The directory a ranking site was built into.
+    :param capsys: What catches the command's output.
+    :param options: What ``next`` is called with besides the site's ranking file.
+    :return: What it prints.
+    """
+    ranking_path = (site_directory / SiteFile.RECOMMENDATIONS).as_posix()
+    recommender_app(
+        ["next", "--ranking", ranking_path, *options], result_action="return_value"
+    )
+    return capsys.readouterr().out
+
+
+def queue_on_the_hub(site_directory: Path, day: DayQueue) -> str:
+    """
+    :param site_directory: The directory a ranking site was built into.
+    :param day: One of the ranking's days.
+    :return: The part of the hub's page showing the day's queue.
+    """
+    page = TextFile(path=site_directory / SiteFile.PAGE).read()
+    _, _, queue = page.partition(
+        f'{RankingPanelAttribute.DAY_QUEUE}="{day.identifier}"'
+    )
+    return queue.partition(f"{RankingPanelAttribute.DAY_QUEUE}=")[0]
+
+
+def test_a_day_holds_the_same_tasks_wherever_it_is_shown(
+    built_site: Path, capsys: pytest.CaptureFixture[str]
+):
+    """
+    As text, as JSON, on the hub's page and on a phone's widget, in one order.
+    """
+    day_list = DayList.from_json(
+        data=json.loads(printed_day(built_site, capsys, "--json"))
+    )
+    text = printed_day(built_site, capsys)
+    queue = queue_on_the_hub(
+        built_site, published_recommendations(built_site).diverse_day
+    )
+    widget = json.loads(TextFile(path=built_site / SiteFile.PHONE_WIDGET).read())
+
+    titles = [task.title for task in day_list.tasks]
+    assert len(titles) == 2
+    assert text.rstrip("\n") == day_list.text
+    assert [
+        text.count(f"{place}. {title}") for place, title in enumerate(titles, 1)
+    ] == [
+        1,
+        1,
+    ]
+    assert queue.count("<h3>") == len(titles)
+    assert sorted(titles, key=lambda title: queue.index(html.escape(title))) == titles
+    assert [task["title"] for task in widget["tasks"]] == titles
+
+
+def test_a_plan_item_s_task_is_written_for_other_programs(
+    recommendations: Recommendations,
+):
+    """
+    Under the name its plan gives it, with the repository its pull request is on.
+    """
+    day = recommendations.diverse_day
+    published = day.tasks[0]
+    size_bucket = PriorityPolicy.from_yaml(text=POLICY_TEXT).size_buckets[0]
+    elsewhere = PullRequestReference(
+        repository=Repository(owner="acme", name="parts"), number=3
+    )
+    task = dataclasses.replace(
+        published,
+        title=f"Follow {NOTES_REPOSITORY}",
+        pull_request_url=elsewhere.url,
+        focus_areas=("speed",),
+        size_bucket=size_bucket,
+        points=size_bucket.points,
+    )
+    ranking = dataclasses.replace(recommendations, tasks=(task,))
+
+    [written] = ranking.day_list_of(day=dataclasses.replace(day, tasks=(task,))).tasks
+
+    assert written == DayTask(
+        work=published.work,
+        title=task.title,
+        repositories=(NOTES_REPOSITORY, elsewhere.repository),
+        focus_areas=task.focus_areas,
+        kind=task.kind,
+        owner_step=task.owner_step,
+        state=ItemStatus.NOT_STARTED
+        if task.starts_new_work
+        else ItemStatus.IN_PROGRESS,
+        size=size_bucket.name,
+        points=size_bucket.points,
+        reasons=(TaskReason(text=task.actionable_because, url=elsewhere.url),),
+        offer=task.offer.written,
+        page_url=task.page_url,
+        pull_request_url=elsewhere.url,
+    )
+
+
+def test_the_repositories_a_task_names_follow_its_own(
+    recommendations: Recommendations,
+):
+    """
+    Each once, whichever text names it; one named by its bare name only when known.
+    """
+    parts, tools = (Repository(owner="acme", name=name) for name in ("parts", "tools"))
+    task = dataclasses.replace(
+        recommendations.tasks[0],
+        title=f"Follow {parts}#3 with {tools} in {NOTES_REPOSITORY}",
+        pull_request_url=f"{parts.url}/pull/4",
+    )
+    offer = task.offer.written
+
+    assert task.repositories_named(offer=offer, known=()) == (NOTES_REPOSITORY, parts)
+    assert task.repositories_named(offer=offer, known=(tools,)) == (
+        NOTES_REPOSITORY,
+        parts,
+        tools,
+    )
+
+
+def test_the_tasks_ranked_after_the_day_s_are_listed_apart(
+    recommendations: Recommendations,
+):
+    """
+    As many as asked for, in rank order.
+    """
+    first, second = recommendations.tasks
+    day = dataclasses.replace(recommendations.diverse_day, tasks=(second,))
+    shorter_day = dataclasses.replace(day, tasks=())
+
+    day_list = recommendations.day_list_of(day=day)
+    cut_short = recommendations.day_list_of(day=shorter_day, next_task_count=1)
+
+    assert [task.work for task in day_list.tasks] == [second.work]
+    assert [task.work for task in day_list.next_tasks] == [first.work]
+    assert [task.work for task in cut_short.next_tasks] == [first.work]
+
+
+def test_what_to_fix_is_said_of_the_listed_tasks_and_the_policy(
+    recommendations: Recommendations,
+):
+    """
+    A finding about a task no program is shown would name work out of nowhere.
+    """
+    finding = RankingFinding(message="It names no kind", correction="set one")
+    listed, unlisted = (
+        dataclasses.replace(task, findings=(finding,))
+        for task in recommendations.tasks[:2]
+    )
+    ranking = dataclasses.replace(
+        recommendations,
+        tasks=(listed, unlisted),
+        slots_without_source=("reading",),
+    )
+
+    day_list = ranking.day_list_of(
+        day=dataclasses.replace(ranking.diverse_day, tasks=(listed,)),
+        next_task_count=0,
+    )
+
+    assert day_list.findings == (
+        DayFinding(
+            message=finding.message, correction=finding.correction, work=listed.work
+        ),
+        DayFinding(message=ranking.missing_sources_notice, correction="", work=None),
+    )
+
+
+# %% what the ranking was made from
+
+
+def test_the_ranking_says_for_whom_and_from_what_it_was_made(
+    hub_site: HubSite,
+    pull_request_source: RecordedPullRequestSource,
+    tmp_path: Path,
+):
+    """
+    The registry is the one repository ranked; one of its plans is not valid, so the site
+    leaves it out.
+    """
+    pull_request_source.reading_account = GitHubAccount(
+        login="the-owner", account_id=4711
+    )
+    pull_request_source.visibilities[NOTES_REPOSITORY] = RepositoryVisibility.PUBLIC
+
+    summary = hub_site.build(output=tmp_path / "site")
+
+    origin = published_recommendations(tmp_path / "site").origin
+    [work] = [
+        site.work_for(owner=None) for site in hub_site.built_repositories.values()
+    ]
+    assert origin == RankingOrigin(
+        account_id=4711,
+        basstler_version=InstalledBuild.read(
+            distribution=Distribution.RECOMMENDER
+        ).version,
+        repositories=(
+            RankedRepository(
+                repository=NOTES_REPOSITORY,
+                visibility=RepositoryVisibility.PUBLIC,
+                plan_ids=tuple(resolver.plan.id for resolver in work.plans),
+            ),
+        ),
+        unread=tuple(
+            UnreadWork(
+                repository=page.repository, plan_id=page.plan_id, reason=page.reason
+            )
+            for page in summary.skipped_pages
+        ),
+    )
+    assert len(origin.unread) > 0
+
+
+def test_each_task_of_the_ranking_names_its_work_and_areas(
+    built_site: Path, hub_site: HubSite
+):
+    """
+    An issue serves no area; a plan item's are those its plan gives it.
+    """
+    written = json.loads(TextFile(path=built_site / SiteFile.RECOMMENDATIONS).read())
+    areas_by_work = {
+        f"{NOTES_REPOSITORY}:{resolver.plan.id}/{item.identifier}": item.focus
+        for site in hub_site.built_repositories.values()
+        for resolver in site.work_for(owner=None).plans
+        for item in resolver.plan.items
+    }
+    issue_work = f"{NOTES_REPOSITORY}#{UNASSIGNED_ISSUE.number}"
+
+    named = {task["work"]: task["focus_areas"] for task in written["tasks"]}
+
+    assert named == {
+        **{work: list(areas_by_work[work]) for work in named if work != issue_work},
+        issue_work: [],
+    }
 
 
 # %% the registry's policy

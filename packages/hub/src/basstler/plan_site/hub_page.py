@@ -14,7 +14,7 @@ from urllib.parse import urlencode
 
 from basstler.class_property import classproperty
 from basstler.github.client import PageParameter
-from basstler.github.repository import GitHubAddress
+from basstler.github.repository import GitHubAddress, Repository
 from basstler.github.repository_access import (
     MAXIMUM_PULL_REQUESTS_PER_PAGE,
     ListingParameter,
@@ -29,10 +29,10 @@ from basstler.plan_site.recommendations import (
     HubTab,
     RankingAddressParameter,
     RankingPanel,
-    EmptyQueue,
     RankingPanelAttribute,
     RankingStorageKey,
 )
+from basstler.recommender.day_list import EmptyQueue
 from basstler.recommender.work_ranker import DayQueueBasis
 from basstler.plan_site.site_assets import HasSiteAssets
 from basstler.plan_site.site_vocabulary import LiveStateVocabulary
@@ -464,16 +464,29 @@ class SkippedPage:
     A part of the site the build left out, and why.
     """
 
-    site_path: str
+    repository: Repository
     """
-    Where it would have been published below the site's address: ``owner/repo`` for a
-    repository, ``owner/repo/plan-id`` for a plan.
+    The repository left out, or holding the plan left out.
+    """
+
+    plan_id: str | None = None
+    """
+    The plan left out, ``None`` for the whole repository.
     """
 
     reason: str
     """
     Why it was left out.
     """
+
+    @property
+    def site_path(self) -> str:
+        """
+        Where it would have been published below the site's address.
+        """
+        if self.plan_id is None:
+            return str(self.repository)
+        return f"{self.repository}/{self.plan_id}"
 
 
 @dataclass(kw_only=True)
@@ -568,7 +581,11 @@ class RepositorySummary(ProgressCard):
         """
         if self.left_out_reason is None:
             return self.skipped_plans
-        return [SkippedPage(site_path=self.name, reason=self.left_out_reason)]
+        return [
+            SkippedPage(
+                repository=Repository.parse(text=self.name), reason=self.left_out_reason
+            )
+        ]
 
 
 @dataclass(kw_only=True)
