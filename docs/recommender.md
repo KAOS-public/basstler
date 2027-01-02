@@ -116,10 +116,11 @@ number. Each of its `tasks` names its `work`, as `owner/repo:plan/item` or
 Its `refill` holds what a reader needs to fill the diverse day again without some of the
 work: the `rules`, which are the policy's `slots` and `weekly_targets`; each task that is
 stacked on another (`stacked_work`); and the names of all the work that is not finished
-(`unfinished_work`), deferred and waiting work included. So everyone who can read the
-site can read the slots of your policy, also when the repository of your notes is private.
-They can read the weekly shares only when that repository is public: else `weekly_targets`
-is `null`. The site on your own computer always holds both.
+(`unfinished_work`), deferred and waiting work included. On a published site nothing in
+`refill` comes from a repository that is not public. So `rules` is `null` when the
+repository holding your policy is private, or when GitHub did not say who can read it. The
+default policy, which basstler ships, is always shown. The site on your own computer always
+holds the rules.
 
 The hub shows the ranking:
 

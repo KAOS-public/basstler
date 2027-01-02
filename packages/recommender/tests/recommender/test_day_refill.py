@@ -7,7 +7,6 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-import pytest
 
 from basstler.github.pull_request_state import LiveState
 from basstler.github.states import CombinedCheckState
@@ -40,32 +39,14 @@ def weekly_targets() -> tuple[WeeklyTarget, ...]:
 # %% the rules
 
 
-@pytest.mark.parametrize(
-    ("targets", "publishes_shares", "published"),
-    [
-        (weekly_targets(), True, weekly_targets()),
-        (weekly_targets(), False, None),
-        ((), True, ()),
-        ((), False, ()),
-    ],
-    ids=["shown", "kept back", "none to show", "none to keep back"],
-)
-def test_shares_kept_back_are_told_apart_from_a_policy_without_shares(
-    targets: tuple[WeeklyTarget, ...],
-    publishes_shares: bool,
-    published: tuple[WeeklyTarget, ...] | None,
-):
+def test_a_day_is_filled_by_the_policy_s_slots_and_shares():
     """
-    A day can be filled again without shares only when the policy has none.
+    And by nothing else of the policy.
     """
-    policy = replace(ranking_policy(), weekly_targets=targets)
+    policy = replace(ranking_policy(), weekly_targets=weekly_targets())
 
-    rules = DayFillingRules.from_policy(
-        policy=policy, publishes_shares=publishes_shares
-    )
-
-    assert rules == DayFillingRules(
-        slots=policy.daily_queue.slots, weekly_targets=published
+    assert DayFillingRules.from_policy(policy=policy) == DayFillingRules(
+        slots=policy.daily_queue.slots, weekly_targets=policy.weekly_targets
     )
 
 

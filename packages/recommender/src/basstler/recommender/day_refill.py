@@ -5,6 +5,7 @@ What a reader of a ranking fills its day again from, without the policy that ran
 from __future__ import annotations
 
 from collections.abc import Iterable
+from typing import Self
 
 from basstler.json_model import ValidatedJSONModel
 from basstler.plan.dependencies import ItemReference
@@ -30,26 +31,18 @@ class DayFillingRules(ValidatedJSONModel):
     How many of the day's tasks each task source fills, in the order they are filled.
     """
 
-    weekly_targets: tuple[WeeklyTarget, ...] | None
+    weekly_targets: tuple[WeeklyTarget, ...]
     """
-    The least share of the week each focus area takes, ``None`` when the policy has such
-    shares and the site does not publish them.
+    The least share of the week each focus area takes.
     """
 
     @classmethod
-    def from_policy(
-        cls, *, policy: PriorityPolicy, publishes_shares: bool
-    ) -> DayFillingRules:
+    def from_policy(cls, *, policy: PriorityPolicy) -> Self:
         """
         :param policy: The owner's policy.
-        :param publishes_shares: Whether readers of the ranking may see the shares.
         :return: What the policy says of filling a day.
         """
-        targets = policy.weekly_targets
-        return cls(
-            slots=policy.daily_queue.slots,
-            weekly_targets=targets if publishes_shares or not targets else None,
-        )
+        return cls(slots=policy.daily_queue.slots, weekly_targets=policy.weekly_targets)
 
 
 # %% the work
@@ -96,9 +89,9 @@ class DayRefill(ValidatedJSONModel):
     What filling the day again takes besides the ranked tasks.
     """
 
-    rules: DayFillingRules
+    rules: DayFillingRules | None
     """
-    Which tasks a day takes.
+    Which tasks a day takes, ``None`` when the site does not publish the policy.
     """
 
     stacked_work: tuple[StackedWork, ...]

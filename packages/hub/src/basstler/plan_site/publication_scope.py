@@ -29,14 +29,12 @@ class PublicationScope(Interface):
         :return: Why the build leaves it out, ``None`` when it publishes it.
         """
 
-    def may_show_content_of(self, *, repository: Repository | None) -> bool:
+    def may_show_content_of(self, *, repository: Repository) -> bool:
         """
-        :param repository: Where the content was read, ``None`` when that is unknown.
+        :param repository: Where the content was read.
         :return: Whether the site's readers may see it.
         """
-        return (
-            repository is not None and self.exclusion_of(repository=repository) is None
-        )
+        return self.exclusion_of(repository=repository) is None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -71,9 +69,3 @@ class EveryRepository(PublicationScope):
 
     def exclusion_of(self, *, repository: Repository) -> str | None:
         return None
-
-    def may_show_content_of(self, *, repository: Repository | None) -> bool:
-        """
-        :meth:`PublicationScope.may_show_content_of`, also of an unknown place.
-        """
-        return True

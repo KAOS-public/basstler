@@ -69,7 +69,7 @@ from basstler.plan_site.exceptions import (
 )
 from basstler.plan_site.hub import PlanHub, SiteAddress
 from basstler.plan_site.hub_page import HubPage, SiteSummary
-from basstler.plan_site.local_build import build_local_site
+from basstler.plan_site.local_build import LocalSiteBuild
 from basstler.plan_site.local_commands import LocalSiteCommand
 from basstler.plan_site.local_repositories import RepositorySelection
 from basstler.plan_site.local_server import BuiltPage
@@ -265,6 +265,7 @@ def hub_site_over(
         priority_policy=HubSite.read_priority_policy(
             registry=NOTES_REPOSITORY, remote_root=str(remote_root)
         ),
+        policy_repository=NOTES_REPOSITORY,
     )
 
 
@@ -1369,7 +1370,6 @@ def ranking_of_new_items(
         hub_site_over(remotes, pull_request_source),
         **{
             "priority_policy": shared_week_policy(),
-            "policy_repository": NOTES_REPOSITORY,
             **site,
         },
     ).build(output=tmp_path / "site")
@@ -1467,21 +1467,21 @@ class PolicyHome(StrEnum):
 
 
 @pytest.mark.parametrize(
-    ("home", "shows_shares"),
+    ("home", "is_shown"),
     [
         (PolicyHome.PUBLIC_REPOSITORY, True),
         (PolicyHome.PRIVATE_REPOSITORY, False),
         (PolicyHome.UNKNOWN, False),
     ],
 )
-def test_a_public_site_shows_the_weekly_shares_of_a_public_policy_only(
+def test_a_public_site_shows_the_rules_of_a_public_policy_only(
     home: PolicyHome,
-    shows_shares: bool,
+    is_shown: bool,
     tmp_path: Path,
     pull_request_source: RecordedPullRequestSource,
 ):
     """
-    The slots are shown in each case.
+    Neither slots nor weekly shares come from a repository that is not public.
     """
     ranking = ranking_of_new_items(
         tmp_path,
@@ -1499,22 +1499,31 @@ def test_a_public_site_shows_the_weekly_shares_of_a_public_policy_only(
     )
 
     policy = shared_week_policy()
-    assert ranking.refill.rules == DayFillingRules(
-        slots=policy.daily_queue.slots,
-        weekly_targets=policy.weekly_targets if shows_shares else None,
+    shown = DayFillingRules(
+        slots=policy.daily_queue.slots, weekly_targets=policy.weekly_targets
     )
+    assert ranking.refill.rules == (shown if is_shown else None)
 
 
-def test_the_local_site_shows_the_weekly_shares_wherever_they_were_read(
+def test_a_public_site_shows_the_rules_of_the_default_policy(
     tmp_path: Path, pull_request_source: RecordedPullRequestSource
 ):
     """
-    Only its owner reads it.
+    basstler ships them, so they come from nobody's repository.
     """
+    policy = DefaultPriorityPolicy.read_shipped()
+
     ranking = ranking_of_new_items(
-        tmp_path, pull_request_source, policy_repository=None
+        tmp_path,
+        pull_request_source,
+        priority_policy=policy,
+        policy_repository=SiteRepository.PRIVATE.value,
+        publication_scope=PublicRepositoriesOnly(
+            github=visibility_client(public=[NOTES_REPOSITORY])
+        ),
     )
-    assert ranking.refill.rules.weekly_targets == shared_week_policy().weekly_targets
+
+    assert ranking.refill.rules == DayFillingRules.from_policy(policy=policy)
 
 
 def test_what_the_day_is_filled_again_from_changes_nothing_shown(
@@ -2457,7 +2466,8 @@ def test_the_local_site_ranks_the_work_of_private_repositories(
     private_registry_remotes: Path, tmp_path: Path
 ):
     """
-    The local build reads the registry's policy and ranks the private plan's item.
+    The local build reads the registry's policy and ranks the private plan's item. Only
+    the owner reads it, so it holds the policy's rules too.
     """
     output = tmp_path / "site"
     selection = RepositorySelection(
@@ -2465,15 +2475,16 @@ def test_the_local_site_ranks_the_work_of_private_repositories(
         narrowed_to=(NOTES_REPOSITORY, SiteRepository.PRIVATE.value),
         remote_root=str(private_registry_remotes),
     )
-    build_local_site(
-        selection,
-        SiteAddress(site_url=SiteSampleText.SITE_URL.value),
-        RecordedPullRequestSource(),
-        output,
-        priority_policy=selection.priority_policy(),
+    LocalSiteBuild(
+        selection=selection,
+        address=SiteAddress(site_url=SiteSampleText.SITE_URL.value),
+        pull_request_source=RecordedPullRequestSource(),
+    ).build(output=output)
+    ranking = published_recommendations(output)
+    assert PRIVATE_ITEM_TITLE in [task.title for task in ranking.tasks]
+    assert ranking.refill.rules == DayFillingRules.from_policy(
+        policy=selection.priority_policy()
     )
-    titles = [task.title for task in published_recommendations(output).tasks]
-    assert PRIVATE_ITEM_TITLE in titles
 
 
 @pytest.mark.parametrize("file", [SiteFile.RECOMMENDATIONS, SiteFile.PHONE_WIDGET])
