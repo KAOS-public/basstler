@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import pytest
 
-from basstler.code_rules.changed_lines import DiffHeaderGroup, StagedLines
+from basstler.code_rules.changed_lines import BlockHeaderGroup, FilePatches
 from basstler.code_rules.package_boundaries import EXTRA_MARKER, InstalledLibraries
 from basstler.code_rules.prose_length import SourceProse, ToolDirective
 from basstler.code_rules.rule import Section
@@ -16,40 +16,32 @@ from basstler.code_rules.rule import Section
 
 
 @pytest.mark.parametrize(
-    ("line", "file", "first_line", "line_count"),
+    ("line", "first_line", "line_count"),
     [
-        (
-            "diff --git a/old/a.py b/packages/core/a.py",
-            "packages/core/a.py",
-            None,
-            None,
-        ),
-        ("@@ -3 +7,4 @@", None, "7", "4"),
-        ("@@ -3,2 +9 @@ def x():", None, "9", None),
-        ("+++ b/packages/core/a.py", None, None, None),
-        ("--- a/packages/core/a.py", None, None, None),
-        ("diff --git a/old b/", None, None, None),
-        ("@@ no ranges @@", None, None, None),
-        ("a line of code", None, None, None),
+        ("@@ -3 +7,4 @@", "7", "4"),
+        ("@@ -3,2 +9 @@ def x():", "9", None),
+        ("+++ b/packages/core/a.py", None, None),
+        ("--- a/packages/core/a.py", None, None),
+        ("@@ no ranges @@", None, None),
+        ("a line of code", None, None),
     ],
 )
-def test_a_file_header_and_a_changed_block_header_are_read_from_a_diff(
-    line: str, file: str | None, first_line: str | None, line_count: str | None
+def test_a_changed_block_header_is_read_from_a_diff(
+    line: str, first_line: str | None, line_count: str | None
 ):
     """
-    Each diff line is listed beside the file, first line and line count read from it.
+    Each diff line is listed beside the first line and the line count read from it.
     """
-    found = StagedLines.diff_header.search(line)
+    found = FilePatches.block_header.search(line)
 
     assert (
         (
-            found[DiffHeaderGroup.CHANGED_FILE],
-            found[DiffHeaderGroup.FIRST_LINE],
-            found[DiffHeaderGroup.LINE_COUNT],
+            found[BlockHeaderGroup.FIRST_LINE],
+            found[BlockHeaderGroup.LINE_COUNT],
         )
         if found
-        else (None, None, None)
-    ) == (file, first_line, line_count)
+        else (None, None)
+    ) == (first_line, line_count)
 
 
 # %% a section's title
