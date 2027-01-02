@@ -158,6 +158,10 @@ class PlanValidator:
         """
         if not isinstance(self.manifest, dict):
             return [InvalidManifestRoot(actual_value=self.manifest)]
+        # Every other check looks items up by their ids.
+        unusable_identifiers = self.item_identifier_kind_problems()
+        if unusable_identifiers:
+            return unusable_identifiers
         return [
             *self.schema_version_problems(),
             *self.default_repository_problems(),
@@ -237,13 +241,29 @@ class PlanValidator:
             return []
         return [InvalidSchemaVersion(actual_value=schema_version)]
 
+    def item_identifier_kind_problems(self) -> list[ValidationProblem]:
+        """
+        The items whose ``id`` the site build cannot take, each named by its title.
+        """
+        text_value = TextValue.IDENTIFIER
+        return [
+            ValueNotText(
+                plan_identifier=self.plan_id,
+                item_identifier=item.get(ManifestKey.TITLE.key),
+                text_value=text_value,
+                written=item[text_value.key.key],
+            )
+            for item in self.items
+            if text_value.stops_the_build(written=item.get(text_value.key.key))
+        ]
+
     def default_repository_problems(self) -> list[ValidationProblem]:
         """
-        The problem of a ``default_repository`` that is no text, if it is.
+        The problem of a ``default_repository`` written as no text, if it is.
         """
         text_value = TextValue.DEFAULT_REPOSITORY
         written = self.manifest.get(text_value.key.key)
-        if written is None or isinstance(written, str):
+        if not text_value.stops_the_build(written=written):
             return []
         return [
             ValueNotText(

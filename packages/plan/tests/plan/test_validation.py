@@ -1447,33 +1447,60 @@ def test_validation_tells_a_plan_of_another_repository_from_one_of_its_own(
 # %% fields written as another kind of value
 
 
-def test_validation_rejects_an_item_id_yaml_read_as_no_text():
-    """
-    An unquoted 1.10 became 1.1, and no command finds the item by either.
-    """
-    items = [manifest_item("a", id=1.1)]
-
-    [problem] = PlanValidator(manifest=minimal_plan(items=items)).problems
-
-    assert problem == ValueNotText(
-        plan_identifier=PLAN_UNDER_TEST_ID,
-        item_identifier=1.1,
-        text_value=TextValue.IDENTIFIER,
-        written=1.1,
-    )
-    assert TextValue.IDENTIFIER.key.key in problem.error_message()
-    assert "quotes" in problem.error_message()
-
-
-@pytest.mark.parametrize("written", [5, 1.5, True, ["a"]])
 @pytest.mark.parametrize(
-    "text_value", [TextValue.REPOSITORY, TextValue.SESSION, TextValue.NOTES]
+    ("text_value", "written"),
+    [
+        *(
+            pytest.param(TextValue.IDENTIFIER, written, id=f"id {written!r}")
+            for written in (1.1, 5, True, date(2027, 1, 2), "a", [], {})
+        ),
+        *(
+            pytest.param(TextValue.REPOSITORY, written, id=f"repository {written!r}")
+            for written in (None, 0, False, "", [], {})
+        ),
+        *(
+            pytest.param(TextValue.SESSION, written, id=f"session {written!r}")
+            for written in (None, 0, False, "", b"a session")
+        ),
+        *(
+            pytest.param(TextValue.NOTES, written, id=f"notes {written!r}")
+            for written in (None, 0, False, "", [], {}, b"notes")
+        ),
+    ],
 )
-def test_validation_rejects_an_item_field_that_is_no_text(
+def test_validation_accepts_a_value_the_plan_s_page_can_show(
     text_value: TextValue, written: Any
 ):
     """
-    Each of these saved without a word and crashed the plan's page.
+    A plan that publishes goes on saving, whatever kind of value it holds.
+    """
+    items = [manifest_item("a", **{text_value.key.key: written})]
+
+    assert PlanValidator(manifest=minimal_plan(items=items)).problems == []
+
+
+@pytest.mark.parametrize(
+    ("text_value", "written"),
+    [
+        *(
+            pytest.param(TextValue.REPOSITORY, written, id=f"repository {written!r}")
+            for written in (5, 1.5, True, ["a"], {"a": 1}, b"a/b")
+        ),
+        *(
+            pytest.param(TextValue.SESSION, written, id=f"session {written!r}")
+            for written in (5, 1.5, True, date(2027, 1, 2), [], {}, ["a"])
+        ),
+        *(
+            pytest.param(TextValue.NOTES, written, id=f"notes {written!r}")
+            for written in (5, 1.5, True, date(2027, 1, 2), ["a"])
+        ),
+    ],
+)
+def test_validation_rejects_an_item_field_that_stops_the_site_build(
+    text_value: TextValue, written: Any
+):
+    """
+    Each of these saved without a word and stopped the build of every plan's page.
     """
     items = [manifest_item("a", **{text_value.key.key: written})]
 
@@ -1489,41 +1516,68 @@ def test_validation_rejects_an_item_field_that_is_no_text(
         assert named in problem.error_message()
 
 
-@pytest.mark.parametrize("written", [0, False, ""])
-@pytest.mark.parametrize(
-    "key", [ManifestKey.REPOSITORY, ManifestKey.SESSION, ManifestKey.NOTES]
-)
-def test_validation_accepts_an_item_field_read_as_unset(key: ManifestKey, written: Any):
+@pytest.mark.parametrize("written", [[1], ["a"], {"a": 1}, {"a"}])
+def test_validation_rejects_an_item_id_that_is_a_collection(written: Any):
     """
-    A value that reads as nothing written leaves the field unset, as before.
+    No other check can run on it, and the item is named by its title.
     """
-    items = [manifest_item("a", **{key.key: written})]
+    items = [manifest_item("a", id=written)]
 
-    assert PlanValidator(manifest=minimal_plan(items=items)).problems == []
+    [problem] = PlanValidator(manifest=minimal_plan(items=items)).problems
+
+    assert problem == ValueNotText(
+        plan_identifier=PLAN_UNDER_TEST_ID,
+        item_identifier=items[0][ManifestKey.TITLE.key],
+        text_value=TextValue.IDENTIFIER,
+        written=written,
+    )
 
 
-def test_validation_rejects_a_default_repository_that_is_no_text():
+def test_a_refused_value_is_not_named_by_what_yaml_made_of_it():
+    """
+    An unquoted 1.10 is read as 1.1, which nobody wrote.
+    """
+    items = [manifest_item("a", notes=1.1)]
+
+    [problem] = PlanValidator(manifest=minimal_plan(items=items)).problems
+
+    assert "1.1" not in problem.error_message()
+    assert float.__name__ in problem.error_message()
+
+
+@pytest.mark.parametrize("written", [5, 0, False, []])
+def test_validation_rejects_a_default_repository_that_is_no_text(written: Any):
     """
     Every item without a repository of its own is looked up there.
     """
-    manifest = minimal_plan(default_repository=5)
+    manifest = minimal_plan(default_repository=written)
 
     assert PlanValidator(manifest=manifest).problems == [
         ValueNotText(
             plan_identifier=PLAN_UNDER_TEST_ID,
             item_identifier=None,
             text_value=TextValue.DEFAULT_REPOSITORY,
-            written=5,
+            written=written,
         )
     ]
 
 
-@pytest.mark.parametrize("number", [0, -3, 1.5, True, False, [11]])
-def test_validation_rejects_a_pull_request_number_that_is_no_positive_whole_number(
+@pytest.mark.parametrize("number", [None, 0, -3, 1.5, True, False, 11, "11"])
+def test_validation_accepts_a_pull_request_number_the_build_takes(number: Any):
+    """
+    Each of these publishes, so none is refused.
+    """
+    items = [manifest_item("a", pull_request_number=number)]
+
+    assert PlanValidator(manifest=minimal_plan(items=items)).problems == []
+
+
+@pytest.mark.parametrize("number", [date(2027, 1, 2), b"11", [], {}, [11]], ids=repr)
+def test_validation_rejects_a_pull_request_number_that_stops_the_site_build(
     number: Any,
 ):
     """
-    None of these names a pull request; true was read as pull request 1.
+    The build of every plan's page stopped on each of these.
     """
     items = [manifest_item("a", pull_request_number=number)]
 
@@ -1531,6 +1585,7 @@ def test_validation_rejects_a_pull_request_number_that_is_no_positive_whole_numb
 
     assert problem == UnreadablePullRequestNumber(item_identifier="a", number=number)
     assert problem.plan_identifier == PLAN_UNDER_TEST_ID
+    assert type(number).__name__ in problem.error_message()
 
 
 @pytest.mark.parametrize("number", ["0", "9" * 5000])

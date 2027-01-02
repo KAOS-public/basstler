@@ -544,7 +544,8 @@ class ValueNotText(ValidationProblem):
 
     item_identifier: Any
     """
-    The offending item's effective id, or ``None`` when the plan itself holds the value.
+    The offending item's effective id, its title where its id is what is refused, or
+    ``None`` when the plan itself holds the value.
     """
 
     text_value: TextValue
@@ -562,15 +563,16 @@ class ValueNotText(ValidationProblem):
             "" if self.item_identifier is None else f", item {self.item_identifier!r}"
         )
         return (
-            f"plan {self.plan_identifier!r}{item}: {self.text_value.key.key} is "
-            f"{reprlib.repr(self.written)}, not text: {self.text_value.wanted}"
+            f"plan {self.plan_identifier!r}{item}: {self.text_value.key.key} is not "
+            f"text (YAML reads it as {type(self.written).__name__}): "
+            f"{self.text_value.wanted}"
         )
 
 
 @dataclass(kw_only=True)
 class UnreadablePullRequestNumber(ValidationProblem):
     """
-    An item's ``pull_request_number`` is no whole positive number.
+    An item's ``pull_request_number`` is no number the site build takes.
     """
 
     item_identifier: str
@@ -589,9 +591,14 @@ class UnreadablePullRequestNumber(ValidationProblem):
     """
 
     def error_message(self) -> str:
+        written = (
+            reprlib.repr(self.number)
+            if isinstance(self.number, str)
+            else f"read by YAML as {type(self.number).__name__}"
+        )
         return (
             f"plan {self.plan_identifier!r}, item {self.item_identifier!r} has "
-            f"{ManifestKey.PULL_REQUEST_NUMBER.key} {reprlib.repr(self.number)}: write "
+            f"{ManifestKey.PULL_REQUEST_NUMBER.key} {written}: write "
             f"its number alone, above 0, such as 11, or null while it has none"
         )
 

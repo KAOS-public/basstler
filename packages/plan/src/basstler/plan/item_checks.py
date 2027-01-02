@@ -86,9 +86,7 @@ class BranchCheck(ItemCheck):
 @dataclass(frozen=True, kw_only=True)
 class TextValueCheck(ItemCheck):
     """
-    An item's ``id``, ``repository``, ``session`` and ``notes``, when written, are text.
-
-    A value read as unset, such as ``0`` or ``false``, is accepted.
+    An item's ``repository``, ``session`` and ``notes`` hold what the site build takes.
     """
 
     def problems(
@@ -99,18 +97,17 @@ class TextValueCheck(ItemCheck):
                 plan_identifier=self.validator.plan_id,
                 item_identifier=item_identifier,
                 text_value=text_value,
-                written=written,
+                written=item.get(text_value.key.key),
             )
-            for text_value in TextValue.item_values()
-            if (written := item.get(text_value.key.key))
-            and not isinstance(written, str)
+            for text_value in TextValue.item_fields()
+            if text_value.stops_the_build(written=item.get(text_value.key.key))
         ]
 
 
 @dataclass(frozen=True, kw_only=True)
 class PullRequestNumberCheck(ItemCheck):
     """
-    An item's ``pull_request_number``, when it has one, is a whole positive number.
+    An item's ``pull_request_number`` is one the site build takes.
     """
 
     def problems(

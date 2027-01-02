@@ -653,3 +653,28 @@ def test_reads_a_tracking_issue_written_in_quotes(scratch_repo: ScratchRepositor
     )
 
     assert PlanUpdatesSinceMessage.NO_TRACKING_ISSUE not in result.stdout
+
+
+@pytest.mark.parametrize("written", ["55abc", "0", '"0"'])
+def test_reads_no_tracking_issue_from_what_is_no_issue_number(
+    scratch_repo: ScratchRepository, written: str
+):
+    """
+    Neither a number with more after it nor zero names an issue.
+    """
+    manifest = TextFile(
+        path=DatasetLocation.DIRECTORY / "plan-with-quoted-tracking-issue.yaml"
+    ).read()
+    sha = write_plan_commit(
+        scratch_repo,
+        PLAN_ID,
+        manifest.replace('"55"', written),
+        PLAN_ROADMAP,
+        "v1",
+    )
+
+    result = run_plan_updates_since(
+        scratch_repo, PLAN_ID, PlanUpdatesSinceOption.SINCE, sha
+    )
+
+    assert PlanUpdatesSinceMessage.NO_TRACKING_ISSUE in result.stdout

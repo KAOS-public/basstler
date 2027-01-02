@@ -331,7 +331,8 @@ class PlanItemInvocation(SkillInvocation):
 
     @property
     def arguments(self) -> tuple[str, ...]:
-        return (self.plan_id, self.item_identifier)
+        # An unquoted id is no text, and every command knows it by this text.
+        return (str(self.plan_id), str(self.item_identifier))
 
 
 @dataclass(frozen=True, kw_only=True)

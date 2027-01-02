@@ -15,6 +15,7 @@ import textwrap
 from abc import abstractmethod
 from collections.abc import Mapping
 from dataclasses import dataclass
+from datetime import date
 from enum import Enum, StrEnum
 from pathlib import Path, PurePath
 from typing import Annotated, Any, Self
@@ -669,27 +670,81 @@ class ManifestKey(KeySpecification, Enum):
         )
 
 
-class TextValue(Enum):
+@dataclass(frozen=True)
+class TextSpecification:
     """
-    A manifest value only text can fill.
+    A manifest value written as text, and what else the site build takes in its place.
     """
 
-    IDENTIFIER = (ManifestKey.IDENTIFIER, 'write it in quotes, such as id: "1.10"')
+    key: ManifestKey
+    """
+    The key holding the value.
+    """
+
+    wanted: str
+    """
+    What to write there.
+    """
+
+    kinds: tuple[type, ...]
+    """
+    The kinds of value the build takes.
+    """
+
+    unset: tuple[Any, ...]
+    """
+    The values of another kind the build reads as nothing written.
+    """
+
+    def stops_the_build(self, *, written: Any) -> bool:
+        """
+        :param written: What YAML read there.
+        :return: Whether the site cannot be built with it.
+        """
+        return not isinstance(written, self.kinds) and written not in self.unset
+
+
+class TextValue(TextSpecification, Enum):
+    """
+    The manifest values written as text.
+    """
+
+    IDENTIFIER = (
+        ManifestKey.IDENTIFIER,
+        "write a text, such as id: my-item",
+        (str, bytes, int, float, date),
+        (None, [], {}, set()),
+    )
     """
     An item's id.
     """
 
-    REPOSITORY = (ManifestKey.REPOSITORY, "write the repository as owner/name")
+    REPOSITORY = (
+        ManifestKey.REPOSITORY,
+        "write the repository as owner/name",
+        (str,),
+        (None, False, 0, "", b"", [], {}, set()),
+    )
     """
     The repository of one item's pull request.
     """
 
-    SESSION = (ManifestKey.SESSION, "write the session's address")
+    SESSION = (
+        ManifestKey.SESSION,
+        "write the session's address",
+        (str, bytes),
+        (None, False, 0, ""),
+    )
     """
     The session doing an item's work.
     """
 
-    NOTES = (ManifestKey.NOTES, "write the notes in quotes")
+    NOTES = (
+        ManifestKey.NOTES,
+        "write the notes in quotes",
+        (str, bytes),
+        (None, False, 0, "", [], {}, set()),
+    )
     """
     An item's notes.
     """
@@ -697,31 +752,19 @@ class TextValue(Enum):
     DEFAULT_REPOSITORY = (
         ManifestKey.DEFAULT_REPOSITORY,
         "write the repository as owner/name",
+        (str,),
+        (None,),
     )
     """
     The repository of the plan's pull requests.
     """
 
-    @property
-    def key(self) -> ManifestKey:
-        """
-        The key holding the value.
-        """
-        return self.value[0]
-
-    @property
-    def wanted(self) -> str:
-        """
-        What to write there.
-        """
-        return self.value[1]
-
     @classmethod
-    def item_values(cls) -> tuple[TextValue, ...]:
+    def item_fields(cls) -> tuple[TextValue, ...]:
         """
-        :return: The values each item holds.
+        :return: The values each item holds besides its id.
         """
-        return cls.IDENTIFIER, cls.REPOSITORY, cls.SESSION, cls.NOTES
+        return cls.REPOSITORY, cls.SESSION, cls.NOTES
 
 
 # %% manifest reading
@@ -744,30 +787,21 @@ class WrittenNumber:
         :return: The number written in quotes as a number, else :attr:`written` as it
             is.
         """
-        if isinstance(self.written, str) and self.is_whole_positive:
-            return int(self.written)
-        return self.written
+        return int(self.written) if self.is_quoted_number else self.written
 
     @property
-    def is_whole_positive(self) -> bool:
+    def is_quoted_number(self) -> bool:
         """
-        :return: Whether it is a whole number above zero.
+        :return: Whether it is text holding a whole number above zero.
         """
-        match self.written:
-            case bool():
-                return False
-            case int() | float():
-                return self.written > 0 and self.written % 1 == 0
-            case str():
-                return (
-                    self.written.isascii()
-                    and self.written.isdecimal()
-                    and self.written.strip("0") != ""
-                    # The most digits Python converts to a number under any setting.
-                    and len(self.written) <= sys.int_info.str_digits_check_threshold
-                )
-            case _:
-                return False
+        return (
+            isinstance(self.written, str)
+            and self.written.isascii()
+            and self.written.isdecimal()
+            and self.written.strip("0") != ""
+            # The most digits Python converts to a number under any setting.
+            and len(self.written) <= sys.int_info.str_digits_check_threshold
+        )
 
 
 class HasGuidance(Mixin):
@@ -1146,11 +1180,17 @@ class PlanItem(ManifestFields):
     @property
     def has_readable_pull_request_number(self) -> bool:
         """
-        :return: Whether the item's pull request number, where it has one, is a whole
-            number above zero.
+        :return: Whether the site can be built with the item's pull request number:
+            none, a number, or text holding a whole one above zero.
         """
         number = self.content.get(ManifestKey.PULL_REQUEST_NUMBER.key)
-        return number is None or WrittenNumber(written=number).is_whole_positive
+        match number:
+            case str():
+                return WrittenNumber(written=number).is_quoted_number
+            case None | int() | float():
+                return True
+            case _:
+                return False
 
     @property
     def notes(self) -> str:
