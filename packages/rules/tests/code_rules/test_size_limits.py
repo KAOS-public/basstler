@@ -9,7 +9,7 @@ import pytest
 
 from basstler.code_rules.checker import CheckerSuite, StagedLines
 from basstler.code_rules.rule import AgentRule
-from basstler.code_rules.ruff_rules import FunctionLimit
+from basstler.code_rules.ruff_command_line import FunctionLimit
 from basstler.code_rules.rules.size_limits import SizeLimitsRules
 from basstler.git.commands import GitCommandRunner
 from basstler.git_subcommand import GitSubcommand
@@ -94,6 +94,7 @@ def test_a_rule_states_the_limit_it_is_checked_with(
         ("sizes: tuple[int, ...]", "sizes: tuple[int]", True),
         ("count += 3", "count += 4", True),
         ("return count", "return count + 1", True),
+        ("return label[:3]", "return label[:2]", True),
         ('"empty"', '"blank"', True),
         ("lru_cache(maxsize=8)", "lru_cache(maxsize=9)", False),
         ("Count the sizes", "Count all sizes", False),
