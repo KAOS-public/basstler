@@ -159,4 +159,23 @@ items:
   notes: 'Left out on 2 January 2027: the plan site gets upkeep only, as another app is to take its place. The
     site build would have written what next --json prints as a file beside its pages. Taken up again only
     if a program other than the owner''s own needs the list at a public address.'
+
+- id: ranking-without-a-site
+  size: M
+  title: Build the ranking by a command of its own, without a plan site
+  branch: null
+  pull_request_number: null
+  track: output
+  difficulty: intricate
+  depends_on:
+  - put-off-answers
+  - unread-review-threads
+  status: not started
+  kind: feature
+  notes: 'Today only the build of a plan site makes the ranking next reads, and the site is to be replaced.
+    The building moves, not copied, from the site package to where a command can call it; recommendations.json
+    stays as it is and the site calls the same code. The command ranks all its caller may read; leaving out
+    what is not public is the publisher''s choice. First agree with BasstlerHub, its caller, whether it
+    passes plans and live state or the command reads them. Starts after the pull request that leaves
+    private repositories out of a published site.'
 tracking_issue: 789
