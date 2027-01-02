@@ -10,7 +10,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import yaml
-from cyclopts import App
+from cyclopts import App, Parameter
+from cyclopts.types import ExistingFile
 
 from basstler.exit_codes import ExitCode
 from basstler.github.client import RetryPolicy
@@ -250,6 +251,22 @@ class PublishedRanking:
         return hub
 
 
+# %% which ranking the day is read from
+
+
+@Parameter(name="*")
+@dataclass(frozen=True, kw_only=True)
+class DayListOptions:
+    """
+    Which ranking ``next`` reads the day from.
+    """
+
+    ranking: ExistingFile | None = None
+    """
+    A ``recommendations.json`` a site build wrote, read in place of the published one.
+    """
+
+
 # %% reporting
 
 
@@ -290,7 +307,9 @@ The ``recommender`` command group.
 
 @recommender_app.command(name="next")
 def print_next_tasks(
-    registry: RepositoryOption = None, remote_root: str = GitHubAddress.WEB.value
+    registry: RepositoryOption = None,
+    remote_root: str = GitHubAddress.WEB.value,
+    options: DayListOptions | None = None,
 ) -> RecommenderExitCode:
     """
     Print the day's tasks from the ranking the plan site publishes, in the order of the
@@ -300,15 +319,22 @@ def print_next_tasks(
         registry the checkout's notes name.
     :param remote_root: Where repositories are fetched from: GitHub, or a directory
         standing in for it.
+    :param options: Which ranking is read; ``None`` for the published one.
     :raises NoRegistryNamed: If no registry is given and the checkout's notes name none.
     :raises RegistryFileMissing: If the registry's notes hold no hub file.
     :raises RankingUnreadable: If the registry's site gives no ranking this release
         reads.
+    :raises RankingFileUnreadable: If the file named holds no such ranking.
     """
-    recommendations = PublishedRanking(registry=named_registry(registry)).read(
-        remote_root=remote_root
+    chosen = options or DayListOptions()
+    ranking = (
+        Recommendations.from_file(path=chosen.ranking)
+        if chosen.ranking
+        else PublishedRanking(registry=named_registry(registry)).read(
+            remote_root=remote_root
+        )
     )
-    logger.info(recommendations.text_of(day=recommendations.diverse_day))
+    logger.info(ranking.text_of(day=ranking.diverse_day))
     return RecommenderExitCode.SUCCESS
 
 

@@ -7,36 +7,24 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from basstler.github.constants import DescriptionPattern, MaintenanceText
-from basstler.github.repository import HasRepository
+from basstler.github.repository import PullRequestReference
 from basstler.regular_expression import Anchor, RegularExpression, Separator
 
 # %% the upstream pull request a description links to
 
 
 @dataclass(frozen=True, kw_only=True)
-class UpstreamPullRequestLink(HasRepository):
+class UpstreamPullRequestLink(PullRequestReference):
     """
     A hyperlink to one upstream pull request.
     """
-
-    number: int
-    """
-    The upstream pull request's number.
-    """
-
-    @property
-    def url(self) -> str:
-        """
-        The upstream pull request's page on GitHub.
-        """
-        return self.repository.pull_request_url(number=self.number)
 
     @property
     def markdown(self) -> str:
         """
         The Markdown hyperlink to it, titled with its ``owner/repo#number`` reference.
         """
-        return f"[{self.repository.full_name}#{self.number}]({self.url})"
+        return f"[{self.short_reference}]({self.url})"
 
 
 # %% the description

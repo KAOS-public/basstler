@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from basstler.class_property import classproperty
+from basstler.json_model import ValidatedJSONModel
 
 # %% what every offer says
 
@@ -38,6 +39,44 @@ class OfferLabel(StrEnum):
     """
     New work waits while too many pull requests wait for review.
     """
+
+
+class WrittenOffer(ValidatedJSONModel):
+    """
+    An offer as other programs read it: its command, its address, or why it waits.
+    """
+
+    label: str
+    """
+    The offer in a few words, as a button reads.
+    """
+
+    command: str | None
+    """
+    The command that takes the work up, ``None`` when none does.
+    """
+
+    url: str | None
+    """
+    The address that takes the work up, ``None`` when none does.
+    """
+
+    held_back_because: tuple[str, ...]
+    """
+    Each reason the work cannot be taken up yet, empty when it can.
+    """
+
+    @property
+    def instruction(self) -> str:
+        """
+        What the owner does, where no button can be shown: the command, the address, or
+        the label with the reasons the work waits.
+        """
+        return (
+            self.command
+            or self.url
+            or f"{self.label}: {'; '.join(self.held_back_because)}"
+        )
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -84,10 +123,22 @@ class WorkOffer(ABC):
     @property
     def instruction(self) -> str:
         """
-        What the owner does, where no button can be shown: the command, the address, or
-        the label with the reason the work waits.
+        :attr:`WrittenOffer.instruction`.
         """
-        return self.command_line or self.url or f"{self.label}: {self.held_back_reason}"
+        return self.written.instruction
+
+    @property
+    def written(self) -> WrittenOffer:
+        """
+        The offer without what only a button needs.
+        """
+        reason = self.held_back_reason
+        return WrittenOffer(
+            label=self.label,
+            command=self.command_line,
+            url=self.url,
+            held_back_because=(reason,) if reason else (),
+        )
 
 
 # %% the kinds of offer

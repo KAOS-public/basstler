@@ -108,7 +108,8 @@ could not be read: a repository, a plan, or a whole listing of issues or review 
 pull request whose changed lines cannot be read is still ranked, without a size, and one
 whose checks cannot be read stops the build. The account is the one the build reads GitHub
 with, so an organisation's published site built with a person's token names that person by
-number. The hub shows the ranking:
+number. Each of its `tasks` names its `work`, as `owner/repo:plan/item` or
+`owner/repo#12`, and the `focus_areas` it serves. The hub shows the ranking:
 
 | Part of the hub | What it shows |
 |---|---|
@@ -223,6 +224,9 @@ policy does not declare, and exits with a status of its own when there is one.
 
 The first three take `--registry <owner/repository>`; without it they use the registry the
 checkout's notes name.
+
+`next --ranking <file>` reads the `recommendations.json` a site build wrote in that file,
+in place of the published one.
 
 `next` refuses a ranking an older release made, which does not say what was read for it.
 Build the site again: it uses the current release, started from a checkout of the registry

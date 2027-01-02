@@ -420,6 +420,38 @@ class RankingUnreadable(DataclassException, LookupError):
 
 
 @dataclass(kw_only=True)
+class RankingFileUnreadable(DataclassException, ValueError):
+    """
+    Raised when a file named as a ranking of what to work on next holds none.
+    """
+
+    path: Path
+    """
+    The file.
+    """
+
+    built_at: datetime | None = None
+    """
+    When an older release of basstler made the ranking it holds, ``None`` when it holds
+    none of any release.
+    """
+
+    def error_message(self) -> str:
+        if self.built_at is not None:
+            return (
+                f"an older release of basstler made the ranking of {self.built_at:%Y-%m-%d} "
+                f"in {self.path.as_posix()}, which does not say all this release reads"
+            )
+        return f"{self.path.as_posix()} holds no ranking this release of basstler reads"
+
+    def suggest_correction(self) -> str:
+        return (
+            "name the recommendations.json a site build of the current release wrote, or "
+            "leave the option out to read the published one"
+        )
+
+
+@dataclass(kw_only=True)
 class RankingOutdated(RankingUnreadable):
     """
     Raised when an older release of basstler made the site's ranking, which lacks what

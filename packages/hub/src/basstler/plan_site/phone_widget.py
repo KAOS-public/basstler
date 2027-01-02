@@ -13,7 +13,7 @@ from pydantic import Field
 
 from basstler.json_model import ValidatedJSONModel
 from basstler.plan_site.hub import SiteAddress
-from basstler.plan_site.offers import OfferLabel
+from basstler.recommender.offers import OfferLabel
 from basstler.plan_site.recommendations import (
     HubTab,
     Recommendations,

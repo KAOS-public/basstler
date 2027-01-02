@@ -50,6 +50,14 @@ class WireForm[ValueType](ABC):
         :return: It, as the payload writes it.
         """
 
+    @property
+    def written_schema(self) -> core_schema.CoreSchema:
+        """
+        What :meth:`write` gives, as a model's JSON schema describes it; anything unless
+        the form says more.
+        """
+        return core_schema.any_schema()
+
     def __get_pydantic_core_schema__(
         self, source: type[Any], handler: GetCoreSchemaHandler
     ) -> core_schema.CoreSchema:
@@ -77,7 +85,9 @@ class WireForm[ValueType](ABC):
         return core_schema.with_info_plain_validator_function(
             read_field,
             serialization=core_schema.plain_serializer_function_ser_schema(
-                lambda owned: self.write(owned=owned), when_used="unless-none"
+                lambda owned: self.write(owned=owned),
+                when_used="unless-none",
+                return_schema=self.written_schema,
             ),
         )
 
@@ -183,6 +193,13 @@ class RepositoryFullName(WireForm[Repository]):
     """
     A repository written as its full name, ``owner/name``.
     """
+
+    @property
+    def written_schema(self) -> core_schema.CoreSchema:
+        """
+        :attr:`WireForm.written_schema`: a text.
+        """
+        return core_schema.str_schema()
 
     def read(self, *, value: Any, read: HasRepository | None) -> Repository:
         return Repository.parse(text=value)
