@@ -7,29 +7,25 @@ from __future__ import annotations
 
 import json
 import tempfile
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated
 
 import yaml
 from cyclopts import App, Parameter
-from cyclopts.types import ExistingFile
+from cyclopts.types import ExistingDirectory, ExistingFile
 
 from basstler.exit_codes import ExitCode
-from basstler.github.client import RetryPolicy
 from basstler.github.repository import GitHubAddress, Repository
 from basstler.github.repository_option import RepositoryOption
 from basstler.plan.dependencies import PlanDirectory
 from basstler.plan.exceptions import UnknownManifestValue
 from basstler.plan.structure import Plan
 from basstler.plan.validation import PlanValidator
-from basstler.plan_site.__main__ import HubSite, PlanSource, SiteFile
-from basstler.plan_site.site_repository import PlanSiteCommand
+from basstler.plan_site.__main__ import HubSite, PlanSource
 from basstler.plan_site.exceptions import (
     NoRegistryNamed,
-    RankingOutdated,
-    RankingUnreadable,
     RegistryFileMissing,
 )
 from basstler.plan_site.answered_day import AnsweredDay
@@ -37,10 +33,13 @@ from basstler.plan_site.hub import NotesBranch, PlanHub
 from basstler.plan_site.local_commands import ServeSettings
 from basstler.plan_site.local_repositories import RepositorySelection
 from basstler.plan_site.locations import SiteProjectLocation
-from basstler.plan_site.published_site import SiteFileClient
-from basstler.plan_site.recommendations import DatedRanking, Recommendations
+from basstler.plan_site.published_ranking import PublishedRanking
+from basstler.plan_site.recommendations import Recommendations
 from basstler.recommender.day_list import DayList
-from basstler.recommender.locations import RecommenderProjectLocation
+from basstler.recommender.locations import (
+    RecommenderProjectLocation,
+    RecommenderUserLocation,
+)
 from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.recommender.work_answer import AnswerLog
 from basstler.standard_streams import StandardStreamHandler
@@ -187,76 +186,6 @@ class HubPriorityPolicy:
         return undeclared
 
 
-# %% the published ranking
-
-
-@dataclass(frozen=True, kw_only=True)
-class PublishedRanking:
-    """
-    The ranking of what to work on next, as a registry's plan site publishes it.
-    """
-
-    registry: Repository
-    """
-    The repository whose hub file names the site.
-    """
-
-    retry_policy: RetryPolicy = field(default_factory=RetryPolicy)
-    """
-    When a read is asked again: the site answered with a server error or did not
-    answer, a refused connection and a redirect loop among these.
-    """
-
-    def read(self, *, remote_root: str = GitHubAddress.WEB) -> Recommendations:
-        """
-        :param remote_root: Where the registry's notes are fetched from.
-        :return: The ranking of the site's latest build, which holds the diverse day.
-        :raises RegistryFileMissing: If the registry's notes hold no hub file.
-        :raises RankingOutdated: If an older release made the site's ranking.
-        :raises RankingUnreadable: If the hub file names no site, or the site gives no
-            ranking.
-        """
-        hub = self.readable_hub(remote_root=remote_root)
-        answer = SiteFileClient(
-            api_root=SiteFileClient.requested_address(
-                address=hub.site_address.hub_url
-            ).rstrip("/"),
-            retry_policy=self.retry_policy,
-        ).attempt_get(path=SiteFile.RECOMMENDATIONS.as_posix())
-        ranking = Recommendations.from_published_file(content=answer.body)
-        if ranking is not None:
-            return ranking
-        dated = DatedRanking.from_published_file(content=answer.body)
-        if dated is not None:
-            raise RankingOutdated(
-                registry=self.registry,
-                site_url=hub.site_url,
-                built_at=dated.built_at,
-                build_command=PlanSiteCommand.BUILD_START,
-            )
-        raise RankingUnreadable(
-            registry=self.registry, site_url=hub.site_url, failure=answer.failure
-        )
-
-    def readable_hub(self, *, remote_root: str) -> PlanHub:
-        """
-        :param remote_root: Where the registry's notes are fetched from.
-        :return: The registry's hub file, naming a site that can be read.
-        :raises RegistryFileMissing: If the registry's notes hold no hub file.
-        :raises RankingUnreadable: If the hub file names no such site.
-        """
-        hub = PlanHub.from_registry(registry=self.registry, remote_root=remote_root)
-        if hub is None:
-            raise RegistryFileMissing(
-                registry=self.registry, path=SiteProjectLocation.PLAN_HUB
-            )
-        if hub.site_address is None:
-            raise RankingUnreadable(registry=self.registry, site_url=None)
-        if not SiteFileClient.can_read(address=hub.site_url):
-            raise RankingUnreadable(registry=self.registry, site_url=hub.site_url)
-        return hub
-
-
 # %% how the day is printed
 
 
@@ -272,9 +201,9 @@ class DayListOptions:
     A ``recommendations.json`` a site build wrote, read in place of the published one.
     """
 
-    answers: ExistingFile | None = None
+    answers_folder: ExistingDirectory | None = None
     """
-    A log of answers about the work, whose put-off tasks the day leaves out.
+    The folder of a log of answers, whose put-off tasks the day leaves out.
     """
 
     is_json: Annotated[bool, Parameter(name="--json", negative="")] = False
@@ -282,17 +211,28 @@ class DayListOptions:
     Whether the day is printed as JSON, for other programs.
     """
 
+    @property
+    def answer_log(self) -> AnswerLog | None:
+        """
+        The log in :attr:`answers_folder`, ``None`` when there is none.
+        """
+        if self.answers_folder is None:
+            return None
+        path = self.answers_folder / RecommenderUserLocation.ANSWER_LOG
+        return AnswerLog.from_file(path=path) if path.exists() else None
+
     def day_list_of(self, *, ranking: Recommendations) -> DayList:
         """
         :param ranking: A ranking.
-        :return: Its diverse day, filled as :attr:`answers` asks.
-        :raises AnswerLogUnreadable: If that file holds no log this release reads.
+        :return: Its diverse day, filled as :attr:`answer_log` asks.
+        :raises AnswerLogUnreadable: If its file holds no log this release reads.
         """
-        if self.answers is None:
+        answer_log = self.answer_log
+        if answer_log is None:
             return ranking.day_list_of(day=ranking.diverse_day)
         return AnsweredDay(
             recommendations=ranking,
-            answer_log=AnswerLog.from_file(path=self.answers),
+            answer_log=answer_log,
             read_at=datetime.now(UTC),
         ).day_list
 
@@ -365,7 +305,7 @@ def print_next_tasks(
     :raises RankingUnreadable: If the registry's site gives no ranking this release
         reads.
     :raises RankingFileUnreadable: If the file named holds no such ranking.
-    :raises AnswerLogUnreadable: If the file of answers named holds no such log.
+    :raises AnswerLogUnreadable: If the log of answers is none this release reads.
     """
     chosen = options or DayListOptions()
     ranking = (

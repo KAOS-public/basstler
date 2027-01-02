@@ -31,7 +31,7 @@ from basstler.recommender.work_task import (
 )
 from basstler.text_file import TextFile
 
-from basstler_testing.constants.paths import RecordedRankedWorkAnswer
+from basstler_testing.constants.paths import DatasetLocation, RecordedRankedWorkAnswer
 from basstler_testing.github.pull_request_api import (
     api_pull_request,
     details_of,
@@ -136,6 +136,7 @@ def test_pull_requests_a_plan_names_that_were_refused_are_unread():
             repository=ExampleRepository.NAMED_BY_ITS_PLAN.value,
             plan_id=None,
             reason=f"its pull requests: {failure.error_message()}",
+            listing=RepositoryListing.PULL_REQUESTS,
         ),
     )
 
@@ -163,6 +164,7 @@ def test_what_could_not_be_listed_is_unread(
             repository=repository.value,
             plan_id=None,
             reason=f"its {listing}: the rate limit is reached",
+            listing=listing,
         ),
     )
 
@@ -210,6 +212,48 @@ def test_a_pull_request_ready_to_merge_is_a_task_or_its_repository_is_unread(
     assert [work.repository for work in unread] == ([] if is_read else [repository])
 
 
+@pytest.mark.parametrize(
+    ("details", "reason"),
+    [
+        (
+            DatasetLocation.REPOSITORY_NOT_FORK,
+            "its review threads: only the first 1 of #13 were read",
+        ),
+        (
+            DatasetLocation.REPOSITORY_PRIVATE,
+            "its review threads: a pull request has more than were read",
+        ),
+        (None, "its review threads: a pull request has more than were read"),
+    ],
+    ids=["public", "private", "of unknown visibility"],
+)
+def test_only_a_public_repository_s_unread_threads_are_numbered(
+    details: DatasetLocation | None, reason: str, caplog: pytest.LogCaptureFixture
+):
+    """
+    A published day list holds the origin as it is, and a build's log is public too.
+    """
+    repository = ExampleRepository.NAMED_BY_ITS_PLAN.value
+    answer = RecordedRankedWorkAnswer.OPEN_PULL_REQUEST_THREADS_BEYOND_ONE_PAGE
+    source = GitHubPullRequestSource(
+        client=RecordedGitHubClient(
+            responses={repository.api_path: json.loads(TextFile(path=details).read())}
+            if details
+            else {},
+            write_answers=[json.loads(TextFile(path=answer.value).read())],
+        ),
+        reads_check_states=False,
+        reads_review_threads=True,
+    )
+    source.list_review_states_of(repository=repository)
+
+    origin = reader_over(source).read()
+
+    assert reason in [work.reason for work in origin.unread]
+    is_numbered = "#13" in f"{json.dumps(origin.to_json())} {caplog.text}"
+    assert is_numbered is (details is DatasetLocation.REPOSITORY_NOT_FORK)
+
+
 def test_a_pull_request_waiting_on_an_unread_upstream_is_unread():
     """
     One that waits for review was read, so only the other is named.
@@ -230,5 +274,6 @@ def test_a_pull_request_waiting_on_an_unread_upstream_is_unread():
             repository=ExampleRepository.RANKED.value,
             plan_id=None,
             reason=f"{unread.title}: {WaitingReason.UPSTREAM_UNREAD}",
+            listing=RepositoryListing.UPSTREAM_PULL_REQUESTS,
         ),
     )

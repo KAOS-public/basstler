@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from basstler.github.pull_request_source import PullRequestSource
+from basstler.github.pull_request_source import PullRequestSource, RepositoryListing
 from basstler.github.release_version import InstalledBuild
 from basstler.github.repository import Repository
 from basstler.package_map import Distribution
@@ -111,7 +111,10 @@ class RankingOriginReader:
             UnreadWork(
                 repository=repository,
                 plan_id=None,
-                reason=f"its pull requests: {failure.error_message()}",
+                reason=(
+                    f"its {RepositoryListing.PULL_REQUESTS}: {failure.error_message()}"
+                ),
+                listing=RepositoryListing.PULL_REQUESTS,
             )
             for repository in self.named_repositories
             if (
@@ -131,7 +134,10 @@ class RankingOriginReader:
         ranked = (work.repository for work in self.repositories)
         return tuple(
             UnreadWork(
-                repository=repository, plan_id=None, reason=f"its {listing}: {failure}"
+                repository=repository,
+                plan_id=None,
+                reason=f"its {listing}: {failure}",
+                listing=listing,
             )
             for repository in dict.fromkeys((*ranked, *self.named_repositories))
             for listing, failure in self.pull_request_source.listing_failures_of(
@@ -163,6 +169,7 @@ class RankingOriginReader:
                 repository=work.repository,
                 plan_id=None,
                 reason=f"{work.title}: {work.reason}",
+                listing=RepositoryListing.UPSTREAM_PULL_REQUESTS,
             )
             for work in self.waiting
             if work.reason is WaitingReason.UPSTREAM_UNREAD

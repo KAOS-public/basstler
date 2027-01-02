@@ -5,7 +5,7 @@ The code rules a project is held to, as rulesets its playbook holds.
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from functools import cached_property
 from pathlib import Path
 
@@ -52,6 +52,11 @@ class ProjectCodeRules:
     The rules the project does not follow.
     """
 
+    settings: CodeRulesSettings = field(default_factory=CodeRulesSettings)
+    """
+    What the project states for the check of its code.
+    """
+
     @classmethod
     def from_project(cls, *, project_root: Path) -> ProjectCodeRules:
         """
@@ -63,9 +68,8 @@ class ProjectCodeRules:
         every_rule = cls.from_playbook(
             playbook=PlaybookFile(project_root=project_root).read()
         )
-        disabled_names = CodeRulesSettings.from_project(
-            project_root=project_root
-        ).disabled_rule_names
+        settings = CodeRulesSettings.from_project(project_root=project_root)
+        disabled_names = settings.disabled_rule_names
         rules_by_name = {rule.qualified_name: rule for rule in every_rule.checked_rules}
         unknown_names = tuple(
             name for name in disabled_names if name not in rules_by_name
@@ -77,6 +81,7 @@ class ProjectCodeRules:
         return replace(
             every_rule,
             disabled_rules=tuple(rules_by_name[name] for name in disabled_names),
+            settings=settings,
         )
 
     @classmethod
@@ -110,9 +115,12 @@ class ProjectCodeRules:
     @property
     def checkers(self) -> tuple[CodeRuleChecker, ...]:
         """
-        The checker of every rule in :attr:`checked_rules`.
+        The checker of every rule in :attr:`checked_rules`, as :attr:`settings` has it.
         """
-        return tuple(rule.checker for rule in self.checked_rules)
+        return tuple(
+            rule.configured_by(settings=self.settings).checker
+            for rule in self.checked_rules
+        )
 
     @property
     def fixable_checkers(self) -> tuple[FixableChecker, ...]:

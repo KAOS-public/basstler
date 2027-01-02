@@ -142,23 +142,24 @@ def check(
 
 def report_violations(*, project: ProjectFiles, suite: CheckerSuite) -> bool:
     """
-    Print the violations in a project's files, and how many were left out.
+    Print the violations in a project's files, those that do not fail the check as such,
+    and how many were left out.
 
     :param project: The project, with the files to check.
     :param suite: The checkers of the rules it chose.
-    :return: Whether any violation was printed.
+    :return: Whether any violation fails the check.
     """
-    touched_violations = suite.touched_violations(paths=project.paths)
-    violations = suite.leave_out_moved(violations=touched_violations)
-    for violation in violations:
+    result = suite.check(paths=project.paths)
+    for violation in result.violations:
         logger.error(violation.render())
-    notice = project.unchosen_rules_notice(found_violations=bool(violations))
+    for violation in result.tolerated:
+        logger.warning(violation.render_tolerated(change=suite.changed_lines))
+    notice = project.unchosen_rules_notice(found_violations=bool(result.violations))
     if notice:
         logger.warning(notice)
-    moved_count = len(touched_violations) - len(violations)
-    if moved_count:
-        logger.info(CheckNotice.MOVED_VIOLATIONS_LEFT_OUT, moved_count)
-    return bool(violations)
+    if result.moved_count:
+        logger.info(CheckNotice.MOVED_VIOLATIONS_LEFT_OUT, result.moved_count)
+    return bool(result.violations)
 
 
 @code_rules_app.command(name=CodeRulesCommand.FIX)

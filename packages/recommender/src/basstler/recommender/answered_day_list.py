@@ -13,7 +13,7 @@ from pydantic import ConfigDict, Field
 from basstler.github.repository import Repository
 from basstler.github.wire_form import RepositoryFullName
 from basstler.json_model import ValidatedJSONModel
-from basstler.recommender.day_list import DayList
+from basstler.recommender.day_list import DayList, EmptyQueue
 from basstler.recommender.work_answer import PutOffUntilDay, PutOffUntilOver
 
 # %% what was left out
@@ -60,13 +60,13 @@ class UnfilledDay(StrEnum):
     The ranking comes from a release that did not publish what fills a day.
     """
 
-    SHARES_NOT_PUBLISHED = (
+    POLICY_NOT_PUBLISHED = (
         "No task takes the place of what you put off: the site does not show your "
-        "policy's weekly shares, as the repository of your notes is not public. The "
+        "policy's rules, as the repository holding them is not known to be public. The "
         "ranking of the site on your own computer holds them; name it with --ranking."
     )
     """
-    The policy's weekly targets are kept back from the site's readers.
+    The policy's rules are kept back from the site's readers.
     """
 
 
@@ -104,6 +104,15 @@ class AnsweredDayList(DayList):
         :return: The day, saying what it leaves out.
         """
         return cls(**vars(day_list), put_off=put_off, unfilled_because=unfilled_because)
+
+    @property
+    def empty_queue(self) -> EmptyQueue:
+        """
+        :meth:`DayList.empty_queue`, unless what its owner put off emptied it.
+        """
+        if self.put_off and not self.next_tasks:
+            return EmptyQueue.EVERYTHING_PUT_OFF
+        return super().empty_queue
 
     @property
     def closing_lines(self) -> list[str]:

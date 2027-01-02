@@ -68,10 +68,15 @@ class ListedWork:
         :return: Whether the plan or the issues it is among were read whole.
         """
         if isinstance(work, ItemReference):
-            repository, plan_id = work.notes_repository, work.plan_id
+            repository = work.notes_repository
         else:
-            repository, plan_id = work.repository, None
+            repository = work.repository
         return repository in self.origin.ranked_repositories and not any(
-            unread.repository == repository and unread.plan_id == plan_id
+            unread.repository == repository
+            and (
+                unread.plan_id == work.plan_id
+                if isinstance(work, ItemReference)
+                else unread.may_hide_issues
+            )
             for unread in self.origin.unread
         )

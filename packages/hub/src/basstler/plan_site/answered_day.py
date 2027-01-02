@@ -84,8 +84,8 @@ class AnsweredDay:
             return None
         if refill is None:
             return UnfilledDay.RULES_NOT_PUBLISHED
-        if refill.rules.weekly_targets is None:
-            return UnfilledDay.SHARES_NOT_PUBLISHED
+        if refill.rules is None:
+            return UnfilledDay.POLICY_NOT_PUBLISHED
         return None
 
     @property
