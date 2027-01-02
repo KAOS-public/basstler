@@ -434,10 +434,10 @@ class Publishing:
                     for path in self.root.glob("*/*.git")
                 },
                 RunListing.path(
-                    repository=self.site.repository, branch=site_branch
+                    branch=Branch(repository=self.site.repository, name=site_branch)
                 ): json.loads(site_listing.read_text(encoding="utf-8")),
                 RunListing.path(
-                    repository=self.notes_repository, branch=NOTES_BRANCH
+                    branch=Branch(repository=self.notes_repository, name=NOTES_BRANCH)
                 ): json.loads(notes_listing.read_text(encoding="utf-8")),
                 self.notes_repository.api_path: json.loads(
                     notes_details.read_text(encoding="utf-8")

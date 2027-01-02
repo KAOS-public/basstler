@@ -8,13 +8,17 @@ from __future__ import annotations
 import sys
 from abc import ABC, abstractmethod
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from enum import StrEnum
 from http import HTTPStatus
 from typing import Any
 
+from krrood.patterns.specificity_ranking import SpecificityRule
+
+from basstler.class_property import classproperty
 from basstler.environment import GitHubCredentialVariable
+from basstler.git.branch import Branch
 from basstler.github.client import GitHubAttemptReader
 from basstler.github.exceptions import (
     GitHubCallFailed,
@@ -212,69 +216,6 @@ class FailureAfterSuccessCause(StrEnum):
     """
 
 
-class DispatchState(StrEnum):
-    """
-    Where one repository's start of the plan site's build stands.
-    """
-
-    TOKEN_MISSING = "token missing"
-    """
-    The repository stores no token, so its dispatch cannot start the build.
-    """
-
-    NEVER_RAN = "never ran"
-    """
-    The dispatch has not run on the notes branch.
-    """
-
-    PUSHES_START_NO_RUN = "pushes start no run"
-    """
-    The notes branch was pushed long after its latest dispatch run started.
-    """
-
-    NO_RESULT_YET = "no result yet"
-    """
-    The latest run has not ended, and no run before it tells whether the token works as
-    it is stored.
-    """
-
-    TOKEN_STORED_AFTER_FAILURE = "token stored after failure"
-    """
-    The latest run did not succeed, but the token was set after it started, so no run
-    has used the token yet.
-    """
-
-    STOPPED_STARTING_BUILD = "stopped starting build"
-    """
-    The deciding run did not succeed with the token as it is stored, but an earlier one
-    did.
-    """
-
-    RUN_FAILED = "run failed"
-    """
-    No listed run succeeded with the token as it is stored.
-    """
-
-    STARTS_BUILD = "starts build"
-    """
-    The deciding run succeeded.
-    """
-
-    @property
-    def status(self) -> CheckStatus:
-        """
-        :return: The status a repository in this state gives the plan site check.
-        """
-        if self is DispatchState.STARTS_BUILD:
-            return CheckStatus.OK
-        if self in {
-            DispatchState.NO_RESULT_YET,
-            DispatchState.TOKEN_STORED_AFTER_FAILURE,
-        }:
-            return CheckStatus.UNVERIFIED
-        return CheckStatus.NEEDS_SETUP
-
-
 @dataclass(frozen=True, kw_only=True)
 class DispatchReading(HasRepository, ABC):
     """
@@ -300,25 +241,22 @@ class DispatchReading(HasRepository, ABC):
         *,
         runs: GitHubAttemptReader,
         secrets: GitHubAttemptReader,
-        repository: Repository,
-        notes_branch: str,
+        branch: Branch[Repository],
     ) -> DispatchReading:
         """
         :param runs: What reads the workflow runs.
         :param secrets: What reads the secret's metadata.
-        :param repository: The repository.
-        :param notes_branch: The branch its dispatch workflow runs on.
+        :param branch: The branch the repository's dispatch workflow runs on.
         :return: Its dispatch as GitHub reports it, or why its runs could not be read.
         """
-        answer = runs.attempt_get(
-            path=RunListing.path(repository=repository, branch=notes_branch)
-        )
+        repository = branch.repository
+        answer = runs.attempt_get(path=RunListing.path(branch=branch))
         if answer.failure is not None:
             return UnreadableDispatch(repository=repository, failure=answer.failure)
-        head = runs.attempt_get(path=repository.commit_path(reference=notes_branch))
+        head = runs.attempt_get(path=repository.latest_commit_path(branch=branch))
         return RepositoryDispatch(
             repository=repository,
-            notes_branch=notes_branch,
+            notes_branch_name=branch.name,
             token=TokenSecret.read(client=secrets, repository=repository),
             runs=RunListing.from_json(data=answer.body).select(
                 workflow=DispatchWorkflow.location
@@ -348,7 +286,7 @@ class UnreadableDispatch(DispatchReading):
         return (
             f"the dispatch runs of {self.repository.full_name} could not be read: "
             f"{ReadRefusal(failure=self.failure).describe()} - read them at "
-            f"{self.repository.url}/actions/workflows/{DispatchWorkflow.location.name}"
+            f"{self.repository.workflow_page_url(workflow=DispatchWorkflow.location)}"
         )
 
 
@@ -358,7 +296,7 @@ class RepositoryDispatch(DispatchReading):
     One repository's token secret and its notes branch's dispatch runs.
     """
 
-    notes_branch: str
+    notes_branch_name: str
     """
     The branch its dispatch workflow runs on.
     """
@@ -413,27 +351,7 @@ class RepositoryDispatch(DispatchReading):
         """
         :return: Where its start of the build stands.
         """
-        if self.token.state is SecretState.MISSING:
-            return DispatchState.TOKEN_MISSING
-        if self.latest_run is None:
-            return DispatchState.NEVER_RAN
-        if (
-            self.pushed_at is not None
-            and self.pushed_at - self.latest_run.created_at > self.unstarted_allowance
-        ):
-            return DispatchState.PUSHES_START_NO_RUN
-        if self.deciding_run is None:
-            return DispatchState.NO_RESULT_YET
-        if self.deciding_run.outcome is CheckOutcome.SUCCESS:
-            return DispatchState.STARTS_BUILD
-        if (
-            self.token.updated_at is not None
-            and self.token.updated_at > self.deciding_run.created_at
-        ):
-            return DispatchState.TOKEN_STORED_AFTER_FAILURE
-        if self.latest_success is not None:
-            return DispatchState.STOPPED_STARTING_BUILD
-        return DispatchState.RUN_FAILED
+        return DispatchState.most_applicable(dispatch=self)(dispatch=self)
 
     @property
     def status(self) -> CheckStatus:
@@ -445,7 +363,7 @@ class RepositoryDispatch(DispatchReading):
         :return: How many of its listed dispatch runs failed, and its latest run.
         """
         if self.latest_run is None:
-            return f"it has no dispatch run on '{self.notes_branch}'"
+            return f"it has no dispatch run on '{self.notes_branch_name}'"
         return (
             f"{self.runs.count(outcome=CheckOutcome.FAILURE)} of its {len(self.runs.workflow_runs)} "
             f"latest dispatch runs failed, the latest is {self.latest_run.outcome} "
@@ -475,70 +393,307 @@ class RepositoryDispatch(DispatchReading):
         """
         return (
             f"check that Actions and {DispatchWorkflow.location.name} are turned on "
-            f"at {self.repository.url}/actions, as GitHub turns them off on a fork"
+            f"at {self.repository.actions_url}, as GitHub turns them off on a fork"
+        )
+
+    @property
+    def token_description(self) -> str:
+        """
+        :return: Whether it stores the token, in a sentence that names both.
+        """
+        return self.token.describe(repository=self.repository)
+
+    def describe(self) -> str:
+        return self.state.describe()
+
+
+# %% where one repository's dispatch stands
+
+
+@dataclass(frozen=True, kw_only=True)
+class DispatchState(SpecificityRule, ABC):
+    """
+    Where one repository's start of the plan site's build stands; each subclass is one
+    state. Of those that :meth:`applies`, the one outranking the others holds.
+    """
+
+    dispatch: RepositoryDispatch
+    """
+    The dispatch in this state.
+    """
+
+    @classproperty
+    @abstractmethod
+    def status(cls) -> CheckStatus:
+        """
+        The status a repository in this state gives the plan site check.
+        """
+
+    @classproperty
+    @abstractmethod
+    def outranked_state(cls) -> type[DispatchState] | None:
+        """
+        The state this one is looked for right before, ``None`` for the last one.
+        """
+
+    @classproperty
+    def specificity(cls) -> int:
+        """
+        One more than the state this one outranks.
+        """
+        outranked = cls.outranked_state
+        return 0 if outranked is None else outranked.specificity + 1
+
+    @classmethod
+    @abstractmethod
+    def applies(cls, *, dispatch: RepositoryDispatch) -> bool:
+        """
+        :param dispatch: One repository's dispatch.
+        :return: Whether it is in this state, unless one outranking it applies too.
+        """
+
+    @abstractmethod
+    def describe(self) -> str:
+        """
+        :return: What was found, in a sentence that names the repository.
+        """
+
+
+@dataclass(frozen=True, kw_only=True)
+class DispatchRunFailed(DispatchState):
+    """
+    No listed run succeeded with the token as it is stored.
+    """
+
+    @classproperty
+    def status(cls) -> CheckStatus:
+        return CheckStatus.NEEDS_SETUP
+
+    @classproperty
+    def outranked_state(cls) -> type[DispatchState] | None:
+        return None
+
+    @classmethod
+    def applies(cls, *, dispatch: RepositoryDispatch) -> bool:
+        return dispatch.deciding_run is not None and dispatch.deciding_run.failed
+
+    def describe(self) -> str:
+        return (
+            f"{self.dispatch.deciding_run_description}; {self.dispatch.run_history}; "
+            f"{self.dispatch.token_description}"
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class DispatchStoppedStartingBuild(DispatchState):
+    """
+    The deciding run did not succeed with the token as it is stored, but an earlier one
+    did.
+    """
+
+    @classproperty
+    def status(cls) -> CheckStatus:
+        return CheckStatus.NEEDS_SETUP
+
+    @classproperty
+    def outranked_state(cls) -> type[DispatchState] | None:
+        return DispatchRunFailed
+
+    @classmethod
+    def applies(cls, *, dispatch: RepositoryDispatch) -> bool:
+        return dispatch.latest_success is not None
+
+    def describe(self) -> str:
+        latest_success = self.dispatch.latest_success
+        causes = "; or ".join(FailureAfterSuccessCause)
+        return (
+            f"{self.dispatch.deciding_run_description}, though {latest_success.web_url} "
+            f"succeeded on {latest_success.created_at:%Y-%m-%d}; "
+            f"{self.dispatch.run_history}; {self.dispatch.token_description}. Open the "
+            f"failed run's log to see which happened: {causes}"
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class TokenStoredAfterFailure(DispatchState):
+    """
+    The latest run did not succeed, but the token was set after it started, so no run
+    has used the token yet.
+    """
+
+    @classproperty
+    def status(cls) -> CheckStatus:
+        return CheckStatus.UNVERIFIED
+
+    @classproperty
+    def outranked_state(cls) -> type[DispatchState] | None:
+        return DispatchStoppedStartingBuild
+
+    @classmethod
+    def applies(cls, *, dispatch: RepositoryDispatch) -> bool:
+        return (
+            dispatch.deciding_run is not None
+            and dispatch.token.updated_at is not None
+            and dispatch.token.updated_at > dispatch.deciding_run.created_at
         )
 
     def describe(self) -> str:
-        name = self.repository.full_name
-        match self.state:
-            case DispatchState.TOKEN_MISSING:
-                return (
-                    f"{self.token.describe(repository=self.repository)}; {self.run_history} - "
-                    f"store the token with: gh secret set {PlanSiteSecret.TOKEN} "
-                    f"--repo {name}"
-                )
-            case DispatchState.NEVER_RAN:
-                return (
-                    f"{name} has never run {DispatchWorkflow.location} on "
-                    f"'{self.notes_branch}'; {self.token.describe(repository=self.repository)}; "
-                    f"{self.actions_advice}"
-                )
-            case DispatchState.PUSHES_START_NO_RUN:
-                return (
-                    f"{name}'s pushes start no plan site build: '{self.notes_branch}' "
-                    f"was committed to on {self.pushed_at:%Y-%m-%d}, but its latest "
-                    f"dispatch run started on {self.latest_run.created_at:%Y-%m-%d} "
-                    f"({self.latest_run.web_url}); {self.actions_advice}"
-                )
-            case DispatchState.NO_RESULT_YET:
-                return (
-                    f"{name}'s latest dispatch run has not ended, and no run before it "
-                    f"tells whether the token works; {self.run_history}; "
-                    f"{self.token.describe(repository=self.repository)}. Wait until the "
-                    "run has ended, then run the check again"
-                )
-            case DispatchState.TOKEN_STORED_AFTER_FAILURE:
-                return (
-                    f"{name}'s {PlanSiteSecret.TOKEN} was set after its latest "
-                    f"dispatch run ({self.latest_run.web_url}), and takes effect at the "
-                    f"next push to '{self.notes_branch}'; {self.run_history}"
-                )
-            case DispatchState.STOPPED_STARTING_BUILD:
-                causes = "; or ".join(FailureAfterSuccessCause)
-                return (
-                    f"{self.deciding_run_description}, though {self.latest_success.web_url} "
-                    f"succeeded on {self.latest_success.created_at:%Y-%m-%d}; "
-                    f"{self.run_history}; {self.token.describe(repository=self.repository)}. "
-                    f"Open the failed run's log to see which happened: {causes}"
-                )
-            case DispatchState.RUN_FAILED:
-                return (
-                    f"{self.deciding_run_description}; {self.run_history}; "
-                    f"{self.token.describe(repository=self.repository)}"
-                )
-            case DispatchState.STARTS_BUILD:
-                starts = f"{name} starts the plan site's build on every push"
-                if self.deciding_run != self.latest_run:
-                    starts = (
-                        f"{starts}, as of {self.deciding_run.web_url}; its latest "
-                        f"dispatch run, started {self.latest_run.created_at:%Y-%m-%d %H:%M %Z}, "
-                        f"is {self.latest_run.outcome} ({self.latest_run.web_url})"
-                    )
-                if self.token.state is SecretState.UNREADABLE:
-                    return (
-                        f"{starts}; {self.token.describe(repository=self.repository)}"
-                    )
-                return starts
+        return (
+            f"{self.dispatch.repository.full_name}'s {PlanSiteSecret.TOKEN} was set "
+            f"after its latest dispatch run ({self.dispatch.latest_run.web_url}), and "
+            f"takes effect at the next push to '{self.dispatch.notes_branch_name}'; "
+            f"{self.dispatch.run_history}"
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class DispatchStartsBuild(DispatchState):
+    """
+    The deciding run succeeded.
+    """
+
+    @classproperty
+    def status(cls) -> CheckStatus:
+        return CheckStatus.OK
+
+    @classproperty
+    def outranked_state(cls) -> type[DispatchState] | None:
+        return TokenStoredAfterFailure
+
+    @classmethod
+    def applies(cls, *, dispatch: RepositoryDispatch) -> bool:
+        return dispatch.deciding_run is not None and not dispatch.deciding_run.failed
+
+    def describe(self) -> str:
+        deciding_run = self.dispatch.deciding_run
+        latest_run = self.dispatch.latest_run
+        starts = (
+            f"{self.dispatch.repository.full_name} starts the plan site's build on "
+            "every push"
+        )
+        if deciding_run != latest_run:
+            starts = (
+                f"{starts}, as of {deciding_run.web_url}; its latest dispatch run, "
+                f"started {latest_run.created_at:%Y-%m-%d %H:%M %Z}, is "
+                f"{latest_run.outcome} ({latest_run.web_url})"
+            )
+        if self.dispatch.token.state is SecretState.UNREADABLE:
+            return f"{starts}; {self.dispatch.token_description}"
+        return starts
+
+
+@dataclass(frozen=True, kw_only=True)
+class DispatchResultPending(DispatchState):
+    """
+    The latest run has not ended, and no run before it tells whether the token works as
+    it is stored.
+    """
+
+    @classproperty
+    def status(cls) -> CheckStatus:
+        return CheckStatus.UNVERIFIED
+
+    @classproperty
+    def outranked_state(cls) -> type[DispatchState] | None:
+        return DispatchStartsBuild
+
+    @classmethod
+    def applies(cls, *, dispatch: RepositoryDispatch) -> bool:
+        return dispatch.deciding_run is None
+
+    def describe(self) -> str:
+        return (
+            f"{self.dispatch.repository.full_name}'s latest dispatch run has not ended, "
+            f"and no run before it tells whether the token works; "
+            f"{self.dispatch.run_history}; {self.dispatch.token_description}. Wait until "
+            "the run has ended, then run the check again"
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class PushesStartNoRun(DispatchState):
+    """
+    The notes branch was pushed long after its latest dispatch run started.
+    """
+
+    @classproperty
+    def status(cls) -> CheckStatus:
+        return CheckStatus.NEEDS_SETUP
+
+    @classproperty
+    def outranked_state(cls) -> type[DispatchState] | None:
+        return DispatchResultPending
+
+    @classmethod
+    def applies(cls, *, dispatch: RepositoryDispatch) -> bool:
+        return (
+            dispatch.latest_run is not None
+            and dispatch.pushed_at is not None
+            and dispatch.pushed_at - dispatch.latest_run.created_at
+            > dispatch.unstarted_allowance
+        )
+
+    def describe(self) -> str:
+        latest_run = self.dispatch.latest_run
+        return (
+            f"{self.dispatch.repository.full_name}'s pushes start no plan site build: "
+            f"'{self.dispatch.notes_branch_name}' was committed to on "
+            f"{self.dispatch.pushed_at:%Y-%m-%d}, but its latest dispatch run started "
+            f"on {latest_run.created_at:%Y-%m-%d} ({latest_run.web_url}); "
+            f"{self.dispatch.actions_advice}"
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class DispatchNeverRan(DispatchState):
+    """
+    The dispatch has not run on the notes branch.
+    """
+
+    @classproperty
+    def status(cls) -> CheckStatus:
+        return CheckStatus.NEEDS_SETUP
+
+    @classproperty
+    def outranked_state(cls) -> type[DispatchState] | None:
+        return PushesStartNoRun
+
+    @classmethod
+    def applies(cls, *, dispatch: RepositoryDispatch) -> bool:
+        return dispatch.latest_run is None
+
+    def describe(self) -> str:
+        return (
+            f"{self.dispatch.repository.full_name} has never run "
+            f"{DispatchWorkflow.location} on '{self.dispatch.notes_branch_name}'; "
+            f"{self.dispatch.token_description}; {self.dispatch.actions_advice}"
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class DispatchTokenMissing(DispatchState):
+    """
+    The repository stores no token, so its dispatch cannot start the build.
+    """
+
+    @classproperty
+    def status(cls) -> CheckStatus:
+        return CheckStatus.NEEDS_SETUP
+
+    @classproperty
+    def outranked_state(cls) -> type[DispatchState] | None:
+        return DispatchNeverRan
+
+    @classmethod
+    def applies(cls, *, dispatch: RepositoryDispatch) -> bool:
+        return dispatch.token.state is SecretState.MISSING
+
+    def describe(self) -> str:
+        return (
+            f"{self.dispatch.token_description}; {self.dispatch.run_history} - "
+            f"store the token with: gh secret set {PlanSiteSecret.TOKEN} "
+            f"--repo {self.dispatch.repository.full_name}"
+        )
 
 
 # %% every repository the plan site publishes
@@ -548,6 +703,46 @@ UNVERIFIED_PREFIX = "not verified"
 """
 What the detail of an unverified plan site check opens with.
 """
+
+
+@dataclass(frozen=True, kw_only=True)
+class RecordedPlanSite:
+    """
+    What a clone's notes and the computer it is on say of the plan site.
+    """
+
+    notes_branch: Branch[Repository]
+    """
+    The notes branch of the clone's own repository, which its dispatch runs on.
+    """
+
+    other_repositories: list[Repository]
+    """
+    The other repositories the site publishes, whose notes branches have the same name.
+    """
+
+    site: SiteRepository | None = None
+    """
+    The site repository the notes branch records, ``None`` when it records none.
+    """
+
+    installed_local_site: UserService | None = None
+    """
+    The local site's service installed for the user, ``None`` when none is.
+    """
+
+    @property
+    def published_branches(self) -> list[Branch[Repository]]:
+        """
+        :return: The notes branch of every published repository, the clone's own first.
+        """
+        return [
+            self.notes_branch,
+            *(
+                replace(self.notes_branch, repository=repository)
+                for repository in self.other_repositories
+            ),
+        ]
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -614,55 +809,45 @@ class DispatchCheck:
         hub = record.hub() if record.is_from_configured_remote else None
         return cls.read(
             client=client,
-            notes_repository=notes_repository,
-            notes_branch_name=location.branch,
-            other_repositories=[]
-            if hub is None
-            else hub.other_published_repositories(
-                notes_repository=notes_repository, notes_branch_name=location.branch
+            recorded=RecordedPlanSite(
+                notes_branch=Branch(repository=notes_repository, name=location.branch),
+                other_repositories=[]
+                if hub is None
+                else hub.other_published_repositories(
+                    notes_repository=notes_repository, notes_branch_name=location.branch
+                ),
+                site=record.site_repository(),
+                installed_local_site=Desktop.from_this_computer().service_kind.installed_for_current_user(),
             ),
-            site=record.site_repository(),
-            installed_local_site=Desktop.from_this_computer().service_kind.installed_for_current_user(),
         )
 
     @classmethod
     def read(
-        cls,
-        *,
-        client: GitHubAttemptReader,
-        notes_repository: Repository,
-        notes_branch_name: str,
-        other_repositories: list[Repository],
-        site: SiteRepository | None,
-        installed_local_site: UserService | None,
+        cls, *, client: GitHubAttemptReader, recorded: RecordedPlanSite
     ) -> DispatchCheck:
         """
         Read every repository's dispatch and visibility from GitHub at the same time.
 
         :param client: What reads GitHub.
-        :param notes_repository: The clone's own repository.
-        :param notes_branch_name: The branch the dispatch workflows run on.
-        :param other_repositories: The other published repositories.
-        :param site: The site repository the notes branch records.
-        :param installed_local_site: The local site's service installed for the user.
+        :param recorded: The repositories and the site a clone's notes record.
         :return: The check; a read that raises is raised.
         """
+        branches = recorded.published_branches
         with ThreadPoolExecutor() as executor:
             readings = [
                 executor.submit(
                     DispatchReading.read,
                     runs=client,
                     secrets=client,
-                    repository=repository,
-                    notes_branch=notes_branch_name,
+                    branch=branch,
                 )
-                for repository in [notes_repository, *other_repositories]
+                for branch in branches
             ]
             visibilities = [
                 executor.submit(
-                    VisibilityReading.read, github=client, repository=repository
+                    VisibilityReading.read, github=client, repository=branch.repository
                 )
-                for repository in [notes_repository, *other_repositories]
+                for branch in branches
             ]
             own_reading, *other_readings = [reading.result() for reading in readings]
             own_visibility, *other_visibilities = [
@@ -671,14 +856,14 @@ class DispatchCheck:
         return cls(
             own_repository_dispatch_reading=own_reading,
             other_repositories_dispatch_readings=other_readings,
-            site=site,
+            site=recorded.site,
             own_repository_visibility=own_visibility.visibility,
             private_other_repositories=[
                 other.repository
                 for other in other_visibilities
                 if other.visibility is RepositoryVisibility.PRIVATE
             ],
-            installed_local_site=installed_local_site,
+            installed_local_site=recorded.installed_local_site,
             visibility_refusals={
                 reading.repository: ReadRefusal(failure=reading.failure)
                 for reading in [own_visibility, *other_visibilities]

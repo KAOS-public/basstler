@@ -347,6 +347,14 @@ class Repository(GitRepository):
         """
         return f"{self.settings_url}/actions"
 
+    @property
+    def actions_url(self) -> str:
+        """
+        The page listing the repository's workflow runs, where Actions is also turned
+        on.
+        """
+        return f"{self.url}/actions"
+
     def workflow_page_url(self, *, workflow: Path) -> str:
         """
         :param workflow: The workflow's file in the repository.
@@ -502,12 +510,12 @@ class Repository(GitRepository):
         """
         return f"{self.api_path}/compare/{quote(base, safe=ADDRESS_SEPARATORS)}"
 
-    def commit_path(self, *, reference: str) -> str:
+    def latest_commit_path(self, *, branch: Branch) -> str:
         """
-        :param reference: A commit's hash, or a branch for its latest commit.
-        :return: The REST path of that commit.
+        :param branch: A branch of the repository.
+        :return: The REST path of its latest commit.
         """
-        return f"{self.api_path}/commits/{quote(reference, safe=ADDRESS_SEPARATORS)}"
+        return f"{self.api_path}/commits/{quote(branch.name, safe=ADDRESS_SEPARATORS)}"
 
     def workflow_run_listing_path(self, *, query: str) -> str:
         """

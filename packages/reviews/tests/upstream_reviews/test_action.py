@@ -18,6 +18,7 @@ import basstler.upstream_reviews.action.__main__
 import basstler.upstream_reviews.action.read
 import basstler.upstream_reviews.mirror.__main__
 from basstler.bash import LocatedProgram
+from basstler.git.branch import Branch
 from basstler.git.commit import GitCommit
 from basstler.git.remote_branch import RemoteBranch
 from basstler.git.environment import GitVariable
@@ -787,7 +788,9 @@ def test_the_runs_are_listed_on_the_request_s_branch_alone(fork):
         read.wait(timeout=60, commit=commit)
 
     request_branch = ActionBranch.name_request_branch(identifier=REQUEST_IDENTIFIER)
-    assert runs.paths == [RunListing.path(repository=FORK, branch=request_branch)]
+    assert runs.paths == [
+        RunListing.path(branch=Branch(repository=FORK, name=request_branch))
+    ]
 
 
 def test_a_run_that_failed_without_a_result_is_reported_with_its_page(fork):

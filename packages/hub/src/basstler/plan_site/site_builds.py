@@ -4,70 +4,22 @@ Whether the plan site's repository still builds the site.
 
 from __future__ import annotations
 
+from abc import ABC, abstractmethod
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
-from enum import StrEnum
 
+from krrood.patterns.specificity_ranking import SpecificityRule
+
+from basstler.class_property import classproperty
 from basstler.github.client import GitHubAttemptReader
 from basstler.github.exceptions import GitHubCallFailed
+from basstler.github.repository import Repository
 from basstler.github.run_listing import ListedRun, RunListing
-from basstler.github.states import CheckOutcome
 from basstler.plan_site.site_repository import SiteRepository
 from basstler.plan_site.workflows import SiteWorkflow
 from basstler.setup.report import CheckResult, CheckStatus
 
-# %% where the builds stand
-
-
-class SiteBuildState(StrEnum):
-    """
-    Where the builds of the plan site stand.
-    """
-
-    BUILT = "built"
-    """
-    A build succeeded lately and none has failed since.
-    """
-
-    FAILED = "failed"
-    """
-    The latest build that ended did not succeed.
-    """
-
-    STOPPED = "stopped"
-    """
-    No build has succeeded lately, though the site is built daily.
-    """
-
-    NEVER_BUILT = "never built"
-    """
-    The site repository has no build.
-    """
-
-    NO_RESULT_YET = "no result yet"
-    """
-    The only build that tells anything has not ended.
-    """
-
-    UNREADABLE = "unreadable"
-    """
-    GitHub did not list the builds.
-    """
-
-    @property
-    def status(self) -> CheckStatus:
-        """
-        :return: The status a site in this state gives its check.
-        """
-        match self:
-            case SiteBuildState.BUILT:
-                return CheckStatus.OK
-            case SiteBuildState.NO_RESULT_YET:
-                return CheckStatus.UNVERIFIED
-            case SiteBuildState.UNREADABLE:
-                return CheckStatus.INFORMATIONAL
-            case _:
-                return CheckStatus.NEEDS_SETUP
+# %% the builds
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -115,7 +67,9 @@ class SiteBuilds:
         :param checked_at: The time to measure from, now when ``None``.
         :return: Its builds, or why they could not be listed.
         """
-        answer = client.attempt_get(path=RunListing.path(repository=site.repository))
+        answer = client.attempt_get(
+            path=RunListing.every_branch_path(repository=site.repository)
+        )
         builds = cls(
             site=site,
             runs=RunListing(workflow_runs=[])
@@ -142,53 +96,203 @@ class SiteBuilds:
         return self.runs.latest_success(workflow=SiteWorkflow.location)
 
     @property
+    def is_overdue(self) -> bool:
+        """
+        :return: Whether the latest successful build is older than
+            :attr:`success_allowance`.
+        """
+        return (
+            self.latest_success is not None
+            and self.checked_at - self.latest_success.created_at
+            > self.success_allowance
+        )
+
+    @property
+    def repository(self) -> Repository:
+        """
+        :return: The repository the builds run in.
+        """
+        return self.site.repository
+
+    @property
     def state(self) -> SiteBuildState:
         """
         :return: Where the builds stand.
         """
-        if self.failure is not None:
-            return SiteBuildState.UNREADABLE
-        if not self.runs.workflow_runs:
-            return SiteBuildState.NEVER_BUILT
-        if self.latest_run is None:
-            return SiteBuildState.NO_RESULT_YET
-        if self.latest_run.outcome is not CheckOutcome.SUCCESS:
-            return SiteBuildState.FAILED
-        if self.checked_at - self.latest_success.created_at > self.success_allowance:
-            return SiteBuildState.STOPPED
-        return SiteBuildState.BUILT
-
-    def describe(self) -> str:
-        """
-        :return: What was found, in a sentence that names the site repository.
-        """
-        name = self.site.repository.full_name
-        actions = f"{self.site.repository.url}/actions"
-        match self.state:
-            case SiteBuildState.BUILT:
-                return f"{name} built the plan site lately"
-            case SiteBuildState.FAILED:
-                return (
-                    f"the plan site is not being updated: {name}'s latest build is "
-                    f"{self.latest_run.outcome} ({self.latest_run.web_url})"
-                )
-            case SiteBuildState.STOPPED:
-                return (
-                    f"the plan site is not being updated: {name} last built it on "
-                    f"{self.latest_success.created_at:%Y-%m-%d} - see {actions}"
-                )
-            case SiteBuildState.NEVER_BUILT:
-                return f"{name} has never built the plan site - see {actions}"
-            case SiteBuildState.NO_RESULT_YET:
-                return f"{name}'s build has not ended - see {actions}"
-            case SiteBuildState.UNREADABLE:
-                return (
-                    f"not checked - the builds of {name} could not be read: "
-                    f"{' '.join(self.failure.error_message().split())}"
-                )
+        return SiteBuildState.most_applicable(builds=self)(builds=self)
 
     def result(self) -> CheckResult:
         """
         :return: The site's status and what was found.
         """
-        return CheckResult(status=self.state.status, detail=self.describe())
+        return CheckResult(status=self.state.status, detail=self.state.describe())
+
+
+# %% where the builds stand
+
+
+@dataclass(frozen=True, kw_only=True)
+class SiteBuildState(SpecificityRule, ABC):
+    """
+    Where the builds of the plan site stand; each subclass is one state, and exactly one
+    :meth:`applies` to any builds.
+    """
+
+    builds: SiteBuilds
+    """
+    The builds in this state.
+    """
+
+    @classproperty
+    @abstractmethod
+    def status(cls) -> CheckStatus:
+        """
+        The status a site in this state gives its check.
+        """
+
+    @classmethod
+    @abstractmethod
+    def applies(cls, *, builds: SiteBuilds) -> bool:
+        """
+        :param builds: The latest builds of a site.
+        :return: Whether they are in this state.
+        """
+
+    @abstractmethod
+    def describe(self) -> str:
+        """
+        :return: What was found, in a sentence that names the site repository.
+        """
+
+
+@dataclass(frozen=True, kw_only=True)
+class SiteBuiltLately(SiteBuildState):
+    """
+    A build succeeded lately and none has failed since.
+    """
+
+    @classproperty
+    def status(cls) -> CheckStatus:
+        return CheckStatus.OK
+
+    @classmethod
+    def applies(cls, *, builds: SiteBuilds) -> bool:
+        return (
+            builds.latest_run is not None
+            and not builds.latest_run.failed
+            and not builds.is_overdue
+        )
+
+    def describe(self) -> str:
+        return f"{self.builds.repository.full_name} built the plan site lately"
+
+
+@dataclass(frozen=True, kw_only=True)
+class SiteBuildFailed(SiteBuildState):
+    """
+    The latest build that ended did not succeed.
+    """
+
+    @classproperty
+    def status(cls) -> CheckStatus:
+        return CheckStatus.NEEDS_SETUP
+
+    @classmethod
+    def applies(cls, *, builds: SiteBuilds) -> bool:
+        return builds.latest_run is not None and builds.latest_run.failed
+
+    def describe(self) -> str:
+        return (
+            f"the plan site is not being updated: {self.builds.repository.full_name}'s "
+            f"latest build is {self.builds.latest_run.outcome} "
+            f"({self.builds.latest_run.web_url})"
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class SiteBuildsStopped(SiteBuildState):
+    """
+    No build has succeeded lately, though the site is built daily.
+    """
+
+    @classproperty
+    def status(cls) -> CheckStatus:
+        return CheckStatus.NEEDS_SETUP
+
+    @classmethod
+    def applies(cls, *, builds: SiteBuilds) -> bool:
+        return (
+            builds.latest_run is not None
+            and not builds.latest_run.failed
+            and builds.is_overdue
+        )
+
+    def describe(self) -> str:
+        return (
+            f"the plan site is not being updated: {self.builds.repository.full_name} "
+            f"last built it on {self.builds.latest_success.created_at:%Y-%m-%d} - see "
+            f"{self.builds.repository.actions_url}"
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class SiteNeverBuilt(SiteBuildState):
+    """
+    The site repository has no build.
+    """
+
+    @classproperty
+    def status(cls) -> CheckStatus:
+        return CheckStatus.NEEDS_SETUP
+
+    @classmethod
+    def applies(cls, *, builds: SiteBuilds) -> bool:
+        return builds.failure is None and not builds.runs.workflow_runs
+
+    def describe(self) -> str:
+        return (
+            f"{self.builds.repository.full_name} has never built the plan site - see "
+            f"{self.builds.repository.actions_url}"
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class SiteBuildResultPending(SiteBuildState):
+    """
+    The only build that tells anything has not ended.
+    """
+
+    @classproperty
+    def status(cls) -> CheckStatus:
+        return CheckStatus.UNVERIFIED
+
+    @classmethod
+    def applies(cls, *, builds: SiteBuilds) -> bool:
+        return bool(builds.runs.workflow_runs) and builds.latest_run is None
+
+    def describe(self) -> str:
+        return (
+            f"{self.builds.repository.full_name}'s build has not ended - see "
+            f"{self.builds.repository.actions_url}"
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class SiteBuildsUnreadable(SiteBuildState):
+    """
+    GitHub did not list the builds.
+    """
+
+    @classproperty
+    def status(cls) -> CheckStatus:
+        return CheckStatus.INFORMATIONAL
+
+    @classmethod
+    def applies(cls, *, builds: SiteBuilds) -> bool:
+        return builds.failure is not None
+
+    def describe(self) -> str:
+        return (
+            f"not checked - the builds of {self.builds.repository.full_name} could not "
+            f"be read: {' '.join(self.builds.failure.error_message().split())}"
+        )

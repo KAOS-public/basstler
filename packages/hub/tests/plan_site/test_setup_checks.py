@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 
+from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandFailed, TransientGitSetting
 from basstler.git.revision import UnresolvedRevision
 from basstler.git_subcommand import GitSubcommand, RemoteAction
@@ -138,7 +139,7 @@ def runs_of(*repositories: Repository) -> PathAnsweringClient:
     return PathAnsweringClient(
         answers={
             RunListing.path(
-                repository=repository, branch=ScratchBranch.PERSONAL_NOTES
+                branch=Branch(repository=repository, name=ScratchBranch.PERSONAL_NOTES)
             ): RUNS_SUCCEEDED
             for repository in repositories
         }
@@ -584,7 +585,11 @@ def test_a_listed_site_that_never_built_needs_setup(
     list_site(notes_repository)
     start_build_on_push(notes_repository)
     client = PathAnsweringClient(
-        answers={RunListing.path(repository=SITE.repository): {"workflow_runs": []}}
+        answers={
+            RunListing.every_branch_path(repository=SITE.repository): {
+                "workflow_runs": []
+            }
+        }
     )
 
     result = PlanSiteBuildsCheck(client=client).result(clone=clone_of(notes_repository))

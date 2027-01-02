@@ -12,7 +12,15 @@ import yaml
 
 from basstler.github.repository import Repository
 from basstler.github.run_listing import RunListing
-from basstler.plan_site.site_builds import SiteBuilds, SiteBuildState
+from basstler.plan_site.site_builds import (
+    SiteBuildFailed,
+    SiteBuildResultPending,
+    SiteBuilds,
+    SiteBuildsStopped,
+    SiteBuildsUnreadable,
+    SiteBuiltLately,
+    SiteNeverBuilt,
+)
 from basstler.plan_site.site_repository import SiteRepository
 from basstler.plan_site.workflows import SiteWorkflow
 from basstler.setup.report import CheckStatus
@@ -45,7 +53,7 @@ def builds_of(
     latest = datetime.fromisoformat(answer["workflow_runs"][0]["created_at"])
     return SiteBuilds.read(
         client=PathAnsweringClient(
-            answers={RunListing.path(repository=site.repository): answer}
+            answers={RunListing.every_branch_path(repository=site.repository): answer}
         ),
         site=site,
         checked_at=latest + since_latest_run,
@@ -58,7 +66,7 @@ def test_a_recent_successful_build_is_as_it_should_be(site: SiteRepository):
     """
     builds = builds_of(DatasetLocation.PLAN_SITE_RUNS_SUCCEEDED, site)
 
-    assert builds.state is SiteBuildState.BUILT
+    assert isinstance(builds.state, SiteBuiltLately)
     assert builds.result().status is CheckStatus.OK
 
 
@@ -72,7 +80,7 @@ def test_a_site_not_built_for_days_is_reported(site: SiteRepository):
         since_latest_run=timedelta(days=4),
     )
 
-    assert builds.state is SiteBuildState.STOPPED
+    assert isinstance(builds.state, SiteBuildsStopped)
     assert builds.result().status is CheckStatus.NEEDS_SETUP
     assert f"{site.repository.url}/actions" in builds.result().detail
 
@@ -83,7 +91,7 @@ def test_a_failed_latest_build_is_reported(site: SiteRepository):
     """
     builds = builds_of(DatasetLocation.PLAN_SITE_RUNS_FAILED, site)
 
-    assert builds.state is SiteBuildState.FAILED
+    assert isinstance(builds.state, SiteBuildFailed)
     assert builds.latest_run.web_url in builds.result().detail
 
 
@@ -93,12 +101,34 @@ def test_a_site_never_built_is_reported(site: SiteRepository):
     """
     builds = SiteBuilds.read(
         client=PathAnsweringClient(
-            answers={RunListing.path(repository=site.repository): {"workflow_runs": []}}
+            answers={
+                RunListing.every_branch_path(repository=site.repository): {
+                    "workflow_runs": []
+                }
+            }
         ),
         site=site,
     )
 
-    assert builds.state is SiteBuildState.NEVER_BUILT
+    assert isinstance(builds.state, SiteNeverBuilt)
+
+
+def test_a_first_build_that_has_not_ended_is_not_verified(site: SiteRepository):
+    """
+    While the only build still runs, nothing tells whether the site is built.
+    """
+    path = RunListing.every_branch_path(repository=site.repository)
+    answer = json.loads(TextFile(path=DatasetLocation.PLAN_SITE_RUNS_WAITING).read())
+    unfinished = [run for run in answer["workflow_runs"] if run["conclusion"] is None]
+
+    builds = SiteBuilds.read(
+        client=PathAnsweringClient(answers={path: {"workflow_runs": unfinished}}),
+        site=site,
+    )
+
+    assert len(builds.runs.workflow_runs) == len(unfinished) > 0
+    assert isinstance(builds.state, SiteBuildResultPending)
+    assert builds.result().status is CheckStatus.UNVERIFIED
 
 
 def test_builds_the_session_cannot_read_are_not_called_broken(site: SiteRepository):
@@ -107,7 +137,7 @@ def test_builds_the_session_cannot_read_are_not_called_broken(site: SiteReposito
     """
     builds = SiteBuilds.read(client=PathAnsweringClient(), site=site)
 
-    assert builds.state is SiteBuildState.UNREADABLE
+    assert isinstance(builds.state, SiteBuildsUnreadable)
     assert builds.result().status is CheckStatus.INFORMATIONAL
 
 

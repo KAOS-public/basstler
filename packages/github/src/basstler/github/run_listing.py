@@ -11,6 +11,7 @@ from urllib.parse import urlencode
 
 from pydantic import Field
 
+from basstler.git.branch import Branch
 from basstler.git.commit import GitCommit
 from basstler.github.client import (
     GitHubReader,
@@ -66,18 +67,22 @@ class RunListing(ValidatedJSONModel):
     @staticmethod
     def path(
         *,
-        repository: Repository,
-        branch: str | None = None,
-        runs_per_page: int = MAXIMUM_RUNS_PER_PAGE,
+        branch: Branch[Repository],
     ) -> str:
         """
-        :param repository: The repository.
-        :param branch: The branch the runs ran on, ``None`` for every branch.
-        :param runs_per_page: How many of the latest runs to list.
-        :return: The REST path listing them.
+        :param branch: The branch the runs ran on.
+        :return: The REST path listing its repository's latest runs on it.
         """
-        filters = {} if branch is None else {"branch": branch}
-        query = urlencode({**filters, "per_page": runs_per_page})
+        query = urlencode({"branch": branch.name, "per_page": MAXIMUM_RUNS_PER_PAGE})
+        return branch.repository.workflow_run_listing_path(query=query)
+
+    @staticmethod
+    def every_branch_path(*, repository: Repository) -> str:
+        """
+        :param repository: The repository.
+        :return: The REST path listing its latest runs, whatever branch they ran on.
+        """
+        query = urlencode({"per_page": MAXIMUM_RUNS_PER_PAGE})
         return repository.workflow_run_listing_path(query=query)
 
     @staticmethod
@@ -107,7 +112,9 @@ class RunListing(ValidatedJSONModel):
         :return: The listing.
         """
         return cls.from_json(
-            data=client.get(path=cls.path(repository=repository, branch=branch))
+            data=client.get(
+                path=cls.path(branch=Branch(repository=repository, name=branch))
+            )
         )
 
     def run_for_commit(self, *, commit: GitCommit) -> ListedRun | None:
