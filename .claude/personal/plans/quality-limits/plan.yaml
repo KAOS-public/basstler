@@ -45,17 +45,18 @@ items:
   difficulty: design
   kind: feature
   depends_on: []
-  status: not started
-  notes: 'Every distribution has the same folders, tests mirror the modules they test, and a file stands
-    in no unknown place. Read what package_boundaries.py and core_boundary.py check already, and write a
-    short proposal before code.'
+  status: deferred
+  notes: 'Counted on main 4d16918f4 and the 247 merges since 22 November: no distribution lacks the usual
+    folders, no file stands in no described place, and none ever did. A rule that tests mirror modules
+    would report 142 to 172 of 454 test files, mostly good tests of behaviour across modules. Not worth
+    a check; package_boundaries.py and core_boundary.py hold the rest.'
 - id: private-text
   title: A change to a public repository is checked for secrets and personal data
   track: security
   difficulty: design
   kind: feature
   depends_on: []
-  status: not started
+  status: in progress
   notes: 'Keys and tokens by their known forms, e-mail addresses outside author lines, local home folders.
     The finding names the place, never the value. Compare existing scanners with a small check of our
     own first; a scanner is a new dependency and needs the user''s word.'
