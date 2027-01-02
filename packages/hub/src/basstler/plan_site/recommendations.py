@@ -5,7 +5,6 @@ the ranking from, and the hub's panel showing it.
 
 from __future__ import annotations
 
-import dataclasses
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -23,6 +22,7 @@ from basstler.plan_site.cards import (
     ResolveAction,
     ResolveLabel,
 )
+from basstler.plan_site.exceptions import CardWithoutOffer
 from basstler.plan_site.offers import (
     CommandOffer,
     ContributeOffer,
@@ -75,20 +75,22 @@ class TaskEntryPoint:
         :param card_url: The card's address.
         :return: The card with what it offers; a task moving a pull request on
             resolves the item, whatever status the item records.
+        :raises CardWithoutOffer: If the card offers nothing for the task.
         """
         if task.opens_upstream_pull_request:
-            return cls(page_url=card_url, offer=card.promotion)
-        if task.starts_new_work or isinstance(card.action, ResolveAction):
-            return cls(page_url=card_url, offer=card.action)
-        return cls(
-            page_url=card_url,
-            offer=ResolveAction(
+            offer = card.promotion
+        elif task.starts_new_work or isinstance(card.action, ResolveAction):
+            offer = card.action
+        else:
+            offer = ResolveAction(
                 label=ResolveLabel.RESOLVE,
                 plan_id=task.plan.id,
                 item_identifier=task.item.identifier,
                 difficulty=task.item.difficulty,
-            ),
-        )
+            )
+        if offer is None:
+            raise CardWithoutOffer(card_url=card_url)
+        return cls(page_url=card_url, offer=offer)
 
 
 # %% the published ranking
@@ -223,6 +225,7 @@ class RecommendedTask(HasWorkKind, LinkedWork):
         :param entry_point: Where the task is taken up.
         :return: The task as published.
         """
+        offer = entry_point.offer
         return cls(
             repository=ranked.repository,
             title=ranked.title,
@@ -239,23 +242,10 @@ class RecommendedTask(HasWorkKind, LinkedWork):
             size_bucket=ranked.size_bucket,
             points=ranked.points,
             pull_request_url=ranked.pull_request_url,
-            action_label=None,
-            command=None,
+            action_label=offer.label if offer else None,
+            command=offer.command_line if offer else None,
             findings=RankingFinding.every_finding_of(ranked=ranked),
-        ).record_offer(offer=entry_point.offer)
-
-    def record_offer(self, *, offer: WorkOffer | None) -> RecommendedTask:
-        """
-        :param offer: What the card of the task's plan item offers, if it has one.
-        :return: The task holding what :attr:`offer` is read back from.
-        """
-        if offer is None:
-            return self
-        return dataclasses.replace(
-            self,
-            action_label=offer.label,
-            command=offer.command_line,
-            contribution_url=offer.url,
+            contribution_url=offer.url if offer else None,
         )
 
     @property
@@ -265,7 +255,7 @@ class RecommendedTask(HasWorkKind, LinkedWork):
         """
         if self.contribution_url:
             return ContributeOffer(form_url=str(self.contribution_url))
-        if self.command:
+        if self.command and self.action_label:
             return CommandOffer(label=self.action_label, command=self.command)
         return OpenPageOffer(page_url=self.page_url)
 

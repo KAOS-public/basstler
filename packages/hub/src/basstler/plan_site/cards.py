@@ -17,7 +17,7 @@ from basstler.plan.difficulty import HasDifficulty
 from basstler.plan.contribution import PlanItemKickoffSkill, PlanItemResolveSkill
 from basstler.plan.model import SetAside
 from basstler.playbook.skill import SessionSkill, SkillInvocation
-from basstler.plan_site.offers import ContributeOffer, OfferLabel, WorkOffer
+from basstler.plan_site.offers import ContributeOffer, OfferLabel, RunnableOffer
 from basstler.plan_site.published_plan_pages import PublishedPlanPages
 from basstler.stack.promotability import PromotionBlocker
 
@@ -361,7 +361,7 @@ class PlanItemResolveInvocation(PlanItemInvocation):
 
 
 @dataclass(frozen=True, kw_only=True)
-class PlanItemAction(WorkOffer, HasDifficulty, ABC):
+class PlanItemAction(RunnableOffer, HasDifficulty, ABC):
     """
     Offers the skill run that takes up a plan item that is not done.
     """
@@ -385,9 +385,6 @@ class PlanItemAction(WorkOffer, HasDifficulty, ABC):
 
     @property
     def command_line(self) -> str:
-        """
-        :attr:`WorkOffer.command_line`: the one of :attr:`invocation`.
-        """
         return self.invocation.command_line
 
 
@@ -458,7 +455,7 @@ class PromotionButton(ContributeOffer):
     The repository the pull request would be opened in.
     """
 
-    blockers: list[PromotionBlocker]
+    blockers: tuple[PromotionBlocker, ...]
     """
     Every reason the pull request may not be promoted yet.
     """
@@ -513,7 +510,7 @@ class PromotionButton(ContributeOffer):
     @property
     def held_back_reason(self) -> str:
         """
-        :attr:`WorkOffer.held_back_reason`: every one of :attr:`blockers`.
+        :attr:`AddressOffer.held_back_reason`: every one of :attr:`blockers`.
         """
         return "; ".join(blocker.value for blocker in self.blockers)
 

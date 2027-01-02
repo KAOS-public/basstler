@@ -5,14 +5,24 @@ Tests for what a recommended task offers its owner, and the button the hub shows
 from __future__ import annotations
 
 import dataclasses
+from collections.abc import Callable
 from datetime import UTC, datetime
 from enum import StrEnum
+from functools import partial
 from pathlib import Path
 
 import pytest
 
+from basstler.github.pull_request_state import PullRequestRecord
+from basstler.github.states import RestPullRequestState
 from basstler.locations import PathEnumeration
-from basstler.plan_site.cards import PromotionButton, StartNowAction
+from basstler.plan_site.cards import (
+    ItemCard,
+    PlanItemKickoffInvocation,
+    PromotionButton,
+    StartNowAction,
+)
+from basstler.plan_site.exceptions import CardWithoutOffer
 from basstler.plan_site.hub_page import HubPage, SiteSummary
 from basstler.plan_site.offers import (
     CommandOffer,
@@ -27,14 +37,41 @@ from basstler.plan_site.recommendations import (
     RankingPanel,
     Recommendations,
     RecommendedTask,
+    TaskEntryPoint,
 )
 from basstler.recommender.work_ranker import DayQueueBasis
-from basstler.recommender.work_task import WaitingReason, WaitingWork
+from basstler.recommender.work_task import (
+    PlanItemTask,
+    PullRequestStageTask,
+    ReadyToPromote,
+    StartableItemTask,
+    WaitingReason,
+    WaitingWork,
+)
 from basstler.stack.promotability import PromotionBlocker
 from basstler.text_file import TextFile
 from basstler_testing.constants.site import SiteRepository
 
-from .plan_page_builders import SampleSiteAssets
+from .plan_page_builders import SampleSiteAssets, a_renderer_carding_one_item
+
+# %% addresses under test
+
+
+class OfferedAddress(StrEnum):
+    """
+    An address an offer under test opens.
+    """
+
+    FORM = "https://github.com/upstream/project/compare/main...a"
+    """
+    An upstream's pull request form.
+    """
+
+    PAGE = "https://github.com/owner/project/issues/1"
+    """
+    The page of an issue.
+    """
+
 
 # %% the button the hub shows
 
@@ -222,23 +259,62 @@ def test_work_underway_is_offered_past_the_limit(plan_item: RecommendedTask):
     assert passed.offer_of(task=underway) == underway.offer
 
 
+def test_a_command_without_a_label_is_not_offered(plan_item: RecommendedTask):
+    """
+    A button needs a text, so the task is taken up by its page.
+    """
+    task = dataclasses.replace(plan_item, action_label=None)
+
+    assert task.offer == OpenPageOffer(page_url=plan_item.page_url)
+
+
+def test_a_published_task_that_names_no_kind_has_none(plan_item: RecommendedTask):
+    """
+    A ranking is read though one of its tasks leaves the kind out.
+    """
+    published = plan_item.to_json()
+    del published["kind"]
+
+    assert RecommendedTask.from_json(data=published) == dataclasses.replace(
+        plan_item, kind=None
+    )
+
+
+# %% a card that offers nothing
+
+
+@pytest.mark.parametrize(
+    "make_task",
+    [
+        StartableItemTask,
+        partial(PullRequestStageTask, stage=ReadyToPromote),
+    ],
+    ids=["starting an item", "opening a pull request upstream"],
+)
+def test_a_ranked_task_whose_card_offers_nothing_is_refused(
+    make_task: Callable[..., PlanItemTask],
+):
+    """
+    The card is the only place the task is taken up, so the ranking and the page
+    disagree.
+    """
+    page = a_renderer_carding_one_item(
+        PullRequestRecord(state=RestPullRequestState.OPEN)
+    )
+    [item] = page.plan.items
+    task = make_task(repository=SiteRepository.PROJECT.value, plan=page.plan, item=item)
+
+    with pytest.raises(CardWithoutOffer) as refused:
+        TaskEntryPoint.on_item_card(
+            task=task,
+            card=ItemCard(item=item, dependency_chips=[], action=None),
+            card_url=OfferedAddress.PAGE,
+        )
+
+    assert refused.value.card_url == OfferedAddress.PAGE
+
+
 # %% an offer without a button
-
-
-class OfferedAddress(StrEnum):
-    """
-    An address an offer under test opens.
-    """
-
-    FORM = "https://github.com/upstream/project/compare/main...a"
-    """
-    An upstream's pull request form.
-    """
-
-    PAGE = "https://github.com/owner/project/issues/1"
-    """
-    The page of an issue.
-    """
 
 
 @pytest.mark.parametrize(
@@ -253,15 +329,18 @@ class OfferedAddress(StrEnum):
         ),
         (
             StartNowAction(plan_id="a-plan", item_identifier="an-item"),
-            "/plan-item-kickoff a-plan an-item",
+            PlanItemKickoffInvocation(
+                plan_id="a-plan", item_identifier="an-item"
+            ).command_line,
         ),
         (
             PromotionButton(
                 upstream_repository=SiteRepository.PROJECT.value,
                 form_url=OfferedAddress.FORM,
-                blockers=[PromotionBlocker.DRAFT],
+                blockers=(PromotionBlocker.DRAFT, PromotionBlocker.CHECKS_FAILED),
             ),
-            f"{OfferLabel.CONTRIBUTE}: {PromotionBlocker.DRAFT.value}",
+            f"{OfferLabel.CONTRIBUTE}: {PromotionBlocker.DRAFT.value}; "
+            f"{PromotionBlocker.CHECKS_FAILED.value}",
         ),
     ],
 )
@@ -272,3 +351,11 @@ def test_an_offer_says_in_words_what_its_button_does(
     The command, the address, or what the work waits for.
     """
     assert offer.instruction == instruction
+
+
+def test_an_offer_of_no_kind_cannot_be_made():
+    """
+    It would promise a command, an address or a reason and have none.
+    """
+    with pytest.raises(TypeError):
+        WorkOffer(label=OfferLabel.OPEN)

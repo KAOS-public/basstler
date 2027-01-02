@@ -132,14 +132,14 @@ def test_an_item_met_by_the_rate_limit_is_shown_as_not_checked_with_when_to_try_
     [
         (
             Repository(owner="another-owner", name="another-project"),
-            [PromotionBlocker.PARENT_NOT_LANDED],
+            (PromotionBlocker.PARENT_NOT_LANDED,),
         ),
-        (LINEAGE.upstream_repository, []),
+        (LINEAGE.upstream_repository, ()),
     ],
     ids=["another repository", "the upstream"],
 )
 def test_a_base_lands_with_an_item_merged_in_the_upstream_but_not_elsewhere(
-    merged_in: Repository, blockers: list[PromotionBlocker]
+    merged_in: Repository, blockers: tuple[PromotionBlocker, ...]
 ):
     """
     A branch a fork's pull request is stacked on has landed once it merged in the

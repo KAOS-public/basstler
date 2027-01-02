@@ -200,7 +200,7 @@ class ItemClassifier(HasPublishedPlanPages):
         return PromotionButton(
             upstream_repository=lineage.upstream_repository,
             form_url=link.url,
-            blockers=blockers,
+            blockers=tuple(blockers),
         )
 
     def _readiness_of(

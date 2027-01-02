@@ -5,6 +5,7 @@ it has to wait.
 
 from __future__ import annotations
 
+from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from enum import StrEnum
 
@@ -40,7 +41,7 @@ class OfferLabel(StrEnum):
 
 
 @dataclass(frozen=True, kw_only=True)
-class WorkOffer:
+class WorkOffer(ABC):
     """
     What is offered to take one piece of work up, shown as a button.
 
@@ -60,25 +61,25 @@ class WorkOffer:
         return "action-button"
 
     @property
+    @abstractmethod
     def command_line(self) -> str | None:
         """
         The command that takes the work up, ``None`` when none does.
         """
-        return None
 
     @property
+    @abstractmethod
     def url(self) -> str | None:
         """
         The address that takes the work up, ``None`` when none does.
         """
-        return None
 
     @property
+    @abstractmethod
     def held_back_reason(self) -> str:
         """
         Why the work cannot be taken up yet, empty when it can.
         """
-        return ""
 
     @property
     def instruction(self) -> str:
@@ -93,7 +94,44 @@ class WorkOffer:
 
 
 @dataclass(frozen=True, kw_only=True)
-class CommandOffer(WorkOffer):
+class RunnableOffer(WorkOffer, ABC):
+    """
+    Offers a command to run.
+    """
+
+    @property
+    @abstractmethod
+    def command_line(self) -> str:
+        """
+        The command that takes the work up.
+        """
+
+    @property
+    def url(self) -> None:
+        return None
+
+    @property
+    def held_back_reason(self) -> str:
+        return ""
+
+
+@dataclass(frozen=True, kw_only=True)
+class AddressOffer(WorkOffer, ABC):
+    """
+    Offers an address to open.
+    """
+
+    @property
+    def command_line(self) -> None:
+        return None
+
+    @property
+    def held_back_reason(self) -> str:
+        return ""
+
+
+@dataclass(frozen=True, kw_only=True)
+class CommandOffer(RunnableOffer):
     """
     Offers a command that is already written out.
     """
@@ -105,14 +143,11 @@ class CommandOffer(WorkOffer):
 
     @property
     def command_line(self) -> str:
-        """
-        :attr:`WorkOffer.command_line`: the written command.
-        """
         return self.command
 
 
 @dataclass(frozen=True, kw_only=True)
-class ContributeOffer(WorkOffer):
+class ContributeOffer(AddressOffer):
     """
     Offers to open a pull request on the upstream.
     """
@@ -136,14 +171,11 @@ class ContributeOffer(WorkOffer):
 
     @property
     def url(self) -> str | None:
-        """
-        :attr:`WorkOffer.url`: the form's address.
-        """
         return self.form_url
 
 
 @dataclass(frozen=True, kw_only=True)
-class OpenPageOffer(WorkOffer):
+class OpenPageOffer(AddressOffer):
     """
     Offers the page of work that nothing else takes up.
     """
@@ -160,9 +192,6 @@ class OpenPageOffer(WorkOffer):
 
     @property
     def url(self) -> str:
-        """
-        :attr:`WorkOffer.url`: the page's address.
-        """
         return self.page_url
 
 
@@ -183,8 +212,13 @@ class HeldBackOffer(WorkOffer):
     """
 
     @property
+    def command_line(self) -> None:
+        return None
+
+    @property
+    def url(self) -> None:
+        return None
+
+    @property
     def held_back_reason(self) -> str:
-        """
-        :attr:`WorkOffer.held_back_reason`: the reason given.
-        """
         return self.reason
