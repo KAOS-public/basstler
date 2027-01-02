@@ -130,11 +130,17 @@ class CheckedFile(StrEnum):
     The ``pyproject.toml`` of a distribution or of the workspace.
     """
 
+    SHELL_SCRIPT = "*.sh"
+    """
+    A shell script.
+    """
+
 
 @dataclass(frozen=True, kw_only=True)
 class CodeRuleChecker(ABC):
     """
-    Finds the code that breaks one agent rule, the rule that names this checker.
+    Finds the code that breaks one rule. An agent rule a script can check names its
+    checker.
     """
 
     @classproperty

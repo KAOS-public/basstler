@@ -4,6 +4,7 @@ Tests for the finish summary a whole pass prints: what it lists, and in what ord
 
 from __future__ import annotations
 
+from dataclasses import replace
 import argparse
 import json
 import shlex
@@ -11,6 +12,7 @@ from pathlib import Path
 
 import pytest
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.bash import LocatedProgram
 from basstler.git.commit import GitCommit
 from basstler.git_subcommand import GitSubcommand
@@ -82,16 +84,16 @@ def a_titled_stack(
     return Stack.build(
         configuration=make_configuration(),
         pull_requests=[
-            a_board_entry(
-                StackPullRequestNumber.PARENT,
-                StackBranch.PARENT,
-                UPSTREAM_BASE,
+            replace(
+                a_board_entry(
+                    StackPullRequestNumber.PARENT, StackBranch.PARENT, UPSTREAM_BASE
+                ),
                 title=PromotionSampleText.TITLE,
             ),
-            a_board_entry(
-                StackPullRequestNumber.CHILD,
-                StackBranch.CHILD,
-                StackBranch.PARENT,
+            replace(
+                a_board_entry(
+                    StackPullRequestNumber.CHILD, StackBranch.CHILD, StackBranch.PARENT
+                ),
                 labels=child_labels or [],
                 session=A_SESSION_LINK,
                 upstream_pull_request=child_upstream_pull_request,
@@ -417,10 +419,10 @@ def test_a_branch_whose_checks_failed_is_listed_as_withheld_from_promotion():
     stack = Stack.build(
         configuration=make_configuration(),
         pull_requests=[
-            a_board_entry(
-                StackPullRequestNumber.PARENT,
-                StackBranch.PARENT,
-                UPSTREAM_BASE,
+            replace(
+                a_board_entry(
+                    StackPullRequestNumber.PARENT, StackBranch.PARENT, UPSTREAM_BASE
+                ),
                 check_state=CombinedCheckState.FAILURE,
             )
         ],
@@ -508,8 +510,9 @@ def test_a_skipped_pull_request_names_its_reason_and_where_its_head_lives():
     skipped = SkippedPullRequest(
         pull_request=PullRequest(
             number=StackPullRequestNumber.ON_ANOTHER_FORK,
-            head=StackBranch.ON_ANOTHER_FORK,
-            base=StackBranch.PARENT,
+            branch_names=BaseAndHead(
+                base=StackBranch.PARENT, head=StackBranch.ON_ANOTHER_FORK
+            ),
             draft=False,
             head_repository=other_fork,
         ),

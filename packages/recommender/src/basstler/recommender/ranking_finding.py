@@ -10,6 +10,9 @@ from basstler.json_model import ValidatedJSONModel
 from basstler.recommender.work_ranker import RankedTask
 
 
+# %% the finding
+
+
 class RankingFinding(ValidatedJSONModel):
     """
     Something the owner should fix about a task for the policy to rank it well.

@@ -5,21 +5,45 @@ not read.
 
 from __future__ import annotations
 
+import json
 from enum import Enum
 from http import HTTPStatus
 
-from basstler.github.repository import Repository
+import pytest
+
+from basstler.github.pull_request_record import PullRequestField
+from basstler.github.pull_request_source import (
+    GitHubPullRequestSource,
+    RepositoryListing,
+)
+from basstler.github.repository import PullRequestReference, Repository
 from basstler.github.repository_visibility import RepositoryVisibility
+from basstler.github.states import CombinedCheckState
 from basstler.plan.dependencies import DependencyResolver
 from basstler.plan.structure import Plan
 from basstler.plan_site.ranking_origin_reader import RankingOriginReader
 from basstler.recommender.ranking_origin import UnreadWork
 from basstler.recommender.task_source import RepositoryWork
-from basstler.recommender.work_task import WaitingReason, WaitingWork
+from basstler.recommender.work_task import (
+    ReadyToMerge,
+    WaitingReason,
+    WaitingWork,
+)
+from basstler.text_file import TextFile
 
-from basstler_testing.github.pull_request_api import refusal
+from basstler_testing.constants.paths import RecordedRankedWorkAnswer
+from basstler_testing.github.pull_request_api import (
+    api_pull_request,
+    details_of,
+    listing_path,
+    refusal,
+)
+from basstler_testing.github.recorded_client import RecordedGitHubClient
 from basstler_testing.manifest_builders import manifest_item, minimal_plan
 from basstler_testing.recorded_pull_requests import RecordedPullRequestSource
+
+
+# %% the work ranked
 
 
 class ExampleRepository(Enum):
@@ -38,6 +62,19 @@ class ExampleRepository(Enum):
     """
 
 
+class ExamplePullRequest(Enum):
+    """
+    The pull requests the plan's items have.
+    """
+
+    OF_THE_ITEM = PullRequestReference(
+        repository=ExampleRepository.NAMED_BY_ITS_PLAN.value, number=12
+    )
+    """
+    The one of its only item.
+    """
+
+
 def reader_over(
     source: RecordedPullRequestSource, *waiting: WaitingWork
 ) -> RankingOriginReader:
@@ -47,10 +84,11 @@ def reader_over(
     :return: The reader over :attr:`ExampleRepository.RANKED`, whose plan names
         :attr:`ExampleRepository.NAMED_BY_ITS_PLAN`, where the site leaves nothing out.
     """
+    pull_request = ExamplePullRequest.OF_THE_ITEM.value
     item = manifest_item(
         "a",
-        repository=str(ExampleRepository.NAMED_BY_ITS_PLAN.value),
-        pull_request_number=7,
+        repository=str(pull_request.repository),
+        pull_request_number=pull_request.number,
     )
     plan = Plan.from_mapping(data=minimal_plan(items=[item]))
     return RankingOriginReader(
@@ -66,6 +104,9 @@ def reader_over(
     )
 
 
+# %% a build that read everything
+
+
 def test_a_build_that_read_everything_has_nothing_unread():
     """
     Whom it is for and who can read the repository stay unknown to this source.
@@ -76,6 +117,9 @@ def test_a_build_that_read_everything_has_nothing_unread():
     assert origin.unread == ()
     assert origin.account_id is None
     assert repository.visibility is RepositoryVisibility.UNREADABLE
+
+
+# %% what was not read
 
 
 def test_pull_requests_a_plan_names_that_were_refused_are_unread():
@@ -89,29 +133,81 @@ def test_pull_requests_a_plan_names_that_were_refused_are_unread():
 
     assert reader_over(source).read().unread == (
         UnreadWork(
-            place=str(ExampleRepository.NAMED_BY_ITS_PLAN.value),
+            repository=ExampleRepository.NAMED_BY_ITS_PLAN.value,
+            plan_id=None,
             reason=f"its pull requests: {failure.error_message()}",
         ),
     )
 
 
-def test_issues_that_could_not_be_listed_are_unread():
+@pytest.mark.parametrize(
+    ("repository", "listing"),
+    [
+        (ExampleRepository.RANKED, RepositoryListing.ISSUES),
+        (ExampleRepository.NAMED_BY_ITS_PLAN, RepositoryListing.REVIEW_THREADS),
+    ],
+)
+def test_what_could_not_be_listed_is_unread(
+    repository: ExampleRepository, listing: RepositoryListing
+):
     """
     With why the listing failed.
     """
     source = RecordedPullRequestSource(
         records={},
-        issue_listing_failures={
-            ExampleRepository.RANKED.value: "the rate limit is reached"
-        },
+        listing_failures={repository.value: {listing: "the rate limit is reached"}},
     )
 
     assert reader_over(source).read().unread == (
         UnreadWork(
-            place=str(ExampleRepository.RANKED.value),
-            reason="its issues: the rate limit is reached",
+            repository=repository.value,
+            plan_id=None,
+            reason=f"its {listing}: the rate limit is reached",
         ),
     )
+
+
+@pytest.mark.parametrize(
+    ("answer", "is_read"),
+    [
+        (RecordedRankedWorkAnswer.OPEN_PULL_REQUEST_THREADS_LAST_PAGE, True),
+        (RecordedRankedWorkAnswer.OPEN_PULL_REQUEST_THREADS_REFUSED, False),
+    ],
+)
+def test_a_pull_request_ready_to_merge_is_a_task_or_its_repository_is_unread(
+    answer: RecordedRankedWorkAnswer, is_read: bool
+):
+    """
+    While its review threads are not read, nobody is told to merge it.
+    """
+    pull_request = ExamplePullRequest.OF_THE_ITEM.value
+    repository = pull_request.repository
+    source = GitHubPullRequestSource(
+        client=RecordedGitHubClient(
+            responses=details_of(repository),
+            pages={
+                listing_path(repository): [
+                    [
+                        api_pull_request(
+                            pull_request, {PullRequestField.REQUESTED_REVIEWERS: []}
+                        )
+                    ]
+                ]
+            },
+            write_answers=[json.loads(TextFile(path=answer.value).read())],
+        ),
+        reads_check_states=False,
+        reads_review_threads=True,
+    )
+    live = source.live_pull_requests_of(references=[pull_request])
+    [record] = live.pull_requests_by_repository[repository].values()
+    record.check_state = CombinedCheckState.SUCCESS
+    record.merges_into_default_branch = True
+
+    unread = reader_over(source).read().unread
+
+    assert ReadyToMerge.is_due_on(record=record) is is_read
+    assert [work.repository for work in unread] == ([] if is_read else [repository])
 
 
 def test_a_pull_request_waiting_on_an_unread_upstream_is_unread():
@@ -131,7 +227,8 @@ def test_a_pull_request_waiting_on_an_unread_upstream_is_unread():
 
     assert reader.read().unread == (
         UnreadWork(
-            place=str(ExampleRepository.RANKED.value),
+            repository=ExampleRepository.RANKED.value,
+            plan_id=None,
             reason=f"{unread.title}: {WaitingReason.UPSTREAM_UNREAD}",
         ),
     )

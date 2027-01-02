@@ -217,7 +217,7 @@ class RecordingPullRequestOpener(PullRequestOpener):
         """
         self.requests.append(pull_request)
         return PullRequestReference(
-            repository=pull_request.base.repository, number=self.number
+            repository=pull_request.branches.base.repository, number=self.number
         )
 
 

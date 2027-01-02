@@ -827,3 +827,12 @@ def test_work_set_aside_says_why_and_where_that_was_decided(set_aside, label, ur
     Each kind of set-aside names itself, and links the decision where one is recorded.
     """
     assert (set_aside.label, set_aside.url) == (label, url)
+
+
+def test_a_quoted_tracking_issue_is_read_as_its_number():
+    """
+    A plan's tracking issue is a number, whether or not it is written in quotes.
+    """
+    plan = Plan.from_mapping(data=minimal_plan(tracking_issue="5"))
+
+    assert plan.tracking_issue == 5

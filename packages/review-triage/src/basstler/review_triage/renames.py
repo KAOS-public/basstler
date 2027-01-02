@@ -12,11 +12,12 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from functools import cached_property
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Self
 
 from krrood.patterns.called_positionally import called_positionally
 from krrood.patterns.interface import Interface
 
+from basstler.old_and_new import OldAndNew
 from basstler.regular_expression import (
     Anchor,
     CharacterClass,
@@ -38,14 +39,10 @@ class Rename:
     One identifier, or one dotted module path, replaced by another wherever it occurs.
     """
 
-    old: str
+    identifiers: OldAndNew[str]
     """
-    The identifier the base commit uses, dotted when it names a module.
-    """
-
-    new: str
-    """
-    The identifier the head commit uses in its place.
+    The identifier the base commit uses, dotted when it names a module, and the one the
+    head commit uses in its place.
     """
 
     found_by: RenameSource = field(compare=False)
@@ -63,7 +60,7 @@ class Rename:
         :param rejected: An old identifier a rename source rejects.
         :return: Whether that rejects this rename.
         """
-        return self.old == rejected
+        return self.identifiers.old == rejected
 
     def is_repeated_in(self, *, renames: dict[str, Rename]) -> bool:
         """
@@ -220,38 +217,33 @@ class BindingRename(Rename, ABC):
 
     @property
     @abstractmethod
-    def definition(self) -> ModuleMember | ClassAttribute:
+    def definitions(self) -> OldAndNew[Referent]:
         """
-        The definition renamed, as the base commit names it.
+        The definition renamed, as the base commit and the head commit name it.
         """
 
     @property
-    def old_name(self) -> str:
+    def unqualified_names(self) -> OldAndNew[str]:
         """
-        The unqualified name the base commit gives the definition.
+        The unqualified names the base commit and the head commit give the definition.
         """
-        return self.old.rpartition(DOTTED_NAME_SEPARATOR)[2]
-
-    @property
-    def new_name(self) -> str:
-        """
-        The unqualified name the head commit gives the definition.
-        """
-        return self.new.rpartition(DOTTED_NAME_SEPARATOR)[2]
+        return self.identifiers.apply_to_each(
+            function=lambda identifier: identifier.rpartition(DOTTED_NAME_SEPARATOR)[2]
+        )
 
     def is_rejected_by(self, *, rejected: str) -> bool:
         """
         :meth:`Rename.is_rejected_by`, also when the definition's old name is rejected.
         """
-        return rejected in (self.old, self.old_name)
+        return rejected in (self.identifiers.old, self.unqualified_names.old)
 
     def is_repeated_in(self, *, renames: dict[str, Rename]) -> bool:
         """
         :meth:`Rename.is_repeated_in`: whether the definition's old name is renamed to
         its new name everywhere.
         """
-        word = renames.get(self.old_name)
-        return word is not None and word.new == self.new_name
+        word = renames.get(self.unqualified_names.old)
+        return word is not None and word.identifiers.new == self.unqualified_names.new
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -261,15 +253,12 @@ class MemberRename(BindingRename):
     """
 
     @property
-    def definition(self) -> ModuleMember:
-        return ModuleMember.from_dotted_path(dotted_path=self.old)
-
-    @property
-    def new_definition(self) -> ModuleMember:
-        """
-        The definition, as the head commit names it.
-        """
-        return ModuleMember.from_dotted_path(dotted_path=self.new)
+    def definitions(self) -> OldAndNew[ModuleMember]:
+        return self.identifiers.apply_to_each(
+            function=lambda identifier: ModuleMember.from_dotted_path(
+                dotted_path=identifier
+            )
+        )
 
     @property
     def respelled_import(self) -> Rename | None:
@@ -277,11 +266,15 @@ class MemberRename(BindingRename):
         For a definition also moved to another module, the rename of its import once its
         name there is the new one; ``None`` for one renamed in place.
         """
-        if self.new_definition.module == self.definition.module:
+        definitions = self.definitions
+        if definitions.new.module == definitions.old.module:
             return None
-        renamed_in_place = replace(self.definition, member_name=self.new_name)
+        renamed_in_place = replace(
+            definitions.old, member_name=definitions.new.member_name
+        )
         return Rename(
-            old=renamed_in_place.dotted_path, new=self.new, found_by=self.found_by
+            identifiers=replace(self.identifiers, old=renamed_in_place.dotted_path),
+            found_by=self.found_by,
         )
 
     def is_repeated_in(self, *, renames: dict[str, Rename]) -> bool:
@@ -299,15 +292,29 @@ class ClassAttributeRename(BindingRename, ABC):
     """
 
     @property
-    def definition(self) -> ClassAttribute:
-        return ClassAttribute.from_dotted_path(dotted_path=self.old)
+    def definitions(self) -> OldAndNew[ClassAttribute]:
+        return self.identifiers.apply_to_each(
+            function=lambda identifier: ClassAttribute.from_dotted_path(
+                dotted_path=identifier
+            )
+        )
 
-    @property
-    def new_owner(self) -> ModuleMember:
+    @classmethod
+    def from_attributes(
+        cls, *, attributes: OldAndNew[ClassAttribute], found_by: RenameSource
+    ) -> Self:
         """
-        The class holding it, as the head commit names it.
+        :param attributes: The attribute as the base commit and the head commit define
+            it.
+        :param found_by: The rename source finding it.
+        :return: The rename of the attribute.
         """
-        return ClassAttribute.from_dotted_path(dotted_path=self.new).owner
+        return cls(
+            identifiers=attributes.apply_to_each(
+                function=lambda attribute: attribute.dotted_path
+            ),
+            found_by=found_by,
+        )
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -315,28 +322,6 @@ class AttributeRename(ClassAttributeRename):
     """
     A method or attribute of a module's top-level class given a new name.
     """
-
-    @classmethod
-    def from_attribute(
-        cls,
-        *,
-        attribute: ClassAttribute,
-        new_owner: ModuleMember,
-        new_name: str,
-        found_by: RenameSource,
-    ) -> AttributeRename:
-        """
-        :param attribute: The attribute the base commit defines.
-        :param new_owner: Its class, as the head commit names it.
-        :param new_name: The name the head commit gives the attribute.
-        :param found_by: The rename source finding it.
-        :return: The rename of the attribute.
-        """
-        return cls(
-            old=attribute.dotted_path,
-            new=ClassAttribute(owner=new_owner, attribute_name=new_name).dotted_path,
-            found_by=found_by,
-        )
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -346,35 +331,18 @@ class AttributeMove(ClassAttributeRename):
     reads it from its old class reads it from the new one instead.
     """
 
-    @classmethod
-    def from_attribute(
-        cls,
-        *,
-        attribute: ClassAttribute,
-        new_owner: ModuleMember,
-        found_by: RenameSource,
-    ) -> AttributeMove:
-        """
-        :param attribute: The attribute the base commit defines.
-        :param new_owner: The class the head commit defines it in.
-        :param found_by: The rename source finding it.
-        :return: The move of the attribute.
-        """
-        return cls(
-            old=attribute.dotted_path,
-            new=replace(attribute, owner=new_owner).dotted_path,
-            found_by=found_by,
-        )
-
     @property
     def prose_rename(self) -> Rename:
         """
         The attribute read from its class's name, as prose writes it.
         """
-        name = self.old_name
         return Rename(
-            old=f"{self.definition.owner.member_name}{DOTTED_NAME_SEPARATOR}{name}",
-            new=f"{self.new_owner.member_name}{DOTTED_NAME_SEPARATOR}{name}",
+            identifiers=self.definitions.apply_to_each(
+                function=lambda attribute: (
+                    f"{attribute.owner.member_name}{DOTTED_NAME_SEPARATOR}"
+                    f"{attribute.attribute_name}"
+                )
+            ),
             found_by=self.found_by,
         )
 
@@ -504,7 +472,7 @@ class RenameMap:
                     for old, rename in renames.items()
                     if not rename.is_rejected_by(rejected=rejected)
                 }
-            renames |= {rename.old: rename for rename in decision.accepted}
+            renames |= {rename.identifiers.old: rename for rename in decision.accepted}
         return cls(
             renames=tuple(
                 renames[old]
@@ -534,7 +502,9 @@ class RenameMap:
         """
         The new identifier of each old one.
         """
-        return {rename.old: rename.new for rename in self.renames}
+        return {
+            rename.identifiers.old: rename.identifiers.new for rename in self.renames
+        }
 
     @cached_property
     def old_identifiers(self) -> RegularExpression | None:
@@ -548,7 +518,9 @@ class RenameMap:
             *(
                 self.whole_word_pattern(rename=rename)
                 for rename in sorted(
-                    self.renames, key=lambda rename: len(rename.old), reverse=True
+                    self.renames,
+                    key=lambda rename: len(rename.identifiers.old),
+                    reverse=True,
                 )
             )
         )
@@ -568,12 +540,12 @@ class RenameMap:
             never as the end of a longer path.
         """
         if not rename.is_file_path:
-            return RegularExpression.whole_word(text=rename.old)
+            return RegularExpression.whole_word(text=rename.identifiers.old)
         return RegularExpression.sequence(
             RegularExpression.negative_lookbehind(
                 piece=CharacterSet.any_of(CharacterClass.WORD_CHARACTER, "/.-")
             ),
-            rename.old,
+            rename.identifiers.old,
             RegularExpression.negative_lookahead(
                 piece=CharacterSet.any_of(CharacterClass.WORD_CHARACTER, "/-")
             ),
@@ -587,9 +559,10 @@ class RenameMap:
         return tuple(
             sorted(
                 (
-                    rename.old
+                    rename.identifiers.old
                     for rename in self.renames
-                    if DOTTED_NAME_SEPARATOR in rename.old and not rename.is_file_path
+                    if DOTTED_NAME_SEPARATOR in rename.identifiers.old
+                    and not rename.is_file_path
                 ),
                 key=len,
                 reverse=True,
@@ -625,7 +598,11 @@ class RenameMap:
         :return: The name the base commit used in its place.
         """
         return next(
-            (rename.old for rename in self.renames if rename.new == identifier),
+            (
+                rename.identifiers.old
+                for rename in self.renames
+                if rename.identifiers.new == identifier
+            ),
             identifier,
         )
 
@@ -648,10 +625,9 @@ class RenameMap:
         """
         renames_by_new_name: dict[str, dict[str, Rename]] = {}
         for rename in self.binding_renames:
-            renames_by_new_name.setdefault(rename.new_name, {})[rename.old_name] = (
-                Rename(
-                    old=rename.old_name, new=rename.new_name, found_by=rename.found_by
-                )
+            names = rename.unqualified_names
+            renames_by_new_name.setdefault(names.new, {})[names.old] = Rename(
+                identifiers=names, found_by=rename.found_by
             )
         candidates = [tuple(found.values()) for found in renames_by_new_name.values()]
         return (
@@ -744,14 +720,14 @@ class RenameCandidates:
     How often each old identifier was seen replaced by each new identifier.
     """
 
-    def add(self, *, old: str, new: str) -> None:
+    def add(self, *, identifiers: OldAndNew[str]) -> None:
         """
-        Record that *old* was replaced by *new* at one place.
+        Record that the old identifier was replaced by the new one at one place.
 
-        :param old: The identifier in the base version.
-        :param new: The identifier in its place in the head version.
+        :param identifiers: The identifier in the base version and the one in its place
+            in the head version.
         """
-        self.replacements.setdefault(old, Counter())[new] += 1
+        self.replacements.setdefault(identifiers.old, Counter())[identifiers.new] += 1
 
     def consistent(self) -> dict[str, str]:
         """
@@ -764,30 +740,29 @@ class RenameCandidates:
         }
 
     def dominant_pairs(
-        self, *, olds: frozenset[str], news: frozenset[str]
+        self, *, identifiers: OldAndNew[frozenset[str]]
     ) -> dict[str, str]:
         """
-        :param olds: Old identifiers.
-        :param news: New identifiers.
+        :param identifiers: Old identifiers and new ones.
         :return: The new identifier of each old one, where of these each is the
             other's most frequent counterpart and no other ties with it.
         """
         counts = {
             (old, new): count
-            for old in olds
+            for old in identifiers.old
             for new, count in self.replacements.get(old, Counter()).items()
-            if new in news
+            if new in identifiers.new
         }
         best_news = self.most_frequent(
             counterparts={
                 old: {new: k for (o, new), k in counts.items() if o == old}
-                for old in olds
+                for old in identifiers.old
             }
         )
         best_olds = self.most_frequent(
             counterparts={
                 new: {old: k for (old, n), k in counts.items() if n == new}
-                for new in news
+                for new in identifiers.new
             }
         )
         return {old: new for old, new in best_news.items() if best_olds.get(new) == old}

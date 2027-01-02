@@ -15,6 +15,7 @@ import textwrap
 from abc import abstractmethod
 from collections.abc import Mapping
 from dataclasses import dataclass
+from datetime import date
 from enum import Enum, StrEnum
 from pathlib import Path, PurePath
 from typing import Annotated, Any, Self
@@ -669,7 +670,138 @@ class ManifestKey(KeySpecification, Enum):
         )
 
 
+@dataclass(frozen=True)
+class TextSpecification:
+    """
+    A manifest value written as text, and what else the site build takes in its place.
+    """
+
+    key: ManifestKey
+    """
+    The key holding the value.
+    """
+
+    wanted: str
+    """
+    What to write there.
+    """
+
+    kinds: tuple[type, ...]
+    """
+    The kinds of value the build takes.
+    """
+
+    unset: tuple[Any, ...]
+    """
+    The values of another kind the build reads as nothing written.
+    """
+
+    def stops_the_build(self, *, written: Any) -> bool:
+        """
+        :param written: What YAML read there.
+        :return: Whether the site cannot be built with it.
+        """
+        return not isinstance(written, self.kinds) and written not in self.unset
+
+
+class TextValue(TextSpecification, Enum):
+    """
+    The manifest values written as text.
+    """
+
+    IDENTIFIER = (
+        ManifestKey.IDENTIFIER,
+        "write a text, such as id: my-item",
+        (str, bytes, int, float, date),
+        (None, [], {}, set()),
+    )
+    """
+    An item's id.
+    """
+
+    REPOSITORY = (
+        ManifestKey.REPOSITORY,
+        "write the repository as owner/name",
+        (str,),
+        (None, False, 0, "", b"", [], {}, set()),
+    )
+    """
+    The repository of one item's pull request.
+    """
+
+    SESSION = (
+        ManifestKey.SESSION,
+        "write the session's address",
+        (str, bytes),
+        (None, False, 0, ""),
+    )
+    """
+    The session doing an item's work.
+    """
+
+    NOTES = (
+        ManifestKey.NOTES,
+        "write the notes in quotes",
+        (str, bytes),
+        (None, False, 0, "", [], {}, set()),
+    )
+    """
+    An item's notes.
+    """
+
+    DEFAULT_REPOSITORY = (
+        ManifestKey.DEFAULT_REPOSITORY,
+        "write the repository as owner/name",
+        (str,),
+        (None,),
+    )
+    """
+    The repository of the plan's pull requests.
+    """
+
+    @classmethod
+    def item_fields(cls) -> tuple[TextValue, ...]:
+        """
+        :return: The values each item holds besides its id.
+        """
+        return cls.REPOSITORY, cls.SESSION, cls.NOTES
+
+
 # %% manifest reading
+
+
+@dataclass(frozen=True, kw_only=True)
+class WrittenNumber:
+    """
+    A number as a manifest writes it, bare or in quotes.
+    """
+
+    written: Any
+    """
+    What YAML read.
+    """
+
+    @property
+    def number(self) -> Any:
+        """
+        :return: The number written in quotes as a number, else :attr:`written` as it
+            is.
+        """
+        return int(self.written) if self.is_quoted_number else self.written
+
+    @property
+    def is_quoted_number(self) -> bool:
+        """
+        :return: Whether it is text holding a whole number above zero.
+        """
+        return (
+            isinstance(self.written, str)
+            and self.written.isascii()
+            and self.written.isdecimal()
+            and self.written.strip("0") != ""
+            # The most digits Python converts to a number under any setting.
+            and len(self.written) <= sys.int_info.str_digits_check_threshold
+        )
 
 
 class HasGuidance(Mixin):
@@ -1039,27 +1171,26 @@ class PlanItem(ManifestFields):
     def pull_request_number(self) -> int | None:
         """
         :return: The number of the item's pull request, or ``None`` when it has none yet.
-            Text validation refuses is returned as it is.
+            A value validation refuses is returned as it is.
         """
-        number = self.content.get(ManifestKey.PULL_REQUEST_NUMBER.key)
-        if isinstance(number, str) and self.has_readable_pull_request_number:
-            return int(number)
-        return number
+        return WrittenNumber(
+            written=self.content.get(ManifestKey.PULL_REQUEST_NUMBER.key)
+        ).number
 
     @property
     def has_readable_pull_request_number(self) -> bool:
         """
-        :return: Whether the item's pull request number, where it is written as text, is
-            a whole positive number.
+        :return: Whether the site can be built with the item's pull request number:
+            none, a number, or text holding a whole one above zero.
         """
         number = self.content.get(ManifestKey.PULL_REQUEST_NUMBER.key)
-        return not isinstance(number, str) or (
-            number.isascii()
-            and number.isdecimal()
-            and number.strip("0") != ""
-            # The most digits Python converts to a number under any setting.
-            and len(number) <= sys.int_info.str_digits_check_threshold
-        )
+        match number:
+            case str():
+                return WrittenNumber(written=number).is_quoted_number
+            case None | int() | float():
+                return True
+            case _:
+                return False
 
     @property
     def notes(self) -> str:
@@ -1108,10 +1239,15 @@ class PlanItem(ManifestFields):
         """
         :return: The ids of the items this one builds on.
         """
-        return [
-            str(dependency)
-            for dependency in self.content.get(ManifestKey.DEPENDS_ON.key) or []
-        ]
+        return [str(dependency) for dependency in self.dependency_entries]
+
+    @property
+    def dependency_entries(self) -> list[Any]:
+        """
+        :return: The entries of ``depends_on`` as written, none when it is no list.
+        """
+        written = self.content.get(ManifestKey.DEPENDS_ON.key)
+        return written if isinstance(written, list) else []
 
     @property
     def external_dependencies(self) -> list[ExternalDependency]:
@@ -1233,28 +1369,22 @@ class PlanManifest(ManifestFields):
         return str(self.content[ManifestKey.IDENTIFIER.key])
 
     @property
+    def tracking_issue(self) -> int | None:
+        """
+        :return: The number of the plan's tracking issue, or ``None`` when it has none.
+        """
+        written = self.content.get(ManifestKey.TRACKING_ISSUE.key)
+        # A collection numbers no issue.
+        if isinstance(written, (list, dict, set)):
+            return None
+        return WrittenNumber(written=written).number
+
+    @property
     def default_repository(self) -> Repository:
         """
         :return: The repository every item's pull request is on unless it names its own.
         """
         return Repository.parse(text=self.content[ManifestKey.DEFAULT_REPOSITORY.key])
-
-    @property
-    def has_readable_repository_names(self) -> bool:
-        """
-        :return: Whether the plan's default repository, and each one an item names, is
-            written as ``owner/name``.
-        """
-        names = [self.content.get(ManifestKey.DEFAULT_REPOSITORY.key)]
-        names.extend(
-            item.content[ManifestKey.REPOSITORY.key]
-            for item in self.items
-            if item.content.get(ManifestKey.REPOSITORY.key)
-        )
-        return all(
-            isinstance(name, str) and Repository.is_full_name(text=name)
-            for name in names
-        )
 
     def repository_of(self, *, item: PlanItem) -> Repository:
         """
@@ -1296,10 +1426,10 @@ class PlanManifest(ManifestFields):
         """
         :return: The plan's items, in manifest order.
         """
-        return [
-            PlanItem(content=item)
-            for item in self.content.get(ManifestKey.ITEMS.key) or []
-        ]
+        entries = self.content.get(ManifestKey.ITEMS.key)
+        if not isinstance(entries, list):
+            return []
+        return [PlanItem(content=item) for item in entries if isinstance(item, dict)]
 
     @property
     def items_without_difficulty(self) -> list[PlanItem]:

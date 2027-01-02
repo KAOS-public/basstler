@@ -44,9 +44,15 @@ class UnreadWork(ValidatedJSONModel):
     Work the ranking may lack, since reading it failed or the site leaves it out.
     """
 
-    place: str
+    repository: Annotated[Repository, RepositoryFullName()]
     """
-    Where the work is: ``owner/repo``, or ``owner/repo/plan-id`` for one plan.
+    The repository the work is in.
+    """
+
+    plan_id: str | None
+    """
+    The one plan that was not read, ``None`` when it is the whole repository or a
+    listing of it.
     """
 
     reason: str
@@ -59,7 +65,8 @@ class UnreadWork(ValidatedJSONModel):
         """
         What a terminal says of it.
         """
-        return f"Not read, so tasks may be missing: {self.place}: {self.reason}"
+        place = f"{self.repository}/{self.plan_id}" if self.plan_id else self.repository
+        return f"Not read, so tasks may be missing: {place}: {self.reason}"
 
 
 # %% the whole
@@ -88,5 +95,8 @@ class RankingOrigin(ValidatedJSONModel):
 
     unread: tuple[UnreadWork, ...]
     """
-    Everything that could not be read, empty when the ranking is whole.
+    Every repository, plan and listing that could not be read, empty when all were.
+
+    A pull request whose changed lines could not be read is left out: its task is listed
+    without a size.
     """

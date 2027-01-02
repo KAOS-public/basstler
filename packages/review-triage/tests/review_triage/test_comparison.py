@@ -10,10 +10,12 @@ from pathlib import PurePosixPath
 
 import pytest
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.git.commit_range import FileVersions
 from krrood.patterns.specificity_ranking import concrete_subclasses, mro_depth
 
 from basstler.class_property import classproperty
+from basstler.old_and_new import OldAndNew
 from basstler.review_triage.comparison import (
     ChangeKind,
     ChangeKindDetector,
@@ -76,12 +78,11 @@ def test_a_future_import_added_is_mechanical():
     A ``__future__`` import the head version has and the base version lacks is a change
     of imports.
     """
-    with_import = FileSample.IMPORT_ADDED_UNUSED.change().base_text
+    with_import = FileSample.IMPORT_ADDED_UNUSED.change().texts.base
     without_import = with_import.split("\n", 2)[2]
     change = replace(
         FileSample.IMPORT_ADDED_UNUSED.change(),
-        base_text=without_import,
-        head_text=with_import,
+        texts=BaseAndHead(base=without_import, head=with_import),
     )
 
     assert FileTriager(context=JudgmentContext()).triage(
@@ -201,15 +202,24 @@ def test_the_first_part_not_proven_mechanical_is_the_reason_for_review(
     ("change", "changed_part"),
     [
         (
-            replace(FileSample.BEHAVIOUR_CHANGED.change(), base_text=None),
+            replace(
+                FileSample.BEHAVIOUR_CHANGED.change(),
+                texts=replace(FileSample.BEHAVIOUR_CHANGED.change().texts, base=None),
+            ),
             ChangedPart.ADDED_FILE,
         ),
         (
-            replace(FileSample.BEHAVIOUR_CHANGED.change(), head_text=None),
+            replace(
+                FileSample.BEHAVIOUR_CHANGED.change(),
+                texts=replace(FileSample.BEHAVIOUR_CHANGED.change().texts, head=None),
+            ),
             ChangedPart.DELETED_FILE,
         ),
         (
-            FileVersions(path=PurePosixPath("logo.png"), is_binary=True),
+            FileVersions(
+                paths=OldAndNew.from_unchanged(side=PurePosixPath("logo.png")),
+                is_binary=True,
+            ),
             ChangedPart.BINARY_FILE,
         ),
     ],
@@ -396,8 +406,13 @@ def test_an_unchanged_moved_file_is_mechanical():
     """
     change = replace(
         FileSample.BEHAVIOUR_CHANGED.change(),
-        head_text=FileSample.BEHAVIOUR_CHANGED.change().base_text,
-        previous_path=PurePosixPath("old/sample.py"),
+        texts=replace(
+            FileSample.BEHAVIOUR_CHANGED.change().texts,
+            head=FileSample.BEHAVIOUR_CHANGED.change().texts.base,
+        ),
+        paths=OldAndNew(
+            old=PurePosixPath("old/sample.py"), new=PurePosixPath("sample.py")
+        ),
     )
     assert FileTriager(context=JudgmentContext()).triage(
         change=change
@@ -407,11 +422,21 @@ def test_an_unchanged_moved_file_is_mechanical():
 @pytest.mark.parametrize(
     "change",
     [
-        replace(FileSample.BEHAVIOUR_CHANGED.change(), base_text=None),
-        replace(FileSample.BEHAVIOUR_CHANGED.change(), head_text=None),
-        FileVersions(path=PurePosixPath("logo.png"), is_binary=True),
         replace(
-            FileSample.DOCUMENTATION_RENAMED.change(), path=PurePosixPath("sample.yaml")
+            FileSample.BEHAVIOUR_CHANGED.change(),
+            texts=replace(FileSample.BEHAVIOUR_CHANGED.change().texts, base=None),
+        ),
+        replace(
+            FileSample.BEHAVIOUR_CHANGED.change(),
+            texts=replace(FileSample.BEHAVIOUR_CHANGED.change().texts, head=None),
+        ),
+        FileVersions(
+            paths=OldAndNew.from_unchanged(side=PurePosixPath("logo.png")),
+            is_binary=True,
+        ),
+        replace(
+            FileSample.DOCUMENTATION_RENAMED.change(),
+            paths=OldAndNew.from_unchanged(side=PurePosixPath("sample.yaml")),
         ),
     ],
     ids=["added", "deleted", "binary", "unjudged type"],
@@ -436,8 +461,10 @@ def test_a_relative_import_following_its_file_s_move_is_mechanical():
     """
     change = replace(
         FileSample.RELATIVE_IMPORT_MOVED.change(),
-        path=PurePosixPath("tests/git/test_branch.py"),
-        previous_path=PurePosixPath("tests/maintenance/test_branch.py"),
+        paths=OldAndNew(
+            old=PurePosixPath("tests/maintenance/test_branch.py"),
+            new=PurePosixPath("tests/git/test_branch.py"),
+        ),
     )
     assert FileTriager(context=JudgmentContext()).triage(
         change=change
@@ -453,7 +480,7 @@ def test_a_relative_import_reaching_another_module_needs_review():
     """
     change = replace(
         FileSample.RELATIVE_IMPORT_MOVED.change(),
-        path=PurePosixPath("tests/git/test_branch.py"),
+        paths=OldAndNew.from_unchanged(side=PurePosixPath("tests/git/test_branch.py")),
     )
     assert FileTriager(context=JudgmentContext()).triage(
         change=change
@@ -468,7 +495,10 @@ def test_an_added_empty_package_initializer_is_mechanical(text: str):
     """
     An added empty package initializer is mechanical.
     """
-    change = FileVersions(path=PurePosixPath("package/__init__.py"), head_text=text)
+    change = FileVersions(
+        paths=OldAndNew.from_unchanged(side=PurePosixPath("package/__init__.py")),
+        texts=BaseAndHead(base=None, head=text),
+    )
     assert FileTriager(context=JudgmentContext()).triage(
         change=change
     ) == MechanicalFile(
@@ -480,9 +510,13 @@ def test_an_added_empty_package_initializer_is_mechanical(text: str):
     "change",
     [
         FileVersions(
-            path=PurePosixPath("package/__init__.py"), head_text="VALUE = 1\n"
+            paths=OldAndNew.from_unchanged(side=PurePosixPath("package/__init__.py")),
+            texts=BaseAndHead(base=None, head="VALUE = 1\n"),
         ),
-        FileVersions(path=PurePosixPath("package/empty.py"), head_text=""),
+        FileVersions(
+            paths=OldAndNew.from_unchanged(side=PurePosixPath("package/empty.py")),
+            texts=BaseAndHead(base=None, head=""),
+        ),
     ],
     ids=["with code", "another module"],
 )
@@ -506,8 +540,9 @@ class FollowedRenameMap(RenameMap, DataclassInstanceEnum):
     MODULE_MOVED = RenameMap(
         renames=(
             Rename(
-                old="package.repository",
-                new="package.storage.repository",
+                identifiers=OldAndNew(
+                    old="package.repository", new="package.storage.repository"
+                ),
                 found_by="test",
             ),
         )
@@ -519,8 +554,10 @@ class FollowedRenameMap(RenameMap, DataclassInstanceEnum):
     DEFINITION_MOVED = RenameMap(
         renames=(
             Rename(
-                old="package.repository.Repository",
-                new="package.storage.repository.Repository",
+                identifiers=OldAndNew(
+                    old="package.repository.Repository",
+                    new="package.storage.repository.Repository",
+                ),
                 found_by="test",
             ),
         )
@@ -563,7 +600,10 @@ def test_a_text_file_of_another_type_whose_whitespace_changes_needs_review():
     """
     change = replace(
         FileSample.TEMPLATE_RENAMED.change(),
-        head_text=TextFile(path=ReviewTriageDataset.TEMPLATE_REINDENTED).read(),
+        texts=replace(
+            FileSample.TEMPLATE_RENAMED.change().texts,
+            head=TextFile(path=ReviewTriageDataset.TEMPLATE_REINDENTED).read(),
+        ),
     )
     assert FileTriager(
         context=JudgmentContext(renames=FollowedRenameMap.MODULE_MOVED)
@@ -636,7 +676,8 @@ def test_docstrings_added_or_removed_are_mechanical_by_default_only_in_tests(
     in a test file alone.
     """
     change = replace(
-        FileSample.DOCSTRINGS_ADDED_AND_REMOVED.change(), path=PurePosixPath(path)
+        FileSample.DOCSTRINGS_ADDED_AND_REMOVED.change(),
+        paths=OldAndNew.from_unchanged(side=PurePosixPath(path)),
     )
     expected = (
         MechanicalFile(
@@ -668,7 +709,7 @@ def test_docstrings_added_or_removed_in_a_test_need_review_once_its_rule_is_off(
     """
     change = replace(
         FileSample.DOCSTRINGS_ADDED_AND_REMOVED.change(),
-        path=PurePosixPath("tests/test_shapes.py"),
+        paths=OldAndNew.from_unchanged(side=PurePosixPath("tests/test_shapes.py")),
     )
     context = JudgmentContext(
         rules=TriageRule.on_by_default - {TriageRule.TEST_DOCSTRINGS_ADDED_OR_REMOVED}
@@ -751,7 +792,8 @@ def test_an_extension_judgment_decides_the_files_it_applies_to():
     files, with change kinds the extension declares.
     """
     change = replace(
-        FileSample.BEHAVIOUR_CHANGED.change(), path=PurePosixPath("generated/sample.py")
+        FileSample.BEHAVIOUR_CHANGED.change(),
+        paths=OldAndNew.from_unchanged(side=PurePosixPath("generated/sample.py")),
     )
     assert FileTriager(context=JudgmentContext()).triage(
         change=change

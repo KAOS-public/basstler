@@ -19,6 +19,7 @@ from basstler.code_modification.actions import (
 from basstler.code_modification.exceptions import SharedImportError
 from basstler.code_modification.patterns import Occurrence
 from basstler.code_modification.positions import PositionedModule
+from basstler.old_and_new import OldAndNew
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -50,9 +51,11 @@ class ImportRelocation(Action[libcst.Module]):
             replacements=tuple(
                 NodeReplacement(
                     location=occurrence.location,
-                    original=occurrence.node,
-                    replacement=occurrence.node.with_changes(
-                        module=libcst.parse_expression(self.new_module)
+                    nodes=OldAndNew(
+                        old=occurrence.node,
+                        new=occurrence.node.with_changes(
+                            module=libcst.parse_expression(self.new_module)
+                        ),
                     ),
                 )
                 for occurrence in self.occurrences(

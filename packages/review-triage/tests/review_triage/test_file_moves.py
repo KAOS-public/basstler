@@ -8,6 +8,7 @@ from pathlib import PurePosixPath
 
 import pytest
 
+from basstler.old_and_new import OldAndNew
 from basstler.review_triage.file_moves import FileMoveDetection
 from basstler.github.pull_request_changes import PullRequestChanges
 from basstler.review_triage.renames import Rename, RenameDecisions
@@ -39,8 +40,7 @@ def test_a_moved_file_is_a_rename_of_its_path_below_the_shared_directories(
     assert FileMoveDetection().decisions(changes=module_move) == RenameDecisions(
         accepted=(
             Rename(
-                old="repository.py",
-                new="storage/repository.py",
+                identifiers=OldAndNew(old="repository.py", new="storage/repository.py"),
                 found_by=FileMoveDetection(),
                 is_file_path=True,
             ),
@@ -51,16 +51,20 @@ def test_a_moved_file_is_a_rename_of_its_path_below_the_shared_directories(
 @pytest.mark.parametrize(
     ("old", "new", "differing"),
     [
-        ("src/package/old.py", "src/package/new.py", ("old.py", "new.py")),
-        ("src/a/old.py", "src/b/c/old.py", ("a/old.py", "b/c/old.py")),
+        (
+            "src/package/old.py",
+            "src/package/new.py",
+            OldAndNew(old="old.py", new="new.py"),
+        ),
+        ("src/a/old.py", "src/b/c/old.py", OldAndNew(old="a/old.py", new="b/c/old.py")),
     ],
 )
 def test_the_shared_leading_directories_are_left_out(
-    old: str, new: str, differing: tuple[str, str]
+    old: str, new: str, differing: OldAndNew[str]
 ):
     """
     The shared leading directories are left out.
     """
     assert FileMoveDetection.differing_paths(
-        old=PurePosixPath(old), new=PurePosixPath(new)
-    ) == tuple(map(PurePosixPath, differing))
+        paths=OldAndNew(old=old, new=new).apply_to_each(function=PurePosixPath)
+    ) == differing.apply_to_each(function=PurePosixPath)

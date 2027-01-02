@@ -4,17 +4,65 @@ Finds the repositories a text names.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from enum import StrEnum
 
 from basstler.github.repository import GitHubAddress, Repository
-
 from basstler.regular_expression import (
     CharacterClass,
     CharacterRange,
     CharacterSet,
     RegularExpression,
 )
+
+# %% what a mention is made of
+
+
+class GitHubOwnPage(StrEnum):
+    """
+    The first part of the addresses of GitHub's own pages, which no account is named.
+    """
+
+    APPS = "apps"
+    """
+    The apps.
+    """
+
+    ENTERPRISES = "enterprises"
+    """
+    An enterprise's pages.
+    """
+
+    MARKETPLACE = "marketplace"
+    """
+    The marketplace.
+    """
+
+    ORGANIZATIONS = "orgs"
+    """
+    An organization's pages, such as its projects.
+    """
+
+    SETTINGS = "settings"
+    """
+    The reader's own settings.
+    """
+
+    SPONSORS = "sponsors"
+    """
+    An account's sponsors page.
+    """
+
+    TOPICS = "topics"
+    """
+    The topics.
+    """
+
+    USERS = "users"
+    """
+    A user's pages, such as their projects.
+    """
 
 
 class MentionPart(StrEnum):
@@ -36,6 +84,9 @@ class MentionPart(StrEnum):
     """
     What follows the name of a repository only: ``#`` and a number, or ``:`` and a plan.
     """
+
+
+# %% the mentions
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -65,13 +116,30 @@ class RepositoryMentions:
         Each repository named, in the order of the text.
         """
         named = (
-            Repository.parse(text=mention[MentionPart.FULL_NAME])
+            self.repository_meant_by(mention=mention)
             for mention in self.pattern().compiled().finditer(self.text)
-            if mention[MentionPart.ADDRESS]
-            or mention[MentionPart.THING_WITHIN]
-            or Repository.parse(text=mention[MentionPart.FULL_NAME]) in self.known
         )
-        return tuple(dict.fromkeys(named))
+        return tuple(
+            dict.fromkeys(repository for repository in named if repository is not None)
+        )
+
+    def repository_meant_by(self, *, mention: re.Match[str]) -> Repository | None:
+        """
+        :param mention: A match of :meth:`pattern`.
+        :return: The repository the text means there, ``None`` where it means another
+            page of GitHub, a version of an interface or any two words.
+        """
+        repository = Repository.from_remote_url(
+            url=f"{GitHubAddress.WEB}/{mention[MentionPart.FULL_NAME]}"
+        )
+        if repository.owner.lower() in GitHubOwnPage:
+            return None
+        if mention[MentionPart.ADDRESS] or repository in self.known:
+            return repository
+        is_version = self.version().compiled().fullmatch(repository.name) is not None
+        if is_version or mention[MentionPart.THING_WITHIN] is None:
+            return None
+        return repository
 
     @classmethod
     def pattern(cls) -> RegularExpression:
@@ -94,6 +162,13 @@ class RepositoryMentions:
             cls.full_name().captured_as(group=MentionPart.FULL_NAME),
             thing_within.captured_as(group=MentionPart.THING_WITHIN).optional(),
         )
+
+    @staticmethod
+    def version() -> RegularExpression:
+        """
+        :return: What matches the version in an interface's path, as in ``api/v2``.
+        """
+        return RegularExpression.sequence("v", CharacterClass.DIGIT.one_or_more())
 
     @staticmethod
     def full_name() -> RegularExpression:

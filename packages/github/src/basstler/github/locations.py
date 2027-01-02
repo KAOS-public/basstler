@@ -25,7 +25,7 @@ class GitHubTemplate(PathEnumeration):
     """
 
     SHARED_TOKEN_STORE_COMMAND = INSTALLED_PACKAGE.shipped(
-        path=ShippedPath.TEMPLATES / "shared_token_store_command.sh"
+        path=ShippedPath.TEMPLATES / "shared_token_store_command.sh.jinja"
     )
     """
     The command storing one token, read once at a hidden prompt, as several secrets.

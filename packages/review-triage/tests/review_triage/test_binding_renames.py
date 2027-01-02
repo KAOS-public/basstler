@@ -10,6 +10,7 @@ from pathlib import PurePosixPath
 import pytest
 
 from basstler.github.pull_request_changes import PullRequestChanges
+from basstler.old_and_new import OldAndNew
 from basstler.review_triage.comparison import MechanicalChange
 from basstler.review_triage.detection import MemberRenameDetection
 from basstler.review_triage.keyword_arguments import (
@@ -59,8 +60,9 @@ def test_a_renamed_module_member_is_a_rename_of_its_qualified_path(
     assert MemberRenameDetection().decisions(changes=binding_rename) == RenameDecisions(
         accepted=(
             MemberRename(
-                old="geometry.spatial.Pose",
-                new="geometry.spatial.Pose3Dimensional",
+                identifiers=OldAndNew(
+                    old="geometry.spatial.Pose", new="geometry.spatial.Pose3Dimensional"
+                ),
                 found_by=MemberRenameDetection(),
             ),
         )
@@ -147,7 +149,7 @@ def test_a_renamed_file_needing_review_names_the_change_left_after_the_rename(
         for file in binding_rename_triage.files_needing_review
         if file.change.path == PurePosixPath("app/shifted.py")
     )
-    lines = verdict.change.head_text.splitlines()
+    lines = verdict.change.texts.head.splitlines()
     assert verdict.reasons == (
         UnprovenKeywordCall(
             line=lines.index("    return shift(Pose3Dimensional(), offset=1.0)") + 1,

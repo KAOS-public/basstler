@@ -531,7 +531,8 @@ class RepositorySite(SiteSection[RepositorySummary]):
         if not problems:
             return None
         page = SkippedPage(
-            site_path=site_path,
+            repository=self.notes.repository,
+            plan_id=source.directory_name,
             reason=PlanValidationError(problems=problems).error_message(),
         )
         logger.warning(f"{page.site_path} is not published: {page.reason}")
@@ -881,10 +882,7 @@ class HubSite(SiteSection[SiteSummary]):
         :param left_out: The repositories and plans the site does not publish.
         :return: The ranking of what the built repositories hold to work on.
         """
-        repositories = tuple(
-            site.work_for(owner=self.builder)
-            for site in self.built_repositories.values()
-        )
+        repositories = self.repositories_to_rank
         ranked_work = WorkRanker(policy=self.priority_policy).rank(
             repositories=repositories
         )
@@ -902,6 +900,16 @@ class HubSite(SiteSection[SiteSummary]):
                 built_at=self.built_at,
             ),
             origin=origin,
+        )
+
+    @property
+    def repositories_to_rank(self) -> tuple[RepositoryWork, ...]:
+        """
+        What each of :attr:`built_repositories` holds to work on.
+        """
+        return tuple(
+            site.work_for(owner=self.builder)
+            for site in self.built_repositories.values()
         )
 
     def entry_point_of(self, *, task: WorkTask) -> TaskEntryPoint:

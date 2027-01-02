@@ -10,6 +10,9 @@ from basstler.github.repository import Repository
 from basstler.github.repository_mentions import RepositoryMentions
 
 
+# %% which repositories a text names
+
+
 @pytest.mark.parametrize(
     ("text", "named"),
     [
@@ -17,12 +20,18 @@ from basstler.github.repository_mentions import RepositoryMentions
         ("After (acme/parts:faster-parts/cache)", ["acme/parts"]),
         ("See https://github.com/acme/my.parts/pull/3", ["acme/my.parts"]),
         ("acme/parts#1, acme/tools#2 and acme/parts#3", ["acme/parts", "acme/tools"]),
+        ("Clone https://github.com/acme/parts.git.", ["acme/parts"]),
+        ("Clone https://github.com/acme/parts.git", ["acme/parts"]),
+        ("See https://github.com/acme/v2", ["acme/v2"]),
         ("Use acme/widgets.", ["acme/widgets"]),
         ("Use Acme/Widgets", ["acme/widgets"]),
         ("Use acme/parts", []),
         ("Speed up CI/CD and/or tests", []),
         ("Move src/acme/widgets/main.py", []),
         ("See https://example.com/acme/parts", []),
+        ("See https://github.com/orgs/acme/projects/3", []),
+        ("See https://github.com/users/acme/projects/3", []),
+        ("Call api/v2#3", []),
         ("CI/CD: faster", []),
         ("", []),
     ],

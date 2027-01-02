@@ -104,7 +104,11 @@ finding says how to fix it:
 The build writes the result to `recommendations.json` at the site's root. Its `origin` says
 whom the work was ranked for (the GitHub account's number), by which release of basstler,
 from which repositories and plans, whether each repository is public or private, and what
-could not be read. Each of its `tasks` names its `work`, as `owner/repo:plan/item` or
+could not be read: a repository, a plan, or a whole listing of issues or review threads. A
+pull request whose changed lines cannot be read is still ranked, without a size, and one
+whose checks cannot be read stops the build. The account is the one the build reads GitHub
+with, so an organisation's published site built with a person's token names that person by
+number. Each of its `tasks` names its `work`, as `owner/repo:plan/item` or
 `owner/repo#12`, and the `focus_areas` it serves. The hub shows the ranking:
 
 | Part of the hub | What it shows |
@@ -224,8 +228,9 @@ checkout's notes name.
 `next --ranking <file>` reads the `recommendations.json` a site build wrote in that file,
 in place of the published one.
 
-`next` refuses a ranking that does not say what was read for it: a release older than this
-one built the site. Build the site again with the current release.
+`next` refuses a ranking an older release made, which does not say what was read for it.
+Build the site again: it uses the current release, started from a checkout of the registry
+with `"${BASSTLER_PYTHON}" -m basstler.plan_site.build_start`.
 
 ## Size buckets
 

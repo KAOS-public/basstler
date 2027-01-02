@@ -22,8 +22,10 @@ from basstler.plan.exceptions import UnknownManifestValue
 from basstler.plan.structure import Plan
 from basstler.plan.validation import PlanValidator
 from basstler.plan_site.__main__ import HubSite, PlanSource, SiteFile
+from basstler.plan_site.build_start import BUILD_START_COMMAND
 from basstler.plan_site.exceptions import (
     NoRegistryNamed,
+    RankingOutdated,
     RankingUnreadable,
     RegistryFileMissing,
 )
@@ -32,7 +34,7 @@ from basstler.plan_site.local_commands import ServeSettings
 from basstler.plan_site.local_repositories import RepositorySelection
 from basstler.plan_site.locations import SiteProjectLocation
 from basstler.plan_site.published_site import SiteFileClient
-from basstler.plan_site.recommendations import Recommendations
+from basstler.plan_site.recommendations import DatedRanking, Recommendations
 from basstler.recommender.locations import RecommenderProjectLocation
 from basstler.recommender.priority_policy import PriorityPolicy
 from basstler.standard_streams import StandardStreamHandler
@@ -204,8 +206,9 @@ class PublishedRanking:
         :param remote_root: Where the registry's notes are fetched from.
         :return: The ranking of the site's latest build, which holds the diverse day.
         :raises RegistryFileMissing: If the registry's notes hold no hub file.
+        :raises RankingOutdated: If an older release made the site's ranking.
         :raises RankingUnreadable: If the hub file names no site, or the site gives no
-            ranking this release reads.
+            ranking.
         """
         hub = self.readable_hub(remote_root=remote_root)
         answer = SiteFileClient(
@@ -215,11 +218,19 @@ class PublishedRanking:
             retry_policy=self.retry_policy,
         ).attempt_get(path=SiteFile.RECOMMENDATIONS.as_posix())
         ranking = Recommendations.from_published_file(content=answer.body)
-        if ranking is None:
-            raise RankingUnreadable(
-                registry=self.registry, site_url=hub.site_url, failure=answer.failure
+        if ranking is not None:
+            return ranking
+        dated = DatedRanking.from_published_file(content=answer.body)
+        if dated is not None:
+            raise RankingOutdated(
+                registry=self.registry,
+                site_url=hub.site_url,
+                built_at=dated.built_at,
+                build_command=BUILD_START_COMMAND,
             )
-        return ranking
+        raise RankingUnreadable(
+            registry=self.registry, site_url=hub.site_url, failure=answer.failure
+        )
 
     def readable_hub(self, *, remote_root: str) -> PlanHub:
         """
