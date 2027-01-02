@@ -4,11 +4,88 @@ What ruff's linter is run with, and what it prints.
 
 from __future__ import annotations
 
-from enum import StrEnum
+from collections.abc import Sequence
+from enum import IntEnum, StrEnum
 
 from basstler.json_model import ValidatedJSONModel
 
 # %% what ruff is run with
+
+
+class FunctionLimit(IntEnum):
+    """
+    The most a function may hold of what ruff counts.
+    """
+
+    INPUTS = 3
+    """
+    Its parameters, ``self``, ``cls`` and variadic ones aside.
+    """
+
+    PATHS = 5
+    """
+    Its paths, known as its cyclomatic complexity.
+    """
+
+
+class RuffSetting(StrEnum):
+    """
+    The settings lint rules are run with, each a TOML key-value pair of ruff's
+    configuration.
+    """
+
+    FUTURE_ANNOTATIONS_REQUIRED = (
+        'lint.isort.required-imports = ["from __future__ import annotations"]'
+    )
+    """
+    Every module that holds code postpones its annotations.
+    """
+
+    RELATIVE_IMPORTS_BANNED = 'lint.flake8-tidy-imports.ban-relative-imports = "all"'
+    """
+    Relative imports are banned from the same package too, not only from parents.
+    """
+
+    TYPING_BANNED = (
+        'lint.flake8-tidy-imports.banned-api."typing".msg = '
+        '"import it from `typing_extensions`"'
+    )
+    """
+    ``typing`` is banned in favour of ``typing_extensions``.
+    """
+
+    UNITTEST_TEST_CASE_BANNED = (
+        'lint.flake8-tidy-imports.banned-api."unittest.TestCase".msg = '
+        '"write a plain pytest test"'
+    )
+    """
+    :class:`unittest.TestCase` is banned in favour of plain pytest tests.
+    """
+
+    PROTOCOL_BANNED = (
+        "lint.flake8-tidy-imports.banned-api = { "
+        '"typing.Protocol" = { msg = "declare an explicit superclass or mixin" }, '
+        '"typing_extensions.Protocol" = { msg = "declare an explicit superclass or '
+        'mixin" } }'
+    )
+    """
+    ``Protocol`` is banned, from ``typing`` and ``typing_extensions`` alike.
+    """
+
+    PREVIEW_ENABLED = "lint.preview = true"
+    """
+    Lint rules still in preview run.
+    """
+
+    INPUTS_LIMITED = f"lint.pylint.max-args = {FunctionLimit.INPUTS}"
+    """
+    A function takes at most :attr:`FunctionLimit.INPUTS` inputs.
+    """
+
+    PATHS_LIMITED = f"lint.mccabe.max-complexity = {FunctionLimit.PATHS}"
+    """
+    A function has at most :attr:`FunctionLimit.PATHS` paths.
+    """
 
 
 class RuffCheckArgument(StrEnum):
@@ -90,8 +167,15 @@ class RuffLocation(ValidatedJSONModel):
 
     column: int
     """
-    The column, counting from one.
+    The column, counting characters from one.
     """
+
+    def syntax_tree_column(self, *, source_lines: Sequence[str]) -> int:
+        """
+        :param source_lines: The lines of the file.
+        :return: The column, counting from one the bytes that :mod:`ast` counts.
+        """
+        return len(source_lines[self.row - 1][: self.column - 1].encode()) + 1
 
 
 class RuffDiagnostic(ValidatedJSONModel):
