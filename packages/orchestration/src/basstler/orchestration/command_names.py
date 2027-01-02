@@ -23,3 +23,11 @@ class OrchestrationCommand(BasstlerCommand):
     """
     Print the delegation a child session of an orchestrator session is started with.
     """
+    SHOW_MODE = "show-mode"
+    """
+    Print the orchestration mode the repository's notes branch sets.
+    """
+    SET_MODE = "set-mode"
+    """
+    Set the repository's orchestration mode on its notes branch.
+    """

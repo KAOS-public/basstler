@@ -1,0 +1,6 @@
+{
+  "default_branch": "main",
+  "fork": false,
+  "private": true,
+  "permissions": {"admin": true, "push": true, "pull": true}
+}
