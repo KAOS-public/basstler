@@ -24,27 +24,14 @@ tracks:
 - id: github
   name: GitHub code for other projects
   wave: shared
-landed_item_count: 2
+landed_item_count: 3
 items:
-- id: inputs-and-paths
-  title: A changed function takes at most 3 inputs and has at most 5 paths
-  track: size
-  difficulty: routine
-  kind: feature
-  depends_on: []
-  status: in progress
-  branch: claude/inputs-and-paths
-  pull_request_number: 793
-  notes: 'Ruff PLR0913 (max-args 3) and C901 (max-complexity 5), read as the other ruff rules are
-    (ruff_rules.py), on functions a change touches only. On main 89 functions have more inputs and 87
-    more paths. An override that keeps the signature of a base of another library is no finding. Each
-    limit is stated once, beside its rule, and AGENTS.md is generated from it. release:minor.'
 - id: function-and-module-length
   title: A changed function and a changed module stay under a length
   track: size
   difficulty: routine
   kind: feature
-  depends_on: [inputs-and-paths]
+  depends_on: []
   status: in progress
   branch: claude/function-and-module-length
   pull_request_number: 794
