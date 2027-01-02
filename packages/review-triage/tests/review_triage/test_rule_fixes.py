@@ -17,6 +17,7 @@ from basstler.code_rules.rule import Section
 from basstler.code_rules.rule_module import RuleModule
 from basstler.code_rules.rules.project import PortabilityRules
 from basstler.git.commit_range import FileVersions
+from basstler.old_and_new import OldAndNew
 from basstler.review_triage.comparison import (
     ChangeKind,
     FileNeedingReview,
@@ -89,7 +90,7 @@ def example_change(example: FixExample) -> FileVersions:
     :return: The change from the example's code breaking the rule to its fixed code.
     """
     return FileVersions(
-        path=PurePosixPath("sample.py"),
+        paths=OldAndNew.from_unchanged(side=PurePosixPath("sample.py")),
         texts=BaseAndHead(
             base=TextFile(path=example.before).read(),
             head=TextFile(path=example.after).read(),

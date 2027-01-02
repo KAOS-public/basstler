@@ -7,6 +7,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import StrEnum
 
+from basstler.old_and_new import OldAndNew
 from basstler.plan.merge import Absence, PlanPart, PlanVersion
 
 # %% one part's change
@@ -55,23 +56,21 @@ class PartChange:
     """
 
     @classmethod
-    def between(
-        cls, *, part: PlanPart, before: PlanVersion, after: PlanVersion
-    ) -> PartChange:
+    def between(cls, *, part: PlanPart, versions: OldAndNew[PlanVersion]) -> PartChange:
         """
         :param part: A part whose value differs between the versions.
-        :param before: The plan before the change.
-        :param after: The plan after it.
+        :param versions: The plan before and after the change.
         :return: How the part differs.
         """
-        if part.value_in(version=before) is Absence.ABSENT:
+        values = part.values_in(versions=versions)
+        if values.old is Absence.ABSENT:
             return cls(part=part, kind=PartChangeKind.ADDED)
-        if part.value_in(version=after) is Absence.ABSENT:
+        if values.new is Absence.ABSENT:
             return cls(part=part, kind=PartChangeKind.REMOVED)
         return cls(
             part=part,
             kind=PartChangeKind.CHANGED,
-            changed_fields=part.changed_fields(before=before, after=after),
+            changed_fields=part.changed_fields(versions=versions),
         )
 
     @property
@@ -101,17 +100,17 @@ class PlanChange:
     """
 
     @classmethod
-    def between(cls, *, before: PlanVersion, after: PlanVersion) -> PlanChange:
+    def between(cls, *, versions: OldAndNew[PlanVersion]) -> PlanChange:
         """
-        :param before: The plan before the change.
-        :param after: The plan after it.
+        :param versions: The plan before and after the change.
         :return: The parts that differ between them.
         """
         return cls(
             parts=tuple(
-                PartChange.between(part=part, before=before, after=after)
-                for part in PlanPart.every_part_of(after, before)
-                if part.value_in(version=before) != part.value_in(version=after)
+                PartChange.between(part=part, versions=versions)
+                for part in PlanPart.every_part_of(versions.new, versions.old)
+                for values in (part.values_in(versions=versions),)
+                if values.old != values.new
             )
         )
 

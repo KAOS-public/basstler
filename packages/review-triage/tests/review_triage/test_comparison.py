@@ -15,6 +15,7 @@ from basstler.git.commit_range import FileVersions
 from krrood.patterns.specificity_ranking import concrete_subclasses, mro_depth
 
 from basstler.class_property import classproperty
+from basstler.old_and_new import OldAndNew
 from basstler.review_triage.comparison import (
     ChangeKind,
     ChangeKindDetector,
@@ -215,7 +216,10 @@ def test_the_first_part_not_proven_mechanical_is_the_reason_for_review(
             ChangedPart.DELETED_FILE,
         ),
         (
-            FileVersions(path=PurePosixPath("logo.png"), is_binary=True),
+            FileVersions(
+                paths=OldAndNew.from_unchanged(side=PurePosixPath("logo.png")),
+                is_binary=True,
+            ),
             ChangedPart.BINARY_FILE,
         ),
     ],
@@ -406,7 +410,9 @@ def test_an_unchanged_moved_file_is_mechanical():
             FileSample.BEHAVIOUR_CHANGED.change().texts,
             head=FileSample.BEHAVIOUR_CHANGED.change().texts.base,
         ),
-        previous_path=PurePosixPath("old/sample.py"),
+        paths=OldAndNew(
+            old=PurePosixPath("old/sample.py"), new=PurePosixPath("sample.py")
+        ),
     )
     assert FileTriager(context=JudgmentContext()).triage(
         change=change
@@ -424,9 +430,13 @@ def test_an_unchanged_moved_file_is_mechanical():
             FileSample.BEHAVIOUR_CHANGED.change(),
             texts=replace(FileSample.BEHAVIOUR_CHANGED.change().texts, head=None),
         ),
-        FileVersions(path=PurePosixPath("logo.png"), is_binary=True),
+        FileVersions(
+            paths=OldAndNew.from_unchanged(side=PurePosixPath("logo.png")),
+            is_binary=True,
+        ),
         replace(
-            FileSample.DOCUMENTATION_RENAMED.change(), path=PurePosixPath("sample.yaml")
+            FileSample.DOCUMENTATION_RENAMED.change(),
+            paths=OldAndNew.from_unchanged(side=PurePosixPath("sample.yaml")),
         ),
     ],
     ids=["added", "deleted", "binary", "unjudged type"],
@@ -451,8 +461,10 @@ def test_a_relative_import_following_its_file_s_move_is_mechanical():
     """
     change = replace(
         FileSample.RELATIVE_IMPORT_MOVED.change(),
-        path=PurePosixPath("tests/git/test_branch.py"),
-        previous_path=PurePosixPath("tests/maintenance/test_branch.py"),
+        paths=OldAndNew(
+            old=PurePosixPath("tests/maintenance/test_branch.py"),
+            new=PurePosixPath("tests/git/test_branch.py"),
+        ),
     )
     assert FileTriager(context=JudgmentContext()).triage(
         change=change
@@ -468,7 +480,7 @@ def test_a_relative_import_reaching_another_module_needs_review():
     """
     change = replace(
         FileSample.RELATIVE_IMPORT_MOVED.change(),
-        path=PurePosixPath("tests/git/test_branch.py"),
+        paths=OldAndNew.from_unchanged(side=PurePosixPath("tests/git/test_branch.py")),
     )
     assert FileTriager(context=JudgmentContext()).triage(
         change=change
@@ -484,7 +496,7 @@ def test_an_added_empty_package_initializer_is_mechanical(text: str):
     An added empty package initializer is mechanical.
     """
     change = FileVersions(
-        path=PurePosixPath("package/__init__.py"),
+        paths=OldAndNew.from_unchanged(side=PurePosixPath("package/__init__.py")),
         texts=BaseAndHead(base=None, head=text),
     )
     assert FileTriager(context=JudgmentContext()).triage(
@@ -498,11 +510,11 @@ def test_an_added_empty_package_initializer_is_mechanical(text: str):
     "change",
     [
         FileVersions(
-            path=PurePosixPath("package/__init__.py"),
+            paths=OldAndNew.from_unchanged(side=PurePosixPath("package/__init__.py")),
             texts=BaseAndHead(base=None, head="VALUE = 1\n"),
         ),
         FileVersions(
-            path=PurePosixPath("package/empty.py"),
+            paths=OldAndNew.from_unchanged(side=PurePosixPath("package/empty.py")),
             texts=BaseAndHead(base=None, head=""),
         ),
     ],
@@ -528,8 +540,9 @@ class FollowedRenameMap(RenameMap, DataclassInstanceEnum):
     MODULE_MOVED = RenameMap(
         renames=(
             Rename(
-                old="package.repository",
-                new="package.storage.repository",
+                identifiers=OldAndNew(
+                    old="package.repository", new="package.storage.repository"
+                ),
                 found_by="test",
             ),
         )
@@ -541,8 +554,10 @@ class FollowedRenameMap(RenameMap, DataclassInstanceEnum):
     DEFINITION_MOVED = RenameMap(
         renames=(
             Rename(
-                old="package.repository.Repository",
-                new="package.storage.repository.Repository",
+                identifiers=OldAndNew(
+                    old="package.repository.Repository",
+                    new="package.storage.repository.Repository",
+                ),
                 found_by="test",
             ),
         )
@@ -661,7 +676,8 @@ def test_docstrings_added_or_removed_are_mechanical_by_default_only_in_tests(
     in a test file alone.
     """
     change = replace(
-        FileSample.DOCSTRINGS_ADDED_AND_REMOVED.change(), path=PurePosixPath(path)
+        FileSample.DOCSTRINGS_ADDED_AND_REMOVED.change(),
+        paths=OldAndNew.from_unchanged(side=PurePosixPath(path)),
     )
     expected = (
         MechanicalFile(
@@ -693,7 +709,7 @@ def test_docstrings_added_or_removed_in_a_test_need_review_once_its_rule_is_off(
     """
     change = replace(
         FileSample.DOCSTRINGS_ADDED_AND_REMOVED.change(),
-        path=PurePosixPath("tests/test_shapes.py"),
+        paths=OldAndNew.from_unchanged(side=PurePosixPath("tests/test_shapes.py")),
     )
     context = JudgmentContext(
         rules=TriageRule.on_by_default - {TriageRule.TEST_DOCSTRINGS_ADDED_OR_REMOVED}
@@ -776,7 +792,8 @@ def test_an_extension_judgment_decides_the_files_it_applies_to():
     files, with change kinds the extension declares.
     """
     change = replace(
-        FileSample.BEHAVIOUR_CHANGED.change(), path=PurePosixPath("generated/sample.py")
+        FileSample.BEHAVIOUR_CHANGED.change(),
+        paths=OldAndNew.from_unchanged(side=PurePosixPath("generated/sample.py")),
     )
     assert FileTriager(context=JudgmentContext()).triage(
         change=change

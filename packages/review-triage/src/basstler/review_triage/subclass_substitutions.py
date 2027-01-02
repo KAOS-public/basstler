@@ -13,6 +13,7 @@ from basstler.git.base_and_head import BaseAndHead
 from basstler.class_property import classproperty
 from basstler.git.commit_range import FileVersions
 from basstler.github.pull_request_changes import PullRequestChanges
+from basstler.old_and_new import OldAndNew
 from basstler.review_triage.commit_tree import CommitModules
 from basstler.review_triage.python_source import PythonSource
 from basstler.review_triage.rename_sources import RenameSource
@@ -149,7 +150,7 @@ class SubclassSubstitutionDetection(RenameSource):
             return RenameDecisions()
         kept_modules = {
             CommitModules(tree=changes.commits.trees.base).module_path(
-                path=change.previous_path or change.path
+                path=change.paths.old
             ): (change)
             for change in changes.files
             if change.path.suffix == FileSuffix.PYTHON
@@ -168,10 +169,18 @@ class SubclassSubstitutionDetection(RenameSource):
                 subclass=candidate.subclass
             ):
                 continue
-            renames.append(Rename(old=name, new=candidate.subclass.name, found_by=self))
             renames.append(
                 Rename(
-                    old=candidate.class_path, new=candidate.subclass_path, found_by=self
+                    identifiers=OldAndNew(old=name, new=candidate.subclass.name),
+                    found_by=self,
+                )
+            )
+            renames.append(
+                Rename(
+                    identifiers=OldAndNew(
+                        old=candidate.class_path, new=candidate.subclass_path
+                    ),
+                    found_by=self,
                 )
             )
         return RenameDecisions(accepted=tuple(renames))

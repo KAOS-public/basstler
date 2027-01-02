@@ -8,13 +8,13 @@ from __future__ import annotations
 import ast
 from collections import Counter
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
-from basstler.git.base_and_head import BaseAndHead
 from basstler.class_property import classproperty
 from basstler.git.commit_range import FileVersions
 from basstler.github.pull_request_changes import PullRequestChanges
 from basstler.locations import FileSuffix
+from basstler.old_and_new import OldAndNew
 from basstler.review_triage.class_behaviour import (
     AttributeReadSearch,
     ClassBehaviour,
@@ -98,7 +98,7 @@ class ClassChangeReader(HasCommitResolvers):
         ):
             return
         module_in_base_commit = self.commit_resolvers.base.modules.module_path(
-            path=change.previous_path or change.path
+            path=change.paths.old
         )
         module_in_head_commit = self.commit_resolvers.head.modules.module_path(
             path=change.path
@@ -139,14 +139,15 @@ class PossibleAttributeMove:
     The name both classes give the attribute.
     """
 
-    old_class: BaseAndHead[ClassVersion]
+    old_class_in_base_commit: ClassVersion
     """
-    The class losing the attribute, which the base commit still gives it.
+    The class losing the attribute, as the base commit still gives it.
     """
 
-    new_class_in_head_commit: ClassVersion
+    classes_in_head_commit: OldAndNew[ClassVersion]
     """
-    The class gaining the attribute.
+    The class losing the attribute and the one gaining it, as the head commit defines
+    them.
     """
 
     def build_attribute_move(self, *, found_by: RenameSource) -> AttributeMove:
@@ -154,12 +155,16 @@ class PossibleAttributeMove:
         :param found_by: The rename source finding it.
         :return: The move of the attribute between the two classes.
         """
-        return AttributeMove.from_attribute(
-            attribute=ClassAttribute(
-                owner=self.old_class.base.module_member,
-                attribute_name=self.attribute_name,
+        classes = replace(
+            self.classes_in_head_commit, old=self.old_class_in_base_commit
+        )
+        return AttributeMove.from_attributes(
+            attributes=classes.apply_to_each(
+                function=lambda class_version: ClassAttribute(
+                    owner=class_version.module_member,
+                    attribute_name=self.attribute_name,
+                )
             ),
-            new_owner=self.new_class_in_head_commit.module_member,
             found_by=found_by,
         )
 
@@ -183,15 +188,15 @@ class PossibleAttributeMove:
             assigns no other name: that would make one an alias of the other.
         """
         new_class_values = {
-            name: self.new_class_in_head_commit.proven_value(
+            name: self.classes_in_head_commit.new.proven_value(
                 attribute_name=name, path_renames=RenameMap()
             )
-            for name in self.new_class_in_head_commit.assigned_values
+            for name in self.classes_in_head_commit.new.assigned_values
         }
         new_value = new_class_values.pop(self.attribute_name)
         if new_value is None or new_value in new_class_values.values():
             return False
-        return new_value == self.old_class.base.proven_value(
+        return new_value == self.old_class_in_base_commit.proven_value(
             attribute_name=self.attribute_name, path_renames=known_moves
         )
 
@@ -206,25 +211,26 @@ class PossibleAttributeMove:
             read none of either class's own attributes from an unproven place.
         """
         old_behaviour = ClassBehaviour.from_class(
-            class_version=self.old_class.base, path_renames=known_moves
+            class_version=self.old_class_in_base_commit, path_renames=known_moves
         )
         new_behaviour = ClassBehaviour.from_class(
-            class_version=self.new_class_in_head_commit, path_renames=RenameMap()
+            class_version=self.classes_in_head_commit.new, path_renames=RenameMap()
         )
         if old_behaviour is None or new_behaviour is None:
             return False
         dropped_names = old_behaviour.names_dropped_by(new_behaviour=new_behaviour)
         assigned_names = (
-            self.old_class.base.assigned_values.keys()
-            | self.new_class_in_head_commit.assigned_values.keys()
+            self.old_class_in_base_commit.assigned_values.keys()
+            | self.classes_in_head_commit.new.assigned_values.keys()
         )
         if dropped_names is None or new_behaviour.unproven_names_read & assigned_names:
             return False
         return all(
             attribute_read_search.is_read_only_outside(
                 attribute_name=dropped_name,
-                new_class=self.new_class_in_head_commit.module_member,
-                old_class=self.old_class.head.module_member,
+                classes=self.classes_in_head_commit.apply_to_each(
+                    function=lambda class_version: class_version.module_member
+                ),
             )
             for dropped_name in sorted(dropped_names)
         )
@@ -310,11 +316,10 @@ class AttributeMoveDetection(RenameSource):
         return tuple(
             PossibleAttributeMove(
                 attribute_name=attribute_name,
-                old_class=BaseAndHead(
-                    base=class_change.class_in_base_commit,
-                    head=class_change.class_in_head_commit,
+                old_class_in_base_commit=class_change.class_in_base_commit,
+                classes_in_head_commit=OldAndNew(
+                    old=class_change.class_in_head_commit, new=gaining_class
                 ),
-                new_class_in_head_commit=gaining_class,
             )
             for class_change in class_changes
             for attribute_name in sorted(class_change.lost_attribute_names)

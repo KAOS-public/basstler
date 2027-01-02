@@ -352,13 +352,19 @@ class OccurrenceSearch(ast.NodeVisitor):
         :param referent: What the occurrence refers to.
         """
         rename = next(
-            (rename for rename in self.renames[name] if rename.definition == referent),
+            (
+                rename
+                for rename in self.renames[name]
+                if rename.definitions.old == referent
+            ),
             None,
         )
         if rename is not None and self.positions.text[offset:].startswith(name):
             self.edits.append(
                 TextEdit(
-                    start=offset, end=offset + len(name), replacement=rename.new_name
+                    start=offset,
+                    end=offset + len(name),
+                    replacement=rename.unqualified_names.new,
                 )
             )
 
@@ -378,7 +384,9 @@ class OccurrenceSearch(ast.NodeVisitor):
         ):
             return None
         owner = self.expression_referent(expression=node.value)
-        return next((move for move in moves if move.definition.owner == owner), None)
+        return next(
+            (move for move in moves if move.definitions.old.owner == owner), None
+        )
 
     def edits_following(
         self, *, move: AttributeMove, node: ast.Attribute
@@ -389,7 +397,7 @@ class OccurrenceSearch(ast.NodeVisitor):
         :return: What makes it read the attribute from the new class, by the class's own
             name: an import too where the file has none, empty where none can be added.
         """
-        new_owner = move.new_owner
+        new_owner = move.definitions.new.owner
         value = node.value
         read = TextEdit(
             start=self.positions.node_offset(
