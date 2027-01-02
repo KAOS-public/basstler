@@ -1,6 +1,6 @@
 """
-The ``basstler code-rules`` commands: checking code against the rules, fixing it, and
-generating ``AGENTS.md`` from them.
+The ``basstler code-rules`` commands: checking code against the rules, fixing it,
+generating ``AGENTS.md`` from them, and listing changes to what judges a change.
 """
 
 from __future__ import annotations
@@ -27,6 +27,7 @@ from basstler.code_rules.package_boundaries import (
     PackageAtCommit,
     PackageBoundaryChecker,
 )
+from basstler.code_rules.protected_changes import ProtectedChangeDetector
 from basstler.code_rules.ruleset import ProjectFiles
 from basstler.exit_codes import ExitCode
 from basstler.git.commands import GitCommandRunner
@@ -75,6 +76,12 @@ class CodeRulesExitCode(ExitCode):
     """
     Code breaks a rule, a boundary crossing is new, or ``AGENTS.md`` was rewritten or
     is out of date.
+    """
+
+    PROTECTED_CHANGES = 3
+    """
+    The change touches a file meant to judge it. A revision that cannot be read raises
+    instead, so the command ends as a failure.
     """
 
 
@@ -237,6 +244,30 @@ def report_new_crossings(base: str) -> CodeRulesExitCode:
         logger.error(crossing.new_import_message())
     if added:
         return CodeRulesExitCode.CHANGES_NEEDED
+    return CodeRulesExitCode.SUCCESS
+
+
+@code_rules_app.command(name=CodeRulesCommand.PROTECTED_CHANGES)
+def report_protected_changes(base: str, head: str) -> CodeRulesExitCode:
+    """
+    List the existing tests, CI files, linter settings, code rules, agent instructions,
+    ``pyproject.toml`` and ``uv.lock`` that *head* changes since its merge base with
+    *base*. Nothing is written.
+
+    :param base: The branch or commit the change is meant to go into.
+    :param head: The branch or commit carrying the change.
+    """
+    changes = tuple(
+        ProtectedChangeDetector.from_revisions(
+            git=GitCommandRunner(working_directory=Path.cwd()),
+            base=UnresolvedRevision(expression=base),
+            head=UnresolvedRevision(expression=head),
+        ).find_changes()
+    )
+    for change in changes:
+        logger.info(change.render())
+    if changes:
+        return CodeRulesExitCode.PROTECTED_CHANGES
     return CodeRulesExitCode.SUCCESS
 
 

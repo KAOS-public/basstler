@@ -30,6 +30,10 @@ class CodeRulesCommand(BasstlerCommand):
     """
     Report the boundary crossings a base commit does not have.
     """
+    PROTECTED_CHANGES = "protected-changes"
+    """
+    List what a change does to the files meant to judge it.
+    """
     AGENTS_MD = "agents-md"
     """
     Generate the repository's ``AGENTS.md`` from its rules.

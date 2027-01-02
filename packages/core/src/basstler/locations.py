@@ -466,6 +466,11 @@ class PluginLocation(PluginFile):
     Saves the user's personal settings to the personal-notes branch.
     """
 
+    SETUP_CHECK_SCRIPT = HOOKS / "check-setup.sh"
+    """
+    Reports what of basstler is left to set up.
+    """
+
     @property
     def path_under_exported_root(self) -> str:
         """

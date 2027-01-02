@@ -124,6 +124,7 @@ class CommitRange:
                 GitOption.NUMSTAT,
                 GitOption.NUL_TERMINATED,
                 GitOption.FIND_RENAMES,
+                GitOption.NO_IGNORED_SUBMODULES,
                 str(self.end_commits.base),
                 str(self.end_commits.head),
             ).split(GitOutputMarker.PATH_TERMINATOR)

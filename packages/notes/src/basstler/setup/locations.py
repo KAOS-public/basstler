@@ -22,7 +22,7 @@ class SetupPluginLocation(PluginFile):
     The plugin's scripts the setup runs or names, relative to the plugin's root.
     """
 
-    SETUP_CHECK_SCRIPT = PluginLocation.HOOKS / "check-setup.sh"
+    SETUP_CHECK_SCRIPT = PluginLocation.SETUP_CHECK_SCRIPT.value
     """
     Reports, one row per prerequisite, what the personal-notes setup still lacks.
     """
