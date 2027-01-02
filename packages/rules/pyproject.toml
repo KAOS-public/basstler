@@ -64,6 +64,7 @@ git = true
 dev = [
     "pytest>=9.1",
     "pytest-xdist>=3.5",
+    "shellcheck-py>=0.12",
     "basstler-core",
     "basstler-git",
 ]

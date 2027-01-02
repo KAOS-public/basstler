@@ -189,7 +189,7 @@ The hook tests run `python3`, so each environment comes first on the path, and t
 page's script is tested in the headless Chromium Playwright installs. `ruff check`
 enforces the mechanical code rules, configured in `pyproject.toml`. Python is formatted
 by `python scripts/format_docstrings.py <files>` (ruff format, then docformatter where ruff
-keeps its result), also run as a pre-commit hook. The rule-check and AGENTS.md hooks
+keeps its result), also run as a pre-commit hook. The rule-check, shellcheck and AGENTS.md hooks
 run `.venv/bin/python`, so they need the environment set up above. To try a
 change in a real session, start Claude Code with `--plugin-dir plugin`: the plugin then
 sits in this clone, and syncs the clone editable.

@@ -97,6 +97,11 @@ class CheckedFile(StrEnum):
     The ``pyproject.toml`` of a distribution or of the workspace.
     """
 
+    SHELL_SCRIPT = "*.sh"
+    """
+    A shell script.
+    """
+
 
 @dataclass(frozen=True, kw_only=True)
 class CodeRuleChecker(ABC):
