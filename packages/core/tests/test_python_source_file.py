@@ -17,7 +17,12 @@ from basstler.locations import ProjectLocation
 from basstler.playbook.core_contribution import CoreContribution
 from basstler.playbook.playbook import Playbook
 from basstler.python_module import PythonModule
-from basstler.python_source_file import INITIALIZER_STEM, PythonSourceFile
+from basstler.python_source_file import (
+    INITIALIZER_STEM,
+    PythonSourceFile,
+    PythonSourceText,
+)
+from basstler.text_file import TextFile
 
 # %% loading
 
@@ -86,6 +91,33 @@ def test_a_file_that_is_not_python_is_named_in_the_error(tmp_path):
         source.syntax_tree()
 
     assert error.value.filename == source.path.as_posix()
+
+
+@pytest.mark.parametrize(
+    ("text", "is_valid"), [('ARROW = "→"', True), ('ARROW = "→', False)]
+)
+def test_source_parses_whatever_encoding_programs_print_in(
+    text: str, is_valid: bool, monkeypatch
+):
+    """
+    A Windows code page has no arrow.
+    """
+    monkeypatch.setenv("PYTHONIOENCODING", "cp1252")
+    with pytest.raises(UnicodeEncodeError):
+        text.encode("cp1252")
+
+    assert PythonSourceText(text=text).parses is is_valid
+
+
+def test_source_parses_beside_a_module_named_as_python_s_own(tmp_path, monkeypatch):
+    """
+    Nothing in the working directory is run.
+    """
+    source = PythonSourceText(text="NUMBER = 1")
+    monkeypatch.chdir(tmp_path)
+    TextFile(path=tmp_path / f"{ast.__name__}.py").write(text="raise SystemExit(1)")
+
+    assert source.parses
 
 
 def test_a_string_is_read_as_python_evaluates_it():
