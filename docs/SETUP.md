@@ -132,8 +132,9 @@ each; in Claude Code, `/setup-review-triage` walks you through them.
 
 ## 5. For private repositories: serve the plan site on your computer
 
-The published plan site leaves out every private repository. To see their plans, serve
-the site on your own computer, as whoever `gh` is logged in as:
+The published plan site leaves out every repository not known to be public, without naming
+it; a hub file (`_hub.yaml`) in public notes still lists every name. To see the plans of
+those repositories, serve the site on your own computer, as whoever `gh` is logged in as:
 
 ```bash
 "$BASSTLER_PYTHON" -m basstler plan-site serve

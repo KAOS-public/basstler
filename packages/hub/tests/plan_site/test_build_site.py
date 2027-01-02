@@ -16,9 +16,6 @@ import pytest
 from basstler.environment import EnvironmentFlag, GitHubActionsVariable
 from basstler.github.account import GitHubAccount
 from basstler.github.exceptions import GitHubRequestFailed
-from basstler.github.pull_request_record import (
-    PullRequestField,
-)
 from basstler.github.client import GitHubRestClient
 from basstler.github.pull_request_source import GitHubPullRequestSource
 from basstler.github.pull_request_state import PullRequestRecord
@@ -51,18 +48,13 @@ from basstler.text_file import TextFile
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.plan_site.notes_remote import publish_notes
 from basstler_testing.constants.site import SitePlan, SiteRepository, SiteSampleText
-from basstler_testing.github.pull_request_api import (
-    api_pull_request,
-    details_of,
-    listing_path,
-)
-from basstler_testing.github.recorded_client import RecordedGitHubClient
 from basstler_testing.plan.first_plan import (
     ELSEWHERE_PULL_REQUEST,
     FIRST_PLAN,
     MERGED_PULL_REQUEST,
     OPEN_PULL_REQUEST,
     PLAN_REPOSITORY,
+    client_refused_the_other_repository,
 )
 from basstler_testing.recorded_pull_requests import RecordedPullRequestSource
 
@@ -772,25 +764,7 @@ def unreadable_elsewhere_site(
     return RepositorySite(
         address=SiteAddress(site_url=SiteSampleText.SITE_URL),
         pull_request_source=GitHubPullRequestSource(
-            client=RecordedGitHubClient(
-                responses={
-                    **details_of(PLAN_REPOSITORY),
-                    f"/{PLAN_REPOSITORY.issue_path(number=FIRST_PLAN.tracking_issue)}": {
-                        PullRequestField.HTML_URL.key: PLAN_REPOSITORY.issue_url(
-                            number=FIRST_PLAN.tracking_issue
-                        )
-                    },
-                },
-                pages={
-                    listing_path(PLAN_REPOSITORY): [
-                        [
-                            api_pull_request(reference)
-                            for reference in (MERGED_PULL_REQUEST, OPEN_PULL_REQUEST)
-                        ]
-                    ]
-                },
-                refusal=refusal,
-            )
+            client=client_refused_the_other_repository(refusal=refusal)
         ),
         notes=dataset_notes,
     )

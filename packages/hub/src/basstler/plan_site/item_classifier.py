@@ -34,6 +34,7 @@ from basstler.plan_site.cards import (
     ResolveLabel,
     StartNowAction,
 )
+from basstler.plan_site.unnamed_repositories import HasUnnamedRepositories
 from basstler.plan_site.workflows import PlanSiteSecret
 from basstler.stack.branch_status import BranchStatus
 from basstler.stack.promotability import PromotionReadiness
@@ -43,7 +44,7 @@ from basstler.stack.promotion_link import PromotionLink, PromotionTarget
 
 
 @dataclass(kw_only=True)
-class ItemClassifier(HasPublishedPlanPages):
+class ItemClassifier(HasPublishedPlanPages, HasUnnamedRepositories):
     """
     Fills in every item's live state, pull request and drift, shows an item whose pull
     request merged as done, and builds each item's card.
@@ -120,18 +121,31 @@ class ItemClassifier(HasPublishedPlanPages):
             if self.plan.handover_record is not None
             else self._drift_description_of(item=item)
         )
-        if item.live_state in {
-            LiveState.REPOSITORY_UNREADABLE,
-            LiveState.NOT_CHECKED,
-        }:
-            repository = self.plan.repository_of(item=item)
-            item.access_warning = self.access_warning_of(
-                repository=repository,
-                refusal=self.live_pull_requests.read_failures[repository],
-            )
+        item.access_warning = self._access_warning_for(item=item)
         item.needs_review = (
             item.live_state is LiveState.OPEN_DRAFT
             and self.plan.set_aside_of(item=item) is None
+        )
+
+    def _access_warning_for(self, *, item: Item) -> str | None:
+        """
+        :return: What the item shows when its repository was not read, without the name
+            of one that may not be named; ``None`` when it was read.
+        """
+        if item.live_state not in {
+            LiveState.REPOSITORY_UNREADABLE,
+            LiveState.NOT_CHECKED,
+        }:
+            return None
+        repository = self.plan.repository_of(item=item)
+        if self.unnamed_repositories.withhold(named=(repository,)):
+            return (
+                "this item shows no live state: the build cannot read its repository, "
+                "which is not known to be public"
+            )
+        return self.access_warning_of(
+            repository=repository,
+            refusal=self.live_pull_requests.read_failures[repository],
         )
 
     def _is_promotable(self, *, item: Item) -> bool:

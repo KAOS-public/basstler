@@ -651,6 +651,10 @@ class IssueReference(HasRepository):
         """
         return f"{self.repository.full_name}#{self.number}"
 
+    def __str__(self) -> str:
+        """:return: :attr:`short_reference`."""
+        return self.short_reference
+
 
 @dataclass(frozen=True, kw_only=True)
 class PullRequestReference(IssueReference):

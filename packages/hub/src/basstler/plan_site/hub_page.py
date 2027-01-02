@@ -599,6 +599,12 @@ class SiteSummary(ProgressCard):
     Every repository on the site, in the hub file's order.
     """
 
+    number_of_unnamed_repositories: int = 0
+    """
+    How many repositories were not read and may not be named, since they are not known
+    to be public.
+    """
+
     @classmethod
     def over_repositories(cls, *, repositories: list[RepositorySummary]) -> SiteSummary:
         """
@@ -607,6 +613,20 @@ class SiteSummary(ProgressCard):
         """
         return cls(
             repositories=repositories, counted_items=cls.items_over(cards=repositories)
+        )
+
+    @property
+    def unnamed_repositories_notice(self) -> str | None:
+        """
+        What to tell a reader about the repositories that may not be named, ``None``
+        when there are none.
+        """
+        if not self.number_of_unnamed_repositories:
+            return None
+        return (
+            "Repositories not read, and not named here since they may be private: "
+            f"{self.number_of_unnamed_repositories}. Each is private, misspelled, or "
+            "was not reachable during this build."
         )
 
     @property
@@ -619,7 +639,8 @@ class SiteSummary(ProgressCard):
     @property
     def skipped_pages(self) -> list[SkippedPage]:
         """
-        Every plan and repository the build left out, in the hub file's order.
+        Every plan and repository the build may name and left out, in the hub file's
+        order.
         """
         return [
             page

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from typing import Any
 
 from basstler.class_property import classproperty
 from basstler.github.pull_request_state import LivePullRequests
@@ -26,6 +27,7 @@ from basstler.plan_site.plan_overview import NextSteps, PlanOverview
 from basstler.plan_site.plan_page_header import PlanPageHeader
 from basstler.plan_site.plan_page_vocabulary import PlanPageVocabulary
 from basstler.plan_site.site_assets import HasSiteAssets
+from basstler.plan_site.unnamed_repositories import HasUnnamedRepositories
 from basstler.render_common import TemplatePage, render_markdown_to_html
 
 # %% the rendered page
@@ -68,7 +70,9 @@ class RenderedPlanPage:
 
 
 @dataclass(kw_only=True)
-class PlanPage(HasPublishedPlanPages, HasSiteAssets, TemplatePage):
+class PlanPage(
+    HasPublishedPlanPages, HasUnnamedRepositories, HasSiteAssets, TemplatePage
+):
     """
     A plan's page on the site: one column per wave, each item a card with its status,
     pull request, CI, assignee and dependency chips, plus the plan's next steps.
@@ -146,55 +150,97 @@ class PlanPage(HasPublishedPlanPages, HasSiteAssets, TemplatePage):
         :return: The rendered page, and the plan's state it shows.
         """
         item_records = PlanItemRecords.from_plan(plan=self.plan)
-        cards_by_identifier = ItemClassifier(
+        cards_by_identifier = self._classify_items()
+        next_steps = NextSteps.from_plan(plan=self.plan, dependencies=self.dependencies)
+        overview = PlanOverview.from_plan(plan=self.plan, next_steps=next_steps)
+        handover_button = self._handover_button()
+        return RenderedPlanPage(
+            html=self.render_template(
+                **self._script_context(),
+                **self._plan_context(),
+                **self._next_steps_context(next_steps=next_steps),
+                status_counts=overview.status_counts,
+                cards_by_identifier=cards_by_identifier,
+                handover_button=handover_button,
+                item_records=item_records,
+            ),
+            overview=overview,
+            cards_by_identifier=cards_by_identifier,
+            handover_button=handover_button,
+            item_records=item_records,
+        )
+
+    def _classify_items(self) -> dict[str, ItemCard]:
+        """
+        Fill in every item of the plan from the live pull requests.
+
+        :return: Each item's card, by item id.
+        """
+        return ItemClassifier(
             plan=self.plan,
             live_pull_requests=self.live_pull_requests,
             dependencies=self.dependencies,
             published_plan_pages=self.published_plan_pages,
+            unnamed_repositories=self.unnamed_repositories,
         ).classify()
-        next_steps = NextSteps.from_plan(plan=self.plan, dependencies=self.dependencies)
-        overview = PlanOverview.from_plan(plan=self.plan, next_steps=next_steps)
-        handover_button = HandoverButton(
+
+    def _handover_button(self) -> HandoverButton:
+        """
+        :return: The button offering the plan, and those it depends on, to another
+            person.
+        """
+        return HandoverButton(
             plan_identifiers=(
                 self.plan.id,
                 *self.dependencies.collect_plans_depended_on(),
             ),
             plan_repository=Repository.parse(text=self.plan.default_repository),
         )
-        html = self.render_template(
-            site_assets=self.site_assets,
-            script_template=SiteTemplate.PLAN_SCRIPT.name,
-            copy_command_script_template=SiteTemplate.COPY_COMMAND_SCRIPT.name,
-            live_state_script_template=SiteTemplate.LIVE_STATE_SCRIPT.name,
-            recheck_script_template=SiteTemplate.PLAN_PULL_REQUEST_RECHECK_SCRIPT.name,
-            vocabulary=PlanPageVocabulary(api_root=self.api_root),
-            plan=self.plan,
-            header=self.header,
-            item_statuses=list(ItemStatus),
-            status_counts=overview.status_counts,
-            drift_items=self.plan.drifted_items,
-            ready_to_start=next_steps.ready_to_start,
-            blocker_maybe_cleared=next_steps.blocker_maybe_cleared,
-            held_by_blocker=next_steps.held_by_blocker,
-            ready_to_review=next_steps.ready_to_review,
-            roadmap_html=render_markdown_to_html(self.roadmap_text),
-            repository_rules=self.repository_rules.rules,
-            waves=self._wave_sections(),
-            cards_by_identifier=cards_by_identifier,
-            model_scales=list(ModelScale),
-            owner_model_scale=self.model_scale,
-            handover_button=handover_button,
-            item_records=item_records,
-            item_records_url=self.item_records_url,
-            item_records_script_template=SiteTemplate.PLAN_ITEM_RECORDS_SCRIPT.name,
-        )
-        return RenderedPlanPage(
-            html=html,
-            overview=overview,
-            cards_by_identifier=cards_by_identifier,
-            handover_button=handover_button,
-            item_records=item_records,
-        )
+
+    def _script_context(self) -> dict[str, Any]:
+        """
+        :return: What the template takes for the page's scripts, by name.
+        """
+        return {
+            "script_template": SiteTemplate.PLAN_SCRIPT.name,
+            "copy_command_script_template": SiteTemplate.COPY_COMMAND_SCRIPT.name,
+            "live_state_script_template": SiteTemplate.LIVE_STATE_SCRIPT.name,
+            "recheck_script_template": SiteTemplate.PLAN_PULL_REQUEST_RECHECK_SCRIPT.name,
+            "item_records_script_template": SiteTemplate.PLAN_ITEM_RECORDS_SCRIPT.name,
+            "item_records_url": self.item_records_url,
+            "vocabulary": PlanPageVocabulary(api_root=self.api_root),
+        }
+
+    def _plan_context(self) -> dict[str, Any]:
+        """
+        :return: What the template takes of the plan, its items classified, and of the
+            page around it, by name.
+        """
+        return {
+            "site_assets": self.site_assets,
+            "plan": self.plan,
+            "header": self.header,
+            "item_statuses": list(ItemStatus),
+            "drift_items": self.plan.drifted_items,
+            "roadmap_html": render_markdown_to_html(self.roadmap_text),
+            "repository_rules": self.repository_rules.rules,
+            "waves": self._wave_sections(),
+            "model_scales": list(ModelScale),
+            "owner_model_scale": self.model_scale,
+        }
+
+    @staticmethod
+    def _next_steps_context(*, next_steps: NextSteps) -> dict[str, Any]:
+        """
+        :param next_steps: What the plan calls for next.
+        :return: What the template takes of it, by name.
+        """
+        return {
+            "ready_to_start": next_steps.ready_to_start,
+            "blocker_maybe_cleared": next_steps.blocker_maybe_cleared,
+            "held_by_blocker": next_steps.held_by_blocker,
+            "ready_to_review": next_steps.ready_to_review,
+        }
 
     def _wave_sections(self) -> list[WaveSection]:
         """

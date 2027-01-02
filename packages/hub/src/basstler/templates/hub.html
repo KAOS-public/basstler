@@ -9,7 +9,7 @@
   {% for repository in repositories %}
     {{ progress_card(repository, repository.name, url=repository.index_url, error=repository.left_out_reason) }}
   {% else %}
-    <p class="empty">No repositories registered in the hub file.</p>
+    <p class="empty">No repositories to show.</p>
   {% endfor %}
   </div>
 {% endmacro %}
@@ -25,6 +25,7 @@
   </header>
 
   {{ health_banner(site.skipped_pages) }}
+  {% if site.unnamed_repositories_notice %}<p class="meta-line">{{ site.unnamed_repositories_notice }}</p>{% endif %}
 
   <div class="hub-layout">
 {{ today(ranking_panel.recommendations) }}
