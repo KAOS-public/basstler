@@ -200,6 +200,12 @@ jobs:
           python -m basstler code-rules check --since "$BASE_COMMIT" 2>&1
           | tee -a "$GITHUB_STEP_SUMMARY"
 
+      - name: Check the changed lines of the shell scripts with shellcheck
+        shell: bash
+        run: >-
+          python -m basstler.code_rules.shell_script --since "$BASE_COMMIT" 2>&1
+          | tee -a "$GITHUB_STEP_SUMMARY"
+
   # Past a daily ceiling a pull request's matrix is skipped, unless it carries the
   # budget-override label. A push to main always runs it, since its pass is what releases.
   # Each Python runs the suites as the shards of the Linux workflow at once.

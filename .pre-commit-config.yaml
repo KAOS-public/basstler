@@ -30,6 +30,12 @@ repos:
         language: unsupported
         pass_filenames: false
         files: (\.py|(^|/)pyproject\.toml)$
+      - id: shell-scripts
+        name: Check the shell code the change touches with shellcheck
+        entry: .venv/bin/python -m basstler.code_rules.shell_script
+        language: unsupported
+        pass_filenames: false
+        files: \.sh$
       - id: agents-md
         name: Generate AGENTS.md from the rules
         description: >

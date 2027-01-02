@@ -40,6 +40,8 @@ dev = [
     "pytest>=9.1",
     "pytest-xdist>=3.5",
     "ruff==0.17.3",
+    # Only where it has a wheel: its source archive downloads the program when built.
+    "shellcheck-py==0.12.0.1; sys_platform == 'darwin' or (sys_platform == 'linux' and platform_machine == 'x86_64') or (sys_platform == 'win32' and platform_machine == 'AMD64')",
     "tqdm>=4.66",
 ]
 # The tools that build the documentation site in docs/.
