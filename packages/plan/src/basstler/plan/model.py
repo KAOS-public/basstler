@@ -717,7 +717,7 @@ class TextValue(Enum):
         return self.value[1]
 
     @classmethod
-    def of_items(cls) -> tuple[TextValue, ...]:
+    def item_values(cls) -> tuple[TextValue, ...]:
         """
         :return: The values each item holds.
         """

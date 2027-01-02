@@ -101,7 +101,7 @@ class TextValueCheck(ItemCheck):
                 text_value=text_value,
                 written=written,
             )
-            for text_value in TextValue.of_items()
+            for text_value in TextValue.item_values()
             if (written := item.get(text_value.key.key))
             and not isinstance(written, str)
         ]
