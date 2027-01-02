@@ -9,3 +9,4 @@
 - A new dependency, an exception for a file or function, and a changed limit need the owner's word.
 - Code taken from another project is read for names, hosts, account data and comments about that project before its first push, and arrives in new commits without the old history.
 - Each item is its own release, and the projects that use basstler then take the released version.
+- The owner allowed pyright, coverage, shellcheck, actionlint and pip-audit on 2 January 2027, as development tools only, never installed with basstler.

@@ -43,12 +43,10 @@ items:
   kind: feature
   depends_on: [inputs-and-paths]
   status: not started
-  blockers:
-  - The two numbers are the user's to choose (asked 2 January 2027)
-  notes: 'A checker of our own. A function counts its body without its docstring. On main 1073 of 5061
+  notes: 'The user, 2 January 2027: 20 lines per function blocks a merge and judges still aim for 10; 500 lines
+    per module, and a longer one may not grow. A checker of our own. A function counts its body without its docstring. On main 1073 of 5061
     functions have more than 10 such lines, 353 more than 20, 126 more than 30; 74 of 541 modules have
-    more than 500 lines, 25 more than 800. Decide how a module already over the limit is treated: it
-    may shrink or stay, not grow.'
+    more than 500 lines, 25 more than 800.'
 - id: security-rules
   title: Ruff's security rules hold for what a change touches
   track: security
@@ -86,8 +84,6 @@ items:
   kind: feature
   depends_on: []
   status: not started
-  blockers:
-  - New development tools need the user's word (asked 2 January 2027)
   notes: 'Development dependencies only. Count the findings on main first; hold what a change touches.'
 - id: type-check
   title: basstler passes a type checker on its oldest Python
@@ -96,8 +92,6 @@ items:
   kind: feature
   depends_on: []
   status: not started
-  blockers:
-  - New development tools need the user's word (asked 2 January 2027)
   notes: 'pyright at its default level. Start with the types other projects read: classproperty''s
     accessor takes any type today and needs an exact one. Then one distribution at a time, lowest first;
     a distribution that passes is held to zero errors.'
@@ -108,8 +102,6 @@ items:
   kind: feature
   depends_on: []
   status: not started
-  blockers:
-  - New development tools need the user's word (asked 2 January 2027)
   notes: 'A check over coverage''s JSON report, for changed lines under src only. Measure first what
     measuring coverage adds to the test time, and how it joins the shards of a CI run and code that runs
     in a process a test starts.'
@@ -120,8 +112,6 @@ items:
   kind: feature
   depends_on: []
   status: not started
-  blockers:
-  - New development tools need the user's word (asked 2 January 2027)
   notes: 'Report on main and when uv.lock changes. A vulnerability published today must not fail an
     unrelated pull request.'
 - id: app-token
