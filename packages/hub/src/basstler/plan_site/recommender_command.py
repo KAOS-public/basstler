@@ -219,7 +219,9 @@ class PublishedRanking:
         if not SiteFileClient.can_read(address=hub.site_url):
             raise RankingUnreadable(registry=self.registry, site_url=hub.site_url)
         answer = SiteFileClient(
-            api_root=hub.site_address.hub_url.rstrip("/"),
+            api_root=SiteFileClient.requested_address(
+                address=hub.site_address.hub_url
+            ).rstrip("/"),
             retry_policy=self.retry_policy,
         ).attempt_get(path=SiteFile.RECOMMENDATIONS.as_posix())
         unreadable = RankingUnreadable(

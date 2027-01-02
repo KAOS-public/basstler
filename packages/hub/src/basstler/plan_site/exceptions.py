@@ -365,27 +365,32 @@ class RankingUnreadable(DataclassException, LookupError):
         if self.site_url is None:
             return f"the hub file of {self.registry} names no plan site"
         if not SiteFileClient.can_read(address=self.site_url):
-            answer = "it is no web address starting with http:// or https://"
-        else:
-            match self.failure:
-                case GitHubRequestFailed(status=status) if (
-                    status in REDIRECTION_STATUSES
-                ):
-                    answer = "it redirects to what is no such web address"
-                case GitHubRequestFailed(status=status):
-                    answer = f"it answered with status {status}"
-                case GitHubUnreachableError(reason=reason):
-                    answer = f"it did not answer: {reason}"
-                case _:
-                    answer = (
-                        "what it answered is no ranking this release of basstler reads"
-                    )
+            return (
+                f"the site_url in the hub file of {self.registry} is no well-formed web "
+                "address starting with http:// or https://, so there is no ranking of "
+                "what to work on next"
+            )
         return CredentialRedaction.from_environment().redacted(
             text=StepReport.printable(
                 text=f"{self.site_url} gives no ranking of what to work on next: "
-                f"{answer}"
+                f"{self.site_answer}"
             )
         )
+
+    @property
+    def site_answer(self) -> str:
+        """
+        Why what the site answered, or did not, gives no ranking.
+        """
+        match self.failure:
+            case GitHubRequestFailed(status=status) if status in REDIRECTION_STATUSES:
+                return "it redirects to what is no such web address"
+            case GitHubRequestFailed(status=status):
+                return f"it answered with status {status}"
+            case GitHubUnreachableError(reason=reason):
+                return f"it did not answer: {reason}"
+            case _:
+                return "what it answered is no ranking this release of basstler reads"
 
     def suggest_correction(self) -> str:
         if self.site_url is None:
@@ -396,7 +401,8 @@ class RankingUnreadable(DataclassException, LookupError):
         if not SiteFileClient.can_read(address=self.site_url):
             return (
                 f"name the site's whole address as site_url in the "
-                f"{SiteProjectLocation.PLAN_HUB.name} of {self.registry}"
+                f"{SiteProjectLocation.PLAN_HUB.name} of {self.registry}, "
+                "percent-encoding spaces and non-ASCII letters in its path"
             )
         return (
             "open the address in a browser: it must show the plan site without a login. "

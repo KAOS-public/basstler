@@ -4,6 +4,8 @@ Reading the files a plan site publishes, as a browser is served them.
 
 from __future__ import annotations
 
+import string
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass
 from enum import StrEnum
@@ -70,6 +72,10 @@ class RedirectionFollower(ErrorResponsePassThrough, urllib.request.HTTPRedirectH
         :param target: Where a redirection points, whole or relative to its own address.
         :return: Whether following it reads a web address.
         """
+        # percent-encoded as urllib encodes it before following it
+        target = urllib.parse.quote(
+            target, encoding="iso-8859-1", safe=string.punctuation
+        )
         if target.startswith("//"):
             return SiteFileClient.can_read(
                 address=f"{WebAddressPrefix.ENCRYPTED}{target.removeprefix('//')}"
@@ -115,15 +121,24 @@ class SiteFileClient(UnauthenticatedGitHubRestClient):
     def can_read(*, address: str) -> bool:
         """
         :param address: A site's address, or a file's.
-        :return: Whether it is a whole web address a request can be made to.
+        :return: Whether it is a whole web address a request can be made to, with a
+            path in ASCII without spaces.
         """
         return (
             address.lower().startswith(tuple(WebAddressPrefix))
-            and address.isascii()
+            and all(part.isascii() for part in address.split("/", 3)[3:])
             and address.isprintable()
             and " " not in address
             and TypeAdapter(HttpUrl).validator.isinstance_python(address)
         )
+
+    @staticmethod
+    def requested_address(*, address: str) -> str:
+        """
+        :param address: An address :meth:`can_read`.
+        :return: The address as a request takes it, its host name in ASCII.
+        """
+        return str(TypeAdapter(HttpUrl).validate_python(address))
 
     @property
     def status_handler(self) -> urllib.request.HTTPErrorProcessor:
