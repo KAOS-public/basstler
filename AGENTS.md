@@ -176,6 +176,7 @@
 - A function has at most 5 paths: one, and one more for each `if`, `elif`, `for`, `while`, `except` and `case` statement and each `else` of a `try` in it, but none for a last `case` matching everything. A function defined in it, or a method of a class defined in it, adds one, and one more for each such statement of its own (checked by `basstler code-rules check`)
 - In every module outside the tests, the body of a function has at most 20 lines of code; aim for 10. Comments, blank lines and docstrings do not count, and a statement counts with every line it is written on (checked by `basstler code-rules check`)
 - The length of every module outside the tests is at most 500 lines, comments, blank lines and docstrings included: before a change takes one past that, move a part with a subject of its own into another module. Growth of a module that was already longer is printed and does not fail the check, until the longest modules are split (checked by `basstler code-rules check`)
+- Keep the functions and modules of tests short too: no check counts their lines, so whoever reviews a change judges their length
 
 ## Type hints
 <!-- from TypeHintsRules in basstler/code_rules/rules/code_quality.py -->

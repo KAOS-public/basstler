@@ -309,19 +309,10 @@ class CheckerSuite:
         change = self.changed_lines
         if change is None:
             return CheckResult(violations=tuple(touched))
-        caused = [
-            violation for violation in touched if violation.is_caused_by(change=change)
-        ]
+        caused = [found for found in touched if found.is_caused_by(change=change)]
+        tolerated = [found for found in caused if found.is_tolerated_in(change=change)]
         return CheckResult(
-            violations=tuple(
-                violation
-                for violation in caused
-                if not violation.is_tolerated_in(change=change)
-            ),
-            tolerated=tuple(
-                violation
-                for violation in caused
-                if violation.is_tolerated_in(change=change)
-            ),
+            violations=tuple(found for found in caused if found not in tolerated),
+            tolerated=tuple(tolerated),
             moved_count=len(touched) - len(caused),
         )

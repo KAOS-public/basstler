@@ -384,12 +384,14 @@ class ChangedLines(CodeChange):
     @cached_property
     def patches_by_file(self) -> dict[Path, list[FilePatches]]:
         """
-        What the change does to each file, by its path after the change.
+        What the change does to each file, by its path after the change, without links:
+        the line git shows for one is no line of the file it leads to.
         """
         patches_by_file: dict[Path, list[FilePatches]] = {}
         for changed in self.file_patches:
-            path = (self.git.working_directory / changed.file.path).resolve()
-            patches_by_file.setdefault(path, []).append(changed)
+            path = self.git.working_directory / changed.file.path
+            if not path.is_symlink():
+                patches_by_file.setdefault(path.resolve(), []).append(changed)
         return patches_by_file
 
     @cached_property

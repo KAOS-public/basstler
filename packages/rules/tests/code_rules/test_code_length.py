@@ -320,6 +320,79 @@ def test_a_link_to_a_long_module_is_not_reported(tmp_path):
     assert not any(checker.violations(path=link))
 
 
+@not_on_windows
+@pytest.mark.parametrize("since", [None, "HEAD"])
+@pytest.mark.parametrize("lines_over_the_limit", [1, 100])
+def test_a_new_link_to_a_long_module_is_no_change_to_it(
+    lines_over_the_limit: int, since: str | None, tmp_path, monkeypatch, capsys
+):
+    """
+    The line git shows for the link is no line of the module, which is as long as it
+    was.
+    """
+    line_count = ModuleLengthChecker.most_lines + lines_over_the_limit
+    path = commit_lines(
+        text=documented_module(name="first", line_count=line_count), directory=tmp_path
+    )
+    monkeypatch.chdir(path.parent)
+    link = path.with_name("link.py")
+    assert not link.exists()
+
+    link.symlink_to(path.name)
+    git = stage_everything(repository=path.parent)
+
+    assert StagedLines(git=git).earlier_files == [link.name]
+    assert check(since=since) == CodeRulesExitCode.SUCCESS
+    assert path.name not in capsys.readouterr().err
+
+
+@not_on_windows
+def test_a_change_named_through_a_linked_folder_is_checked(
+    tmp_path, monkeypatch, capsys
+):
+    """
+    The module is the one that changed, whichever way its path leads there.
+    """
+    most_lines = ModuleLengthChecker.most_lines
+    source = documented_module(name="first", line_count=most_lines)
+    path = commit_lines(text=source, directory=tmp_path)
+    monkeypatch.chdir(path.parent)
+    linked_folder = path.parent / "linked"
+    linked_folder.symlink_to(path.parent)
+    named = linked_folder / path.name
+    assert check((named,)) == CodeRulesExitCode.SUCCESS
+
+    TextFile(path=path).write(text=f"{source}def undocumented(): ...\n")
+    stage_everything(repository=path.parent)
+    capsys.readouterr()
+
+    assert check((named,)) == CodeRulesExitCode.CHANGES_NEEDED
+    printed = capsys.readouterr().err.splitlines()
+    for checker in (
+        ModuleLengthChecker(),
+        DocumentationRules.DOCUMENT_EVERY_CONSTRUCT.checker,
+    ):
+        [finding] = checker.violations(path=named)
+        assert finding.render() in printed
+
+
+@not_on_windows
+def test_growth_is_found_in_a_repository_reached_through_a_link(tmp_path):
+    """
+    A module has one growth, whichever way git is led to its repository.
+    """
+    path = commit_lines(text="first = 1\n", directory=tmp_path)
+    linked_repository = tmp_path / "linked"
+    linked_repository.symlink_to(path.parent)
+    git = GitCommandRunner(working_directory=linked_repository)
+    assert StagedLines(git=git).find_line_growth(path=path) == 0
+
+    TextFile(path=path).write(text="first = 1\n" * 3)
+    stage_everything(repository=path.parent)
+
+    assert StagedLines(git=git).find_line_growth(path=path) == 2
+
+
 # %% the modules the limits hold in
 
 

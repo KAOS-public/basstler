@@ -67,3 +67,8 @@ class SizeLimitsRules(Section):
     SHORT_FUNCTIONS = (FunctionLengthChecker().statement, (), FunctionLengthChecker())
 
     SHORT_MODULES = (ModuleLengthChecker().statement, (), ModuleLengthChecker())
+
+    SHORT_TESTS = (
+        "Keep the functions and modules of tests short too: no check counts their "
+        "lines, so whoever reviews a change judges their length"
+    )
