@@ -17,16 +17,36 @@ from basstler.github.repository_visibility import (
 )
 
 
+@dataclass(frozen=True, kw_only=True)
+class PublicationSelection:
+    """
+    What a build publishes of the repositories a hub file lists.
+
+    It names no repository left out, since a published site and its build's log are
+    public.
+    """
+
+    published_repositories: tuple[Repository, ...]
+    """
+    The repositories published, in the order they are listed.
+    """
+
+    number_of_unreadable_repositories: int = 0
+    """
+    How many were left out since GitHub did not say who can read them.
+    """
+
+
 class PublicationScope(Interface):
     """
-    Decides, before a repository's notes are fetched, whether a build publishes it.
+    Decides, before any repository's notes are fetched, which ones a build publishes.
     """
 
     @abstractmethod
-    def exclusion_of(self, *, repository: Repository) -> str | None:
+    def select(self, *, repositories: tuple[Repository, ...]) -> PublicationSelection:
         """
-        :param repository: A repository the hub file lists.
-        :return: Why the build leaves it out, ``None`` when it publishes it.
+        :param repositories: The repositories the hub file lists.
+        :return: Which of them the build publishes.
         """
 
 
@@ -44,13 +64,23 @@ class PublicRepositoriesOnly(PublicationScope):
     What answers each repository's resource, which says who can read it.
     """
 
-    def exclusion_of(self, *, repository: Repository) -> str | None:
-        visibility = RepositoryVisibility.read_from(
-            github=self.github, repository=repository
+    def select(self, *, repositories: tuple[Repository, ...]) -> PublicationSelection:
+        visibilities = {
+            repository: RepositoryVisibility.read_from(
+                github=self.github, repository=repository
+            )
+            for repository in repositories
+        }
+        return PublicationSelection(
+            published_repositories=tuple(
+                repository
+                for repository, visibility in visibilities.items()
+                if visibility is RepositoryVisibility.PUBLIC
+            ),
+            number_of_unreadable_repositories=list(visibilities.values()).count(
+                RepositoryVisibility.UNREADABLE
+            ),
         )
-        if visibility is RepositoryVisibility.PUBLIC:
-            return None
-        return f"its visibility is {visibility}, and the site publishes only public repositories"
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -60,5 +90,5 @@ class EveryRepository(PublicationScope):
     computer serves.
     """
 
-    def exclusion_of(self, *, repository: Repository) -> str | None:
-        return None
+    def select(self, *, repositories: tuple[Repository, ...]) -> PublicationSelection:
+        return PublicationSelection(published_repositories=repositories)

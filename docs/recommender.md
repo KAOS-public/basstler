@@ -153,7 +153,8 @@ The hub reads `recommendations.json` past every cache when it opens, and offers 
 ranking when the file is newer than the page. Refresh waits for a newer ranking and then
 shows it; it starts no build on the published site. The site served on your own computer
 (`basstler plan-site serve`) ranks too, private repositories included, and its Refresh builds
-the site anew first. The published site ranks only the public repositories it publishes.
+the site anew first. The published site ranks only the public repositories it publishes,
+and `origin` names none it left out because it is not known to be public.
 
 ## The policy file
 

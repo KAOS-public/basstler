@@ -300,24 +300,26 @@ class PlanHub:
         :param entries: What a hub file lists, each as ``owner/repo`` unless it is
             malformed.
         :return: Each repository once, as it is spelled first, and each malformed entry
-            as it is; a further spelling of a repository is warned about.
+            as it is; a further spelling of a repository is warned about by its place
+            in the list, since it may be private and a public log may show the warning.
         """
         distinct = []
-        listed_names: dict[Repository, str] = {}
-        for entry in entries:
+        first_positions: dict[Repository, int] = {}
+        for position, entry in enumerate(entries, start=1):
             if not cls.names_a_repository(entry=entry):
                 distinct.append(entry)
                 continue
             repository = Repository.parse(text=entry)
-            if repository not in listed_names:
-                listed_names[repository] = entry
+            if repository not in first_positions:
+                first_positions[repository] = position
                 distinct.append(entry)
                 continue
-            listed_name = listed_names[repository]
-            if listed_name != entry:
+            first_position = first_positions[repository]
+            if entries[first_position - 1] != entry:
                 logger.warning(
-                    f"{SiteProjectLocation.PLAN_HUB.as_posix()} lists {listed_name} and {entry}, "
-                    f"which are one repository; it is shown once, as {listed_name}."
+                    f"{SiteProjectLocation.PLAN_HUB.as_posix()} spells one repository in two ways, "
+                    f"as entries {first_position} and {position} of its list; it is read "
+                    f"once, as entry {first_position} spells it."
                 )
         return distinct
 

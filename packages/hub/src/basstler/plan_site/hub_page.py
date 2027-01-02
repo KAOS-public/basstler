@@ -599,14 +599,42 @@ class SiteSummary(ProgressCard):
     Every repository on the site, in the hub file's order.
     """
 
+    number_of_unreadable_repositories: int = 0
+    """
+    How many listed repositories are missing since GitHub did not say who can read them.
+    """
+
     @classmethod
-    def over_repositories(cls, *, repositories: list[RepositorySummary]) -> SiteSummary:
+    def over_repositories(
+        cls,
+        *,
+        repositories: list[RepositorySummary],
+        number_of_unreadable_repositories: int = 0,
+    ) -> SiteSummary:
         """
         :param repositories: Every repository on the site.
+        :param number_of_unreadable_repositories: How many listed repositories are
+            missing since GitHub did not say who can read them.
         :return: The site's summary, counting every repository's items.
         """
         return cls(
-            repositories=repositories, counted_items=cls.items_over(cards=repositories)
+            repositories=repositories,
+            number_of_unreadable_repositories=number_of_unreadable_repositories,
+            counted_items=cls.items_over(cards=repositories),
+        )
+
+    @property
+    def unreadable_repositories_notice(self) -> str | None:
+        """
+        What to tell a reader about the repositories whose visibility could not be read,
+        naming none since each may be private; ``None`` when there are none.
+        """
+        if not self.number_of_unreadable_repositories:
+            return None
+        return (
+            "Listed repositories left out because GitHub did not say who can read them: "
+            f"{self.number_of_unreadable_repositories}. Each may be private, misspelled "
+            "in the hub file, or not reachable during this build."
         )
 
     @property
@@ -619,7 +647,8 @@ class SiteSummary(ProgressCard):
     @property
     def skipped_pages(self) -> list[SkippedPage]:
         """
-        Every plan and repository the build left out, in the hub file's order.
+        Every plan and repository the build may name and left out, in the hub file's
+        order.
         """
         return [
             page

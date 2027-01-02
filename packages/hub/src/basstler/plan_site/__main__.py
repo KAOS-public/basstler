@@ -703,13 +703,38 @@ class HubSite(SiteSection[SiteSummary]):
 
     def build(self, *, output: Path) -> SiteSummary:
         """
-        Render every repository, then the ranking of what to work on next, what a
-        phone's widget shows of it, the hub linking them, the pages showing what their
-        address holds, the stylesheet and logo every page links, then the site's digest.
+        Render every repository the site may publish, the ranking, the hub and the files
+        beside them, then the site's digest.
 
         :param output: The directory to write the site into.
-        :return: The site's summary, holding every repository's card in the hub file's
-            order.
+        :return: The site's summary, holding each of those repositories' cards in the
+            hub file's order.
+        """
+        selection = self.publication_scope.select(
+            repositories=self.hub.listed_repositories
+        )
+        summary = SiteSummary.over_repositories(
+            repositories=self.build_repositories(
+                repositories=selection.published_repositories, output=output
+            ),
+            number_of_unreadable_repositories=selection.number_of_unreadable_repositories,
+        )
+        if summary.unreadable_repositories_notice is not None:
+            logger.warning(summary.unreadable_repositories_notice)
+        self.write_hub_page(summary=summary, output=output)
+        self.write_shared_files(output=output)
+        SiteDigest(site_directory=output).write()
+        return summary
+
+    def build_repositories(
+        self, *, repositories: tuple[Repository, ...], output: Path
+    ) -> list[RepositorySummary]:
+        """
+        Render the repositories' plans, each resolving its entries against all of them.
+
+        :param repositories: The repositories to publish.
+        :param output: The site's root directory.
+        :return: Each repository's card, in the same order.
         """
         with tempfile.TemporaryDirectory() as scratch:
             listed = ListedRepositoryPlans()
@@ -719,15 +744,22 @@ class HubSite(SiteSection[SiteSummary]):
                     scratch=Path(scratch) / str(position),
                     listed=listed,
                 )
-                for position, repository in enumerate(self.hub.listed_repositories)
+                for position, repository in enumerate(repositories)
             ]
-            repositories = [
+            return [
                 self.build_repository(site=site, output=output)
                 if isinstance(site, RepositorySite)
                 else site
                 for site in prepared
             ]
-        summary = SiteSummary.over_repositories(repositories=repositories)
+
+    def write_hub_page(self, *, summary: SiteSummary, output: Path) -> None:
+        """
+        Write the ranking of what to work on next, then the hub showing it.
+
+        :param summary: The site's summary.
+        :param output: The site's root directory.
+        """
         ranking_panel = RankingPanel(
             recommendations=self.write_recommendations(
                 output=output, left_out=summary.skipped_pages
@@ -743,6 +775,14 @@ class HubSite(SiteSection[SiteSummary]):
                 ranking_panel=ranking_panel,
             ).render(),
         )
+
+    def write_shared_files(self, *, output: Path) -> None:
+        """
+        Write what is the same whatever the repositories hold: the pages showing what
+        their address holds, the stylesheet, the logo and the marker for GitHub Pages.
+
+        :param output: The site's root directory.
+        """
         for file, page in (
             (SiteFile.COPY_PAGE, CopyPage),
             (SiteFile.ARTIFACT_PAGE, ArtifactPage),
@@ -760,8 +800,6 @@ class HubSite(SiteSection[SiteSummary]):
             text=TextFile(path=SiteTemplate.LOGO).read()
         )
         (output / SiteFile.NO_JEKYLL).touch()
-        SiteDigest(site_directory=output).write()
-        return summary
 
     def prepare_repository(
         self, *, repository: Repository, scratch: Path, listed: ListedRepositoryPlans
@@ -773,14 +811,8 @@ class HubSite(SiteSection[SiteSummary]):
         :param scratch: A directory of its own to fetch the notes into.
         :param listed: The plans of every repository prepared, which its plans'
             entries resolve against.
-        :return: The repository's site, or its card when the site may not publish it or
-            its notes cannot be read.
+        :return: The repository's site, or its card when its notes cannot be read.
         """
-        if (
-            exclusion := self.publication_scope.exclusion_of(repository=repository)
-        ) is not None:
-            logger.warning(f"{repository} is not published: {exclusion}")
-            return RepositorySummary.left_out(name=str(repository), reason=exclusion)
         notes = NotesBranch.fetch(
             repository=repository,
             branch=self.hub.notes_branch,
@@ -792,16 +824,7 @@ class HubSite(SiteSection[SiteSummary]):
                 name=str(repository), reason=f"cannot fetch {self.hub.notes_branch}"
             )
         try:
-            site = RepositorySite(
-                address=replace(
-                    self.address, listed_repositories=self.hub.listed_repositories
-                ),
-                pull_request_source=self.pull_request_source,
-                notes=notes,
-                built_at=self.built_at,
-                builder_login=None if self.builder is None else self.builder.login,
-                other_repositories=listed,
-            )
+            site = self.site_over(notes=notes, listed=listed)
         except PlansCheckoutFailedError as failure:
             logger.warning(failure.error_message())
             return RepositorySummary.left_out(
@@ -810,6 +833,26 @@ class HubSite(SiteSection[SiteSummary]):
             )
         listed.add(repository=repository, plans=site.plan_directory)
         return site
+
+    def site_over(
+        self, *, notes: NotesBranch, listed: ListedRepositoryPlans
+    ) -> RepositorySite:
+        """
+        :param notes: A repository's fetched notes.
+        :param listed: The plans its plans' entries resolve against.
+        :return: The repository's part of this site.
+        :raises PlansCheckoutFailedError: If its plans cannot be written out.
+        """
+        return RepositorySite(
+            address=replace(
+                self.address, listed_repositories=self.hub.listed_repositories
+            ),
+            pull_request_source=self.pull_request_source,
+            notes=notes,
+            built_at=self.built_at,
+            builder_login=None if self.builder is None else self.builder.login,
+            other_repositories=listed,
+        )
 
     def build_repository(
         self, *, site: RepositorySite, output: Path
