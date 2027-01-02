@@ -11,6 +11,7 @@ from pathlib import PurePosixPath
 
 import pytest
 
+from basstler.old_and_new import OldAndNew
 from basstler.review_triage.comparison import MechanicalChange
 from basstler.github.pull_request_changes import PullRequestChanges
 from basstler.review_triage.renames import Rename, RenameDecisions
@@ -99,10 +100,13 @@ def test_a_subclass_of_members_moved_down_substitutes_its_class(
     """
     detection = SubclassSubstitutionDetection()
     assert detection.decisions(changes=subclass_substitution).accepted == (
-        Rename(old="Branch", new="NamedBranch", found_by=detection),
         Rename(
-            old="package.branch.Branch",
-            new="package.named_branch.NamedBranch",
+            identifiers=OldAndNew(old="Branch", new="NamedBranch"), found_by=detection
+        ),
+        Rename(
+            identifiers=OldAndNew(
+                old="package.branch.Branch", new="package.named_branch.NamedBranch"
+            ),
             found_by=detection,
         ),
     )

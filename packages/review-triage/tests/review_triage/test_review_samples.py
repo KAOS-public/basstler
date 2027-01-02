@@ -9,6 +9,7 @@ from pathlib import PurePosixPath
 
 from basstler.git.base_and_head import BaseAndHead
 from basstler.git.commit_range import FileVersions
+from basstler.old_and_new import OldAndNew
 from basstler.review_triage.comparison import MechanicalFile
 from basstler.review_triage.outputs import MarkdownReport, ViewedMarking
 from basstler.review_triage.renames import RenameMap
@@ -47,7 +48,7 @@ def sampled_renames(outcome: TriageOutcome) -> list[tuple[str, str, PurePosixPat
     :return: Each sample's rename and file.
     """
     return [
-        (sample.rename.old, sample.rename.new, sample.path)
+        (sample.rename.identifiers.old, sample.rename.identifiers.new, sample.path)
         for sample in outcome.samples
     ]
 
@@ -122,13 +123,13 @@ def test_a_rename_defined_elsewhere_is_sampled_where_it_is_used_most(
     """
     once = MechanicalFile(
         change=FileVersions(
-            path=PurePosixPath("a.py"),
+            paths=OldAndNew.from_unchanged(side=PurePosixPath("a.py")),
             texts=BaseAndHead(base="value = old_name()", head="value = new_name()"),
         )
     )
     twice = MechanicalFile(
         change=FileVersions(
-            path=PurePosixPath("b.py"),
+            paths=OldAndNew.from_unchanged(side=PurePosixPath("b.py")),
             texts=BaseAndHead(
                 base="value = old_name() + old_name()",
                 head="value = new_name() + new_name()",
@@ -188,7 +189,7 @@ def test_the_report_names_each_sample_and_its_rename(
     )
     report = MarkdownReport().render(outcome=outcome)
     lines = [
-        f"- `{sample.path}`: `{sample.rename.old}` → `{sample.rename.new}`"
+        f"- `{sample.path}`: `{sample.rename.identifiers.old}` → `{sample.rename.identifiers.new}`"
         for sample in outcome.samples
     ]
     assert [line in report for line in lines] == [True] * len(outcome.samples)

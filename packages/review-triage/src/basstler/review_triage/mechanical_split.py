@@ -115,12 +115,10 @@ class MechanicalTree:
                 self.take_head_version(files=files, change=change)
                 continue
             text = self.mechanical_text(change=change)
-            if text is None or (
-                text == change.texts.base and change.previous_path is None
-            ):
+            if text is None or (text == change.texts.base and not change.is_moved):
                 continue
-            if change.previous_path is not None:
-                files.left.add(change.previous_path)
+            if change.is_moved:
+                files.left.add(change.paths.old)
             files.texts[change.path] = text
         return files
 
@@ -133,8 +131,8 @@ class MechanicalTree:
         :param files: Where it is taken into.
         :param change: The changed file.
         """
-        if change.previous_path is not None:
-            files.left.add(change.previous_path)
+        if change.is_moved:
+            files.left.add(change.paths.old)
         if self.changes.commits.trees.head.holds(path=change.path):
             files.copied.add(change.path)
         else:
@@ -187,7 +185,7 @@ class MechanicalTree:
         :return: Its base version with the definitions leaving it cut and those
             arriving at it pasted, ``None`` when it has no base version and none arrive.
         """
-        base_path = change.previous_path or change.path
+        base_path = change.paths.old
         text = (
             self.cut(path=base_path)
             if self.moved.leaving(path=base_path)
@@ -222,7 +220,9 @@ class MechanicalTree:
         head = PythonSource.from_text(text=change.texts.head or "")
         arriving = sorted(
             self.moved.arriving_at(path=change.path),
-            key=lambda moved: head.definition_span(name=moved.new_name).lower,
+            key=lambda moved: (
+                head.definition_span(name=moved.unqualified_names.new).lower
+            ),
         )
         definitions = [
             source.lines_of(
@@ -240,7 +240,7 @@ class MechanicalTree:
         :return: Its lines in the module it left, with the blank lines right above it.
         """
         source = moved.source
-        span = source.definition_span(name=moved.old_name)
+        span = source.definition_span(name=moved.unqualified_names.old)
         first = span.lower
         while first > 1 and not source.lines[first - 2].strip():
             first -= 1

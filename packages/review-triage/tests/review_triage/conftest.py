@@ -39,6 +39,7 @@ from basstler.github.pull_request_changes import (
 )
 from basstler.github.repository import Repository
 from basstler.github.review_models import Author, PageInfo
+from basstler.old_and_new import OldAndNew
 from basstler.review_triage.locations import ReviewTriageLocation
 from basstler.review_triage.detection import RenameDetection
 from basstler.review_triage.file_listing import (
@@ -291,7 +292,12 @@ def old_name_renamed() -> RenameMap:
     :return: The renames of the samples: ``old_name`` to ``new_name``.
     """
     return RenameMap(
-        renames=(Rename(old="old_name", new="new_name", found_by=RenameDetection()),)
+        renames=(
+            Rename(
+                identifiers=OldAndNew(old="old_name", new="new_name"),
+                found_by=RenameDetection(),
+            ),
+        )
     )
 
 
@@ -303,7 +309,7 @@ def poses_renamed() -> RenameMap:
     """
     return RenameMap(
         renames=tuple(
-            Rename(old=old, new=new, found_by=RenameDetection())
+            Rename(identifiers=OldAndNew(old=old, new=new), found_by=RenameDetection())
             for old, new in (
                 ("as_matrix", "to_transform"),
                 ("Matrix", "Transform"),

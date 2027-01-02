@@ -455,7 +455,7 @@ class JudgmentContext(HasCheckedExpressions):
             base=PythonSource.from_text(
                 text=change.texts.base or "",
                 package=self.package_of(
-                    modules=self.modules.base, path=change.previous_path or change.path
+                    modules=self.modules.base, path=change.paths.old
                 ),
             ),
             head=PythonSource.from_text(
@@ -470,10 +470,11 @@ class JudgmentContext(HasCheckedExpressions):
         :return: The base version of the module it left, the occurrences proven to
             refer to a renamed member renamed when it moved under a new name.
         """
-        if self.member_renamer is None or definition.old_name == definition.new_name:
+        names = definition.unqualified_names
+        if self.member_renamer is None or names.old == names.new:
             return definition.source
         renamed = self.member_renamer.renamed_file(
-            path=definition.source_path, text=definition.source_text
+            path=definition.file_paths.old, text=definition.source_text
         )
         return PythonSource.from_text(
             text=renamed.text, package=definition.source_package

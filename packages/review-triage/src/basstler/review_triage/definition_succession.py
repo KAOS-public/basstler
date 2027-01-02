@@ -151,9 +151,7 @@ class DefinitionSuccession:
             base=CommitDefinitions.from_modules(
                 modules=(
                     (
-                        commit_modules.base.module_path(
-                            path=change.previous_path or change.path
-                        ),
+                        commit_modules.base.module_path(path=change.paths.old),
                         PythonSource.from_text(text=change.texts.base),
                     )
                     for change in modules
