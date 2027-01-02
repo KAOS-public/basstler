@@ -45,10 +45,9 @@ class ModuleMoveDetection(RenameSource):
         return "file move"
 
     def decisions(self, *, changes: PullRequestChanges) -> RenameDecisions:
-        base = CommitModules(tree=changes.commits.base_tree)
-        head = CommitModules(tree=changes.commits.head_tree)
+        base, head = CommitModules.from_trees(trees=changes.commits.trees)
         initializer_texts = Counter(
-            change.base_text
+            change.texts.base
             for change in changes.files
             if change.previous_path is not None
             and change.previous_path.name == PythonFileName.PACKAGE_INITIALIZER
@@ -61,7 +60,8 @@ class ModuleMoveDetection(RenameSource):
             } != {FileSuffix.PYTHON}:
                 continue
             if change.path.name == PythonFileName.PACKAGE_INITIALIZER and (
-                not change.base_text.strip() or initializer_texts[change.base_text] > 1
+                not change.texts.base.strip()
+                or initializer_texts[change.texts.base] > 1
             ):
                 continue
             old = base.module_path(path=change.previous_path)

@@ -11,6 +11,7 @@ from pathlib import PurePosixPath
 
 import pytest
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.review_triage.comparison import (
     ChangedPart,
     MechanicalChange,
@@ -100,7 +101,7 @@ def replace_moved_in_module(
     return replace(
         changes,
         files=tuple(
-            replace(change, head_text=head_text)
+            replace(change, texts=replace(change.texts, head=head_text))
             if change.path == DefinitionMoveFile.MOVED_IN_MODULE.path
             else change
             for change in changes.files
@@ -120,7 +121,10 @@ def replace_source_module(
     return replace(
         changes,
         files=tuple(
-            replace(change, base_text=base_text, head_text=head_text)
+            replace(
+                change,
+                texts=BaseAndHead(base=base_text, head=head_text),
+            )
             if change.path == DefinitionMoveFile.SOURCE_MODULE.path
             else change
             for change in changes.files
@@ -515,7 +519,7 @@ def test_a_reworded_docstring_of_a_moved_definition_is_named_on_its_line_in_the_
         DefinitionMoveEditedSample.head_tree,
     )
     (verdict,) = PullRequestTriager().triage(changes=changes).files_needing_review
-    lines_above_reworded_text = verdict.change.head_text.splitlines().index(
+    lines_above_reworded_text = verdict.change.texts.head.splitlines().index(
         "    The first piece to move."
     )
     assert verdict.reasons == (

@@ -10,6 +10,7 @@ from enum import StrEnum
 from functools import cached_property
 from pathlib import PurePosixPath
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.git_subcommand import GitSubcommand
 from basstler.regular_expression import (
     CharacterRange,
@@ -171,6 +172,16 @@ class CommitModules(DefinitionSearch):
     """
     The commit's files.
     """
+
+    @classmethod
+    def from_trees(
+        cls, *, trees: BaseAndHead[CommitTree]
+    ) -> BaseAndHead[CommitModules]:
+        """
+        :param trees: The files of two commits.
+        :return: The modules of each.
+        """
+        return trees.apply_to_each(function=lambda tree: cls(tree=tree))
 
     def module_path(self, *, path: PurePosixPath) -> str:
         """

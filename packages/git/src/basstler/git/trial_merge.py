@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.git_configuration import GitConfigurationKey
 from basstler.git_option import GitOption
 from basstler.git.commands import (
@@ -49,14 +50,9 @@ class TrialMerge(HasGitCommandRunner):
     A merge of one commit into another whose outcome is only looked at.
     """
 
-    base: Revision
+    revisions: BaseAndHead[Revision]
     """
-    The commit merged into.
-    """
-
-    head: Revision
-    """
-    The commit merged.
+    The commit merged into and the commit merged.
     """
 
     def result(self) -> TrialMergeResult:
@@ -71,8 +67,8 @@ class TrialMerge(HasGitCommandRunner):
             GitOption.NAME_ONLY,
             GitOption.NO_MESSAGES,
             GitOption.NUL_TERMINATED,
-            str(self.base),
-            str(self.head),
+            str(self.revisions.base),
+            str(self.revisions.head),
         )
         if merge.exit_status == GitMergeTreeExitCode.USAGE:
             return self._result_in_a_worktree()
@@ -90,17 +86,19 @@ class TrialMerge(HasGitCommandRunner):
         :meth:`result` for a git that merges only in a working tree, which is one of its
         own, removed afterwards.
         """
-        base, head = (
-            self.git.commit_at(revision=revision) for revision in (self.base, self.head)
+        commits = self.revisions.apply_to_each(
+            function=lambda revision: self.git.commit_at(revision=revision)
         )
         repository = replace(self.git, settings=self._settings_of_a_worktree_merge())
-        with ScratchWorktree.added_to(git=repository, revision=base) as worktree:
+        with ScratchWorktree.added_to(
+            git=repository, revision=commits.base
+        ) as worktree:
             merge = worktree.attempt(
                 GitSubcommand.MERGE,
                 GitOption.RECURSIVE_STRATEGY,
                 GitOption.NO_COMMIT,
                 GitOption.NO_FAST_FORWARD,
-                str(head),
+                str(commits.head),
             )
             if merge.exit_status != GitMergeTreeExitCode.CONFLICT:
                 merge.raise_if_failed()

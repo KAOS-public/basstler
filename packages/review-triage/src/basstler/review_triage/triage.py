@@ -189,7 +189,7 @@ class FileTriager(ChangeKindDetector):
             change is not then provably mechanical.
         """
         renamer = context.member_renamer
-        if renamer is None or change.base_text is None or change.head_text is None:
+        if renamer is None or change.texts.base is None or change.texts.head is None:
             return None
         if change.path.suffix == FileSuffix.MARKDOWN:
             renamed = renamer.renamed_documentation(change=change)
@@ -197,10 +197,10 @@ class FileTriager(ChangeKindDetector):
             renamed = renamer.renamed_base(change=change)
         else:
             return None
-        if renamed.text == change.base_text:
+        if renamed.text == change.texts.base:
             return None
         kinds = self.judged_changes(
-            change=replace(change, base_text=renamed.text),
+            change=replace(change, texts=replace(change.texts, base=renamed.text)),
             context=replace(
                 context.add_renames(added=renamed.respelled_imports),
                 optional_prose_renames=renamed.prose_renames,
@@ -218,7 +218,7 @@ class FileTriager(ChangeKindDetector):
         :return: What its content change consists of, ``None`` when it needs
             review.
         """
-        if change.head_text is not None and change.base_text == change.head_text:
+        if change.texts.head is not None and change.texts.base == change.texts.head:
             return ChangeKind.no_change
         judgment_class = FileJudgment.most_applicable(change=change)
         if judgment_class is None:
@@ -229,7 +229,7 @@ class FileTriager(ChangeKindDetector):
         if (
             kinds is not None
             or substituted_class is None
-            or not substituted_class.search(change.base_text or "")
+            or not substituted_class.search(change.texts.base or "")
         ):
             return kinds
         substituted = judgment.changes(change=change, context=context.substituted)
@@ -475,26 +475,22 @@ class PullRequestTriager(ChangeKindDetector):
                 decisions=[substitutions.decisions(changes=changes)]
             )
             progress.update()
-        base_modules = CommitModules(tree=changes.commits.base_tree)
-        head_modules = CommitModules(tree=changes.commits.head_tree)
-        base_commit_resolver = MemberResolver(modules=base_modules)
+        commit_modules = CommitModules.from_trees(trees=changes.commits.trees)
+        commit_resolvers = MemberResolver.from_commit_modules(modules=commit_modules)
         return JudgmentContext(
             renames=renames,
-            base_definitions=DefinitionIndex(search=base_modules),
+            definitions=commit_modules.apply_to_each(
+                function=lambda modules: DefinitionIndex(search=modules)
+            ),
             moved_definitions=moved_definitions,
             substitutions=substitution_renames,
             rules=self.rules,
             member_renamer=MemberRenamer(
                 renames=renames.binding_renames,
-                resolver=base_commit_resolver,
+                resolver=commit_resolvers.base,
             ),
-            base_modules=base_modules,
-            head_definitions=DefinitionIndex(search=head_modules),
-            head_modules=head_modules,
-            reexports=ReexportResolution(
-                base_commit_resolver=base_commit_resolver,
-                head_commit_resolver=MemberResolver(modules=head_modules),
-            ),
+            modules=commit_modules,
+            reexports=ReexportResolution(commit_resolvers=commit_resolvers),
             checked_expressions=(
                 None
                 if self.type_checker is None

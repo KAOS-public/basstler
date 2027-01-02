@@ -4,6 +4,7 @@ Fill in what each item of a plan shows on its page, from live pull request data.
 
 from __future__ import annotations
 
+from basstler.github.pull_request_ends import PullRequestText
 from dataclasses import dataclass, field
 
 from basstler.git.branch import Branch
@@ -190,11 +191,13 @@ class ItemClassifier(HasPublishedPlanPages):
                 fork=fork,
             ),
             branch=item.branch,
-            title=record.title or item.title,
-            body=PromotionSummary().upstream_description(
-                fork_pull_request_url=fork.pull_request_url(
-                    number=item.pull_request_number
-                )
+            text=PullRequestText(
+                title=record.title or item.title,
+                body=PromotionSummary().upstream_description(
+                    fork_pull_request_url=fork.pull_request_url(
+                        number=item.pull_request_number
+                    )
+                ),
             ),
         )
         return PromotionButton(

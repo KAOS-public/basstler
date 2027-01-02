@@ -124,7 +124,7 @@ def test_each_pull_request_s_files_are_marked_and_recorded_in_its_own_checkpoint
     )
     assert writer.marked_paths == paths
     assert checkpoints.viewed_commits(viewer=writer.viewer) == dict.fromkeys(
-        paths, pull_request.head.commit
+        paths, pull_request.tips.head.commit
     )
 
 

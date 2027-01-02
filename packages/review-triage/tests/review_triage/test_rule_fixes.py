@@ -11,6 +11,7 @@ from pathlib import PurePosixPath
 
 import pytest
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.code_rules import rules
 from basstler.code_rules.rule import Section
 from basstler.code_rules.rule_module import RuleModule
@@ -89,8 +90,10 @@ def example_change(example: FixExample) -> FileVersions:
     """
     return FileVersions(
         path=PurePosixPath("sample.py"),
-        base_text=TextFile(path=example.before).read(),
-        head_text=TextFile(path=example.after).read(),
+        texts=BaseAndHead(
+            base=TextFile(path=example.before).read(),
+            head=TextFile(path=example.after).read(),
+        ),
     )
 
 

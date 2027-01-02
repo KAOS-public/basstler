@@ -9,6 +9,7 @@ import ast
 
 import pytest
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.review_triage.comparison import (
     FileNeedingReview,
     FileVerdict,
@@ -25,6 +26,7 @@ from basstler.review_triage.keyword_arguments import (
     UnprovenDecorator,
     UnprovenKeywordCall,
 )
+from basstler.review_triage.definitions import DefinitionIndex
 from basstler.review_triage.python_source import NameBindings, PythonSource
 from basstler.review_triage.renames import RenameMap
 from basstler.review_triage.tree_matching import (
@@ -49,7 +51,10 @@ def triaged(sample: FileSample, renames: RenameMap) -> FileVerdict:
     """
     triager = FileTriager(
         context=JudgmentContext(
-            renames=renames, base_definitions=sample.base_definitions()
+            renames=renames,
+            definitions=BaseAndHead(
+                base=sample.base_definitions(), head=DefinitionIndex()
+            ),
         )
     )
     return triager.triage(change=sample.change())
@@ -198,7 +203,7 @@ def test_a_name_the_code_also_reads_elsewhere_is_no_decorator_only_name(
     """
     A name counts as read for a decorator only while the code reads it nowhere else.
     """
-    head = PythonSource.from_text(text=sample.change().head_text)
+    head = PythonSource.from_text(text=sample.change().texts.head)
     assert head.decorator_only_names == names
 
 
@@ -402,7 +407,10 @@ def test_a_failed_attempt_keeps_no_findings():
     matcher = TreeMatcher(
         head_imports=NameBindings(bindings=(), readings=()),
     )
-    assert (matcher.attempt(base=base, head=head), matcher.findings) == (False, [])
+    assert (
+        matcher.attempt(values=BaseAndHead(base=base, head=head)),
+        matcher.findings,
+    ) == (False, [])
 
 
 @pytest.mark.parametrize(

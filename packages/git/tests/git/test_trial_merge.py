@@ -11,6 +11,7 @@ from pathlib import Path
 
 import pytest
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.environment import GitCheckoutVariable
 from basstler.git_configuration import (
     GitConfigurationKey,
@@ -73,8 +74,10 @@ def a_conflicting_feature(checkout: ForkCheckout) -> TrialMerge:
     checkout.run_git(GitSubcommand.CHECKOUT, GitOption.QUIET, StackBranch.BASE)
     return TrialMerge(
         git=checkout.git,
-        base=UnresolvedRevision(expression=StackBranch.BASE),
-        head=UnresolvedRevision(expression=StackBranch.FEATURE),
+        revisions=BaseAndHead(
+            base=UnresolvedRevision(expression=StackBranch.BASE),
+            head=UnresolvedRevision(expression=StackBranch.FEATURE),
+        ),
     )
 
 
@@ -119,8 +122,10 @@ def test_a_merge_without_a_conflict_is_clean(checkout: ForkCheckout, head: Stack
 
     merge = TrialMerge(
         git=checkout.git,
-        base=UnresolvedRevision(expression=StackBranch.BASE),
-        head=UnresolvedRevision(expression=head),
+        revisions=BaseAndHead(
+            base=UnresolvedRevision(expression=StackBranch.BASE),
+            head=UnresolvedRevision(expression=head),
+        ),
     )
 
     assert merge.result() == TrialMergeResult(is_clean=True)
@@ -155,7 +160,8 @@ def test_a_conflict_in_no_one_file_is_not_clean(checkout: ForkCheckout):
     )
 
     result = TrialMerge(
-        git=git, base=UnresolvedRevision(expression=split), head=added
+        git=git,
+        revisions=BaseAndHead(base=UnresolvedRevision(expression=split), head=added),
     ).result()
 
     assert result == TrialMergeResult(is_clean=False)
@@ -191,8 +197,10 @@ def test_a_merge_of_a_missing_head_is_no_conflict(checkout: ForkCheckout):
     with pytest.raises(GitCommandFailed):
         TrialMerge(
             git=checkout.git,
-            base=UnresolvedRevision(expression=StackBranch.BASE),
-            head=UnresolvedRevision(expression=missing),
+            revisions=BaseAndHead(
+                base=UnresolvedRevision(expression=StackBranch.BASE),
+                head=UnresolvedRevision(expression=missing),
+            ),
         ).result()
 
 
@@ -249,8 +257,9 @@ def test_a_merge_git_refuses_leaves_the_checkout_as_it_was(checkout: ForkCheckou
     with pytest.raises(GitCommandFailed):
         TrialMerge(
             git=git,
-            base=UnresolvedRevision(expression=StackBranch.BASE),
-            head=unrelated,
+            revisions=BaseAndHead(
+                base=UnresolvedRevision(expression=StackBranch.BASE), head=unrelated
+            ),
         ).result()
 
     assert what_is_left(git) == before
@@ -267,8 +276,10 @@ def test_a_merge_of_a_missing_base_leaves_the_checkout_as_it_was(
     with pytest.raises(GitCommandFailed):
         TrialMerge(
             git=checkout.git,
-            base=UnresolvedRevision(expression="missing"),
-            head=UnresolvedRevision(expression=StackBranch.BASE),
+            revisions=BaseAndHead(
+                base=UnresolvedRevision(expression="missing"),
+                head=UnresolvedRevision(expression=StackBranch.BASE),
+            ),
         ).result()
 
     assert what_is_left(checkout.git) == before

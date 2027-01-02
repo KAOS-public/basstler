@@ -24,6 +24,7 @@ from unittest.mock import Mock
 import pytest
 import yaml
 
+from basstler.git.base_and_head import BaseAndHead
 import basstler.plan_site.publication
 
 from basstler.git.commit import GitCommit
@@ -464,11 +465,13 @@ class Publishing:
         :return: The merge workflow's removal as proposed into *base*.
         """
         return MergeWorkflowRemovalPullRequest(
-            base=Branch(repository=self.notes_repository, name=base),
-            head=Branch(
-                repository=self.notes_repository,
-                name=PlanSitePublication.merge_workflow_branch,
-            ),
+            branches=BaseAndHead(
+                base=Branch(repository=self.notes_repository, name=base),
+                head=Branch(
+                    repository=self.notes_repository,
+                    name=PlanSitePublication.merge_workflow_branch,
+                ),
+            )
         )
 
     @property
@@ -1761,11 +1764,11 @@ def test_an_unopened_pull_request_leaves_opening_it_to_the_user_with_the_reason(
 
     assert pending.failure == str(failed_opening.failure)
     assert pending.line == (
-        f"gh pr create --repo {notes.full_name} --base {removal.base.name} "
-        f"--head {removal.head.name} --fill, then merge it"
+        f"gh pr create --repo {notes.full_name} --base {removal.branches.base.name} "
+        f"--head {removal.branches.head.name} --fill, then merge it"
     )
     assert pending.browser_steps[0] == (
-        f"Open {notes.url}/compare/{removal.base.name}...{removal.head.name}?expand=1."
+        f"Open {notes.url}/compare/{removal.branches.base.name}...{removal.branches.head.name}?expand=1."
     )
 
 
