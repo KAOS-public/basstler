@@ -73,9 +73,7 @@ class RecordedCall(HasCommand):
             output=answer.stdout,
             error_output=answer.stderr,
         )
-        unfinished = TextFile(path=self.record_path.with_suffix(".unfinished"))
-        unfinished.write(text=json.dumps(record.to_json()))
-        unfinished.path.replace(self.record_path)
+        TextFile(path=self.record_path).write_whole(text=json.dumps(record.to_json()))
 
     def run_outliving_this_process(self) -> CallRecord:
         """

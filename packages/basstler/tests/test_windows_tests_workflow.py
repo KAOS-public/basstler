@@ -6,6 +6,8 @@ distribution its changes can affect.
 
 from __future__ import annotations
 
+from enum import StrEnum
+
 from basstler import affected_tests
 from basstler.github.workflows import (
     ActivityType,
@@ -83,6 +85,17 @@ CACHE = "actions/cache"
 """
 The action keeping files between runs.
 """
+
+
+class TimeSavingStep(StrEnum):
+    """
+    The steps that only save time, by identifier.
+    """
+
+    STOP_SCANNING = "stop-scanning"
+    """
+    Turns the virus scanner off.
+    """
 
 
 def job_of(workflow: Workflow, identifier: str) -> Job:
@@ -309,6 +322,16 @@ def test_the_suite_runs_in_several_shards_at_once():
     One Windows runner takes over half an hour for the suite, so it is split.
     """
     assert (job_of(WINDOWS_TESTS, SUITE_JOB).instances or 0) > 1
+
+
+def test_only_a_failure_to_stop_the_scanner_is_ignored():
+    """
+    Turning it off only saves time, so its failure lets the tests run; any other
+    step's failure still fails the shard.
+    """
+    assert [
+        step.identifier for step in WINDOWS_SUITE_JOB.steps if step.continues_on_error
+    ] == [TimeSavingStep.STOP_SCANNING]
 
 
 # %% cached browser
