@@ -136,6 +136,11 @@ class OverlongModule(CodeRuleViolation):
     A module that is too long, which only a change making it longer answers for.
     """
 
+    most_lines: int
+    """
+    The most lines it may have.
+    """
+
     @override
     def is_touched_by(self, *, change: CodeChange) -> bool:
         """
@@ -150,6 +155,32 @@ class OverlongModule(CodeRuleViolation):
         also by code it moves there.
         """
         return self.is_touched_by(change=change)
+
+    @override
+    def is_tolerated_in(self, *, change: CodeChange) -> bool:
+        """
+        :meth:`CodeRuleViolation.is_tolerated_in`, for a module that was already too
+        long.
+        """
+        return self.count_earlier_lines(change=change) > self.most_lines
+
+    @override
+    def render_tolerated(self, *, change: CodeChange) -> str:
+        """
+        :meth:`CodeRuleViolation.render_tolerated`, naming the length before and after.
+        """
+        return (
+            f"Not failing the check: {self.path} was already longer than "
+            f"{self.most_lines} lines and grows from "
+            f"{self.count_earlier_lines(change=change)} to {self.last_line} lines"
+        )
+
+    def count_earlier_lines(self, *, change: CodeChange) -> int:
+        """
+        :param change: A change to the module.
+        :return: How many lines the module had before it, none for a new one.
+        """
+        return self.last_line - change.find_line_growth(path=self.path)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -168,9 +199,10 @@ class ModuleLengthChecker(CodeLengthChecker):
     def statement(self) -> str:
         return (
             f"The length of {self.modules} is at most {self.most_lines} lines, "
-            "comments, blank lines and docstrings included, and a longer one never "
-            "grows: before adding to it, move a part with a subject of its own into "
-            "another module"
+            "comments, blank lines and docstrings included: before a change takes one "
+            "past that, move a part with a subject of its own into another module. "
+            "Growth of a module that was already longer is printed and does not fail "
+            "the check, until the longest modules are split"
         )
 
     @override
@@ -187,6 +219,7 @@ class ModuleLengthChecker(CodeLengthChecker):
             return
         yield OverlongModule(
             path=path,
+            most_lines=self.most_lines,
             first_line=1,
             last_line=line_count,
             description=f"module has {line_count} lines, more than {self.most_lines}; "

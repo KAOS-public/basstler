@@ -6,6 +6,7 @@ module may be.
 from __future__ import annotations
 
 import os
+from enum import Enum, auto
 from pathlib import Path
 
 import pytest
@@ -13,8 +14,9 @@ import pytest
 from basstler.code_rules.changed_lines import StagedLines
 from basstler.code_rules.checker import CheckerSuite, CodeRuleChecker
 from basstler.code_rules.code_length import FunctionLengthChecker, ModuleLengthChecker
-from basstler.code_rules.command_line import CheckNotice, CodeRulesExitCode, check
+from basstler.code_rules.command_line import CodeRulesExitCode, check
 from basstler.code_rules.rule import AgentRule
+from basstler.code_rules.rules.code_quality import DocumentationRules
 from basstler.code_rules.rules.size_limits import SizeLimitsRules
 from basstler.git.commands import GitCommandRunner
 from basstler.git_option import GitOption
@@ -101,37 +103,113 @@ def test_the_length_to_aim_for_is_named_only_below_the_limit(
 # %% modules
 
 
+class GrowthOutcome(Enum):
+    """
+    What the check makes of a module's new length.
+    """
+
+    UNMENTIONED = auto()
+    """
+    Nothing is printed.
+    """
+
+    PRINTED = auto()
+    """
+    The growth is printed and does not fail the check.
+    """
+
+    FAILING = auto()
+    """
+    The module is a finding.
+    """
+
+
+def documented_module(*, name: str, line_count: int) -> str:
+    """
+    :param name: What every statement names.
+    :param line_count: How many lines the module has.
+    :return: A module that breaks no rule but for its length.
+    """
+    docstring = '"""\nSizes.\n"""\n'
+    return docstring + f"del {name}\n" * (line_count - len(docstring.splitlines()))
+
+
 @pytest.mark.parametrize(
-    ("lines_over_the_limit_before", "lines_over_the_limit_after", "is_reported"),
+    ("lines_over_the_limit_before", "lines_over_the_limit_after", "growth"),
     [
-        (-1, 0, False),
-        (0, 0, False),
-        (0, 1, True),
-        (2, 3, True),
-        (2, 2, False),
-        (2, 1, False),
+        (-1, 0, GrowthOutcome.UNMENTIONED),
+        (0, 0, GrowthOutcome.UNMENTIONED),
+        (-1, 1, GrowthOutcome.FAILING),
+        (0, 1, GrowthOutcome.FAILING),
+        (1, 2, GrowthOutcome.PRINTED),
+        (100, 101, GrowthOutcome.PRINTED),
+        (100, 100, GrowthOutcome.UNMENTIONED),
+        (100, 90, GrowthOutcome.UNMENTIONED),
     ],
 )
-def test_a_module_over_the_limit_is_reported_when_it_grows(
+def test_only_a_change_that_takes_a_module_past_the_limit_fails_the_check(
     lines_over_the_limit_before: int,
     lines_over_the_limit_after: int,
-    is_reported: bool,
+    growth: GrowthOutcome,
     tmp_path,
+    monkeypatch,
+    capsys,
 ):
     """
-    Every line is rewritten, so that only the number of lines tells the cases apart.
+    Every statement is rewritten, so that only the number of lines tells the cases
+    apart; growth of a module that was too long before is printed.
     """
-    checker = ModuleLengthChecker()
+    most_lines = ModuleLengthChecker.most_lines
+    before = most_lines + lines_over_the_limit_before
+    after = most_lines + lines_over_the_limit_after
     path = commit_lines(
-        text="first = 1\n" * (checker.most_lines + lines_over_the_limit_before),
-        directory=tmp_path,
+        text=documented_module(name="first", line_count=before), directory=tmp_path
     )
+    monkeypatch.chdir(path.parent)
 
-    TextFile(path=path).write(
-        text="second = 2\n" * (checker.most_lines + lines_over_the_limit_after)
+    TextFile(path=path).write(text=documented_module(name="second", line_count=after))
+    stage_everything(repository=path.parent)
+
+    exit_code = check()
+    printed = capsys.readouterr()
+    assert printed.out == ""
+    match growth:
+        case GrowthOutcome.UNMENTIONED:
+            assert exit_code == CodeRulesExitCode.SUCCESS
+            assert printed.err == ""
+        case GrowthOutcome.PRINTED:
+            [line] = printed.err.splitlines()
+            assert exit_code == CodeRulesExitCode.SUCCESS
+            assert line.startswith("Not failing the check: ")
+            assert f"{path.name} " in line
+            assert f"from {before} to {after} lines" in line
+        case GrowthOutcome.FAILING:
+            [violation] = ModuleLengthChecker().violations(path=path)
+            assert exit_code == CodeRulesExitCode.CHANGES_NEEDED
+            assert violation.render() in printed.err.splitlines()
+
+
+def test_printed_growth_hides_no_finding(tmp_path, monkeypatch, capsys):
+    """
+    A function without a docstring added to a module that was too long fails the check.
+    """
+    line_count = ModuleLengthChecker.most_lines + 1
+    source = documented_module(name="first", line_count=line_count)
+    path = commit_lines(text=source, directory=tmp_path)
+    monkeypatch.chdir(path.parent)
+
+    TextFile(path=path).write(text=f"{source}def undocumented(): ...\n")
+    stage_everything(repository=path.parent)
+
+    assert check() == CodeRulesExitCode.CHANGES_NEEDED
+    printed = capsys.readouterr().err.splitlines()
+    [finding] = DocumentationRules.DOCUMENT_EVERY_CONSTRUCT.checker.violations(
+        path=path
     )
-
-    assert is_staged_file_reported(path=path, checker=checker) is is_reported
+    assert finding.render() in printed
+    assert any(
+        f"from {line_count} to {line_count + 1} lines" in line for line in printed
+    )
 
 
 @pytest.mark.parametrize(
@@ -144,9 +222,7 @@ def test_a_moved_module_is_compared_with_itself_before_the_move(
     Its lines are not new ones of the file it is moved to.
     """
     checker = ModuleLengthChecker()
-    path = commit_lines(
-        text="first = 1\n" * (checker.most_lines + 1), directory=tmp_path
-    )
+    path = commit_lines(text="first = 1\n" * checker.most_lines, directory=tmp_path)
 
     moved = path.rename(path.with_name("moved.py"))
     source = TextFile(path=moved)
@@ -170,28 +246,29 @@ def test_a_new_module_over_the_limit_is_reported(tmp_path):
 
 
 @pytest.mark.parametrize(
-    ("first_line", "last_line", "is_reported"),
+    ("first_lines", "last_lines", "growth"),
     [
-        ("first = 2\n", "last = 1\n", False),
-        ("", "last = 1\n" * 2, False),
-        ("", "last = 1\n" * 3, True),
-        ("first = 1\n" * 2, "", False),
+        ("first = 2\n", "last = 1\n", 0),
+        ("", "last = 1\n" * 2, 0),
+        ("", "last = 1\n" * 3, 1),
+        ("first = 1\n" * 2, "last = 1\n" * 2, 2),
+        ("", "", -2),
     ],
 )
 def test_growth_is_counted_over_every_block_a_change_replaces(
-    first_line: str, last_line: str, is_reported: bool, tmp_path
+    first_lines: str, last_lines: str, growth: int, tmp_path
 ):
     """
     One line replaced by another is no growth, and lines added in one place make up for
     those removed in another.
     """
-    checker = ModuleLengthChecker()
-    between = "between = 1\n" * checker.most_lines
+    between = "between = 1\n" * 3
     path = commit_lines(text=f"first = 1\n{between}last = 1\n", directory=tmp_path)
 
-    TextFile(path=path).write(text=f"{first_line}{between}{last_line}")
+    TextFile(path=path).write(text=f"{first_lines}{between}{last_lines}")
+    git = stage_everything(repository=path.parent)
 
-    assert is_staged_file_reported(path=path, checker=checker) is is_reported
+    assert StagedLines(git=git).find_line_growth(path=path) == growth
 
 
 def test_a_long_class_moved_into_a_module_makes_it_longer(tmp_path):
@@ -207,28 +284,6 @@ def test_a_long_class_moved_into_a_module_makes_it_longer(tmp_path):
     TextFile(path=target).write(text=long_class)
 
     assert is_staged_file_reported(path=target, checker=checker)
-
-
-@pytest.mark.parametrize("new_line_count", [2, 1])
-def test_an_edit_that_lengthens_no_module_is_not_counted_as_moved_code(
-    new_line_count: int, tmp_path, monkeypatch, capsys
-):
-    """
-    Nothing is said of a long module whose two lines are replaced by as many or fewer.
-    """
-    checker = ModuleLengthChecker()
-    source = '"""\nSizes.\n"""\n' + "del first\n" * checker.most_lines
-    path = commit_lines(text=source, directory=tmp_path)
-    monkeypatch.chdir(path.parent)
-
-    TextFile(path=path).write(
-        text=source.replace("del first\n" * 2, "del second\n" * new_line_count, 1)
-    )
-    stage_everything(repository=path.parent)
-
-    assert any(checker.violations(path=path))
-    assert check() == CodeRulesExitCode.SUCCESS
-    assert CheckNotice.MOVED_VIOLATIONS_LEFT_OUT % 1 not in capsys.readouterr().out
 
 
 @pytest.mark.parametrize(
