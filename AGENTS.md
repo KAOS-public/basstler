@@ -172,8 +172,8 @@
 
 ### Size limits
 <!-- from SizeLimitsRules in basstler/code_rules/rules/size_limits.py -->
-- A function takes at most 3 inputs, `self` and `cls` aside: more values, the options of a command included, are passed as a dataclass of those that belong together. Exempt are the functions of test modules, whose inputs pytest passes, and a method marked with `override` from `typing`, whose inputs its base class chose (checked by `basstler code-rules check`)
-- A function has at most 5 paths: one, and one more for each `if`, `elif`, loop, `except` and `case` in it (checked by `basstler code-rules check`)
+- A function takes at most 3 inputs, `self`, `cls`, `*args`, `**kwargs` and names starting with `_` aside: more values, the options of a command included, are passed as a dataclass of those that belong together. Exempt are a method marked with `override` from `typing`, whose inputs its base class chose, and the functions of test modules, `conftest.py` included, whose inputs pytest passes; a fixture in any other module is not exempt (checked by `basstler code-rules check`)
+- A function has at most 5 paths: one, and one more for each `if`, `elif`, `for`, `while`, `except` and `case` statement and each `else` of a `try` in it, but none for a last `case` matching everything. A function defined in it, or a method of a class defined in it, adds one, and one more for each such statement of its own (checked by `basstler code-rules check`)
 
 ## Type hints
 <!-- from TypeHintsRules in basstler/code_rules/rules/code_quality.py -->
