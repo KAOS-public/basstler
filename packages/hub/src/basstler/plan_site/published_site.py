@@ -98,6 +98,9 @@ class RedirectionFollower(ErrorResponsePassThrough, urllib.request.HTTPRedirectH
         :param target: Where a redirection points, whole or relative to its own address.
         :return: Whether following it reads a web address.
         """
+        # a request takes no host name outside ASCII, as it is or percent-encoded
+        if not RedirectionFollower.host_name_of(target=target).isascii():
+            return False
         # percent-encoded as urllib encodes it before following it
         target = urllib.parse.quote(
             target, encoding="iso-8859-1", safe=string.punctuation
@@ -110,6 +113,21 @@ class RedirectionFollower(ErrorResponsePassThrough, urllib.request.HTTPRedirectH
         if colon and "/" not in scheme:
             return SiteFileClient.can_read(address=target)
         return True
+
+    @staticmethod
+    def host_name_of(*, target: str) -> str:
+        """
+        :param target: Where a redirection points.
+        :return: The host the address names, with what is written beside it; empty for
+            an address relative to the redirected one.
+        """
+        scheme, colon, rest = target.partition(":")
+        if target.startswith("//"):
+            rest = target
+        elif not colon or "/" in scheme:
+            return ""
+        authority = rest.removeprefix("//").partition("/")[0]
+        return authority.partition("?")[0].partition("#")[0]
 
     def redirect_request(
         self,

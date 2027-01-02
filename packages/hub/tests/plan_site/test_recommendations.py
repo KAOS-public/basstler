@@ -780,45 +780,32 @@ def test_a_redirect_whose_path_needs_encoding_is_followed(
     assert ranking.days_by_basis
 
 
-@pytest.mark.parametrize(
-    ("site_url", "moved_to"),
-    [
-        ("http://pl\u00e4ns.example/", None),
-        ("http://plans.example/", "http://pl\u00e4ns.example/recommendations.json"),
-    ],
-    ids=["site address", "redirect"],
-)
 def test_a_host_name_outside_ascii_is_read(
-    site_url: str,
-    moved_to: str | None,
     built_site: Path,
     recommendations: Recommendations,
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ):
     """
-    Through a proxy, which is asked for the name in its ASCII form or percent-encoded.
+    Through a proxy, which is asked for the name in its ASCII form.
     """
 
     class Proxy(SimpleHTTPRequestHandler):
         """
-        Answers every host with the built site, redirecting the first one if asked to.
+        Answers every host with the built site.
         """
 
         def do_GET(self) -> None:
             """
-            Redirect or serve the read.
+            Serve the read.
             """
             assert self.path.isascii()
-            if moved_to and self.path.startswith(site_url):
-                self.send_response(HTTPStatus.FOUND)
-                self.send_header("Location", moved_to.encode().decode("latin-1"))
-                self.end_headers()
-                return
             self.path = f"/{SiteFile.RECOMMENDATIONS.as_posix()}"
             super().do_GET()
 
-    remotes = publish_registry(tmp_path / "registry", {}, site_url=site_url)
+    remotes = publish_registry(
+        tmp_path / "registry", {}, site_url="http://pl\u00e4ns.example/"
+    )
     for proxy_url in answering(partial(Proxy, directory=built_site)):
         monkeypatch.setenv("http_proxy", proxy_url)
         monkeypatch.setenv("no_proxy", "127.0.0.1")
@@ -828,6 +815,46 @@ def test_a_host_name_outside_ascii_is_read(
         )
 
     assert ranking == recommendations
+
+
+@pytest.mark.parametrize(
+    "moved_to",
+    [
+        "http://pl\u00e4ns.example/recommendations.json",
+        "//pl\u00e4ns.example/recommendations.json",
+        "http://plans\u00b9.example/recommendations.json",
+        "http://pl\u00e4ns.example?part=1",
+    ],
+)
+def test_a_redirect_to_a_host_name_outside_ascii_is_not_followed(
+    moved_to: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    A request takes such a name neither as it is nor percent-encoded.
+    """
+
+    class MovedHost(BaseHTTPRequestHandler):
+        """
+        Redirects every read to the other host.
+        """
+
+        def do_GET(self) -> None:
+            """
+            Redirect the read.
+            """
+            self.send_response(HTTPStatus.FOUND)
+            self.send_header("Location", moved_to.encode().decode("latin-1"))
+            self.end_headers()
+
+    monkeypatch.delenv("http_proxy", raising=False)
+    monkeypatch.delenv("HTTP_PROXY", raising=False)
+    for site_url in answering(MovedHost):
+        remotes = publish_registry(tmp_path / "registry", {}, site_url=site_url)
+
+        with pytest.raises(RankingUnreadable) as refused:
+            PublishedRanking(registry=NOTES_REPOSITORY).read(remote_root=str(remotes))
+
+    assert refused.value.failure.status == HTTPStatus.FOUND
 
 
 def test_an_answer_that_ends_early_is_a_failed_read(built_site: Path, tmp_path: Path):
