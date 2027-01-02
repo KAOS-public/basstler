@@ -104,7 +104,9 @@ finding says how to fix it:
 The build writes the result to `recommendations.json` at the site's root. Its `origin` says
 whom the work was ranked for (the GitHub account's number), by which release of basstler,
 from which repositories and plans, whether each repository is public or private, and what
-could not be read: a repository, a plan, or a whole listing of issues or review threads. A
+could not be read: a repository, a plan, a whole listing of issues or review threads, or
+the threads of a pull request after its first 100 when those are all resolved. Of
+a repository that is not public, or may not be, that pull request's number is left out. A
 pull request whose changed lines cannot be read is still ranked, without a size, and one
 whose checks cannot be read stops the build. The account is the one the build reads GitHub
 with, so an organisation's published site built with a person's token names that person by
@@ -114,10 +116,11 @@ number. Each of its `tasks` names its `work`, as `owner/repo:plan/item` or
 Its `refill` holds what a reader needs to fill the diverse day again without some of the
 work: the `rules`, which are the policy's `slots` and `weekly_targets`; each task that is
 stacked on another (`stacked_work`); and the names of all the work that is not finished
-(`unfinished_work`), deferred and waiting work included. So everyone who can read the
-site can read the slots of your policy, also when the repository of your notes is private.
-They can read the weekly shares only when that repository is public: else `weekly_targets`
-is `null`. The site on your own computer always holds both.
+(`unfinished_work`), deferred and waiting work included. On a published site nothing in
+`refill` comes from a repository that is not public. So `rules` is `null` when the
+repository holding your policy is private, or when GitHub did not say who can read it. The
+default policy, which basstler ships, is always shown. The site on your own computer always
+holds the rules.
 
 The hub shows the ranking:
 
