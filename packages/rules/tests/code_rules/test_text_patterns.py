@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import pytest
 
-from basstler.code_rules.checker import DiffHeaderGroup, StagedLines
+from basstler.code_rules.changed_lines import DiffHeaderGroup, StagedLines
 from basstler.code_rules.package_boundaries import EXTRA_MARKER, InstalledLibraries
 from basstler.code_rules.prose_length import SourceProse, ToolDirective
 from basstler.code_rules.rule import Section
