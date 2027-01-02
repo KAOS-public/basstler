@@ -599,42 +599,34 @@ class SiteSummary(ProgressCard):
     Every repository on the site, in the hub file's order.
     """
 
-    number_of_unreadable_repositories: int = 0
+    number_of_unnamed_repositories: int = 0
     """
-    How many listed repositories are missing since GitHub did not say who can read them.
+    How many repositories were not read and may not be named, since they are not known
+    to be public.
     """
 
     @classmethod
-    def over_repositories(
-        cls,
-        *,
-        repositories: list[RepositorySummary],
-        number_of_unreadable_repositories: int = 0,
-    ) -> SiteSummary:
+    def over_repositories(cls, *, repositories: list[RepositorySummary]) -> SiteSummary:
         """
         :param repositories: Every repository on the site.
-        :param number_of_unreadable_repositories: How many listed repositories are
-            missing since GitHub did not say who can read them.
         :return: The site's summary, counting every repository's items.
         """
         return cls(
-            repositories=repositories,
-            number_of_unreadable_repositories=number_of_unreadable_repositories,
-            counted_items=cls.items_over(cards=repositories),
+            repositories=repositories, counted_items=cls.items_over(cards=repositories)
         )
 
     @property
-    def unreadable_repositories_notice(self) -> str | None:
+    def unnamed_repositories_notice(self) -> str | None:
         """
-        What to tell a reader about the repositories whose visibility could not be read,
-        naming none since each may be private; ``None`` when there are none.
+        What to tell a reader about the repositories that may not be named, ``None``
+        when there are none.
         """
-        if not self.number_of_unreadable_repositories:
+        if not self.number_of_unnamed_repositories:
             return None
         return (
-            "Listed repositories left out because GitHub did not say who can read them: "
-            f"{self.number_of_unreadable_repositories}. Each may be private, misspelled "
-            "in the hub file, or not reachable during this build."
+            "Repositories not read, and not named here since they may be private: "
+            f"{self.number_of_unnamed_repositories}. Each is private, misspelled, or "
+            "was not reachable during this build."
         )
 
     @property

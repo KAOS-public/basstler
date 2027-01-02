@@ -82,27 +82,22 @@ def test_register_finds_a_repository_listed_in_another_letter_case():
     assert hub.repositories == [str(REGISTRY)]
 
 
-def test_a_repository_listed_in_two_spellings_is_read_once_and_neither_is_named(
+def test_a_repository_listed_in_two_spellings_is_read_once_and_both_are_named(
     capsys: pytest.CaptureFixture,
 ):
     """
-    Two spellings of one repository are one entry, as spelled first.
-
-    The warning says where they stand in the list, since a public build log shows it.
+    Two spellings of one repository are one entry, as spelled first, and the reader is
+    told both.
     """
     other_spelling = str(REGISTRY).upper()
     text = PlanHub(
-        registry=str(REGISTRY),
-        repositories=["owner/other", str(REGISTRY), other_spelling],
+        registry=str(REGISTRY), repositories=[str(REGISTRY), other_spelling]
     ).to_text()
 
-    hub = PlanHub.from_yaml(text=text)
-
+    assert PlanHub.from_yaml(text=text).repositories == [str(REGISTRY)]
     [warning] = capsys.readouterr().err.splitlines()
-    assert hub.repositories == ["owner/other", str(REGISTRY)]
-    assert "entries 2 and 3" in warning
-    assert str(REGISTRY) not in warning
-    assert other_spelling not in warning
+    assert str(REGISTRY) in warning
+    assert other_spelling in warning
 
 
 def test_the_hub_file_round_trips(tmp_path: Path):

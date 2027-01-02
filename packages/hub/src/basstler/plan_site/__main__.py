@@ -45,6 +45,7 @@ from basstler.github.pull_request_source import (
     GitHubPullRequestSource,
     PullRequestSource,
 )
+from basstler.github.pull_request_state import LivePullRequests
 from basstler.github.repository import GitHubAddress, Repository
 from basstler.locations import PathEnumeration, ProjectLocation
 from basstler.plan.dependencies import (
@@ -94,11 +95,16 @@ from basstler.plan_site.recommendations import (
     TaskEntryPoint,
 )
 from basstler.plan_site.site_assets import SiteAssets
+from basstler.plan_site.unnamed_repositories import (
+    HasUnnamedRepositories,
+    UnnamedRepositoriesFilter,
+)
 from basstler.recommender.locations import RecommenderProjectLocation
 from basstler.recommender.priority_policy import (
     DefaultPriorityPolicy,
     PriorityPolicy,
 )
+from basstler.recommender.ranking_origin import RankingOrigin
 from basstler.recommender.task_source import RepositoryWork
 from basstler.recommender.work_ranker import WorkRanker
 from basstler.recommender.work_task import IssueTask, PlanItemTask, WorkTask
@@ -390,7 +396,7 @@ class SiteSection[SectionCard: ProgressCard](ABC):
 
 
 @dataclass(kw_only=True)
-class RepositorySite(SiteSection[RepositorySummary]):
+class RepositorySite(SiteSection[RepositorySummary], HasUnnamedRepositories):
     """
     One repository's plans: their pages plus the index linking them.
     """
@@ -550,12 +556,46 @@ class RepositorySite(SiteSection[RepositorySummary]):
         live_pull_requests = self.pull_request_source.live_pull_requests_of(
             references=dependencies.pull_request_references
         )
+        self.report_unread_repositories(
+            directory_name=source.directory_name, live_pull_requests=live_pull_requests
+        )
+        renderer = self.plan_page_of(
+            source=source, plan=plan, live_pull_requests=live_pull_requests
+        )
+        return PublishedPlan(
+            page=renderer.render(),
+            summary=self.plan_summary_of(
+                plan=plan, directory_name=source.directory_name
+            ),
+            dependencies=renderer.dependencies,
+            directory_name=source.directory_name,
+        )
+
+    def report_unread_repositories(
+        self, *, directory_name: str, live_pull_requests: LivePullRequests
+    ) -> None:
+        """
+        Log a warning for each repository that could not be read.
+
+        :param directory_name: The directory name of the plan naming them.
+        :param live_pull_requests: What was read of the repositories the plan names.
+        """
         for repository, failure in live_pull_requests.read_failures.items():
             logger.warning(
-                f"{self.notes.repository}/{source.directory_name}: "
+                f"{self.notes.repository}/{directory_name}: "
                 f"{ItemClassifier.access_warning_of(repository=repository, refusal=failure)}"
             )
-        renderer = PlanPage(
+
+    def plan_page_of(
+        self, *, source: PlanSource, plan: Plan, live_pull_requests: LivePullRequests
+    ) -> PlanPage:
+        """
+        :param source: The plan as its directory holds it.
+        :param plan: The same plan, parsed.
+        :param live_pull_requests: What was read of the repositories it names.
+        :return: The plan's page, not yet rendered.
+        """
+        return PlanPage(
             site_assets=self.site_assets,
             api_root=self.address.api_root,
             plan=plan,
@@ -563,15 +603,7 @@ class RepositorySite(SiteSection[RepositorySummary]):
             repository_rules=self.repository_rules,
             model_scale=self.model_scale,
             live_pull_requests=live_pull_requests,
-            header=PlanPageHeader(
-                tracking_url=self.tracking_url_of(plan=plan),
-                hub_url=self.address.hub_url,
-                index_url=self.address.repository_url(repository=self.notes.repository),
-                history=self.notes.history_of(
-                    plan_directory_name=source.directory_name
-                ),
-                built_at=self.built_at,
-            ),
+            header=self.header_of(plan=plan, directory_name=source.directory_name),
             plan_directory=self.plan_directory,
             published_plan_pages=PublishedPlanPages(
                 site_address=self.address, notes_repository=self.notes.repository
@@ -581,21 +613,56 @@ class RepositorySite(SiteSection[RepositorySummary]):
                 plan_identifier=source.directory_name,
                 file=SiteFile.ITEM_RECORDS,
             ),
+            unnamed_repositories=self.unnamed_repositories,
         )
-        page = renderer.render()
-        summary = PlanSummary(
+
+    def header_of(self, *, plan: Plan, directory_name: str) -> PlanPageHeader:
+        """
+        :param plan: A plan of the repository.
+        :param directory_name: The plan's directory name.
+        :return: The links and dates the top of its page shows.
+        """
+        return PlanPageHeader(
+            tracking_url=self.tracking_url_of(plan=plan),
+            hub_url=self.address.hub_url,
+            index_url=self.address.repository_url(repository=self.notes.repository),
+            history=self.notes.history_of(plan_directory_name=directory_name),
+            built_at=self.built_at,
+        )
+
+    def plan_summary_of(self, *, plan: Plan, directory_name: str) -> PlanSummary:
+        """
+        :param plan: A plan whose page was rendered, so its items hold their live state.
+        :param directory_name: The plan's directory name.
+        :return: The plan's card on the repository's index.
+        """
+        return PlanSummary(
             id=plan.id,
             title=plan.title,
             description=plan.description,
-            page_url=self.plan_url(directory_name=source.directory_name),
+            page_url=self.plan_url(directory_name=directory_name),
             counted_items=CountedItem.from_plan(plan=plan),
             set_aside=plan.set_aside,
         )
-        return PublishedPlan(
-            page=page,
-            summary=summary,
-            dependencies=renderer.dependencies,
-            directory_name=source.directory_name,
+
+    @property
+    def repositories_named_by_plans(self) -> frozenset[Repository]:
+        """
+        Each repository that a readable plan, or an item of one, is on.
+        """
+        manifests = self.plans_directory.glob(f"*/{PlanDocument.MANIFEST}")
+        plans = (
+            self.plan_directory.plan(plan_id=manifest.parent.name)
+            for manifest in manifests
+        )
+        return frozenset(
+            repository
+            for plan in plans
+            if plan is not None
+            for repository in (
+                Repository.parse(text=plan.default_repository),
+                *(plan.repository_of(item=item) for item in plan.items),
+            )
         )
 
     def work_for(self, *, owner: GitHubAccount | None) -> RepositoryWork:
@@ -652,7 +719,7 @@ class RepositorySite(SiteSection[RepositorySummary]):
 
 
 @dataclass(kw_only=True)
-class HubSite(SiteSection[SiteSummary]):
+class HubSite(SiteSection[SiteSummary], HasUnnamedRepositories):
     """
     The whole site: the hub page over every repository the hub file lists.
     """
@@ -710,42 +777,41 @@ class HubSite(SiteSection[SiteSummary]):
         :return: The site's summary, holding each of those repositories' cards in the
             hub file's order.
         """
-        selection = self.publication_scope.select(
-            repositories=self.hub.listed_repositories
+        with UnnamedRepositoriesFilter(unnamed_repositories=self.unnamed_repositories):
+            summary = SiteSummary.over_repositories(
+                repositories=self.build_repositories(output=output)
+            )
+            recommendations = self.write_recommendations(
+                output=output, left_out=summary.skipped_pages
+            )
+        summary = replace(
+            summary,
+            number_of_unnamed_repositories=len(self.unnamed_repositories.withheld),
         )
-        summary = SiteSummary.over_repositories(
-            repositories=self.build_repositories(
-                repositories=selection.published_repositories, output=output
-            ),
-            number_of_unreadable_repositories=selection.number_of_unreadable_repositories,
+        if summary.unnamed_repositories_notice is not None:
+            logger.warning(summary.unnamed_repositories_notice)
+        self.write_hub_page(
+            summary=summary, recommendations=recommendations, output=output
         )
-        if summary.unreadable_repositories_notice is not None:
-            logger.warning(summary.unreadable_repositories_notice)
-        self.write_hub_page(summary=summary, output=output)
         self.write_shared_files(output=output)
         SiteDigest(site_directory=output).write()
         return summary
 
-    def build_repositories(
-        self, *, repositories: tuple[Repository, ...], output: Path
-    ) -> list[RepositorySummary]:
+    def build_repositories(self, *, output: Path) -> list[RepositorySummary]:
         """
-        Render the repositories' plans, each resolving its entries against all of them.
+        Render the plans of every repository the site may publish, each resolving its
+        entries against all of them.
 
-        :param repositories: The repositories to publish.
         :param output: The site's root directory.
-        :return: Each repository's card, in the same order.
+        :return: Each repository's card, in the hub file's order.
         """
         with tempfile.TemporaryDirectory() as scratch:
-            listed = ListedRepositoryPlans()
-            prepared = [
-                self.prepare_repository(
-                    repository=repository,
-                    scratch=Path(scratch) / str(position),
-                    listed=listed,
-                )
-                for position, repository in enumerate(repositories)
-            ]
+            prepared = self.prepare_repositories(
+                repositories=self.select_listed_repositories(), scratch=Path(scratch)
+            )
+            self.leave_unnamed_what_plans_name(
+                sites=[site for site in prepared if isinstance(site, RepositorySite)]
+            )
             return [
                 self.build_repository(site=site, output=output)
                 if isinstance(site, RepositorySite)
@@ -753,26 +819,75 @@ class HubSite(SiteSection[SiteSummary]):
                 for site in prepared
             ]
 
-    def write_hub_page(self, *, summary: SiteSummary, output: Path) -> None:
+    def select_listed_repositories(self) -> tuple[Repository, ...]:
         """
-        Write the ranking of what to work on next, then the hub showing it.
+        Note the listed repositories the site may not publish as not to be named, and
+        those whose visibility was not read as withheld.
 
+        :return: The listed repositories the site publishes.
+        """
+        listed = self.hub.listed_repositories
+        selection = self.publication_scope.select(repositories=listed)
+        self.unnamed_repositories.repositories.update(
+            set(listed).difference(selection.published_repositories)
+        )
+        self.unnamed_repositories.withhold(named=selection.unreadable_repositories)
+        return selection.published_repositories
+
+    def leave_unnamed_what_plans_name(self, *, sites: list[RepositorySite]) -> None:
+        """
+        Note the repositories the plans are on that the site may not publish as not to
+        be named.
+
+        :param sites: Every repository whose plans the site publishes.
+        """
+        known = self.unnamed_repositories.repositories.union(
+            site.notes.repository for site in sites
+        )
+        named = {
+            repository
+            for site in sites
+            for repository in site.repositories_named_by_plans
+        } - known
+        selection = self.publication_scope.select(repositories=tuple(named))
+        self.unnamed_repositories.repositories.update(
+            named.difference(selection.published_repositories)
+        )
+
+    def prepare_repositories(
+        self, *, repositories: tuple[Repository, ...], scratch: Path
+    ) -> list[RepositorySite | RepositorySummary]:
+        """
+        :param repositories: The repositories to publish.
+        :param scratch: A directory to fetch their notes into.
+        :return: What :meth:`prepare_repository` gives for each.
+        """
+        listed = ListedRepositoryPlans()
+        return [
+            self.prepare_repository(
+                repository=repository, scratch=scratch / str(position), listed=listed
+            )
+            for position, repository in enumerate(repositories)
+        ]
+
+    def write_hub_page(
+        self, *, summary: SiteSummary, recommendations: Recommendations, output: Path
+    ) -> None:
+        """
         :param summary: The site's summary.
+        :param recommendations: The ranking of what to work on next.
         :param output: The site's root directory.
         """
-        ranking_panel = RankingPanel(
-            recommendations=self.write_recommendations(
-                output=output, left_out=summary.skipped_pages
-            ),
-            file_url=self.recommendations_url,
-        )
         self.write_page(
             directory=output,
             html=HubPage(
                 site=summary,
                 site_assets=self.site_assets,
                 api_root=self.address.api_root,
-                ranking_panel=ranking_panel,
+                ranking_panel=RankingPanel(
+                    recommendations=recommendations,
+                    file_url=self.recommendations_url,
+                ),
             ).render(),
         )
 
@@ -852,6 +967,7 @@ class HubSite(SiteSection[SiteSummary]):
             built_at=self.built_at,
             builder_login=None if self.builder is None else self.builder.login,
             other_repositories=listed,
+            unnamed_repositories=self.unnamed_repositories,
         )
 
     def build_repository(
@@ -942,7 +1058,22 @@ class HubSite(SiteSection[SiteSummary]):
                 policy=self.priority_policy,
                 built_at=self.built_at,
             ),
-            origin=origin,
+            origin=self.without_unnamed_repositories(origin=origin),
+        )
+
+    def without_unnamed_repositories(self, *, origin: RankingOrigin) -> RankingOrigin:
+        """
+        :param origin: A ranking's origin.
+        :return: The same without what it says was not read of a repository that may not
+            be named, which is counted instead.
+        """
+        return replace(
+            origin,
+            unread=tuple(
+                work
+                for work in origin.unread
+                if not self.unnamed_repositories.withhold(named=(work.repository,))
+            ),
         )
 
     @property

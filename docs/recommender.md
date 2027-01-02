@@ -154,7 +154,7 @@ ranking when the file is newer than the page. Refresh waits for a newer ranking 
 shows it; it starts no build on the published site. The site served on your own computer
 (`basstler plan-site serve`) ranks too, private repositories included, and its Refresh builds
 the site anew first. The published site ranks only the public repositories it publishes,
-and `origin` names none it left out because it is not known to be public.
+and `origin` names no repository that is not known to be public.
 
 ## The policy file
 

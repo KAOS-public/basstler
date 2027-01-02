@@ -20,10 +20,7 @@ from basstler.github.repository_visibility import (
 @dataclass(frozen=True, kw_only=True)
 class PublicationSelection:
     """
-    What a build publishes of the repositories a hub file lists.
-
-    It names no repository left out, since a published site and its build's log are
-    public.
+    What a build publishes of some repositories.
     """
 
     published_repositories: tuple[Repository, ...]
@@ -31,9 +28,9 @@ class PublicationSelection:
     The repositories published, in the order they are listed.
     """
 
-    number_of_unreadable_repositories: int = 0
+    unreadable_repositories: tuple[Repository, ...] = ()
     """
-    How many were left out since GitHub did not say who can read them.
+    The repositories left out since GitHub did not say who can read them.
     """
 
 
@@ -45,7 +42,7 @@ class PublicationScope(Interface):
     @abstractmethod
     def select(self, *, repositories: tuple[Repository, ...]) -> PublicationSelection:
         """
-        :param repositories: The repositories the hub file lists.
+        :param repositories: The repositories a hub file lists or a plan names.
         :return: Which of them the build publishes.
         """
 
@@ -65,20 +62,18 @@ class PublicRepositoriesOnly(PublicationScope):
     """
 
     def select(self, *, repositories: tuple[Repository, ...]) -> PublicationSelection:
-        visibilities = {
-            repository: RepositoryVisibility.read_from(
+        by_visibility: dict[RepositoryVisibility, list[Repository]] = {
+            visibility: [] for visibility in RepositoryVisibility
+        }
+        for repository in repositories:
+            visibility = RepositoryVisibility.read_from(
                 github=self.github, repository=repository
             )
-            for repository in repositories
-        }
+            by_visibility[visibility].append(repository)
         return PublicationSelection(
-            published_repositories=tuple(
-                repository
-                for repository, visibility in visibilities.items()
-                if visibility is RepositoryVisibility.PUBLIC
-            ),
-            number_of_unreadable_repositories=list(visibilities.values()).count(
-                RepositoryVisibility.UNREADABLE
+            published_repositories=tuple(by_visibility[RepositoryVisibility.PUBLIC]),
+            unreadable_repositories=tuple(
+                by_visibility[RepositoryVisibility.UNREADABLE]
             ),
         )
 
