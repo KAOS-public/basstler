@@ -15,6 +15,7 @@ from krrood.exceptions import DataclassException
 import pydantic
 
 from basstler.json_model import ValidatedJSONModel
+from basstler.playbook.session_start import StepReport
 from basstler.playbook.skill import SkillInvocation
 from basstler.plan.work_classification import WorkKind
 from basstler.plan_site.cards import (
@@ -307,6 +308,59 @@ class RecommendedTask(LinkedWork):
         )
 
 
+class EmptyQueue(StrEnum):
+    """
+    What is said of a day's queue that holds no task.
+    """
+
+    NOTHING_NEEDS_YOU = "Nothing needs you right now."
+    """
+    The ranking holds no task at all.
+    """
+
+    NO_SLOT_FILLED = "Nothing of this day fills a slot of the daily queue."
+    """
+    Tasks are ranked, and the day takes none of them.
+    """
+
+
+class TakeUpWay(StrEnum):
+    """
+    How the owner can take a ranked task up now.
+    """
+
+    FINISH_OTHER_WORK = "finish-other-work"
+    """
+    Not yet: it starts new work while too many pull requests wait for review.
+    """
+
+    OPEN_PULL_REQUEST_UPSTREAM = "open-pull-request-upstream"
+    """
+    By its :attr:`RecommendedTask.contribution_url`.
+    """
+
+    RUN_COMMAND = "run-command"
+    """
+    By its :attr:`RecommendedTask.command`.
+    """
+
+    OPEN_PAGE = "open-page"
+    """
+    By its page, having neither.
+    """
+
+
+class OverLimitAdvice(StrEnum):
+    """
+    What is said of new work while too many pull requests wait for review.
+    """
+
+    FINISH_OR_PARK = "Finish or park one first"
+    """
+    What the owner does before starting it.
+    """
+
+
 class DayQueue(ValidatedJSONModel):
     """
     One choice of how to spend the day, and the tasks its queue holds.
@@ -476,6 +530,83 @@ class Recommendations(ValidatedJSONModel):
         Each task of :attr:`tasks` that has a finding.
         """
         return tuple(task for task in self.tasks if task.findings)
+
+    def take_up_way_of(self, *, task: RecommendedTask) -> TakeUpWay:
+        """
+        :param task: One of :attr:`tasks`.
+        :return: How the owner can take it up now.
+        """
+        if task.starts_new_work and self.is_over_awaiting_review_limit:
+            return TakeUpWay.FINISH_OTHER_WORK
+        if task.contribution_url:
+            return TakeUpWay.OPEN_PULL_REQUEST_UPSTREAM
+        if task.command:
+            return TakeUpWay.RUN_COMMAND
+        return TakeUpWay.OPEN_PAGE
+
+    @property
+    def over_limit_reason(self) -> str:
+        """
+        Why new work waits while :attr:`is_over_awaiting_review_limit`.
+        """
+        count = self.awaiting_review_count
+        waiting = "pull request waits" if count == 1 else "pull requests wait"
+        policy = "the default" if self.default_policy_notice else "your"
+        return (
+            f"{count} {waiting} for review, more than the "
+            f"{self.awaiting_review_limit} {policy} policy allows while new work starts"
+        )
+
+    def text_of(self, *, day: DayQueue) -> str:
+        """
+        :param day: One of :attr:`day_queues`.
+        :return: The day's tasks for a terminal, in the order of the policy's slots,
+            each with why it needs the owner and what takes it up, without any
+            character that does not print.
+        """
+        lines = [
+            f"Ranked {self.built_at:%Y-%m-%d %H:%M %Z}. Tasks for the day: "
+            f"{len(day.tasks)}, {day.day_points} of "
+            f"{self.maximum_point_budget_for_the_day} points."
+        ]
+        if self.default_policy_notice:
+            lines.append(self.default_policy_notice)
+        if not day.tasks:
+            lines.append(
+                EmptyQueue.NO_SLOT_FILLED
+                if self.tasks
+                else EmptyQueue.NOTHING_NEEDS_YOU
+            )
+        for position, task in enumerate(day.tasks, start=1):
+            match self.take_up_way_of(task=task):
+                case TakeUpWay.FINISH_OTHER_WORK:
+                    action = (
+                        f"{OverLimitAdvice.FINISH_OR_PARK}: {self.over_limit_reason}"
+                    )
+                case TakeUpWay.OPEN_PULL_REQUEST_UPSTREAM:
+                    action = str(task.contribution_url)
+                case TakeUpWay.RUN_COMMAND:
+                    action = task.command
+                case TakeUpWay.OPEN_PAGE:
+                    action = task.page_url
+            lines += [
+                f"{position}. {task.title} ({task.repository})",
+                f"   {task.actionable_because}",
+                f"   {action}",
+            ]
+        if self.slots_without_source:
+            lines.append(self.missing_sources_notice)
+        return "\n".join(StepReport.printable(text=line) for line in lines)
+
+    @property
+    def missing_sources_notice(self) -> str:
+        """
+        What is said of :attr:`slots_without_source`.
+        """
+        return (
+            "The policy gives slots to task sources the ranking does not have yet: "
+            f"{', '.join(self.slots_without_source)}."
+        )
 
     @property
     def held_by_blocker(self) -> tuple[WaitingWork, ...]:
