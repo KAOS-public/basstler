@@ -37,3 +37,19 @@ class FunctionLines:
         return frozenset(range(self.node.lineno, self.node.end_lineno + 1)).difference(
             self.docstring
         )
+
+    @property
+    def body_length(self) -> int:
+        """
+        How many lines its body takes, blank ones and comments between its statements
+        included and its docstring left out.
+        """
+        statements = self.node.body[1:] if self.docstring else self.node.body
+        if not statements:
+            return 0
+        first_lines = [
+            part.lineno
+            for part in ast.walk(statements[0])
+            if isinstance(part, ast.stmt | ast.expr)
+        ]
+        return self.node.end_lineno - min(first_lines) + 1

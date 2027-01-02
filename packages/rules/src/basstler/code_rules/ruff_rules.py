@@ -10,7 +10,7 @@ import json
 import subprocess
 from collections.abc import Iterator
 from dataclasses import dataclass
-from enum import Enum, IntEnum, StrEnum, auto
+from enum import IntEnum, StrEnum
 from fnmatch import fnmatchcase
 from pathlib import Path
 from typing import override
@@ -379,22 +379,22 @@ class PytestPathPattern(StrEnum):
         return any(fnmatchcase(part, pattern) for part in parts for pattern in cls)
 
 
-class CheckedModules(Enum):
+class CheckedModules(StrEnum):
     """
-    The modules a rule covers.
+    The modules a rule covers, valued with how the text of a rule names them.
     """
 
-    EVERY_MODULE = auto()
+    EVERY_MODULE = "every module"
     """
     Tests and the code they test alike.
     """
 
-    TESTS = auto()
+    TESTS = "test modules"
     """
     Only the modules of a test suite.
     """
 
-    OUTSIDE_TESTS = auto()
+    OUTSIDE_TESTS = "every module outside the tests"
     """
     Every module but those of a test suite.
     """

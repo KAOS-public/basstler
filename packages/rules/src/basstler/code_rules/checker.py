@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import override
 
 from basstler.class_property import classproperty
+from basstler.code_rules.file_change import ChangedBlock, FileChange
 from basstler.git_configuration import GitCommandSetting
 from basstler.git_option import GitOption
 from basstler.git.commands import GitCommandRunner
@@ -71,6 +72,13 @@ class CodeRuleViolation:
         return not self.cause_lines.isdisjoint(lines) or any(
             self.first_line <= line <= self.last_line for line in lines
         )
+
+    def is_caused_by(self, *, change: FileChange) -> bool:
+        """
+        :param change: A change of the file breaking the rule.
+        :return: Whether the change has to answer for the violation.
+        """
+        return self.touches(lines=change.lines)
 
     def render(self) -> str:
         """
@@ -173,6 +181,11 @@ class DiffHeaderGroup(StrEnum):
     How many lines the changed block has after the change, absent for one line.
     """
 
+    REMOVED_LINE_COUNT = "removed_line_count"
+    """
+    How many lines the changed block had before the change, absent for one line.
+    """
+
 
 @dataclass(frozen=True, kw_only=True)
 class ChangedLines(ABC):
@@ -198,7 +211,14 @@ class ChangedLines(ABC):
         :return: The line numbers, in the changed file, that the change adds or alters;
             none for a file the change only moves.
         """
-        return self.lines_by_file.get(path.resolve(), set())
+        return self.find_change(path=path).lines
+
+    def find_change(self, *, path: Path) -> FileChange:
+        """
+        :param path: A file in the repository.
+        :return: What the change does to it, which is nothing for a file it leaves alone.
+        """
+        return self.changes_by_file.get(path.resolve(), FileChange())
 
     @classproperty
     def diff_header(cls) -> re.Pattern[str]:
@@ -221,24 +241,35 @@ class ChangedLines(ABC):
             ),
             Anchor.LINE_END,
         )
-        line_count = RegularExpression.sequence(
-            Separator.COMMA,
-            CharacterClass.DIGIT.one_or_more().captured_as(
-                group=DiffHeaderGroup.LINE_COUNT
-            ),
-        )
-        block_header = RegularExpression.sequence(
+        return RegularExpression.either(file_header, cls.block_header()).compiled()
+
+    @classmethod
+    def block_header(cls) -> RegularExpression:
+        """
+        :return: A changed block's header, naming its lines before and after the change.
+        """
+        return RegularExpression.sequence(
             Anchor.LINE_START,
             "@@ -",
-            CharacterClass.NON_WHITESPACE.one_or_more(),
+            CharacterClass.DIGIT.one_or_more(),
+            cls.line_count(group=DiffHeaderGroup.REMOVED_LINE_COUNT),
             " +",
             CharacterClass.DIGIT.one_or_more().captured_as(
                 group=DiffHeaderGroup.FIRST_LINE
             ),
-            line_count.optional(),
+            cls.line_count(group=DiffHeaderGroup.LINE_COUNT),
             " @@",
         )
-        return RegularExpression.either(file_header, block_header).compiled()
+
+    @staticmethod
+    def line_count(*, group: DiffHeaderGroup) -> RegularExpression:
+        """
+        :param group: What the count is captured as.
+        :return: How many lines a block's header gives it, which it leaves out for one.
+        """
+        return RegularExpression.sequence(
+            Separator.COMMA, CharacterClass.DIGIT.one_or_more().captured_as(group=group)
+        ).optional()
 
     @property
     def files(self) -> list[Path]:
@@ -253,7 +284,44 @@ class ChangedLines(ABC):
         :return: The lines the change adds or alters, by the changed file they are in,
             with moves detected so a moved file keeps its committed lines.
         """
-        diff = self.git.run(
+        return {path: change.lines for path, change in self.changes_by_file.items()}
+
+    @cached_property
+    def changes_by_file(self) -> dict[Path, FileChange]:
+        """
+        What the change does to each file it adds, alters, moves or deletes.
+        """
+        blocks_by_file: dict[Path, list[ChangedBlock]] = {}
+        blocks: list[ChangedBlock] = []
+        for match in self.diff_header.finditer(self.read_diff()):
+            changed_file = match[DiffHeaderGroup.CHANGED_FILE]
+            if changed_file is None:
+                blocks.append(self.changed_block(header=match))
+                continue
+            path = (self.git.working_directory / changed_file).resolve()
+            blocks = blocks_by_file.setdefault(path, [])
+        return {
+            path: FileChange(blocks=tuple(file_blocks))
+            for path, file_blocks in blocks_by_file.items()
+        }
+
+    @staticmethod
+    def changed_block(*, header: re.Match[str]) -> ChangedBlock:
+        """
+        :param header: The match of a changed block's header.
+        :return: The block.
+        """
+        return ChangedBlock(
+            first_line=int(header[DiffHeaderGroup.FIRST_LINE]),
+            added_line_count=int(header[DiffHeaderGroup.LINE_COUNT] or 1),
+            removed_line_count=int(header[DiffHeaderGroup.REMOVED_LINE_COUNT] or 1),
+        )
+
+    def read_diff(self) -> str:
+        """
+        :return: What git prints for the change, the same whatever a person's settings.
+        """
+        return self.git.run(
             GitOption.CONFIGURATION,
             GitCommandSetting.UNQUOTED_PATHS,
             GitSubcommand.DIFF,
@@ -269,20 +337,6 @@ class ChangedLines(ABC):
             self.compared_version,
             GitOption.END_OF_OPTIONS,
         )
-        lines_by_file: dict[Path, set[int]] = {}
-        lines: set[int] = set()
-        for match in self.diff_header.finditer(diff):
-            changed_file = match[DiffHeaderGroup.CHANGED_FILE]
-            if changed_file is not None:
-                lines = lines_by_file.setdefault(
-                    (self.git.working_directory / changed_file).resolve(), set()
-                )
-                continue
-            start = int(match[DiffHeaderGroup.FIRST_LINE])
-            line_count = match[DiffHeaderGroup.LINE_COUNT]
-            count = 1 if line_count is None else int(line_count)
-            lines.update(range(start, start + count))
-        return lines_by_file
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -363,16 +417,16 @@ class CheckerSuite:
         """
         violations: list[CodeRuleViolation] = []
         for path in paths:
-            changed = (
+            change = (
                 None
                 if self.changed_lines is None
-                else self.changed_lines.find_changed_lines(path=path)
+                else self.changed_lines.find_change(path=path)
             )
             found = [
                 violation
                 for checker in self.checkers_reading(path=path)
                 for violation in checker.violations(path=path)
-                if changed is None or violation.touches(lines=changed)
+                if change is None or violation.is_caused_by(change=change)
             ]
             violations.extend(sorted(found, key=lambda violation: violation.first_line))
         return violations

@@ -174,6 +174,8 @@
 <!-- from SizeLimitsRules in basstler/code_rules/rules/size_limits.py -->
 - A function takes at most 3 inputs, `self` and `cls` aside: more values, the options of a command included, are passed as a dataclass of those that belong together. Exempt are the functions of test modules, whose inputs pytest passes, and a method marked with `override` from `typing`, whose inputs its base class chose (checked by `basstler code-rules check`)
 - A function has at most 5 paths: one, and one more for each `if`, `elif`, loop, `except` and `case` in it (checked by `basstler code-rules check`)
+- In every module outside the tests, the body of a function, its docstring aside, has at most 20 lines; aim for 10 (checked by `basstler code-rules check`)
+- The length of every module outside the tests is at most 500 lines, and a longer one never grows: before adding to it, move a part with a subject of its own into another module (checked by `basstler code-rules check`)
 
 ## Type hints
 <!-- from TypeHintsRules in basstler/code_rules/rules/code_quality.py -->

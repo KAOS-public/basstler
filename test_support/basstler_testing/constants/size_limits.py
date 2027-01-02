@@ -19,6 +19,11 @@ class SizeLimitSnippet(PathEnumeration):
     The directory holding them.
     """
 
+    LONG_BODIES = DIRECTORY / "long-bodies.py"
+    """
+    Functions whose bodies are at and over the limit of lines.
+    """
+
     MANY_INPUTS = DIRECTORY / "many-inputs.py"
     """
     Functions, methods and a constructor at and over the limit of inputs.
