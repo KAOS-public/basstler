@@ -9,12 +9,13 @@ import shutil
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
+from datetime import datetime
 from enum import StrEnum
 from pathlib import Path
 
 from basstler.git.commands import GitCommandRunner
 from basstler.github.exceptions import GitHubRequestFailed
-from basstler.github.pull_request_state import PullRequestRecord
+from basstler.github.pull_request_state import ChangedLineCounts, PullRequestRecord
 from basstler.github.pull_request_source import PullRequestSource
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.locations import ProjectLocation
@@ -198,6 +199,18 @@ class PrefetchedPullRequests(PullRequestSource):
     def issue_url(self, *, repository: Repository, number: int) -> str | None:
         """:meth:`PullRequestSource.issue_url`, asked of :attr:`source`."""
         return self.source.issue_url(repository=repository, number=number)
+
+    def merged_since(
+        self, *, repository: Repository, moment: datetime
+    ) -> dict[PullRequestReference, PullRequestRecord] | None:
+        """:meth:`PullRequestSource.merged_since`, asked of :attr:`source`."""
+        return self.source.merged_since(repository=repository, moment=moment)
+
+    def changed_line_counts(
+        self, *, reference: PullRequestReference
+    ) -> ChangedLineCounts | None:
+        """:meth:`PullRequestSource.changed_line_counts`, asked of :attr:`source`."""
+        return self.source.changed_line_counts(reference=reference)
 
 
 @dataclass(kw_only=True)
