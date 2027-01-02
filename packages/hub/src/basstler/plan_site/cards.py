@@ -235,7 +235,8 @@ class DependencyChip:
 
         :param dependency: The dependency this chip stands for.
         """
-        return cls(dependency=dependency, tooltip=dependency.reference.text)
+        texts = [dependency.reference.text, *dependency.remarks]
+        return cls(dependency=dependency, tooltip=cls.tooltip_separator.join(texts))
 
     @classmethod
     def from_plan_dependency(

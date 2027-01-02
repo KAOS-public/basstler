@@ -142,16 +142,24 @@ def plan_of_its_own(number: int) -> dict[str, Any]:
     }
 
 
-def depending_on_plans(*, number: int, key: ManifestKey, count: int) -> dict[str, Any]:
+def depending_on_plans(
+    *, number: int, place: KeysRead, key: ManifestKey, count: int
+) -> dict[str, Any]:
     """
     :return: A readable plan whose first item depends on each of *count* other plans,
-        as a whole and by one item of theirs, unless their items are what is rewritten.
+        as a whole, by the item rewritten and by its sibling, naming no item where
+        what names it is rewritten.
     """
     entries = [f"plan-{other}/*" for other in range(count)]
-    if key is not ManifestKey.ITEMS:
-        entries.extend(f"plan-{other}/dependent" for other in range(count))
     plan = plan_of_its_own(number)
     first, dependent = plan[ManifestKey.ITEMS.key]
+    if key is not ManifestKey.ITEMS:
+        renamed = (place, key) == (KeysRead.ITEMS, ManifestKey.IDENTIFIER)
+        entries.extend(
+            f"plan-{other}/{item[ManifestKey.IDENTIFIER.key]}"
+            for other in range(count)
+            for item in ((dependent,) if renamed else (first, dependent))
+        )
     first = {**first, ManifestKey.DEPENDS_ON.key: entries}
     return {**plan, ManifestKey.ITEMS.key: [first, dependent]}
 
@@ -181,7 +189,7 @@ def test_one_plans_value_leaves_the_good_plan_published(
         )
         for number, written in enumerate(a_value_of_each_kind())
     }
-    good = depending_on_plans(number=len(plans), key=key, count=len(plans))
+    good = depending_on_plans(number=len(plans), place=place, key=key, count=len(plans))
     plans[Path(good[ManifestKey.IDENTIFIER.key]) / PlanDocument.MANIFEST] = (
         yaml.safe_dump(good)
     )

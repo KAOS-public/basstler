@@ -11,9 +11,10 @@ from typing import Any
 
 import pytest
 
-from basstler.plan.dependencies import PlanDirectory
+from basstler.plan.dependencies import DependencyReference, PlanDirectory
 from basstler.plan.model import ManifestKey, PlanDocument, PlanManifest
 from basstler.plan_site.__main__ import RepositorySite
+from basstler.plan_site.cards import DependencyChip
 from basstler_testing.constants.site import SitePlan
 
 
@@ -85,3 +86,23 @@ def test_a_value_the_page_cannot_show_leaves_only_its_plan_out(
     The build goes on.
     """
     assert build_with(site, tmp_path, {key.key: written}) == []
+
+
+def test_a_dependency_on_a_plan_that_cannot_be_read_says_so(
+    site: RepositorySite, tmp_path: Path
+):
+    """
+    It is not ready, and its chip says why besides naming it.
+    """
+    build_with(site, tmp_path, {ManifestKey.SESSION.key: 5})
+    reference = DependencyReference.from_text(text=f"{SitePlan.SECOND}/*")
+
+    dependency = site.plan_directory.resolve(reference=reference)
+    chip = DependencyChip.from_dependency(
+        dependency=dependency, published_plan_pages=None
+    )
+
+    assert not dependency.is_ready_to_unblock_dependents()
+    assert chip.tooltip == DependencyChip.tooltip_separator.join(
+        [reference.text, "its plan could not be read"]
+    )

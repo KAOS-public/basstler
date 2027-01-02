@@ -605,6 +605,13 @@ class DependencyWithoutTarget(Dependency, ABC):
     """
 
     @property
+    def remarks(self) -> list[str]:
+        """
+        What a reader of the entry is told besides its text.
+        """
+        return []
+
+    @property
     def target(self) -> None:
         return None
 
@@ -655,6 +662,13 @@ class RefusedPlanDependency(DependencyWithoutTarget):
     """
     A ``depends_on`` entry naming a plan whose own values keep it from being read.
     """
+
+    @property
+    def remarks(self) -> list[str]:
+        """
+        :attr:`DependencyWithoutTarget.remarks`, saying the plan was not read.
+        """
+        return ["its plan could not be read"]
 
 
 @dataclass(frozen=True, kw_only=True)
