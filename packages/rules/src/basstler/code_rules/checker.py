@@ -139,7 +139,8 @@ class CheckedFile(StrEnum):
 @dataclass(frozen=True, kw_only=True)
 class CodeRuleChecker(ABC):
     """
-    Finds the code that breaks one agent rule, the rule that names this checker.
+    Finds the code that breaks one rule. An agent rule a script can check names its
+    checker.
     """
 
     @classproperty

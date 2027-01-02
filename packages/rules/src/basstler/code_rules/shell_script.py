@@ -6,11 +6,12 @@ tools install.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sysconfig
 from collections.abc import Iterator
 from dataclasses import dataclass
-from enum import StrEnum
+from enum import IntEnum, StrEnum
 from pathlib import Path
 from typing import Annotated, override
 
@@ -22,10 +23,12 @@ from basstler.code_rules.changed_lines import LinesChangedSince
 from basstler.code_rules.checker import (
     CheckedFile,
     CheckerSuite,
+    CodeChange,
     CodeRuleChecker,
     CodeRuleViolation,
 )
 from basstler.code_rules.command_line import CodeRulesExitCode
+from basstler.code_rules.environment import ShellcheckVariable
 from basstler.code_rules.exceptions import ShellcheckFailed
 from basstler.code_rules.ruleset import ProjectFiles
 from basstler.git.commands import GitCommandRunner
@@ -84,7 +87,39 @@ class ShellcheckWarningLeftOut(StrEnum):
     UNUSED_VARIABLE = "SC2034"
     """
     A script is checked on its own, and the scripts here source one another: a variable
-    that one sets and another reads looks unused.
+    that one sets and another reads looks unused. A variable no script reads at all goes
+    unreported too.
+    """
+
+
+class ShellcheckParseError(IntEnum):
+    """
+    The findings that say shellcheck stopped reading a script at a syntax error.
+    """
+
+    MISMATCHED_KEYWORDS = 1070
+    """
+    It stopped at keywords or parentheses that do not match.
+    """
+
+    UNEXPECTED_CODE = 1072
+    """
+    It stopped at code that cannot stand where it does.
+    """
+
+    UNPARSED_CONSTRUCT = 1073
+    """
+    It could not parse the construct that begins here.
+    """
+
+    INVALID_PARENTHESES = 1088
+    """
+    It stopped at parentheses that cannot stand where they do.
+    """
+
+    UNMATCHED_KEYWORD = 1089
+    """
+    It stopped at a keyword that closes nothing.
     """
 
 
@@ -112,6 +147,31 @@ class ShellcheckFinding(ValidatedJSONModel):
     """
     What is wrong, in shellcheck's words.
     """
+
+
+# %% a script that does not parse
+
+
+@dataclass(frozen=True, kw_only=True)
+class UnparsedScriptViolation(CodeRuleViolation):
+    """
+    What shellcheck says of a script it could not parse. No other line of the script was
+    checked, so every change to the script touches the violation and causes it.
+    """
+
+    @override
+    def is_touched_by(self, *, change: CodeChange) -> bool:
+        """
+        :meth:`CodeRuleViolation.is_touched_by`: always, as the whole script is unread.
+        """
+        return True
+
+    @override
+    def is_caused_by(self, *, change: CodeChange) -> bool:
+        """
+        :meth:`CodeRuleViolation.is_caused_by`: always, as the whole script is unread.
+        """
+        return True
 
 
 # %% the check
@@ -144,8 +204,33 @@ class ShellScriptChecker(CodeRuleChecker):
     @override
     def violations(self, *, path: Path) -> Iterator[CodeRuleViolation]:
         """
-        :raises ShellcheckFailed: If shellcheck exits with an error.
+        :raises ShellcheckFailed: If shellcheck is not installed or exits with an error.
         """
+        findings = self.findings(path=path)
+        is_parsed = {finding.code for finding in findings}.isdisjoint(
+            ShellcheckParseError
+        )
+        violation_type = CodeRuleViolation if is_parsed else UnparsedScriptViolation
+        for finding in findings:
+            yield violation_type(
+                path=path,
+                first_line=finding.line,
+                last_line=finding.end_line,
+                description=f"{finding.message} (shellcheck SC{finding.code})",
+            )
+
+    def findings(self, *, path: Path) -> list[ShellcheckFinding]:
+        """
+        :param path: A shell script.
+        :return: What shellcheck finds in it, whatever the configuration files and the
+            environment say.
+        :raises ShellcheckFailed: If shellcheck is not installed or exits with an error.
+        """
+        if not self.program.is_file():
+            raise ShellcheckFailed(
+                path=path,
+                standard_error=f"{self.program.as_posix()} does not exist",
+            )
         result = subprocess.run(
             [
                 self.program,
@@ -159,17 +244,17 @@ class ShellScriptChecker(CodeRuleChecker):
             ],
             capture_output=True,
             encoding=UTF_8,
+            env={
+                name: value
+                for name, value in os.environ.items()
+                if name not in set(ShellcheckVariable)
+            },
         )
         if result.stderr:
             raise ShellcheckFailed(path=path, standard_error=result.stderr)
-        for data in json.loads(result.stdout):
-            finding = ShellcheckFinding.from_json(data=data)
-            yield CodeRuleViolation(
-                path=path,
-                first_line=finding.line,
-                last_line=finding.end_line,
-                description=f"{finding.message} (shellcheck SC{finding.code})",
-            )
+        return [
+            ShellcheckFinding.from_json(data=data) for data in json.loads(result.stdout)
+        ]
 
 
 # %% the command
@@ -184,7 +269,8 @@ The command.
 def check_shell_scripts(*, since: str = SymbolicReference.HEAD) -> CodeRulesExitCode:
     """
     Report what shellcheck warns of in the lines of shell scripts the working tree
-    changes since a revision. Files a project excludes are left out.
+    changes since a revision, and everything it says of a changed script that does not
+    parse. Files a project excludes are left out.
 
     :param since: The git revision the change started from.
     """

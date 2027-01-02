@@ -64,7 +64,8 @@ git = true
 dev = [
     "pytest>=9.1",
     "pytest-xdist>=3.5",
-    "shellcheck-py>=0.12",
+    # Only where it has a wheel: its source archive downloads the program when built.
+    "shellcheck-py>=0.12; sys_platform == 'darwin' or (sys_platform == 'linux' and platform_machine == 'x86_64') or (sys_platform == 'win32' and platform_machine == 'AMD64')",
     "basstler-core",
     "basstler-git",
 ]

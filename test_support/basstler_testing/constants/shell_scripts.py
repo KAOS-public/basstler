@@ -23,3 +23,8 @@ class ShellScriptSnippet(PathEnumeration):
     """
     Warnings next to what shellcheck reports and the check leaves out.
     """
+
+    BLOCKS = DIRECTORY / "blocks.sh"
+    """
+    A function and a condition, without a warning.
+    """

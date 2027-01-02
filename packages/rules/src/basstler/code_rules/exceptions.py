@@ -86,7 +86,7 @@ class RuffCheckFailed(LinterFailed):
 @dataclass(kw_only=True)
 class ShellcheckFailed(LinterFailed):
     """
-    Raised when shellcheck exits with an error.
+    Raised when shellcheck is missing or exits with an error.
     """
 
     @classproperty
@@ -94,7 +94,10 @@ class ShellcheckFailed(LinterFailed):
         return "shellcheck"
 
     def suggest_correction(self) -> str:
-        return "Install the shellcheck-py version basstler's uv.lock names."
+        return (
+            "Install the shellcheck-py version basstler's uv.lock names. A platform it "
+            "has no wheel for gets none: let the lint job check the script there."
+        )
 
 
 @dataclass(kw_only=True)
