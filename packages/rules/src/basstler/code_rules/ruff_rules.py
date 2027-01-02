@@ -393,6 +393,8 @@ class RuffChecker(CodeRuleChecker, ABC):
             module=PythonSourceFile(path=path).syntax_tree(),
             line=diagnostic.location.row,
             column=diagnostic.location.column,
+            end_line=diagnostic.end_location.row,
+            end_column=diagnostic.end_location.column,
         )
         return CodeRuleViolation(
             path=path,

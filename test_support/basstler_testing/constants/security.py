@@ -23,3 +23,8 @@ class SecuritySnippet(PathEnumeration):
     """
     Weaknesses next to the safe way to do the same.
     """
+
+    CALLS_OVER_SEVERAL_LINES = DIRECTORY / "calls-over-several-lines.py"
+    """
+    Calls over several lines, the last of them a weakness.
+    """

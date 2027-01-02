@@ -221,7 +221,7 @@
 
 ## Security
 <!-- from SecurityRules in basstler/code_rules/rules/security.py -->
-- Code outside the tests has none of the weaknesses ruff's security rules (`S`) report, such as a command given to a shell, text run as code, a loader that builds any object, a hash that is no longer safe or a request without a timeout. Not among them are S101, S105, S106, S107, S310, S603, S607, which report style, names or safe calls (checked by `basstler code-rules check`)
+- Code outside the tests has none of the weaknesses ruff's security rules (`S`) report, such as a command given to a shell, text run as code, a loader that builds any object, a hash that is no longer safe or a request without a timeout. Not among them are S101, S105, S106, S107, S310, S404, S603, S606, S607, which report style, names, imports or safe calls (checked by `basstler code-rules check`)
 
 # Project
 

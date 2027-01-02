@@ -34,7 +34,7 @@ class SecurityRules(Section):
         f"(`{RuffRuleGroup.SECURITY}`) report, such as a command given to a shell, text "
         "run as code, a loader that builds any object, a hash that is no longer safe "
         "or a request without a timeout. Not among them are "
-        f"{', '.join(SecurityRuleLeftOut)}, which report style, names or safe calls",
+        f"{', '.join(SecurityRuleLeftOut)}, which report style, names, imports or safe calls",
         (),
         SecurityWeaknessChecker(),
     )

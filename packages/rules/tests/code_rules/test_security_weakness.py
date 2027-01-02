@@ -9,9 +9,17 @@ from pathlib import Path
 
 import pytest
 
+from basstler.code_rules.checker import (
+    CheckerSuite,
+    LinesChangedSince,
+    StagedLines,
+)
 from basstler.code_rules.ruff_rules import RuffRule, RuffRuleChecker
 from basstler.code_rules.rules.security import SecurityRules
 from basstler.code_rules.security_weakness import SecurityRuleLeftOut
+from basstler.git.commands import GitCommandRunner
+from basstler.git.revision import UnresolvedRevision
+from basstler.git_subcommand import GitSubcommand
 from basstler.text_file import TextFile
 from basstler_testing.constants.security import SecuritySnippet
 
@@ -44,6 +52,42 @@ def test_a_weakness_is_reported_and_the_safe_way_is_not(working_directory):
         snippet.reported_lines(checker=SecurityRules.NO_KNOWN_WEAKNESSES.checker)
         == snippet.marked_lines
     )
+
+
+@pytest.mark.parametrize(
+    ("written", "rewritten", "is_reported"),
+    [
+        ("check=True,", "check=True,\n        shell=True,", True),
+        ("timeout=30,", "params={},", True),
+        ('encoding="utf-8",', 'encoding="ascii",', True),
+        ('"\\n",', '"",', False),
+    ],
+)
+@pytest.mark.parametrize("is_staged", [True, False])
+def test_a_change_touches_a_call_in_each_of_its_lines(
+    written: str, rewritten: str, is_reported: bool, is_staged: bool, working_directory
+):
+    """
+    Ruff reports the name of the function called alone, and the call that its result is
+    used in is another one.
+    """
+    path = NewRepositoryFile(
+        source=SecuritySnippet.CALLS_OVER_SEVERAL_LINES
+    ).commit_into(directory=working_directory)
+    git = GitCommandRunner(working_directory=working_directory)
+    source = TextFile(path=path).read()
+    assert source.count(written) == 1
+
+    TextFile(path=path).write(text=source.replace(written, rewritten))
+    git.run(GitSubcommand.ADD, path.name)
+
+    suite = CheckerSuite(
+        checkers=(SecurityRules.NO_KNOWN_WEAKNESSES.checker,),
+        changed_lines=StagedLines(git=git)
+        if is_staged
+        else LinesChangedSince(git=git, revision=UnresolvedRevision.head),
+    )
+    assert bool(suite.violations(paths=[path])) is is_reported
 
 
 def test_a_test_is_free_to_hold_a_weakness(working_directory):

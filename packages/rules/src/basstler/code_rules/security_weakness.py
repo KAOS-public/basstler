@@ -9,6 +9,7 @@ from enum import StrEnum
 from typing import override
 
 from basstler.code_rules.ruff_rules import CheckedModules, RuffChecker
+from basstler.code_rules.ruff_finding_cause import FindingCause
 
 # %% which of ruff's rules hold
 
@@ -56,9 +57,21 @@ class SecurityRuleLeftOut(StrEnum):
     breaks it.
     """
 
+    SUSPICIOUS_SUBPROCESS_IMPORT = "S404"
+    """
+    It reports every import of :mod:`subprocess`, however the module is used. Ruff
+    offers it in preview only.
+    """
+
     SUBPROCESS_WITHOUT_SHELL_EQUALS_TRUE = "S603"
     """
     It reports the safe way to start a program: a list of arguments and no shell.
+    """
+
+    START_PROCESS_WITH_NO_SHELL = "S606"
+    """
+    It reports a program started without a shell, as
+    :attr:`SUBPROCESS_WITHOUT_SHELL_EQUALS_TRUE` does.
     """
 
     START_PROCESS_WITH_PARTIAL_PATH = "S607"
@@ -95,3 +108,12 @@ class SecurityWeaknessChecker(RuffChecker):
             and code.startswith(RuffRuleGroup.SECURITY)
             and code not in list(SecurityRuleLeftOut)
         )
+
+    @staticmethod
+    @override
+    def cause_lines(*, lint_rule: str, cause: FindingCause) -> frozenset[int]:
+        """
+        Every line of a call whose function ruff names, unlike
+        :meth:`RuffChecker.cause_lines`.
+        """
+        return cause.code_of_call()
