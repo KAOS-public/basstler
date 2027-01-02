@@ -360,6 +360,22 @@ class SiteWorkflowLocation(ActionsWorkflowFile):
     """
 
 
+class GitRepositoryLocation(PathEnumeration):
+    """
+    What tells a git repository without a checkout from any other folder, relative to it.
+    """
+
+    HEAD = Path("HEAD")
+    """
+    The branch the repository has checked out.
+    """
+
+    OBJECTS = Path("objects")
+    """
+    The folder of everything committed.
+    """
+
+
 class SiteProjectLocation(ProjectFile):
     """
     The plan site's files on the personal-notes branch.

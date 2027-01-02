@@ -44,6 +44,14 @@ class AnswerStore:
         )
         return cls(folder=configuration / RecommenderUserLocation.FOLDER)
 
+    @classmethod
+    def kept_in(cls, *, folder: Path | None) -> Self:
+        """
+        :param folder: The folder a person named, ``None`` when they named none.
+        :return: The store in it, :meth:`from_current_user` without one.
+        """
+        return cls.from_current_user() if folder is None else cls(folder=folder)
+
     @property
     def log_path(self) -> Path:
         """

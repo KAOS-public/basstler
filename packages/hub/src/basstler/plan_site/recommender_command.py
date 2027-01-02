@@ -36,11 +36,9 @@ from basstler.plan_site.locations import SiteProjectLocation
 from basstler.plan_site.published_ranking import PublishedRanking
 from basstler.plan_site.recommendations import Recommendations
 from basstler.recommender.day_list import DayList
-from basstler.recommender.locations import (
-    RecommenderProjectLocation,
-    RecommenderUserLocation,
-)
+from basstler.recommender.locations import RecommenderProjectLocation
 from basstler.recommender.priority_policy import PriorityPolicy
+from basstler.recommender.answer_store import AnswerStore
 from basstler.recommender.work_answer import AnswerLog
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
@@ -186,6 +184,45 @@ class HubPriorityPolicy:
         return undeclared
 
 
+# %% where the ranking is read
+
+
+@dataclass(frozen=True, kw_only=True)
+class RankingSource:
+    """
+    Where a command reads the ranking: a file, else a registry's published site.
+    """
+
+    file: Path | None
+    """
+    A ``recommendations.json`` a site build wrote, ``None`` for the published one.
+    """
+
+    registry: Repository | None
+    """
+    The repository whose hub file names the site, ``None`` for the one the checkout's
+    notes name.
+    """
+
+    remote_root: str
+    """
+    Where repositories are fetched from.
+    """
+
+    def read(self) -> Recommendations:
+        """
+        :return: The ranking.
+        :raises NoRegistryNamed: If neither is named, nor by the checkout's notes.
+        :raises RankingUnreadable: If the site gives no ranking this release reads.
+        :raises RankingFileUnreadable: If the file holds no such ranking.
+        """
+        if self.file is not None:
+            return Recommendations.from_file(path=self.file)
+        return PublishedRanking(registry=named_registry(self.registry)).read(
+            remote_root=self.remote_root
+        )
+
+
 # %% how the day is printed
 
 
@@ -203,7 +240,8 @@ class DayListOptions:
 
     answers_folder: ExistingDirectory | None = None
     """
-    The folder of a log of answers, whose put-off tasks the day leaves out.
+    The folder holding the log of answers whose put-off tasks the day leaves out, by
+    default the one in the user's configuration directory.
     """
 
     is_json: Annotated[bool, Parameter(name="--json", negative="")] = False
@@ -216,10 +254,8 @@ class DayListOptions:
         """
         The log in :attr:`answers_folder`, ``None`` when there is none.
         """
-        if self.answers_folder is None:
-            return None
-        path = self.answers_folder / RecommenderUserLocation.ANSWER_LOG
-        return AnswerLog.from_file(path=path) if path.exists() else None
+        store = AnswerStore.kept_in(folder=self.answers_folder)
+        return store.read() if store.log_path.exists() else None
 
     def day_list_of(self, *, ranking: Recommendations) -> DayList:
         """
@@ -308,13 +344,9 @@ def print_next_tasks(
     :raises AnswerLogUnreadable: If the log of answers is none this release reads.
     """
     chosen = options or DayListOptions()
-    ranking = (
-        Recommendations.from_file(path=chosen.ranking)
-        if chosen.ranking
-        else PublishedRanking(registry=named_registry(registry)).read(
-            remote_root=remote_root
-        )
-    )
+    ranking = RankingSource(
+        file=chosen.ranking, registry=registry, remote_root=remote_root
+    ).read()
     day_list = chosen.day_list_of(ranking=ranking)
     logger.info(chosen.printed_form_of(day_list=day_list))
     return RecommenderExitCode.SUCCESS

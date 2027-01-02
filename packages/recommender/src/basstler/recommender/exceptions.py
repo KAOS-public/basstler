@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from abc import ABC
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 
 from krrood.exceptions import DataclassException
@@ -394,4 +395,7 @@ class EndNotAhead(DataclassException, ValueError):
         return f"the work cannot be put off until {self.end}"
 
     def suggest_correction(self) -> str:
-        return "name a day after today, or other work than the one put off"
+        return (
+            f"name a day after today and before {date.max}, or other work than the one "
+            "put off"
+        )
