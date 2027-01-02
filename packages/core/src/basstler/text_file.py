@@ -46,16 +46,18 @@ class TextFile:
 
     def write_whole(self, *, text: str) -> None:
         """
-        :meth:`write`, except that a write cut short leaves the file as it was, and of
-        several at once the last to finish holds. The file keeps its permissions.
+        :meth:`write`, except that a write cut short leaves the file as it was, the last of
+        several at once holds and the permissions stay; owner and group do not, and other
+        hard links keep the old text. Linux and macOS replace a read-only file.
 
-        :raises PermissionError: On Windows, if a reader holds the file open or it is
-            read-only; the file stays as it was.
+        :raises PermissionError: In a directory one cannot write in, and on Windows if
+            the file is read-only or a reader holds it open; the file stays as it was.
         """
-        target = self.path.resolve()
-        with TemporaryDirectory(
-            dir=target.parent, prefix=f".{target.name}.", suffix=".unfinished"
-        ) as directory:
+        target = Path(os.path.realpath(self.path))
+        if target.is_symlink():
+            # Only links in a loop stay one once resolved: this raises what write would.
+            target.stat()
+        with TemporaryDirectory(dir=target.parent, prefix=".unfinished-") as directory:
             unfinished = Path(directory) / target.name
             TextFile(path=unfinished).write(text=text)
             if target.exists():

@@ -104,7 +104,7 @@ def test_a_write_cut_short_leaves_the_file_as_it_was(
     written_file: TextFile, monkeypatch: pytest.MonkeyPatch
 ):
     """
-    A reader never finds half a file, whatever stopped the writer.
+    The writer is interrupted halfway through its text.
     """
     write_bytes = Path.write_bytes
 
@@ -197,6 +197,44 @@ def test_a_whole_write_through_a_link_writes_the_file_it_points_to(
 
     assert link.path.is_symlink()
     assert written_file.read() == "after"
+
+
+@pytest.mark.skipif(
+    sys.platform == "win32", reason="Windows allows links only to some users"
+)
+def test_a_whole_write_to_a_loop_of_links_fails_as_a_plain_write_does(tmp_path: Path):
+    """
+    No link of the loop becomes a file.
+    """
+    first = TextFile(path=tmp_path / "first.json")
+    second = TextFile(path=tmp_path / "second.json")
+    os.symlink(second.path, first.path)
+    os.symlink(first.path, second.path)
+    with pytest.raises(OSError) as plain_failure:
+        first.write(text="text")
+
+    with pytest.raises(OSError) as whole_failure:
+        first.write_whole(text="text")
+
+    assert whole_failure.value.errno == plain_failure.value.errno
+    assert sorted(tmp_path.iterdir()) == [first.path, second.path]
+    assert first.path.is_symlink()
+    assert second.path.is_symlink()
+
+
+@pytest.mark.skipif(
+    sys.platform == "win32", reason="Windows limits the whole path before the name"
+)
+def test_a_whole_write_takes_the_longest_name_a_file_can_have(tmp_path: Path):
+    """
+    Nothing made beside the file has a name that grows with its own.
+    """
+    file = TextFile(path=tmp_path / f"{'a' * 251}.txt")
+
+    file.write_whole(text="text")
+
+    assert file.read() == "text"
+    assert list(tmp_path.iterdir()) == [file.path]
 
 
 @pytest.mark.skipif(
