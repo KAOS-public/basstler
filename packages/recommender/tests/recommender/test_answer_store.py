@@ -5,6 +5,8 @@ to.
 
 from __future__ import annotations
 
+import stat
+import sys
 from datetime import UTC, datetime, timedelta
 from multiprocessing import get_context
 from pathlib import Path
@@ -73,6 +75,19 @@ def test_an_answer_is_kept_after_those_the_file_holds(store: AnswerStore):
     store.add(answers=(second,))
 
     assert store.read().answers == (first, second)
+
+
+@pytest.mark.skipif(
+    sys.platform == "win32", reason="Windows keeps no such permissions of a file"
+)
+def test_nobody_but_their_owner_may_read_the_answers(store: AnswerStore):
+    """
+    Not even the names of the files in a folder the store made.
+    """
+    store.add(answers=(put_off(uuid4()),))
+
+    assert stat.S_IMODE(store.folder.stat().st_mode) == stat.S_IRWXU
+    assert stat.S_IMODE(store.log_path.stat().st_mode) == stat.S_IRUSR | stat.S_IWUSR
 
 
 def test_programs_adding_at_once_lose_no_answer(store: AnswerStore):

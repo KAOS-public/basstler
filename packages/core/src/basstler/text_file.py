@@ -44,12 +44,13 @@ class TextFile:
         """
         self.path.write_bytes(text.encode(UTF_8))
 
-    def write_whole(self, *, text: str) -> None:
+    def write_whole(self, *, text: str, permissions: int | None = None) -> None:
         """
-        :meth:`write`, except that a write cut short leaves the file as it was, the last of
-        several at once holds and the permissions stay; owner and group do not, and other
-        hard links keep the old text. Linux and macOS replace a read-only file.
+        :meth:`write`, except that a write cut short leaves the file as it was, the last
+        of several at once holds and the permissions stay; owner and group do not, and
+        other hard links keep the old text. Linux and macOS replace a read-only file.
 
+        :param permissions: The permissions the file gets, ``None`` for those it has.
         :raises PermissionError: In a directory one cannot write in, and on Windows if
             the file is read-only or a reader holds it open; the file stays as it was.
         """
@@ -60,7 +61,11 @@ class TextFile:
         with TemporaryDirectory(dir=target.parent, prefix=".unfinished-") as directory:
             unfinished = Path(directory) / target.name
             TextFile(path=unfinished).write(text=text)
-            if target.exists():
+            with unfinished.open("rb+") as written:
+                os.fsync(written.fileno())
+            if permissions is not None:
+                unfinished.chmod(permissions)
+            elif target.exists():
                 unfinished.chmod(stat.S_IMODE(target.stat().st_mode))
             os.replace(unfinished, target)
 
