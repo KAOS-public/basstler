@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 
+from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandFailed, TransientGitSetting
 from basstler.git.revision import UnresolvedRevision
 from basstler.git_subcommand import GitSubcommand, RemoteAction
@@ -31,11 +32,16 @@ from basstler.plan_site.exceptions import (
 from basstler.plan_site.hub import PlanHub
 from basstler.plan_site.locations import SiteProjectLocation
 from basstler.plan_site.session_start_steps import SiteAccessCheck
-from basstler.plan_site.setup_checks import PlanSiteAccessCheck, PlanSiteCheck
+from basstler.plan_site.setup_checks import (
+    PlanSiteAccessCheck,
+    PlanSiteBuildsCheck,
+    PlanSiteCheck,
+)
+from basstler.plan_site.site_builds import SiteBuilds
 from basstler.plan_site.site_record import FetchedSiteRecord
 from basstler.plan_site.site_repository import SiteRepository
 from basstler.plan_site.user_steps import LocalSiteRecommendation
-from basstler.plan_site.workflows import DispatchWorkflow
+from basstler.plan_site.workflows import DispatchWorkflow, SiteWorkflow
 from basstler.plugin_root import PluginRoot
 from basstler.setup.report import CheckResult, CheckStatus, InspectedClone
 from basstler.shell_configuration import FetchedBranchReference
@@ -133,7 +139,7 @@ def runs_of(*repositories: Repository) -> PathAnsweringClient:
     return PathAnsweringClient(
         answers={
             RunListing.path(
-                repository=repository, branch=ScratchBranch.PERSONAL_NOTES
+                branch=Branch(repository=repository, name=ScratchBranch.PERSONAL_NOTES)
             ): RUNS_SUCCEEDED
             for repository in repositories
         }
@@ -565,3 +571,41 @@ def test_the_checks_are_in_the_default_playbook():
     """
     for check in (PlanSiteCheck(), PlanSiteAccessCheck()):
         assert check in HubContribution.playbook_components
+
+
+# %% the builds themselves
+
+
+def test_a_listed_site_that_never_built_needs_setup(
+    notes_repository: ScratchRepository,
+):
+    """
+    The site the notes name is read, and one without a build is reported.
+    """
+    list_site(notes_repository)
+    start_build_on_push(notes_repository)
+    client = PathAnsweringClient(
+        answers={
+            RunListing.workflow_path(
+                repository=SITE.repository, workflow=SiteWorkflow.location
+            ): {"workflow_runs": []}
+        }
+    )
+
+    result = PlanSiteBuildsCheck(client=client).result(clone=clone_of(notes_repository))
+
+    assert result == SiteBuilds.read(client=client, site=SITE).result()
+    assert result.status is CheckStatus.NEEDS_SETUP
+
+
+def test_a_clone_no_plan_site_lists_has_no_builds_to_read(
+    notes_repository: ScratchRepository,
+):
+    """
+    Without a site there is nothing to judge.
+    """
+    result = PlanSiteBuildsCheck(client=PathAnsweringClient()).result(
+        clone=clone_of(notes_repository)
+    )
+
+    assert result.status is CheckStatus.INFORMATIONAL

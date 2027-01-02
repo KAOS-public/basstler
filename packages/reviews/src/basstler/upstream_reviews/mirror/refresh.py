@@ -228,7 +228,7 @@ class MirrorRunStart:
         return RunListing.read(
             client=self.runs,
             repository=self.refreshes.fork,
-            branch=self.refreshes.refresh_branch(
+            branch_name=self.refreshes.refresh_branch(
                 fork_pull_request=self.fork_pull_request
             ).name,
         ).run_for_commit(commit=commit)

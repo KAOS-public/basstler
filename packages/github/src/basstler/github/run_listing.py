@@ -11,6 +11,7 @@ from urllib.parse import urlencode
 
 from pydantic import Field
 
+from basstler.git.branch import Branch
 from basstler.git.commit import GitCommit
 from basstler.github.client import (
     GitHubReader,
@@ -66,23 +67,46 @@ class RunListing(ValidatedJSONModel):
     @staticmethod
     def path(
         *,
+        branch: Branch[Repository],
+    ) -> str:
+        """
+        :param branch: The branch the runs ran on.
+        :return: The REST path listing its repository's latest runs on it.
+        """
+        query = urlencode({"branch": branch.name, "per_page": MAXIMUM_RUNS_PER_PAGE})
+        return branch.repository.workflow_run_listing_path(query=query)
+
+    @staticmethod
+    def workflow_path(
+        *,
         repository: Repository,
-        branch: str,
-        runs_per_page: int = MAXIMUM_RUNS_PER_PAGE,
+        workflow: ActionsWorkflowFile,
+        number_of_runs: int = 10,
     ) -> str:
         """
         :param repository: The repository.
-        :param branch: The branch the runs ran on.
-        :param runs_per_page: How many of the latest runs to list.
-        :return: The REST path listing them.
+        :param workflow: One of its workflows.
+        :param number_of_runs: The most runs to list.
+        :return: The REST path listing the workflow's latest runs on any branch.
         """
-        query = urlencode(
-            {
-                "branch": branch,
-                "per_page": runs_per_page,
-            }
+        return repository.single_workflow_run_listing_path(
+            workflow=workflow, query=urlencode({"per_page": number_of_runs})
         )
-        return repository.workflow_run_listing_path(query=query)
+
+    @staticmethod
+    def latest_scheduled_run_path(
+        *, repository: Repository, workflow: ActionsWorkflowFile
+    ) -> str:
+        """
+        :param repository: The repository.
+        :param workflow: One of its workflows.
+        :return: The REST path listing only the workflow's latest run that its schedule
+            started.
+        """
+        query = urlencode({"event": TriggerEvent.SCHEDULE, "per_page": 1})
+        return repository.single_workflow_run_listing_path(
+            workflow=workflow, query=query
+        )
 
     @staticmethod
     def pull_request_runs_path(*, repository: Repository, commit: GitCommit) -> str:
@@ -102,16 +126,18 @@ class RunListing(ValidatedJSONModel):
 
     @classmethod
     def read(
-        cls, *, client: GitHubReader, repository: Repository, branch: str
+        cls, *, client: GitHubReader, repository: Repository, branch_name: str
     ) -> RunListing:
         """
         :param client: What reads the listing.
         :param repository: The repository.
-        :param branch: The branch the runs ran on.
+        :param branch_name: The name of the branch the runs ran on.
         :return: The listing.
         """
         return cls.from_json(
-            data=client.get(path=cls.path(repository=repository, branch=branch))
+            data=client.get(
+                path=cls.path(branch=Branch(repository=repository, name=branch_name))
+            )
         )
 
     def run_for_commit(self, *, commit: GitCommit) -> ListedRun | None:

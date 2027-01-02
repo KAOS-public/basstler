@@ -8,9 +8,15 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field
 from enum import StrEnum
+from http import HTTPStatus
 from typing import Any
 
-from basstler.github.client import GitHubAttemptReader, GitHubReader, GitHubResponse
+from basstler.github.client import (
+    GitHubAttemptReader,
+    GitHubReader,
+    GitHubResponse,
+    HttpMethod,
+)
 from basstler.github.pull_request_models import (
     ReviewThreadsPageResult,
 )
@@ -22,6 +28,7 @@ from basstler.upstream_reviews.clients import (
 )
 
 from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.github.path_answering_client import refusal
 
 RECORDED_RESPONSE_DIRECTORY = DatasetLocation.UPSTREAM_REVIEW_RESPONSES.value
 """
@@ -259,6 +266,10 @@ class ReplayingRestClient(GitHubReader, GitHubAttemptReader):
     def attempt_get(self, *, path: str) -> GitHubResponse:
         """
         :param path: The REST path, recorded for assertions.
-        :return: The response recorded for it, as an answer that succeeded.
+        :return: The response recorded for it, as an answer that succeeded; a refusal
+            as not found where none is recorded.
         """
+        if path not in self.responses:
+            self.calls.append(path)
+            return refusal(HTTPStatus.NOT_FOUND, HttpMethod.GET, path)
         return GitHubResponse(body=self.get(path=path))

@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pytest
 
+from basstler.git.branch import Branch
 from basstler.git.remote import Remote
 from basstler.environment import EnvironmentFlag, GitHubCredentialVariable
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
@@ -35,12 +36,20 @@ from basstler.plan_site.dispatch_check import (
     UNVERIFIED_PREFIX,
     DispatchCheck,
     DispatchReading,
-    DispatchState,
+    DispatchNeverRan,
+    DispatchResultPending,
+    DispatchRunFailed,
+    DispatchStartsBuild,
+    DispatchStoppedStartingBuild,
+    DispatchTokenMissing,
     FailureAfterSuccessCause,
+    PushesStartNoRun,
     ReadRefusal,
+    RecordedPlanSite,
     RepositoryDispatch,
     SecretState,
     TokenSecret,
+    TokenStoredAfterFailure,
     UnreadableDispatch,
 )
 from basstler.plan_site.exceptions import NotesRepositoryUnresolvedError
@@ -53,6 +62,7 @@ from basstler.plan_site.workflows import DispatchWorkflow, PlanSiteSecret
 from basstler.program_call import ProgramCall
 from basstler.setup.report import CheckResult, CheckStatus
 from basstler.shell_configuration import PersonalNotesSetting
+from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.constants.stack import RemoteName
@@ -74,6 +84,23 @@ NOTES_BRANCH = PersonalNotesSetting.BRANCH.default
 """
 The notes branch the dispatch runs on.
 """
+
+
+def dispatching_branch_of(repository: Repository) -> Branch[Repository]:
+    """
+    :param repository: A repository the plan site publishes.
+    :return: The branch its dispatch runs on.
+    """
+    return Branch(repository=repository, name=NOTES_BRANCH)
+
+
+def commit_path_of(repository: Repository) -> str:
+    """
+    :param repository: A repository the plan site publishes.
+    :return: The REST path of its notes branch's latest commit.
+    """
+    return repository.latest_commit_path(branch=dispatching_branch_of(repository))
+
 
 # %% recorded answers
 
@@ -123,7 +150,7 @@ def runs_refused(repository: Repository, status: HTTPStatus) -> GitHubResponse:
             status=status,
             detail="",
             method=HttpMethod.GET,
-            path=RunListing.path(repository=repository, branch=NOTES_BRANCH),
+            path=RunListing.path(branch=dispatching_branch_of(repository)),
             credential_origin=GitHubCredentialVariable.GH_TOKEN,
         ),
     )
@@ -143,13 +170,17 @@ def runs_replaying(
     """
     :param listing: The recorded run listing of the repository's notes branch.
     :param repository: The repository.
-    :return: A client answering with that listing.
+    :return: A client answering with that listing, and with a latest commit made
+        when its first run started.
     """
     return ReplayingRestClient(
         responses={
-            RunListing.path(repository=repository, branch=NOTES_BRANCH): json.loads(
+            RunListing.path(branch=dispatching_branch_of(repository)): json.loads(
                 listing.read_text(encoding="utf-8")
-            )
+            ),
+            commit_path_of(repository): json.loads(
+                TextFile(path=DatasetLocation.NOTES_HEAD_DISPATCHED).read()
+            ),
         }
     )
 
@@ -170,8 +201,7 @@ def dispatch_of(
         secrets=SecretAnsweringClient(
             answers={TokenSecret.path(repository=repository): secret}
         ),
-        repository=repository,
-        notes_branch=NOTES_BRANCH,
+        branch=dispatching_branch_of(repository),
     )
 
 
@@ -192,7 +222,7 @@ def test_a_stored_token_and_a_succeeded_run_start_the_build():
         DatasetLocation.PLAN_SITE_DISPATCH_RUNS_SUCCEEDED, TOKEN_BEFORE_FAILURE
     )
 
-    assert dispatch.state is DispatchState.STARTS_BUILD
+    assert isinstance(dispatch.state, DispatchStartsBuild)
 
 
 def test_a_missing_token_is_reported_even_after_a_succeeded_run():
@@ -204,7 +234,7 @@ def test_a_missing_token_is_reported_even_after_a_succeeded_run():
         refused(NOTES_REPOSITORY, HTTPStatus.NOT_FOUND),
     )
 
-    assert dispatch.state is DispatchState.TOKEN_MISSING
+    assert isinstance(dispatch.state, DispatchTokenMissing)
 
 
 def test_a_run_that_failed_with_the_stored_token_is_reported():
@@ -215,7 +245,7 @@ def test_a_run_that_failed_with_the_stored_token_is_reported():
         DatasetLocation.PLAN_SITE_DISPATCH_RUNS_NEVER_SUCCEEDED, TOKEN_BEFORE_FAILURE
     )
 
-    assert dispatch.state is DispatchState.RUN_FAILED
+    assert isinstance(dispatch.state, DispatchRunFailed)
 
 
 def test_a_run_failing_after_an_earlier_success_is_told_apart():
@@ -226,7 +256,7 @@ def test_a_run_failing_after_an_earlier_success_is_told_apart():
         DatasetLocation.PLAN_SITE_DISPATCH_RUNS_FAILED, TOKEN_BEFORE_FAILURE
     )
 
-    assert dispatch.state is DispatchState.STOPPED_STARTING_BUILD
+    assert isinstance(dispatch.state, DispatchStoppedStartingBuild)
 
 
 def test_a_run_that_has_not_ended_leaves_the_verdict_to_the_last_result():
@@ -237,7 +267,7 @@ def test_a_run_that_has_not_ended_leaves_the_verdict_to_the_last_result():
         DatasetLocation.PLAN_SITE_DISPATCH_RUNS_WAITING, TOKEN_BEFORE_FAILURE
     )
 
-    assert dispatch.state is DispatchState.STARTS_BUILD
+    assert isinstance(dispatch.state, DispatchStartsBuild)
 
 
 @pytest.mark.parametrize(
@@ -263,7 +293,7 @@ def test_a_result_that_no_longer_tells_leaves_the_run_to_wait_for(listing, secre
     A run cancelled since, which may have run out of time, or a token stored since
     leaves only the queued run to tell whether the build starts.
     """
-    assert dispatch_of(listing, stored(secret)).state is DispatchState.NO_RESULT_YET
+    assert isinstance(dispatch_of(listing, stored(secret)).state, DispatchResultPending)
 
 
 def test_a_verdict_by_an_older_run_names_the_latest_and_how_it_stands():
@@ -283,8 +313,8 @@ def test_a_verdict_by_an_older_run_names_the_latest_and_how_it_stands():
 @pytest.mark.parametrize(
     ("kept_runs", "expected"),
     [
-        (slice(1, None), DispatchState.STOPPED_STARTING_BUILD),
-        (slice(1, 2), DispatchState.RUN_FAILED),
+        (slice(1, None), DispatchStoppedStartingBuild),
+        (slice(1, 2), DispatchRunFailed),
     ],
     ids=["after a success", "alone"],
 )
@@ -301,7 +331,7 @@ def test_a_cancelled_run_that_nothing_replaced_is_a_failure(kept_runs, expected)
         dispatch, runs=RunListing(workflow_runs=dispatch.runs.workflow_runs[kept_runs])
     )
 
-    assert unreplaced.state is expected
+    assert isinstance(unreplaced.state, expected)
 
 
 def test_a_first_run_that_has_not_ended_is_not_a_failure():
@@ -312,7 +342,7 @@ def test_a_first_run_that_has_not_ended_is_not_a_failure():
         DatasetLocation.PLAN_SITE_DISPATCH_RUNS_FIRST_RUNNING, TOKEN_BEFORE_FAILURE
     )
 
-    assert dispatch.state is DispatchState.NO_RESULT_YET
+    assert isinstance(dispatch.state, DispatchResultPending)
     assert dispatch.status is CheckStatus.UNVERIFIED
 
 
@@ -324,7 +354,7 @@ def test_a_failure_before_a_run_that_has_not_ended_is_not_called_the_latest():
         DatasetLocation.PLAN_SITE_DISPATCH_RUNS_RETRIED, TOKEN_BEFORE_FAILURE
     )
 
-    assert dispatch.state is DispatchState.STOPPED_STARTING_BUILD
+    assert isinstance(dispatch.state, DispatchStoppedStartingBuild)
     assert (
         f"latest dispatch run with a result is {CheckOutcome.FAILURE} "
         f"({dispatch.deciding_run.web_url})"
@@ -350,7 +380,9 @@ def test_a_run_failing_after_an_earlier_success_links_that_success():
     """
     listing = DatasetLocation.PLAN_SITE_DISPATCH_RUNS_FAILED
     latest_success = RunListing.read(
-        client=runs_replaying(listing), repository=NOTES_REPOSITORY, branch=NOTES_BRANCH
+        client=runs_replaying(listing),
+        repository=NOTES_REPOSITORY,
+        branch_name=NOTES_BRANCH,
     ).latest_success(workflow=DispatchWorkflow.location)
 
     assert (
@@ -367,7 +399,7 @@ def test_a_token_set_after_the_failed_run_waits_for_the_next_push():
         stored(DatasetLocation.PLAN_SITE_TOKEN_STORED_AFTER_FAILURE),
     )
 
-    assert dispatch.state is DispatchState.TOKEN_STORED_AFTER_FAILURE
+    assert isinstance(dispatch.state, TokenStoredAfterFailure)
 
 
 def test_a_dispatch_that_never_ran_is_reported():
@@ -376,16 +408,16 @@ def test_a_dispatch_that_never_ran_is_reported():
     """
     dispatch = dispatch_of(DatasetLocation.WORKFLOW_RUNS_NONE, TOKEN_BEFORE_FAILURE)
 
-    assert dispatch.state is DispatchState.NEVER_RAN
+    assert isinstance(dispatch.state, DispatchNeverRan)
 
 
 @pytest.mark.parametrize(
     ("listing", "expected"),
     [
-        (DatasetLocation.PLAN_SITE_DISPATCH_RUNS_SUCCEEDED, DispatchState.STARTS_BUILD),
+        (DatasetLocation.PLAN_SITE_DISPATCH_RUNS_SUCCEEDED, DispatchStartsBuild),
         (
             DatasetLocation.PLAN_SITE_DISPATCH_RUNS_NEVER_SUCCEEDED,
-            DispatchState.RUN_FAILED,
+            DispatchRunFailed,
         ),
     ],
 )
@@ -395,7 +427,7 @@ def test_a_secret_that_cannot_be_read_leaves_the_verdict_to_the_runs(listing, ex
     """
     dispatch = dispatch_of(listing, refused(NOTES_REPOSITORY, HTTPStatus.FORBIDDEN))
 
-    assert dispatch.state is expected
+    assert isinstance(dispatch.state, expected)
 
 
 def test_a_failed_run_is_linked():
@@ -404,7 +436,9 @@ def test_a_failed_run_is_linked():
     """
     listing = DatasetLocation.PLAN_SITE_DISPATCH_RUNS_FAILED
     latest = RunListing.read(
-        client=runs_replaying(listing), repository=NOTES_REPOSITORY, branch=NOTES_BRANCH
+        client=runs_replaying(listing),
+        repository=NOTES_REPOSITORY,
+        branch_name=NOTES_BRANCH,
     ).latest(workflow=DispatchWorkflow.location)
 
     assert latest.web_url in dispatch_of(listing, TOKEN_BEFORE_FAILURE).describe()
@@ -416,7 +450,9 @@ def test_every_failed_run_is_counted():
     """
     listing = DatasetLocation.PLAN_SITE_DISPATCH_RUNS_NEVER_SUCCEEDED
     recorded = RunListing.read(
-        client=runs_replaying(listing), repository=NOTES_REPOSITORY, branch=NOTES_BRANCH
+        client=runs_replaying(listing),
+        repository=NOTES_REPOSITORY,
+        branch_name=NOTES_BRANCH,
     )
 
     dispatch = dispatch_of(listing, TOKEN_BEFORE_FAILURE)
@@ -483,15 +519,14 @@ def reading_with_runs_refused(status: HTTPStatus) -> DispatchReading:
     refusing = SecretAnsweringClient(
         answers={
             RunListing.path(
-                repository=NOTES_REPOSITORY, branch=NOTES_BRANCH
+                branch=dispatching_branch_of(NOTES_REPOSITORY)
             ): runs_refused(NOTES_REPOSITORY, status)
         }
     )
     return DispatchReading.read(
         runs=refusing,
         secrets=refusing,
-        repository=NOTES_REPOSITORY,
-        notes_branch=NOTES_BRANCH,
+        branch=dispatching_branch_of(NOTES_REPOSITORY),
     )
 
 
@@ -551,7 +586,7 @@ def unreadable(repository: Repository) -> UnreadableDispatch:
     """
     refusing = SecretAnsweringClient(
         answers={
-            RunListing.path(repository=repository, branch=NOTES_BRANCH): runs_refused(
+            RunListing.path(branch=dispatching_branch_of(repository)): runs_refused(
                 repository, HTTPStatus.FORBIDDEN
             )
         }
@@ -559,8 +594,7 @@ def unreadable(repository: Repository) -> UnreadableDispatch:
     return DispatchReading.read(
         runs=refusing,
         secrets=refusing,
-        repository=repository,
-        notes_branch=NOTES_BRANCH,
+        branch=dispatching_branch_of(repository),
     )
 
 
@@ -986,18 +1020,17 @@ def test_every_repository_is_read_at_the_same_time():
     client = SimultaneousReadClient(
         barrier=threading.Barrier(len(repositories)),
         run_paths={
-            RunListing.path(repository=repository, branch=NOTES_BRANCH)
+            RunListing.path(branch=dispatching_branch_of(repository))
             for repository in repositories
         },
     )
 
     check = DispatchCheck.read(
         client=client,
-        notes_repository=NOTES_REPOSITORY,
-        notes_branch_name=NOTES_BRANCH,
-        other_repositories=repositories[1:],
-        site=None,
-        installed_local_site=None,
+        recorded=RecordedPlanSite(
+            notes_branch=dispatching_branch_of(NOTES_REPOSITORY),
+            other_repositories=repositories[1:],
+        ),
     )
 
     assert [
@@ -1025,27 +1058,27 @@ def test_a_repository_timing_out_beside_one_that_answers_is_not_verified(
     )
     timeout = GitHubRequestTimedOut(
         method=HttpMethod.GET,
-        path=RunListing.path(repository=unanswered, branch=NOTES_BRANCH),
+        path=RunListing.path(branch=dispatching_branch_of(unanswered)),
         reason="timed out",
     )
-    answered_path = RunListing.path(repository=answering, branch=NOTES_BRANCH)
+    answered_path = RunListing.path(branch=dispatching_branch_of(answering))
     client = PathAnsweringClient(
         answers={
             answered_path: runs_replaying(
                 DatasetLocation.PLAN_SITE_DISPATCH_RUNS_SUCCEEDED, answering
             ).attempt_get(path=answered_path),
             TokenSecret.path(repository=answering): TOKEN_BEFORE_FAILURE,
+            commit_path_of(answering): stored(DatasetLocation.NOTES_HEAD_DISPATCHED),
         },
         other_answer=GitHubResponse(body=None, failure=timeout),
     )
 
     check = DispatchCheck.read(
         client=client,
-        notes_repository=NOTES_REPOSITORY,
-        notes_branch_name=NOTES_BRANCH,
-        other_repositories=[OTHER_REPOSITORY],
-        site=None,
-        installed_local_site=None,
+        recorded=RecordedPlanSite(
+            notes_branch=dispatching_branch_of(NOTES_REPOSITORY),
+            other_repositories=[OTHER_REPOSITORY],
+        ),
     )
 
     readings = {
@@ -1087,12 +1120,15 @@ def check_with_refused(refused_paths: list[str]) -> OneRefusedRead:
     """
     answers = {}
     for repository in (NOTES_REPOSITORY, OTHER_REPOSITORY):
-        runs_path = RunListing.path(repository=repository, branch=NOTES_BRANCH)
+        runs_path = RunListing.path(branch=dispatching_branch_of(repository))
         answers[runs_path] = runs_replaying(
             DatasetLocation.PLAN_SITE_DISPATCH_RUNS_SUCCEEDED, repository
         ).attempt_get(path=runs_path)
         answers[TokenSecret.path(repository=repository)] = TOKEN_BEFORE_FAILURE
         answers[repository.api_path] = stored(DatasetLocation.REPOSITORY_NOT_FORK)
+        answers[commit_path_of(repository)] = stored(
+            DatasetLocation.NOTES_HEAD_DISPATCHED
+        )
     refusal = GitHubRequestFailed(
         status=HTTPStatus.FORBIDDEN,
         detail="refused",
@@ -1110,11 +1146,10 @@ def check_with_refused(refused_paths: list[str]) -> OneRefusedRead:
     )
     check = DispatchCheck.read(
         client=client,
-        notes_repository=NOTES_REPOSITORY,
-        notes_branch_name=NOTES_BRANCH,
-        other_repositories=[OTHER_REPOSITORY],
-        site=None,
-        installed_local_site=None,
+        recorded=RecordedPlanSite(
+            notes_branch=dispatching_branch_of(NOTES_REPOSITORY),
+            other_repositories=[OTHER_REPOSITORY],
+        ),
     )
     return OneRefusedRead(check=check, refusal=refusal)
 
@@ -1152,13 +1187,28 @@ def test_only_an_unread_secret_is_said_of_a_repository_starting_the_build():
     assert read.check.result().status is CheckStatus.OK
 
 
+def test_an_unread_latest_commit_is_said_of_a_repository_starting_the_build():
+    """
+    Whether the latest push started a run is then not known, and the row says why.
+    """
+    repositories = [NOTES_REPOSITORY, OTHER_REPOSITORY]
+    read = check_with_refused(
+        [commit_path_of(repository) for repository in repositories]
+    )
+
+    reason = ReadRefusal(failure=read.refusal).describe()
+    started = [starting_the_build(repository).describe() for repository in repositories]
+    assert [reason in description for description in started] == [False, False]
+    assert [row.detail.endswith(reason) for row in read.check.rows()] == [True, True]
+
+
 def test_a_repository_whose_runs_cannot_be_read_gives_one_reason():
     """
     Where nothing of a repository could be read, its row names the unread runs alone.
     """
     read = check_with_refused(
         [
-            RunListing.path(repository=OTHER_REPOSITORY, branch=NOTES_BRANCH),
+            RunListing.path(branch=dispatching_branch_of(OTHER_REPOSITORY)),
             OTHER_REPOSITORY.api_path,
         ]
     )
@@ -1180,11 +1230,10 @@ def test_a_read_that_raises_is_raised_not_turned_into_a_pass():
     with pytest.raises(NotesRepositoryUnresolvedError):
         DispatchCheck.read(
             client=RaisingClient(),
-            notes_repository=NOTES_REPOSITORY,
-            notes_branch_name=NOTES_BRANCH,
-            other_repositories=[OTHER_REPOSITORY],
-            site=None,
-            installed_local_site=None,
+            recorded=RecordedPlanSite(
+                notes_branch=dispatching_branch_of(NOTES_REPOSITORY),
+                other_repositories=[OTHER_REPOSITORY],
+            ),
         )
 
 
@@ -1257,3 +1306,50 @@ def test_a_refusal_with_a_multi_line_body_is_reported_on_one_line():
     )
 
     assert "\n" not in ReadRefusal(failure=failure).describe()
+
+
+# %% pushes that start no run
+
+
+def dispatch_with_head(
+    head: DatasetLocation,
+    listing: DatasetLocation = DatasetLocation.PLAN_SITE_DISPATCH_RUNS_SUCCEEDED,
+) -> RepositoryDispatch:
+    """
+    :param head: The recorded latest commit of the notes branch.
+    :param listing: The recorded run listing of that branch.
+    :return: The repository's dispatch, read from those answers.
+    """
+    runs = runs_replaying(listing)
+    runs.responses[commit_path_of(NOTES_REPOSITORY)] = json.loads(
+        TextFile(path=head).read()
+    )
+    return RepositoryDispatch.read(
+        runs=runs,
+        secrets=SecretAnsweringClient(
+            answers={
+                TokenSecret.path(repository=NOTES_REPOSITORY): TOKEN_BEFORE_FAILURE
+            }
+        ),
+        branch=dispatching_branch_of(NOTES_REPOSITORY),
+    )
+
+
+def test_a_push_that_started_its_run_leaves_the_build_starting():
+    """
+    A branch whose latest commit has its dispatch run starts the build.
+    """
+    dispatch = dispatch_with_head(DatasetLocation.NOTES_HEAD_DISPATCHED)
+
+    assert isinstance(dispatch.state, DispatchStartsBuild)
+
+
+def test_a_push_long_after_the_latest_run_started_no_build():
+    """
+    An old successful run does not hide that later pushes start none.
+    """
+    dispatch = dispatch_with_head(DatasetLocation.NOTES_HEAD_NOT_DISPATCHED)
+
+    assert isinstance(dispatch.state, PushesStartNoRun)
+    assert dispatch.status is CheckStatus.NEEDS_SETUP
+    assert f"{NOTES_REPOSITORY.url}/actions" in dispatch.describe()

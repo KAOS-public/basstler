@@ -261,7 +261,7 @@ confirm it. Otherwise ask for it as `<owner>/<name>`, offering
 "${CLAUDE_PLUGIN_ROOT}/hooks/basstler.sh" plan_site.publication --site-repository <owner>/<name>
 ```
 
-The site builds with basstler's latest release, so it stays current with no re-run.
+The site builds daily with basstler's latest release.
 
 It reads the site repository's and this repository's workflow runs first and
 writes nothing until it can. It authenticates with `GH_TOKEN` or
@@ -272,15 +272,15 @@ repository is refused (403) until it is attached: attach it with `add_repo`
 When the build reads a private repository, follow
 [`plan-site-publication.md`](./plan-site-publication.md).
 
-It then writes the site repository's workflow onto its default branch, lists
-this repository in the hub file of the registry that workflow names (this
-repository itself, the first time), and commits the notes branch's dispatch
+It then writes the site repository's workflows onto its default branch, lists
+this repository in the hub file of the registry the build names (this one, the
+first time), and commits the notes branch's dispatch
 workflow, which starts the build on every push to the notes branch. Plan pages
 read every pull request's state live in the browser, so no workflow starts the
 build when a pull request changes state. Where an earlier release put such a
 merge workflow on the default branch, its removal goes on
 `basstler/plan-site-merge`, with a pull request opened for it and a step to
-merge it, so it passes the repository's checks; when GitHub refuses to open it, the step says why and gives the line
+merge it; when GitHub refuses to open it, the step says why and gives the line
 that opens it. Closing it unmerged, its title unchanged, means no: the
 removal is not proposed again.
 A fork's default branch is left as its upstream's.
@@ -309,6 +309,8 @@ that follows a run shows that run's address, so the log says why it failed. Pass
 the lines and the browser steps on exactly as printed, never shortened to one of
 the two; once the user has done them, run the command again: it counts a step
 done when a run that needs it succeeded.
+
+`plan_site_builds` needs setup: [`plan-site-builds.md`](plan-site-builds.md).
 
 ## 9. `plugin_updates` — keep the plugin current
 

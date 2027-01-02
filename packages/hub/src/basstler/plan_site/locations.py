@@ -347,6 +347,12 @@ class SiteWorkflowLocation(ActionsWorkflowFile):
     basstler's reusable workflow that builds and deploys the plan site.
     """
 
+    PLAN_SITE_DAILY = WorkflowLocation.DIRECTORY / "plan-site-daily.yml"
+    """
+    The workflow on the user's site repository that starts
+    :attr:`~basstler.locations.WorkflowLocation.PLAN_SITE` once a day.
+    """
+
     PLAN_SITE_DISPATCH = WorkflowLocation.DIRECTORY / "plan-site-dispatch.yml"
     """
     The workflow on a notes branch that starts :attr:`~basstler.locations.WorkflowLocation.PLAN_SITE` on every push to it.

@@ -152,7 +152,7 @@ class ActionRead:
             return
         try:
             listing = RunListing.read(
-                client=self.runs, repository=fork, branch=self.request_branch.name
+                client=self.runs, repository=fork, branch_name=self.request_branch.name
             )
         except GitHubRequestFailed:
             return

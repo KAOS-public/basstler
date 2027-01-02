@@ -1,0 +1,6 @@
+{
+  "total_count": 1,
+  "workflow_runs": [
+    {"id": 3101, "head_sha": "3101310131013101310131013101310131013101", "created_at": "2026-10-01T10:59:00Z", "html_url": "https://github.com/an-owner/a-repository/actions/runs/3101", "name": "Plan site daily", "path": ".github/workflows/plan-site-daily.yml", "event": "schedule", "status": "completed", "conclusion": "success"}
+  ]
+}

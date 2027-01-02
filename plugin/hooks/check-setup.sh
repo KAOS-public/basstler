@@ -59,7 +59,7 @@ source "${SCRIPT_DIR}/resolve-personal-notes-config.sh"
 
 # Every check this script reports, in the order it reports them; equal to
 # basstler.setup.report.SetupCheckName.
-KNOWN_CHECKS=" tooling_files session_start_hook claude_local_md_ignored notes_remote notes_remote_url notes_branch_name notes_path notes_repository_access notes_branch notes_file stack_upstream upstream_reviews_action plan_site plan_site_access git_identity package_dependencies basstler_version plugin_updates feature_tips claude_local_md "
+KNOWN_CHECKS=" tooling_files session_start_hook claude_local_md_ignored notes_remote notes_remote_url notes_branch_name notes_path notes_repository_access notes_branch notes_file stack_upstream upstream_reviews_action plan_site plan_site_builds plan_site_access git_identity package_dependencies basstler_version plugin_updates feature_tips claude_local_md "
 
 # read_requested_checks: sets REQUESTED_CHECKS to the checks its arguments name
 # after --only, every one where they name none.

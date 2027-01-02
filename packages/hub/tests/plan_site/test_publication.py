@@ -94,6 +94,7 @@ from basstler.plan_site.build_start import SiteAccess
 from basstler.plan_site.exceptions import (
     MalformedHubEntryError,
     PublicationPushRefusedError,
+    WriteAccessRefusal,
     PushRefusal,
     SiteRepositoryUnreachableError,
 )
@@ -136,6 +137,7 @@ from basstler.plan_site.workflows import (
     GitHubCommandLineOption,
     PlanSiteJob,
     PlanSiteSecret,
+    DailyBuildWorkflow,
     SiteWorkflow,
     WorkflowFile,
     WorkflowStep,
@@ -434,10 +436,10 @@ class Publishing:
                     for path in self.root.glob("*/*.git")
                 },
                 RunListing.path(
-                    repository=self.site.repository, branch=site_branch
+                    branch=Branch(repository=self.site.repository, name=site_branch)
                 ): json.loads(site_listing.read_text(encoding="utf-8")),
                 RunListing.path(
-                    repository=self.notes_repository, branch=NOTES_BRANCH
+                    branch=Branch(repository=self.notes_repository, name=NOTES_BRANCH)
                 ): json.loads(notes_listing.read_text(encoding="utf-8")),
                 self.notes_repository.api_path: json.loads(
                     notes_details.read_text(encoding="utf-8")
@@ -1841,6 +1843,148 @@ def test_a_site_workflow_calling_a_former_address_is_rewritten_as_this_release_w
             path=SiteWorkflow.location.as_posix(),
         ),
     ) == (True, FORMER_SITE_WORKFLOW.text)
+
+
+@pytest.fixture
+def site_without_daily_build(publishing: Publishing) -> Publishing:
+    """:return: A site repository an earlier release published, whose site workflow is
+    current but which has no daily workflow."""
+    publishing.create(
+        repository=publishing.site.repository, branch=PlanSitePublication.initial_branch
+    )
+    RemoteBranch(
+        repository=GitHubRemote(
+            git=GitCommandRunner(working_directory=publishing.checkout.project_root),
+            location=publishing.path_of(repository=publishing.site.repository).as_uri(),
+        ),
+        name=PlanSitePublication.initial_branch,
+    ).write(
+        files={SiteWorkflow.location.as_posix(): FORMER_SITE_WORKFLOW.text},
+        message="Build the plan site",
+    )
+    return publishing
+
+
+def daily_workflow_of(publishing: Publishing) -> str | None:
+    """:return: The daily workflow the site repository holds, ``None`` without one."""
+    return publishing.file(
+        repository=publishing.site.repository,
+        branch=PlanSitePublication.initial_branch,
+        path=DailyBuildWorkflow.location.as_posix(),
+    )
+
+
+def test_publishing_writes_the_daily_workflow_beside_the_site_workflow(published):
+    """A new site is built on a push and daily."""
+    assert daily_workflow_of(published) == DailyBuildWorkflow().text
+
+
+def test_a_refresh_adds_the_daily_workflow_an_earlier_release_did_not_write(
+    site_without_daily_build,
+):
+    """An existing site is built daily too once its workflows are brought up to date."""
+    assert daily_workflow_of(site_without_daily_build) is None
+
+    write = site_without_daily_build.publication(
+        runs=site_without_daily_build.runs_none()
+    ).prepare_site_workflow_refresh()
+    write()
+
+    assert write.replaces_the_build is False
+    assert daily_workflow_of(site_without_daily_build) == DailyBuildWorkflow().text
+
+
+@pytest.mark.usefixtures("session_start_rows")
+def test_the_refresh_command_says_when_it_only_added_the_daily_build(
+    former_address_site_workflow: Publishing, capsys: pytest.CaptureFixture[str]
+):
+    """A site whose build was never out of date is not said to have been failing."""
+    publishing = former_address_site_workflow
+    refresh_site_workflow()
+    RemoteBranch(
+        repository=GitHubRemote(
+            git=GitCommandRunner(working_directory=publishing.checkout.project_root),
+            location=publishing.path_of(repository=publishing.site.repository).as_uri(),
+        ),
+        name=PlanSitePublication.initial_branch,
+    ).write(
+        files={DailyBuildWorkflow.location.as_posix(): "name: an earlier one"},
+        message="Hold an earlier daily workflow",
+    )
+    capsys.readouterr()
+
+    refresh_site_workflow()
+
+    refresh = SiteWorkflowRefresh(site=publishing.site)
+    assert capsys.readouterr().out.rstrip("\n") == (
+        refresh.add_daily_build_and_describe(write=lambda: None)
+    )
+    assert daily_workflow_of(publishing) == DailyBuildWorkflow().text
+
+
+@pytest.fixture
+def daily_build_refused(published: Publishing) -> Publishing:
+    """:return: A site repository with an outdated daily workflow, which refuses every
+    push, as GitHub refuses someone who may only read it."""
+    site_repository = published.path_of(repository=published.site.repository)
+    RemoteBranch(
+        repository=GitHubRemote(
+            git=GitCommandRunner(working_directory=published.checkout.project_root),
+            location=site_repository.as_uri(),
+        ),
+        name=PlanSitePublication.initial_branch,
+    ).write(
+        files={DailyBuildWorkflow.location.as_posix(): "name: an earlier one"},
+        message="Hold an earlier daily workflow",
+    )
+    shutil.copy(
+        DatasetLocation.WRITE_ACCESS_REFUSING_HOOK,
+        site_repository / "hooks" / "pre-receive",
+    )
+    return published
+
+
+def test_says_who_can_add_the_daily_build_a_reader_may_not_push(
+    daily_build_refused, session_start_rows
+):
+    """
+    Someone who may only read the site repository cannot add it, at any session start,
+    so the row names the access it takes instead of a check that failed.
+    """
+    (row,) = session_start_rows(SiteWorkflowUpdate())
+
+    site = daily_build_refused.site
+    assert row.line == SiteWorkflowRefresh(site=site).describe_missing_daily_build()
+    assert not row.line.startswith(NOT_CHECKED_PREFIX)
+
+
+def test_a_daily_build_refused_for_another_reason_is_still_an_error(
+    daily_build_refused,
+):
+    """
+    Write access would not help a token without the workflow scope.
+    """
+    shutil.copy(
+        DatasetLocation.WORKFLOW_SCOPE_REFUSING_HOOK,
+        daily_build_refused.path_of(repository=daily_build_refused.site.repository)
+        / "hooks"
+        / "pre-receive",
+    )
+    write = daily_build_refused.publication(
+        runs=daily_build_refused.runs_none()
+    ).prepare_site_workflow_refresh()
+
+    with pytest.raises(PublicationPushRefusedError):
+        SiteWorkflowRefresh(site=daily_build_refused.site).carry_out(write=write)
+
+
+def test_a_reader_s_push_over_ssh_is_read_as_missing_write_access():
+    """
+    SSH gives no HTTP status, only GitHub's own words.
+    """
+    refused = refused_push(DatasetLocation.PUSH_REFUSED_WITHOUT_WRITE_ACCESS_OVER_SSH)
+
+    assert WriteAccessRefusal.is_reported_in(error_output=refused.detail)
 
 
 def test_a_current_site_workflow_needs_no_refresh(published):

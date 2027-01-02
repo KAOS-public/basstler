@@ -17,6 +17,7 @@ import yaml
 from basstler.class_property import classproperty
 from basstler.environment import GitHubCredentialVariable
 from basstler.github.actions_secret import ActionsSecret
+from basstler.github.cron_expression import CronExpression
 from basstler.github.repository import Repository
 from basstler.github.basstler_project import BasstlerWorkflowInput
 from basstler.github.workflows import TriggerEvent
@@ -87,7 +88,7 @@ class PlanSiteJob(StrEnum):
 
     DISPATCH = "dispatch"
     """
-    The dispatch workflow's job, which starts the site workflow.
+    The dispatch and the daily workflow's job, which starts the site workflow.
     """
 
 
@@ -135,6 +136,11 @@ class PlanSiteTemplate(StrEnum):
     SITE_WORKFLOW = "plan_site_workflow.yml"
     """
     The workflow on the site repository.
+    """
+
+    DAILY_WORKFLOW = "plan_site_daily_workflow.yml"
+    """
+    The workflow on the site repository that starts :attr:`SITE_WORKFLOW` daily.
     """
 
     DISPATCH_WORKFLOW = "plan_site_dispatch_workflow.yml"
@@ -424,6 +430,39 @@ class SiteWorkflow(PlanSiteWorkflow):
             "secrets": {
                 BuildSecret.READ_TOKEN: f"${{{{ secrets.{PlanSiteSecret.READ_TOKEN} }}}}"
             },
+        }
+
+
+@dataclass(frozen=True, kw_only=True)
+class DailyBuildWorkflow(PlanSiteWorkflow):
+    """
+    The site repository's workflow that starts the site workflow daily.
+
+    .. note:: GitHub turns a workflow with a schedule off after a while without activity,
+        so the schedule is not in the site workflow, which a push starts.
+    """
+
+    schedule: CronExpression = CronExpression.parse(text="43 3 * * *")
+    """
+    When it starts the build.
+    """
+
+    @classproperty
+    def location(cls) -> ActionsWorkflowFile:
+        return SiteWorkflowLocation.PLAN_SITE_DAILY
+
+    @classproperty
+    def template(cls) -> PlanSiteTemplate:
+        return PlanSiteTemplate.DAILY_WORKFLOW
+
+    @property
+    def template_values(self) -> dict[str, Any]:
+        return {
+            "job": PlanSiteJob.DISPATCH,
+            "schedule": self.schedule,
+            "repository_option": GitHubCommandLineOption.REPOSITORY,
+            "site_workflow_name": SiteWorkflow.location.name,
+            "token_variable": GitHubCredentialVariable.GH_TOKEN,
         }
 
 

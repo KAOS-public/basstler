@@ -347,6 +347,14 @@ class Repository(GitRepository):
         """
         return f"{self.settings_url}/actions"
 
+    @property
+    def actions_url(self) -> str:
+        """
+        The page listing the repository's workflow runs, where Actions is also turned
+        on.
+        """
+        return f"{self.url}/actions"
+
     def workflow_page_url(self, *, workflow: Path) -> str:
         """
         :param workflow: The workflow's file in the repository.
@@ -502,6 +510,13 @@ class Repository(GitRepository):
         """
         return f"{self.api_path}/compare/{quote(base, safe=ADDRESS_SEPARATORS)}"
 
+    def latest_commit_path(self, *, branch: Branch) -> str:
+        """
+        :param branch: A branch of the repository.
+        :return: The REST path of its latest commit.
+        """
+        return f"{self.api_path}/commits/{quote(branch.name, safe=ADDRESS_SEPARATORS)}"
+
     def workflow_run_listing_path(self, *, query: str) -> str:
         """
         :param query: Which runs to list, as an encoded query string.
@@ -543,6 +558,14 @@ class Repository(GitRepository):
         :return: The REST path of that workflow, which reads its state.
         """
         return f"{self.api_path}/actions/workflows/{workflow.name}"
+
+    def single_workflow_run_listing_path(self, *, workflow: Path, query: str) -> str:
+        """
+        :param workflow: The workflow's file in the repository.
+        :param query: Which of its runs to list, as an encoded query string.
+        :return: The REST path listing them, newest first.
+        """
+        return f"{self.workflow_resource_path(workflow=workflow)}/runs?{query}"
 
     def workflow_dispatch_path(self, *, workflow: Path) -> str:
         """
