@@ -151,13 +151,13 @@ items:
 - id: unread-review-threads
   size: S
   title: Say so when a pull request has more review threads than were read
-  branch: null
-  pull_request_number: null
+  branch: claude/unread-review-threads
+  pull_request_number: 818
   track: output
   difficulty: routine
   depends_on:
   - day-list-output
-  status: not started
+  status: in progress
   kind: bug
   notes: 'A pull request with over 100 review threads, the first 100 resolved, has an unknown count and
     leaves the list without a word. list_review_states_of adds it to the listing failures, so unread names
