@@ -20,23 +20,8 @@ tracks:
 - id: rules
   name: Rules of the day and the week
   wave: week
-landed_item_count: 1
+landed_item_count: 2
 items:
-- id: day-list-output
-  size: L
-  title: Print today's list for other programs with next --json
-  branch: claude/day-list-output
-  pull_request_number: 810
-  track: output
-  difficulty: design
-  depends_on: []
-  status: in progress
-  kind: feature
-  notes: 'Three stacked pull requests, to merge in order: #807, #809, #810. DayList in basstler.recommender
-    is the one shape of a day: next prints it as text or JSON, from the published site or a ranking file.
-    It says for whom and by which version it was ranked, every repository and plan read, private or public,
-    and what could not be read, so an incomplete list never looks whole. Adding a field keeps the version;
-    removing one is a major release. Its JSON schema is tested. Nobody reads recommendations.json.'
 - id: put-off-answers
   size: L
   title: Put a task off by command, and take it back
@@ -44,8 +29,7 @@ items:
   pull_request_number: null
   track: answers
   difficulty: design
-  depends_on:
-  - day-list-output
+  depends_on: []
   status: not started
   kind: feature
   notes: One family of answers, each naming its work and moment, kept in a private log nothing is deleted
@@ -89,8 +73,7 @@ items:
   pull_request_number: null
   track: rules
   difficulty: design
-  depends_on:
-  - day-list-output
+  depends_on: []
   status: not started
   kind: feature
   notes: 'A DayRule names the tasks it would take next and why; the policy orders the rules in an optional
@@ -105,8 +88,7 @@ items:
   pull_request_number: null
   track: rules
   difficulty: intricate
-  depends_on:
-  - day-list-output
+  depends_on: []
   status: not started
   kind: feature
   notes: Merged pull requests since Monday with the area and size of their item. Landed items are dropped
@@ -155,8 +137,7 @@ items:
   pull_request_number: 818
   track: output
   difficulty: routine
-  depends_on:
-  - day-list-output
+  depends_on: []
   status: in progress
   kind: bug
   notes: 'A pull request with over 100 review threads, the first 100 resolved, has an unknown count and
