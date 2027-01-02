@@ -15,6 +15,7 @@ from basstler.github.client import GitHubAttemptReader, GitHubResponse
 from basstler.github.exceptions import GitHubCallFailed
 from basstler.github.repository import Repository
 from basstler.github.run_listing import ListedRun, RunListing
+from basstler.plan_site.dispatch_check import ReadRefusal
 from basstler.plan_site.site_repository import SiteRepository
 from basstler.plan_site.workflows import DailyBuildWorkflow, SiteWorkflow
 from basstler.setup.report import CheckResult, CheckStatus
@@ -54,6 +55,12 @@ class SiteBuilds:
     """
     The latest run of the daily workflow its schedule started, read only for an overdue
     site; empty too when it could not be read.
+    """
+
+    schedule_failure: GitHubCallFailed | None = None
+    """
+    Why :attr:`scheduled_starts` could not be read, ``None`` when it was, or when the
+    site has no daily workflow.
     """
 
     checked_at: datetime = field(default_factory=lambda: datetime.now(UTC))
@@ -101,7 +108,11 @@ class SiteBuilds:
                 repository=repository, workflow=DailyBuildWorkflow.location
             )
         )
-        return replace(builds, scheduled_starts=cls.listing_from(answer=starts))
+        return replace(
+            builds,
+            scheduled_starts=cls.listing_from(answer=starts),
+            schedule_failure=None if starts.is_not_found else starts.failure,
+        )
 
     @staticmethod
     def listing_from(*, answer: GitHubResponse) -> RunListing:
@@ -269,10 +280,13 @@ class SiteBuildsStopped(SiteBuildState):
 
     def describe(self) -> str:
         repository = self.builds.repository
+        latest_start = self.builds.scheduled_starts.workflow_runs[0]
         return (
             f"the plan site is not being updated: {repository.full_name} last built it "
             f"on {self.builds.latest_success.created_at:%Y-%m-%d}, though it is built "
-            f"daily. GitHub turns {DailyBuildWorkflow.location.name} off once a public "
+            f"daily. The latest daily run, of {latest_start.created_at:%Y-%m-%d}, is "
+            f"{latest_start.outcome} ({latest_start.web_url}). GitHub turns "
+            f"{DailyBuildWorkflow.location.name} off once a public "
             "repository had no activity for 60 days: if it says so at "
             f"{repository.workflow_page_url(workflow=DailyBuildWorkflow.location)}, "
             "press Enable workflow there; otherwise look at the builds at "
@@ -297,6 +311,7 @@ class SiteNotKnownToBuildDaily(SiteBuildState):
             and not builds.latest_run.failed
             and builds.is_overdue
             and not builds.is_built_daily
+            and builds.schedule_failure is None
         )
 
     def describe(self) -> str:
@@ -304,6 +319,33 @@ class SiteNotKnownToBuildDaily(SiteBuildState):
             f"{self.builds.repository.full_name} last built the plan site on "
             f"{self.builds.latest_success.created_at:%Y-%m-%d}; no daily build of it is "
             "known, so there may have been no push since"
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class SiteScheduleUnreadable(SiteBuildState):
+    """
+    No build has succeeded lately, and GitHub did not say whether one starts daily.
+    """
+
+    @classproperty
+    def status(cls) -> CheckStatus:
+        return CheckStatus.INFORMATIONAL
+
+    @classmethod
+    def applies(cls, *, builds: SiteBuilds) -> bool:
+        return (
+            builds.latest_run is not None
+            and not builds.latest_run.failed
+            and builds.schedule_failure is not None
+        )
+
+    def describe(self) -> str:
+        return (
+            f"{self.builds.repository.full_name} last built the plan site on "
+            f"{self.builds.latest_success.created_at:%Y-%m-%d}; whether it is built "
+            "daily could not be read: "
+            f"{ReadRefusal(failure=self.builds.schedule_failure).describe()}"
         )
 
 

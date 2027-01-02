@@ -26,6 +26,7 @@ from basstler.github.release_version import (
 )
 from basstler.package_map import Distribution
 from basstler.plan_site.build_start import recorded_site
+from basstler.plan_site.exceptions import WriteAccessRefusal
 from basstler.plan_site.publication import SiteWorkflowsWrite, clone_publication
 from basstler.plan_site.site_repository import SiteRepository
 from basstler.plan_site.workflows import DailyBuildWorkflow
@@ -84,11 +85,18 @@ class SiteWorkflowRefresh:
         """
         :param write: What writes the site's outdated workflows.
         :return: What was written, once it is: a site missing only its daily build was
-            not failing, and is not said to have been.
+            not failing, and is not said to have been. Who can add that build, where
+            this credential may not write to the site repository.
+        :raises PublicationPushRefusedError: If the push is refused for another reason.
         """
         if write.replaces_the_build:
             return self.write_and_describe(write=write)
-        return self.add_daily_build_and_describe(write=write)
+        push = write.attempt()
+        if WriteAccessRefusal.is_reported_in(error_output=push.error_output):
+            return self.describe_missing_daily_build()
+        return self.add_daily_build_and_describe(
+            write=lambda: write.publication.raise_if_refused(push=push)
+        )
 
     def describe_left_alone(
         self, *, build: InstalledBuild, release: ReleaseVersion
@@ -137,6 +145,17 @@ class SiteWorkflowRefresh:
         return (
             f"{self.site.repository.full_name} now also builds the plan site daily, "
             f"started by {DailyBuildWorkflow.location.name}"
+        )
+
+    def describe_missing_daily_build(self) -> str:
+        """
+        :return: That the daily build is not installed, and who can add it.
+        """
+        repository = self.site.repository.full_name
+        return (
+            f"this release's daily build of the plan site is not installed in "
+            f"{repository} yet, and this session may not write there; the next session "
+            "of someone who may write to it adds it"
         )
 
 

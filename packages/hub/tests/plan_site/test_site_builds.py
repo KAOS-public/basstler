@@ -14,6 +14,7 @@ from basstler.environment import GitHubCredentialVariable
 from basstler.github.repository import Repository
 from basstler.github.run_listing import RunListing
 from basstler.github.workflows import TriggerEvent
+from basstler.plan_site.dispatch_check import ReadRefusal
 from basstler.plan_site.site_builds import (
     SiteBuildFailed,
     SiteBuildResultPending,
@@ -152,6 +153,50 @@ def test_a_quiet_site_built_only_on_a_push_is_not_called_stopped(
     assert builds.is_overdue
     assert isinstance(builds.state, SiteNotKnownToBuildDaily)
     assert builds.result().status is CheckStatus.INFORMATIONAL
+
+
+@pytest.mark.parametrize(
+    "scheduled_starts",
+    [DatasetLocation.PLAN_SITE_DAILY_RUNS, DatasetLocation.PLAN_SITE_DAILY_RUN_FAILED],
+)
+def test_a_stopped_daily_build_links_the_latest_run_of_the_daily_workflow(
+    site: SiteRepository, scheduled_starts: DatasetLocation
+):
+    """
+    The daily workflow may itself fail to start the build, which only its run shows.
+    """
+    builds = builds_of(
+        DatasetLocation.PLAN_SITE_RUNS_SUCCEEDED,
+        site,
+        since_latest_run=timedelta(days=4),
+        scheduled_starts=scheduled_starts,
+    )
+
+    recorded = RunListing.from_json(
+        data=json.loads(TextFile(path=scheduled_starts).read())
+    ).workflow_runs[0]
+    assert f"is {recorded.outcome} ({recorded.web_url})" in builds.result().detail
+
+
+def test_a_refused_read_of_the_schedule_is_named(site: SiteRepository):
+    """
+    GitHub refusing to say whether a site is built daily is not the absence of a daily
+    build.
+    """
+    answer = json.loads(TextFile(path=DatasetLocation.PLAN_SITE_RUNS_SUCCEEDED).read())
+    latest = datetime.fromisoformat(answer["workflow_runs"][0]["created_at"])
+    client = PathAnsweringClient(
+        answers={build_runs_path(site): answer},
+        forbidden={scheduled_starts_path(site)},
+    )
+
+    result = SiteBuilds.read(
+        client=client, site=site, checked_at=latest + timedelta(days=4)
+    ).result()
+
+    failure = client.attempt_get(path=scheduled_starts_path(site)).failure
+    assert result.status is CheckStatus.INFORMATIONAL
+    assert ReadRefusal(failure=failure).describe() in result.detail
 
 
 def test_a_site_built_lately_takes_one_read(site: SiteRepository):

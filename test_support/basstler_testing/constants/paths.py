@@ -349,6 +349,24 @@ class DatasetLocation(PathEnumeration):
     A site repository's run listing whose latest plan-site run succeeded.
     """
 
+    WRITE_ACCESS_REFUSING_HOOK = DIRECTORY / "refuse-write-access-pre-receive.sh"
+    """
+    A pre-receive hook refusing every push as GitHub refuses someone who may only read.
+    """
+
+    PUSH_REFUSED_WITHOUT_WRITE_ACCESS_OVER_SSH = (
+        DIRECTORY / "push-refusals" / "no-write-access-over-ssh.txt"
+    )
+    """
+    What git prints when GitHub refuses a reader's push over SSH.
+    """
+
+    PLAN_SITE_DAILY_RUN_FAILED = DIRECTORY / "plan-site-daily-run-failed.json"
+    """
+    A site repository's listing of the latest run its daily workflow's schedule started,
+    which failed.
+    """
+
     PLAN_SITE_DAILY_RUNS = DIRECTORY / "plan-site-daily-runs.json"
     """
     A site repository's listing of the latest run its daily workflow's schedule started.

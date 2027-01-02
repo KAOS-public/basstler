@@ -127,6 +127,31 @@ class PushRefusal(StrEnum):
                 return GitHubCommand.REFRESH_WORKFLOW_SCOPE
 
 
+class WriteAccessRefusal(StrEnum):
+    """
+    The texts GitHub refuses a push with when the credential may not write to the
+    repository.
+    """
+
+    OVER_HTTPS = "The requested URL returned error: 403"
+    """
+    What git prints over HTTPS.
+    """
+
+    OVER_SSH = "ERROR: Permission to"
+    """
+    How GitHub's own message begins over SSH.
+    """
+
+    @classmethod
+    def is_reported_in(cls, *, error_output: str) -> bool:
+        """
+        :param error_output: What git printed refusing a push.
+        :return: Whether write access to the repository was missing.
+        """
+        return any(refusal in error_output for refusal in cls)
+
+
 @dataclass(kw_only=True)
 class PublicationPushRefusedError(GitCommandFailed):
     """

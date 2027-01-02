@@ -94,6 +94,7 @@ from basstler.plan_site.build_start import SiteAccess
 from basstler.plan_site.exceptions import (
     MalformedHubEntryError,
     PublicationPushRefusedError,
+    WriteAccessRefusal,
     PushRefusal,
     SiteRepositoryUnreachableError,
 )
@@ -1919,6 +1920,71 @@ def test_the_refresh_command_says_when_it_only_added_the_daily_build(
         refresh.add_daily_build_and_describe(write=lambda: None)
     )
     assert daily_workflow_of(publishing) == DailyBuildWorkflow().text
+
+
+@pytest.fixture
+def daily_build_refused(published: Publishing) -> Publishing:
+    """:return: A site repository with an outdated daily workflow, which refuses every
+    push, as GitHub refuses someone who may only read it."""
+    site_repository = published.path_of(repository=published.site.repository)
+    RemoteBranch(
+        repository=GitHubRemote(
+            git=GitCommandRunner(working_directory=published.checkout.project_root),
+            location=site_repository.as_uri(),
+        ),
+        name=PlanSitePublication.initial_branch,
+    ).write(
+        files={DailyBuildWorkflow.location.as_posix(): "name: an earlier one"},
+        message="Hold an earlier daily workflow",
+    )
+    shutil.copy(
+        DatasetLocation.WRITE_ACCESS_REFUSING_HOOK,
+        site_repository / "hooks" / "pre-receive",
+    )
+    return published
+
+
+def test_says_who_can_add_the_daily_build_a_reader_may_not_push(
+    daily_build_refused, session_start_rows
+):
+    """
+    Someone who may only read the site repository cannot add it, at any session start,
+    so the row names the access it takes instead of a check that failed.
+    """
+    (row,) = session_start_rows(SiteWorkflowUpdate())
+
+    site = daily_build_refused.site
+    assert row.line == SiteWorkflowRefresh(site=site).describe_missing_daily_build()
+    assert not row.line.startswith(NOT_CHECKED_PREFIX)
+
+
+def test_a_daily_build_refused_for_another_reason_is_still_an_error(
+    daily_build_refused,
+):
+    """
+    Write access would not help a token without the workflow scope.
+    """
+    shutil.copy(
+        DatasetLocation.WORKFLOW_SCOPE_REFUSING_HOOK,
+        daily_build_refused.path_of(repository=daily_build_refused.site.repository)
+        / "hooks"
+        / "pre-receive",
+    )
+    write = daily_build_refused.publication(
+        runs=daily_build_refused.runs_none()
+    ).prepare_site_workflow_refresh()
+
+    with pytest.raises(PublicationPushRefusedError):
+        SiteWorkflowRefresh(site=daily_build_refused.site).carry_out(write=write)
+
+
+def test_a_reader_s_push_over_ssh_is_read_as_missing_write_access():
+    """
+    SSH gives no HTTP status, only GitHub's own words.
+    """
+    refused = refused_push(DatasetLocation.PUSH_REFUSED_WITHOUT_WRITE_ACCESS_OVER_SSH)
+
+    assert WriteAccessRefusal.is_reported_in(error_output=refused.detail)
 
 
 def test_a_current_site_workflow_needs_no_refresh(published):

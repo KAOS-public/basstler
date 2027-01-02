@@ -11,8 +11,10 @@ from datetime import datetime
 
 import pytest
 
+from basstler.github.repository import Repository
 from basstler.github.run_listing import ListedRun, RunListing
 from basstler.github.states import CheckOutcome
+from basstler.locations import WorkflowLocation
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import DatasetLocation
@@ -125,3 +127,22 @@ def test_the_latest_run_decides_once_it_ended_whatever_changed_since(replaced_ru
     queued, _, succeeded = replaced_runs
 
     assert deciding_run_of(succeeded, not_before=queued.created_at) == succeeded
+
+
+# %% the query for scheduled runs
+
+
+def test_the_latest_scheduled_run_is_asked_for_by_its_event():
+    """
+    Without the filter GitHub lists runs started by hand too, which say nothing about
+    the schedule.
+    """
+    path = RunListing.latest_scheduled_run_path(
+        repository=Repository.parse(text="an-owner/a-repository"),
+        workflow=WorkflowLocation.PLAN_SITE,
+    )
+
+    assert path == (
+        "repos/an-owner/a-repository/actions/workflows/plan-site.yml/runs"
+        "?event=schedule&per_page=1"
+    )

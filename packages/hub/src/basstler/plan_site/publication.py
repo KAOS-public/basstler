@@ -1035,14 +1035,21 @@ class SiteWorkflowsWrite:
 
         :raises PublicationPushRefusedError: If the branch refuses the push.
         """
-        written = self.branch.attempt_write(
+        self.publication.raise_if_refused(push=self.attempt())
+
+    def attempt(self) -> GitCommandResult:
+        """
+        Commit and push them, leaving a refusal to the caller.
+
+        :return: The push.
+        """
+        return self.branch.attempt_write(
             files={
                 workflow.location.as_posix(): workflow.text
                 for workflow in self.workflows
             },
             message="Build the plan site as this release of basstler does",
-        )
-        self.publication.raise_if_refused(push=written.push)
+        ).push
 
 
 # %% command line
