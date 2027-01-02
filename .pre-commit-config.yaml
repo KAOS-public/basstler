@@ -22,6 +22,14 @@ repos:
         entry: .venv/bin/python -m basstler code-rules check
         language: unsupported
         files: (\.py|(^|/)pyproject\.toml)$
+      - id: check-types
+        name: Check the types of the distributions that hold no type error
+        description: >
+          Runs Pyrefly over the distributions [tool.pyrefly] of pyproject.toml lists.
+        entry: .venv/bin/pyrefly check
+        language: unsupported
+        pass_filenames: false
+        files: (\.py|(^|/)pyproject\.toml)$
       - id: shell-scripts
         name: Check the shell code the change touches with shellcheck
         entry: .venv/bin/python -m basstler.code_rules.shell_script

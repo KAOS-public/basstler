@@ -148,6 +148,7 @@ uv sync --frozen --all-packages
 .venv/bin/python -m basstler.affected_tests run
 .venv/bin/ruff check .
 .venv/bin/ruff format --check .
+.venv/bin/pyrefly check
 ```
 
 The second command runs the tests as CI runs them: each distribution's tests in a pytest
@@ -187,12 +188,13 @@ runs every suite, on both.
 
 The hook tests run `python3`, so each environment comes first on the path, and the plan
 page's script is tested in the headless Chromium Playwright installs. `ruff check`
-enforces the mechanical code rules, configured in `pyproject.toml`. Python is formatted
-by `python scripts/format_docstrings.py <files>` (ruff format, then docformatter where ruff
-keeps its result), also run as a pre-commit hook. The rule-check, shellcheck and AGENTS.md hooks
-run `.venv/bin/python`, so they need the environment set up above. To try a
-change in a real session, start Claude Code with `--plugin-dir plugin`: the plugin then
-sits in this clone, and syncs the clone editable.
+enforces the mechanical code rules, configured in `pyproject.toml`. `pyrefly check`
+checks the types of the distributions `[tool.pyrefly]` there lists. Python is formatted
+by `python scripts/format_docstrings.py <files>` (ruff format, then docformatter where
+ruff keeps its result), also run as a pre-commit hook. The rule-check, shellcheck and
+AGENTS.md hooks run `.venv/bin/python`, so they need the environment set up above. To
+try a change in a real session, start Claude Code with `--plugin-dir plugin`: the plugin
+then sits in this clone, and syncs the clone editable.
 
 ### Trying it on Windows
 
