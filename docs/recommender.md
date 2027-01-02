@@ -238,6 +238,13 @@ checkout's notes name.
 `next --ranking <file>` reads the `recommendations.json` a site build wrote in that file,
 in place of the published one.
 
+`next --answers <file>` leaves out the work a [log of answers](#the-log-of-answers) puts
+off now. The next task takes the free place by the same rules: the slots, the budget and
+the weekly shares. After the tasks, one line for each task put off says until when. Work
+in the log that is no longer ranked is not mentioned. The place stays empty, and `next`
+says why, in two cases: an older release made the ranking, or the site does not show your
+weekly shares, as the repository of your notes is not public.
+
 `next` refuses a ranking an older release made, which does not say what was read for it.
 Build the site again: it uses the current release, started from a checkout of the registry
 with `"${BASSTLER_PYTHON}" -m basstler.plan_site.build_start`.
@@ -260,7 +267,15 @@ basstler recommender next --ranking site/recommendations.json --json
 | `awaiting_review`, `waiting_count` | The pull requests waiting for review against the policy's limit, and how much work waits at all. |
 | `findings`, `policy_notice` | What to fix, and that the default policy ranked the work. |
 
-The shape is
+With `--answers` the object holds two parts more, and its shape is
+[`answered-day-list.schema.json`](https://github.com/KAOS-public/basstler/blob/main/packages/recommender/src/basstler/recommender/answered-day-list.schema.json):
+
+| Part | What it holds |
+|---|---|
+| `put_off` | Each ranked task left out: its `title`, its `repository`, and the `answer` of the log that put it off. |
+| `unfilled_because` | Why the place of a task put off stays empty, or `null`. |
+
+Without answers the shape is
 [`day-list.schema.json`](https://github.com/KAOS-public/basstler/blob/main/packages/recommender/src/basstler/recommender/day-list.schema.json),
 or `DayList` of `basstler.recommender.day_list` in Python. A new field keeps
 `schema_version`, so ignore fields you do not know. One removed or changed raises it: when

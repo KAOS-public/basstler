@@ -21,9 +21,10 @@ class ListedWork:
     The work of a ranking's repositories that is not finished.
     """
 
-    unfinished: frozenset[WorkReference]
+    unfinished: frozenset[WorkReference] | None
     """
-    Every plan item not done and every open issue.
+    Every plan item not done and every open issue, ``None`` when the ranking does not
+    say.
     """
 
     origin: RankingOrigin
@@ -32,15 +33,18 @@ class ListedWork:
     """
 
     @classmethod
-    def from_ranking(cls, *, refill: DayRefill, origin: RankingOrigin) -> Self:
+    def from_ranking(cls, *, refill: DayRefill | None, origin: RankingOrigin) -> Self:
         """
-        :param refill: What a ranking's day is filled again from.
+        :param refill: What a ranking's day is filled again from, ``None`` in the
+            ranking of a release that did not publish it.
         :param origin: What the ranking was made from.
         :return: The work the ranking knows.
         """
         work_name = WorkName()
         return cls(
-            unfinished=frozenset(
+            unfinished=None
+            if refill is None
+            else frozenset(
                 work_name.read(value=name) for name in refill.unfinished_work
             ),
             origin=origin,
@@ -52,7 +56,11 @@ class ListedWork:
         :return: Whether it is finished or gone; not while that is unknown, since what
             holds it was not read.
         """
-        return work not in self.unfinished and self.was_read(work=work)
+        return (
+            self.unfinished is not None
+            and work not in self.unfinished
+            and self.was_read(work=work)
+        )
 
     def was_read(self, *, work: WorkReference) -> bool:
         """

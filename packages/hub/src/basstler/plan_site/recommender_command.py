@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import tempfile
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated
 
@@ -31,6 +32,7 @@ from basstler.plan_site.exceptions import (
     RankingUnreadable,
     RegistryFileMissing,
 )
+from basstler.plan_site.answered_day import AnsweredDay
 from basstler.plan_site.hub import NotesBranch, PlanHub
 from basstler.plan_site.local_commands import ServeSettings
 from basstler.plan_site.local_repositories import RepositorySelection
@@ -40,6 +42,7 @@ from basstler.plan_site.recommendations import DatedRanking, Recommendations
 from basstler.recommender.day_list import DayList
 from basstler.recommender.locations import RecommenderProjectLocation
 from basstler.recommender.priority_policy import PriorityPolicy
+from basstler.recommender.work_answer import AnswerLog
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
 
@@ -261,7 +264,7 @@ class PublishedRanking:
 @dataclass(frozen=True, kw_only=True)
 class DayListOptions:
     """
-    Which ranking ``next`` reads the day from, and how it prints it.
+    What ``next`` reads the day from, and how it prints it.
     """
 
     ranking: ExistingFile | None = None
@@ -269,10 +272,29 @@ class DayListOptions:
     A ``recommendations.json`` a site build wrote, read in place of the published one.
     """
 
+    answers: ExistingFile | None = None
+    """
+    A log of answers about the work, whose put-off tasks the day leaves out.
+    """
+
     is_json: Annotated[bool, Parameter(name="--json", negative="")] = False
     """
     Whether the day is printed as JSON, for other programs.
     """
+
+    def day_list_of(self, *, ranking: Recommendations) -> DayList:
+        """
+        :param ranking: A ranking.
+        :return: Its diverse day, filled as :attr:`answers` asks.
+        :raises AnswerLogUnreadable: If that file holds no log this release reads.
+        """
+        if self.answers is None:
+            return ranking.day_list_of(day=ranking.diverse_day)
+        return AnsweredDay(
+            recommendations=ranking,
+            answer_log=AnswerLog.from_file(path=self.answers),
+            read_at=datetime.now(UTC),
+        ).day_list
 
     def printed_form_of(self, *, day_list: DayList) -> str:
         """
@@ -343,6 +365,7 @@ def print_next_tasks(
     :raises RankingUnreadable: If the registry's site gives no ranking this release
         reads.
     :raises RankingFileUnreadable: If the file named holds no such ranking.
+    :raises AnswerLogUnreadable: If the file of answers named holds no such log.
     """
     chosen = options or DayListOptions()
     ranking = (
@@ -352,7 +375,7 @@ def print_next_tasks(
             remote_root=remote_root
         )
     )
-    day_list = ranking.day_list_of(day=ranking.diverse_day)
+    day_list = chosen.day_list_of(ranking=ranking)
     logger.info(chosen.printed_form_of(day_list=day_list))
     return RecommenderExitCode.SUCCESS
 

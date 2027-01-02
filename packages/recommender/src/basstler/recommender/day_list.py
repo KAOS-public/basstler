@@ -256,8 +256,15 @@ class DayList(ValidatedJSONModel):
                 *(f"   {reason.text}" for reason in task.reasons),
                 f"   {task.offer.instruction}",
             ]
-        lines += [finding.message for finding in self.findings if finding.work is None]
+        lines += self.closing_lines
         return "\n".join(StepReport.printable(text=line) for line in lines)
+
+    @property
+    def closing_lines(self) -> list[str]:
+        """
+        What :attr:`text` says after the tasks.
+        """
+        return [finding.message for finding in self.findings if finding.work is None]
 
     @property
     def opening_lines(self) -> list[str]:
