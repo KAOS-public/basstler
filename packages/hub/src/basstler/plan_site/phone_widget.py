@@ -13,6 +13,7 @@ from pydantic import Field
 
 from basstler.json_model import ValidatedJSONModel
 from basstler.plan_site.hub import SiteAddress
+from basstler.plan_site.offers import OfferLabel
 from basstler.plan_site.recommendations import (
     HubTab,
     Recommendations,
@@ -189,7 +190,7 @@ class PhoneWidgetComposer:
     The room a repository's name has.
     """
 
-    label_without_action: str = "Open"
+    label_without_action: str = OfferLabel.OPEN
     """
     The label of a task's button when the task has no command.
     """

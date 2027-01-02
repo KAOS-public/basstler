@@ -18,12 +18,12 @@ from cyclopts import App
 from pydantic import Field
 
 from basstler.class_property import classproperty
+from basstler.code_rules.changed_lines import LinesChangedSince
 from basstler.code_rules.checker import (
     CheckedFile,
     CheckerSuite,
     CodeRuleChecker,
     CodeRuleViolation,
-    LinesChangedSince,
 )
 from basstler.code_rules.command_line import CodeRulesExitCode
 from basstler.code_rules.exceptions import ShellcheckFailed
