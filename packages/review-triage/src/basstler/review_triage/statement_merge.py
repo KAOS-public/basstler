@@ -175,14 +175,9 @@ class StatementAlignment:
     edits of the earlier version's statements worth trying.
     """
 
-    earlier: PythonSource
+    versions: OldAndNew[PythonSource]
     """
-    The earlier version, ending in a newline.
-    """
-
-    later: PythonSource
-    """
-    The later version, ending in a newline.
+    The earlier version and the later one, each ending in a newline.
     """
 
     @cached_property
@@ -190,132 +185,144 @@ class StatementAlignment:
         """
         The positions in the earlier version's text.
         """
-        return SourcePositions(text=self.earlier.text)
+        return SourcePositions(text=self.versions.old.text)
 
     def candidates(self) -> tuple[MergeCandidate, ...]:
         """
         :return: The edits to try, in the order of the file.
         """
         return self.block_candidates(
-            earlier=StatementBlock.from_module(source=self.earlier),
-            later=StatementBlock.from_module(source=self.later),
+            blocks=self.versions.apply_to_each(
+                function=lambda version: StatementBlock.from_module(source=version)
+            )
         )
 
     def block_candidates(
-        self, *, earlier: StatementBlock, later: StatementBlock
+        self, *, blocks: OldAndNew[StatementBlock]
     ) -> tuple[MergeCandidate, ...]:
         """
-        :param earlier: A block of the earlier version.
-        :param later: The block in the same place in the later version.
+        :param blocks: The blocks in the same place in the two versions.
         :return: The edits of the earlier block's statements to try.
         """
-        if not earlier.statements or not later.statements:
+        if not all(block.statements for block in blocks):
             return ()
-        matcher = SequenceMatcher(
-            None,
-            [each.code for each in earlier.statements],
-            [each.code for each in later.statements],
-            autojunk=False,
+        codes = blocks.apply_to_each(
+            function=lambda block: [each.code for each in block.statements]
         )
+        matcher = SequenceMatcher(None, codes.old, codes.new, autojunk=False)
         candidates: list[MergeCandidate | None] = []
         for tag, start, end, new_start, new_end in matcher.get_opcodes():
-            earlier_run = earlier.statements[start:end]
-            later_run = later.statements[new_start:new_end]
+            runs = OldAndNew(
+                old=blocks.old.statements[start:end],
+                new=blocks.new.statements[new_start:new_end],
+            )
             if tag == MatchedRun.SHARED:
                 candidates += [
-                    self.pair_candidate(earlier=first, later=second, tries_whole=True)
-                    for first, second in zip(earlier_run, later_run, strict=True)
+                    self.pair_candidate(statements=OldAndNew(old=old, new=new))
+                    for old, new in zip(*runs, strict=True)
                 ]
-            elif earlier.is_module and all(
-                each.is_import for each in (*earlier_run, *later_run)
+            elif blocks.old.is_module and all(
+                each.is_import for run in runs for each in run
             ):
                 candidates.append(
                     self.imports_candidate(
-                        block=earlier, start=start, end=end, imports=later_run
+                        block=blocks.old, replaced=range(start, end), imports=runs.new
                     )
                 )
             else:
-                candidates += [
-                    self.pair_candidate(earlier=first, later=second, tries_whole=False)
-                    for first, second in self.definition_pairs(
-                        earlier=earlier_run, later=later_run
-                    )
-                ]
+                candidates += self.differing_definition_candidates(runs=runs)
         return tuple(candidate for candidate in candidates if candidate is not None)
+
+    def differing_definition_candidates(
+        self, *, runs: OldAndNew[tuple[StatementLines, ...]]
+    ) -> list[MergeCandidate]:
+        """
+        :param runs: The statements in the same place in the two versions, which differ.
+        :return: What to try within each definition both runs hold, none of them
+            replaced whole.
+        """
+        candidates = [
+            self.pair_candidate(statements=definitions)
+            for definitions in self.definition_pairs(runs=runs)
+        ]
+        return [
+            replace(candidate, edit=None)
+            for candidate in candidates
+            if candidate is not None
+        ]
 
     @staticmethod
     def definition_pairs(
-        *, earlier: tuple[StatementLines, ...], later: tuple[StatementLines, ...]
-    ) -> list[tuple[StatementLines, StatementLines]]:
+        *, runs: OldAndNew[tuple[StatementLines, ...]]
+    ) -> list[OldAndNew[StatementLines]]:
         """
-        :param earlier: Statements of the earlier version that differ.
-        :param later: The statements of the later version in their place.
+        :param runs: The statements in the same place in the two versions, which differ.
         :return: Each earlier definition with the later one of the same kind and name.
         """
         new_definitions = {
             (type(each.statement), each.statement.name): each
-            for each in later
+            for each in runs.new
             if each.is_definition
         }
         pairs = []
-        for each in earlier:
+        for each in runs.old:
             if not each.is_definition:
                 continue
             partner = new_definitions.get((type(each.statement), each.statement.name))
             if partner is not None:
-                pairs.append((each, partner))
+                pairs.append(OldAndNew(old=each, new=partner))
         return pairs
 
     def pair_candidate(
-        self, *, earlier: StatementLines, later: StatementLines, tries_whole: bool
+        self, *, statements: OldAndNew[StatementLines]
     ) -> MergeCandidate | None:
         """
-        :param earlier: A statement of the earlier version.
-        :param later: The statement in its place in the later version.
-        :param tries_whole: Whether to try replacing the whole statement first.
-        :return: What to try, ``None`` when nothing differs or the two are indented
-            differently.
+        :param statements: The statements in the same place in the two versions.
+        :return: Replacing the whole statement, or else what it holds, ``None`` when
+            nothing differs or the two are indented differently.
         """
-        text = self.later.lines_of(span=later.lines)
+        old, new = statements
+        text = self.versions.new.lines_of(span=new.lines)
         if (
-            self.earlier.lines_of(span=earlier.lines) == text
-            or earlier.statement.col_offset != later.statement.col_offset
+            self.versions.old.lines_of(span=old.lines) == text
+            or old.statement.col_offset != new.statement.col_offset
         ):
             return None
         nested: tuple[MergeCandidate, ...] = ()
-        if earlier.is_definition and later.is_definition:
+        if old.is_definition and new.is_definition:
             nested = self.block_candidates(
-                earlier=StatementBlock.from_definition(definition=earlier.statement),
-                later=StatementBlock.from_definition(definition=later.statement),
+                blocks=statements.apply_to_each(
+                    function=lambda each: StatementBlock.from_definition(
+                        definition=each.statement
+                    )
+                )
             )
-        whole = self.line_edit(span=earlier.lines, text=text)
         return MergeCandidate(
-            edit=whole if tries_whole else None, nested_candidates=nested
+            edit=self.line_edit(span=old.lines, text=text), nested_candidates=nested
         )
 
     def imports_candidate(
         self,
         *,
         block: StatementBlock,
-        start: int,
-        end: int,
+        replaced: range,
         imports: tuple[StatementLines, ...],
     ) -> MergeCandidate:
         """
         :param block: The earlier module's statements.
-        :param start: The index of the first import of the block that differs.
-        :param end: The index after the last one, *start* when the block has none.
+        :param replaced: The indices of the imports of the block that differ, empty at
+            the place the later module's are added.
         :param imports: The imports in their place in the later module, maybe none.
         :return: Replacing the earlier imports by the later ones.
         """
         first = (
-            block.statements[start].lines.lower
-            if start < len(block.statements)
+            block.statements[replaced.start].lines.lower
+            if replaced.start < len(block.statements)
             else block.statements[-1].lines.upper + 1
         )
-        last = block.statements[end - 1].lines.upper if end > start else first - 1
+        last = block.statements[replaced[-1]].lines.upper if replaced else first - 1
         text = (
-            self.later.lines_of(
+            self.versions.new.lines_of(
                 span=LineSpan(
                     lower=imports[0].lines.lower, upper=imports[-1].lines.upper
                 )
@@ -367,11 +374,14 @@ class StatementMerge:
         :return: *start* with every statement change of the head version that keeps it
             mechanical, each tried whole before its parts, without its final newline.
         """
-        earlier = PythonSource.from_text(text=f"{start}\n")
-        later = PythonSource.from_text(text=f"{self.change.texts.head}\n")
-        positions = SourcePositions(text=earlier.text)
+        alignment = StatementAlignment(
+            versions=OldAndNew(old=start, new=self.change.texts.head).apply_to_each(
+                function=lambda text: PythonSource.from_text(text=f"{text}\n")
+            )
+        )
+        positions = alignment.old_positions
         accepted: tuple[TextEdit, ...] = ()
-        for candidate in StatementAlignment(earlier=earlier, later=later).candidates():
+        for candidate in alignment.candidates():
             accepted = self.adopted(
                 positions=positions, candidate=candidate, accepted=accepted
             )

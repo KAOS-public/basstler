@@ -50,22 +50,21 @@ class ModuleMoveDetection(RenameSource):
         initializer_texts = Counter(
             change.texts.base
             for change in changes.files
-            if change.previous_path is not None
-            and change.previous_path.name == PythonFileName.PACKAGE_INITIALIZER
+            if change.is_moved
+            and change.paths.old.name == PythonFileName.PACKAGE_INITIALIZER
         )
         renames: list[Rename] = []
         for change in changes.files:
-            if change.previous_path is None or {
-                change.previous_path.suffix,
-                change.path.suffix,
-            } != {FileSuffix.PYTHON}:
+            if not change.is_moved or {path.suffix for path in change.paths} != {
+                FileSuffix.PYTHON
+            }:
                 continue
             if change.path.name == PythonFileName.PACKAGE_INITIALIZER and (
                 not change.texts.base.strip()
                 or initializer_texts[change.texts.base] > 1
             ):
                 continue
-            old = base.module_path(path=change.previous_path)
+            old = base.module_path(path=change.paths.old)
             new = head.module_path(path=change.path)
             if (
                 old != new
@@ -73,7 +72,9 @@ class ModuleMoveDetection(RenameSource):
                 and not head.tree.mentions(word=old)
                 and not base.tree.mentions(word=new)
             ):
-                renames.append(Rename(old=old, new=new, found_by=self))
+                renames.append(
+                    Rename(identifiers=OldAndNew(old=old, new=new), found_by=self)
+                )
         return RenameDecisions(
-            accepted=tuple(sorted(renames, key=lambda rename: rename.old))
+            accepted=tuple(sorted(renames, key=lambda rename: rename.identifiers.old))
         )

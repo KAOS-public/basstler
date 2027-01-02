@@ -156,7 +156,12 @@ def test_a_consistent_rename_gone_from_the_head_is_detected(
     rename.
     """
     assert RenameDetection().decisions(changes=sample_changes) == RenameDecisions(
-        accepted=(Rename(old="old_name", new="new_name", found_by=RenameDetection()),)
+        accepted=(
+            Rename(
+                identifiers=OldAndNew(old="old_name", new="new_name"),
+                found_by=RenameDetection(),
+            ),
+        )
     )
 
 
@@ -340,7 +345,10 @@ def test_the_report_leaves_out_the_paths_of_moved_files(
     triage = PullRequestTriager().triage(changes=sample_changes)
     moved = [rename for rename in triage.renames.renames if rename.is_file_path]
     report = MarkdownReport().render(outcome=triage)
-    rows = [f"| `{rename.old}` | `{rename.new}` |" in report for rename in moved]
+    rows = [
+        f"| `{rename.identifiers.old}` | `{rename.identifiers.new}` |" in report
+        for rename in moved
+    ]
     assert rows == [False] * len(moved)
     assert moved != []
 

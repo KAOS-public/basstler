@@ -40,6 +40,16 @@ def test_each_side_is_derived_from_the_same_side(names: BaseAndHead[str]):
     assert lengths.base != lengths.head
 
 
+def test_equal_pairs_are_one_key(names: BaseAndHead[str]):
+    """
+    A pair is found in a dictionary under an equal one, not under the swapped one.
+    """
+    places = {names: "a comparison"}
+
+    assert places.get(BaseAndHead(base=names.base, head=names.head)) == places[names]
+    assert BaseAndHead(base=names.head, head=names.base) not in places
+
+
 # %% subclasses for one type
 
 

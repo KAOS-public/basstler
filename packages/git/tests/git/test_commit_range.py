@@ -90,6 +90,73 @@ def test_a_file_the_range_leaves_alone_has_no_edited_lines(
     assert commit_range.edited_lines(path=UNTOUCHED) == ()
 
 
+# %% moved files
+
+
+@pytest.fixture
+def new_path() -> PurePosixPath:
+    """
+    :return: Where a file moves to.
+    """
+    return PurePosixPath("moved.txt")
+
+
+@pytest.fixture
+def moving_range(commit_range: CommitRange, new_path: PurePosixPath) -> CommitRange:
+    """
+    :return: The change after the one of ``commit_range``, moving a file it keeps.
+    """
+    git = commit_range.git
+    git.run(
+        GitSubcommand.RESET,
+        GitOption.QUIET,
+        GitOption.HARD,
+        commit_range.end_commits.head.object_hash,
+    )
+    (git.working_directory / KEPT).rename(git.working_directory / new_path)
+    git.run(GitSubcommand.ADD, KEPT.as_posix(), new_path.as_posix())
+    git.run(GitSubcommand.COMMIT, GitOption.QUIET, GitOption.MESSAGE, "Move")
+    return CommitRange(
+        git=git,
+        end_commits=BaseAndHead(
+            base=commit_range.end_commits.head,
+            head=git.commit_at(revision=UnresolvedRevision.head),
+        ),
+    )
+
+
+def test_a_file_changed_or_added_in_place_has_one_path_on_both_sides(
+    commit_range: CommitRange,
+):
+    """
+    A file the range does not move has the same path before and after it.
+    """
+    changes = commit_range.file_changes()
+
+    assert {change.paths for change in changes} == {
+        OldAndNew(old=KEPT, new=KEPT),
+        OldAndNew(old=ADDED, new=ADDED),
+    }
+    assert not any(change.is_moved for change in changes)
+
+
+def test_a_moved_file_is_read_at_each_of_its_paths(
+    moving_range: CommitRange, new_path: PurePosixPath
+):
+    """
+    A moved file has both its paths, and its text in each commit is read at that
+    commit's path.
+    """
+    (moved,) = moving_range.file_versions()
+
+    assert moved.is_moved
+    assert moved.paths == OldAndNew(old=KEPT, new=new_path)
+    assert moved.path == new_path
+    text = moving_range.utf_8_text(commit=moving_range.end_commits.base, path=KEPT)
+    assert text is not None
+    assert moved.texts == BaseAndHead(base=text, head=text)
+
+
 # %% file versions
 
 

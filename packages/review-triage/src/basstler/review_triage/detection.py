@@ -62,7 +62,7 @@ class RenameDetection(RenameSource):
         )
         return RenameDecisions(
             accepted=tuple(
-                Rename(old=old, new=new, found_by=self)
+                Rename(identifiers=OldAndNew(old=old, new=new), found_by=self)
                 for old, new in sorted(consistent.items())
                 if old not in kept_in_head and new not in already_in_base
             )
@@ -147,7 +147,11 @@ class RenameDetection(RenameSource):
                 if PythonSource.is_identifier(
                     token=base_token
                 ) and PythonSource.is_identifier(token=head_token):
-                    candidates.add(old=base_token.string, new=head_token.string)
+                    candidates.add(
+                        identifiers=OldAndNew(
+                            old=base_token.string, new=head_token.string
+                        )
+                    )
 
 
 # %% renamed module and class members
@@ -184,9 +188,7 @@ class ChangedModule:
         The path each commit imports it by.
         """
         return BaseAndHead(
-            base=self.modules.base.module_path(
-                path=self.change.previous_path or self.change.path
-            ),
+            base=self.modules.base.module_path(path=self.change.paths.old),
             head=self.modules.head.module_path(path=self.change.path),
         )
 
@@ -234,7 +236,7 @@ class MemberRenameDetection(RenameSource):
         for module in modules:
             for rename in self.member_renames(module=module, candidates=candidates):
                 if isinstance(rename, AttributeRename):
-                    attributes[rename.definition] = rename
+                    attributes[rename.definitions.old] = rename
                 else:
                     renames.append(rename)
         renames.extend(
@@ -245,7 +247,7 @@ class MemberRenameDetection(RenameSource):
             ).consistent(renames=attributes)
         )
         return RenameDecisions(
-            accepted=tuple(sorted(renames, key=lambda rename: rename.old))
+            accepted=tuple(sorted(renames, key=lambda rename: rename.identifiers.old))
         )
 
     def member_renames(
@@ -263,12 +265,17 @@ class MemberRenameDetection(RenameSource):
         sources = module.sources
         paths = module.dotted_paths
         members = candidates.dominant_pairs(
-            olds=sources.base.defined_names - sources.head.defined_names,
-            news=sources.head.defined_names - sources.base.defined_names,
+            identifiers=OldAndNew(
+                old=sources.base.defined_names - sources.head.defined_names,
+                new=sources.head.defined_names - sources.base.defined_names,
+            )
         )
         for old, new in sorted(members.items()):
             yield MemberRename(
-                old=f"{paths.base}.{old}", new=f"{paths.head}.{new}", found_by=self
+                identifiers=OldAndNew(
+                    old=f"{paths.base}.{old}", new=f"{paths.head}.{new}"
+                ),
+                found_by=self,
             )
         classes = sources.apply_to_each(
             function=lambda source: self.top_level_classes(source=source)
@@ -306,15 +313,18 @@ class MemberRenameDetection(RenameSource):
             )
         )
         pairs = candidates.dominant_pairs(
-            olds=names.base - names.head, news=names.head - names.base
+            identifiers=OldAndNew(
+                old=names.base - names.head, new=names.head - names.base
+            )
         )
         for old, new in sorted(pairs.items()):
             if any(name.startswith(self.reserved_name_prefix) for name in (old, new)):
                 continue
-            yield AttributeRename.from_attribute(
-                attribute=ClassAttribute(owner=owners.base, attribute_name=old),
-                new_owner=owners.head,
-                new_name=new,
+            yield AttributeRename.from_attributes(
+                attributes=OldAndNew(
+                    old=ClassAttribute(owner=owners.base, attribute_name=old),
+                    new=ClassAttribute(owner=owners.head, attribute_name=new),
+                ),
                 found_by=self,
             )
 
@@ -383,32 +393,33 @@ class HierarchyCheck(HasCommitResolvers):
             name, each that defines the old name renames it alike, and the class does
             not still inherit the old name in the head commit.
         """
-        owner = rename.definition.owner
+        owner = rename.definitions.old.owner
         if owner not in self.subclasses:
             self.subclasses[owner] = self.commit_resolvers.base.possible_subclasses(
                 member=owner
             )
         subclasses = self.subclasses[owner]
         ancestors = self.commit_resolvers.base.defining_ancestors(
-            member=owner, attribute_name=rename.old_name
+            member=owner, attribute_name=rename.unqualified_names.old
         )
         if (
             subclasses is None
             or ancestors is None
             or self.commit_resolvers.base.defining_ancestors(
-                member=owner, attribute_name=rename.new_name
+                member=owner, attribute_name=rename.unqualified_names.new
             )
             != ()
             or self.commit_resolvers.head.defining_ancestors(
-                member=rename.new_owner, attribute_name=rename.old_name
+                member=rename.definitions.new.owner,
+                attribute_name=rename.unqualified_names.old,
             )
             != ()
         ):
             return False
         for subclass in subclasses:
             names = subclass.statement.attribute_names
-            if rename.new_name in names or (
-                rename.old_name in names
+            if rename.unqualified_names.new in names or (
+                rename.unqualified_names.old in names
                 and not self.is_renamed_alike(
                     member=subclass.identity, rename=rename, kept=kept
                 )
@@ -436,5 +447,10 @@ class HierarchyCheck(HasCommitResolvers):
         """
         if member is None:
             return False
-        other = kept.get(ClassAttribute(owner=member, attribute_name=rename.old_name))
-        return other is not None and other.new_name == rename.new_name
+        other = kept.get(
+            ClassAttribute(owner=member, attribute_name=rename.unqualified_names.old)
+        )
+        return (
+            other is not None
+            and other.unqualified_names.new == rename.unqualified_names.new
+        )

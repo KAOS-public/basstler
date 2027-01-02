@@ -87,10 +87,7 @@ class PlanReplay:
         :return: Whether replaying the plans changed the file at its path or at the path
             it was moved from.
         """
-        return Path(change.path) in self.changed_paths or (
-            change.previous_path is not None
-            and Path(change.previous_path) in self.changed_paths
-        )
+        return any(Path(path) in self.changed_paths for path in change.paths)
 
     def reproduces_deletion(self, *, change: FileVersions) -> bool:
         """
@@ -110,7 +107,7 @@ class PlanReplay:
         content = self.replayed.files.get(Path(change.path))
         return replace(
             change,
-            previous_path=None,
+            paths=OldAndNew.from_unchanged(side=change.path),
             texts=replace(
                 change.texts,
                 base=None

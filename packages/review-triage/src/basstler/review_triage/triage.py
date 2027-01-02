@@ -156,7 +156,7 @@ class FileTriager(ChangeKindDetector):
         )
         if kinds is None:
             kinds = self.judged_changes(change=change, context=context)
-        if change.previous_path is not None and kinds is not None:
+        if change.is_moved and kinds is not None:
             kinds |= {MechanicalChange.MOVE}
         if not kinds:
             reasons = member_renamed_context.review_reasons or context.review_reasons

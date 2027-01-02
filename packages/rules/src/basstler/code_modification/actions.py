@@ -65,17 +65,13 @@ class NodeReplacement(Action[libcst.Module]):
 
     location: CodeRange
     """
-    The code range of :attr:`original` in the module the action is applied to.
+    The code range of the old node in the module the action is applied to.
     """
 
-    original: libcst.CSTNode
+    nodes: OldAndNew[libcst.CSTNode]
     """
-    The node replaced, which the module must hold at :attr:`location`.
-    """
-
-    replacement: libcst.CSTNode
-    """
-    The node put in its place.
+    The node replaced, which the module must hold at :attr:`location`, and the node put
+    in its place.
     """
 
     def apply(self, *, target: libcst.Module) -> AppliedAction[libcst.Module]:
@@ -87,20 +83,20 @@ class NodeReplacement(Action[libcst.Module]):
         """
         :param positions: The code range of each node of a module.
         :return: The node of that module the replacement replaces.
-        :raises ActionTargetMissingError: If the module lacks :attr:`original` at
+        :raises ActionTargetMissingError: If the module lacks the old node at
             :attr:`location`.
         """
         original = next(
             (
                 node
                 for node, code_range in positions.items()
-                if code_range == self.location and node.deep_equals(self.original)
+                if code_range == self.location and node.deep_equals(self.nodes.old)
             ),
             None,
         )
         if original is None:
             raise ActionTargetMissingError(
-                location=self.location, node_type=type(self.original).__name__
+                location=self.location, node_type=type(self.nodes.old).__name__
             )
         return original
 
@@ -120,7 +116,7 @@ class NodeReplacements(Action[libcst.Module]):
         positions = PositionedModule(module=target).positions
         substitution = NodeSubstitution(
             substitutes={
-                replacement.target_in(positions=positions): replacement.replacement
+                replacement.target_in(positions=positions): replacement.nodes.new
                 for replacement in self.replacements
             }
         )
@@ -131,9 +127,10 @@ class NodeReplacements(Action[libcst.Module]):
             inverse=NodeReplacements(
                 replacements=tuple(
                     NodeReplacement(
-                        location=replaced_positions[replacement.replacement],
-                        original=replacement.replacement,
-                        replacement=replacement.original,
+                        location=replaced_positions[replacement.nodes.new],
+                        nodes=OldAndNew(
+                            old=replacement.nodes.new, new=replacement.nodes.old
+                        ),
                     )
                     for replacement in self.replacements
                 )

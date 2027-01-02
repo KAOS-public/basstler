@@ -59,14 +59,9 @@ class ModuleLocation:
     Where one module of the tree lies, before and after a relocation.
     """
 
-    old_name: str
+    dotted_names: OldAndNew[str]
     """
-    The dotted name it is imported by before the relocation.
-    """
-
-    new_name: str
-    """
-    The dotted name it is imported by after the relocation.
+    The dotted names it is imported by before and after the relocation.
     """
 
     is_package: bool
@@ -130,14 +125,13 @@ class ModuleRelocation(Action[SourceTree]):
         """
         locations = {}
         for path in tree.files:
-            old_name = self.import_roots.module_name(path=path)
-            new_name = self.import_roots.module_name(
-                path=self.destinations.get(path, path)
+            paths = OldAndNew(old=path, new=self.destinations.get(path, path))
+            dotted_names = paths.apply_to_each(
+                function=lambda path: self.import_roots.module_name(path=path)
             )
-            if old_name is not None and new_name is not None:
-                locations[old_name] = ModuleLocation(
-                    old_name=old_name,
-                    new_name=new_name,
+            if None not in dotted_names:
+                locations[dotted_names.old] = ModuleLocation(
+                    dotted_names=dotted_names,
                     is_package=path.name == "__init__.py",
                 )
         return locations
@@ -215,17 +209,13 @@ class ImportRewriter:
         :return: Where the module it imports from lies, when the relocation leaves the
             statement no longer reaching it; ``None`` otherwise.
         """
-        imported = self.locations.get(
-            self.importer.base_of(
-                statement=statement, importer_name=self.importer.old_name
+        bases = self.importer.dotted_names.apply_to_each(
+            function=lambda importer_name: self.importer.base_of(
+                statement=statement, importer_name=importer_name
             )
         )
-        if imported is None or (
-            self.importer.base_of(
-                statement=statement, importer_name=self.importer.new_name
-            )
-            == imported.new_name
-        ):
+        imported = self.locations.get(bases.old)
+        if imported is None or bases.new == imported.dotted_names.new:
             return None
         return imported
 
@@ -236,7 +226,7 @@ class ImportRewriter:
             otherwise.
         """
         imported = self.locations.get(get_full_name_for_node(alias.name))
-        if imported is None or imported.new_name == imported.old_name:
+        if imported is None or (imported.dotted_names.new == imported.dotted_names.old):
             return None
         return imported
 
@@ -256,25 +246,44 @@ class ImportRewriter:
             if imported is None:
                 return None
             return statement.with_changes(
-                module=libcst.parse_expression(imported.new_name), relative=()
+                module=libcst.parse_expression(imported.dotted_names.new), relative=()
             )
-        names = []
-        for alias in statement.names:
-            imported = self.moved_module(alias=alias)
-            if imported is None:
-                names.append(alias)
-                continue
-            if alias.asname is None:
-                line = PositionedModule(module=module).positions[statement].start.line
-                raise UnrewritableImportError(
-                    path=self.path, line=line, module=imported.old_name
-                )
-            names.append(
-                alias.with_changes(name=libcst.parse_expression(imported.new_name))
-            )
-        if names == list(statement.names):
+        if not self.breaks(statement=statement):
             return None
-        return statement.with_changes(names=names)
+        return statement.with_changes(
+            names=[
+                self.rewritten_alias(alias=alias, statement=statement, module=module)
+                for alias in statement.names
+            ]
+        )
+
+    def rewritten_alias(
+        self,
+        *,
+        alias: libcst.ImportAlias,
+        statement: libcst.Import,
+        module: libcst.Module,
+    ) -> libcst.ImportAlias:
+        """
+        :param alias: A name *statement* imports.
+        :param statement: A plain import of *module*.
+        :param module: The module, as it is before the relocation.
+        :return: The name importing its module where it went, *alias* itself when the
+            relocation does not move it.
+        :raises UnrewritableImportError: If it imports a moved module by its dotted name
+            without an alias.
+        """
+        imported = self.moved_module(alias=alias)
+        if imported is None:
+            return alias
+        if alias.asname is None:
+            line = PositionedModule(module=module).positions[statement].start.line
+            raise UnrewritableImportError(
+                path=self.path, line=line, module=imported.dotted_names.old
+            )
+        return alias.with_changes(
+            name=libcst.parse_expression(imported.dotted_names.new)
+        )
 
 
 @dataclass(frozen=True, kw_only=True)

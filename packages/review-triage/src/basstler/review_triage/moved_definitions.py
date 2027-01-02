@@ -21,9 +21,10 @@ class MovedDefinition:
     A top-level definition that left one module for another.
     """
 
-    source_path: PurePosixPath
+    file_paths: OldAndNew[PurePosixPath]
     """
-    The file of the module it left, in the base commit.
+    The file of the module it left, in the base commit, and of the one it moved into, in
+    the head commit.
     """
 
     source_text: str
@@ -36,34 +37,17 @@ class MovedDefinition:
     The package the module it left is in, in the base commit.
     """
 
-    target_path: PurePosixPath
+    dotted_paths: OldAndNew[DottedPath]
     """
-    The file of the module it moved into, in the head commit.
-    """
-
-    old_path: DottedPath
-    """
-    Its path in the module it left.
-    """
-
-    new_path: DottedPath
-    """
-    Its path in the module it moved into.
+    Its path in the module it left and in the one it moved into.
     """
 
     @property
-    def old_name(self) -> str:
+    def unqualified_names(self) -> OldAndNew[str]:
         """
-        The name the module it left defines it by.
+        The names the module it left and the one it moved into define it by.
         """
-        return self.old_path.names[-1]
-
-    @property
-    def new_name(self) -> str:
-        """
-        The name the module it moved into defines it by.
-        """
-        return self.new_path.names[-1]
+        return self.dotted_paths.apply_to_each(function=lambda path: path.names[-1])
 
     def name_in(self, *, source_version: PythonSource) -> str:
         """
@@ -71,9 +55,10 @@ class MovedDefinition:
             possibly renamed already.
         :return: The name that version defines it by.
         """
-        if self.old_name in source_version.defined_names:
-            return self.old_name
-        return self.new_name
+        names = self.unqualified_names
+        if names.old in source_version.defined_names:
+            return names.old
+        return names.new
 
     @property
     def source(self) -> PythonSource:
@@ -107,7 +92,7 @@ class MovedDefinitions:
         return tuple(
             definition
             for definition in self.definitions
-            if definition.target_path == path
+            if definition.file_paths.new == path
         )
 
     def leaving(self, *, path: PurePosixPath) -> tuple[MovedDefinition, ...]:
@@ -118,5 +103,5 @@ class MovedDefinitions:
         return tuple(
             definition
             for definition in self.definitions
-            if definition.source_path == path
+            if definition.file_paths.old == path
         )

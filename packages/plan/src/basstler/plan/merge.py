@@ -159,24 +159,21 @@ class PlanPart(ABC):
                 parts.update(dict.fromkeys(kind.parts_of(version=version)))
         return list(parts)
 
-    def changed_fields(
-        self, *, before: PlanVersion, after: PlanVersion
-    ) -> tuple[str, ...]:
+    def changed_fields(self, *, versions: OldAndNew[PlanVersion]) -> tuple[str, ...]:
         """
-        :param before: The plan before the change.
-        :param after: The plan after it.
+        :param versions: The plan before and after the change.
         :return: The fields of the part whose values differ between the versions, empty
             where the part has no fields or either version lacks it.
         """
         return ()
 
-    def is_edited(self, *, before: PlanVersion, after: PlanVersion) -> bool:
+    def is_edited(self, *, versions: OldAndNew[PlanVersion]) -> bool:
         """
-        :param before: The plan before the change.
-        :param after: The plan after it.
+        :param versions: The plan before and after the change.
         :return: Whether somebody edited the part between the versions.
         """
-        return self.value_in(version=before) != self.value_in(version=after)
+        values = self.values_in(versions=versions)
+        return values.old != values.new
 
     @property
     @abstractmethod
@@ -198,6 +195,15 @@ class PlanPart(ABC):
         :param version: The plan to read.
         :return: The part's value as the version holds it, or :attr:`Absence.ABSENT`.
         """
+
+    def values_in(self, *, versions: OldAndNew[PlanVersion]) -> OldAndNew[Any]:
+        """
+        :param versions: The plan before and after a change.
+        :return: :meth:`value_in` of each.
+        """
+        return versions.apply_to_each(
+            function=lambda version: self.value_in(version=version)
+        )
 
     @abstractmethod
     def copied_from(self, *, session: PlanVersion, onto: PlanVersion) -> PlanVersion:
@@ -288,37 +294,36 @@ class ItemPart(PlanPart):
     def value_in(self, *, version: PlanVersion) -> Any:
         return version.items_by_identifier.get(self.item_identifier, Absence.ABSENT)
 
-    def changed_fields(
-        self, *, before: PlanVersion, after: PlanVersion
-    ) -> tuple[str, ...]:
+    def changed_fields(self, *, versions: OldAndNew[PlanVersion]) -> tuple[str, ...]:
         """
         :meth:`PlanPart.changed_fields`: the item's keys whose values differ, none while
         either version lacks the item.
         """
-        old, new = self.value_in(version=before), self.value_in(version=after)
-        if old is Absence.ABSENT or new is Absence.ABSENT:
+        contents = self.values_in(versions=versions)
+        if Absence.ABSENT in contents:
             return ()
         return tuple(
             key
-            for key in dict.fromkeys([*old, *new])
-            if old.get(key, Absence.ABSENT) != new.get(key, Absence.ABSENT)
+            for key in dict.fromkeys([*contents.old, *contents.new])
+            if contents.old.get(key, Absence.ABSENT)
+            != contents.new.get(key, Absence.ABSENT)
         )
 
-    def is_edited(self, *, before: PlanVersion, after: PlanVersion) -> bool:
+    def is_edited(self, *, versions: OldAndNew[PlanVersion]) -> bool:
         """
         :meth:`PlanPart.is_edited`, where an item and dependencies that went away are no
         edit: a save drops both as work lands.
         """
-        old, new = self.value_in(version=before), self.value_in(version=after)
-        if old is Absence.ABSENT or new is Absence.ABSENT:
-            return new is not Absence.ABSENT
-        changed = self.changed_fields(before=before, after=after)
+        contents = self.values_in(versions=versions)
+        if Absence.ABSENT in contents:
+            return contents.new is not Absence.ABSENT
+        changed = self.changed_fields(versions=versions)
         if changed != (ManifestKey.DEPENDS_ON.key,):
             return bool(changed)
-        added = {*PlanItem(content=new).dependencies} - {
-            *PlanItem(content=old).dependencies
-        }
-        return bool(added)
+        dependencies = contents.apply_to_each(
+            function=lambda content: frozenset(PlanItem(content=content).dependencies)
+        )
+        return bool(dependencies.new - dependencies.old)
 
     def copied_from(self, *, session: PlanVersion, onto: PlanVersion) -> PlanVersion:
         session_text = ManifestText.from_text(manifest_text=session.manifest_text)
@@ -497,7 +502,7 @@ class PlanMerge:
             part
             for part in PlanPart.every_part_of(self.latest, self.read)
             if all(
-                part.is_edited(before=version, after=self.latest)
+                part.is_edited(versions=OldAndNew(old=version, new=self.latest))
                 for version in (self.read, self.session)
             )
         )

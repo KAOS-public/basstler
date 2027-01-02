@@ -117,11 +117,17 @@ def test_a_branch_awaiting_its_link_is_described_from_its_pull_request_and_commi
     assert context.change_size == ChangeSize.from_file_changes(
         changes=[
             FileChange(
-                path=PurePosixPath(ForkCheckout.own_file(branch=StackBranch.PARENT)),
+                paths=OldAndNew.from_unchanged(
+                    side=PurePosixPath(ForkCheckout.own_file(branch=StackBranch.PARENT))
+                ),
                 insertions=1,
                 deletions=0,
             ),
-            FileChange(path=PurePosixPath("a-second-file"), insertions=1, deletions=0),
+            FileChange(
+                paths=OldAndNew.from_unchanged(side=PurePosixPath("a-second-file")),
+                insertions=1,
+                deletions=0,
+            ),
         ],
         file_limit=reader.file_limit,
     )

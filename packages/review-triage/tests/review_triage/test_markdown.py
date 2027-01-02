@@ -37,7 +37,7 @@ def change_to(head: MarkdownSample) -> FileVersions:
     :return: The change from the base version to it.
     """
     return FileVersions(
-        path=PurePosixPath("guide.md"),
+        paths=OldAndNew.from_unchanged(side=PurePosixPath("guide.md")),
         texts=BaseAndHead(
             base=TextFile(path=MarkdownSample.BASE).read(),
             head=TextFile(path=head).read(),

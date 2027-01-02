@@ -90,7 +90,7 @@ def example_change(example: FixExample) -> FileVersions:
     :return: The change from the example's code breaking the rule to its fixed code.
     """
     return FileVersions(
-        path=PurePosixPath("sample.py"),
+        paths=OldAndNew.from_unchanged(side=PurePosixPath("sample.py")),
         texts=BaseAndHead(
             base=TextFile(path=example.before).read(),
             head=TextFile(path=example.after).read(),

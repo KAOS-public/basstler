@@ -292,7 +292,12 @@ def old_name_renamed() -> RenameMap:
     :return: The renames of the samples: ``old_name`` to ``new_name``.
     """
     return RenameMap(
-        renames=(Rename(old="old_name", new="new_name", found_by=RenameDetection()),)
+        renames=(
+            Rename(
+                identifiers=OldAndNew(old="old_name", new="new_name"),
+                found_by=RenameDetection(),
+            ),
+        )
     )
 
 
@@ -304,7 +309,7 @@ def poses_renamed() -> RenameMap:
     """
     return RenameMap(
         renames=tuple(
-            Rename(old=old, new=new, found_by=RenameDetection())
+            Rename(identifiers=OldAndNew(old=old, new=new), found_by=RenameDetection())
             for old, new in (
                 ("as_matrix", "to_transform"),
                 ("Matrix", "Transform"),

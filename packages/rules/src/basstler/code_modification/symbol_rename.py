@@ -62,8 +62,10 @@ class SymbolRename(Action[libcst.Module]):
             replacements=tuple(
                 NodeReplacement(
                     location=occurrence.location,
-                    original=occurrence.node,
-                    replacement=occurrence.node.with_changes(value=new_text),
+                    nodes=OldAndNew(
+                        old=occurrence.node,
+                        new=occurrence.node.with_changes(value=new_text),
+                    ),
                 )
                 for occurrence, new_text in new_texts
             )

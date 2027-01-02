@@ -126,7 +126,7 @@ class TriageDeclaration(ValidatedJSONModel):
         """
         return RenameDecisions(
             accepted=tuple(
-                Rename(old=old, new=new, found_by=found_by)
+                Rename(identifiers=OldAndNew(old=old, new=new), found_by=found_by)
                 for old, new in self.renames.items()
             ),
             rejected=frozenset(self.rejected_renames),

@@ -101,7 +101,7 @@ class BaseBranchMergeDetection:
                     own_versions.get(file.path, file)
                 )
             elif (
-                file.previous_path is None
+                not file.is_moved
                 and not file.is_binary
                 and own_change.edited_lines(path=file.path)
                 == own_change_at_start.edited_lines(path=file.path)

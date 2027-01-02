@@ -96,13 +96,16 @@ def sample_move() -> AttributeMove:
     """
     :return: The move of the member the sample moves.
     """
-    return AttributeMove.from_attribute(
-        attribute=ClassAttribute(
-            owner=ModuleMember(module="tool.locations", member_name="PluginLocation"),
-            attribute_name="SETUP_SCRIPT",
-        ),
-        new_owner=ModuleMember(
-            module="tool.setup_locations", member_name="SetupPluginLocation"
+    return AttributeMove.from_attributes(
+        attributes=OldAndNew(
+            old=ModuleMember(module="tool.locations", member_name="PluginLocation"),
+            new=ModuleMember(
+                module="tool.setup_locations", member_name="SetupPluginLocation"
+            ),
+        ).apply_to_each(
+            function=lambda owner: ClassAttribute(
+                owner=owner, attribute_name="SETUP_SCRIPT"
+            )
         ),
         found_by=AttributeMoveDetection(),
     )

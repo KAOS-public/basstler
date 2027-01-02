@@ -26,7 +26,12 @@ def test_an_unchanged_plan_has_no_part_changes():
     """
     An unchanged plan has no part changes.
     """
-    assert PlanChange.between(before=read_version(), after=read_version()).parts == ()
+    assert (
+        PlanChange.between(
+            versions=OldAndNew(old=read_version(), new=read_version())
+        ).parts
+        == ()
+    )
 
 
 def test_an_edited_item_names_the_fields_that_changed():
@@ -39,7 +44,7 @@ def test_an_edited_item_names_the_fields_that_changed():
         {ManifestKey.STATUS: ItemStatus.BLOCKED, ManifestKey.NOTES: "New notes."},
     )
 
-    change = PlanChange.between(before=read_version(), after=edited)
+    change = PlanChange.between(versions=OldAndNew(old=read_version(), new=edited))
 
     assert change.parts == (
         PartChange(
@@ -59,7 +64,7 @@ def test_an_added_item_is_added_without_fields():
         read_version().items_by_identifier
     )
 
-    change = PlanChange.between(before=read_version(), after=added)
+    change = PlanChange.between(versions=OldAndNew(old=read_version(), new=added))
 
     assert change.parts == (
         PartChange(part=ItemPart(item_identifier=new_item), kind=PartChangeKind.ADDED),
@@ -71,7 +76,9 @@ def test_a_removed_item_is_removed():
     A removed item is removed.
     """
     change = PlanChange.between(
-        before=read_version(), after=without_item(read_version(), FIRST_ITEM)
+        versions=OldAndNew(
+            old=read_version(), new=without_item(read_version(), FIRST_ITEM)
+        )
     )
 
     assert change.parts == (
@@ -87,7 +94,7 @@ def test_a_rewritten_roadmap_is_changed():
     """
     rewritten = set_roadmap(read_version(), DatasetLocation.ROADMAP_WITH_SESSION_RULE)
 
-    change = PlanChange.between(before=read_version(), after=rewritten)
+    change = PlanChange.between(versions=OldAndNew(old=read_version(), new=rewritten))
 
     assert change.parts == (
         PartChange(part=RoadmapPart(), kind=PartChangeKind.CHANGED),

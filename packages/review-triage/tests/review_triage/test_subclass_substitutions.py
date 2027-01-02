@@ -100,10 +100,13 @@ def test_a_subclass_of_members_moved_down_substitutes_its_class(
     """
     detection = SubclassSubstitutionDetection()
     assert detection.decisions(changes=subclass_substitution).accepted == (
-        Rename(old="Branch", new="NamedBranch", found_by=detection),
         Rename(
-            old="package.branch.Branch",
-            new="package.named_branch.NamedBranch",
+            identifiers=OldAndNew(old="Branch", new="NamedBranch"), found_by=detection
+        ),
+        Rename(
+            identifiers=OldAndNew(
+                old="package.branch.Branch", new="package.named_branch.NamedBranch"
+            ),
             found_by=detection,
         ),
     )

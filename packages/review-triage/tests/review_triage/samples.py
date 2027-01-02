@@ -175,8 +175,10 @@ class FileSample(StrEnum):
         base = next(self.directory.glob("base.*"))
         head = next(self.directory.glob("head.*"))
         return FileVersions(
-            path=PurePosixPath(
-                f"sample{PurePosixPath(base.name.removesuffix(FileSuffix.TEXT)).suffix}"
+            paths=OldAndNew.from_unchanged(
+                side=PurePosixPath(
+                    f"sample{PurePosixPath(base.name.removesuffix(FileSuffix.TEXT)).suffix}"
+                )
             ),
             texts=BaseAndHead(
                 base=TextFile(path=base).read(), head=TextFile(path=head).read()

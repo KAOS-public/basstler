@@ -249,13 +249,10 @@ class ManifestChange:
             after = remaining.get(before.identifier)
             if after is None:
                 yield self.removal_of_item(node=node)
-            elif before.content != after.content:
-                yield from self.status_replacements(
-                    node=node, before=before, after=after
-                )
-                yield from self.dependency_replacements(
-                    node=node, before=before, after=after
-                )
+                continue
+            items = OldAndNew(old=before, new=after)
+            yield from self.status_replacements(node=node, items=items)
+            yield from self.dependency_replacements(node=node, items=items)
         if (
             self.manifest_before.landed_item_count
             != self.changed_manifest.landed_item_count
@@ -308,17 +305,16 @@ class ManifestChange:
         )
 
     def status_replacements(
-        self, *, node: yaml.Node, before: PlanItem, after: PlanItem
+        self, *, node: yaml.Node, items: OldAndNew[PlanItem]
     ) -> Iterator[TextReplacement]:
         """
         :param node: The item as written.
-        :param before: The item before the change.
-        :param after: The changed item.
+        :param items: The item before and after the change.
         :return: What gives the item its status, where it is written with another.
         """
         written = self.written.value_node(mapping=node, manifest_key=ManifestKey.STATUS)
-        status = after.content.get(ManifestKey.STATUS.key)
-        if written is not None and before.content[ManifestKey.STATUS.key] != status:
+        status = items.new.content.get(ManifestKey.STATUS.key)
+        if written is not None and items.old.content[ManifestKey.STATUS.key] != status:
             yield TextReplacement(
                 start=written.start_mark.index,
                 end=written.end_mark.index,
@@ -326,15 +322,14 @@ class ManifestChange:
             )
 
     def dependency_replacements(
-        self, *, node: yaml.Node, before: PlanItem, after: PlanItem
+        self, *, node: yaml.Node, items: OldAndNew[PlanItem]
     ) -> Iterator[TextReplacement]:
         """
         :param node: The item as written.
-        :param before: The item before the change.
-        :param after: The changed item.
+        :param items: The item before and after the change.
         :return: What takes the dependencies the item no longer has out of the text.
         """
-        if before.dependencies == after.dependencies:
+        if items.old.dependencies == items.new.dependencies:
             return
         key = self.written.key_node(mapping=node, manifest_key=ManifestKey.DEPENDS_ON)
         written = self.written.value_node(
@@ -343,9 +338,9 @@ class ManifestChange:
         kept = [
             entry
             for entry, dependency in zip(
-                written.value, before.dependencies, strict=True
+                written.value, items.old.dependencies, strict=True
             )
-            if dependency in after.dependencies
+            if dependency in items.new.dependencies
         ]
         if written.flow_style:
             entries = ", ".join(
@@ -359,16 +354,23 @@ class ManifestChange:
             )
             return
         if not kept:
-            colon = self.written_text.index(":", key.end_mark.index)
-            end_of_line = self.written_text.index("\n", colon)
-            comment = self.written_text[colon + 1 : end_of_line].rstrip()
-            yield TextReplacement(
-                start=colon, end=end_of_line, new_text=f": []{comment}"
-            )
-        for entry in written.value:
-            if entry not in kept:
-                first, end = self.written.entry_bounds(entry=entry)
-                yield self.removal_of_lines(first=first, end=end)
+            yield self.emptying_of_value(key=key)
+        yield from (
+            self.removal_of_lines(first=first, end=end)
+            for entry in written.value
+            if entry not in kept
+            for first, end in (self.written.entry_bounds(entry=entry),)
+        )
+
+    def emptying_of_value(self, *, key: yaml.Node) -> TextReplacement:
+        """
+        :param key: The key of a list written over lines of its own.
+        :return: What writes an empty list behind the key, keeping its comment.
+        """
+        colon = self.written_text.index(":", key.end_mark.index)
+        end_of_line = self.written_text.index("\n", colon)
+        comment = self.written_text[colon + 1 : end_of_line].rstrip()
+        return TextReplacement(start=colon, end=end_of_line, new_text=f": []{comment}")
 
     def removal_of_lines(self, *, first: int, end: int) -> TextReplacement:
         """

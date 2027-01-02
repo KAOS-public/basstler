@@ -352,6 +352,22 @@ def test_the_description_gains_the_summary_of_the_mechanical_commit(
     assert reference.commit_url(commit=edited_move_split.remaining_commit) in section
 
 
+def test_the_summary_names_each_rename_and_move(sample_triage: TriageOutcome):
+    """
+    The summary lists an old identifier beside its new one, a moved file's path rename
+    left to the move, and a moved file with the path it came from.
+    """
+    table_rows = [
+        line
+        for line in MechanicalSummary().render(outcome=sample_triage).splitlines()
+        if line.startswith("| `")
+    ]
+
+    assert "| `old_name` | `new_name` |" in table_rows
+    assert "| `package/constants.py` (from `constants.py`) | move |" in table_rows
+    assert "| `helpers.py` | rename |" in table_rows
+
+
 def test_summarising_again_replaces_the_section(edited_move_split: MechanicalSplit):
     """
     The description holds the section once, however often it is split.

@@ -53,8 +53,7 @@ def first_call_replacement(module: PositionedModule, name: str) -> NodeReplaceme
     )
     return NodeReplacement(
         location=location,
-        original=call,
-        replacement=call.with_changes(func=libcst.Name(name)),
+        nodes=OldAndNew(old=call, new=call.with_changes(func=libcst.Name(name))),
     )
 
 
@@ -117,8 +116,9 @@ def call_replacements(
         replacements=tuple(
             NodeReplacement(
                 location=location,
-                original=call,
-                replacement=call.with_changes(func=libcst.Name(name)),
+                nodes=OldAndNew(
+                    old=call, new=call.with_changes(func=libcst.Name(name))
+                ),
             )
             for (call, location), name in zip(calls, names, strict=True)
         )

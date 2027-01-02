@@ -74,7 +74,11 @@ def test_a_declaration_decides_its_renames_for_its_source():
     """
     source = RenameDetection()
     assert DECLARED.decisions(found_by=source) == RenameDecisions(
-        accepted=(Rename(old="read_value", new="value", found_by=source),),
+        accepted=(
+            Rename(
+                identifiers=OldAndNew(old="read_value", new="value"), found_by=source
+            ),
+        ),
         rejected=frozenset({"write_value"}),
     )
 

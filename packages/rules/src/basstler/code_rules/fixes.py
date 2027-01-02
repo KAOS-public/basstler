@@ -151,7 +151,7 @@ class KeywordArgumentFix(CodeFix[CallLackingKeywordArgument], ABC):
         if specification.superseded_argument is None:
             return call.append_argument(argument=argument)
         return call.replace_argument(
-            original=specification.superseded_argument, replacement=argument
+            arguments=OldAndNew(old=specification.superseded_argument, new=argument)
         )
 
 
@@ -309,8 +309,10 @@ class FixablePlace:
         """
         return NodeReplacement(
             location=self.specification.location,
-            original=self.specification.node,
-            replacement=self.fix.replacement(specification=self.specification),
+            nodes=OldAndNew(
+                old=self.specification.node,
+                new=self.fix.replacement(specification=self.specification),
+            ),
         )
 
 
