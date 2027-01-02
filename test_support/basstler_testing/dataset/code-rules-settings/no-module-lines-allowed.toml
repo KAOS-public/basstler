@@ -1,0 +1,3 @@
+[tool.basstler.code-rules]
+# A module without a line holds nothing.
+module-length-limit = 0

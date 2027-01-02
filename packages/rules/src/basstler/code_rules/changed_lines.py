@@ -49,6 +49,11 @@ class BlockHeaderGroup(StrEnum):
     How many lines the changed block has after the change, absent for one line.
     """
 
+    EARLIER_LINE_COUNT = "earlier_line_count"
+    """
+    How many lines the changed block had before the change, absent for one line.
+    """
+
 
 class ChangeStatus(StrEnum):
     """
@@ -121,6 +126,36 @@ class ListedFile:
 
 
 @dataclass(frozen=True, kw_only=True)
+class ChangedBlock:
+    """
+    Consecutive lines of a file that a change replaces by others.
+    """
+
+    lines: range
+    """
+    The new lines, counting from one.
+    """
+
+    earlier_line_count: int
+    """
+    How many lines they replace.
+    """
+
+    @classmethod
+    def from_header(cls, *, header: re.Match[str]) -> ChangedBlock:
+        """
+        :param header: The match of a :attr:`FilePatches.block_header`.
+        :return: The block it describes.
+        """
+        first_line = int(header[BlockHeaderGroup.FIRST_LINE])
+        line_count = int(header[BlockHeaderGroup.LINE_COUNT] or 1)
+        return cls(
+            lines=range(first_line, first_line + line_count),
+            earlier_line_count=int(header[BlockHeaderGroup.EARLIER_LINE_COUNT] or 1),
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
 class FilePatches:
     """
     What a change does to one file.
@@ -144,37 +179,53 @@ class FilePatches:
         >>> FilePatches.block_header.match("@@ -3 +7,4 @@")[BlockHeaderGroup.FIRST_LINE]
         '7'
         """
-        line_count = RegularExpression.sequence(
-            Separator.COMMA,
-            CharacterClass.DIGIT.one_or_more().captured_as(
-                group=BlockHeaderGroup.LINE_COUNT
-            ),
-        )
         return RegularExpression.sequence(
             Anchor.LINE_START,
             "@@ -",
-            CharacterClass.NON_WHITESPACE.one_or_more(),
+            CharacterClass.DIGIT.one_or_more(),
+            cls.line_count(group=BlockHeaderGroup.EARLIER_LINE_COUNT),
             " +",
             CharacterClass.DIGIT.one_or_more().captured_as(
                 group=BlockHeaderGroup.FIRST_LINE
             ),
-            line_count.optional(),
+            cls.line_count(group=BlockHeaderGroup.LINE_COUNT),
             " @@",
         ).compiled()
+
+    @staticmethod
+    def line_count(*, group: BlockHeaderGroup) -> RegularExpression:
+        """
+        :param group: What the count is captured as.
+        :return: How many lines a block's header gives it, which it leaves out for one.
+        """
+        return RegularExpression.sequence(
+            Separator.COMMA, CharacterClass.DIGIT.one_or_more().captured_as(group=group)
+        ).optional()
+
+    @cached_property
+    def blocks(self) -> tuple[ChangedBlock, ...]:
+        """
+        The blocks the change replaces, top to bottom.
+        """
+        return tuple(
+            ChangedBlock.from_header(header=header)
+            for patch in self.patches
+            for header in self.block_header.finditer(patch)
+        )
 
     @property
     def lines(self) -> set[int]:
         """
         The lines the change adds or alters.
         """
-        lines: set[int] = set()
-        for patch in self.patches:
-            for match in self.block_header.finditer(patch):
-                start = int(match[BlockHeaderGroup.FIRST_LINE])
-                line_count = match[BlockHeaderGroup.LINE_COUNT]
-                count = 1 if line_count is None else int(line_count)
-                lines.update(range(start, start + count))
-        return lines
+        return {line for block in self.blocks for line in block.lines}
+
+    @property
+    def line_growth(self) -> int:
+        """
+        How many more lines the file has after the change, negative for fewer.
+        """
+        return sum(len(block.lines) - block.earlier_line_count for block in self.blocks)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -212,6 +263,11 @@ class ChangedLines(CodeChange):
         if compared_source is None:
             return frozenset()
         return compared_source.find_moved_lines_around(line_numbers=lines)
+
+    @override
+    def find_line_growth(self, *, path: Path) -> int:
+        patches = self.patches_by_file.get(path.resolve(), [])
+        return sum(changed.line_growth for changed in patches)
 
     @cached_property
     def compared_sources(self) -> dict[Path, ComparedSource]:
@@ -326,16 +382,28 @@ class ChangedLines(CodeChange):
         )
 
     @cached_property
+    def patches_by_file(self) -> dict[Path, list[FilePatches]]:
+        """
+        What the change does to each file, by its path after the change, without links:
+        the line git shows for one is no line of the file it leads to.
+        """
+        patches_by_file: dict[Path, list[FilePatches]] = {}
+        for changed in self.file_patches:
+            path = self.git.working_directory / changed.file.path
+            if not path.is_symlink():
+                patches_by_file.setdefault(path.resolve(), []).append(changed)
+        return patches_by_file
+
+    @cached_property
     def lines_by_file(self) -> dict[Path, set[int]]:
         """
         :return: The lines the change adds or alters, by the changed file they are in,
             with moves detected so a moved file keeps its committed lines.
         """
-        lines_by_file: dict[Path, set[int]] = {}
-        for changed in self.file_patches:
-            path = (self.git.working_directory / changed.file.path).resolve()
-            lines_by_file.setdefault(path, set()).update(changed.lines)
-        return lines_by_file
+        return {
+            path: {line for changed in patches for line in changed.lines}
+            for path, patches in self.patches_by_file.items()
+        }
 
 
 @dataclass(frozen=True, kw_only=True)
