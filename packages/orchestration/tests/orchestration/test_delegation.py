@@ -8,6 +8,7 @@ from __future__ import annotations
 import pytest
 
 from basstler.orchestration.command_line import (
+    DelegationOptions,
     OrchestrationExitCode,
     orchestration_app,
     print_delegation,
@@ -271,8 +272,9 @@ def test_the_command_refuses_a_reserved_decision_spanning_lines():
     with pytest.raises(MalformedDelegationText):
         print_delegation(
             ORCHESTRATOR.identifier,
-            reserved_decision=("x\ny",),
-            mode=OrchestrationMode.PRODUCTION,
+            options=DelegationOptions(
+                reserved_decision=("x\ny",), mode=OrchestrationMode.PRODUCTION
+            ),
         )
 
 
@@ -285,8 +287,10 @@ def test_the_command_prints_the_delegation(capsys: pytest.CaptureFixture[str]):
     """
     status = print_delegation(
         ORCHESTRATOR.identifier,
-        reserved_decision=(PROJECT_RESERVED_DECISION,),
-        mode=OrchestrationMode.PRODUCTION,
+        options=DelegationOptions(
+            reserved_decision=(PROJECT_RESERVED_DECISION,),
+            mode=OrchestrationMode.PRODUCTION,
+        ),
     )
 
     assert (status, capsys.readouterr().out.strip()) == (
@@ -307,4 +311,4 @@ def test_the_command_line_names_the_mode_autonomous():
         ["delegation", ORCHESTRATOR.identifier, "--mode", "autonomous"]
     )
 
-    assert arguments.arguments["mode"] is OrchestrationMode.AUTONOMOUS
+    assert arguments.arguments["options"].mode is OrchestrationMode.AUTONOMOUS

@@ -4,9 +4,11 @@ The ``basstler orchestration`` commands.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Annotated
 
-from cyclopts import App
+from cyclopts import App, Parameter
 
 from basstler.exit_codes import ExitCode
 from basstler.git.commands import GitCommandRunner
@@ -64,41 +66,62 @@ def named_or_current_repository(repository: Repository | None) -> Repository:
     )
 
 
+@Parameter(name="*")
+@dataclass(frozen=True, kw_only=True)
+class DelegationOptions:
+    """
+    What a delegation is printed with.
+    """
+
+    reserved_decision: tuple[str, ...] = ()
+    """
+    A decision the project reserves to the user beyond the built-in ones; repeatable.
+    """
+
+    mode: OrchestrationMode | None = None
+    """
+    The orchestration's mode, no looser than the repository's setting; the setting when
+    not given.
+    """
+
+    repository: RepositoryOption = None
+    """
+    The repository the session works on, as owner/name; the current clone's when
+    not given.
+    """
+
+
 @orchestration_app.command(name=OrchestrationCommand.DELEGATION)
 def print_delegation(
     orchestrator_session: str,
     *,
-    reserved_decision: tuple[str, ...] = (),
-    mode: OrchestrationMode | None = None,
-    repository: RepositoryOption = None,
+    options: Annotated[DelegationOptions | None, Parameter()] = None,
 ) -> OrchestrationExitCode:
     """
     Print the delegation to append to the system prompt of a session the orchestrator
     starts.
 
     :param orchestrator_session: The orchestrator session's id.
-    :param reserved_decision: A decision the project reserves to the user beyond the
-        built-in ones; repeatable.
-    :param mode: The orchestration's mode, no looser than the repository's setting;
-        the setting when not given.
-    :param repository: The repository the session works on, as ``owner/name``; the
-        current clone's when not given.
+    :param options: What to print it with; :class:`DelegationOptions`' defaults when
+        none is given.
     :return: :attr:`OrchestrationExitCode.SUCCESS`; a failure raises instead.
     """
+    options = options or DelegationOptions()
     orchestrator = CloudSession(identifier=orchestrator_session)
     mode_in_force = (
-        mode
-        if mode is OrchestrationMode.PRODUCTION
+        options.mode
+        if options.mode is OrchestrationMode.PRODUCTION
         else OrchestrationModeStore.from_project_root(
             project_root=Path.cwd()
         ).delegated_mode(
-            repository=named_or_current_repository(repository), option=mode
+            repository=named_or_current_repository(options.repository),
+            option=options.mode,
         )
     )
     logger.info(
         Delegation(
             orchestrator=orchestrator,
-            project_reserved_decisions=reserved_decision,
+            project_reserved_decisions=options.reserved_decision,
             mode=mode_in_force,
         ).system_prompt_text
     )

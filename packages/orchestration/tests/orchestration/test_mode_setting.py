@@ -20,6 +20,7 @@ from basstler.environment import EnvironmentFlag
 from basstler.locations import ClaudeCodeVariable, ProjectLocation
 from basstler.orchestration import command_line
 from basstler.orchestration.command_line import (
+    DelegationOptions,
     OrchestrationExitCode,
     print_delegation,
     set_mode,
@@ -444,7 +445,10 @@ def test_the_option_wins_over_the_repository_s_mode(
     """
     publish_mode(project, OrchestrationMode.AUTONOMOUS)
 
-    print_delegation(ORCHESTRATOR.identifier, mode=OrchestrationMode.PRODUCTION)
+    print_delegation(
+        ORCHESTRATOR.identifier,
+        options=DelegationOptions(mode=OrchestrationMode.PRODUCTION),
+    )
 
     assert delegation_printed(capsys) == delegation_text(OrchestrationMode.PRODUCTION)
 
@@ -470,7 +474,7 @@ def test_an_option_no_looser_than_the_setting_is_printed(
     """
     publish_mode(project, setting)
 
-    print_delegation(ORCHESTRATOR.identifier, mode=option)
+    print_delegation(ORCHESTRATOR.identifier, options=DelegationOptions(mode=option))
 
     assert delegation_printed(capsys) == delegation_text(option)
 
@@ -498,7 +502,9 @@ def test_an_option_looser_than_the_setting_is_refused(
     publish_mode(project, setting)
 
     with pytest.raises(ModeLooserThanSetting) as refusal:
-        print_delegation(ORCHESTRATOR.identifier, mode=option)
+        print_delegation(
+            ORCHESTRATOR.identifier, options=DelegationOptions(mode=option)
+        )
 
     assert (refusal.value.setting, delegation_printed(capsys)) == (setting, "")
 
@@ -511,7 +517,9 @@ def test_an_option_past_production_is_refused_when_not_checked(
     With the setting not checked, production is the setting ``--mode`` may not pass.
     """
     with pytest.raises(ModeLooserThanSetting) as refusal:
-        print_delegation(ORCHESTRATOR.identifier, mode=option)
+        print_delegation(
+            ORCHESTRATOR.identifier, options=DelegationOptions(mode=option)
+        )
 
     assert refusal.value.setting is OrchestrationMode.PRODUCTION
 
@@ -571,7 +579,9 @@ def test_a_mode_not_checked_is_production(
     project.resolve_notes_remote_to(remote=tmp_path / "unreachable.git")
     capsys.readouterr()
 
-    print_delegation(ORCHESTRATOR.identifier, repository=repository)
+    print_delegation(
+        ORCHESTRATOR.identifier, options=DelegationOptions(repository=repository)
+    )
 
     assert delegation_printed(capsys) == delegation_text(OrchestrationMode.PRODUCTION)
 
