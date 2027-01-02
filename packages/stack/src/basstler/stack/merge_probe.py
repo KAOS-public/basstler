@@ -11,10 +11,9 @@ import json
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
-from typing import Annotated
+from typing import Any
 
-from pydantic import TypeAdapter
-
+from basstler.git.base_and_head import BaseAndHead
 from basstler.exit_codes import StackExitCode
 from basstler.git_option import GitOption
 from basstler.git.commands import GitCommandRunner
@@ -23,7 +22,7 @@ from basstler.git.revision import UnresolvedRevision
 from basstler.git.trial_merge import TrialMerge
 from basstler.git_reference import ReferenceNamespace
 from basstler.git_subcommand import RemoteSubcommand
-from basstler.github.wire_form import CommitObjectHash
+from basstler.json_model import JSONSerializable
 from basstler.stack.exceptions import SharedHistoryIncomplete
 from basstler.stack.report import MergeVerdict
 from basstler.standard_streams import StandardStreamHandler
@@ -57,7 +56,7 @@ class ProbedReference(StrEnum):
 
 
 @dataclass(frozen=True, kw_only=True)
-class MergeProbeResult:
+class MergeProbeResult(JSONSerializable):
     """
     What merging one fetched branch into another gives.
     """
@@ -67,14 +66,9 @@ class MergeProbeResult:
     The remote name or URL the base branch was fetched from.
     """
 
-    base_commit: Annotated[GitCommit, CommitObjectHash()]
+    commits: BaseAndHead[GitCommit]
     """
-    The commit the base branch pointed at when it was fetched.
-    """
-
-    head_commit: Annotated[GitCommit, CommitObjectHash()]
-    """
-    The commit the head branch pointed at when it was fetched.
+    The commit each branch pointed at when it was fetched.
     """
 
     verdict: MergeVerdict
@@ -96,24 +90,29 @@ class MergeProbeResult:
             return StackExitCode.SUCCESS
         return StackExitCode.MERGE_CONFLICTS
 
+    def to_json(self) -> dict[str, Any]:
+        return {
+            "base_location": self.base_location,
+            "base_commit": self.commits.base.object_hash,
+            "head_commit": self.commits.head.object_hash,
+            "verdict": self.verdict,
+            "conflicting_paths": self.conflicting_paths,
+        }
+
     def print_report(self) -> None:
         """
         Print the result as one JSON object, and describe a conflict on stderr.
         """
-        logger.info(
-            json.dumps(
-                TypeAdapter(type(self)).dump_python(self, mode="json"), sort_keys=True
-            )
-        )
+        logger.info(json.dumps(self.to_json(), sort_keys=True))
         if self.verdict is MergeVerdict.CLEAN:
             return
         logger.error(
             "%s: commit %s does not merge cleanly into %s's commit %s; it conflicts "
             "in %s",
             self.exit_code.name_for_a_caller,
-            self.head_commit,
+            self.commits.head,
             self.base_location,
-            self.base_commit,
+            self.commits.base,
             ", ".join(self.conflicting_paths),
         )
 
@@ -128,24 +127,14 @@ class MergeProbe:
     the working tree.
     """
 
-    head_location: str
+    locations: BaseAndHead[str]
     """
-    The remote name or URL the head branch is fetched from.
-    """
-
-    base_location: str
-    """
-    The remote name or URL the base branch is fetched from.
+    The remote name or URL each branch is fetched from.
     """
 
-    base: str
+    branch_names: BaseAndHead[str]
     """
-    The branch merged into, such as a pull request's base.
-    """
-
-    head: str
-    """
-    The branch merged, such as a pull request's head.
+    The branch merged into and the branch merged, such as a pull request's.
     """
 
     def run(self, *, working_directory: Path) -> MergeProbeResult:
@@ -162,28 +151,22 @@ class MergeProbe:
         """
         git = GitCommandRunner(working_directory=working_directory)
         self.fetch_branches(git=git)
-        if git.may_miss_a_common_commit(
-            first=UnresolvedRevision(expression=ProbedReference.BASE),
-            second=UnresolvedRevision(expression=ProbedReference.HEAD),
-        ):
+        revisions = BaseAndHead(
+            base=ProbedReference.BASE, head=ProbedReference.HEAD
+        ).apply_to_each(
+            function=lambda reference: UnresolvedRevision(expression=reference)
+        )
+        if git.may_miss_a_common_commit(first=revisions.base, second=revisions.head):
             self.fetch_branches(GitOption.WHOLE_HISTORY, git=git)
             if git.may_miss_a_common_commit(
-                first=UnresolvedRevision(expression=ProbedReference.BASE),
-                second=UnresolvedRevision(expression=ProbedReference.HEAD),
+                first=revisions.base, second=revisions.head
             ):
-                raise SharedHistoryIncomplete(base=self.base, head=self.head)
-        merge = TrialMerge(
-            git=git,
-            base=UnresolvedRevision(expression=ProbedReference.BASE),
-            head=UnresolvedRevision(expression=ProbedReference.HEAD),
-        ).result()
+                raise SharedHistoryIncomplete(branch_names=self.branch_names)
+        merge = TrialMerge(git=git, revisions=revisions).result()
         return MergeProbeResult(
-            base_location=self.base_location,
-            base_commit=git.commit_at(
-                revision=UnresolvedRevision(expression=ProbedReference.BASE)
-            ),
-            head_commit=git.commit_at(
-                revision=UnresolvedRevision(expression=ProbedReference.HEAD)
+            base_location=self.locations.base,
+            commits=revisions.apply_to_each(
+                function=lambda revision: git.commit_at(revision=revision)
             ),
             verdict=MergeVerdict.CLEAN if merge.is_clean else MergeVerdict.CONFLICTS,
             conflicting_paths=merge.conflicting_paths,
@@ -198,8 +181,8 @@ class MergeProbe:
         :raises GitCommandFailed: If either branch cannot be fetched.
         """
         for location, branch, reference in (
-            (self.base_location, self.base, ProbedReference.BASE),
-            (self.head_location, self.head, ProbedReference.HEAD),
+            (self.locations.base, self.branch_names.base, ProbedReference.BASE),
+            (self.locations.head, self.branch_names.head, ProbedReference.HEAD),
         ):
             git.run(
                 RemoteSubcommand.FETCH,

@@ -6,6 +6,9 @@ kind each reads and the code a staged change touches.
 from __future__ import annotations
 
 import ast
+import os
+import shutil
+import sys
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
@@ -18,14 +21,14 @@ from basstler.class_property import classproperty
 from basstler.code_modification import patterns, positions
 from basstler.code_rules import rules
 from basstler.code_rules.bash_by_name import BashByNameChecker
+from basstler.code_rules.changed_lines import LinesChangedSince, StagedLines
 from basstler.code_rules.checker import (
     CheckedFile,
     CheckerSuite,
     CodeRuleChecker,
     CodeRuleViolation,
-    LinesChangedSince,
-    StagedLines,
 )
+from basstler.code_rules.exceptions import ChangedFilesNotMatched
 from basstler.code_rules.file_uri import FileUriChecker
 from basstler.code_rules.github_command_line_post import GitHubCommandLinePostChecker
 from basstler.code_rules.home_variable import HomeVariableChecker
@@ -127,6 +130,152 @@ def test_the_lines_of_a_file_whose_name_is_not_ascii_are_its_own(repository):
     assert StagedLines(git=git).lines_by_file == {path.resolve(): {1, 2}}
 
 
+not_on_windows = pytest.mark.skipif(
+    os.name == "nt", reason="Windows allows no such file name"
+)
+"""
+Skips a file name Windows refuses.
+"""
+
+
+@pytest.fixture(
+    params=[
+        "directory b/module.py",
+        "a b/b b/module.py",
+        "-option.py",
+        "ünïcode.py",
+        pytest.param('double"quote.py', marks=not_on_windows),
+        pytest.param("back\\slash.py", marks=not_on_windows),
+        pytest.param("tab\tstop.py", marks=not_on_windows),
+        pytest.param("line\nbreak.py", marks=not_on_windows),
+        pytest.param("carriage\rreturn.py", marks=not_on_windows),
+        pytest.param("control\x01.py", marks=not_on_windows),
+        pytest.param('ü" "b.py', marks=not_on_windows),
+        pytest.param('quote" b/line\nbreak.py', marks=not_on_windows),
+        pytest.param(
+            'not"utf-8\udcff.py',
+            marks=pytest.mark.skipif(
+                sys.platform != "linux", reason="Only Linux keeps any byte in a name"
+            ),
+        ),
+    ]
+)
+def unusual_path(request: pytest.FixtureRequest, repository: Path) -> Path:
+    """
+    :return: The path of a file to write in the repository, in a directory that is
+        there, holding what git quotes or what separates two paths in a diff.
+    """
+    path = repository / request.param
+    path.parent.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def test_a_violation_in_a_file_is_reported_whatever_its_name(
+    repository: Path, unusual_path: Path
+):
+    """
+    The name is read as the file has it, and its lines are its own, also between files
+    whose names sort before and after it.
+    """
+    git = GitCommandRunner(working_directory=repository)
+    change = StagedLines(git=git)
+    assert change.files == []
+    shutil.copy(ProseSnippet.OVERLONG_MODULE_DOCSTRING, unusual_path)
+    neighbours = [repository / name for name in ("!first.py", "~last.py")]
+    for neighbour in neighbours:
+        TextFile(path=neighbour).write(text="number = 1\n")
+    git.run(GitSubcommand.ADD, ".")
+
+    change = StagedLines(git=git)
+
+    number_of_lines = len(TextFile(path=unusual_path).read().splitlines())
+    assert change.lines_by_file == {
+        unusual_path.resolve(): set(range(1, number_of_lines + 1)),
+        **{neighbour.resolve(): {1} for neighbour in neighbours},
+    }
+    suite = CheckerSuite(checkers=(ProseLengthChecker(),), changed_lines=change)
+    assert suite.violations(paths=change.files) == list(
+        ProseLengthChecker().violations(path=unusual_path.resolve())
+    )
+
+
+def test_a_renamed_file_is_compared_with_what_it_was_whatever_its_name(
+    repository: Path, unusual_path: Path
+):
+    """
+    Renamed from or to such a name, a file keeps its committed lines and its text before
+    the change is found.
+    """
+    git = GitCommandRunner(working_directory=repository)
+    committed = repository / "module.py"
+    committed_text = git.file_at(revision=UnresolvedRevision.head, path=committed.name)
+    git.run(GitSubcommand.MOVE, committed.as_posix(), os.fspath(unusual_path))
+    change = StagedLines(git=git)
+    assert change.lines_by_file == {unusual_path.resolve(): set()}
+    git.run(GitSubcommand.COMMIT, GitOption.QUIET, GitOption.MESSAGE, "Rename")
+
+    git.run(GitSubcommand.MOVE, os.fspath(unusual_path), committed.as_posix())
+
+    change = StagedLines(git=git)
+    assert change.lines_by_file == {committed.resolve(): set()}
+    (earlier,) = change.earlier_versions
+    assert earlier.path == unusual_path.resolve()
+    assert earlier.text.strip() == committed_text.strip()
+
+
+@not_on_windows
+def test_a_file_replaced_by_a_link_keeps_the_lines_of_the_next_one_apart(
+    repository: Path,
+):
+    """
+    Git shows it as a deleted and an added file, though it lists one.
+    """
+    git = GitCommandRunner(working_directory=repository)
+    replaced, following = repository / "module.py", repository / "next.py"
+    TextFile(path=following).write(text="first = 1\nsecond = 2\n")
+    replaced.unlink()
+    replaced.symlink_to(following.name)
+    git.run(GitSubcommand.ADD, ".")
+
+    change = StagedLines(git=git)
+
+    assert change.earlier_files == [replaced.name, following.name]
+    assert change.lines_by_file == {following.resolve(): {1, 2}}
+
+
+def test_a_carriage_return_within_a_line_begins_no_other_file(repository: Path):
+    """
+    What follows it is code of the same line, also where it reads like a diff's header.
+    """
+    path = repository / "returned.py"
+    path.write_bytes(b'text = "\rdiff --git a/x b/x\r@@ -0,0 +7 @@"\n')
+    git = GitCommandRunner(working_directory=repository)
+    git.run(GitSubcommand.ADD, path.name)
+
+    assert StagedLines(git=git).lines_by_file == {path.resolve(): {1}}
+
+
+def test_a_file_in_conflict_has_no_staged_lines(repository: Path):
+    """
+    The files staged beside it keep theirs.
+    """
+    git = GitCommandRunner(working_directory=repository)
+    path, other = repository / "conflicting.py", repository / "other.py"
+    TextFile(path=path).write(text="number = 1\n")
+    git.run(GitSubcommand.ADD, path.name)
+    git.run(GitSubcommand.COMMIT, GitOption.QUIET, GitOption.MESSAGE, "One")
+    one = git.commit_at(revision=UnresolvedRevision.head)
+    git.run(GitSubcommand.RESET, GitOption.QUIET, GitOption.HARD, f"{one}~1")
+    TextFile(path=path).write(text="number = 2\n")
+    git.run(GitSubcommand.ADD, path.name)
+    git.run(GitSubcommand.COMMIT, GitOption.QUIET, GitOption.MESSAGE, "Two")
+    assert not git.merge(revision=one, message="Both").succeeded
+    TextFile(path=other).write(text="other = 1\n")
+    git.run(GitSubcommand.ADD, other.name)
+
+    assert StagedLines(git=git).lines_by_file == {other.resolve(): {1}}
+
+
 @pytest.mark.parametrize(
     ("setting", "value"),
     [
@@ -176,7 +325,76 @@ def test_code_a_staged_move_carries_over_unchanged_is_not_reported(repository):
     assert violations == []
 
 
+@dataclass(frozen=True, kw_only=True)
+class ListedButNotShown(StagedLines):
+    """
+    A change git lists a file of, without showing its patch.
+    """
+
+    @property
+    @override
+    def diff(self) -> str:
+        """
+        The list of the changed files alone.
+        """
+        listing, _, _ = super().diff.partition("diff --git")
+        return listing
+
+
+def test_a_listed_file_git_shows_no_lines_of_is_an_error(repository: Path):
+    """
+    It is never passed over as if the change left it alone.
+    """
+    git = GitCommandRunner(working_directory=repository)
+    path = repository / "added.py"
+    TextFile(path=path).write(text="number = 1\n")
+    git.run(GitSubcommand.ADD, path.name)
+    assert StagedLines(git=git).files == [path.resolve()]
+
+    with pytest.raises(ChangedFilesNotMatched) as raised:
+        _ = ListedButNotShown(git=git).files
+
+    assert (raised.value.expected_count, raised.value.shown_count) == (1, 0)
+
+
+def test_a_submodule_is_read_however_git_shows_it(repository: Path):
+    """
+    A person's setting that shows a submodule's commits instead of its patch hides no
+    other file.
+    """
+    git = GitCommandRunner(working_directory=repository)
+    submodule = repository / "contained"
+    submodule.mkdir()
+    NewRepositoryFile(source=ProseSnippet.OVERLONG_MODULE_DOCSTRING).commit_into(
+        directory=submodule
+    )
+    path = repository / "last.py"
+    TextFile(path=path).write(text="number = 1\n")
+    git.run(GitSubcommand.ADD, ".")
+    git.run(GitSubcommand.CONFIGURATION, "diff.submodule", "log")
+
+    assert StagedLines(git=git).files == [path.resolve()]
+
+
 # %% the change since a revision
+
+
+def test_a_file_written_anew_with_the_same_content_is_not_changed(repository: Path):
+    """
+    Also where a person's settings have git list it.
+    """
+    git = GitCommandRunner(working_directory=repository)
+    path = repository / "module.py"
+    git.run(
+        GitSubcommand.CONFIGURATION,
+        GitConfigurationKey.DIFF_COMPARES_TOUCHED_FILES,
+        "false",
+    )
+    os.utime(path, (0, 0))
+
+    change = LinesChangedSince(git=git, revision=UnresolvedRevision.head)
+
+    assert change.files == []
 
 
 def test_only_code_changed_since_the_revision_is_reported(repository):

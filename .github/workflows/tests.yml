@@ -164,6 +164,9 @@ jobs:
       - name: Check the code rules
         run: ruff check .
 
+      - name: Check the types
+        run: pyrefly check
+
       - name: Check the formatting
         run: ruff format --check .
 
@@ -195,6 +198,12 @@ jobs:
         shell: bash
         run: >-
           python -m basstler code-rules check --since "$BASE_COMMIT" 2>&1
+          | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Check the changed lines of the shell scripts with shellcheck
+        shell: bash
+        run: >-
+          python -m basstler.code_rules.shell_script --since "$BASE_COMMIT" 2>&1
           | tee -a "$GITHUB_STEP_SUMMARY"
 
   # Past a daily ceiling a pull request's matrix is skipped, unless it carries the

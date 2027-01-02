@@ -522,7 +522,7 @@ class ObjectStream:
             that name.
         :raises GitCommandFailed: If git has ended or answers the name ambiguously.
         """
-        self.process.stdin.write(f"{name}\n".encode(UTF_8))
+        self.process.stdin.write(f"{name}\n".encode(UTF_8, errors="surrogateescape"))
         self.process.stdin.flush()
         header_line = self.process.stdout.readline()
         header = header_line.split()
@@ -532,7 +532,7 @@ class ObjectStream:
             detail = header_line or self.process.stderr.read()
             raise GitCommandFailed(
                 status=self.process.poll() or 0,
-                detail=detail.decode(UTF_8).strip(),
+                detail=detail.decode(UTF_8, errors="surrogateescape").strip(),
                 arguments=self.arguments,
             )
         return self.process.stdout.read(int(header[ObjectHeaderField.SIZE]) + 1)[:-1]
@@ -754,6 +754,31 @@ class GitCommandRunner:
         return (
             self.attempt(*arguments, environment=environment).raise_if_failed().output
         )
+
+    def run_for_bytes(self, *arguments: str) -> bytes:
+        """
+        :meth:`run`, for a command whose output is not text throughout.
+
+        :param arguments: The git subcommand and its arguments.
+        :return: Git's stdout as it wrote it.
+        :raises GitCommandFailed: If git exits non-zero.
+        """
+        with (
+            CommandOutputFile.opened() as error_output,
+            self._start(
+                *arguments, environment={}, error_output=error_output.file
+            ) as process,
+        ):
+            output = process.stdout.buffer.read()
+            exit_status = process.wait()
+            GitCommandResult.of_exited_process(
+                arguments=arguments,
+                exit_status=exit_status,
+                output="",
+                error_output=error_output.text(),
+                strip_output=False,
+            ).raise_if_failed()
+        return output
 
     def repository_state_path(self, *, location: RepositoryStateFile) -> Path:
         """
@@ -1033,11 +1058,22 @@ class GitCommandRunner:
         """
         texts: dict[str, str] = {}
         for name in names:
-            content = self.object_stream.content(name=name)
+            # The stream is asked line by line, so it cannot read a name of two lines.
+            asked_name = self.object_hash(name=name) if "\n" in name else name
+            content = self.object_stream.content(name=asked_name)
             if content is not None:
-                text = content.decode(UTF_8)
+                text = content.decode(UTF_8, errors="surrogateescape")
                 texts[name] = text.replace("\r\n", "\n").replace("\r", "\n").strip()
         return texts
+
+    def object_hash(self, *, name: str) -> str:
+        """
+        :param name: An object git names, such as ``<commit>:<path>`` for a file.
+        :return: The object's hash, empty when git has no such object.
+        """
+        return self.attempt(
+            GitSubcommand.REVISION_PARSE, GitOption.VERIFY, GitOption.QUIET, name
+        ).output
 
     @cached_property
     def object_stream(self) -> ObjectStream:

@@ -42,18 +42,19 @@ class FunctionLines:
         )
 
     @property
-    def body_length(self) -> int:
+    def body(self) -> frozenset[int]:
         """
-        How many lines its body takes, blank ones and comments between its statements
-        included and its docstring left out.
+        The lines of its body, without docstrings.
         """
         has_docstring = ast.get_docstring(self.node, clean=False) is not None
         statements = self.node.body[1:] if has_docstring else self.node.body
         if not statements:
-            return 0
+            return frozenset()
         first_lines = [
             part.lineno
             for part in ast.walk(statements[0])
             if isinstance(part, ast.stmt | ast.expr)
         ]
-        return self.node.end_lineno - min(first_lines) + 1
+        return frozenset(range(min(first_lines), self.node.end_lineno + 1)).difference(
+            self.docstrings
+        )

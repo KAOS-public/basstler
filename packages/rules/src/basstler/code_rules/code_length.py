@@ -7,14 +7,16 @@ from __future__ import annotations
 import ast
 from abc import abstractmethod
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import override
+from typing import Self, override
 
-from basstler.code_rules.checker import CodeRuleChecker, CodeRuleViolation
-from basstler.code_rules.file_change import FileChange
+from basstler.code_rules.checker import CodeChange, CodeRuleViolation
+from basstler.code_rules.code_lines import CodeLines
+from basstler.code_rules.configurable_checker import ConfigurableChecker
 from basstler.code_rules.function_lines import FunctionLines
 from basstler.code_rules.ruff_rules import CheckedModules
+from basstler.code_rules.settings import CodeRulesSettings
 from basstler.python_source_file import PythonSourceFile
 from basstler.text_file import TextFile
 
@@ -22,7 +24,7 @@ from basstler.text_file import TextFile
 
 
 @dataclass(frozen=True, kw_only=True)
-class CodeLengthChecker(CodeRuleChecker):
+class CodeLengthChecker(ConfigurableChecker):
     """
     Finds the code that has too many lines, in the modules :attr:`modules` covers.
     """
@@ -56,12 +58,12 @@ class CodeLengthChecker(CodeRuleChecker):
 @dataclass(frozen=True, kw_only=True)
 class FunctionLengthChecker(CodeLengthChecker):
     """
-    Finds the functions whose body, without its docstring, has too many lines.
+    Finds the functions whose body has too many lines of code.
     """
 
-    most_lines: int = 20
+    most_lines: int = CodeRulesSettings().function_length_limit
     """
-    The most lines a body may have.
+    The most lines of code a body may have.
     """
 
     intended_lines: int = 10
@@ -69,22 +71,61 @@ class FunctionLengthChecker(CodeLengthChecker):
     The most lines a body is meant to have, which the check does not hold it to.
     """
 
+    @property
+    @override
+    def statement(self) -> str:
+        return (
+            f"In {self.modules}, the body of a function has at most {self.most_lines} "
+            f"lines of code{self.advice}. Comments, blank lines and docstrings do not "
+            "count, and a statement counts with every line it is written on"
+        )
+
+    @property
+    def advice(self) -> str:
+        """
+        What is said after the limit on the length to aim for; nothing where the limit
+        asks for no more than that.
+        """
+        if self.most_lines <= self.intended_lines:
+            return ""
+        return f"; aim for {self.intended_lines}"
+
+    @override
+    def configured_by(self, *, settings: CodeRulesSettings) -> Self:
+        return replace(self, most_lines=settings.function_length_limit)
+
     @override
     def find_overlong_code(self, *, path: Path) -> Iterator[CodeRuleViolation]:
-        for node in ast.walk(PythonSourceFile(path=path).syntax_tree()):
+        source_file = PythonSourceFile(path=path)
+        code_lines = CodeLines(source_file=source_file)
+        for node in ast.walk(source_file.syntax_tree()):
             if not isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
                 continue
             lines = FunctionLines(node=node)
-            if lines.body_length <= self.most_lines:
+            if len(lines.body) <= self.most_lines:
                 continue
-            yield CodeRuleViolation(
-                path=path,
-                first_line=node.lineno,
-                last_line=node.lineno,
-                description=f"body of {node.name} has {lines.body_length} lines, more "
-                f"than {self.most_lines}; split it, aiming for {self.intended_lines}",
-                cause_lines=lines.code,
-            )
+            length = len(lines.body & code_lines.numbers)
+            if length > self.most_lines:
+                yield self.violation(path=path, function=lines, length=length)
+
+    def violation(
+        self, *, path: Path, function: FunctionLines, length: int
+    ) -> CodeRuleViolation:
+        """
+        :param path: The file holding the function.
+        :param function: A function that is too long.
+        :param length: How many lines of code its body has.
+        :return: It, as what breaks the rule.
+        """
+        node = function.node
+        return CodeRuleViolation(
+            path=path,
+            first_line=node.lineno,
+            last_line=node.lineno,
+            description=f"body of {node.name} has {length} lines of code, more than "
+            f"{self.most_lines}; split it{self.advice}",
+            cause_lines=function.code,
+        )
 
 
 # %% modules
@@ -97,11 +138,12 @@ class OverlongModule(CodeRuleViolation):
     """
 
     @override
-    def is_caused_by(self, *, change: FileChange) -> bool:
+    def is_caused_by(self, *, change: CodeChange) -> bool:
         """
-        :meth:`CodeRuleViolation.is_caused_by`, for a change making the module longer.
+        :meth:`CodeRuleViolation.is_caused_by`, for a change making the module longer,
+        also by code it moves there.
         """
-        return change.makes_file_longer
+        return change.makes_longer(path=self.path)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -110,10 +152,24 @@ class ModuleLengthChecker(CodeLengthChecker):
     Finds the modules that have too many lines.
     """
 
-    most_lines: int = 500
+    most_lines: int = CodeRulesSettings().module_length_limit
     """
     The most lines a module may have.
     """
+
+    @property
+    @override
+    def statement(self) -> str:
+        return (
+            f"The length of {self.modules} is at most {self.most_lines} lines, "
+            "comments, blank lines and docstrings included, and a longer one never "
+            "grows: before adding to it, move a part with a subject of its own into "
+            "another module"
+        )
+
+    @override
+    def configured_by(self, *, settings: CodeRulesSettings) -> Self:
+        return replace(self, most_lines=settings.module_length_limit)
 
     @override
     def find_overlong_code(self, *, path: Path) -> Iterator[CodeRuleViolation]:

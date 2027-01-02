@@ -26,6 +26,7 @@ from basstler.code_rules.rules.project import (
     PortabilityRules,
     TemplatedPostsRules,
 )
+from basstler.code_rules.rules.security import SecurityRules
 from basstler.code_rules.rules.size_limits import SizeLimitsRules
 from basstler.text_file import TextFile
 from basstler_testing.constants.paths import (
@@ -141,6 +142,7 @@ def test_the_checkers_are_those_of_the_checked_rules():
         DocumentationRules.DOCUMENT_EVERY_CONSTRUCT.checker,
         DocumentationRules.NO_COMMENTED_OUT_CODE.checker,
         DocumentationRules.SHORT_DOCSTRINGS.checker,
+        SecurityRules.NO_KNOWN_WEAKNESSES.checker,
         PackageAndPluginRules.NEVER_REQUIRE_A_DOWNSTREAM_DISTRIBUTION.checker,
         PackageAndPluginRules.IMPORT_ONLY_LISTED_PACKAGES.checker,
         PortabilityRules.START_BASH_THROUGH_ITS_LOCATOR.checker,

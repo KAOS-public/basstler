@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from basstler.locations import PathEnumeration
 
-from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.constants.paths import CodeRulesSettingsSnippet, DatasetLocation
 
 
 class SizeLimitSnippet(PathEnumeration):
@@ -37,4 +37,25 @@ class SizeLimitSnippet(PathEnumeration):
     COUNTED_PATHS = DIRECTORY / "counted-paths.py"
     """
     Pairs of functions showing what counts as a path and what does not.
+    """
+
+
+class LengthLimitSettings(PathEnumeration):
+    """
+    ``pyproject.toml`` files stating a project's own limits on length.
+    """
+
+    DIRECTORY = CodeRulesSettingsSnippet.DIRECTORY
+    """
+    The directory holding them.
+    """
+
+    LIMITING_LENGTHS = DIRECTORY / "limiting-lengths.toml"
+    """
+    Limits the length of functions and modules, each below the default.
+    """
+
+    NO_LINES_ALLOWED = DIRECTORY / "no-lines-allowed.toml"
+    """
+    Limits the length of functions to zero lines.
     """

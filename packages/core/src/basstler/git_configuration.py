@@ -59,6 +59,11 @@ class GitConfigurationKey(StrEnum):
     How many lines between two hunks are shown to join them.
     """
 
+    DIFF_COMPARES_TOUCHED_FILES = "diff.autoRefreshIndex"
+    """
+    Whether a diff leaves out a file that was written anew with the same content.
+    """
+
     DIFF_EXTERNAL = "diff.external"
     """
     The program that shows differences instead of git.
@@ -318,6 +323,11 @@ class GitCommandSetting(StrEnum):
     NO_HOOKS = f"{GitConfigurationKey.HOOKS_DIRECTORY}=/dev/null"
     """
     Names a hooks directory that holds no hooks, so git runs none.
+    """
+
+    ONLY_FILES_THAT_DIFFER = f"{GitConfigurationKey.DIFF_COMPARES_TOUCHED_FILES}=true"
+    """
+    Leaves a file written anew with the same content out of a diff.
     """
 
     NO_NEGOTIATION = f"{GitConfigurationKey.FETCH_NEGOTIATION}=noop"

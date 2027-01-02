@@ -9,7 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from basstler.code_rules.checker import CheckerSuite, CodeRuleChecker, StagedLines
+from basstler.code_rules.changed_lines import StagedLines
+from basstler.code_rules.checker import CheckerSuite, CodeRuleChecker
 from basstler.code_rules.code_length import FunctionLengthChecker, ModuleLengthChecker
 from basstler.code_rules.rule import AgentRule
 from basstler.code_rules.rules.size_limits import SizeLimitsRules
@@ -27,7 +28,8 @@ from .new_repository_file import NewRepositoryFile
 
 def test_a_body_over_the_limit_is_reported():
     """
-    A docstring does not count, comments, blank lines and decorators in the body do.
+    Docstrings, comments and blank lines do not count; every line of a statement does,
+    and so does a decorator in the body.
     """
     snippet = MarkedSnippet(path=SizeLimitSnippet.LONG_BODIES)
 

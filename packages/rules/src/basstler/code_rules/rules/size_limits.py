@@ -11,12 +11,11 @@ from basstler.code_rules.code_length import (
     FunctionLengthChecker,
     ModuleLengthChecker,
 )
+from basstler.code_rules.ruff_command_line import FunctionLimit, RuffSetting
 from basstler.code_rules.ruff_rules import (
     CheckedModules,
-    FunctionLimit,
     RuffRule,
     RuffRuleChecker,
-    RuffSetting,
 )
 from basstler.code_rules.rule import Section
 from basstler.code_rules.rules.code_quality import DesignPrinciplesRules
@@ -65,18 +64,6 @@ class SizeLimitsRules(Section):
         ),
     )
 
-    SHORT_FUNCTIONS = (
-        f"In {FunctionLengthChecker.modules}, the body of a function, its docstring "
-        f"aside, has at most {FunctionLengthChecker.most_lines} lines; aim for "
-        f"{FunctionLengthChecker.intended_lines}",
-        (),
-        FunctionLengthChecker(),
-    )
+    SHORT_FUNCTIONS = (FunctionLengthChecker().statement, (), FunctionLengthChecker())
 
-    SHORT_MODULES = (
-        f"The length of {ModuleLengthChecker.modules} is at most "
-        f"{ModuleLengthChecker.most_lines} lines, and a longer one never grows: before "
-        "adding to it, move a part with a subject of its own into another module",
-        (),
-        ModuleLengthChecker(),
-    )
+    SHORT_MODULES = (ModuleLengthChecker().statement, (), ModuleLengthChecker())

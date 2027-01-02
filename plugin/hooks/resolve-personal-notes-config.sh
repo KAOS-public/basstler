@@ -1001,22 +1001,27 @@ recorded_git_identity() {
 
 # git_identity_path_from_package: prints where the notes branch records the
 # identity of the account this session works as - PERSONAL_GIT_IDENTITY_PATH for the
-# notes repository's owner, also when GitHub does not say who the session is, a file
-# below CONTRIBUTOR_GIT_IDENTITIES_DIRECTORY for anyone else (see
-# basstler.personal_notes.git_identity). Fails, printing nothing, when the package
-# cannot run.
+# notes repository's owner, a file below CONTRIBUTOR_GIT_IDENTITIES_DIRECTORY for
+# anyone else (see basstler.personal_notes.git_identity). Prints nothing when GitHub
+# does not say who the session is, and fails when the package cannot run.
 git_identity_path_from_package() {
-  local identity_path
-  identity_path="$("${BASSTLER_PYTHON}" -m "${GIT_IDENTITY_MODULE}" 2>/dev/null)" \
-    || return 1
-  [ -n "${identity_path}" ] || return 1
-  printf '%s\n' "${identity_path}"
+  "${BASSTLER_PYTHON}" -m "${GIT_IDENTITY_MODULE}" 2>/dev/null
 }
 
-# git_identity_path: git_identity_path_from_package, the owner's path when the
-# package cannot run.
+# git_identity_path: git_identity_path_from_package, the owner's path when that
+# names none.
 git_identity_path() {
-  git_identity_path_from_package || printf '%s\n' "${PERSONAL_GIT_IDENTITY_PATH}"
+  local identity_path
+  identity_path="$(git_identity_path_from_package)" || identity_path=""
+  printf '%s\n' "${identity_path:-${PERSONAL_GIT_IDENTITY_PATH}}"
+}
+
+# tracking_issue_number: prints the plan's tracking_issue, bare or in quotes, from the
+# manifest on stdin; nothing where it is no number above zero.
+tracking_issue_number() {
+  local number="[\"']?0*[1-9][0-9]*[\"']?"
+  grep -oE "^tracking_issue:[[:space:]]*${number}([[:space:]]+#.*)?[[:space:]]*$" \
+    | head -1 | grep -oE '[0-9]+' | head -1
 }
 
 # PLANS_DIR / PLAN_MANIFEST_FILENAME / PLAN_ROADMAP_FILENAME: the one,

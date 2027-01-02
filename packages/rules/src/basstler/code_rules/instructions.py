@@ -4,7 +4,7 @@ Generates the repository's ``AGENTS.md`` from the rules it declares.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from basstler.code_rules.commands import CodeRulesCommand
@@ -14,6 +14,7 @@ from basstler.code_rules.locations import (
 )
 from basstler.code_rules.rule import Section
 from basstler.code_rules.ruleset import ProjectCodeRules
+from basstler.code_rules.settings import CodeRulesSettings
 from basstler.render_common import create_template_environment
 from basstler.text_file import TextFile
 
@@ -39,6 +40,11 @@ class AgentsInstructions:
     The rules of :attr:`sections` the file leaves out.
     """
 
+    settings: CodeRulesSettings = field(default_factory=CodeRulesSettings)
+    """
+    What the repository states for the check of its code.
+    """
+
     @classmethod
     def from_repository(cls, *, repository_root: Path) -> AgentsInstructions:
         """
@@ -51,6 +57,7 @@ class AgentsInstructions:
             repository_root=repository_root,
             sections=code_rules.sections,
             disabled_rules=code_rules.disabled_rules,
+            settings=code_rules.settings,
         )
 
     @property
@@ -76,6 +83,7 @@ class AgentsInstructions:
                 if section.has_enabled_rules(disabled_rules=self.disabled_rules)
             ],
             disabled_rules=self.disabled_rules,
+            settings=self.settings,
             generate_command=CodeRulesCommand.AGENTS_MD.invocation,
             check_command=CodeRulesCommand.CHECK.invocation,
         )

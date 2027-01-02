@@ -13,6 +13,7 @@ from pathlib import PurePosixPath
 from basstler.class_property import classproperty
 from basstler.git_subcommand import GitSubcommand
 from basstler.github.pull_request_changes import PullRequestChanges
+from basstler.old_and_new import OldAndNew
 from basstler.review_triage.rename_sources import RenameSource
 from basstler.review_triage.renames import Rename, RenameDecisions
 from basstler.git_option import GitOption
@@ -47,39 +48,43 @@ class FileMoveDetection(RenameSource):
             GitSubcommand.LIST_TREE,
             GitOption.RECURSIVE,
             GitOption.NAME_ONLY,
-            changes.commits.base_commit.object_hash,
+            changes.commits.end_commits.base.object_hash,
         ).splitlines()
         file_names = Counter(PurePosixPath(file).name for file in base_files)
         found: dict[str, set[str]] = {}
         for change in changes.files:
-            if change.previous_path is None:
+            if not change.is_moved:
                 continue
-            old, new = self.differing_paths(old=change.previous_path, new=change.path)
-            if old.name == str(old) and file_names[old.name] > 1:
+            paths = self.differing_paths(paths=change.paths)
+            old = paths.old
+            if old.name == old.as_posix() and file_names[old.name] > 1:
                 continue
-            if not old.suffix and old.name == str(old):
+            if not old.suffix and old.name == old.as_posix():
                 continue
-            found.setdefault(str(old), set()).add(str(new))
+            found.setdefault(old.as_posix(), set()).add(paths.new.as_posix())
         renames = [
-            Rename(old=old, new=next(iter(news)), found_by=self, is_file_path=True)
+            Rename(
+                identifiers=OldAndNew(old=old, new=next(iter(news))),
+                found_by=self,
+                is_file_path=True,
+            )
             for old, news in sorted(found.items())
             if len(news) == 1
         ]
         return RenameDecisions(accepted=tuple(renames))
 
     @staticmethod
-    def differing_paths(
-        *, old: PurePosixPath, new: PurePosixPath
-    ) -> tuple[PurePosixPath, PurePosixPath]:
+    def differing_paths(*, paths: OldAndNew[PurePosixPath]) -> OldAndNew[PurePosixPath]:
         """
-        :param old: Where the file was.
-        :param new: Where it is.
+        :param paths: Where the file was and where it is.
         :return: Both paths without the leading directories they share.
         """
+        parts = paths.apply_to_each(function=lambda path: path.parts)
         shared = 0
         while (
-            shared < min(len(old.parts), len(new.parts)) - 1
-            and old.parts[shared] == new.parts[shared]
+            shared < min(map(len, parts)) - 1 and parts.old[shared] == parts.new[shared]
         ):
             shared += 1
-        return PurePosixPath(*old.parts[shared:]), PurePosixPath(*new.parts[shared:])
+        return parts.apply_to_each(
+            function=lambda names: PurePosixPath(*names[shared:])
+        )

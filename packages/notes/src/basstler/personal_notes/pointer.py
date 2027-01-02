@@ -5,7 +5,6 @@ reading it, and recording the repository it names for every later notes command.
 
 from __future__ import annotations
 
-import os
 from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import StrEnum
@@ -254,6 +253,4 @@ class NotesRepositoryPointerFollower:
             record.unlink(missing_ok=True)
             return
         record.parent.mkdir(parents=True, exist_ok=True)
-        written = record.with_name(f"{record.name}.{os.getpid()}")
-        TextFile(path=written).write(text=f"{pointer.repository_address}\n")
-        written.replace(record)
+        TextFile(path=record).write_whole(text=f"{pointer.repository_address}\n")

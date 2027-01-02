@@ -5,6 +5,7 @@ move has to pass, and promotion links.
 
 from __future__ import annotations
 
+from basstler.github.pull_request_ends import PullRequestText
 from collections.abc import Container
 
 import pytest
@@ -283,8 +284,7 @@ def a_promotion_link(
     return PromotionLink.build(
         configuration=make_configuration(),
         branch=StackBranch.ENGINE,
-        title=title,
-        body=body,
+        text=PullRequestText(title=title, body=body),
     )
 
 

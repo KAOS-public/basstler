@@ -5,6 +5,7 @@ its pull request merged.
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 import threading
 from collections.abc import Callable
 from dataclasses import FrozenInstanceError, dataclass, field
@@ -25,6 +26,7 @@ from basstler.github.pull_request_record import PullRequestField
 from basstler.github.pull_request_source import (
     GitHubPullRequestSource,
 )
+from basstler.github.pull_request_state import ChangedLineCounts, PullRequestRecord
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.locations import ProjectLocation
 from basstler.plan.merged_items.every_plan import (
@@ -570,6 +572,30 @@ def test_what_was_read_of_the_repositories_cannot_change():
         PrefetchedPullRequests(
             source=RecordedPullRequestSource(), answers={}
         ).answers = {}
+
+
+def test_what_was_merged_is_asked_of_the_source_itself():
+    """
+    Only what the plans name is read ahead.
+    """
+    repository = Repository.parse(text="owner/project")
+    reference = PullRequestReference(repository=repository, number=1)
+    moment = datetime(2027, 1, 4, tzinfo=UTC)
+    merged = api_pull_request(
+        reference, {PullRequestField.MERGED_AT: moment.isoformat()}
+    ) | {PullRequestField.ADDITIONS.key: 12, PullRequestField.DELETIONS.key: 3}
+    client = RecordedGitHubClient(
+        responses=details_of(repository) | {pull_request_path(reference): merged},
+        pages={listing_path(repository): [[merged]]},
+    )
+    source = GitHubPullRequestSource(client=client)
+    prefetched = PrefetchedPullRequests(source=source, answers={})
+
+    read = prefetched.merged_since(repository=repository, moment=moment)
+    line_counts = prefetched.changed_line_counts(reference=reference)
+
+    assert read == {reference: PullRequestRecord.from_api(api_record=merged)}
+    assert line_counts == ChangedLineCounts.from_json(data=merged)
 
 
 # %% the summary line

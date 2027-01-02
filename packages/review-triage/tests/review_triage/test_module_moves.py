@@ -9,6 +9,7 @@ from pathlib import PurePosixPath
 
 import pytest
 
+from basstler.old_and_new import OldAndNew
 from basstler.review_triage.comparison import MechanicalChange
 from basstler.review_triage.module_moves import ModuleMoveDetection
 from basstler.github.pull_request_changes import PullRequestChanges
@@ -48,8 +49,9 @@ def test_a_moved_module_is_a_rename_of_its_dotted_path(
     assert ModuleMoveDetection().decisions(changes=module_move) == RenameDecisions(
         accepted=(
             Rename(
-                old="package.repository",
-                new="package.storage.repository",
+                identifiers=OldAndNew(
+                    old="package.repository", new="package.storage.repository"
+                ),
                 found_by=ModuleMoveDetection(),
             ),
         )

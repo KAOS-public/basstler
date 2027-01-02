@@ -5,6 +5,7 @@ against in-memory board exports.
 
 from __future__ import annotations
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.stack.model import PullRequest, RestackPlanEntry
 from basstler.git.commands import IntegrationStrategy
 
@@ -114,8 +115,9 @@ def test_landing_a_root_that_no_open_pull_request_describes_still_reparents():
         [
             PullRequest(
                 number=2,
-                head=StackBranch.ENGINE_UI,
-                base=StackBranch.ENGINE,
+                branch_names=BaseAndHead(
+                    base=StackBranch.ENGINE, head=StackBranch.ENGINE_UI
+                ),
                 draft=True,
                 head_repository=StackRepository.FORK.value.full_name,
             )

@@ -210,6 +210,6 @@ def test_imports_resolve_in_the_directories_holding_top_level_packages(
     The import roots are the commit's root and every directory holding a package that no
     package encloses, not the directory holding a package nested deeper in one.
     """
-    modules = CommitModules(tree=unannotated_factory.commits.base_tree)
+    modules = CommitModules(tree=unannotated_factory.commits.trees.base)
 
     assert modules.import_roots == (PurePosixPath("."), PurePosixPath("src"))

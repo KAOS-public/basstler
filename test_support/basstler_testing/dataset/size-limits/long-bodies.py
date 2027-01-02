@@ -65,7 +65,7 @@ class Counter:
     Counts on from a size.
     """
 
-    def over_with_comments(self, *, size: int) -> int:  # violation
+    def at_the_limit_with_comments(self, *, size: int) -> int:
         size += 1
         size += 2
         size += 3
@@ -75,17 +75,18 @@ class Counter:
         size += 7
         size += 8
         size += 9
-        # The comment and the blank line count, as a reader passes them too.
+        # The comment and the blank line do not count.
 
-        size += 1
-        size += 2
-        size += 3
-        size += 4
-        size += 5
-        size += 6
-        size += 7
-        size += 8
-        size += 9
+        size += 10
+        size += 11
+        size += 12
+        size += 13
+        size += 14
+        size += 15
+        size += 16
+        size += 17
+        size += 18
+        size += 19
         return size
 
 
@@ -110,4 +111,80 @@ def over_by_a_decorator(size: int) -> int:  # violation
     size += 14
     size += 15
     size += 16
+    size += 17
     return size
+
+
+def at_the_limit_by_an_inner_docstring(size: int) -> int:
+    def inner() -> int:
+        """
+        Give the size back.
+        """
+        return size
+
+    size += 0
+    size += 1
+    size += 2
+    size += 3
+    size += 4
+    size += 5
+    size += 6
+    size += 7
+    size += 8
+    size += 9
+    size += 10
+    size += 11
+    size += 12
+    size += 13
+    size += 14
+    size += 15
+    size += 16
+    return size
+
+
+def over_by_a_wrapped_call(size: int) -> int:  # violation
+    size += 1
+    size += 2
+    size += 3
+    size += 4
+    size += 5
+    size += 6
+    size += 7
+    size += 8
+    size += 9
+    size += 10
+    size += 11
+    size += 12
+    size += 13
+    size += 14
+    size += 15
+    size += 16
+    size += 17
+    return max(
+        size,
+        0,
+    )
+
+
+def over_by_a_text(size: int) -> str:  # violation
+    size += 1
+    size += 2
+    size += 3
+    size += 4
+    size += 5
+    size += 6
+    size += 7
+    size += 8
+    size += 9
+    size += 10
+    size += 11
+    size += 12
+    size += 13
+    size += 14
+    size += 15
+    size += 16
+    size += 17
+    return f"""{size}
+
+    # The blank line above and this one are part of the text.
+    """

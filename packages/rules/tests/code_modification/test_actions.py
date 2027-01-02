@@ -20,6 +20,7 @@ from basstler.code_modification.actions import (
 )
 from basstler.code_modification.exceptions import ActionTargetMissingError
 from basstler.code_modification.positions import PositionedModule
+from basstler.old_and_new import OldAndNew
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import CodeModificationSnippet
@@ -52,8 +53,7 @@ def first_call_replacement(module: PositionedModule, name: str) -> NodeReplaceme
     )
     return NodeReplacement(
         location=location,
-        original=call,
-        replacement=call.with_changes(func=libcst.Name(name)),
+        nodes=OldAndNew(old=call, new=call.with_changes(func=libcst.Name(name))),
     )
 
 
@@ -116,8 +116,9 @@ def call_replacements(
         replacements=tuple(
             NodeReplacement(
                 location=location,
-                original=call,
-                replacement=call.with_changes(func=libcst.Name(name)),
+                nodes=OldAndNew(
+                    old=call, new=call.with_changes(func=libcst.Name(name))
+                ),
             )
             for (call, location), name in zip(calls, names, strict=True)
         )

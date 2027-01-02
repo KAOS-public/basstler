@@ -553,6 +553,6 @@ class FinishSummary:
             where = pull_request.head_repository or "deleted"
             entries.append(
                 f"- {self.pull_request_link(number=pull_request.number)} "
-                f"`{pull_request.head}`: {skipped.reason} ({where})"
+                f"`{pull_request.branch_names.head}`: {skipped.reason} ({where})"
             )
         return entries

@@ -1655,6 +1655,11 @@ class RuffSnippet(PathEnumeration):
     Conditions that could join, marked as a deliberate exception.
     """
 
+    IMPORT_BEHIND_OTHER_LETTERS = DIRECTORY / "import-behind-other-letters.py"
+    """
+    A class imported for type checkers only, in a line with a letter outside ASCII.
+    """
+
     TYPE_CHECKING_RUNTIME_IMPORT = DIRECTORY / "type-checking-runtime-import.py"
     """
     A class used at runtime but imported for type checkers only.

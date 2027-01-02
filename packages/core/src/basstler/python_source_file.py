@@ -1,24 +1,63 @@
 """
-Files holding a Python module's source.
+Files holding a Python module's source, and the source of one of their versions.
 """
 
 from __future__ import annotations
 
 import ast
 import importlib.util
+import subprocess
+import sys
 from collections.abc import Iterator
 from dataclasses import dataclass
-from functools import cache, lru_cache
+from functools import cache, cached_property, lru_cache
 from pathlib import Path
 from types import ModuleType
 
 from basstler.python_module import PythonModule
-from basstler.text_file import TextFile
+from basstler.text_file import UTF_8, TextFile
 
 INITIALIZER_STEM = "__init__"
 """
 The stem of the file that holds a package's own source.
 """
+
+
+@dataclass(frozen=True, kw_only=True)
+class PythonSourceText:
+    """
+    One version of a module's source, which need not be valid Python.
+    """
+
+    text: str
+    """
+    The source, bytes that are no UTF-8 kept as surrogates.
+    """
+
+    @property
+    def content(self) -> bytes:
+        """
+        The source as a file holds it.
+        """
+        return self.text.encode(UTF_8, errors="surrogateescape")
+
+    @cached_property
+    def parses(self) -> bool:
+        """
+        Whether the source is valid Python.
+        """
+        return not subprocess.run(
+            (sys.executable, "-I", "-X", "utf8", "-m", ast.__name__),
+            input=self.content,
+            capture_output=True,
+        ).returncode
+
+    @cached_property
+    def syntax_tree(self) -> ast.Module:
+        """
+        The source's syntax tree.
+        """
+        return ast.parse(self.content)
 
 
 @dataclass(frozen=True, kw_only=True)

@@ -14,6 +14,7 @@ from pathlib import PurePosixPath
 
 from krrood.patterns.mixin import Mixin
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.review_triage.commit_tree import CommitModules, PythonFileName
 from basstler.review_triage.python_source import PythonSource
 from basstler.review_triage.referents import (
@@ -106,6 +107,18 @@ class MemberResolver:
     """
     Each file read so far by its key, ``None`` when it does not parse.
     """
+
+    @classmethod
+    def from_commit_modules(
+        cls, *, modules: BaseAndHead[CommitModules]
+    ) -> BaseAndHead[MemberResolver]:
+        """
+        :param modules: The modules of two commits.
+        :return: What resolves the names of each.
+        """
+        return modules.apply_to_each(
+            function=lambda commit_modules: cls(modules=commit_modules)
+        )
 
     def names_of(self, *, module: str) -> ModuleNames | None:
         """
@@ -549,12 +562,7 @@ class HasCommitResolvers(Mixin):
     Something that compares what names refer to before and after a pull request.
     """
 
-    base_commit_resolver: MemberResolver
+    commit_resolvers: BaseAndHead[MemberResolver]
     """
-    What the base commit's names refer to.
-    """
-
-    head_commit_resolver: MemberResolver
-    """
-    What the head commit's names refer to.
+    What each commit's names refer to.
     """

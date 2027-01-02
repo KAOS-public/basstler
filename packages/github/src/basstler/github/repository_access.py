@@ -236,12 +236,12 @@ class PullRequestListingSpecification:
             this filter lets through.
         """
         return self._path(
-            repository=ends.base.repository,
+            repository=ends.branches.base.repository,
             filters={
-                ListingParameter.HEAD: ends.head.repository.branch_label(
-                    branch=ends.head
+                ListingParameter.HEAD: ends.branches.head.repository.branch_label(
+                    branch=ends.branches.head
                 ),
-                ListingParameter.BASE: ends.base.name,
+                ListingParameter.BASE: ends.branches.base.name,
             },
         )
 

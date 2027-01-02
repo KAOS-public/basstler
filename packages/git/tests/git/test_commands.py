@@ -43,7 +43,7 @@ from basstler.git_subcommand import (
 )
 from basstler.locations import RepositoryStateLocation
 from basstler.network_timeout import NETWORK_TIMEOUT
-from basstler.text_file import TextFile
+from basstler.text_file import UTF_8, TextFile
 
 import basstler_testing.interrupted_process
 import basstler_testing.leaving_process
@@ -189,6 +189,23 @@ def test_object_texts_read_as_each_file_alone_would(tmp_path: Path) -> None:
     }
 
 
+def test_an_object_that_is_no_utf_8_is_read_as_git_show_prints_it(
+    tmp_path: Path,
+) -> None:
+    """
+    Its other bytes are kept as surrogates.
+    """
+    git, _ = committed_repository(tmp_path, {"notes.txt": "notes"})
+    latin_text = "r\u00e9sum\u00e9".encode("latin-1")
+    (tmp_path / "latin.txt").write_bytes(latin_text)
+    git.run(GitSubcommand.ADD, "latin.txt")
+
+    [text] = git.object_texts(names=(":latin.txt",)).values()
+
+    assert text == git.run(GitSubcommand.SHOW, ":latin.txt")
+    assert text.encode(UTF_8, errors="surrogateescape") == latin_text
+
+
 def test_a_missing_object_fails_the_read(tmp_path: Path) -> None:
     """
     Naming a file the commit does not have is a failed git command.
@@ -213,6 +230,70 @@ def test_existing_object_texts_leave_out_a_missing_object(tmp_path: Path) -> Non
     )
 
     assert texts == {name: git.run(GitSubcommand.SHOW, name) for name in present}
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Windows allows no such file name")
+def test_a_file_whose_name_holds_a_line_break_is_read(tmp_path: Path) -> None:
+    """
+    The name is read as one, and the next one answered by its own file.
+    """
+    git, commit = committed_repository(
+        tmp_path, {"two\nlines.txt": "in two lines", "notes.txt": "notes"}
+    )
+
+    texts = git.existing_object_texts(
+        names=(
+            f"{commit}:two\nlines.txt",
+            f"{commit}:absent\nlines.txt",
+            f"{commit}:notes.txt",
+        )
+    )
+
+    assert texts == {
+        f"{commit}:two\nlines.txt": "in two lines",
+        f"{commit}:notes.txt": "notes",
+    }
+
+
+@pytest.mark.skipif(
+    sys.platform != "linux", reason="Only Linux keeps any byte in a file name"
+)
+def test_a_file_whose_name_is_not_utf_8_is_read(tmp_path: Path) -> None:
+    """
+    Its name is given as Python reads it from the directory.
+    """
+    git, commit = committed_repository(tmp_path, {"notes\udcff.txt": "notes"})
+    name = f"{commit}:notes\udcff.txt"
+
+    assert git.existing_object_texts(names=(name,)) == {name: "notes"}
+
+
+def test_bytes_git_prints_are_kept_as_they_are(tmp_path: Path) -> None:
+    """
+    A line's end and a byte that is not UTF-8 among them, which text would change.
+    """
+    git, _ = committed_repository(tmp_path, {"notes.txt": "notes"})
+    content = b"  carriage\r\nreturn\r\xff\n"
+    (tmp_path / "bytes.bin").write_bytes(content)
+    git.run(GitSubcommand.CONFIGURATION, "core.autocrlf", "false")
+    git.run(GitSubcommand.ADD, "bytes.bin")
+
+    assert git.run_for_bytes(GitSubcommand.SHOW, ":bytes.bin") == content
+
+
+def test_a_failed_command_read_as_bytes_is_an_error(tmp_path: Path) -> None:
+    """
+    It says what git said.
+    """
+    git, _ = committed_repository(tmp_path, {"notes.txt": "notes"})
+
+    with pytest.raises(GitCommandFailed) as raised:
+        git.run_for_bytes(GitSubcommand.SHOW, ":absent.txt")
+
+    assert (
+        raised.value.detail
+        == git.attempt(GitSubcommand.SHOW, ":absent.txt").error_output
+    )
 
 
 def test_a_runner_that_read_objects_reads_them_in_another_process_too(

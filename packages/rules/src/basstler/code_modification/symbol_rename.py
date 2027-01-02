@@ -18,6 +18,7 @@ from basstler.code_modification.actions import (
 )
 from basstler.code_modification.patterns import Occurrence
 from basstler.code_modification.positions import PositionedModule
+from basstler.old_and_new import OldAndNew
 from basstler.regular_expression import RegularExpression
 
 
@@ -61,8 +62,10 @@ class SymbolRename(Action[libcst.Module]):
             replacements=tuple(
                 NodeReplacement(
                     location=occurrence.location,
-                    original=occurrence.node,
-                    replacement=occurrence.node.with_changes(value=new_text),
+                    nodes=OldAndNew(
+                        old=occurrence.node,
+                        new=occurrence.node.with_changes(value=new_text),
+                    ),
                 )
                 for occurrence, new_text in new_texts
             )

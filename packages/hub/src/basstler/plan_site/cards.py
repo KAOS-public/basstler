@@ -17,6 +17,7 @@ from basstler.plan.difficulty import HasDifficulty
 from basstler.plan.contribution import PlanItemKickoffSkill, PlanItemResolveSkill
 from basstler.plan.model import SetAside
 from basstler.playbook.skill import SessionSkill, SkillInvocation
+from basstler.plan_site.offers import ContributeOffer, OfferLabel, RunnableOffer
 from basstler.plan_site.published_plan_pages import PublishedPlanPages
 from basstler.stack.promotability import PromotionBlocker
 
@@ -234,7 +235,8 @@ class DependencyChip:
 
         :param dependency: The dependency this chip stands for.
         """
-        return cls(dependency=dependency, tooltip=dependency.reference.text)
+        texts = [dependency.reference.text, *dependency.remarks]
+        return cls(dependency=dependency, tooltip=cls.tooltip_separator.join(texts))
 
     @classmethod
     def from_plan_dependency(
@@ -331,7 +333,8 @@ class PlanItemInvocation(SkillInvocation):
 
     @property
     def arguments(self) -> tuple[str, ...]:
-        return (self.plan_id, self.item_identifier)
+        # An unquoted id is no text, and every command knows it by this text.
+        return (str(self.plan_id), str(self.item_identifier))
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -360,14 +363,9 @@ class PlanItemResolveInvocation(PlanItemInvocation):
 
 
 @dataclass(frozen=True, kw_only=True)
-class PlanItemAction(HasDifficulty, ABC):
+class PlanItemAction(RunnableOffer, HasDifficulty, ABC):
     """
-    The button on a not-done item's card, offering the skill run that takes it up.
-    """
-
-    label: str
-    """
-    The button's text, such as ``"Start now"`` or ``"Resolve"``.
+    Offers the skill run that takes up a plan item that is not done.
     """
 
     plan_id: str
@@ -387,11 +385,20 @@ class PlanItemAction(HasDifficulty, ABC):
         The skill run the button offers.
         """
 
+    @property
+    def command_line(self) -> str:
+        return self.invocation.command_line
+
 
 @dataclass(frozen=True, kw_only=True)
 class StartNowAction(PlanItemAction):
     """
     Offers to start an item whose dependencies are ready.
+    """
+
+    label: str = OfferLabel.START
+    """
+    The same for every item.
     """
 
     @property
@@ -439,10 +446,10 @@ class ResolveAction(PlanItemAction):
 
 
 @dataclass(frozen=True, kw_only=True)
-class PromotionButton:
+class PromotionButton(ContributeOffer):
     """
-    The button on an item's card that opens its pull request's prefilled form on the
-    upstream, or says why it cannot.
+    Offers to open a plan item's pull request on the upstream, or says why it cannot be
+    opened yet.
     """
 
     upstream_repository: Repository
@@ -450,12 +457,7 @@ class PromotionButton:
     The repository the pull request would be opened in.
     """
 
-    form_url: str
-    """
-    The compare-and-create page, whether or not something blocks the promotion.
-    """
-
-    blockers: list[PromotionBlocker]
+    blockers: tuple[PromotionBlocker, ...]
     """
     Every reason the pull request may not be promoted yet.
     """
@@ -463,7 +465,7 @@ class PromotionButton:
     @property
     def url(self) -> str | None:
         """
-        :return: :attr:`form_url`, ``None`` while something blocks the promotion.
+        :attr:`ContributeOffer.url`, ``None`` while something blocks the promotion.
         """
         return None if self.blockers else self.form_url
 
@@ -494,13 +496,6 @@ class PromotionButton:
         ]
 
     @property
-    def label(self) -> str:
-        """
-        :return: The button's text.
-        """
-        return "Contribute"
-
-    @property
     def checks_override_label(self) -> str:
         """
         :return: The text of the checkbox overriding failed checks.
@@ -515,9 +510,9 @@ class PromotionButton:
         return f"Open a pull request on {self.upstream_repository}"
 
     @property
-    def reason(self) -> str:
+    def held_back_reason(self) -> str:
         """
-        :return: Why the button is disabled, empty when it is not.
+        :attr:`AddressOffer.held_back_reason`: every one of :attr:`blockers`.
         """
         return "; ".join(blocker.value for blocker in self.blockers)
 

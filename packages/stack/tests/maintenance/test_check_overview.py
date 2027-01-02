@@ -4,6 +4,7 @@ Tests for the overview of every open branch's checks that the ``checks`` command
 
 from __future__ import annotations
 
+from dataclasses import replace
 import argparse
 
 import pytest
@@ -79,10 +80,10 @@ def test_the_command_names_a_branch_nothing_has_reported_checks_on(
     maintenance = AlreadyResolvedPass.over(
         fork_checkout,
         [
-            a_board_entry(
-                StackPullRequestNumber.PARENT,
-                StackBranch.PARENT,
-                UPSTREAM_BASE,
+            replace(
+                a_board_entry(
+                    StackPullRequestNumber.PARENT, StackBranch.PARENT, UPSTREAM_BASE
+                ),
                 check_state=CombinedCheckState.SUCCESS,
             ),
             a_board_entry(
