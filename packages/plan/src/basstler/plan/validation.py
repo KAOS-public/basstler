@@ -31,6 +31,7 @@ from basstler.plan.exceptions import (
     MalformedDependencyReference,
     MalformedExperiment,
     MalformedHandoverRecord,
+    MalformedRepositoryName,
     MissingPlanDirectory,
     PlanInAnotherRepository,
     PlanValidationError,
@@ -55,6 +56,7 @@ from basstler.plan.item_checks import (
     NewItemRequirementCheck,
     PullRequestNumberCheck,
     RecommendedModelCheck,
+    RepositoryNameCheck,
     SizeCheck,
     SourcesCheck,
     StatusCheck,
@@ -118,6 +120,7 @@ class PlanValidator:
             check(validator=self)
             for check in (
                 BranchCheck,
+                RepositoryNameCheck,
                 PullRequestNumberCheck,
                 TrackCheck,
                 StatusCheck,
@@ -157,6 +160,7 @@ class PlanValidator:
             return [InvalidManifestRoot(actual_value=self.manifest)]
         return [
             *self.schema_version_problems(),
+            *self.default_repository_name_problems(),
             *self.landed_item_count_problems(),
             *self.missing_identifier_problems(),
             *self.duplicate_identifier_problems(),
@@ -232,6 +236,22 @@ class PlanValidator:
         if schema_version == InvalidSchemaVersion.supported_version:
             return []
         return [InvalidSchemaVersion(actual_value=schema_version)]
+
+    def default_repository_name_problems(self) -> list[ValidationProblem]:
+        """
+        The problem of a ``default_repository`` that is missing or no ``owner/name``.
+        """
+        written = self.manifest.get(ManifestKey.DEFAULT_REPOSITORY.key)
+        # A value of another kind than text is not a name to read.
+        if written is not None and not isinstance(written, str):
+            return []
+        if written is not None and Repository.is_full_name(text=written):
+            return []
+        return [
+            MalformedRepositoryName(
+                plan_identifier=self.plan_id, item_identifier=None, written=written
+            )
+        ]
 
     def landed_item_count_problems(self) -> list[ValidationProblem]:
         """

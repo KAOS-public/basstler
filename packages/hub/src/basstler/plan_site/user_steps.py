@@ -566,8 +566,7 @@ class MergeWorkflowRemovalPullRequest(PullRequestOpening):
     def opening(self) -> NewPullRequest:
         """:return: The pull request proposing the removal, opened ready to merge."""
         return NewPullRequest(
-            base=self.base,
-            head=self.head,
+            branches=self.branches,
             title=self.title,
             body=self.body,
             draft=False,
@@ -576,8 +575,7 @@ class MergeWorkflowRemovalPullRequest(PullRequestOpening):
     @property
     def open_pull_requests_path(self) -> str:
         """
-        The REST path listing the open pull requests from :attr:`head` into
-        :attr:`base`.
+        The REST path listing the open pull requests joining :attr:`branches`.
         """
         return PullRequestListState.OPEN.path_between(ends=self)
 
@@ -627,8 +625,9 @@ class MergeWorkflowRemovalPullRequest(PullRequestOpening):
         if opened.failure is not None:
             return PendingStep(
                 step=UserStep.REMOVE_MERGE_WORKFLOW,
-                line=f"gh pr create --repo {self.base.repository.full_name} "
-                f"--base {self.base.name} --head {self.head.name} --fill, then merge it",
+                line=f"gh pr create --repo {self.branches.base.repository.full_name} "
+                f"--base {self.branches.base.name} --head {self.branches.head.name} "
+                "--fill, then merge it",
                 browser_steps=(
                     f"Open {self.compare_url}?expand=1.",
                     "Click Create pull request.",

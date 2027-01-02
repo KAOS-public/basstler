@@ -8,11 +8,13 @@ from __future__ import annotations
 from abc import abstractmethod
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Annotated
+from typing import Annotated, Any
 
+from krrood.patterns.called_positionally import called_positionally
 from krrood.patterns.interface import Interface
-from pydantic import Field
+from pydantic import Field, model_validator
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit import GitCommit
 from basstler.git.commit_range import CommitRange, FileVersions
@@ -90,15 +92,23 @@ class RestPullRequest(ValidatedJSONModel):
     Its description, in Markdown; empty when it has none.
     """
 
-    base: BranchTip
+    tips: BaseAndHead[BranchTip]
     """
-    The branch it merges into.
+    The branch it merges into and the branch carrying its changes.
     """
 
-    head: BranchTip
-    """
-    The branch carrying its changes.
-    """
+    @called_positionally
+    @model_validator(mode="before")
+    @classmethod
+    def read_tips(cls, data: Any) -> Any:
+        """
+        :param data: The pull request, which a payload names each end of under a key of
+            its own.
+        :return: It, with both ends together.
+        """
+        if not isinstance(data, dict):
+            return data
+        return {**data, "tips": {"base": data["base"], "head": data["head"]}}
 
     @property
     def head_reference(self) -> str:
@@ -143,8 +153,8 @@ class FetchedPullRequest:
         The commit its whole change is read from.
         """
         return self.git.merge_base(
-            first=self.pull_request.base.commit,
-            second=self.pull_request.head.commit,
+            first=self.pull_request.tips.base.commit,
+            second=self.pull_request.tips.head.commit,
         )
 
     @property
@@ -152,7 +162,7 @@ class FetchedPullRequest:
         """
         The commit its head branch points at.
         """
-        return self.pull_request.head.commit
+        return self.pull_request.tips.head.commit
 
     def changes_since(self, *, start: ComparisonStart) -> PullRequestChanges:
         """
@@ -161,11 +171,10 @@ class FetchedPullRequest:
         """
         whole_change = CommitRange(
             git=self.git,
-            base_commit=self.merge_base,
-            head_commit=self.head_commit,
+            end_commits=BaseAndHead(base=self.merge_base, head=self.head_commit),
         )
         start_commit = start.start_commit(fetched=self)
-        if start_commit.commit == whole_change.base_commit:
+        if start_commit.commit == whole_change.end_commits.base:
             return PullRequestChanges(
                 pull_request=self.pull_request,
                 commits=whole_change,
@@ -174,8 +183,7 @@ class FetchedPullRequest:
             )
         commits = CommitRange(
             git=self.git,
-            base_commit=start_commit.commit,
-            head_commit=self.head_commit,
+            end_commits=BaseAndHead(base=start_commit.commit, head=self.head_commit),
         )
         own_paths = frozenset(change.path for change in whole_change.file_changes())
         return PullRequestChanges(
@@ -291,7 +299,7 @@ class LastCommitsStart(ComparisonStart):
         return StartCommit(
             commit=fetched.git.commit_at(
                 revision=UnresolvedRevision(
-                    expression=f"{fetched.pull_request.head.commit}~{self.count}"
+                    expression=f"{fetched.pull_request.tips.head.commit}~{self.count}"
                 )
             ),
             reason=StartReason.LAST_COMMITS,
@@ -402,12 +410,12 @@ class PullRequestChangesReader:
             data=self.github.get(path=repository.pull_request_path(number=number))
         )
         if None in (
-            self.git.commit_or_none(revision=pull_request.base.commit),
-            self.git.commit_or_none(revision=pull_request.head.commit),
+            self.git.commit_or_none(revision=pull_request.tips.base.commit),
+            self.git.commit_or_none(revision=pull_request.tips.head.commit),
         ):
             self.git.fetch(
                 pull_request.head_reference,
-                pull_request.base.branch,
+                pull_request.tips.base.branch,
                 remote=repository.clone_url,
             )
         return FetchedPullRequest(

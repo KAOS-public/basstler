@@ -22,6 +22,7 @@ from basstler.code_rules.locations import (
 )
 from basstler.code_rules.ruff_rules import PytestPathPattern
 from basstler.exceptions import UnresolvableReferenceError
+from basstler.git.base_and_head import BaseAndHead
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit import GitCommit
 from basstler.git.commit_range import CommitRange, FileChange
@@ -215,7 +216,7 @@ class ProtectedChangeDetector:
         )
         return cls(
             commits=CommitRange(
-                git=git, base_commit=merge_base, head_commit=head_commit
+                git=git, end_commits=BaseAndHead(base=merge_base, head=head_commit)
             )
         )
 
@@ -236,7 +237,7 @@ class ProtectedChangeDetector:
         """
         for file in self.commits.file_changes():
             previous_path = file.previous_path or file.path
-            existed = self.commits.base_tree.holds(path=previous_path)
+            existed = self.commits.trees.base.holds(path=previous_path)
             kind = ProtectedKind.classify(path=previous_path) if existed else None
             if kind is None:
                 kind = ProtectedKind.classify(path=file.path)
@@ -259,6 +260,6 @@ class ProtectedChangeDetector:
             return FileOutcome.ADDED
         if file.previous_path is not None:
             return FileOutcome.RENAMED
-        if not self.commits.head_tree.holds(path=file.path):
+        if not self.commits.trees.head.holds(path=file.path):
             return FileOutcome.REMOVED
         return FileOutcome.CHANGED

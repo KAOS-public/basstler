@@ -197,7 +197,7 @@ def test_the_remaining_commit_holds_the_head_tree(
     """
     git = scratch_repository.git
     assert git.tree_of(revision=edited_move_split.remaining_commit) == git.tree_of(
-        revision=edited_move.commits.head_commit
+        revision=edited_move.commits.end_commits.head
     )
 
 
@@ -211,7 +211,9 @@ def test_the_mechanical_commit_follows_the_start_commit(
     """
     git = scratch_repository.git
     mechanical = edited_move_split.mechanical_commit
-    assert git.parents_of(revision=mechanical) == (edited_move.commits.base_commit,)
+    assert git.parents_of(revision=mechanical) == (
+        edited_move.commits.end_commits.base,
+    )
     assert git.parents_of(revision=edited_move_split.remaining_commit) == (mechanical,)
 
 
@@ -275,8 +277,8 @@ def test_a_module_that_does_not_parse_keeps_its_base_version(
     changes = pull_request_between(
         commit_trees(
             scratch_repository,
-            {module: sample.base_text},
-            {module: sample.head_text},
+            {module: sample.texts.base},
+            {module: sample.texts.head},
         )
     )
     assert MechanicalSplitter(git=scratch_repository.git).split(changes=changes) is None
@@ -293,13 +295,13 @@ def test_a_change_started_before_a_base_branch_merge_is_refused(
     scratch_repository.run_git(
         GitSubcommand.CHECKOUT,
         GitOption.QUIET,
-        mixed_rename.commits.base_commit.object_hash,
+        mixed_rename.commits.end_commits.base.object_hash,
     )
     scratch_repository.write(relative_path="unrelated.txt", content="base branch work")
     scratch_repository.commit_everything(message="base branch")
     base_branch = git.commit_at(revision=UnresolvedRevision.head)
     merged_head = git.merge_commit(
-        first=mixed_rename.commits.head_commit,
+        first=mixed_rename.commits.end_commits.head,
         second=base_branch,
         message="Merge the base branch",
     )
@@ -308,9 +310,15 @@ def test_a_change_started_before_a_base_branch_merge_is_refused(
         mixed_rename,
         pull_request=replace(
             payload_pull_request,
-            base=replace(payload_pull_request.base, commit=base_branch),
+            tips=replace(
+                payload_pull_request.tips,
+                base=replace(payload_pull_request.tips.base, commit=base_branch),
+            ),
         ),
-        commits=replace(mixed_rename.commits, head_commit=merged_head),
+        commits=replace(
+            mixed_rename.commits,
+            end_commits=replace(mixed_rename.commits.end_commits, head=merged_head),
+        ),
     )
     with pytest.raises(BaseBranchMergedError):
         MechanicalSplitter(git=git).split(changes=changes)
@@ -377,8 +385,8 @@ def published_branch(
         RemoteSubcommand.PUSH,
         GitOption.QUIET,
         remote.as_posix(),
-        f"{edited_move.commits.head_commit.object_hash}:{ReferenceNamespace.BRANCHES}/"
-        f"{edited_move.pull_request.head.branch}",
+        f"{edited_move.commits.end_commits.head.object_hash}:{ReferenceNamespace.BRANCHES}/"
+        f"{edited_move.pull_request.tips.head.branch}",
     )
     return remote
 
@@ -395,7 +403,9 @@ def test_publishing_replaces_the_pull_request_branch(
     edited_move_split.publish(
         git=scratch_repository.git, location=published_branch.as_posix()
     )
-    branch = f"{ReferenceNamespace.BRANCHES}/{edited_move.pull_request.head.branch}"
+    branch = (
+        f"{ReferenceNamespace.BRANCHES}/{edited_move.pull_request.tips.head.branch}"
+    )
     published = scratch_repository.git.run(
         RemoteSubcommand.LIST_REMOTE, published_branch.as_posix(), branch
     ).split()[0]
@@ -416,8 +426,8 @@ def test_a_branch_moved_since_it_was_read_is_not_replaced(
         GitOption.QUIET,
         GitOption.FORCE,
         published_branch.as_posix(),
-        f"{edited_move.commits.base_commit.object_hash}:{ReferenceNamespace.BRANCHES}/"
-        f"{edited_move.pull_request.head.branch}",
+        f"{edited_move.commits.end_commits.base.object_hash}:{ReferenceNamespace.BRANCHES}/"
+        f"{edited_move.pull_request.tips.head.branch}",
     )
     with pytest.raises(GitCommandFailed):
         edited_move_split.publish(
@@ -438,6 +448,6 @@ def test_a_commit_the_triage_cannot_prove_mechanical_is_refused(
     with pytest.raises(UnprovenSplitError):
         MechanicalSplitter.prove(
             changes=edited_move,
-            mechanical_commit=edited_move.commits.head_commit,
+            mechanical_commit=edited_move.commits.end_commits.head,
             triager=triager,
         )

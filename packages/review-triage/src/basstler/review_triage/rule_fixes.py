@@ -112,12 +112,12 @@ class RuleFixComparison(DefinitionMoveComparison):
         kinds = super().changes(change=change, context=context)
         if (
             kinds is not None
-            or change.base_text is None
+            or change.texts.base is None
             or not PythonSource.every_version_parses(change=change)
         ):
             return kinds
-        base = self.source_file(path=change.path, text=change.base_text)
-        head = self.source_file(path=change.path, text=change.head_text)
+        base = self.source_file(path=change.path, text=change.texts.base)
+        head = self.source_file(path=change.path, text=change.texts.head)
         broken_rules = self.broken_rules(
             source_file=base, candidates=self.fixable_rules
         )
@@ -135,7 +135,9 @@ class RuleFixComparison(DefinitionMoveComparison):
         if fix.unsettled_lines:
             return None
         fixed_kinds = super().changes(
-            change=replace(change, base_text=fix.applied.result.code),
+            change=replace(
+                change, texts=replace(change.texts, base=fix.applied.result.code)
+            ),
             context=replace(context, review_reasons=[]),
         )
         if fixed_kinds is None:

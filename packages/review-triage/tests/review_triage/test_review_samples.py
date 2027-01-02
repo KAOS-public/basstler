@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from pathlib import PurePosixPath
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.git.commit_range import FileVersions
 from basstler.review_triage.comparison import MechanicalFile
 from basstler.review_triage.outputs import MarkdownReport, ViewedMarking
@@ -122,15 +123,16 @@ def test_a_rename_defined_elsewhere_is_sampled_where_it_is_used_most(
     once = MechanicalFile(
         change=FileVersions(
             path=PurePosixPath("a.py"),
-            base_text="value = old_name()",
-            head_text="value = new_name()",
+            texts=BaseAndHead(base="value = old_name()", head="value = new_name()"),
         )
     )
     twice = MechanicalFile(
         change=FileVersions(
             path=PurePosixPath("b.py"),
-            base_text="value = old_name() + old_name()",
-            head_text="value = new_name() + new_name()",
+            texts=BaseAndHead(
+                base="value = old_name() + old_name()",
+                head="value = new_name() + new_name()",
+            ),
         )
     )
     assert ReviewSampling().samples(renames=old_name_renamed, files=(once, twice)) == (

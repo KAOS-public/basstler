@@ -249,8 +249,8 @@ def test_a_module_that_does_not_parse_needs_review(
     changes = pull_request_between(
         commit_trees(
             scratch_repository,
-            {module: sample.base_text},
-            {module: sample.head_text},
+            {module: sample.texts.base},
+            {module: sample.texts.head},
         )
     )
     triage = PullRequestTriager().triage(changes=changes)
@@ -408,7 +408,7 @@ def test_a_file_github_does_not_list_is_not_marked_viewed(
     triage = PullRequestTriager().triage(changes=sample_changes)
     unlisted, *listed = SampleMechanicalFile.kinds_by_path
     writer = FileListingWriter(
-        head_commit=triage.pull_request.head.commit, pages=(tuple(listed),)
+        head_commit=triage.pull_request.tips.head.commit, pages=(tuple(listed),)
     )
     ViewedMarking(github=writer).publish(outcome=triage)
     assert writer.marked_paths == listed
@@ -420,7 +420,7 @@ def test_a_file_on_a_later_page_is_marked_viewed(sample_changes: PullRequestChan
     """
     triage = PullRequestTriager().triage(changes=sample_changes)
     writer = FileListingWriter(
-        head_commit=triage.pull_request.head.commit,
+        head_commit=triage.pull_request.tips.head.commit,
         pages=tuple((file.change.path,) for file in triage.files),
     )
     ViewedMarking(github=writer).publish(outcome=triage)
@@ -552,8 +552,8 @@ def test_a_checkout_lacking_the_commits_fetches_them(
         RemoteSubcommand.PUSH,
         GitOption.QUIET,
         RemoteName.ORIGIN,
-        f"{pull_request.base.commit}:{ReferenceNamespace.BRANCHES}/{pull_request.base.branch}",
-        f"{pull_request.head.commit}:{pull_request.head_reference}",
+        f"{pull_request.tips.base.commit}:{ReferenceNamespace.BRANCHES}/{pull_request.tips.base.branch}",
+        f"{pull_request.tips.head.commit}:{pull_request.head_reference}",
     )
     # An empty checkout, whose fetches from the repository's GitHub URL git sends to
     # the scratch repository's remote instead, which holds both commits.

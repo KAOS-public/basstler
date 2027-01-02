@@ -13,6 +13,7 @@ from dataclasses import asdict, replace
 
 import pytest
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.exceptions import UnresolvableReferenceError
 from basstler.exit_codes import StackExitCode
 from basstler.git.commit import GitCommit
@@ -297,8 +298,9 @@ def test_loading_the_stack_fetches_a_base_no_open_pull_request_has_as_its_head(
         pull_requests=(
             PullRequest(
                 number=StackPullRequestNumber.PARENT,
-                head=StackBranch.PARENT,
-                base=StackBranch.LONG_LIVED_BASE,
+                branch_names=BaseAndHead(
+                    base=StackBranch.LONG_LIVED_BASE, head=StackBranch.PARENT
+                ),
                 draft=False,
                 head_repository=PullRequestHeadRepository.FORK.value.full_name,
             ),
@@ -328,8 +330,9 @@ def test_loading_the_stack_names_a_base_the_fork_does_not_have(
         pull_requests=(
             PullRequest(
                 number=StackPullRequestNumber.PARENT,
-                head=StackBranch.PARENT,
-                base=StackBranch.LONG_LIVED_BASE,
+                branch_names=BaseAndHead(
+                    base=StackBranch.LONG_LIVED_BASE, head=StackBranch.PARENT
+                ),
                 draft=False,
                 head_repository=PullRequestHeadRepository.FORK.value.full_name,
             ),
