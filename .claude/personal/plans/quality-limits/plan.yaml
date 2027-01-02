@@ -79,10 +79,11 @@ items:
   kind: feature
   depends_on: []
   status: in progress
-  notes: 'Measured on 7fe387617, pyright 1.1.414, Python 3.12: 1246 errors in src, 573 once the hint of
-    classproperty is honest. At zero then: basstler, build, packaging, orchestration; next reviews 9,
-    recommender 11, stack 19, git 20, notes 21, core 32. 24 s for all of src. First the hint, alone; then
-    how pyright can be locked; then one distribution at a time, lowest first.'
+  notes: 'The user, 2 January: Pyrefly is faster and already a dependency (review-triage locks 1.4.1), so it
+    is tried first; pyright would need a Node package besides. Measured with pyright on 7fe387617: 1246
+    errors in src, 573 once the hint of classproperty is honest. Next: that hint, alone; the same
+    measurement with Pyrefly, and how many findings of each are real. Then one distribution at a time is
+    held at zero, lowest first.'
 - id: changed-lines-tested
   title: Every changed line and branch of the source runs in a test
   track: tooling
