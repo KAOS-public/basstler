@@ -155,8 +155,8 @@ items:
   notes: 'From the review of #418. Item holds both what plan.yaml says and the live state
     assigned after reading (live_state, pull_request_record, drift_description, ...), so it
     cannot be frozen or inherit the frozen HasDifficulty. Move that state into a class of its
-    own (decide at kickoff which holds it), freeze Item, inherit HasDifficulty and drop its
-    difficulty, per the Mutability rules #418 adds. Never alongside item-holds-plan or basstler-packages/pull-request-record-model.'
+    own (decide at kickoff which holds it), freeze Item, inherit HasDifficulty and HasWorkKind (#799) and
+    drop its own difficulty and kind, which finishes #766. Never alongside item-holds-plan or basstler-packages/pull-request-record-model.'
 
 - id: review-author-account
   title: "A review or comment's author is a GitHubAccount"
