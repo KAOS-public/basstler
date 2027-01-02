@@ -34,6 +34,7 @@ class WorkflowKey(StrEnum):
     REQUIRED = "required"
     ENVIRONMENT = "env"
     INPUTS = "with"
+    CONTINUE_ON_ERROR = "continue-on-error"
     STRATEGY = "strategy"
     MATRIX = "matrix"
     INCLUDE = "include"
@@ -178,6 +179,11 @@ class WorkflowStep:
     The inputs it passes its action, by input; none for a shell step.
     """
 
+    continues_on_error: bool
+    """
+    Whether its failure leaves the job passing.
+    """
+
     @classmethod
     def from_json(cls, *, data: dict[str, Any]) -> WorkflowStep:
         """
@@ -192,6 +198,7 @@ class WorkflowStep:
             condition=data.get(WorkflowKey.CONDITION),
             environment=data.get(WorkflowKey.ENVIRONMENT, {}),
             inputs=data.get(WorkflowKey.INPUTS, {}),
+            continues_on_error=data.get(WorkflowKey.CONTINUE_ON_ERROR, False),
         )
 
 
