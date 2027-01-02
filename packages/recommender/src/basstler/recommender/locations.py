@@ -70,7 +70,17 @@ class RecommenderUserLocation(PathEnumeration):
     What the recommender keeps for one person on their computer.
     """
 
+    FOLDER = Path("basstler") / "recommender"
+    """
+    Where it keeps it, relative to the user's configuration directory.
+    """
+
     ANSWER_LOG = Path("answers.json")
     """
-    The log of the person's answers, in the folder that holds them.
+    The log of the person's answers, in :attr:`FOLDER` or another they choose.
+    """
+
+    ANSWER_LOG_LOCK = Path("answers.json.lock")
+    """
+    The lock on :attr:`ANSWER_LOG`, beside it.
     """

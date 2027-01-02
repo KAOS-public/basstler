@@ -5,6 +5,7 @@ The name a piece of work keeps while its title changes, read into what it names.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from difflib import get_close_matches
 from typing import Annotated, Any
 
 from pydantic_core import core_schema
@@ -12,7 +13,7 @@ from pydantic_core import core_schema
 from basstler.github.repository import HasRepository, IssueReference, Repository
 from basstler.github.wire_form import WireForm
 from basstler.plan.dependencies import ItemReference, PlanReference
-from basstler.recommender.exceptions import MalformedWorkName
+from basstler.recommender.exceptions import MalformedWorkName, UnknownWork
 
 # %% the form
 
@@ -39,11 +40,7 @@ class WorkName(WireForm[WorkReference]):
         """
         :raises MalformedWorkName: If the value names neither.
         """
-        work = (
-            (self.issue_named(text=value) or self.item_named(text=value))
-            if isinstance(value, str)
-            else None
-        )
+        work = self.work_named(text=value) if isinstance(value, str) else None
         if work is None:
             raise MalformedWorkName(text=str(value))
         return work
@@ -52,6 +49,14 @@ class WorkName(WireForm[WorkReference]):
         if isinstance(owned, IssueReference):
             return owned.short_reference
         return owned.text
+
+    @classmethod
+    def work_named(cls, *, text: str) -> WorkReference | None:
+        """
+        :param text: What may be the name of some work.
+        :return: The work, ``None`` when it names none.
+        """
+        return cls.issue_named(text=text) or cls.item_named(text=text)
 
     @staticmethod
     def is_repository_name(*, text: str) -> bool:
@@ -102,3 +107,46 @@ type NamedWork = Annotated[WorkReference, WorkName()]
 """
 Work a payload names by its :class:`WorkName`.
 """
+
+
+# %% names a person types
+
+
+@dataclass(frozen=True, kw_only=True)
+class KnownNames:
+    """
+    The names of the work a person may mean.
+    """
+
+    names: tuple[str, ...]
+    """
+    Each name, as :class:`WorkName` writes it.
+    """
+
+    def find(
+        self, *, name: str, refusal: type[UnknownWork] = UnknownWork
+    ) -> WorkReference:
+        """
+        :param name: A name a person typed.
+        :param refusal: What to raise when it is not among :attr:`names`.
+        :return: The work it names.
+        :raises UnknownWork: If it is not among them, naming the closest ones.
+        """
+        work = WorkName.work_named(text=name)
+        known = {WorkName.work_named(text=known_name) for known_name in self.names}
+        if work is None or work not in known:
+            raise refusal(name=name, closest_names=self.closest_to(name=name))
+        return work
+
+    def closest_to(self, *, name: str) -> tuple[str, ...]:
+        """
+        :param name: A name a person typed.
+        :return: The names most like it, the most alike first; those ending as it does
+            when it leaves out where the work is.
+        """
+        ending = tuple(
+            known
+            for known in self.names
+            if known.endswith((f"/{name}", f":{name}", f"#{name}"))
+        )
+        return ending or tuple(get_close_matches(name, self.names))

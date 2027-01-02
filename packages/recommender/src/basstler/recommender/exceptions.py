@@ -328,3 +328,70 @@ class AnswerLogUnreadable(DataclassException, ValueError):
             "update basstler, as a newer release may have written it; if it was cut "
             "short, put a whole copy back"
         )
+
+
+@dataclass(kw_only=True)
+class UnknownWork(DataclassException, LookupError):
+    """
+    Raised when an answer is about work the list does not know.
+    """
+
+    name: str
+    """
+    The name given for the work.
+    """
+
+    closest_names: tuple[str, ...]
+    """
+    The names most like it among the work that could have been meant.
+    """
+
+    def error_message(self) -> str:
+        return f"the list knows no unfinished work named {self.name}"
+
+    def suggest_correction(self) -> str:
+        if not self.closest_names:
+            return (
+                "name the work as `basstler recommender next --json` does, in its field "
+                "work"
+            )
+        return f"did you mean {' or '.join(self.closest_names)}?"
+
+
+@dataclass(kw_only=True)
+class NotPutOff(UnknownWork):
+    """
+    Raised when work is to come back that was not put off, or was taken back already.
+    """
+
+    def error_message(self) -> str:
+        """
+        Says that the work is not put off, unlike :meth:`UnknownWork.error_message`.
+        """
+        return f"{self.name} is not put off"
+
+    def suggest_correction(self) -> str:
+        """
+        As :meth:`UnknownWork.suggest_correction`, unless no name is close.
+        """
+        if self.closest_names:
+            return super().suggest_correction()
+        return "nothing with a name like it is put off, so there is nothing to undo"
+
+
+@dataclass(kw_only=True)
+class EndNotAhead(DataclassException, ValueError):
+    """
+    Raised when work is to be put off until an end that cannot come.
+    """
+
+    end: str
+    """
+    The end given.
+    """
+
+    def error_message(self) -> str:
+        return f"the work cannot be put off until {self.end}"
+
+    def suggest_correction(self) -> str:
+        return "name a day after today, or other work than the one put off"

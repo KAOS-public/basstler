@@ -6,11 +6,10 @@ and from which nothing is ever deleted.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from dataclasses import replace
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated, Any, Literal, Self
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from pydantic import (
     AwareDatetime,
@@ -202,18 +201,10 @@ class AnswerLog(AnswerRecord):
         """
         return TypeAdapter(cls).json_schema(mode="serialization")
 
-    def add(self, *, answer: WorkAnswer) -> Self:
-        """
-        :param answer: A new answer.
-        :return: The log with it added.
-        """
-        return replace(self, answers=(*self.answers, answer))
-
     @property
-    def standing_put_offs(self) -> dict[WorkReference, PutOff]:
+    def put_offs_not_taken_back(self) -> tuple[PutOff, ...]:
         """
-        For each work put off, the latest answer that put it off and was not taken back,
-        whether or not its end has come.
+        Every answer that put work off and was not taken back, the latest given last.
         """
         taken_back = {
             answer.taken_back_id
@@ -225,10 +216,32 @@ class AnswerLog(AnswerRecord):
             for answer in self.answers
             if isinstance(answer, PutOff) and answer.answer_id not in taken_back
         )
-        return {
-            answer.work: answer
-            for answer in sorted(standing, key=lambda answer: answer.answered_at)
-        }
+        return tuple(sorted(standing, key=lambda answer: answer.answered_at))
+
+    @property
+    def standing_put_offs(self) -> dict[WorkReference, PutOff]:
+        """
+        For each work put off, the latest answer of :attr:`put_offs_not_taken_back`,
+        whether or not its end has come.
+        """
+        return {answer.work: answer for answer in self.put_offs_not_taken_back}
+
+    def taking_back_put_offs_of(self, *, work: WorkReference) -> tuple[TakenBack, ...]:
+        """
+        :param work: Some work.
+        :return: The new answers, given now, after which nothing puts it off any more.
+        """
+        now = datetime.now(UTC).astimezone()
+        return tuple(
+            TakenBack(
+                answer_id=uuid4(),
+                work=work,
+                answered_at=now,
+                taken_back_id=answer.answer_id,
+            )
+            for answer in self.put_offs_not_taken_back
+            if answer.work == work
+        )
 
     def put_offs_holding(
         self, *, now: datetime, listed: ListedWork

@@ -6,6 +6,7 @@ and which work it puts off.
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 from uuid import UUID, uuid4
@@ -17,7 +18,11 @@ from basstler.github.repository import Repository
 from basstler.github.repository_visibility import RepositoryVisibility
 from basstler.plan.dependencies import ItemReference
 from basstler.recommender.day_refill import DayRefill
-from basstler.recommender.exceptions import AnswerLogUnreadable, MalformedWorkName
+from basstler.recommender.exceptions import (
+    AnswerLogUnreadable,
+    MalformedWorkName,
+    UnknownWork,
+)
 from basstler.recommender.listed_work import ListedWork
 from basstler.recommender.locations import RecommenderPackageLocation
 from basstler.recommender.ranking_origin import (
@@ -33,7 +38,7 @@ from basstler.recommender.work_answer import (
     TakenBack,
     WorkAnswer,
 )
-from basstler.recommender.work_name import WorkName
+from basstler.recommender.work_name import KnownNames, WorkName
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import DatasetLocation
@@ -96,10 +101,7 @@ def log_of(*answers: WorkAnswer) -> AnswerLog:
     :param answers: Some answers, in the order they were added.
     :return: Their log.
     """
-    log = AnswerLog.empty()
-    for answer in answers:
-        log = log.add(answer=answer)
-    return log
+    return replace(AnswerLog.empty(), answers=answers)
 
 
 def listed_work(*names: str, unread: tuple[UnreadWork, ...] = ()) -> ListedWork:
@@ -332,6 +334,35 @@ def test_a_ranking_s_item_without_an_id_is_known_by_its_branch():
     }
 
 
+# %% names a person types
+
+
+@pytest.mark.parametrize(
+    ("typed", "closest"),
+    [
+        (
+            "acme/widgets:faster/cache",
+            ("acme/widgets:faster/cache-lookup", "acme/widgets#12"),
+        ),
+        ("cache-lookup", ("acme/widgets:faster/cache-lookup",)),
+        ("12", ("acme/widgets#12",)),
+        ("nothing of the kind", ()),
+    ],
+)
+def test_a_name_nobody_knows_is_refused_with_the_closest_ones(
+    typed: str, closest: tuple[str, ...]
+):
+    """
+    A part of a name is never taken for the whole.
+    """
+    known = KnownNames(names=("acme/widgets:faster/cache-lookup", "acme/widgets#12"))
+
+    with pytest.raises(UnknownWork) as refused:
+        known.find(name=typed)
+
+    assert refused.value.closest_names == closest
+
+
 # %% which work is put off
 
 
@@ -375,7 +406,25 @@ def test_taking_back_an_answer_leaves_the_one_before_it():
 
     assert names_put_off(log, day=4) == ["acme/widgets#1"]
     assert names_put_off(log, day=6) == []
-    assert names_put_off(log.add(answer=taking_back(first)), day=4) == []
+    assert names_put_off(log_of(*log.answers, taking_back(first)), day=4) == []
+
+
+def test_taking_back_every_put_off_of_some_work_leaves_none_of_it():
+    """
+    Other work stays put off.
+    """
+    other = put_off("acme/widgets#13", until=6)
+    log = log_of(
+        put_off("acme/widgets#12", until=9, said_on=1),
+        other,
+        put_off("acme/widgets#12", until=8, said_on=2),
+    )
+
+    taken_back = log.taking_back_put_offs_of(
+        work=WorkName.work_named(text="acme/widgets#12")
+    )
+
+    assert log_of(*log.answers, *taken_back).put_offs_not_taken_back == (other,)
 
 
 def test_taking_back_an_answer_the_log_does_not_hold_changes_nothing():
