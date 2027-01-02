@@ -99,7 +99,7 @@ class Track:
         return cls(
             id=data[ManifestKey.IDENTIFIER.key],
             name=data[ManifestKey.NAME.key],
-            wave=data[ManifestKey.WAVE.key],
+            wave=data.get(ManifestKey.WAVE.key),
             description=data.get(ManifestKey.DESCRIPTION.key),
         )
 
@@ -460,7 +460,7 @@ class Item(PlannedWork):
         return cls(
             title=str(data[ManifestKey.TITLE.key]),
             branch=data.get(ManifestKey.BRANCH.key),
-            track=data[ManifestKey.TRACK.key],
+            track=data.get(ManifestKey.TRACK.key),
             status=ItemStatus(data[ManifestKey.STATUS.key]),
             id=data.get(ManifestKey.IDENTIFIER.key),
             pull_request_number=PlanItem(content=data).pull_request_number,
@@ -696,8 +696,8 @@ class Plan(PlannedWork):
         :meth:`PlanValidator.validate` has already confirmed the data is well-formed."""
         focus = list(data.get(ManifestKey.FOCUS.key) or [])
         return cls(
-            id=data[ManifestKey.IDENTIFIER.key],
-            title=data[ManifestKey.TITLE.key],
+            id=str(data[ManifestKey.IDENTIFIER.key]),
+            title=str(data[ManifestKey.TITLE.key]),
             description=data[ManifestKey.DESCRIPTION.key],
             default_repository=data[ManifestKey.DEFAULT_REPOSITORY.key],
             waves=[

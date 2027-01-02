@@ -11,14 +11,7 @@ from functools import cached_property
 from typing import Any
 
 from basstler.github.repository import Repository
-from basstler.plan.dependencies import (
-    DependencyReference,
-    ItemReference,
-    PlanDirectory,
-    PlanReference,
-    UnresolvedDependency,
-)
-from basstler.plan.dependency_graph import DependencyGraph
+from basstler.plan import dependencies, dependency_graph
 from basstler.plan.exceptions import (
     DependencyCycle,
     DuplicateItemId,
@@ -88,7 +81,7 @@ class PlanValidator:
     The plan.yaml content, as ``yaml.safe_load`` returned it.
     """
 
-    plan_directory: PlanDirectory | None = None
+    plan_directory: dependencies.PlanDirectory | None = None
     """The other plans a ``depends_on`` entry may name, or ``None`` when only
     this plan's own items are available - in which case a cross-plan entry is
     a problem rather than a free pass."""
@@ -154,6 +147,14 @@ class PlanValidator:
         problems = self.problems
         if problems:
             raise PlanValidationError(problems=problems)
+
+    @property
+    def cannot_be_read(self) -> bool:
+        """
+        Whether a value of the manifest's own keeps any plan from reading it; of use
+        without a :attr:`plan_directory`.
+        """
+        return any(problem.prevents_reading for problem in self.problems)
 
     @property
     def problems(self) -> list[ValidationProblem]:
@@ -376,7 +377,7 @@ class PlanValidator:
         removed_identifiers = set(map(str, filter(None, self.saved_item_identifiers)))
         removed_identifiers -= set(map(str, self.item_identifiers))
         for identifier in sorted(removed_identifiers):
-            reference = ItemReference(
+            reference = dependencies.ItemReference(
                 item_identifier=identifier, plan_id=self.plan_id
             ).text
             named_by = self.plan_directory.items_naming(reference_text=reference)
@@ -504,7 +505,7 @@ class PlanValidator:
         :param entry: A ``depends_on`` entry, as the manifest wrote it.
         :return: Whether it names an item or a plan marked as an experiment.
         """
-        reference = DependencyReference.from_text(text=entry)
+        reference = dependencies.DependencyReference.from_text(text=entry)
         if not reference.names_another_plan:
             return any(
                 self.identifier_of(item=item) == entry
@@ -533,41 +534,65 @@ class PlanValidator:
             return UnknownDependency(
                 item_identifier=item_identifier, dependency_identifier=entry
             )
-        reference = DependencyReference.from_text(text=entry)
+        reference = dependencies.DependencyReference.from_text(text=entry)
         if not reference.is_well_formed:
             return MalformedDependencyReference(
                 item_identifier=item_identifier, dependency_identifier=entry
             )
-        if not reference.names_another_plan:
-            if entry in self.item_identifiers:
-                return None
-            return UnknownDependency(
-                item_identifier=item_identifier, dependency_identifier=entry
-            )
-        if self.plan_directory is not None:
-            reference = reference.relative_to(
-                notes_repository=self.plan_directory.repository
-            )
+        if reference.names_another_plan:
+            return self.other_plan_problem(item_identifier=item_identifier, entry=entry)
+        if entry in self.item_identifiers:
+            return None
+        return UnknownDependency(
+            item_identifier=item_identifier, dependency_identifier=entry
+        )
+
+    def other_plan_problem(
+        self, *, item_identifier: str, entry: str
+    ) -> ValidationProblem | None:
+        """
+        :param entry: A well formed ``depends_on`` entry naming another plan.
+        :return: The problem it carries, or ``None`` if it resolves.
+        """
+        reference = self.reference_read_here(entry=entry)
         if reference.plan_id == self.plan_id and not reference.names_another_repository:
-            if isinstance(reference, PlanReference):
-                return ItemDependsOnOwnPlan(
-                    item_identifier=item_identifier, dependency_identifier=entry
-                )
-            return SelfPlanReference(
-                item_identifier=item_identifier, dependency_identifier=entry
-            )
+            return self.own_plan_problem(item_identifier=item_identifier, entry=entry)
         if self.plan_directory is None:
             return MissingPlanDirectory(
                 item_identifier=item_identifier, dependency_identifier=entry
             )
         resolved = self.plan_directory.resolve(reference=reference)
-        if not isinstance(resolved, UnresolvedDependency):
+        if not isinstance(resolved, dependencies.UnresolvedDependency):
             return None
         if self.plan_directory.plan_named(reference=reference) is None:
             return UnknownDependencyPlan(
                 item_identifier=item_identifier, dependency_identifier=entry
             )
         return UnknownDependency(
+            item_identifier=item_identifier, dependency_identifier=entry
+        )
+
+    def reference_read_here(self, *, entry: str) -> dependencies.DependencyReference:
+        """
+        :return: The entry's reference, as :attr:`plan_directory`'s notes mean it.
+        """
+        reference = dependencies.DependencyReference.from_text(text=entry)
+        if self.plan_directory is None:
+            return reference
+        return reference.relative_to(notes_repository=self.plan_directory.repository)
+
+    def own_plan_problem(
+        self, *, item_identifier: str, entry: str
+    ) -> ValidationProblem:
+        """
+        :return: The problem of an entry naming the validated plan as another one.
+        """
+        reference = self.reference_read_here(entry=entry)
+        if isinstance(reference, dependencies.PlanReference):
+            return ItemDependsOnOwnPlan(
+                item_identifier=item_identifier, dependency_identifier=entry
+            )
+        return SelfPlanReference(
             item_identifier=item_identifier, dependency_identifier=entry
         )
 
@@ -579,13 +604,13 @@ class PlanValidator:
         # An item with no readable entry is still this plan's own, not one to look up.
         references_by_identifier = {
             self.identifier_of(item=item): [
-                DependencyReference.from_text(text=entry)
+                dependencies.DependencyReference.from_text(text=entry)
                 for entry in PlanItem(content=item).dependency_entries
                 if isinstance(entry, str)
             ]
             for item in self.items
         }
-        cycle = DependencyGraph.reachable_from(
+        cycle = dependency_graph.DependencyGraph.reachable_from(
             plan_id=self.plan_id,
             references_by_identifier=references_by_identifier,
             plan_directory=self.plan_directory,

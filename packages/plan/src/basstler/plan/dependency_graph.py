@@ -9,7 +9,7 @@ from typing import Any
 
 import rustworkx
 
-from basstler.plan.dependencies import DependencyReference, PlanDirectory
+from basstler.plan import dependencies
 
 # %% dependency cycles
 
@@ -29,7 +29,7 @@ class DependencyGraph:
     The validated plan's own id.
     """
 
-    plan_directory: PlanDirectory | None = None
+    plan_directory: dependencies.PlanDirectory | None = None
     """
     The plans a cross-plan reference resolves against.
     """
@@ -54,8 +54,8 @@ class DependencyGraph:
         cls,
         *,
         plan_id: Any,
-        references_by_identifier: dict[str, list[DependencyReference]],
-        plan_directory: PlanDirectory | None,
+        references_by_identifier: dict[str, list[dependencies.DependencyReference]],
+        plan_directory: dependencies.PlanDirectory | None,
     ) -> DependencyGraph:
         """
         Build the graph one plan's own items reach, the plan's items as given rather
@@ -95,7 +95,7 @@ class DependencyGraph:
         return [self.graph[node_index] for node_index in node_indices]
 
     def record_node(
-        self, *, node_key: str, references: list[DependencyReference]
+        self, *, node_key: str, references: list[dependencies.DependencyReference]
     ) -> None:
         """
         Record one node's edges.
@@ -112,7 +112,9 @@ class DependencyGraph:
                 None,
             )
 
-    def walk_onward(self, *, references: list[DependencyReference]) -> None:
+    def walk_onward(
+        self, *, references: list[dependencies.DependencyReference]
+    ) -> None:
         """
         Record what each reference not walked yet names, and walk on from there.
 
@@ -128,7 +130,7 @@ class DependencyGraph:
             self.record_node(node_key=node_key, references=onward)
             self.walk_onward(references=onward)
 
-    def key_of(self, *, reference: DependencyReference) -> str:
+    def key_of(self, *, reference: dependencies.DependencyReference) -> str:
         """
         :param reference: A reference naming its plan, and its repository when not the
             validated plan's.

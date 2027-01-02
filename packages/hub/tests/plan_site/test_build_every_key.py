@@ -142,6 +142,20 @@ def plan_of_its_own(number: int) -> dict[str, Any]:
     }
 
 
+def depending_on_plans(*, number: int, key: ManifestKey, count: int) -> dict[str, Any]:
+    """
+    :return: A readable plan whose first item depends on each of *count* other plans,
+        as a whole and by one item of theirs, unless their items are what is rewritten.
+    """
+    entries = [f"plan-{other}/*" for other in range(count)]
+    if key is not ManifestKey.ITEMS:
+        entries.extend(f"plan-{other}/dependent" for other in range(count))
+    plan = plan_of_its_own(number)
+    first, dependent = plan[ManifestKey.ITEMS.key]
+    first = {**first, ManifestKey.DEPENDS_ON.key: entries}
+    return {**plan, ManifestKey.ITEMS.key: [first, dependent]}
+
+
 @pytest.mark.parametrize(
     ("place", "key"),
     [
@@ -157,7 +171,7 @@ def test_one_plans_value_leaves_the_good_plan_published(
     tmp_path: Path,
 ):
     """
-    The build ends.
+    The build ends, and a plan depending on the others is on the site.
     """
     plans = {
         Path(f"plan-{number}") / PlanDocument.MANIFEST: yaml.safe_dump(
@@ -167,7 +181,7 @@ def test_one_plans_value_leaves_the_good_plan_published(
         )
         for number, written in enumerate(a_value_of_each_kind())
     }
-    good = plan_of_its_own(len(plans))
+    good = depending_on_plans(number=len(plans), key=key, count=len(plans))
     plans[Path(good[ManifestKey.IDENTIFIER.key]) / PlanDocument.MANIFEST] = (
         yaml.safe_dump(good)
     )

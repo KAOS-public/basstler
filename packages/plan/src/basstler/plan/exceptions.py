@@ -360,6 +360,14 @@ class ValidationProblem(DataclassException):
         """
         return None
 
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        Whether the value it names leaves the plan impossible to read, by another plan
+        depending on it too.
+        """
+        return False
+
 
 @dataclass(kw_only=True)
 class InvalidManifestRoot(ValidationProblem):
@@ -370,6 +378,13 @@ class InvalidManifestRoot(ValidationProblem):
     """
     Whatever the manifest actually parsed to.
     """
+
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        :attr:`ValidationProblem.prevents_reading`, of this problem's value.
+        """
+        return True
 
     def error_message(self) -> str:
         return f"plan.yaml must parse to a mapping, got {type(self.actual_value).__name__}: {self.actual_value!r}"
@@ -558,6 +573,13 @@ class ValueNotText(ValidationProblem):
     What YAML read it as.
     """
 
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        :attr:`ValidationProblem.prevents_reading`, of this problem's value.
+        """
+        return True
+
     def error_message(self) -> str:
         item = (
             "" if self.item_identifier is None else f", item {self.item_identifier!r}"
@@ -589,6 +611,13 @@ class PlanPartProblem(ValidationProblem):
     """
     The key of the list whose entry holds :attr:`key`, ``None`` for the plan's own.
     """
+
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        :attr:`ValidationProblem.prevents_reading`, of this problem's value.
+        """
+        return True
 
     @property
     def subject(self) -> str:
@@ -646,6 +675,13 @@ class MalformedRepositoryName(ValidationProblem):
     What the manifest holds, ``None`` when it holds nothing.
     """
 
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        :attr:`ValidationProblem.prevents_reading`, of this problem's value.
+        """
+        return True
+
     def error_message(self) -> str:
         subject = (
             f"plan {self.plan_identifier!r}: {ManifestKey.DEFAULT_REPOSITORY.key}"
@@ -677,6 +713,13 @@ class UnreadablePullRequestNumber(ValidationProblem):
     """
     The id of the plan holding the item, as loaded.
     """
+
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        :attr:`ValidationProblem.prevents_reading`, of this problem's value.
+        """
+        return True
 
     def error_message(self) -> str:
         written = (
@@ -737,6 +780,13 @@ class UnknownTrack(ValidationProblem):
     Whatever ``track`` actually held.
     """
 
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        :attr:`ValidationProblem.prevents_reading`, of this problem's value.
+        """
+        return isinstance(self.track, (list, dict, set))
+
     def error_message(self) -> str:
         return f"item {self.item_identifier!r} has unknown track {self.track!r}"
 
@@ -756,6 +806,13 @@ class UnknownStatus(ValidationProblem):
     """
     Whatever ``status`` actually held.
     """
+
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        :attr:`ValidationProblem.prevents_reading`, of this problem's value.
+        """
+        return True
 
     def error_message(self) -> str:
         return f"item {self.item_identifier!r} has unknown status {self.status!r}"
@@ -806,6 +863,13 @@ class UnknownManifestValue(ValidationProblem):
     """
     The offending item's effective id, or ``None`` when the plan itself holds it.
     """
+
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        :attr:`ValidationProblem.prevents_reading`, of this problem's value.
+        """
+        return self.key in (ManifestKey.KIND, ManifestKey.DIFFICULTY)
 
     def error_message(self) -> str:
         owner = (
@@ -859,6 +923,13 @@ class InvalidFocus(ValidationProblem):
     """
     The offending item's effective id, or ``None`` when the plan itself holds it.
     """
+
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        :attr:`ValidationProblem.prevents_reading`, of this problem's value.
+        """
+        return self.item_identifier is None
 
     def error_message(self) -> str:
         owner = (
@@ -980,6 +1051,13 @@ class InvalidDependsOn(ValidationProblem):
     The type ``depends_on`` actually held, instead of ``list``.
     """
 
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        :attr:`ValidationProblem.prevents_reading`, of this problem's value.
+        """
+        return True
+
     def error_message(self) -> str:
         return f"item {self.item_identifier!r} depends_on must be a list, got {self.actual_type.__name__}"
 
@@ -1004,6 +1082,13 @@ class InvalidBlockers(ValidationProblem):
     The type ``blockers`` actually held, instead of ``list``.
     """
 
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        :attr:`ValidationProblem.prevents_reading`, of this problem's value.
+        """
+        return True
+
     def error_message(self) -> str:
         return f"item {self.item_identifier!r} blockers must be a list, got {self.actual_type.__name__}"
 
@@ -1024,6 +1109,13 @@ class InvalidExternalDependencies(ValidationProblem):
     """
     The list, or the entry of it, that is not what ``external_dependencies`` holds.
     """
+
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        :attr:`ValidationProblem.prevents_reading`, of this problem's value.
+        """
+        return True
 
     def error_message(self) -> str:
         return (
@@ -1048,6 +1140,13 @@ class InvalidSources(ValidationProblem):
     The list, or the entry of it, that is not what ``sources`` holds.
     """
 
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        :attr:`ValidationProblem.prevents_reading`, of this problem's value.
+        """
+        return True
+
     def error_message(self) -> str:
         return (
             f"item {self.item_identifier!r} sources must be a list of pages, each with "
@@ -1071,6 +1170,13 @@ class UnknownDependency(ValidationProblem):
     """
     The unresolvable id named in ``depends_on``.
     """
+
+    @property
+    def prevents_reading(self) -> bool:
+        """
+        :attr:`ValidationProblem.prevents_reading`, of this problem's value.
+        """
+        return not isinstance(self.dependency_identifier, str)
 
     def error_message(self) -> str:
         return f"item {self.item_identifier!r} depends_on unknown id {self.dependency_identifier!r}"

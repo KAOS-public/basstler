@@ -304,8 +304,10 @@ def answering(handler: Callable[..., BaseHTTPRequestHandler]) -> Iterator[str]:
     server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     with server, ThreadPoolExecutor() as executor:
         executor.submit(server.serve_forever)
-        yield f"http://127.0.0.1:{server.server_port}/"
-        server.shutdown()
+        try:
+            yield f"http://127.0.0.1:{server.server_port}/"
+        finally:
+            server.shutdown()
 
 
 @pytest.fixture
@@ -724,6 +726,170 @@ def test_a_redirect_to_what_is_no_web_address_is_not_followed(
             PublishedRanking(registry=NOTES_REPOSITORY).read(remote_root=str(remotes))
 
         assert refused.value.failure.status == HTTPStatus.FOUND
+
+
+@pytest.mark.parametrize(
+    "site_url",
+    ["plans.example.com", "ftp://plans.example.com/", "http://plans.example.com/a b/"],
+)
+def test_an_address_that_is_no_web_address_is_left_out_of_the_message(site_url: str):
+    """
+    The refusal names the registry whose hub file holds it.
+    """
+    message = RankingUnreadable(
+        registry=NOTES_REPOSITORY, site_url=site_url
+    ).error_message()
+
+    assert site_url not in message
+    assert str(NOTES_REPOSITORY) in message
+
+
+@pytest.mark.parametrize("directory", ["a site", "\u00e9t\u0119"])
+def test_a_redirect_whose_path_needs_encoding_is_followed(
+    directory: str, served_site_url: str, built_site: Path, tmp_path: Path
+):
+    """
+    A space or a letter outside ASCII, sent as it is.
+    """
+    published = built_site / SiteFile.RECOMMENDATIONS
+    (built_site / directory).mkdir()
+    (built_site / directory / published.name).write_bytes(published.read_bytes())
+    target = f"{served_site_url}{directory}/{published.name}"
+
+    class MovedSite(BaseHTTPRequestHandler):
+        """
+        Redirects to the file under the directory.
+        """
+
+        def do_GET(self) -> None:
+            """
+            Redirect the read.
+            """
+            self.send_response(HTTPStatus.FOUND)
+            self.send_header("Location", target.encode().decode("latin-1"))
+            self.end_headers()
+
+    published.unlink()
+    for site_url in answering(MovedSite):
+        remotes = publish_registry(tmp_path / "registry", {}, site_url=site_url)
+
+        ranking = PublishedRanking(registry=NOTES_REPOSITORY).read(
+            remote_root=str(remotes)
+        )
+
+    assert ranking.days_by_basis
+
+
+def test_a_host_name_outside_ascii_is_read(
+    built_site: Path,
+    recommendations: Recommendations,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """
+    Through a proxy, which is asked for the name in its ASCII form.
+    """
+
+    class Proxy(SimpleHTTPRequestHandler):
+        """
+        Answers every host with the built site.
+        """
+
+        def do_GET(self) -> None:
+            """
+            Serve the read.
+            """
+            assert self.path.isascii()
+            self.path = f"/{SiteFile.RECOMMENDATIONS.as_posix()}"
+            super().do_GET()
+
+    remotes = publish_registry(
+        tmp_path / "registry", {}, site_url="http://pl\u00e4ns.example/"
+    )
+    for proxy_url in answering(partial(Proxy, directory=built_site)):
+        monkeypatch.setenv("http_proxy", proxy_url)
+        monkeypatch.setenv("no_proxy", "127.0.0.1")
+
+        ranking = PublishedRanking(registry=NOTES_REPOSITORY).read(
+            remote_root=str(remotes)
+        )
+
+    assert ranking == recommendations
+
+
+@pytest.mark.parametrize(
+    "moved_to",
+    [
+        "http://pl\u00e4ns.example/recommendations.json",
+        "//pl\u00e4ns.example/recommendations.json",
+        "http://plans\u00b9.example/recommendations.json",
+        "http://pl\u00e4ns.example?part=1",
+    ],
+)
+def test_a_redirect_to_a_host_name_outside_ascii_is_not_followed(
+    moved_to: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    A request takes such a name neither as it is nor percent-encoded.
+    """
+
+    class MovedHost(BaseHTTPRequestHandler):
+        """
+        Redirects every read to the other host.
+        """
+
+        def do_GET(self) -> None:
+            """
+            Redirect the read.
+            """
+            self.send_response(HTTPStatus.FOUND)
+            self.send_header("Location", moved_to.encode().decode("latin-1"))
+            self.end_headers()
+
+    monkeypatch.delenv("http_proxy", raising=False)
+    monkeypatch.delenv("HTTP_PROXY", raising=False)
+    for site_url in answering(MovedHost):
+        remotes = publish_registry(tmp_path / "registry", {}, site_url=site_url)
+
+        with pytest.raises(RankingUnreadable) as refused:
+            PublishedRanking(registry=NOTES_REPOSITORY).read(remote_root=str(remotes))
+
+    assert refused.value.failure.status == HTTPStatus.FOUND
+
+
+def test_an_answer_that_ends_early_is_a_failed_read(built_site: Path, tmp_path: Path):
+    """
+    Asked again, and reported as no answer rather than as no ranking.
+    """
+    published = (built_site / SiteFile.RECOMMENDATIONS).read_bytes()
+    asked = []
+
+    class CutOffSite(BaseHTTPRequestHandler):
+        """
+        Announces the whole file and sends half of it.
+        """
+
+        def do_GET(self) -> None:
+            """
+            Answer with the first half.
+            """
+            asked.append(self.path)
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Length", str(len(published)))
+            self.end_headers()
+            self.wfile.write(published[: len(published) // 2])
+
+    for site_url in answering(CutOffSite):
+        remotes = publish_registry(tmp_path / "registry", {}, site_url=site_url)
+
+        with pytest.raises(RankingUnreadable) as refused:
+            PublishedRanking(
+                registry=NOTES_REPOSITORY,
+                retry_policy=RetryPolicy(retries=1, first_delay=timedelta(0)),
+            ).read(remote_root=str(remotes))
+
+    assert isinstance(refused.value.failure, GitHubUnreachableError)
+    assert len(asked) == 2
 
 
 def test_only_so_much_of_a_site_s_file_is_read(served_site_url: str, built_site: Path):
