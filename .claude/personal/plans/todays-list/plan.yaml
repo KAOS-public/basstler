@@ -25,12 +25,12 @@ items:
 - id: put-off-answers
   size: L
   title: Put a task off by command, and take it back
-  branch: null
-  pull_request_number: null
+  branch: claude/put-off-answers
+  pull_request_number: 823
   track: answers
   difficulty: design
   depends_on: []
-  status: not started
+  status: in_progress
   kind: feature
   notes: One family of answers, each naming its work and moment, kept in a private log nothing is deleted
     from; undo is an answer too. put-off takes a day or the work it waits for, never a sentence to interpret.
