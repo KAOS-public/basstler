@@ -25,18 +25,17 @@ items:
 - id: day-list-output
   size: L
   title: Print today's list for other programs with next --json
-  branch: null
-  pull_request_number: null
+  branch: claude/day-list-output
+  pull_request_number: 810
   track: output
   difficulty: design
   depends_on: []
-  status: not started
+  status: in progress
   kind: feature
-  notes: 'DayList in basstler.recommender is the one shape of a day: next prints it as text or JSON, from
-    the published site or a ranking file. It says for whom (account id) and by which version it was ranked,
-    day and times with their zone, every repository and plan read, private or public, and what could not
-    be read, so an incomplete list never looks whole. A task carries its work name, all repositories its
-    texts name, state, reasons and offer (a command or https link). Adding a field keeps the version;
+  notes: 'Three stacked pull requests, to merge in order: #807, #809, #810. DayList in basstler.recommender
+    is the one shape of a day: next prints it as text or JSON, from the published site or a ranking file.
+    It says for whom and by which version it was ranked, every repository and plan read, private or public,
+    and what could not be read, so an incomplete list never looks whole. Adding a field keeps the version;
     removing one is a major release. Its JSON schema is tested. Nobody reads recommendations.json.'
 - id: put-off-answers
   size: L

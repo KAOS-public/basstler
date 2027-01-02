@@ -20,3 +20,4 @@ claude/private-plans-issue	plan-site-ui
 claude/session-links	plan-site-ui
 claude/function-and-module-length	quality-limits
 review-triage-integration	review-triage-stack
+claude/day-list-output	todays-list
