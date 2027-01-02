@@ -341,15 +341,22 @@ def test_the_instructions_name_the_limit_a_project_sets(
     assert limited in after
 
 
-def test_a_limit_below_one_line_is_an_error(project_root: Path):
+@pytest.mark.parametrize(
+    "settings",
+    [
+        LengthLimitSettings.NO_FUNCTION_LINES_ALLOWED,
+        LengthLimitSettings.NO_MODULE_LINES_ALLOWED,
+        LengthLimitSettings.LIMIT_AS_TEXT,
+        LengthLimitSettings.LIMIT_AS_TRUTH_VALUE,
+    ],
+)
+def test_a_limit_that_is_no_positive_number_is_an_error(
+    settings: LengthLimitSettings, project_root: Path
+):
     """
-    No function or module could keep to it.
+    It is refused rather than read as some number of lines.
     """
-    copy_into(
-        project_root,
-        LengthLimitSettings.NO_LINES_ALLOWED,
-        WorkspaceLocation.METADATA,
-    )
+    copy_into(project_root, settings, WorkspaceLocation.METADATA)
 
     with pytest.raises(ValidationError):
         ProjectCodeRules.from_project(project_root=project_root)

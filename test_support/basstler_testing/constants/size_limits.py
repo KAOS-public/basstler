@@ -55,7 +55,22 @@ class LengthLimitSettings(PathEnumeration):
     Limits the length of functions and modules, each below the default.
     """
 
-    NO_LINES_ALLOWED = DIRECTORY / "no-lines-allowed.toml"
+    NO_FUNCTION_LINES_ALLOWED = DIRECTORY / "no-function-lines-allowed.toml"
     """
     Limits the length of functions to zero lines.
+    """
+
+    NO_MODULE_LINES_ALLOWED = DIRECTORY / "no-module-lines-allowed.toml"
+    """
+    Limits the length of modules to zero lines.
+    """
+
+    LIMIT_AS_TEXT = DIRECTORY / "limit-as-text.toml"
+    """
+    States the number of lines of a function in quotes.
+    """
+
+    LIMIT_AS_TRUTH_VALUE = DIRECTORY / "limit-as-truth-value.toml"
+    """
+    States that there is a limit on modules, not how many lines it is.
     """

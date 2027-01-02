@@ -18,7 +18,6 @@ from basstler.code_rules.function_lines import FunctionLines
 from basstler.code_rules.ruff_rules import CheckedModules
 from basstler.code_rules.settings import CodeRulesSettings
 from basstler.python_source_file import PythonSourceFile
-from basstler.text_file import TextFile
 
 # %% what every limit shares
 
@@ -138,12 +137,19 @@ class OverlongModule(CodeRuleViolation):
     """
 
     @override
+    def is_touched_by(self, *, change: CodeChange) -> bool:
+        """
+        :meth:`CodeRuleViolation.is_touched_by`, for a change making the module longer.
+        """
+        return change.find_line_growth(path=self.path) > 0
+
+    @override
     def is_caused_by(self, *, change: CodeChange) -> bool:
         """
         :meth:`CodeRuleViolation.is_caused_by`, for a change making the module longer,
         also by code it moves there.
         """
-        return change.makes_longer(path=self.path)
+        return self.is_touched_by(change=change)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -173,7 +179,10 @@ class ModuleLengthChecker(CodeLengthChecker):
 
     @override
     def find_overlong_code(self, *, path: Path) -> Iterator[CodeRuleViolation]:
-        line_count = len(TextFile(path=path).read().splitlines())
+        if path.is_symlink():
+            return
+        with path.open("rb") as file:
+            line_count = sum(1 for _ in file)
         if line_count <= self.most_lines:
             return
         yield OverlongModule(

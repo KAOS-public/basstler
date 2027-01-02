@@ -42,11 +42,11 @@ class CodeChange(Interface):
         """
 
     @abstractmethod
-    def makes_longer(self, *, path: Path) -> bool:
+    def find_line_growth(self, *, path: Path) -> int:
         """
         :param path: A file.
-        :return: Whether the change leaves it with more lines than it had, before a move
-            included.
+        :return: How many more lines the change leaves it with than it had, wherever it
+            was then; negative for fewer.
         """
 
 

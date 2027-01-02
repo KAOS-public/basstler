@@ -6,14 +6,20 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from typing import Annotated
 
-from pydantic import Field, PositiveInt
+from pydantic import Field
 
 from basstler.code_rules.source_project import SourceProject
 from basstler.json_model import ValidatedJSONModel
 from basstler.locations import WorkspaceLocation
 
 # %% the settings
+
+type LineLimit = Annotated[int, Field(strict=True, gt=0)]
+"""
+How many lines code may have, which a text or a truth value does not state.
+"""
 
 
 class CodeRulesSettings(ValidatedJSONModel):
@@ -33,14 +39,12 @@ class CodeRulesSettings(ValidatedJSONModel):
     ``DocumentationRules.SHORT_DOCSTRINGS``.
     """
 
-    function_length_limit: PositiveInt = Field(
-        default=20, alias="function-length-limit"
-    )
+    function_length_limit: LineLimit = Field(default=20, alias="function-length-limit")
     """
     The most lines of code the body of a function may have.
     """
 
-    module_length_limit: PositiveInt = Field(default=500, alias="module-length-limit")
+    module_length_limit: LineLimit = Field(default=500, alias="module-length-limit")
     """
     The most lines a module may have.
     """

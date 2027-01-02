@@ -9,6 +9,7 @@ import tokenize
 from dataclasses import dataclass
 from functools import cached_property
 
+from basstler.class_property import classproperty
 from basstler.python_source_file import PythonSourceFile
 
 
@@ -23,6 +24,23 @@ class CodeLines:
     The file, which is valid Python.
     """
 
+    @classproperty
+    def types_without_code(cls) -> frozenset[int]:
+        """
+        The types of the tokens that stand for a comment or for white space.
+        """
+        return frozenset(
+            (
+                tokenize.COMMENT,
+                tokenize.NL,
+                tokenize.NEWLINE,
+                tokenize.INDENT,
+                tokenize.DEDENT,
+                tokenize.ENCODING,
+                tokenize.ENDMARKER,
+            )
+        )
+
     @cached_property
     def numbers(self) -> frozenset[int]:
         """
@@ -32,6 +50,6 @@ class CodeLines:
         return frozenset(
             line
             for token in tokenize.tokenize(source.readline)
-            if token.string.strip() and token.type != tokenize.COMMENT
+            if token.type not in self.types_without_code
             for line in range(token.start[0], token.end[0] + 1)
         )

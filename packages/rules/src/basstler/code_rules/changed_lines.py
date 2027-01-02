@@ -265,9 +265,9 @@ class ChangedLines(CodeChange):
         return compared_source.find_moved_lines_around(line_numbers=lines)
 
     @override
-    def makes_longer(self, *, path: Path) -> bool:
+    def find_line_growth(self, *, path: Path) -> int:
         patches = self.patches_by_file.get(path.resolve(), [])
-        return sum(changed.line_growth for changed in patches) > 0
+        return sum(changed.line_growth for changed in patches)
 
     @cached_property
     def compared_sources(self) -> dict[Path, ComparedSource]:
