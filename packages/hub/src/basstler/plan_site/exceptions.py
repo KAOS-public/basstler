@@ -20,8 +20,12 @@ from basstler.github.exceptions import (
     GitHubCallFailed,
     GitHubRequestFailed,
     GitHubUnreachableError,
+    REDIRECTION_STATUSES,
 )
 from basstler.github.repository import GitHubAddress, Repository
+from basstler.plan_site.locations import SiteProjectLocation
+from basstler.plan_site.published_site import SiteFileClient
+from basstler.playbook.session_start import StepReport
 
 if TYPE_CHECKING:
     from basstler.plan_site.hub import HubFileKey
@@ -360,14 +364,28 @@ class RankingUnreadable(DataclassException, LookupError):
     def error_message(self) -> str:
         if self.site_url is None:
             return f"the hub file of {self.registry} names no plan site"
-        match self.failure:
-            case GitHubRequestFailed(status=status):
-                answer = f"it answered with status {status}"
-            case GitHubUnreachableError(reason=reason):
-                answer = f"it did not answer: {reason}"
-            case _:
-                answer = "what it answered is no ranking this release of basstler reads"
-        return f"{self.site_url} gives no ranking of what to work on next: {answer}"
+        if not SiteFileClient.can_read(address=self.site_url):
+            answer = "it is no web address starting with http:// or https://"
+        else:
+            match self.failure:
+                case GitHubRequestFailed(status=status) if (
+                    status in REDIRECTION_STATUSES
+                ):
+                    answer = "it redirects to what is no such web address"
+                case GitHubRequestFailed(status=status):
+                    answer = f"it answered with status {status}"
+                case GitHubUnreachableError(reason=reason):
+                    answer = f"it did not answer: {reason}"
+                case _:
+                    answer = (
+                        "what it answered is no ranking this release of basstler reads"
+                    )
+        return CredentialRedaction.from_environment().redacted(
+            text=StepReport.printable(
+                text=f"{self.site_url} gives no ranking of what to work on next: "
+                f"{answer}"
+            )
+        )
 
     def suggest_correction(self) -> str:
         if self.site_url is None:
@@ -375,10 +393,14 @@ class RankingUnreadable(DataclassException, LookupError):
                 "publish the plan site with /setup-personal-notes; a site served on "
                 "your own computer shows its ranking with `basstler plan-site open`"
             )
+        if not SiteFileClient.can_read(address=self.site_url):
+            return (
+                f"name the site's whole address as site_url in the "
+                f"{SiteProjectLocation.PLAN_HUB.name} of {self.registry}"
+            )
         return (
             "open the address in a browser: it must show the plan site without a login. "
-            "If it does, build the site again with the current release of basstler, "
-            "and check that its registry's notes hold a priority policy"
+            "If it does, build the site again with the current release of basstler"
         )
 
 

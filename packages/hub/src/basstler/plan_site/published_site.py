@@ -6,8 +6,11 @@ from __future__ import annotations
 
 import urllib.request
 from dataclasses import dataclass
+from enum import StrEnum
 from http.client import HTTPMessage, HTTPResponse
 from typing import IO
+
+from pydantic import HttpUrl, TypeAdapter
 
 from basstler.github.client import (
     ErrorResponsePassThrough,
@@ -16,6 +19,25 @@ from basstler.github.client import (
     UnauthenticatedGitHubRestClient,
 )
 from basstler.github.exceptions import REDIRECTION_STATUSES
+
+# %% the addresses a site can be read from
+
+
+class WebAddressPrefix(StrEnum):
+    """
+    What the address of a site's file starts with.
+    """
+
+    PLAIN = "http://"
+    """
+    Read without encryption.
+    """
+
+    ENCRYPTED = "https://"
+    """
+    Read with encryption.
+    """
+
 
 # %% following a site that moved
 
@@ -33,11 +55,29 @@ class RedirectionFollower(ErrorResponsePassThrough, urllib.request.HTTPRedirectH
         """
         if response.status not in REDIRECTION_STATUSES:
             return response
+        target = response.headers.get("Location") or response.headers.get("URI")
+        if target and not self.leads_to_a_web_address(target=target):
+            return response
         return self.parent.error(
             "http", request, response, response.status, response.msg, response.headers
         )
 
     https_response = http_response
+
+    @staticmethod
+    def leads_to_a_web_address(*, target: str) -> bool:
+        """
+        :param target: Where a redirection points, whole or relative to its own address.
+        :return: Whether following it reads a web address.
+        """
+        if target.startswith("//"):
+            return SiteFileClient.can_read(
+                address=f"{WebAddressPrefix.ENCRYPTED}{target.removeprefix('//')}"
+            )
+        scheme, colon, _ = target.partition(":")
+        if colon and "/" not in scheme:
+            return SiteFileClient.can_read(address=target)
+        return True
 
     def redirect_request(
         self,
@@ -65,6 +105,25 @@ class SiteFileClient(UnauthenticatedGitHubRestClient):
     """
     Requests for a site's files, which send no token and give each file as its bytes.
     """
+
+    longest_body_length: int = 16 * 1024 * 1024
+    """
+    The most bytes read of a file; what lies beyond them is left out.
+    """
+
+    @staticmethod
+    def can_read(*, address: str) -> bool:
+        """
+        :param address: A site's address, or a file's.
+        :return: Whether it is a whole web address a request can be made to.
+        """
+        return (
+            address.lower().startswith(tuple(WebAddressPrefix))
+            and address.isascii()
+            and address.isprintable()
+            and " " not in address
+            and TypeAdapter(HttpUrl).validator.isinstance_python(address)
+        )
 
     @property
     def status_handler(self) -> urllib.request.HTTPErrorProcessor:

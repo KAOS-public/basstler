@@ -8,11 +8,12 @@
 
 {# How the owner takes a task up: copy its command, open its issue, or, over the awaiting-review limit, finish other work first. #}
 {% macro take_up_action(task, recommendations) %}
-{% if task.starts_new_work and recommendations.is_over_awaiting_review_limit %}
-        <button type="button" class="action-button" disabled title="{{ recommendations.awaiting_review_count }} pull requests wait for review, more than the {{ recommendations.awaiting_review_limit }} your policy allows while new work starts">Finish or park one first</button>
-{% elif task.contribution_url %}
+{% set way = recommendations.take_up_way_of(task=task) %}
+{% if way == vocabulary.take_up_way.FINISH_OTHER_WORK %}
+        <button type="button" class="action-button" disabled title="{{ recommendations.over_limit_reason }}">{{ vocabulary.over_limit_advice.FINISH_OR_PARK }}</button>
+{% elif way == vocabulary.take_up_way.OPEN_PULL_REQUEST_UPSTREAM %}
         <a class="promote-button" href="{{ task.contribution_url }}" target="_blank" rel="noopener">{{ task.action_label }} ↗</a>
-{% elif task.command %}
+{% elif way == vocabulary.take_up_way.RUN_COMMAND %}
         <button type="button" class="action-button" data-action-command="{{ task.command }}" title="{{ task.command }}" onclick="siteCopyCommand(this, this.getAttribute('data-action-command'), 'Copied!')">▸ {{ task.action_label }}</button>
 {% else %}
         <a class="action-button" href="{{ task.page_url }}" target="_blank" rel="noopener">Open ↗</a>

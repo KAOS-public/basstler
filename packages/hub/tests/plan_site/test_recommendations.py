@@ -14,6 +14,7 @@ from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
+from enum import StrEnum
 from functools import partial
 from http import HTTPMethod, HTTPStatus
 from http.server import (
@@ -32,6 +33,7 @@ from playwright.sync_api import Locator, Page, Route, expect
 
 from basstler.github.client import RetryPolicy
 from basstler.github.credential import GitHubCommand
+from basstler.github.exceptions import GitHubUnreachableError
 from basstler.github.issue import AuthoredIssue
 from basstler.github.pull_request_description import (
     PullRequestDescription,
@@ -63,6 +65,7 @@ from basstler.plan_site.local_server import BuiltPage
 from basstler.plan_site.local_site import LocalBuildAttribute
 from basstler.plan_site.locations import SiteProjectLocation, SiteTemplate
 from basstler.plan_site.phone_widget import PhoneWidgetComposer
+from basstler.plan_site.published_site import SiteFileClient
 from basstler.plan_site.publication_scope import (
     EveryRepository,
     PublicRepositoriesOnly,
@@ -429,6 +432,8 @@ def test_a_registry_whose_site_gives_no_ranking_is_refused(
         ).read(remote_root=str(remotes))
 
     assert refused.value.site_url == site_url
+    assert (site_url or str(NOTES_REPOSITORY)) in refused.value.error_message()
+    assert "GitHub" not in refused.value.error_message()
 
 
 @pytest.mark.parametrize(
@@ -488,22 +493,6 @@ def test_a_site_that_moved_is_followed_without_the_proxys_credential(
     assert [headers["Proxy-Authorization"] for headers in received] == [None]
 
 
-def test_a_silent_site_is_named_instead_of_github(tmp_path: Path):
-    """
-    GitHub was never asked for the ranking.
-    """
-    site_url = "http://127.0.0.1:1/"
-    remotes = publish_registry(tmp_path / "registry", {}, site_url=site_url)
-
-    with pytest.raises(RankingUnreadable) as refused:
-        PublishedRanking(
-            registry=NOTES_REPOSITORY, retry_policy=RetryPolicy(retries=0)
-        ).read(remote_root=str(remotes))
-
-    assert site_url in refused.value.error_message()
-    assert "GitHub" not in refused.value.error_message()
-
-
 def test_an_unreadable_registry_says_how_to_log_in(tmp_path: Path):
     """
     A private registry read from a shell needs the user's own login.
@@ -522,6 +511,233 @@ def test_a_slot_no_task_source_fills_is_said(recommendations: Recommendations):
 
     assert ranking.missing_sources_notice in ranking.text_of(day=ranking.diverse_day)
     assert "reading" in ranking.missing_sources_notice
+
+
+def day_of_one_task(
+    ranking: Recommendations, **changes: Any
+) -> tuple[Recommendations, DayQueue]:
+    """
+    :param ranking: A published ranking.
+    :param changes: The fields of its first task to change.
+    :return: The ranking, and a day holding that task alone.
+    """
+    task = dataclasses.replace(ranking.tasks[0], **changes)
+    return ranking, dataclasses.replace(ranking.diverse_day, tasks=(task,))
+
+
+def test_a_task_opening_a_pull_request_upstream_is_taken_up_by_its_form(
+    recommendations: Recommendations,
+):
+    """
+    As on the hub, which offers the form before the task's command.
+    """
+    ranking, day = day_of_one_task(
+        recommendations,
+        command="/resolve-it",
+        contribution_url="https://github.com/upstream/project/compare/main...branch",
+    )
+    [task] = day.tasks
+
+    printed = ranking.text_of(day=day)
+
+    assert str(task.contribution_url) in printed
+    assert task.command not in printed
+
+
+class HostileText(StrEnum):
+    """
+    What a site's text may hold that would steer a terminal.
+    """
+
+    ENDING = "\x1b[31m\r\nsecond line\x07"
+    """
+    An escape sequence, a line break and a bell.
+    """
+
+
+@pytest.mark.parametrize("field_name", ["title", "actionable_because", "command"])
+def test_a_task_s_text_cannot_steer_the_terminal(
+    field_name: str, recommendations: Recommendations
+):
+    """
+    Each task keeps its lines, and no character that does not print.
+    """
+    ranking, clean_day = day_of_one_task(
+        recommendations, **{field_name: "plain"}, contribution_url=None
+    )
+    _, day = day_of_one_task(
+        recommendations,
+        **{field_name: f"plain{HostileText.ENDING}"},
+        contribution_url=None,
+    )
+
+    printed = ranking.text_of(day=day).split("\n")
+
+    assert len(printed) == len(ranking.text_of(day=clean_day).split("\n"))
+    assert all(line.isprintable() for line in printed)
+
+
+def test_the_ranking_s_own_texts_cannot_steer_the_terminal(
+    recommendations: Recommendations,
+):
+    """
+    Nor can what is said of the ranking as a whole.
+    """
+    ranking = dataclasses.replace(
+        recommendations,
+        slots_without_source=(f"reading{HostileText.ENDING}",),
+        default_policy_notice=f"the default{HostileText.ENDING}",
+    )
+
+    printed = ranking.text_of(day=ranking.diverse_day)
+
+    assert "reading" in printed
+    assert all(line.isprintable() for line in printed.split("\n"))
+
+
+def test_a_refused_site_is_shown_redacted_and_printable(tmp_path: Path):
+    """
+    Neither the address nor why it gave nothing shows a password or steers the terminal.
+    """
+    address = "https://user:a-password@plans.example/"
+    refused = RankingUnreadable(
+        registry=NOTES_REPOSITORY,
+        site_url=address,
+        failure=GitHubUnreachableError(
+            method=HTTPMethod.GET,
+            path="recommendations.json",
+            reason=f"no answer from {address}{HostileText.ENDING}",
+        ),
+    )
+
+    message = refused.error_message()
+
+    assert "a-password" not in message
+    assert "plans.example" in message
+    assert message.isprintable()
+
+
+def test_a_refused_site_is_not_blamed_on_a_missing_policy():
+    """
+    A build without a policy ranks by the default one.
+    """
+    refused = RankingUnreadable(
+        registry=NOTES_REPOSITORY, site_url=SiteSampleText.SITE_URL
+    )
+
+    assert "priority policy" not in refused.suggest_correction()
+
+
+@pytest.mark.parametrize(
+    ("waiting_pull_requests", "counted"),
+    [(1, "1 pull request waits"), (2, "2 pull requests wait")],
+)
+def test_the_pull_requests_over_the_limit_are_counted(
+    waiting_pull_requests: int, counted: str, recommendations: Recommendations
+):
+    """
+    In the singular for one.
+    """
+    over_limit = dataclasses.replace(
+        recommendations,
+        waiting=waiting_for(*[WaitingReason.REVIEW] * waiting_pull_requests),
+        awaiting_review_limit=0,
+    )
+
+    assert counted in over_limit.over_limit_reason
+    assert over_limit.over_limit_reason in over_limit.text_of(
+        day=over_limit.diverse_day
+    )
+
+
+def test_the_default_policy_is_not_called_the_owner_s(
+    recommendations: Recommendations,
+):
+    """
+    The default policy is named, with how to replace it, as on the hub.
+    """
+    ranking = dataclasses.replace(
+        recommendations,
+        waiting=waiting_for(WaitingReason.REVIEW),
+        awaiting_review_limit=0,
+        default_policy_notice="The default ranks; save a policy to replace it.",
+    )
+
+    printed = ranking.text_of(day=ranking.diverse_day)
+
+    assert ranking.default_policy_notice in printed
+    assert "your policy" not in printed
+
+
+@pytest.mark.parametrize(
+    "site_url",
+    [
+        "plans.example.com",
+        "ftp://plans.example.com/",
+        "http://[plans/",
+        "http://plans.example.com:port/",
+        "http://plans.example.com/a site/",
+        "http://plans.example.com/\u00e9/",
+    ],
+)
+def test_a_site_address_that_is_no_web_address_is_named(site_url: str, tmp_path: Path):
+    """
+    With a message of basstler's own, not the error of what would have read it.
+    """
+    remotes = publish_registry(tmp_path / "registry", {}, site_url=site_url)
+
+    with pytest.raises(RankingUnreadable) as refused:
+        PublishedRanking(registry=NOTES_REPOSITORY).read(remote_root=str(remotes))
+
+    assert refused.value.failure is None
+    assert SiteProjectLocation.PLAN_HUB.name in refused.value.suggest_correction()
+
+
+@pytest.mark.parametrize(
+    "target",
+    ["ftp://plans.example.com/", "http://[plans/", "http://plans.example.com:port/"],
+)
+def test_a_redirect_to_what_is_no_web_address_is_not_followed(
+    target: str, tmp_path: Path
+):
+    """
+    The refusal says that the site redirects there.
+    """
+
+    class MisdirectedSite(BaseHTTPRequestHandler):
+        """
+        Redirects every read to the target.
+        """
+
+        def do_GET(self) -> None:
+            """
+            Redirect the read.
+            """
+            self.send_response(HTTPStatus.FOUND)
+            self.send_header("Location", target)
+            self.end_headers()
+
+    for site_url in answering(MisdirectedSite):
+        remotes = publish_registry(tmp_path / "registry", {}, site_url=site_url)
+
+        with pytest.raises(RankingUnreadable) as refused:
+            PublishedRanking(registry=NOTES_REPOSITORY).read(remote_root=str(remotes))
+
+        assert refused.value.failure.status == HTTPStatus.FOUND
+
+
+def test_only_so_much_of_a_site_s_file_is_read(served_site_url: str, built_site: Path):
+    """
+    A file without an end does not fill the memory.
+    """
+    published = (built_site / SiteFile.RECOMMENDATIONS).read_bytes()
+
+    answer = SiteFileClient(
+        api_root=served_site_url.rstrip("/"), longest_body_length=10
+    ).attempt_get(path=SiteFile.RECOMMENDATIONS.as_posix())
+
+    assert len(published) > 10
+    assert answer.body == published[:10]
 
 
 # %% the registry's policy

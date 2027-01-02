@@ -197,7 +197,8 @@ class PublishedRanking:
 
     retry_policy: RetryPolicy = field(default_factory=RetryPolicy)
     """
-    When a read the site answered with a server error is asked again.
+    When a read is asked again: the site answered with a server error or did not
+    answer, a refused connection and a redirect loop among these.
     """
 
     def read(self, *, remote_root: str = GitHubAddress.WEB) -> Recommendations:
@@ -215,6 +216,8 @@ class PublishedRanking:
             )
         if hub.site_address is None:
             raise RankingUnreadable(registry=self.registry, site_url=None)
+        if not SiteFileClient.can_read(address=hub.site_url):
+            raise RankingUnreadable(registry=self.registry, site_url=hub.site_url)
         answer = SiteFileClient(
             api_root=hub.site_address.hub_url.rstrip("/"),
             retry_policy=self.retry_policy,

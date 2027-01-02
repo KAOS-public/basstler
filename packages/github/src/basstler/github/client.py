@@ -622,6 +622,13 @@ class GitHubHttpClient(GitHubFullClient, ABC):
         """
 
     @property
+    def longest_body_length(self) -> int | None:
+        """
+        The most bytes read of an answer's body, ``None`` for all of them.
+        """
+        return None
+
+    @property
     def status_handler(self) -> urllib.request.HTTPErrorProcessor:
         """
         What decides which answers are handed back, whatever their status.
@@ -769,7 +776,7 @@ class GitHubHttpClient(GitHubFullClient, ABC):
                 request, timeout=self.request_timeout.total_seconds()
             ) as response:
                 status = response.status
-                raw_body = response.read()
+                raw_body = response.read(self.longest_body_length)
                 links = response.headers.get(ResponseHeader.LINK) or ""
                 entity_tag = response.headers.get(ResponseHeader.ENTITY_TAG)
                 retry_time = ResponseHeader.retry_time(headers=response.headers)
