@@ -1,0 +1,146 @@
+schema_version: 1
+id: quality-limits
+title: 'Quality limits: basstler checks the size, types, tests, security and layout of what a change touches'
+description: Limits a reviewer has to watch for by eye become checks that run locally and in CI, held
+  only to the code a change touches. General GitHub code that other projects need becomes part of basstler.
+default_repository: KAOS-public/basstler
+waves:
+- id: checks
+  name: 'Wave 1: Limits that need no new dependency'
+- id: tools
+  name: 'Wave 2: Checks that need a new tool'
+- id: shared
+  name: 'Wave 3: General GitHub code'
+tracks:
+- id: size
+  name: Size and shape
+  wave: checks
+- id: security
+  name: Security, privacy and layout
+  wave: checks
+- id: tooling
+  name: Typing, tests and scripts
+  wave: tools
+- id: github
+  name: GitHub code for other projects
+  wave: shared
+items:
+- id: inputs-and-paths
+  title: A changed function takes at most 3 inputs and has at most 5 paths
+  track: size
+  difficulty: routine
+  kind: feature
+  depends_on: []
+  status: not started
+  notes: 'Ruff PLR0913 (max-args 3) and C901 (max-complexity 5), read as the other ruff rules are
+    (ruff_rules.py), on functions a change touches only. On main 89 functions have more inputs and 87
+    more paths. An override that keeps the signature of a base of another library is no finding. Each
+    limit is stated once, beside its rule, and AGENTS.md is generated from it. release:minor.'
+- id: function-and-module-length
+  title: A changed function and a changed module stay under a length
+  track: size
+  difficulty: routine
+  kind: feature
+  depends_on: [inputs-and-paths]
+  status: not started
+  blockers:
+  - The two numbers are the user's to choose (asked 2 January 2027)
+  notes: 'A checker of our own. A function counts its body without its docstring. On main 1073 of 5061
+    functions have more than 10 such lines, 353 more than 20, 126 more than 30; 74 of 541 modules have
+    more than 500 lines, 25 more than 800. Decide how a module already over the limit is treated: it
+    may shrink or stay, not grow.'
+- id: security-rules
+  title: Ruff's security rules hold for what a change touches
+  track: security
+  difficulty: routine
+  kind: feature
+  depends_on: []
+  status: not started
+  notes: 'Ruff S rules beyond S101. On main 55 findings: 29 S603, 21 S105, 2 S607, 1 S107, 1 S310, 1
+    S506. First sort them: a rule that only finds names such as token in an enum is left out with its
+    reason, a real finding is repaired.'
+- id: repository-layout
+  title: The layout of the repository is checked against one description of it
+  track: security
+  difficulty: design
+  kind: feature
+  depends_on: []
+  status: not started
+  notes: 'Every distribution has the same folders, tests mirror the modules they test, and a file stands
+    in no unknown place. Read what package_boundaries.py and core_boundary.py check already, and write a
+    short proposal before code.'
+- id: private-text
+  title: A change to a public repository is checked for secrets and personal data
+  track: security
+  difficulty: design
+  kind: feature
+  depends_on: []
+  status: not started
+  notes: 'Keys and tokens by their known forms, e-mail addresses outside author lines, local home folders.
+    The finding names the place, never the value. Compare existing scanners with a small check of our
+    own first; a scanner is a new dependency and needs the user''s word.'
+- id: script-and-workflow-linters
+  title: shellcheck and actionlint run on scripts and workflows
+  track: tooling
+  difficulty: routine
+  kind: feature
+  depends_on: []
+  status: not started
+  blockers:
+  - New development tools need the user's word (asked 2 January 2027)
+  notes: 'Development dependencies only. Count the findings on main first; hold what a change touches.'
+- id: type-check
+  title: basstler passes a type checker on its oldest Python
+  track: tooling
+  difficulty: intricate
+  kind: feature
+  depends_on: []
+  status: not started
+  blockers:
+  - New development tools need the user's word (asked 2 January 2027)
+  notes: 'pyright at its default level. Start with the types other projects read: classproperty''s
+    accessor takes any type today and needs an exact one. Then one distribution at a time, lowest first;
+    a distribution that passes is held to zero errors.'
+- id: changed-lines-tested
+  title: Every changed line and branch of the source runs in a test
+  track: tooling
+  difficulty: intricate
+  kind: feature
+  depends_on: []
+  status: not started
+  blockers:
+  - New development tools need the user's word (asked 2 January 2027)
+  notes: 'A check over coverage''s JSON report, for changed lines under src only. Measure first what
+    measuring coverage adds to the test time, and how it joins the shards of a CI run and code that runs
+    in a process a test starts.'
+- id: dependency-vulnerabilities
+  title: Known vulnerabilities of the locked dependencies are reported
+  track: tooling
+  difficulty: routine
+  kind: feature
+  depends_on: []
+  status: not started
+  blockers:
+  - New development tools need the user's word (asked 2 January 2027)
+  notes: 'Report on main and when uv.lock changes. A vulnerability published today must not fail an
+    unrelated pull request.'
+- id: app-token
+  title: basstler signs in as a GitHub App
+  track: github
+  difficulty: intricate
+  kind: feature
+  depends_on: []
+  status: not started
+  notes: 'The token an App signs for itself, the token of one installation, and the reads of an
+    installation, on the existing GitHub client. No key or token in an error, a log or a repr. Check
+    first which signing library is installed already: a new dependency needs the user''s word.'
+- id: pull-request-reads
+  title: One set of pull request models and the reads other projects need
+  track: github
+  difficulty: intricate
+  kind: maintenance
+  depends_on: []
+  status: not started
+  notes: 'An account, a collaborator''s permission, a commit and the commits of a pull request. Two
+    enumerations are called PullRequestState today; keep one. Query results of GraphQL go through
+    graphql.py.'
