@@ -1,0 +1,449 @@
+{
+  "$defs": {
+    "AwaitingReview": {
+      "description": "The pull requests that wait for someone else's review.",
+      "properties": {
+        "count": {
+          "title": "Count",
+          "type": "integer"
+        },
+        "limit": {
+          "title": "Limit",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "count",
+        "limit"
+      ],
+      "title": "AwaitingReview",
+      "type": "object"
+    },
+    "DayFinding": {
+      "description": "Something the owner should fix for the policy to rank the day's work well.",
+      "properties": {
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "correction": {
+          "title": "Correction",
+          "type": "string"
+        },
+        "work": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Work"
+        }
+      },
+      "required": [
+        "message",
+        "correction",
+        "work"
+      ],
+      "title": "DayFinding",
+      "type": "object"
+    },
+    "DayTask": {
+      "description": "One task of the day, with what its owner does next.",
+      "properties": {
+        "work": {
+          "title": "Work",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "repositories": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Repositories",
+          "type": "array"
+        },
+        "focus_areas": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Focus Areas",
+          "type": "array"
+        },
+        "owner_step": {
+          "$ref": "#/$defs/OwnerStep"
+        },
+        "state": {
+          "enum": [
+            "not started",
+            "in progress"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "size": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Size"
+        },
+        "points": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Points"
+        },
+        "reasons": {
+          "items": {
+            "$ref": "#/$defs/TaskReason"
+          },
+          "title": "Reasons",
+          "type": "array"
+        },
+        "offer": {
+          "$ref": "#/$defs/WrittenOffer"
+        },
+        "page_url": {
+          "title": "Page Url",
+          "type": "string"
+        },
+        "pull_request_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Pull Request Url"
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WorkKind"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "work",
+        "title",
+        "repositories",
+        "focus_areas",
+        "owner_step",
+        "state",
+        "size",
+        "points",
+        "reasons",
+        "offer",
+        "page_url",
+        "pull_request_url"
+      ],
+      "title": "DayTask",
+      "type": "object"
+    },
+    "OwnerStep": {
+      "description": "What a task asks of its owner, in at most three words.",
+      "enum": [
+        "resolve conflicts",
+        "fix checks",
+        "answer review",
+        "contribute it",
+        "review it",
+        "test and merge",
+        "merge it",
+        "start it",
+        "take the issue"
+      ],
+      "title": "OwnerStep",
+      "type": "string"
+    },
+    "RankedRepository": {
+      "description": "One repository whose plans and open issues were ranked.",
+      "properties": {
+        "repository": {
+          "title": "Repository",
+          "type": "string"
+        },
+        "visibility": {
+          "$ref": "#/$defs/RepositoryVisibility"
+        },
+        "plan_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Plan Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "repository",
+        "visibility",
+        "plan_ids"
+      ],
+      "title": "RankedRepository",
+      "type": "object"
+    },
+    "RankingOrigin": {
+      "description": "For whom a ranking was made, by which release, and from what.",
+      "properties": {
+        "account_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Account Id"
+        },
+        "basstler_version": {
+          "title": "Basstler Version",
+          "type": "string"
+        },
+        "repositories": {
+          "items": {
+            "$ref": "#/$defs/RankedRepository"
+          },
+          "title": "Repositories",
+          "type": "array"
+        },
+        "unread": {
+          "items": {
+            "$ref": "#/$defs/UnreadWork"
+          },
+          "title": "Unread",
+          "type": "array"
+        }
+      },
+      "required": [
+        "account_id",
+        "basstler_version",
+        "repositories",
+        "unread"
+      ],
+      "title": "RankingOrigin",
+      "type": "object"
+    },
+    "RepositoryVisibility": {
+      "description": "Who can read a repository, as far as this run could tell.",
+      "enum": [
+        "public",
+        "private",
+        "unreadable"
+      ],
+      "title": "RepositoryVisibility",
+      "type": "string"
+    },
+    "TaskReason": {
+      "description": "One reason a task is on the list.",
+      "properties": {
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Url"
+        }
+      },
+      "required": [
+        "text",
+        "url"
+      ],
+      "title": "TaskReason",
+      "type": "object"
+    },
+    "UnreadWork": {
+      "description": "Work the ranking may lack, since reading it failed or the site leaves it out.",
+      "properties": {
+        "place": {
+          "title": "Place",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "place",
+        "reason"
+      ],
+      "title": "UnreadWork",
+      "type": "object"
+    },
+    "WorkKind": {
+      "description": "What a plan item does to the code.",
+      "enum": [
+        "bug",
+        "maintenance",
+        "feature"
+      ],
+      "title": "WorkKind",
+      "type": "string"
+    },
+    "WrittenOffer": {
+      "description": "An offer as other programs read it: its command, its address, or why it waits.",
+      "properties": {
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "command": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Command"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Url"
+        },
+        "held_back_because": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Held Back Because",
+          "type": "array"
+        }
+      },
+      "required": [
+        "label",
+        "command",
+        "url",
+        "held_back_because"
+      ],
+      "title": "WrittenOffer",
+      "type": "object"
+    }
+  },
+  "description": "What one person does on one day, and what a reader has to know about the list.\n\nA new field keeps :attr:`schema_version`; one removed or changed raises it.",
+  "properties": {
+    "ranked_at": {
+      "format": "date-time",
+      "title": "Ranked At",
+      "type": "string"
+    },
+    "origin": {
+      "$ref": "#/$defs/RankingOrigin"
+    },
+    "point_budget": {
+      "title": "Point Budget",
+      "type": "integer"
+    },
+    "tasks": {
+      "items": {
+        "$ref": "#/$defs/DayTask"
+      },
+      "title": "Tasks",
+      "type": "array"
+    },
+    "next_tasks": {
+      "items": {
+        "$ref": "#/$defs/DayTask"
+      },
+      "title": "Next Tasks",
+      "type": "array"
+    },
+    "awaiting_review": {
+      "$ref": "#/$defs/AwaitingReview"
+    },
+    "waiting_count": {
+      "title": "Waiting Count",
+      "type": "integer"
+    },
+    "findings": {
+      "items": {
+        "$ref": "#/$defs/DayFinding"
+      },
+      "title": "Findings",
+      "type": "array"
+    },
+    "policy_notice": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Policy Notice"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "day": {
+      "description": "The day the list is for: the one it was ranked on, in the zone of\n:attr:`ranked_at`.",
+      "format": "date",
+      "readOnly": true,
+      "title": "Day",
+      "type": "string"
+    },
+    "listed_points": {
+      "description": "What the points of :attr:`tasks` add up to.",
+      "readOnly": true,
+      "title": "Listed Points",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "ranked_at",
+    "origin",
+    "point_budget",
+    "tasks",
+    "next_tasks",
+    "awaiting_review",
+    "waiting_count",
+    "findings",
+    "policy_notice",
+    "day",
+    "listed_points"
+  ],
+  "title": "DayList",
+  "type": "object"
+}

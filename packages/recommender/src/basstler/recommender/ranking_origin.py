@@ -90,3 +90,10 @@ class RankingOrigin(ValidatedJSONModel):
     """
     Everything that could not be read, empty when the ranking is whole.
     """
+
+    @property
+    def ranked_repositories(self) -> tuple[Repository, ...]:
+        """
+        The repository of each of :attr:`repositories`.
+        """
+        return tuple(ranked.repository for ranked in self.repositories)

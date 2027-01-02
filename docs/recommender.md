@@ -227,6 +227,31 @@ in place of the published one.
 `next` refuses a ranking that does not say what was read for it: a release older than this
 one built the site. Build the site again with the current release.
 
+## The day for other programs
+
+`basstler recommender next --json` prints the same day as one JSON object, of the
+published ranking or of a file's:
+
+```bash
+basstler recommender next --ranking site/recommendations.json --json
+```
+
+| Part | What it holds |
+|---|---|
+| `day`, `ranked_at` | The day the list is for, and when the work was ranked, with its zone. |
+| `origin` | For whom it was ranked (`account_id`) and by which release, every repository read with its `visibility` and plans, and as `unread` what could not be read. While `unread` is not empty, tasks may be missing. |
+| `tasks`, `next_tasks` | The day's tasks in order, and the ten ranked first after them. A task's `work` is the name it keeps while its title changes, `owner/repo:plan/item` or `owner/repo#12`; `repositories` are its own and each other its texts name by an address or as `owner/repo#12`, a repository of `origin` also as `owner/repo` alone; `offer` holds a `command`, a `url`, or in `held_back_because` why it has to wait. |
+| `point_budget`, `listed_points` | The day's budget and what its tasks add up to. |
+| `awaiting_review`, `waiting_count` | The pull requests waiting for review against the policy's limit, and how much work waits at all. |
+| `findings`, `policy_notice` | What to fix, and that the default policy ranked the work. |
+
+The shape is
+[`day-list.schema.json`](https://github.com/KAOS-public/basstler/blob/main/packages/recommender/src/basstler/recommender/day-list.schema.json),
+or `DayList` of `basstler.recommender.day_list` in Python. A new field keeps
+`schema_version`, so ignore fields you do not know. One removed or changed raises it: when
+the number is higher than the one you know, update rather than read the list in part. Read
+this object rather than `recommendations.json`, which belongs to one release of the site.
+
 ## Size buckets
 
 Effort is counted in points, never in items. A size bucket is a size class of a change,

@@ -29,10 +29,10 @@ from basstler.plan_site.recommendations import (
     HubTab,
     RankingAddressParameter,
     RankingPanel,
-    EmptyQueue,
     RankingPanelAttribute,
     RankingStorageKey,
 )
+from basstler.recommender.day_list import EmptyQueue
 from basstler.recommender.work_ranker import DayQueueBasis
 from basstler.plan_site.site_assets import HasSiteAssets
 from basstler.plan_site.site_vocabulary import LiveStateVocabulary
