@@ -6,6 +6,7 @@ panel in the browser.
 
 from __future__ import annotations
 
+import socket
 import dataclasses
 import html
 import json
@@ -824,6 +825,13 @@ def test_a_host_name_outside_ascii_is_read(
         "//pl\u00e4ns.example/recommendations.json",
         "http://plans\u00b9.example/recommendations.json",
         "http://pl\u00e4ns.example?part=1",
+        "http://\u4f8b\u3048.example/",
+        "//\u4f8b\u3048.example/",
+        "http://plans\u3002example/",
+        "http://" + "\u00e4" * 70 + ".example/",
+        "http://stra\u00dfe.example/",
+        "http://%E4%BE%8B.example/",
+        "//stra%C3%9Fe.example/",
     ],
 )
 def test_a_redirect_to_a_host_name_outside_ascii_is_not_followed(
@@ -848,6 +856,17 @@ def test_a_redirect_to_a_host_name_outside_ascii_is_not_followed(
 
     monkeypatch.delenv("http_proxy", raising=False)
     monkeypatch.delenv("HTTP_PROXY", raising=False)
+    looked_up = set()
+    look_up = socket.getaddrinfo
+
+    def record_look_up(host: str, *arguments: object) -> list:
+        """
+        Look the host up, noting its name.
+        """
+        looked_up.add(host)
+        return look_up(host, *arguments)
+
+    monkeypatch.setattr(socket, "getaddrinfo", record_look_up)
     for site_url in answering(MovedHost):
         remotes = publish_registry(tmp_path / "registry", {}, site_url=site_url)
 
@@ -855,6 +874,7 @@ def test_a_redirect_to_a_host_name_outside_ascii_is_not_followed(
             PublishedRanking(registry=NOTES_REPOSITORY).read(remote_root=str(remotes))
 
     assert refused.value.failure.status == HTTPStatus.FOUND
+    assert looked_up == {urlsplit(site_url).hostname}
 
 
 def test_an_answer_that_ends_early_is_a_failed_read(built_site: Path, tmp_path: Path):
