@@ -105,7 +105,8 @@ The build writes the result to `recommendations.json` at the site's root. Its `o
 whom the work was ranked for (the GitHub account's number), by which release of basstler,
 from which repositories and plans, whether each repository is public or private, and what
 could not be read: a repository, a plan, a whole listing of issues or review threads, or
-the threads of a pull request after its first 100 when those are all resolved. A
+the threads of a pull request after its first 100 when those are all resolved. Of
+a repository that is not public, or may not be, that pull request's number is left out. A
 pull request whose changed lines cannot be read is still ranked, without a size, and one
 whose checks cannot be read stops the build. The account is the one the build reads GitHub
 with, so an organisation's published site built with a person's token names that person by

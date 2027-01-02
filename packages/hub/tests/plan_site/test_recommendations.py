@@ -89,9 +89,9 @@ from basstler.plan_site.recommendations import (
     RankingPanelAttribute,
     Recommendations,
 )
+from basstler.plan_site.published_ranking import PublishedRanking
 from basstler.plan_site.recommender_command import (
     DayListOptions,
-    PublishedRanking,
     RecommenderExitCode,
     print_next_tasks,
     recommender_app,

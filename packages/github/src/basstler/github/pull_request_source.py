@@ -566,17 +566,33 @@ class GitHubPullRequestSource(PullRequestSource):
             for result in attempt.pages
             for pull_request in result.page.pull_requests
         }
+        cut_short = tuple(
+            state
+            for state in review_states.values()
+            if state.thread_page.unresolved_count is None
+        )
         unread = (
             *attempt.refusals,
-            *(
-                state.unread_threads_notice
-                for state in review_states.values()
-                if state.thread_page.unresolved_count is None
-            ),
+            *self.notices_of(cut_short=cut_short, repository=repository),
         )
         if unread:
             self.keep_unread_review_threads(repository=repository, reasons=unread)
         return review_states
+
+    def notices_of(
+        self, *, cut_short: tuple[PullRequestReviewState, ...], repository: Repository
+    ) -> tuple[str, ...]:
+        """
+        :param cut_short: The pull requests with more review threads than were read.
+        :param repository: The repository they are on.
+        :return: What to say of them, without a number or a count unless anybody can
+            read the repository.
+        """
+        if not cut_short:
+            return ()
+        if self.visibility_of(repository=repository) is RepositoryVisibility.PUBLIC:
+            return tuple(state.unread_threads_notice for state in cut_short)
+        return ("a pull request has more than were read",)
 
     def keep_unread_review_threads(
         self, *, repository: Repository, reasons: tuple[str, ...]
