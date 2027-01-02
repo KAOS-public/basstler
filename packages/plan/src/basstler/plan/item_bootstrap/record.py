@@ -20,13 +20,13 @@ from basstler.plan.model import (
     ManifestKey,
     PlanItem,
 )
-from basstler.plan.work_classification import WorkKind
+from basstler.plan.work_classification import HasWorkKind
 
 # %% recording an item
 
 
 @dataclass(frozen=True, kw_only=True)
-class ItemRecordRequest(HasSourcesToAdd, HasDifficulty):
+class ItemRecordRequest(HasSourcesToAdd, HasDifficulty, HasWorkKind):
     """
     What recording one item needs: where it goes, what it is, and what to say about it.
     """
@@ -62,11 +62,6 @@ class ItemRecordRequest(HasSourcesToAdd, HasDifficulty):
     """
     What the item depends on, replacing what it depended on before; ``None`` leaves an
     existing item's as it is.
-    """
-
-    kind: WorkKind | None = None
-    """
-    What the item does to the code; ``None`` leaves an existing item's as it is.
     """
 
     roadmap_entry: str | None = None

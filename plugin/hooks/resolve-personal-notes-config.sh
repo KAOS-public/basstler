@@ -533,6 +533,21 @@ notes_not_stored_line() {
   echo "'$(remote_without_credentials "$1")' has the branch '${NOTES_BRANCH}', but this clone could not store it in '${REPOSITORY_COMMON_DIRECTORY}'. Make that directory writable, with space left, then run $2."
 }
 
+# notes_unread_line <remote> <command>: prints why <remote>, which served no notes branch,
+# could not be read and what to do before running <command>. Returns 1, printing nothing,
+# where it answers that it has no such branch, or the clone has no such remote.
+notes_unread_line() {
+  local shown
+  [ -n "$(remote_url "$1")" ] || return 1
+  ! answers_without_notes "$1" || return 1
+  if serves_notes "$1"; then
+    notes_not_stored_line "$1" "$2"
+    return 0
+  fi
+  shown="$(remote_without_credentials "$1")"
+  echo "'${shown}' cannot be reached, so it is not known whether it has the branch '${NOTES_BRANCH}'. Attach it to this session, or give this computer access to it, until 'git ls-remote ${shown}' works; then run $2."
+}
+
 # unsaved_copies_directory: prints where session starts keep copies of the edits they replace.
 unsaved_copies_directory() {
   echo "$(git -C "${PROJECT_ROOT}" rev-parse --absolute-git-dir)/basstler/unsaved-local-instructions"
@@ -593,7 +608,7 @@ follow_pointer_to_save() {
 # repository a setting or a pointer names and no other, else where the notes are read from.
 # Returns 1, having said why, also where a pointer could stand that cannot be read.
 fetch_notes_to_save() {
-  local upstream origin_has_notes=0
+  local upstream unread origin_has_notes=0
   if saves_go_only_to_the_named_repository; then
     fetch_notes_from_the_named_repository
     return
@@ -618,10 +633,16 @@ fetch_notes_to_save() {
       || saves_go_only_to_the_named_repository; }; then
     return 0
   fi
-  if [ -n "${upstream}" ] && [ "${upstream}" != origin ] \
-      && fetch_notes_commit "${upstream}" "${UPSTREAM_NOTES_SOURCES}/${upstream}"; then
-    follow_pointer_to_save
-    return
+  if [ -n "${upstream}" ] && [ "${upstream}" != origin ]; then
+    if fetch_notes_commit "${upstream}" "${UPSTREAM_NOTES_SOURCES}/${upstream}"; then
+      follow_pointer_to_save
+      return
+    fi
+    if unread="$(notes_unread_line "${upstream}" "the save again")"; then
+      say_nothing_was_saved
+      echo "${unread}" >&2
+      return 1
+    fi
   fi
   ATTEMPTED_NOTES_REMOTES="$(remote_without_credentials "${NOTES_REMOTE}")"
   [ -z "${upstream}" ] || [ "${upstream}" = "${NOTES_REMOTE}" ] \
@@ -980,22 +1001,19 @@ recorded_git_identity() {
 
 # git_identity_path_from_package: prints where the notes branch records the
 # identity of the account this session works as - PERSONAL_GIT_IDENTITY_PATH for the
-# notes repository's owner, also when GitHub does not say who the session is, a file
-# below CONTRIBUTOR_GIT_IDENTITIES_DIRECTORY for anyone else (see
-# basstler.personal_notes.git_identity). Fails, printing nothing, when the package
-# cannot run.
+# notes repository's owner, a file below CONTRIBUTOR_GIT_IDENTITIES_DIRECTORY for
+# anyone else (see basstler.personal_notes.git_identity). Prints nothing when GitHub
+# does not say who the session is, and fails when the package cannot run.
 git_identity_path_from_package() {
-  local identity_path
-  identity_path="$("${BASSTLER_PYTHON}" -m "${GIT_IDENTITY_MODULE}" 2>/dev/null)" \
-    || return 1
-  [ -n "${identity_path}" ] || return 1
-  printf '%s\n' "${identity_path}"
+  "${BASSTLER_PYTHON}" -m "${GIT_IDENTITY_MODULE}" 2>/dev/null
 }
 
-# git_identity_path: git_identity_path_from_package, the owner's path when the
-# package cannot run.
+# git_identity_path: git_identity_path_from_package, the owner's path when that
+# names none.
 git_identity_path() {
-  git_identity_path_from_package || printf '%s\n' "${PERSONAL_GIT_IDENTITY_PATH}"
+  local identity_path
+  identity_path="$(git_identity_path_from_package)" || identity_path=""
+  printf '%s\n' "${identity_path:-${PERSONAL_GIT_IDENTITY_PATH}}"
 }
 
 # PLANS_DIR / PLAN_MANIFEST_FILENAME / PLAN_ROADMAP_FILENAME: the one,

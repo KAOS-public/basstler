@@ -480,14 +480,25 @@ else
 fi
 
 # Git identity from the notes branch, only where the clone has no local one: the
-# identity of the account this session works as. None is written while the package cannot
-# tell whose that is, which leaves GIT_IDENTITY_PATH empty: one of the wrong person would
-# stay in the clone.
+# identity of the account this session works as. None is written while it cannot be told
+# whose that is: one of the wrong person would stay in the clone.
+GIT_IDENTITY_MODULE_RAN=""
 fill_in_git_identity() {
   local recorded_identity local_identity name email
   if ! GIT_IDENTITY_PATH="$(git_identity_path_from_package)"; then
     SUMMARY_GIT_IDENTITY="$(git_identity_line_not_checked "${GIT_IDENTITY_MODULE}")"
-  elif ! recorded_git_identity_exists "${GIT_IDENTITY_PATH}"; then
+    return
+  fi
+  GIT_IDENTITY_MODULE_RAN=1
+  if [ -z "${GIT_IDENTITY_PATH}" ]; then
+    if ! repository_local_git_identity > /dev/null; then
+      SUMMARY_GIT_IDENTITY="$(git_identity_line_account_unknown)"
+      return
+    fi
+    # Nothing is written over a clone's own identity: say what the owner's record lacks.
+    GIT_IDENTITY_PATH="${PERSONAL_GIT_IDENTITY_PATH}"
+  fi
+  if ! recorded_git_identity_exists "${GIT_IDENTITY_PATH}"; then
     SUMMARY_GIT_IDENTITY="$(git_identity_line_not_recorded \
       "${NOTES_BRANCH}" "${GIT_IDENTITY_PATH}")"
   elif ! recorded_identity="$(recorded_git_identity "${GIT_IDENTITY_PATH}")"; then
@@ -556,7 +567,7 @@ if [ -z "${SUMMARY_DEPENDENCIES}${DEPENDENCIES_ROW}" ]; then
   READIED_PACKAGE="${BASSTLER_PACKAGE_STATE}${STEPS_RUN_FAILED:+ after a failed run}"
 fi
 # Also where nothing was installed here: another session may have completed the package.
-[ -n "${GIT_IDENTITY_PATH}" ] || fill_in_git_identity
+[ -n "${GIT_IDENTITY_MODULE_RAN}" ] || fill_in_git_identity
 case "${READIED_PACKAGE}" in
   installed* | created* | "current after a failed run")
     run_session_start_steps --continues-earlier-run ;;

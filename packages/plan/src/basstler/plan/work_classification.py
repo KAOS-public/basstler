@@ -7,6 +7,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import StrEnum
 
+from krrood.patterns.mixin import Mixin
+
 from basstler.class_property import classproperty
 from basstler.plan.model import ManifestKey
 from basstler.playbook.component import PlaybookComponent
@@ -32,6 +34,21 @@ class WorkKind(StrEnum):
     FEATURE = "feature"
     """
     Adds a capability.
+    """
+
+
+# %% what records a work kind
+
+
+@dataclass(frozen=True, kw_only=True)
+class HasWorkKind(Mixin):
+    """
+    Something that says what one piece of work does to the code.
+    """
+
+    kind: WorkKind | None = None
+    """
+    What the work does to the code, ``None`` when it says nothing about it.
     """
 
 

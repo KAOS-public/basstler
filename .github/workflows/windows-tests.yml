@@ -46,7 +46,10 @@ jobs:
           - shard: ${{ inputs.one-shard && 8 || -1 }}
     steps:
       # Defender scans every file git and the tests write and every process they start.
+      # Turning it off only saves time, so a runner that cannot still runs the tests.
       - name: Stop scanning files as they are written
+        id: stop-scanning
+        continue-on-error: true
         run: Set-MpPreference -DisableRealtimeMonitoring $true
 
       # The tags give the installed package its release version, which the tests read.

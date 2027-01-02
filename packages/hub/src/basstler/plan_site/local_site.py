@@ -5,7 +5,6 @@ The build of the locally served plan site, rebuilt when it is viewed and stale.
 from __future__ import annotations
 
 import json
-import os
 import threading
 from abc import abstractmethod
 from collections.abc import Callable
@@ -180,9 +179,9 @@ class RecordedBuild(ValidatedJSONModel):
         Record this build in *directory*, replacing the earlier record only once the
         new one is whole.
         """
-        unfinished = directory / LocalBuildLocation.UNFINISHED_RECORD
-        TextFile(path=unfinished).write(text=json.dumps(self.to_json()))
-        os.replace(unfinished, directory / LocalBuildLocation.RECORDED_BUILD)
+        TextFile(path=directory / LocalBuildLocation.RECORDED_BUILD).write_whole(
+            text=json.dumps(self.to_json())
+        )
 
 
 # %% the current build
