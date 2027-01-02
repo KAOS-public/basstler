@@ -24,7 +24,7 @@ tracks:
 - id: github
   name: GitHub code for other projects
   wave: shared
-landed_item_count: 5
+landed_item_count: 7
 items:
 - id: function-and-module-length
   title: A changed function and a changed module stay under a length
@@ -57,33 +57,7 @@ items:
   kind: feature
   depends_on: []
   status: blocked
-  notes: 'GitHub''s own secret scanning and push protection cover known keys and tokens; they are off for this
-    repository and only its owner can turn them on. No scanner of our own for keys. Left for a small check
-    before a push (150 to 200 lines): e-mail addresses and home folders in the added lines of every
-    commit not yet published. Whether it is worth it depends on counts on main, not taken yet.'
-- id: script-and-workflow-linters
-  title: shellcheck runs on the scripts a change touches
-  track: tooling
-  difficulty: routine
-  kind: feature
-  depends_on: []
-  status: in progress
-  notes: 'Counted on main (d36e6aa85, 2 January): shellcheck 86 findings in 20 of 60 scripts, 2 s, none a
-    real fault; its package is a locked wheel. Errors and warnings in changed lines only, without SC2034
-    and SC1091. actionlint is left out: 0 findings in 18 workflows, and installing its package runs code
-    that the lock file does not cover.'
-- id: type-check
-  title: basstler passes a type checker on its oldest Python
-  track: tooling
-  difficulty: intricate
-  kind: feature
-  depends_on: []
-  status: in progress
-  notes: 'The user, 2 January: Pyrefly is faster and already a dependency (review-triage locks 1.4.1), so it
-    is tried first; pyright would need a Node package besides. Measured with pyright on 7fe387617: 1246
-    errors in src, 573 once the hint of classproperty is honest. Next: that hint, alone; the same
-    measurement with Pyrefly, and how many findings of each are real. Then one distribution at a time is
-    held at zero, lowest first.'
+  notes: 'GitHub''s own secret scanning and push protection cover known keys and tokens, and are on since 2 January 2027. No scanner of our own for keys. Left for a small check before a push (150 to 200 lines): e-mail addresses and home folders in the added lines of every commit not yet published. Whether it is worth it depends on counts on main, which wait for the owner''s yes.'
 - id: changed-lines-tested
   title: Every changed line and branch of the source runs in a test
   track: tooling
