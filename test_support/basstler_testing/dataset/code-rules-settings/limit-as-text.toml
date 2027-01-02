@@ -1,0 +1,3 @@
+[tool.basstler.code-rules]
+# A number in quotes is a text.
+function-length-limit = "12"

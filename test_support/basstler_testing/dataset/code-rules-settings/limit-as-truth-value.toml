@@ -1,0 +1,3 @@
+[tool.basstler.code-rules]
+# This does not say how many lines.
+module-length-limit = true

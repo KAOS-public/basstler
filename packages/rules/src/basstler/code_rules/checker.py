@@ -41,6 +41,14 @@ class CodeChange(Interface):
             change moves without altering it.
         """
 
+    @abstractmethod
+    def find_line_growth(self, *, path: Path) -> int:
+        """
+        :param path: A file.
+        :return: How many more lines the change leaves it with than it had, wherever it
+            was then; negative for fewer.
+        """
+
 
 # %% violations
 
@@ -105,11 +113,25 @@ class CodeRuleViolation:
             )
         )
 
+    def is_tolerated_in(self, *, change: CodeChange) -> bool:
+        """
+        :param change: A change that causes the violation.
+        :return: Whether the violation is only printed and does not fail the check.
+        """
+        return False
+
     def render(self) -> str:
         """
         :return: The violation as it is printed.
         """
         return f"{self.path}:{self.first_line}: {self.description}"
+
+    def render_tolerated(self, *, change: CodeChange) -> str:
+        """
+        :param change: A change that :meth:`is_tolerated_in` lets pass.
+        :return: What is printed of the violation instead of :meth:`render`.
+        """
+        return f"Not failing the check: {self.render()}"
 
 
 # %% checkers
@@ -193,6 +215,28 @@ class CodeRuleChecker(ABC):
 
 
 @dataclass(frozen=True, kw_only=True)
+class CheckResult:
+    """
+    The violations found in the code a change touches.
+    """
+
+    violations: tuple[CodeRuleViolation, ...]
+    """
+    Those that fail the check.
+    """
+
+    tolerated: tuple[CodeRuleViolation, ...] = ()
+    """
+    Those the change causes that are only printed.
+    """
+
+    moved_count: int = 0
+    """
+    How many more there are in functions and classes the change only moves.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
 class CheckerSuite:
     """
     Runs a set of checkers over a set of files.
@@ -234,9 +278,9 @@ class CheckerSuite:
     def violations(self, *, paths: Sequence[Path]) -> list[CodeRuleViolation]:
         """
         :param paths: The files to check, each by the checkers reading its kind.
-        :return: Their violations, file by file, top to bottom.
+        :return: The violations that fail the check, file by file, top to bottom.
         """
-        return self.leave_out_moved(violations=self.touched_violations(paths=paths))
+        return list(self.check(paths=paths).violations)
 
     def touched_violations(self, *, paths: Sequence[Path]) -> list[CodeRuleViolation]:
         """
@@ -256,16 +300,19 @@ class CheckerSuite:
             violations.extend(sorted(found, key=lambda violation: violation.first_line))
         return violations
 
-    def leave_out_moved(
-        self, *, violations: Sequence[CodeRuleViolation]
-    ) -> list[CodeRuleViolation]:
+    def check(self, *, paths: Sequence[Path]) -> CheckResult:
         """
-        :param violations: What :meth:`touched_violations` found.
-        :return: Those that the change does not merely move along.
+        :param paths: The files to check, each by the checkers reading its kind.
+        :return: Their violations, sorted by what the change has to do with them.
         """
-        return [
-            violation
-            for violation in violations
-            if self.changed_lines is None
-            or violation.is_caused_by(change=self.changed_lines)
-        ]
+        touched = self.touched_violations(paths=paths)
+        change = self.changed_lines
+        if change is None:
+            return CheckResult(violations=tuple(touched))
+        caused = [found for found in touched if found.is_caused_by(change=change)]
+        tolerated = [found for found in caused if found.is_tolerated_in(change=change)]
+        return CheckResult(
+            violations=tuple(found for found in caused if found not in tolerated),
+            tolerated=tuple(tolerated),
+            moved_count=len(touched) - len(caused),
+        )
