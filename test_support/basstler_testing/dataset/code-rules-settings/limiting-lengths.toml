@@ -1,0 +1,4 @@
+[tool.basstler.code-rules]
+# Shorter than what holds without these settings.
+function-length-limit = 10
+module-length-limit = 100

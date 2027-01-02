@@ -1,5 +1,5 @@
 """
-The rules on how large a function may be.
+The rules on how large a function or a module may be.
 """
 
 from __future__ import annotations
@@ -7,6 +7,10 @@ from __future__ import annotations
 from typing import override
 
 from basstler.class_property import classproperty
+from basstler.code_rules.code_length import (
+    FunctionLengthChecker,
+    ModuleLengthChecker,
+)
 from basstler.code_rules.ruff_command_line import FunctionLimit, RuffSetting
 from basstler.code_rules.ruff_rules import (
     CheckedModules,
@@ -19,7 +23,8 @@ from basstler.code_rules.rules.code_quality import DesignPrinciplesRules
 
 class SizeLimitsRules(Section):
     """
-    The limits a function keeps to once a change touches its signature or body.
+    The limits a function keeps to once a change touches its signature or body, and a
+    module once a change makes it longer.
     """
 
     @classproperty
@@ -57,4 +62,13 @@ class SizeLimitsRules(Section):
             lint_rules=(RuffRule.COMPLEX_STRUCTURE,),
             settings=(RuffSetting.PATHS_LIMITED,),
         ),
+    )
+
+    SHORT_FUNCTIONS = (FunctionLengthChecker().statement, (), FunctionLengthChecker())
+
+    SHORT_MODULES = (ModuleLengthChecker().statement, (), ModuleLengthChecker())
+
+    SHORT_TESTS = (
+        "Keep the functions and modules of tests short too: no check counts their "
+        "lines, so whoever reviews a change judges their length"
     )

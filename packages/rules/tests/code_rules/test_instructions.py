@@ -137,6 +137,8 @@ def test_the_checkers_are_those_of_the_checked_rules():
         code_quality.StructuredDataRules.NO_PATTERN_TEXT.checker,
         SizeLimitsRules.FEW_INPUTS.checker,
         SizeLimitsRules.FEW_PATHS.checker,
+        SizeLimitsRules.SHORT_FUNCTIONS.checker,
+        SizeLimitsRules.SHORT_MODULES.checker,
         DocumentationRules.DOCUMENT_EVERY_CONSTRUCT.checker,
         DocumentationRules.NO_COMMENTED_OUT_CODE.checker,
         DocumentationRules.SHORT_DOCSTRINGS.checker,
