@@ -8,6 +8,7 @@ from abc import abstractmethod
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
+from enum import StrEnum
 from http import HTTPStatus
 from typing import Any
 
@@ -73,6 +74,25 @@ What GitHub answers for a number a repository it lets the token read does not ha
 never opened, one deleted, and one transferred to another repository.
 """
 
+# %% what is listed of a repository
+
+
+class RepositoryListing(StrEnum):
+    """
+    What is listed of a whole repository, whose refusal leaves work unseen.
+    """
+
+    ISSUES = "issues"
+    """
+    Its open issues.
+    """
+
+    REVIEW_THREADS = "review threads"
+    """
+    The review threads of its open pull requests.
+    """
+
+
 # %% live pull request state
 
 
@@ -133,13 +153,16 @@ class PullRequestSource(Interface):
         """
         return []
 
-    def issue_listing_failure_of(self, *, repository: Repository) -> str | None:
+    def listing_failures_of(
+        self, *, repository: Repository
+    ) -> Mapping[RepositoryListing, str]:
         """
-        :param repository: A repository :meth:`open_issues` was asked about.
-        :return: Why its issues could not be listed, ``None`` when they were or it has
-            them turned off; ``None`` unless the source finds otherwise.
+        :param repository: A repository.
+        :return: Why each listing of it asked for so far that could not be read whole
+            could not be; empty unless the source finds otherwise. Issues turned off are
+            no failure.
         """
-        return None
+        return {}
 
     def visibility_of(self, *, repository: Repository) -> RepositoryVisibility:
         """
@@ -282,9 +305,11 @@ class GitHubPullRequestSource(PullRequestSource):
     repository; off, they stay unknown.
     """
 
-    issue_listing_failures: dict[Repository, str] = field(default_factory=dict)
+    listing_failures: dict[Repository, dict[RepositoryListing, str]] = field(
+        default_factory=dict
+    )
     """
-    Why each repository whose issues could not be listed so far could not be.
+    Why each listing of a repository that could not be read whole so far could not be.
     """
 
     own_reads: dict[PullRequestReference, GitHubResponse] = field(default_factory=dict)
@@ -549,10 +574,14 @@ class GitHubPullRequestSource(PullRequestSource):
             )
         )
         if attempt.refusals:
+            reason = "; ".join(attempt.refusals)
             logger.warning(
                 f"cannot list the review threads of {repository}'s open pull "
-                f"requests, so they stay unknown: {'; '.join(attempt.refusals)}"
+                f"requests, so they stay unknown: {reason}"
             )
+            self.listing_failures.setdefault(repository, {})[
+                RepositoryListing.REVIEW_THREADS
+            ] = reason
         return {
             pull_request.reference: pull_request
             for result in attempt.pages
@@ -672,17 +701,20 @@ class GitHubPullRequestSource(PullRequestSource):
                     f"{reason}"
                 )
                 if not self.has_issues_turned_off(answer=answer):
-                    self.issue_listing_failures[repository] = reason
+                    self.listing_failures.setdefault(repository, {})[
+                        RepositoryListing.ISSUES
+                    ] = reason
                 return []
             listed.extend(page.issues)
         return [issue for issue in listed if issue.pull_request_links is None]
 
-    def issue_listing_failure_of(self, *, repository: Repository) -> str | None:
+    def listing_failures_of(
+        self, *, repository: Repository
+    ) -> Mapping[RepositoryListing, str]:
         """
-        :meth:`PullRequestSource.issue_listing_failure_of`, as :meth:`open_issues` found
-        it.
+        :meth:`PullRequestSource.listing_failures_of`, as the listings met them.
         """
-        return self.issue_listing_failures.get(repository)
+        return self.listing_failures.get(repository, {})
 
     @staticmethod
     def has_issues_turned_off(*, answer: GitHubResponse) -> bool:

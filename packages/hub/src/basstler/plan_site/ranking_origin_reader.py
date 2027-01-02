@@ -8,6 +8,7 @@ from dataclasses import dataclass
 
 from basstler.github.pull_request_source import PullRequestSource
 from basstler.github.release_version import InstalledBuild
+from basstler.github.repository import Repository
 from basstler.package_map import Distribution
 from basstler.plan_site.hub_page import SkippedPage
 from basstler.recommender.ranking_origin import (
@@ -17,6 +18,9 @@ from basstler.recommender.ranking_origin import (
 )
 from basstler.recommender.task_source import RepositoryWork
 from basstler.recommender.work_task import WaitingReason, WaitingWork
+
+
+# %% the reader
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -65,7 +69,7 @@ class RankingOriginReader:
             unread=(
                 *self.unpublished,
                 *self.unread_pull_requests,
-                *self.unread_issues,
+                *self.unread_listings,
                 *self.unread_upstreams,
             ),
         )
@@ -92,7 +96,9 @@ class RankingOriginReader:
         Each repository and plan of :attr:`left_out`.
         """
         return tuple(
-            UnreadWork(place=page.site_path, reason=page.reason)
+            UnreadWork(
+                repository=page.repository, plan_id=page.plan_id, reason=page.reason
+            )
             for page in self.left_out
         )
 
@@ -101,18 +107,13 @@ class RankingOriginReader:
         """
         Each repository whose pull requests a plan names and the build could not read.
         """
-        named = dict.fromkeys(
-            reference.repository
-            for work in self.repositories
-            for resolver in work.plans
-            for reference in resolver.pull_request_references
-        )
         return tuple(
             UnreadWork(
-                place=str(repository),
+                repository=repository,
+                plan_id=None,
                 reason=f"its pull requests: {failure.error_message()}",
             )
-            for repository in named
+            for repository in self.named_repositories
             if (
                 failure := self.pull_request_source.read_failure_of(
                     repository=repository
@@ -122,19 +123,34 @@ class RankingOriginReader:
         )
 
     @property
-    def unread_issues(self) -> tuple[UnreadWork, ...]:
+    def unread_listings(self) -> tuple[UnreadWork, ...]:
         """
-        Each ranked repository whose issues could not be listed.
+        Each listing that could not be read whole, of a ranked repository or of one
+        whose pull requests a plan names.
+        """
+        ranked = (work.repository for work in self.repositories)
+        return tuple(
+            UnreadWork(
+                repository=repository, plan_id=None, reason=f"its {listing}: {failure}"
+            )
+            for repository in dict.fromkeys((*ranked, *self.named_repositories))
+            for listing, failure in self.pull_request_source.listing_failures_of(
+                repository=repository
+            ).items()
+        )
+
+    @property
+    def named_repositories(self) -> tuple[Repository, ...]:
+        """
+        Each repository a pull request a plan names is on, once.
         """
         return tuple(
-            UnreadWork(place=str(work.repository), reason=f"its issues: {failure}")
-            for work in self.repositories
-            if (
-                failure := self.pull_request_source.issue_listing_failure_of(
-                    repository=work.repository
-                )
+            dict.fromkeys(
+                reference.repository
+                for work in self.repositories
+                for resolver in work.plans
+                for reference in resolver.pull_request_references
             )
-            is not None
         )
 
     @property
@@ -144,7 +160,9 @@ class RankingOriginReader:
         """
         return tuple(
             UnreadWork(
-                place=str(work.repository), reason=f"{work.title}: {work.reason}"
+                repository=work.repository,
+                plan_id=None,
+                reason=f"{work.title}: {work.reason}",
             )
             for work in self.waiting
             if work.reason is WaitingReason.UPSTREAM_UNREAD

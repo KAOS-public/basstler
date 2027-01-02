@@ -10,6 +10,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from enum import StrEnum
+from typing import Self
 
 from krrood.exceptions import DataclassException
 
@@ -316,15 +317,32 @@ class DayQueue(ValidatedJSONModel):
         return sum(task.points for task in self.tasks)
 
 
-class Recommendations(ValidatedJSONModel):
+class DatedRanking(ValidatedJSONModel):
     """
-    The ranking of what to work on next across the hub's repositories, as the site
-    publishes it.
+    What a ranking of any release says: when it was made.
     """
 
     built_at: datetime
     """
     When the site build ranked the work.
+    """
+
+    @classmethod
+    def from_published_file(cls, *, content: bytes | None) -> Self | None:
+        """
+        :param content: What a site answered when asked for its ranking, ``None`` when it
+            gave no answer.
+        :return: What the answer says, ``None`` when it is no ranking.
+        """
+        if not TypeAdapter(Json[cls]).validator.isinstance_python(content):
+            return None
+        return cls.from_json(data=json.loads(content))
+
+
+class Recommendations(DatedRanking):
+    """
+    The ranking of what to work on next across the hub's repositories, as the site
+    publishes it.
     """
 
     tasks: tuple[RecommendedTask, ...]
@@ -371,17 +389,13 @@ class Recommendations(ValidatedJSONModel):
     """
 
     @classmethod
-    def from_published_file(cls, *, content: bytes | None) -> Recommendations | None:
+    def from_published_file(cls, *, content: bytes | None) -> Self | None:
         """
-        :param content: What a site answered when asked for its ranking, ``None`` when it
-            gave no answer.
-        :return: The ranking, ``None`` when it is none, or an older release's that lacks
-            the diverse day or what was read for it.
+        :meth:`DatedRanking.from_published_file`, ``None`` also for an older release's
+        ranking that lacks the diverse day or what was read for it.
         """
-        if not TypeAdapter(Json[cls]).validator.isinstance_python(content):
-            return None
-        ranking = cls.from_json(data=json.loads(content))
-        if DayQueueBasis.DIVERSE not in ranking.days_by_basis:
+        ranking = super().from_published_file(content=content)
+        if ranking is None or DayQueueBasis.DIVERSE not in ranking.days_by_basis:
             return None
         return None if ranking.origin is None else ranking
 

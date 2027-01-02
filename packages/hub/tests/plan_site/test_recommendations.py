@@ -59,8 +59,13 @@ from basstler.plan.model import (
 from basstler.plan.structure import Plan
 from basstler.plan.work_classification import WorkKind
 from basstler.plan_site.__main__ import HubSite, PlanSource, SiteDigest, SiteFile
+from basstler.plan_site.build_start import BUILD_START_COMMAND
 from basstler.plan_site.cards import ResolveAction, ResolveLabel
-from basstler.plan_site.exceptions import RankingUnreadable, RegistryUnreadableError
+from basstler.plan_site.exceptions import (
+    RankingOutdated,
+    RankingUnreadable,
+    RegistryUnreadableError,
+)
 from basstler.plan_site.hub import PlanHub, SiteAddress
 from basstler.plan_site.hub_page import HubPage, SiteSummary
 from basstler.plan_site.local_build import build_local_site
@@ -422,7 +427,9 @@ def test_what_was_not_read_is_said_before_the_day_s_tasks(
     A day that may lack tasks never looks whole.
     """
     unread = UnreadWork(
-        place=str(SiteRepository.MISSING.value), reason="it could not be fetched"
+        repository=SiteRepository.MISSING.value,
+        plan_id=None,
+        reason="it could not be fetched",
     )
     ranking = dataclasses.replace(
         recommendations,
@@ -509,13 +516,17 @@ def test_a_ranking_that_does_not_say_what_it_read_is_refused(
     remotes = publish_registry(tmp_path / "registry", {}, site_url=served_site_url)
     published = TextFile(path=built_site / SiteFile.RECOMMENDATIONS)
     ranking = json.loads(published.read())
+    built_at = Recommendations.from_json(data=ranking).built_at
     assert ranking.pop("origin") is not None
     published.write(text=json.dumps(ranking))
 
-    with pytest.raises(RankingUnreadable) as refused:
+    with pytest.raises(RankingOutdated) as refused:
         PublishedRanking(registry=NOTES_REPOSITORY).read(remote_root=str(remotes))
 
     assert refused.value.site_url == served_site_url
+    assert refused.value.built_at == built_at
+    assert f"{built_at:%Y-%m-%d}" in refused.value.error_message()
+    assert BUILD_START_COMMAND in refused.value.suggest_correction()
 
 
 def test_a_site_that_moved_is_followed_without_the_proxys_credential(
@@ -1011,7 +1022,9 @@ def test_the_ranking_says_for_whom_and_from_what_it_was_made(
             ),
         ),
         unread=tuple(
-            UnreadWork(place=page.site_path, reason=page.reason)
+            UnreadWork(
+                repository=page.repository, plan_id=page.plan_id, reason=page.reason
+            )
             for page in summary.skipped_pages
         ),
     )

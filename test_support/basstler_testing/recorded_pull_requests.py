@@ -5,13 +5,14 @@ GitHub.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
 from basstler.github.account import GitHubAccount
 from basstler.github.exceptions import GitHubCallFailed, GitHubUnreachableError
 from basstler.github.issue import AuthoredIssue
-from basstler.github.pull_request_source import PullRequestSource
+from basstler.github.pull_request_source import PullRequestSource, RepositoryListing
 from basstler.github.pull_request_state import (
     ForkLineage,
     PullRequestRecord,
@@ -74,9 +75,11 @@ class RecordedPullRequestSource(PullRequestSource):
     The open issues of each repository that has any.
     """
 
-    issue_listing_failures: dict[Repository, str] = field(default_factory=dict)
+    listing_failures: dict[Repository, dict[RepositoryListing, str]] = field(
+        default_factory=dict
+    )
     """
-    Why each repository whose issues cannot be listed cannot be.
+    Why each listing of a repository that cannot be read cannot be.
     """
 
     visibilities: dict[Repository, RepositoryVisibility] = field(default_factory=dict)
@@ -137,12 +140,14 @@ class RecordedPullRequestSource(PullRequestSource):
         """
         return self.issues.get(repository, [])
 
-    def issue_listing_failure_of(self, *, repository: Repository) -> str | None:
+    def listing_failures_of(
+        self, *, repository: Repository
+    ) -> Mapping[RepositoryListing, str]:
         """
-        :meth:`PullRequestSource.issue_listing_failure_of`, answered from
-        :attr:`issue_listing_failures`.
+        :meth:`PullRequestSource.listing_failures_of`, answered from
+        :attr:`listing_failures`.
         """
-        return self.issue_listing_failures.get(repository)
+        return self.listing_failures.get(repository, {})
 
     def visibility_of(self, *, repository: Repository) -> RepositoryVisibility:
         """
