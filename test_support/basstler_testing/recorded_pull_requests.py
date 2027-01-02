@@ -17,6 +17,7 @@ from basstler.github.pull_request_state import (
     PullRequestRecord,
 )
 from basstler.github.repository import PullRequestReference, Repository
+from basstler.github.repository_visibility import RepositoryVisibility
 from basstler.github.states import RestPullRequestState
 
 # %% the pull requests GitHub reports
@@ -73,6 +74,16 @@ class RecordedPullRequestSource(PullRequestSource):
     The open issues of each repository that has any.
     """
 
+    issue_listing_failures: dict[Repository, str] = field(default_factory=dict)
+    """
+    Why each repository whose issues cannot be listed cannot be.
+    """
+
+    visibilities: dict[Repository, RepositoryVisibility] = field(default_factory=dict)
+    """
+    Who can read each repository the source can tell that of.
+    """
+
     reading_account: GitHubAccount | None = None
     """
     The account GitHub is read with, ``None`` when it is unknown.
@@ -125,6 +136,19 @@ class RecordedPullRequestSource(PullRequestSource):
         :meth:`PullRequestSource.open_issues`, answered from :attr:`issues`.
         """
         return self.issues.get(repository, [])
+
+    def issue_listing_failure_of(self, *, repository: Repository) -> str | None:
+        """
+        :meth:`PullRequestSource.issue_listing_failure_of`, answered from
+        :attr:`issue_listing_failures`.
+        """
+        return self.issue_listing_failures.get(repository)
+
+    def visibility_of(self, *, repository: Repository) -> RepositoryVisibility:
+        """
+        :meth:`PullRequestSource.visibility_of`, answered from :attr:`visibilities`.
+        """
+        return self.visibilities.get(repository, RepositoryVisibility.UNREADABLE)
 
     def account(self) -> GitHubAccount | None:
         """

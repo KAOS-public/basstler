@@ -87,6 +87,7 @@ from basstler.plan_site.publication_scope import (
     PublicationScope,
     PublicRepositoriesOnly,
 )
+from basstler.plan_site.ranking_origin_reader import RankingOriginReader
 from basstler.plan_site.recommendations import (
     Recommendations,
     RankingPanel,
@@ -727,7 +728,9 @@ class HubSite(SiteSection[SiteSummary]):
             ]
         summary = SiteSummary.over_repositories(repositories=repositories)
         ranking_panel = RankingPanel(
-            recommendations=self.write_recommendations(output=output),
+            recommendations=self.write_recommendations(
+                output=output, left_out=summary.skipped_pages
+            ),
             file_url=self.recommendations_url,
         )
         self.write_page(
@@ -848,27 +851,18 @@ class HubSite(SiteSection[SiteSummary]):
         """
         return f"{self.address.hub_url}{SiteFile.RECOMMENDATIONS.as_posix()}"
 
-    def write_recommendations(self, *, output: Path) -> Recommendations:
+    def write_recommendations(
+        self, *, output: Path, left_out: list[SkippedPage]
+    ) -> Recommendations:
         """
-        Rank what the built repositories hold to work on and write the ranking as
-        :attr:`SiteFile.RECOMMENDATIONS`, and what a phone's widget shows of it as
-        :attr:`SiteFile.PHONE_WIDGET`.
+        Write the ranking as :attr:`SiteFile.RECOMMENDATIONS`, and what a phone's widget
+        shows of it as :attr:`SiteFile.PHONE_WIDGET`.
 
         :param output: The site's root directory.
+        :param left_out: The repositories and plans the site does not publish.
         :return: The ranking as written.
         """
-        ranked_work = WorkRanker(policy=self.priority_policy).rank(
-            repositories=(
-                site.work_for(owner=self.builder)
-                for site in self.built_repositories.values()
-            )
-        )
-        recommendations = Recommendations.from_ranked_work(
-            ranked_work=ranked_work,
-            locate_entry_point=lambda task: self.entry_point_of(task=task),
-            policy=self.priority_policy,
-            built_at=self.built_at,
-        )
+        recommendations = self.ranking_without(left_out=left_out)
         phone_widget = PhoneWidgetComposer(address=self.address).compose(
             recommendations=recommendations
         )
@@ -881,6 +875,34 @@ class HubSite(SiteSection[SiteSummary]):
                 text=f"{json.dumps(content.to_json(), indent=2)}\n"
             )
         return recommendations
+
+    def ranking_without(self, *, left_out: list[SkippedPage]) -> Recommendations:
+        """
+        :param left_out: The repositories and plans the site does not publish.
+        :return: The ranking of what the built repositories hold to work on.
+        """
+        repositories = tuple(
+            site.work_for(owner=self.builder)
+            for site in self.built_repositories.values()
+        )
+        ranked_work = WorkRanker(policy=self.priority_policy).rank(
+            repositories=repositories
+        )
+        origin = RankingOriginReader(
+            pull_request_source=self.pull_request_source,
+            repositories=repositories,
+            left_out=tuple(left_out),
+            waiting=ranked_work.waiting,
+        ).read()
+        return replace(
+            Recommendations.from_ranked_work(
+                ranked_work=ranked_work,
+                locate_entry_point=lambda task: self.entry_point_of(task=task),
+                policy=self.priority_policy,
+                built_at=self.built_at,
+            ),
+            origin=origin,
+        )
 
     def entry_point_of(self, *, task: WorkTask) -> TaskEntryPoint:
         """

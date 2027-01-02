@@ -5,6 +5,7 @@ the ranking from, and the hub's panel showing it.
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -13,6 +14,7 @@ from enum import StrEnum
 from krrood.exceptions import DataclassException
 
 import pydantic
+from pydantic import Json, TypeAdapter
 
 from basstler.json_model import ValidatedJSONModel
 from basstler.playbook.session_start import StepReport
@@ -31,6 +33,7 @@ from basstler.plan_site.offers import (
     WorkOffer,
 )
 from basstler.recommender.priority_policy import PriorityPolicy, SizeBucket
+from basstler.recommender.ranking_origin import RankingOrigin
 from basstler.recommender.work_ranker import (
     DayQueueBasis,
     QueueOfTheDay,
@@ -361,6 +364,27 @@ class Recommendations(ValidatedJSONModel):
     ``None`` when a policy of their own did.
     """
 
+    origin: RankingOrigin | None = None
+    """
+    For whom and from what the work was ranked, ``None`` in the file of a release that
+    did not say.
+    """
+
+    @classmethod
+    def from_published_file(cls, *, content: bytes | None) -> Recommendations | None:
+        """
+        :param content: What a site answered when asked for its ranking, ``None`` when it
+            gave no answer.
+        :return: The ranking, ``None`` when it is none, or an older release's that lacks
+            the diverse day or what was read for it.
+        """
+        if not TypeAdapter(Json[cls]).validator.isinstance_python(content):
+            return None
+        ranking = cls.from_json(data=json.loads(content))
+        if DayQueueBasis.DIVERSE not in ranking.days_by_basis:
+            return None
+        return None if ranking.origin is None else ranking
+
     @classmethod
     def from_ranked_work(
         cls,
@@ -492,7 +516,8 @@ class Recommendations(ValidatedJSONModel):
     def opening_lines_of(self, *, day: DayQueue) -> list[str]:
         """
         :param day: One of :attr:`day_queues`.
-        :return: What :meth:`text_of` says before the day's tasks.
+        :return: What :meth:`text_of` says before the day's tasks, what could not be
+            read included.
         """
         lines = [
             f"Ranked {self.built_at:%Y-%m-%d %H:%M %Z}. Tasks for the day: "
@@ -507,7 +532,9 @@ class Recommendations(ValidatedJSONModel):
                 if self.tasks
                 else EmptyQueue.NOTHING_NEEDS_YOU
             )
-        return lines
+        if self.origin is None:
+            return lines
+        return lines + [unread.notice for unread in self.origin.unread]
 
     @property
     def missing_sources_notice(self) -> str:

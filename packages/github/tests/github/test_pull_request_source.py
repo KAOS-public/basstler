@@ -38,6 +38,7 @@ from basstler.github.repository_access import (
     GitHubRepository,
     GitHubRepositoryPath,
 )
+from basstler.github.repository_visibility import RepositoryVisibility
 from basstler.github.review_models import Author
 from basstler.github.states import (
     CombinedCheckState,
@@ -64,7 +65,9 @@ from basstler_testing.github.pull_request_samples import (
     TRACKING_ISSUE,
     UPSTREAM_REPOSITORY,
 )
+from basstler_testing.github.path_answering_client import PathAnsweringClient
 from basstler_testing.github.recorded_client import RecordedGitHubClient
+from basstler_testing.github.visibility_client import visibility_client
 from basstler_testing.recorded_pull_requests import RecordedPullRequestSource
 
 from .api_stand_in import CannedResponse, RecordingApiServer, RequestLine
@@ -954,6 +957,64 @@ def test_github_source_asks_for_the_issue_listing_once():
     assert source.client.reads.count(path) == 1
 
 
+def test_github_source_keeps_why_issues_could_not_be_listed(
+    caplog: pytest.LogCaptureFixture,
+):
+    """
+    In the words it reports the refusal in.
+    """
+    repository = OPEN_PULL_REQUEST.repository
+    source = GitHubPullRequestSource(
+        client=RecordedGitHubClient(refusal=HTTPStatus.FORBIDDEN)
+    )
+    assert source.issue_listing_failure_of(repository=repository) is None
+
+    source.open_issues(repository=repository)
+
+    [reported] = caplog.messages
+    failure = source.issue_listing_failure_of(repository=repository)
+    assert reported.endswith(f"left out: {failure}")
+
+
+def test_issues_that_are_turned_off_are_not_unread():
+    """
+    The repository has none, so a ranking without them lacks nothing.
+    """
+    repository = OPEN_PULL_REQUEST.repository
+    source = GitHubPullRequestSource(
+        client=RecordedGitHubClient(refusal=HTTPStatus.GONE)
+    )
+
+    assert source.open_issues(repository=repository) == []
+    assert source.issue_listing_failure_of(repository=repository) is None
+
+
+@pytest.mark.parametrize(
+    ("client", "visibility"),
+    [
+        (
+            visibility_client(public=[OPEN_PULL_REQUEST.repository]),
+            RepositoryVisibility.PUBLIC,
+        ),
+        (
+            visibility_client(private=[OPEN_PULL_REQUEST.repository]),
+            RepositoryVisibility.PRIVATE,
+        ),
+        (visibility_client(), RepositoryVisibility.UNREADABLE),
+    ],
+    ids=["public", "private", "refused"],
+)
+def test_github_source_says_who_can_read_a_repository(
+    client: PathAnsweringClient, visibility: RepositoryVisibility
+):
+    """
+    A refused read is no reason to fail.
+    """
+    source = GitHubPullRequestSource(client=client)
+
+    assert source.visibility_of(repository=OPEN_PULL_REQUEST.repository) == visibility
+
+
 def test_github_source_reads_the_account_it_reads_github_with():
     """
     The account is the recorded one.
@@ -1028,6 +1089,30 @@ def test_github_source_reads_a_persons_login_as_github_spells_it():
     )
 
     assert source.personal_account(login=asked.login) == GitHubAccount(login=spelled)
+
+
+def test_github_source_reads_a_persons_number():
+    """
+    The number stays when the login changes, so it is no part of telling two accounts
+    apart by login.
+    """
+    account = GitHubAccount(login="the-owner", account_id=4711)
+    source = GitHubPullRequestSource(
+        client=RecordedGitHubClient(
+            responses={
+                account.api_path: {
+                    "login": account.login,
+                    "id": account.account_id,
+                    "type": "User",
+                }
+            }
+        )
+    )
+
+    person = source.personal_account(login=account.login)
+
+    assert person.account_id == account.account_id
+    assert person == GitHubAccount(login=account.login)
 
 
 def test_github_source_reads_no_person_from_a_refused_read(

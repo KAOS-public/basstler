@@ -5,14 +5,12 @@ priority policy and the plans against it.
 
 from __future__ import annotations
 
-import json
 import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
 import yaml
 from cyclopts import App
-from pydantic import Json, TypeAdapter
 
 from basstler.exit_codes import ExitCode
 from basstler.github.client import RetryPolicy
@@ -36,7 +34,6 @@ from basstler.plan_site.published_site import SiteFileClient
 from basstler.plan_site.recommendations import Recommendations
 from basstler.recommender.locations import RecommenderProjectLocation
 from basstler.recommender.priority_policy import PriorityPolicy
-from basstler.recommender.work_ranker import DayQueueBasis
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
 
@@ -209,30 +206,35 @@ class PublishedRanking:
         :raises RankingUnreadable: If the hub file names no site, or the site gives no
             ranking this release reads.
         """
+        hub = self.hub_naming_a_site(remote_root=remote_root)
+        answer = SiteFileClient(
+            api_root=hub.site_address.hub_url.rstrip("/"),
+            retry_policy=self.retry_policy,
+        ).attempt_get(path=SiteFile.RECOMMENDATIONS.as_posix())
+        ranking = Recommendations.from_published_file(content=answer.body)
+        if ranking is None:
+            raise RankingUnreadable(
+                registry=self.registry, site_url=hub.site_url, failure=answer.failure
+            )
+        return ranking
+
+    def hub_naming_a_site(self, *, remote_root: str) -> PlanHub:
+        """
+        :param remote_root: Where the registry's notes are fetched from.
+        :return: The registry's hub file, whose site has an address that can be read.
+        :raises RegistryFileMissing: If the registry's notes hold no hub file.
+        :raises RankingUnreadable: If it names no site, or no web address as one.
+        """
         hub = PlanHub.from_registry(registry=self.registry, remote_root=remote_root)
         if hub is None:
             raise RegistryFileMissing(
                 registry=self.registry, path=SiteProjectLocation.PLAN_HUB
             )
-        if hub.site_address is None:
-            raise RankingUnreadable(registry=self.registry, site_url=None)
-        if not SiteFileClient.can_read(address=hub.site_url):
-            raise RankingUnreadable(registry=self.registry, site_url=hub.site_url)
-        answer = SiteFileClient(
-            api_root=hub.site_address.hub_url.rstrip("/"),
-            retry_policy=self.retry_policy,
-        ).attempt_get(path=SiteFile.RECOMMENDATIONS.as_posix())
-        unreadable = RankingUnreadable(
-            registry=self.registry, site_url=hub.site_url, failure=answer.failure
-        )
-        if not TypeAdapter(Json[Recommendations]).validator.isinstance_python(
-            answer.body
+        if hub.site_address is None or not SiteFileClient.can_read(
+            address=hub.site_url
         ):
-            raise unreadable
-        ranking = Recommendations.from_json(data=json.loads(answer.body))
-        if DayQueueBasis.DIVERSE not in ranking.days_by_basis:
-            raise unreadable
-        return ranking
+            raise RankingUnreadable(registry=self.registry, site_url=hub.site_url)
+        return hub
 
 
 # %% reporting

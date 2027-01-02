@@ -51,6 +51,7 @@ from basstler.github.repository_access import (
     PullRequestListState,
 )
 from basstler.github.repository_details import RepositoryDetailsRead
+from basstler.github.repository_visibility import RepositoryVisibility
 from basstler.github.states import RestPullRequestState
 from basstler.standard_streams import StandardStreamHandler
 
@@ -131,6 +132,21 @@ class PullRequestSource(Interface):
         :return: Its open issues, pull requests left out.
         """
         return []
+
+    def issue_listing_failure_of(self, *, repository: Repository) -> str | None:
+        """
+        :param repository: A repository :meth:`open_issues` was asked about.
+        :return: Why its issues could not be listed, ``None`` when they were or it has
+            them turned off; ``None`` unless the source finds otherwise.
+        """
+        return None
+
+    def visibility_of(self, *, repository: Repository) -> RepositoryVisibility:
+        """
+        :param repository: A repository a site publishes.
+        :return: Who can read it; unreadable unless the source can tell.
+        """
+        return RepositoryVisibility.UNREADABLE
 
     def account(self) -> GitHubAccount | None:
         """
@@ -264,6 +280,11 @@ class GitHubPullRequestSource(PullRequestSource):
     """
     Whether the unresolved review threads of open pull requests are read, a listing per
     repository; off, they stay unknown.
+    """
+
+    issue_listing_failures: dict[Repository, str] = field(default_factory=dict)
+    """
+    Why each repository whose issues could not be listed so far could not be.
     """
 
     own_reads: dict[PullRequestReference, GitHubResponse] = field(default_factory=dict)
@@ -645,13 +666,41 @@ class GitHubPullRequestSource(PullRequestSource):
         for answer in self.client.attempt_pages(path=listing_path):
             page = AuthoredIssuePage.from_json_if_valid(data={"issues": answer.body})
             if page is None:
+                reason = self.reason_unread(answer=answer)
                 logger.warning(
                     f"cannot list the issues of {repository}, so they are left out: "
-                    f"{self.reason_unread(answer=answer)}"
+                    f"{reason}"
                 )
+                if not self.has_issues_turned_off(answer=answer):
+                    self.issue_listing_failures[repository] = reason
                 return []
             listed.extend(page.issues)
         return [issue for issue in listed if issue.pull_request_links is None]
+
+    def issue_listing_failure_of(self, *, repository: Repository) -> str | None:
+        """
+        :meth:`PullRequestSource.issue_listing_failure_of`, as :meth:`open_issues` found
+        it.
+        """
+        return self.issue_listing_failures.get(repository)
+
+    @staticmethod
+    def has_issues_turned_off(*, answer: GitHubResponse) -> bool:
+        """
+        :param answer: GitHub's answer to a listing of a repository's issues.
+        :return: Whether the repository has its issues turned off.
+        """
+        failure = answer.failure
+        return (
+            isinstance(failure, GitHubRequestFailed)
+            and failure.status == HTTPStatus.GONE
+        )
+
+    def visibility_of(self, *, repository: Repository) -> RepositoryVisibility:
+        """
+        :meth:`PullRequestSource.visibility_of`, which takes a request of its own.
+        """
+        return RepositoryVisibility.read_from(github=self.client, repository=repository)
 
     def account(self) -> GitHubAccount | None:
         """
@@ -676,7 +725,9 @@ class GitHubPullRequestSource(PullRequestSource):
         if answer.failure is not None:
             logger.warning(f"cannot read {login}: {self.reason_unread(answer=answer)}")
         person = PersonalGitHubAccountProfile.from_json_if_valid(data=answer.body)
-        return None if person is None else GitHubAccount(login=person.login)
+        if person is None:
+            return None
+        return GitHubAccount(login=person.login, account_id=person.account_id)
 
     def merged_since(
         self, *, repository: Repository, moment: datetime
