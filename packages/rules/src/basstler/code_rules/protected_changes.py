@@ -90,39 +90,31 @@ class ProtectedKind(StrEnum):
         :param path: A file, from the repository's root.
         :return: What the file judges a change by; none when it does not.
         """
-        if path.name in set(PytestSettingsFile):
-            return cls.TEST_SETTINGS
-        if path.name in set(LinterSettingsFile):
-            return cls.LINTER_SETTINGS
-        if path.name == ProbedName.PROJECT_SETTINGS:
-            return cls.PROJECT_SETTINGS
-        if any(fnmatchcase(path.name, pattern) for pattern in DependencyFile):
-            return cls.DEPENDENCIES
-        if path.name == GitSettingsFile.ATTRIBUTES:
-            return cls.GIT_ATTRIBUTES
-        if (
-            path.name in set(AgentInstructionsFile)
-            or ProjectLocation.CLAUDE_CODE_DIRECTORY.name in path.parts
-        ):
-            return cls.AGENT_INSTRUCTIONS
-        if path.name == ProjectLocation.PLAYBOOK.name or path.is_relative_to(
-            WorkspaceLocation.CODE_RULES.parent.as_posix()
-        ):
-            return cls.CODE_RULES
-        if any(
-            path.is_relative_to(location.as_posix())
-            for location in (
-                WholeRunLocation.ACTIONS,
-                WholeRunLocation.SCRIPTS,
-                *ContinuousIntegrationLocation,
-            )
-        ):
-            return cls.CI
-        if path.is_relative_to(
-            WorkspaceLocation.TEST_SUPPORT.as_posix()
-        ) or PytestPathPattern.matches_any_part(parts=path.parts):
-            return cls.TEST
-        return None
+        # The first kind that judges the file is its kind.
+        judged_by = {
+            cls.TEST_SETTINGS: path.name in set(PytestSettingsFile),
+            cls.LINTER_SETTINGS: path.name in set(LinterSettingsFile),
+            cls.PROJECT_SETTINGS: path.name == ProbedName.PROJECT_SETTINGS,
+            cls.DEPENDENCIES: any(
+                fnmatchcase(path.name, pattern) for pattern in DependencyFile
+            ),
+            cls.GIT_ATTRIBUTES: path.name == GitSettingsFile.ATTRIBUTES,
+            cls.AGENT_INSTRUCTIONS: path.name in set(AgentInstructionsFile)
+            or ProjectLocation.CLAUDE_CODE_DIRECTORY.name in path.parts,
+            cls.CODE_RULES: path.name == ProjectLocation.PLAYBOOK.name
+            or path.is_relative_to(WorkspaceLocation.CODE_RULES.parent.as_posix()),
+            cls.CI: any(
+                path.is_relative_to(location.as_posix())
+                for location in (
+                    WholeRunLocation.ACTIONS,
+                    WholeRunLocation.SCRIPTS,
+                    *ContinuousIntegrationLocation,
+                )
+            ),
+            cls.TEST: path.is_relative_to(WorkspaceLocation.TEST_SUPPORT.as_posix())
+            or PytestPathPattern.matches_any_part(parts=path.parts),
+        }
+        return next((kind for kind, judges in judged_by.items() if judges), None)
 
 
 # %% what happened to one
