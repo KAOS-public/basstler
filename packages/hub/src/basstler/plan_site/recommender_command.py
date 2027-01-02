@@ -207,9 +207,11 @@ class PublishedRanking:
         :raises RankingUnreadable: If the hub file names no site, or the site gives no
             ranking this release reads.
         """
-        hub = self.hub_naming_a_site(remote_root=remote_root)
+        hub = self.readable_hub(remote_root=remote_root)
         answer = SiteFileClient(
-            api_root=hub.site_address.hub_url.rstrip("/"),
+            api_root=SiteFileClient.requested_address(
+                address=hub.site_address.hub_url
+            ).rstrip("/"),
             retry_policy=self.retry_policy,
         ).attempt_get(path=SiteFile.RECOMMENDATIONS.as_posix())
         ranking = Recommendations.from_published_file(content=answer.body)
@@ -219,21 +221,21 @@ class PublishedRanking:
             )
         return ranking
 
-    def hub_naming_a_site(self, *, remote_root: str) -> PlanHub:
+    def readable_hub(self, *, remote_root: str) -> PlanHub:
         """
         :param remote_root: Where the registry's notes are fetched from.
-        :return: The registry's hub file, whose site has an address that can be read.
+        :return: The registry's hub file, naming a site that can be read.
         :raises RegistryFileMissing: If the registry's notes hold no hub file.
-        :raises RankingUnreadable: If it names no site, or no web address as one.
+        :raises RankingUnreadable: If the hub file names no such site.
         """
         hub = PlanHub.from_registry(registry=self.registry, remote_root=remote_root)
         if hub is None:
             raise RegistryFileMissing(
                 registry=self.registry, path=SiteProjectLocation.PLAN_HUB
             )
-        if hub.site_address is None or not SiteFileClient.can_read(
-            address=hub.site_url
-        ):
+        if hub.site_address is None:
+            raise RankingUnreadable(registry=self.registry, site_url=None)
+        if not SiteFileClient.can_read(address=hub.site_url):
             raise RankingUnreadable(registry=self.registry, site_url=hub.site_url)
         return hub
 
