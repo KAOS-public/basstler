@@ -4,6 +4,7 @@ What ruff's linter is run with, and what it prints.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from enum import IntEnum, StrEnum
 
 from basstler.json_model import ValidatedJSONModel
@@ -166,8 +167,15 @@ class RuffLocation(ValidatedJSONModel):
 
     column: int
     """
-    The column, counting from one.
+    The column, counting characters from one.
     """
+
+    def syntax_tree_column(self, *, source_lines: Sequence[str]) -> int:
+        """
+        :param source_lines: The lines of the file.
+        :return: The column, counting from one the bytes that :mod:`ast` counts.
+        """
+        return len(source_lines[self.row - 1][: self.column - 1].encode()) + 1
 
 
 class RuffDiagnostic(ValidatedJSONModel):

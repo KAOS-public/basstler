@@ -389,12 +389,16 @@ class RuffChecker(CodeRuleChecker, ABC):
         :param diagnostic: What it found there.
         :return: It, as what breaks the rule.
         """
+        source_file = PythonSourceFile(path=path)
+        source_lines = source_file.read().split("\n")
         cause = FindingCause(
-            module=PythonSourceFile(path=path).syntax_tree(),
+            module=source_file.syntax_tree(),
             line=diagnostic.location.row,
-            column=diagnostic.location.column,
+            column=diagnostic.location.syntax_tree_column(source_lines=source_lines),
             end_line=diagnostic.end_location.row,
-            end_column=diagnostic.end_location.column,
+            end_column=diagnostic.end_location.syntax_tree_column(
+                source_lines=source_lines
+            ),
         )
         return CodeRuleViolation(
             path=path,

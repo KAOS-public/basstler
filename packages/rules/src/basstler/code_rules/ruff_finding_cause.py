@@ -31,7 +31,7 @@ class FindingCause:
 
     column: int
     """
-    The column ruff reports, counting from one.
+    The column ruff reports, counting from one the bytes that :mod:`ast` counts.
     """
 
     end_line: int
@@ -41,7 +41,7 @@ class FindingCause:
 
     end_column: int
     """
-    The column behind the reported place.
+    The column behind the reported place, counted as :attr:`column` is.
     """
 
     def runtime_uses_of_import(self) -> frozenset[int]:

@@ -58,6 +58,7 @@ def test_a_weakness_is_reported_and_the_safe_way_is_not(working_directory):
     ("written", "rewritten", "is_reported"),
     [
         ("check=True,", "check=True,\n        shell=True,", True),
+        ("close_fds=True,", "shell=True,", True),
         ("timeout=30,", "params={},", True),
         ('encoding="utf-8",', 'encoding="ascii",', True),
         ('"\\n",', '"",', False),

@@ -16,6 +16,13 @@ def start(command: str) -> int:
     ).returncode
 
 
+def start_naming_the_shelf(command: str) -> tuple[str, int]:
+    return "Bücher", subprocess.call(
+        command,
+        close_fds=True,
+    )
+
+
 def fetch(address: str) -> bytes:
     return requests.get(
         address,
