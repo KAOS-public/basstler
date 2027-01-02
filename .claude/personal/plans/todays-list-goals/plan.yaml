@@ -1,0 +1,118 @@
+schema_version: 1
+id: todays-list-goals
+title: 'Today''s list, later: goals, benefit, other people and questions'
+description: 'More rules for today''s list: the next step of each goal, whom a piece of work helps, what
+  other people wait for, and questions only the person can answer. Starts after a look at what the first
+  plan''s list is used for.'
+default_repository: KAOS-public/basstler
+waves:
+- id: judgement
+  name: 'Wave 3: Goals, benefit and people'
+tracks:
+- id: goals
+  name: Goals
+  wave: judgement
+- id: benefit
+  name: Benefit
+  wave: judgement
+- id: people
+  name: Other people and questions
+  wave: judgement
+items:
+- id: goal-next-step
+  size: L
+  title: Offer the next step of each goal
+  branch: null
+  pull_request_number: null
+  track: goals
+  difficulty: intricate
+  depends_on:
+  - todays-list/day-rules
+  - recommender-estimates/item-deadlines
+  - goal-paths-split/goal-path
+  status: not started
+  kind: feature
+  notes: A rule taking the first ready step of the goal with the least time to spare, and one place a
+    day for the goal after it, so it does not starve. Reads the goal and its path from goal-paths; the
+    recommender declares no goal of its own. A goal that can no longer be met comes after those that can.
+    Work of the second goal gives way to dated and begun work.
+- id: goal-at-risk
+  size: L
+  title: Say when a goal cannot be ready in time
+  branch: null
+  pull_request_number: null
+  track: goals
+  difficulty: intricate
+  depends_on:
+  - goal-next-step
+  - todays-list/week-shares
+  status: not started
+  kind: feature
+  notes: 'From the open points of a goal''s path and its area''s planned points a week: the last day to
+    start, and whether it fits. Unsized or missing steps are counted and named, and then no answer is
+    given as certain. A finding names the goal and what would make it fit. No pace is measured from the
+    past in this item.'
+- id: benefit-rule
+  size: L
+  title: Order work by whom it helps and how much
+  branch: null
+  pull_request_number: null
+  track: benefit
+  difficulty: design
+  depends_on:
+  - todays-list/day-rules
+  - todays-list/done-and-wrong-answers
+  status: not started
+  kind: feature
+  notes: 'A private file holds judgements: an item, plan or issue, the focus area it helps, how much,
+    what that rests on, a reason and a counter argument. A rule orders by them inside what the other rules
+    leave equal. Work nobody judged stays listed after judged work. Each judged task shows its reason.
+    No weights to set, and no claim that this order is better: no measurement shows it yet.'
+- id: own-claude-judges
+  size: L
+  title: Let your own claude judge new work
+  branch: null
+  pull_request_number: null
+  track: benefit
+  difficulty: intricate
+  depends_on:
+  - benefit-rule
+  status: not started
+  kind: feature
+  notes: Off by default. Asks the claude program on the person's computer, once a day and without tools,
+    about ready work nobody judged; the prompt is built from the policy's focus areas and names no person.
+    Its answer is marked an opinion, and the person's own judgement wins. A changed title or note makes
+    it stale. Without the program or an answer the list is made all the same and says so. The documentation
+    says which texts are sent.
+- id: waits-for-you
+  size: L
+  title: List what other people wait for from you
+  branch: null
+  pull_request_number: null
+  track: people
+  difficulty: intricate
+  depends_on:
+  - todays-list/day-list-output
+  status: not started
+  kind: feature
+  notes: 'Two task sources: open pull requests that ask the owner for a review or an answer, and open
+    issues of the accounts the policy names, which go first. Whose turn it is comes from review requests
+    and who spoke last in a conversation; a review app is nobody. Split from work-recommender/external-review-candidates,
+    which keeps pull requests nobody asked the owner about. Needs reviews, conversations and issues by
+    author from the GitHub package.'
+- id: questions-for-you
+  size: L
+  title: Ask what only you can answer about your work
+  branch: null
+  pull_request_number: null
+  track: people
+  difficulty: design
+  depends_on:
+  - todays-list/done-and-wrong-answers
+  - goal-at-risk
+  status: not started
+  kind: feature
+  notes: 'At most two questions a day in the list, each with the answers that settle it, given by the
+    same commands: what becomes of a goal whose day passed or that cannot be met, whether work that looks
+    finished is, and whether work put off again and again is still wanted. A question answered is not
+    asked again for four weeks. No free sentence is interpreted.'
