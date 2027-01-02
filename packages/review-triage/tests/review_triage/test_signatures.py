@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import pytest
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.text_file import TextFile
 
 from basstler.review_triage.call_targets import (
@@ -207,7 +208,7 @@ def test_a_keyword_binds_only_where_the_parameter_takes_it(
     assert (
         conversion.unproven_reason(
             evidence=ProofEvidence(
-                base_signatures=reader, head_signatures=reader, renames=RenameMap()
+                signatures=BaseAndHead(base=reader, head=reader), renames=RenameMap()
             )
         )
         is None

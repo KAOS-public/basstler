@@ -1239,6 +1239,23 @@ class PlanManifest(ManifestFields):
         """
         return Repository.parse(text=self.content[ManifestKey.DEFAULT_REPOSITORY.key])
 
+    @property
+    def has_readable_repository_names(self) -> bool:
+        """
+        :return: Whether the plan's default repository, and each one an item names, is
+            written as ``owner/name``.
+        """
+        names = [self.content.get(ManifestKey.DEFAULT_REPOSITORY.key)]
+        names.extend(
+            item.content[ManifestKey.REPOSITORY.key]
+            for item in self.items
+            if item.content.get(ManifestKey.REPOSITORY.key)
+        )
+        return all(
+            isinstance(name, str) and Repository.is_full_name(text=name)
+            for name in names
+        )
+
     def repository_of(self, *, item: PlanItem) -> Repository:
         """
         :param item: An item of this plan.

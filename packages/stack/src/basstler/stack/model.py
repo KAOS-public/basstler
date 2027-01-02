@@ -7,11 +7,12 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable
-from dataclasses import dataclass, field, replace
+from dataclasses import asdict, dataclass, field, replace
 from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.git.branch import Branch
 from basstler.git.commands import IntegrationStrategy
 from basstler.github.repository import Repository
@@ -58,11 +59,9 @@ class PullRequest:
     number: int
     """The pull request number on the fork."""
 
-    head: str
-    """The pull request's head branch - the branch this stack node names."""
-
-    base: str
-    """The pull request's base branch - its parent in the stack (``base = parent``)."""
+    branch_names: BaseAndHead[str]
+    """The pull request's base branch, its parent in the stack, and its head branch, the
+    one this stack node names."""
 
     draft: bool
     """Whether the pull request is a draft (not yet approved for review)."""
@@ -125,10 +124,18 @@ class PullRequest:
     def from_board_entry(cls, *, entry: dict[str, Any]) -> PullRequest:
         """:param entry: One pull request as ``board.json`` holds it.
         :return: The pull request, its check state read back as its verdict."""
-        pull_request = cls(**entry)
+        fields = dict(entry)
+        branch_names = BaseAndHead(base=fields.pop("base"), head=fields.pop("head"))
+        pull_request = cls(branch_names=branch_names, **fields)
         return replace(
             pull_request, check_state=CombinedCheckState(pull_request.check_state)
         )
+
+    def to_board_entry(self) -> dict[str, Any]:
+        """:return: The pull request as ``board.json`` holds it, each of its branches
+        named under a key of its own."""
+        entry = asdict(self)
+        return entry | entry.pop("branch_names")
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -201,12 +208,12 @@ class StackBranch(Branch[Repository]):
         skip_reason = pull_request.skip_reason(fork=configuration.fork_repository)
         return cls(
             repository=configuration.fork_repository,
-            name=pull_request.head,
-            parent=pull_request.base,
+            name=pull_request.branch_names.head,
+            parent=pull_request.branch_names.base,
             pull_request_number=pull_request.number,
             status=BranchStatus.derive(
                 draft=pull_request.draft,
-                merged=is_merged(pull_request.head),
+                merged=is_merged(pull_request.branch_names.head),
                 in_review=pull_request.upstream_pull_request is not None,
             ),
             strategy=(
@@ -374,11 +381,11 @@ class Stack:
         """
         configuration = Configuration.load()
         heads_on_fork = {
-            pull_request.head
+            pull_request.branch_names.head
             for pull_request in pull_requests
             if pull_request.skip_reason(fork=configuration.fork_repository) is None
         }
-        bases = {pull_request.base for pull_request in pull_requests}
+        bases = {pull_request.branch_names.base for pull_request in pull_requests}
         fork_refresh = CurrentCheckout.fetch(
             configuration=configuration, branches=sorted(heads_on_fork | bases)
         )

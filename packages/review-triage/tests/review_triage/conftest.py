@@ -14,6 +14,7 @@ from typing import Any
 
 import pytest
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.git.commit import GitCommit
 from basstler.git.revision import UnresolvedRevision
 from basstler.git_option import GitOption
@@ -190,7 +191,7 @@ def listing_of(triage: TriageOutcome) -> FileListingWriter:
     :return: A listing of every file it changes, on one page, at its triaged head.
     """
     return FileListingWriter(
-        head_commit=triage.pull_request.head.commit,
+        head_commit=triage.pull_request.tips.head.commit,
         pages=(tuple(file.change.path for file in triage.files),),
     )
 
@@ -339,8 +340,10 @@ def commit_trees(
     scratch_repository.commit_everything(message=head_message)
     return CommitRange(
         git=scratch_repository.git,
-        base_commit=base_commit,
-        head_commit=scratch_repository.git.commit_at(revision=UnresolvedRevision.head),
+        end_commits=BaseAndHead(
+            base=base_commit,
+            head=scratch_repository.git.commit_at(revision=UnresolvedRevision.head),
+        ),
     )
 
 
@@ -368,13 +371,15 @@ def pull_request_between(commits: CommitRange) -> PullRequestChanges:
     :return: The sample pull request between them.
     """
     payload = PullRequestSample.PAYLOAD.payload()
-    payload["base"]["sha"] = commits.base_commit.object_hash
-    payload["head"]["sha"] = commits.head_commit.object_hash
+    payload["base"]["sha"] = commits.end_commits.base.object_hash
+    payload["head"]["sha"] = commits.end_commits.head.object_hash
     return PullRequestChanges(
         pull_request=RestPullRequest.from_json(data=payload),
         commits=commits,
         files=commits.file_versions(),
-        start=StartCommit(commit=commits.base_commit, reason=StartReason.MERGE_BASE),
+        start=StartCommit(
+            commit=commits.end_commits.base, reason=StartReason.MERGE_BASE
+        ),
     )
 
 
@@ -392,8 +397,8 @@ def committed_payload(
         scratch_repository, sample.base_tree.files(), sample.head_tree.files()
     )
     payload = PullRequestSample.PAYLOAD.payload()
-    payload["base"]["sha"] = commits.base_commit.object_hash
-    payload["head"]["sha"] = commits.head_commit.object_hash
+    payload["base"]["sha"] = commits.end_commits.base.object_hash
+    payload["head"]["sha"] = commits.end_commits.head.object_hash
     return payload
 
 

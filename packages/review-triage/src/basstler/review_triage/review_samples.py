@@ -117,8 +117,8 @@ class ReviewSampling:
             text=cls.unqualified_name(path=rename.new)
         ).compiled()
         return bool(
-            old.search(file.change.base_text or "")
-            and new.search(file.change.head_text or "")
+            old.search(file.change.texts.base or "")
+            and new.search(file.change.texts.head or "")
         )
 
     @classmethod
@@ -131,7 +131,7 @@ class ReviewSampling:
         new = RegularExpression.whole_word(
             text=cls.unqualified_name(path=rename.new)
         ).compiled()
-        return len(new.findall(file.change.head_text))
+        return len(new.findall(file.change.texts.head))
 
     @staticmethod
     def defined_names(*, file: FileVerdict) -> frozenset[str]:
@@ -142,7 +142,7 @@ class ReviewSampling:
         """
         if file.change.path.suffix not in (FileSuffix.PYTHON, FileSuffix.PYTHON_STUB):
             return frozenset()
-        tree = PythonSource.from_text(text=file.change.head_text).tree
+        tree = PythonSource.from_text(text=file.change.texts.head).tree
         blocks = [tree.body] + [
             node.body for node in ast.walk(tree) if isinstance(node, ast.ClassDef)
         ]

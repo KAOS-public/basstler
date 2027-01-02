@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from basstler.git.base_and_head import BaseAndHead
 from basstler.class_property import classproperty
 from basstler.review_triage.comparison import (
     ChangeKind,
@@ -86,27 +87,29 @@ class MarkdownComparison(ProseComparison):
         return ProseComparison.kinds | KeywordArgumentComparison.kinds
 
     def text_changes(
-        self, *, base_text: str, head_text: str, context: JudgmentContext
+        self, *, texts: BaseAndHead[str], context: JudgmentContext
     ) -> ChangeKinds | None:
         """
         :meth:`ProseComparison.text_changes` of the text around the code blocks, each
         code block compared as :class:`KeywordArgumentComparison` compares code.
         """
-        base = SplitMarkdown.from_text(text=base_text)
-        head = SplitMarkdown.from_text(text=head_text)
-        if len(base.code_blocks) != len(head.code_blocks):
+        documents = texts.apply_to_each(
+            function=lambda text: SplitMarkdown.from_text(text=text)
+        )
+        if len(documents.base.code_blocks) != len(documents.head.code_blocks):
             return None
         kinds = super().text_changes(
-            base_text=base.prose, head_text=head.prose, context=context
+            texts=documents.apply_to_each(function=lambda document: document.prose),
+            context=context,
         )
         if kinds is None:
             return None
         kinds = set(kinds)
         for base_block, head_block in zip(
-            base.code_blocks, head.code_blocks, strict=True
+            documents.base.code_blocks, documents.head.code_blocks, strict=True
         ):
             block_kinds = self.block_changes(
-                base_block=base_block, head_block=head_block, context=context
+                blocks=BaseAndHead(base=base_block, head=head_block), context=context
             )
             if block_kinds is None:
                 return None
@@ -115,21 +118,21 @@ class MarkdownComparison(ProseComparison):
 
     @staticmethod
     def block_changes(
-        *, base_block: str, head_block: str, context: JudgmentContext
+        *, blocks: BaseAndHead[str], context: JudgmentContext
     ) -> ChangeKinds | None:
         """
-        :param base_block: A code block's content in the base commit.
-        :param head_block: The same block's content in the head commit.
+        :param blocks: A code block's content in each commit.
         :param context: What the judgment may consult about the pull request.
         :return: What the change consists of, ``None`` when it is not provably
             mechanical.
         """
-        if base_block == head_block:
+        if blocks.base == blocks.head:
             return ChangeKind.no_change
-        base = PythonSource.from_text(text=base_block)
-        head = PythonSource.from_text(text=head_block)
-        if not (base.parses and head.parses):
+        sources = blocks.apply_to_each(
+            function=lambda block: PythonSource.from_text(text=block)
+        )
+        if not all(source.parses for source in sources):
             return None
         return KeywordArgumentComparison().source_changes(
-            base=base, head=head, context=context
+            sources=sources, context=context
         )

@@ -53,7 +53,7 @@ class PlanReplay:
         listing = commits.git.run(
             GitSubcommand.REVISION_LIST,
             GitOption.REVERSE,
-            f"{commits.base_commit}..{commits.head_commit}",
+            f"{commits.end_commits.base}..{commits.end_commits.head}",
         )
         triaged = [
             GitCommit(object_hash=object_hash) for object_hash in listing.splitlines()
@@ -68,7 +68,7 @@ class PlanReplay:
         )
         if not replayed_records:
             return cls()
-        tree = SourceTree.from_commit(tree=commits.base_tree)
+        tree = SourceTree.from_commit(tree=commits.trees.base)
         changed_paths: set[Path] = set()
         for record in replayed_records:
             replayed = record.plan.builder.build(target=tree).apply(target=tree).result
@@ -77,7 +77,7 @@ class PlanReplay:
         return cls(
             replayed=tree,
             changed_paths=frozenset(changed_paths),
-            head_paths=commits.head_tree.file_paths,
+            head_paths=commits.trees.head.file_paths,
         )
 
     def changes_file(self, *, change: FileVersions) -> bool:
@@ -110,7 +110,10 @@ class PlanReplay:
         return replace(
             change,
             previous_path=None,
-            base_text=None
-            if content is None
-            else FileVersions.decoded_text(content=content),
+            texts=replace(
+                change.texts,
+                base=None
+                if content is None
+                else FileVersions.decoded_text(content=content),
+            ),
         )
