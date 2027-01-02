@@ -33,9 +33,10 @@ class SizeLimitsRules(Section):
 
     FEW_INPUTS = (
         f"A function takes at most {FunctionLimit.INPUTS} inputs, `self` and `cls` "
-        "aside: parameters that belong together become a dataclass. Exempt are the "
-        "functions of test modules, whose inputs pytest passes, and a method marked "
-        "with `override` from `typing`, whose inputs its base class chose",
+        "aside: more values, the options of a command included, are passed as a "
+        "dataclass of those that belong together. Exempt are the functions of test "
+        "modules, whose inputs pytest passes, and a method marked with `override` "
+        "from `typing`, whose inputs its base class chose",
         (),
         RuffRuleChecker(
             lint_rules=(RuffRule.TOO_MANY_ARGUMENTS,),
