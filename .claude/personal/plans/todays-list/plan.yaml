@@ -113,7 +113,8 @@ items:
     from the plan on save, so the notes branch history of the week says what they were. A merge no item
     names counts for no area and is named. Answers saying done count too. Shown by next and in the list.
     progress-meters builds its meters on this. Needs the reads of merged pull requests and of files at
-    many commits from the git and GitHub packages.
+    many commits from the git and GitHub packages. next --json names each finished task
+    with title, area, points and day, and the wanted points of the day, the week and each area.
 - id: week-shares
   size: L
   title: Hold each focus area to its share of the week
