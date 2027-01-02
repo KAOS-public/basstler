@@ -363,7 +363,8 @@ it does not know, and leaves the file as it is.
 
 `put-off` and `undo` lock the file `answers.json.lock` beside the log while they write, and
 replace the log as a whole. A program that writes to the same file should do the same, as
-`AnswerStore` of `basstler.recommender.answer_store` does in Python.
+`AnswerStore` of `basstler.recommender.answer_store` does in Python. The lock is `flock`,
+and on Windows one byte at position 2^30 of the lock's file.
 
 ## Size buckets
 
