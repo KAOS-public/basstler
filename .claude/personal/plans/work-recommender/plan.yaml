@@ -64,12 +64,12 @@ items:
   status: not started
   recommended_model: sonnet
   kind: feature
-  notes: 'Weekly meters in points: PhD share, review share, writing sessions, points finished against
-    recent weeks. An item counts fully toward every focus area it serves (plan-model-unification). Finished
-    points come from todays-list/week-finished-work, reviews from GitHub, reading and writing progress
-    from reading-writing/progress-from-git. Thesis meter, read from the thesis deliverable: compiled pages
-    against 150, words / 250, trend, finish. A weekly ''closed N, backlog down M'' line rewards finishing;
-    no daily streaks. The writing slot names the chapter, by its topic, of finished PRs.'
+  notes: 'Weekly meters in points: PhD share, review share, writing sessions, points finished (todays-list/week-finished-work)
+    against recent weeks. An item counts fully toward every focus area it serves (plan-model-unification).
+    Reviews come from GitHub, reading and writing from reading-writing/progress-from-git. Thesis meter,
+    read from the thesis deliverable: compiled pages against 150, words / 250, trend, finish. A weekly
+    ''closed N, backlog down M'' line rewards finishing; no daily streaks. The reading slot picks related
+    .bib entries; the writing slot names the chapter, by its topic, of finished PRs.'
 - id: item-end-states
   size: M
   title: Every item ends done, not needed, merged into another or postponed with a wake condition
