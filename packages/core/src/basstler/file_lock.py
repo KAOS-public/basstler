@@ -9,6 +9,7 @@ import sys
 from collections.abc import Iterator
 from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
+from enum import IntEnum
 from pathlib import Path
 
 if sys.platform == "win32":
@@ -18,11 +19,17 @@ else:
 
 # %% the lock
 
-LOCKED_POSITION = 2**30
-"""
-The byte Windows locks. It keeps others from reading a locked byte, so this one lies past
-the end of the lock's file, which backups and other programs can then read.
-"""
+
+class LockedByte(IntEnum):
+    """
+    The position of the byte Windows locks in the lock's file.
+    """
+
+    PAST_THE_END = 2**30
+    """
+    Windows keeps others from reading a locked byte. None of the empty file is locked, so
+    that backups and other programs can read it.
+    """
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -50,7 +57,7 @@ class FileLock:
         with self.path.open("ab") as lock_file, ExitStack() as release:
             descriptor = lock_file.fileno()
             if sys.platform == "win32":
-                os.lseek(descriptor, LOCKED_POSITION, os.SEEK_SET)
+                os.lseek(descriptor, LockedByte.PAST_THE_END, os.SEEK_SET)
                 msvcrt.locking(descriptor, msvcrt.LK_LOCK, 1)
                 release.callback(msvcrt.locking, descriptor, msvcrt.LK_UNLCK, 1)
             else:
