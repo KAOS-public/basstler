@@ -414,7 +414,17 @@ class PlanValidator:
                 return saved_item
         if not isinstance(identifier, str):
             return None
-        written = {identifier, item.get(ManifestKey.BRANCH.key)}
+        return self.saved_namesake_of(item=item, saved=saved)
+
+    def saved_namesake_of(
+        self, *, item: dict[str, Any], saved: PlanValidator
+    ) -> dict[str, Any] | None:
+        """
+        :param item: An item whose effective id is text, as loaded.
+        :return: The saved item of its title whose id or branch YAML read as no text, if
+            no other item has that title or that value is written the same.
+        """
+        written = {self.identifier_of(item=item), item.get(ManifestKey.BRANCH.key)}
         title = item.get(ManifestKey.TITLE.key)
         namesakes = saved.items_titled(title=title)
         is_only_one = len(namesakes) == len(self.items_titled(title=title)) == 1
