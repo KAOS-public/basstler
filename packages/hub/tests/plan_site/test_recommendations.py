@@ -2256,7 +2256,10 @@ def test_refresh_on_the_local_site_asks_its_server_to_build_anew(
     )
     served.rankings = [recommendations]
     served.open_page()
-    served.page.locator(f"[{RankingPanelAttribute.REFRESH}]").click()
+    with served.page.expect_response(
+        lambda response: response.request.method == HTTPMethod.POST
+    ):
+        served.page.locator(f"[{RankingPanelAttribute.REFRESH}]").click()
     expect(ranking_status(served.page)).to_have_text("Waiting for a newer ranking…")
     assert served.posts == [SiteSampleText.SITE_URL]
 
