@@ -27,6 +27,7 @@ from basstler.plan.exceptions import (
     UnknownTrack,
     UnreadablePullRequestNumber,
     ValidationProblem,
+    ValueNotText,
     VerdictWithoutExperiment,
 )
 from basstler.plan.difficulty import ItemDifficulty
@@ -36,6 +37,7 @@ from basstler.plan.model import (
     ManifestKey,
     PlanItem,
     ReferenceSource,
+    TextValue,
 )
 from basstler.plan.model_alias import ModelAlias
 from basstler.plan.work_classification import WorkKind
@@ -107,10 +109,30 @@ class RepositoryNameCheck(ItemCheck):
 
 
 @dataclass(frozen=True, kw_only=True)
+class TextValueCheck(ItemCheck):
+    """
+    An item's ``repository``, ``session`` and ``notes`` hold what the site build takes.
+    """
+
+    def problems(
+        self, *, item: dict[str, Any], item_identifier: str
+    ) -> list[ValidationProblem]:
+        return [
+            ValueNotText(
+                plan_identifier=self.validator.plan_id,
+                item_identifier=item_identifier,
+                text_value=text_value,
+                written=item.get(text_value.key.key),
+            )
+            for text_value in TextValue.item_fields()
+            if text_value.stops_the_build(written=item.get(text_value.key.key))
+        ]
+
+
+@dataclass(frozen=True, kw_only=True)
 class PullRequestNumberCheck(ItemCheck):
     """
-    An item's ``pull_request_number``, when it is written as text, is a whole positive
-    number.
+    An item's ``pull_request_number`` is one the site build takes.
     """
 
     def problems(
@@ -122,6 +144,7 @@ class PullRequestNumberCheck(ItemCheck):
             UnreadablePullRequestNumber(
                 item_identifier=item_identifier,
                 number=item[ManifestKey.PULL_REQUEST_NUMBER.key],
+                plan_identifier=self.validator.plan_id,
             )
         ]
 
@@ -136,7 +159,7 @@ class TrackCheck(ItemCheck):
         self, *, item: dict[str, Any], item_identifier: str
     ) -> list[ValidationProblem]:
         track = item.get(ManifestKey.TRACK.key)
-        if track in self.validator.track_identifiers:
+        if track in tuple(self.validator.track_identifiers):
             return []
         return [UnknownTrack(item_identifier=item_identifier, track=track)]
 
@@ -151,7 +174,7 @@ class StatusCheck(ItemCheck):
         self, *, item: dict[str, Any], item_identifier: str
     ) -> list[ValidationProblem]:
         status = item.get(ManifestKey.STATUS.key)
-        if status in ItemStatus.accepted_spellings():
+        if status in tuple(ItemStatus.accepted_spellings()):
             return []
         return [UnknownStatus(item_identifier=item_identifier, status=status)]
 

@@ -16,7 +16,11 @@ from krrood.patterns.interface import Interface
 from basstler.class_property import classproperty
 from basstler.github.pull_request_state import LivePullRequests, LiveState
 from basstler.github.repository import PullRequestReference, Repository
+
+# the module, as the validator reads other plans through this one
+from basstler.plan import validation
 from basstler.plan.model import (
+    ManifestKey,
     DependencyReferenceSyntax,
     HandoverRecord,
     PlanDocument,
@@ -601,6 +605,13 @@ class DependencyWithoutTarget(Dependency, ABC):
     """
 
     @property
+    def remarks(self) -> list[str]:
+        """
+        What a reader of the entry is told besides its text.
+        """
+        return []
+
+    @property
     def target(self) -> None:
         return None
 
@@ -649,8 +660,15 @@ class UnresolvedDependency(DependencyWithoutTarget):
 @dataclass(frozen=True, kw_only=True)
 class RefusedPlanDependency(DependencyWithoutTarget):
     """
-    A ``depends_on`` entry naming a plan that is refused, so it is not read.
+    A ``depends_on`` entry naming a plan whose own values keep it from being read.
     """
+
+    @property
+    def remarks(self) -> list[str]:
+        """
+        :attr:`DependencyWithoutTarget.remarks`, saying the plan was not read.
+        """
+        return ["its plan could not be read"]
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -737,11 +755,18 @@ class PlanDirectory:
         if plan_id in self.plans_by_id:
             return self.plans_by_id[plan_id]
         manifest = self.manifest(plan_id=plan_id)
-        if manifest is None or not manifest.has_readable_repository_names:
+        if manifest is None or self.cannot_read(manifest=manifest):
             return None
         plan = Plan.from_mapping(data=manifest.content)
         self.plans_by_id[plan_id] = plan
         return plan
+
+    def cannot_read(self, *, manifest: PlanManifest) -> bool:
+        """
+        :param manifest: A plan of the directory.
+        :return: Whether a value of its own keeps it from being read.
+        """
+        return validation.PlanValidator(manifest=manifest.content).cannot_be_read
 
     def manifest(self, *, plan_id: str) -> PlanManifest | None:
         """
@@ -760,12 +785,9 @@ class PlanDirectory:
         branch; a manifest that is no mapping names none.
         """
         references: dict[str, list[ItemReference]] = {}
-        for manifest_path in sorted(self.directory.glob(f"*/{PlanDocument.MANIFEST}")):
-            manifest = PlanManifest.from_file(path=manifest_path)
-            if not isinstance(manifest.content, dict):
-                continue
+        for manifest in self.manifests_naming_their_plan:
             for item in manifest.items:
-                if item.branch:
+                if item.branch and isinstance(item.branch, str):
                     references.setdefault(item.branch, []).append(
                         ItemReference(
                             item_identifier=item.identifier,
@@ -774,25 +796,34 @@ class PlanDirectory:
                     )
         return references
 
+    @property
+    def manifests_naming_their_plan(self) -> list[PlanManifest]:
+        """
+        Every manifest in the directory that is a mapping with an id.
+        """
+        paths = sorted(self.directory.glob(f"*/{PlanDocument.MANIFEST}"))
+        manifests = (PlanManifest.from_file(path=path) for path in paths)
+        return [
+            manifest
+            for manifest in manifests
+            if isinstance(manifest.content, dict)
+            and ManifestKey.IDENTIFIER.key in manifest.content
+        ]
+
     def items_naming(self, *, reference_text: str) -> list[str]:
         """
         :param reference_text: An entry naming another plan, as a manifest writes it.
         :return: Every item of a plan in the directory whose ``depends_on`` holds it, as
             ``<plan-id>/<item-id>``.
         """
-        naming = []
-        for manifest_path in sorted(self.directory.glob(f"*/{PlanDocument.MANIFEST}")):
-            manifest = PlanManifest.from_file(path=manifest_path)
-            if not isinstance(manifest.content, dict):
-                continue
-            naming.extend(
-                ItemReference(
-                    item_identifier=item.identifier, plan_id=manifest.identifier
-                ).text
-                for item in manifest.items
-                if reference_text in item.dependencies
-            )
-        return naming
+        return [
+            ItemReference(
+                item_identifier=item.identifier, plan_id=manifest.identifier
+            ).text
+            for manifest in self.manifests_naming_their_plan
+            for item in manifest.items
+            if reference_text in item.dependencies
+        ]
 
     def plans_of(self, *, repository: Repository) -> PlanDirectory | None:
         """
@@ -828,8 +859,8 @@ class PlanDirectory:
             repository's notes.
         :return: The resolved dependency; an :class:`UnverifiedDependency` when the
             notes it names cannot be read, a :class:`RefusedPlanDependency` when the
-            plan is refused, an :class:`UnresolvedDependency` when the plan, or the item
-            it names within, doesn't exist.
+            plan cannot be read, an :class:`UnresolvedDependency` when the plan, or the
+            item it names within, doesn't exist.
         """
         local = reference.relative_to(notes_repository=self.repository)
         if (

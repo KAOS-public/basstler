@@ -11,14 +11,7 @@ from functools import cached_property
 from typing import Any
 
 from basstler.github.repository import Repository
-from basstler.plan.dependencies import (
-    DependencyReference,
-    ItemReference,
-    PlanDirectory,
-    PlanReference,
-    UnresolvedDependency,
-)
-from basstler.plan.dependency_graph import DependencyGraph
+from basstler.plan import dependencies, dependency_graph
 from basstler.plan.exceptions import (
     DependencyCycle,
     DuplicateItemId,
@@ -41,6 +34,7 @@ from basstler.plan.exceptions import (
     UnknownDependency,
     UnknownDependencyPlan,
     UnknownWave,
+    ValueNotText,
     ValidationProblem,
 )
 from basstler.plan.item_checks import (
@@ -60,11 +54,13 @@ from basstler.plan.item_checks import (
     SizeCheck,
     SourcesCheck,
     StatusCheck,
+    TextValueCheck,
     TrackCheck,
     VerdictCheck,
     VerdictMarkCheck,
 )
-from basstler.plan.model import HandoverRecord, ManifestKey
+from basstler.plan.manifest_shape import ManifestShape
+from basstler.plan.model import HandoverRecord, ManifestKey, PlanItem, TextValue
 from basstler.plan.validation_configuration import ValidationConfiguration
 
 # %% the validator
@@ -85,7 +81,7 @@ class PlanValidator:
     The plan.yaml content, as ``yaml.safe_load`` returned it.
     """
 
-    plan_directory: PlanDirectory | None = None
+    plan_directory: dependencies.PlanDirectory | None = None
     """The other plans a ``depends_on`` entry may name, or ``None`` when only
     this plan's own items are available - in which case a cross-plan entry is
     a problem rather than a free pass."""
@@ -121,6 +117,7 @@ class PlanValidator:
             for check in (
                 BranchCheck,
                 RepositoryNameCheck,
+                TextValueCheck,
                 PullRequestNumberCheck,
                 TrackCheck,
                 StatusCheck,
@@ -152,15 +149,30 @@ class PlanValidator:
             raise PlanValidationError(problems=problems)
 
     @property
+    def cannot_be_read(self) -> bool:
+        """
+        Whether a value of the manifest's own keeps any plan from reading it; of use
+        without a :attr:`plan_directory`.
+        """
+        return any(problem.prevents_reading for problem in self.problems)
+
+    @property
     def problems(self) -> list[ValidationProblem]:
         """
         Every rule the manifest violates, empty when it passes validation.
         """
         if not isinstance(self.manifest, dict):
             return [InvalidManifestRoot(actual_value=self.manifest)]
+        # Every other check reads the lists, and looks items up by their ids.
+        unreadable = (
+            ManifestShape(manifest=self.manifest).problems
+            or self.item_identifier_kind_problems()
+        )
+        if unreadable:
+            return unreadable
         return [
             *self.schema_version_problems(),
-            *self.default_repository_name_problems(),
+            *self.default_repository_problems(),
             *self.landed_item_count_problems(),
             *self.missing_identifier_problems(),
             *self.duplicate_identifier_problems(),
@@ -237,21 +249,46 @@ class PlanValidator:
             return []
         return [InvalidSchemaVersion(actual_value=schema_version)]
 
-    def default_repository_name_problems(self) -> list[ValidationProblem]:
+    def item_identifier_kind_problems(self) -> list[ValidationProblem]:
+        """
+        The items whose ``id`` the site build cannot take, each named by its title.
+        """
+        text_value = TextValue.IDENTIFIER
+        return [
+            ValueNotText(
+                plan_identifier=self.plan_id,
+                item_identifier=item.get(ManifestKey.TITLE.key),
+                text_value=text_value,
+                written=item[text_value.key.key],
+            )
+            for item in self.items
+            if text_value.stops_the_build(written=item.get(text_value.key.key))
+        ]
+
+    def default_repository_problems(self) -> list[ValidationProblem]:
         """
         The problem of a ``default_repository`` that is missing or no ``owner/name``.
         """
         written = self.manifest.get(ManifestKey.DEFAULT_REPOSITORY.key)
-        # A value of another kind than text is not a name to read.
-        if written is not None and not isinstance(written, str):
+        if isinstance(written, str) and Repository.is_full_name(text=written):
             return []
-        if written is not None and Repository.is_full_name(text=written):
-            return []
-        return [
-            MalformedRepositoryName(
-                plan_identifier=self.plan_id, item_identifier=None, written=written
+        return [self.default_repository_problem(written=written)]
+
+    def default_repository_problem(self, *, written: Any) -> ValidationProblem:
+        """
+        :param written: A ``default_repository`` that names no repository.
+        """
+        text_value = TextValue.DEFAULT_REPOSITORY
+        if text_value.stops_the_build(written=written):
+            return ValueNotText(
+                plan_identifier=self.plan_id,
+                item_identifier=None,
+                text_value=text_value,
+                written=written,
             )
-        ]
+        return MalformedRepositoryName(
+            plan_identifier=self.plan_id, item_identifier=None, written=written
+        )
 
     def landed_item_count_problems(self) -> list[ValidationProblem]:
         """
@@ -340,7 +377,7 @@ class PlanValidator:
         removed_identifiers = set(map(str, filter(None, self.saved_item_identifiers)))
         removed_identifiers -= set(map(str, self.item_identifiers))
         for identifier in sorted(removed_identifiers):
-            reference = ItemReference(
+            reference = dependencies.ItemReference(
                 item_identifier=identifier, plan_id=self.plan_id
             ).text
             named_by = self.plan_directory.items_naming(reference_text=reference)
@@ -365,18 +402,30 @@ class PlanValidator:
         """
         :param item: An item, as loaded.
         :return: The same item in the plan's saved copy: the one with its effective id,
-            else the one of its title whose branch YAML read as no text, if no other item
-            has that title or that branch is written the same. ``None`` if there is none.
+            else the one of its title whose id or branch YAML read as no text, if no
+            other item has that title or that value is written the same. ``None`` if
+            there is none.
         """
         saved = self.of_saved_copy
         if saved is None:
             return None
+        identifier = self.identifier_of(item=item)
         for saved_item in saved.items:
-            if self.identifier_of(item=saved_item) == self.identifier_of(item=item):
+            if self.identifier_of(item=saved_item) == identifier:
                 return saved_item
-        branch = item.get(ManifestKey.BRANCH.key)
-        if not isinstance(branch, str):
+        if not isinstance(identifier, str):
             return None
+        return self.saved_namesake_of(item=item, saved=saved)
+
+    def saved_namesake_of(
+        self, *, item: dict[str, Any], saved: PlanValidator
+    ) -> dict[str, Any] | None:
+        """
+        :param item: An item whose effective id is text, as loaded.
+        :return: The saved item of its title whose id or branch YAML read as no text, if
+            no other item has that title or that value is written the same.
+        """
+        written = {self.identifier_of(item=item), item.get(ManifestKey.BRANCH.key)}
         title = item.get(ManifestKey.TITLE.key)
         namesakes = saved.items_titled(title=title)
         is_only_one = len(namesakes) == len(self.items_titled(title=title)) == 1
@@ -384,7 +433,7 @@ class PlanValidator:
             saved_identifier = self.identifier_of(item=namesake)
             if isinstance(saved_identifier, str) or saved_identifier is None:
                 continue
-            if is_only_one or str(saved_identifier) == branch:
+            if is_only_one or str(saved_identifier) in written:
                 return namesake
         return None
 
@@ -456,7 +505,7 @@ class PlanValidator:
         :param entry: A ``depends_on`` entry, as the manifest wrote it.
         :return: Whether it names an item or a plan marked as an experiment.
         """
-        reference = DependencyReference.from_text(text=entry)
+        reference = dependencies.DependencyReference.from_text(text=entry)
         if not reference.names_another_plan:
             return any(
                 self.identifier_of(item=item) == entry
@@ -485,35 +534,35 @@ class PlanValidator:
             return UnknownDependency(
                 item_identifier=item_identifier, dependency_identifier=entry
             )
-        reference = DependencyReference.from_text(text=entry)
+        reference = dependencies.DependencyReference.from_text(text=entry)
         if not reference.is_well_formed:
             return MalformedDependencyReference(
                 item_identifier=item_identifier, dependency_identifier=entry
             )
-        if not reference.names_another_plan:
-            if entry in self.item_identifiers:
-                return None
-            return UnknownDependency(
-                item_identifier=item_identifier, dependency_identifier=entry
-            )
-        if self.plan_directory is not None:
-            reference = reference.relative_to(
-                notes_repository=self.plan_directory.repository
-            )
+        if reference.names_another_plan:
+            return self.other_plan_problem(item_identifier=item_identifier, entry=entry)
+        if entry in self.item_identifiers:
+            return None
+        return UnknownDependency(
+            item_identifier=item_identifier, dependency_identifier=entry
+        )
+
+    def other_plan_problem(
+        self, *, item_identifier: str, entry: str
+    ) -> ValidationProblem | None:
+        """
+        :param entry: A well formed ``depends_on`` entry naming another plan.
+        :return: The problem it carries, or ``None`` if it resolves.
+        """
+        reference = self.reference_read_here(entry=entry)
         if reference.plan_id == self.plan_id and not reference.names_another_repository:
-            if isinstance(reference, PlanReference):
-                return ItemDependsOnOwnPlan(
-                    item_identifier=item_identifier, dependency_identifier=entry
-                )
-            return SelfPlanReference(
-                item_identifier=item_identifier, dependency_identifier=entry
-            )
+            return self.own_plan_problem(item_identifier=item_identifier, entry=entry)
         if self.plan_directory is None:
             return MissingPlanDirectory(
                 item_identifier=item_identifier, dependency_identifier=entry
             )
         resolved = self.plan_directory.resolve(reference=reference)
-        if not isinstance(resolved, UnresolvedDependency):
+        if not isinstance(resolved, dependencies.UnresolvedDependency):
             return None
         if self.plan_directory.plan_named(reference=reference) is None:
             return UnknownDependencyPlan(
@@ -523,21 +572,45 @@ class PlanValidator:
             item_identifier=item_identifier, dependency_identifier=entry
         )
 
+    def reference_read_here(self, *, entry: str) -> dependencies.DependencyReference:
+        """
+        :return: The entry's reference, as :attr:`plan_directory`'s notes mean it.
+        """
+        reference = dependencies.DependencyReference.from_text(text=entry)
+        if self.plan_directory is None:
+            return reference
+        return reference.relative_to(notes_repository=self.plan_directory.repository)
+
+    def own_plan_problem(
+        self, *, item_identifier: str, entry: str
+    ) -> ValidationProblem:
+        """
+        :return: The problem of an entry naming the validated plan as another one.
+        """
+        reference = self.reference_read_here(entry=entry)
+        if isinstance(reference, dependencies.PlanReference):
+            return ItemDependsOnOwnPlan(
+                item_identifier=item_identifier, dependency_identifier=entry
+            )
+        return SelfPlanReference(
+            item_identifier=item_identifier, dependency_identifier=entry
+        )
+
     def cycle_problems(self) -> list[ValidationProblem]:
         """
         The problem of a ``depends_on`` chain looping back on itself, if one reachable
         from this plan's items does.
         """
+        # An item with no readable entry is still this plan's own, not one to look up.
         references_by_identifier = {
             self.identifier_of(item=item): [
-                DependencyReference.from_text(text=entry)
-                for entry in item.get(ManifestKey.DEPENDS_ON.key) or []
+                dependencies.DependencyReference.from_text(text=entry)
+                for entry in PlanItem(content=item).dependency_entries
                 if isinstance(entry, str)
             ]
             for item in self.items
-            if isinstance(item.get(ManifestKey.DEPENDS_ON.key) or [], list)
         }
-        cycle = DependencyGraph.reachable_from(
+        cycle = dependency_graph.DependencyGraph.reachable_from(
             plan_id=self.plan_id,
             references_by_identifier=references_by_identifier,
             plan_directory=self.plan_directory,

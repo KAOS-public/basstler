@@ -26,6 +26,7 @@ from basstler.plan.model import (
     ItemStatus,
     ManifestKey,
     PlanItem,
+    PlanManifest,
     ReferenceSource,
     SetAside,
 )
@@ -98,7 +99,7 @@ class Track:
         return cls(
             id=data[ManifestKey.IDENTIFIER.key],
             name=data[ManifestKey.NAME.key],
-            wave=data[ManifestKey.WAVE.key],
+            wave=data.get(ManifestKey.WAVE.key),
             description=data.get(ManifestKey.DESCRIPTION.key),
         )
 
@@ -457,9 +458,9 @@ class Item(PlannedWork):
             )
         )
         return cls(
-            title=data[ManifestKey.TITLE.key],
+            title=str(data[ManifestKey.TITLE.key]),
             branch=data.get(ManifestKey.BRANCH.key),
-            track=data[ManifestKey.TRACK.key],
+            track=data.get(ManifestKey.TRACK.key),
             status=ItemStatus(data[ManifestKey.STATUS.key]),
             id=data.get(ManifestKey.IDENTIFIER.key),
             pull_request_number=PlanItem(content=data).pull_request_number,
@@ -477,7 +478,7 @@ class Item(PlannedWork):
             ],
             blockers=[
                 *(
-                    blocker
+                    str(blocker)
                     for blocker in data.get(ManifestKey.BLOCKERS.key) or []
                     if str(blocker or "").strip()
                 ),
@@ -587,9 +588,9 @@ class Plan(PlannedWork):
     @cached_property
     def items_by_identifier(self) -> dict[str, Item]:
         """
-        Each of :attr:`items`, by its effective id.
+        Each of :attr:`items`, by the text of its effective id.
         """
-        return {item.identifier: item for item in self.items}
+        return {str(item.identifier): item for item in self.items}
 
     @property
     def set_aside(self) -> SetAside | None:
@@ -695,8 +696,8 @@ class Plan(PlannedWork):
         :meth:`PlanValidator.validate` has already confirmed the data is well-formed."""
         focus = list(data.get(ManifestKey.FOCUS.key) or [])
         return cls(
-            id=data[ManifestKey.IDENTIFIER.key],
-            title=data[ManifestKey.TITLE.key],
+            id=str(data[ManifestKey.IDENTIFIER.key]),
+            title=str(data[ManifestKey.TITLE.key]),
             description=data[ManifestKey.DESCRIPTION.key],
             default_repository=data[ManifestKey.DEFAULT_REPOSITORY.key],
             waves=[
@@ -711,7 +712,7 @@ class Plan(PlannedWork):
                 Item.from_mapping(data=item, plan_focus=focus)
                 for item in data.get(ManifestKey.ITEMS.key) or []
             ],
-            tracking_issue=data.get(ManifestKey.TRACKING_ISSUE.key),
+            tracking_issue=PlanManifest(content=data).tracking_issue,
             landed_item_count=data.get(ManifestKey.LANDED_ITEM_COUNT.key, 0),
             focus=focus,
             handover_record=(
