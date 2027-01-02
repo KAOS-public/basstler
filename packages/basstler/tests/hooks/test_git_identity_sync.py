@@ -572,3 +572,41 @@ def test_a_clone_s_own_identity_is_reported_where_github_cannot_say_who_is_worki
         SummaryMessage.CLONE_HAS_ITS_OWN_GIT_IDENTITY,
         f"{SCRATCH_IDENTITY.name} <{SCRATCH_IDENTITY.email}>",
     )
+
+
+@pytest.mark.parametrize(
+    ("owner_identity_file", "message", "message_arguments"),
+    [
+        pytest.param(
+            None,
+            SummaryMessage.NO_GIT_IDENTITY_RECORDED,
+            (ScratchBranch.PERSONAL_NOTES, ProjectLocation.GIT_IDENTITY),
+            id="the owner's is not recorded",
+        ),
+        pytest.param(
+            IDENTITY_FILE_WITHOUT_EMAIL,
+            SummaryMessage.GIT_IDENTITY_INCOMPLETE,
+            (ProjectLocation.GIT_IDENTITY, ScratchBranch.PERSONAL_NOTES),
+            id="the owner's is incomplete",
+        ),
+    ],
+)
+def test_what_the_owner_s_record_lacks_is_said_where_github_is_silent(
+    git_identity_repository: ScratchRepository,
+    owner_identity_file: str | None,
+    message: SummaryMessage,
+    message_arguments: tuple[str, ...],
+):
+    """
+    A clone with an identity of its own takes none, and can still record the owner's.
+    """
+    git_identity_repository.install_package()
+    publish_notes_branch(git_identity_repository, owner_identity_file)
+
+    result = run_session_start_without_an_answer_from_github(git_identity_repository)
+
+    assert result.returncode == 0, result.stderr
+    assert git_identity_repository.local_git_identity() == SCRATCH_IDENTITY
+    assert summary_value(result.stdout, SummaryLine.GIT_IDENTITY) == summary_message(
+        message, *message_arguments
+    )

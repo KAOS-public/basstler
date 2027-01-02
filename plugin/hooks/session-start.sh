@@ -491,14 +491,14 @@ fill_in_git_identity() {
   fi
   GIT_IDENTITY_MODULE_RAN=1
   if [ -z "${GIT_IDENTITY_PATH}" ]; then
-    if local_identity="$(repository_local_git_identity)"; then
-      IFS=$'\t' read -r name email <<< "${local_identity}"
-      SUMMARY_GIT_IDENTITY="$(git_identity_line_already_set \
-        "$(format_git_identity "${name}" "${email}")")"
-    else
+    if ! repository_local_git_identity > /dev/null; then
       SUMMARY_GIT_IDENTITY="$(git_identity_line_account_unknown)"
+      return
     fi
-  elif ! recorded_git_identity_exists "${GIT_IDENTITY_PATH}"; then
+    # Nothing is written over a clone's own identity: say what the owner's record lacks.
+    GIT_IDENTITY_PATH="${PERSONAL_GIT_IDENTITY_PATH}"
+  fi
+  if ! recorded_git_identity_exists "${GIT_IDENTITY_PATH}"; then
     SUMMARY_GIT_IDENTITY="$(git_identity_line_not_recorded \
       "${NOTES_BRANCH}" "${GIT_IDENTITY_PATH}")"
   elif ! recorded_identity="$(recorded_git_identity "${GIT_IDENTITY_PATH}")"; then
