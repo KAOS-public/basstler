@@ -827,6 +827,23 @@ def test_github_source_keeps_why_review_threads_could_not_be_listed(
     assert reported.endswith(f"stay unknown: {failure}")
 
 
+def test_github_source_names_a_pull_request_whose_unresolved_threads_are_unknown():
+    """
+    #13 has more threads than the resolved one read; #14 has an unresolved one, so its
+    owner hears of it anyway.
+    """
+    source = a_source_reading_review_threads(
+        OPEN_PULL_REQUEST,
+        [RecordedRankedWorkAnswer.OPEN_PULL_REQUEST_THREADS_BEYOND_ONE_PAGE],
+    )
+
+    source.pull_request(reference=OPEN_PULL_REQUEST)
+
+    assert source.listing_failures_of(repository=OPEN_PULL_REQUEST.repository) == {
+        RepositoryListing.REVIEW_THREADS: "only the first 1 of #13 were read"
+    }
+
+
 def test_github_source_reading_no_review_threads_sends_no_listing():
     """
     Reading review threads is off unless asked for.

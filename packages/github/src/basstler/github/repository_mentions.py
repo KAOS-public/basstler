@@ -29,9 +29,24 @@ class GitHubOwnPage(StrEnum):
     The apps.
     """
 
+    COLLECTIONS = "collections"
+    """
+    The collections of repositories.
+    """
+
     ENTERPRISES = "enterprises"
     """
     An enterprise's pages.
+    """
+
+    FEATURES = "features"
+    """
+    What GitHub offers.
+    """
+
+    LOGIN = "login"
+    """
+    Signing in.
     """
 
     MARKETPLACE = "marketplace"
@@ -44,6 +59,11 @@ class GitHubOwnPage(StrEnum):
     An organization's pages, such as its projects.
     """
 
+    SEARCH = "search"
+    """
+    A search.
+    """
+
     SETTINGS = "settings"
     """
     The reader's own settings.
@@ -52,6 +72,11 @@ class GitHubOwnPage(StrEnum):
     SPONSORS = "sponsors"
     """
     An account's sponsors page.
+    """
+
+    STARS = "stars"
+    """
+    A user's starred repositories.
     """
 
     TOPICS = "topics"

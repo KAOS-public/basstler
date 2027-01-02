@@ -36,7 +36,7 @@ from basstler.plan_site.local_commands import ServeSettings
 from basstler.plan_site.local_repositories import RepositorySelection
 from basstler.plan_site.locations import SiteProjectLocation
 from basstler.plan_site.published_site import SiteFileClient
-from basstler.plan_site.recommendations import DatedRanking, Recommendations
+from basstler.plan_site.recommendations import OutdatedRanking, Recommendations
 from basstler.recommender.day_list import DayList
 from basstler.recommender.locations import RecommenderProjectLocation
 from basstler.recommender.priority_policy import PriorityPolicy
@@ -223,7 +223,7 @@ class PublishedRanking:
         ranking = Recommendations.from_published_file(content=answer.body)
         if ranking is not None:
             return ranking
-        dated = DatedRanking.from_published_file(content=answer.body)
+        dated = OutdatedRanking.from_published_file(content=answer.body)
         if dated is not None:
             raise RankingOutdated(
                 registry=self.registry,
