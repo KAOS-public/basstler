@@ -16,3 +16,10 @@ class ReviewCriterionLocation(ProjectFile):
     """
     The criteria the owner confirmed, in the order they were confirmed.
     """
+
+    DECISION_KINDS = (
+        ProjectLocation.PERSONAL_NOTES / "review-criteria" / "decision-kinds.yaml"
+    )
+    """
+    The kinds of decision the owner confirmed, in the order they were confirmed.
+    """

@@ -12,9 +12,7 @@ import pytest
 import yaml
 from pydantic import ValidationError
 
-from basstler.git.commands import GitCommandRunner
 from basstler.github.repository import Repository
-from basstler.git.personal_notes import PersonalNotesBranch, PersonalNotesLocation
 from basstler.review_comments.exceptions import PrivateCommentsInPublicNotesError
 from basstler.review_comments.notes import PrivateCommentGuard
 from basstler.review_criteria.catalogue import Criterion, CriterionCatalogue
@@ -32,7 +30,7 @@ from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.github.visibility_client import visibility_client
-from basstler_testing.scratch_repository import ScratchRepository
+from basstler_testing.notes_branch import notes_branch_keeping
 from basstler_testing.upstream_reviews.recorded_rest_pull_request import UPSTREAM
 
 PRIVATE_REPOSITORY = Repository(owner="an-owner", name="private-repository")
@@ -266,32 +264,6 @@ def test_private_evidence_never_reaches_public_notes():
 
 
 # %% reading from the notes
-
-
-def notes_branch_keeping(
-    scratch_repository: ScratchRepository,
-    files: dict[PurePosixPath, str],
-    fetched: bool = True,
-) -> PersonalNotesBranch:
-    """
-    :param scratch_repository: A scratch clone.
-    :param files: What its personal-notes branch keeps.
-    :param fetched: Whether the clone has fetched that branch.
-    :return: That branch.
-    """
-    scratch_repository.write(relative_path="README.md", content="scratch repo\n")
-    scratch_repository.commit_everything(message="initial commit")
-    scratch_repository.publish_notes_branch(files=files)
-    scratch_repository.resolve_notes_remote_to()
-    branch = PersonalNotesBranch(
-        location=PersonalNotesLocation.resolve(
-            project_root=scratch_repository.project_root, environment={}
-        ),
-        git=GitCommandRunner(working_directory=scratch_repository.project_root),
-    )
-    if fetched:
-        branch.fetch()
-    return branch
 
 
 def test_the_catalogue_reads_from_the_notes(scratch_repository):
