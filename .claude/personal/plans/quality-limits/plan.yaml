@@ -24,21 +24,8 @@ tracks:
 - id: github
   name: GitHub code for other projects
   wave: shared
-landed_item_count: 7
+landed_item_count: 8
 items:
-- id: function-and-module-length
-  title: A changed function and a changed module stay under a length
-  track: size
-  difficulty: routine
-  kind: feature
-  depends_on: []
-  status: in progress
-  branch: claude/function-and-module-length
-  pull_request_number: 794
-  notes: 'The user, 2 January 2027: 20 lines per function blocks a merge and judges still aim for 10; 500
-    lines per module. Source code only; for tests, judges watch the length. A change that takes a module
-    past 500 lines fails; growth of a module that was longer already is printed until the longest are
-    split, then it fails too. A function counts its body without docstrings, comments and blank lines.'
 - id: repository-layout
   title: The layout of the repository is checked against one description of it
   track: security
@@ -103,7 +90,7 @@ items:
   track: size
   difficulty: intricate
   kind: maintenance
-  depends_on: [function-and-module-length]
+  depends_on: []
   status: not started
   notes: '78 of 651 modules outside the tests are over 500 lines on 2 January 2027. One module per pull
     request, which only moves code; no import path another distribution or project uses may break. Once
