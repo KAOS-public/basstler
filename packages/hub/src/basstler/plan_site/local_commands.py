@@ -12,6 +12,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from datetime import timedelta
 from enum import Enum, StrEnum
+from itertools import pairwise
 from pathlib import Path
 from typing import Annotated
 
@@ -41,7 +42,11 @@ from basstler.plan_site.local_server import LocalSiteServer
 from basstler.plan_site.local_site import LocalSite
 from basstler.plan_site.locations import LocalBuildLocation, SiteProjectLocation
 from basstler.plan_site.release_notice import ReleaseNotice
-from basstler.plan_site.release_update import ReleaseInstaller, ReleaseUpdate
+from basstler.plan_site.release_update import (
+    ReleaseInstaller,
+    ReleaseUpdate,
+    ServiceEnvironment,
+)
 from basstler.plan_site.logon_task import LogonTaskService
 from basstler.plan_site.user_service import SystemdUserService, UserService
 from basstler.program_call import ProgramCall
@@ -115,6 +120,11 @@ class LocalSiteCommand(StrEnum):
     INSTALL_SERVICE = "install-service"
     """
     Keep the site served from every login, with a launcher that opens it.
+    """
+
+    UNINSTALL_SERVICE = "uninstall-service"
+    """
+    Stop serving the site and remove the service and its launcher.
     """
 
     OPEN = "open"
@@ -282,6 +292,18 @@ class ServeSettings:
         if service is None:
             return cls()
         return cls.from_service_command(command=service.command)
+
+    @classmethod
+    def port_of_command(cls, *, command: ProgramCall | None) -> int:
+        """
+        :param command: A service's command, as installed or edited by hand since.
+        :return: The port it names, the default when it names none.
+        """
+        words = () if command is None else command.arguments
+        for option, value in pairwise(words):
+            if option == ServeOption.PORT and value.isdigit():
+                return int(value)
+        return cls.port
 
     def served_by(self, *, service: UserService) -> bool:
         """
@@ -497,6 +519,65 @@ def install_service(
         f"apps as '{launcher.listed_name}', or with: {sys.executable} -m "
         f"{__spec__.name} {LocalSiteCommand.OPEN}"
     )
+
+
+def name_left_over_directories(*, settings: ServeSettings) -> None:
+    """
+    Say which of the directories an installed service used are still there to delete.
+
+    :param settings: The settings the service served with.
+    """
+    for left_over, directory in (
+        (
+            "The site's builds, private repositories' plans included,",
+            settings.builds_directory().parent,
+        ),
+        (
+            "The environment the site's updates were installed into",
+            ServiceEnvironment.from_current_user().directory,
+        ),
+    ):
+        if directory.is_dir():
+            logger.info(f"{left_over} can be deleted: {directory.as_posix()}")
+
+
+@plan_site_app.command(name=LocalSiteCommand.UNINSTALL_SERVICE)
+def uninstall_service() -> None:
+    """
+    Stop the installed service, now and at every login, and remove it and its launcher
+    from the desktop's apps, naming what is left for the user to delete.
+
+    :raises UserServiceRemovalError: If the service's controller refuses to stop it.
+    """
+    desktop = Desktop.from_this_computer()
+    # Found by its place alone, so a definition edited by hand is removed too.
+    settings = ServeSettings()
+    service = desktop.service_kind.from_current_user(command=settings.service_command())
+    launcher = desktop.launcher_kind.from_current_user(
+        url=LocalSiteServer.url_on_port(port=settings.port)
+    )
+    has_files = any(file.is_file() for file in service.definition_files)
+    if has_files or not service.is_known_unregistered():
+        port = settings.port_of_command(command=service.installed_command())
+        service.uninstall()
+        if LocalSiteServer.port_is_taken(port=port):
+            logger.warning(
+                f"Removed the service, but something still answers on port {port}. If "
+                "that is the plan site, restart the computer to end it."
+            )
+        else:
+            logger.info("Removed the service.")
+    elif launcher.entry_path.is_file():
+        logger.info(
+            f"Removed the launcher {launcher.entry_path.as_posix()} alone: the files "
+            "defining the service were already gone, so nothing was stopped. If the "
+            f"site is still served, run `basstler plan-site "
+            f"{LocalSiteCommand.INSTALL_SERVICE}`, then this command again."
+        )
+    else:
+        logger.info("The plan site is not installed as a service; nothing to remove.")
+    launcher.uninstall()
+    name_left_over_directories(settings=settings)
 
 
 @plan_site_app.command(name=LocalSiteCommand.UPDATE_SERVICE)

@@ -82,3 +82,17 @@ def test_running_a_call_answers_with_the_programs_status_and_output():
     ).run()
 
     assert (answer.returncode, answer.stdout.strip()) == (3, "caf\u00e9")
+
+
+def test_an_answer_that_is_not_in_utf_8_is_still_an_answer():
+    """
+    A translated Windows program writes in its console's code page.
+    """
+    call = ProgramCall(
+        program=sys.executable,
+        arguments=("-c", "import sys; sys.stderr.buffer.write(b'refus\\x82'); exit(1)"),
+    )
+
+    answer = call.run()
+
+    assert (answer.returncode, answer.stderr) == (1, "refus\N{REPLACEMENT CHARACTER}")

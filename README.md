@@ -212,7 +212,8 @@ docker run --rm -it basstler-windows powershell
 The second command installs the local plan site's service and checks the Task Scheduler
 task and Start Menu shortcut it leaves. No user is logged on in a container, so the task
 never runs there; on a Windows desktop, `docker/windows/check-local-site.ps1` also waits
-for the site to answer.
+for the site to answer. It uninstalls the service it installed, and stops before changing
+anything where the service is installed already.
 
 ### Developing against krrood
 

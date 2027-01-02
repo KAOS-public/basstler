@@ -15,11 +15,15 @@ import pytest
 
 from basstler.environment import OperatingSystemVariable, UserDirectoryVariable
 from basstler.github.release_version import ReleaseVersion
-from basstler.plan_site.exceptions import UserServiceInstallError
+from basstler.plan_site.exceptions import (
+    UserServiceInstallError,
+    UserServiceRemovalError,
+)
 from basstler.plan_site import hidden_console
 from basstler.plan_site.logon_task import (
     LogonTaskService,
     PowerShellWord,
+    ScheduledTaskExitCode,
     ScheduledTaskWord,
     WindowlessInterpreterWord,
     WindowsAccount,
@@ -213,6 +217,119 @@ def test_a_refusing_task_scheduler_stops_the_installation(
 
     with pytest.raises(UserServiceInstallError):
         service.install()
+
+
+@pytest.fixture
+def refused_deletion(
+    service: LogonTaskService, schtasks_log: Path, monkeypatch: pytest.MonkeyPatch
+) -> dict[ScheduledTaskWord, int]:
+    """
+    :return: The exit code of each refused ``schtasks`` call, by its first word: at
+        first the deletion alone, of a task whose files are written. No shell script
+        can exit with a code this large.
+    """
+    service.write_definition()
+    exit_codes = {ScheduledTaskWord.DELETE: 1}
+    monkeypatch.setattr(
+        ProgramCall,
+        "run",
+        lambda call: subprocess.CompletedProcess(
+            call.words, exit_codes.get(call.arguments[0], 0), "", "Zugriff verweigert"
+        ),
+    )
+    return exit_codes
+
+
+@pytest.mark.parametrize("query_exit_code", ScheduledTaskExitCode)
+def test_a_task_that_was_never_registered_can_be_uninstalled(
+    query_exit_code: int,
+    service: LogonTaskService,
+    refused_deletion: dict[ScheduledTaskWord, int],
+):
+    """
+    A refused installation leaves its files, and no task for ``schtasks`` to delete.
+    """
+    refused_deletion[ScheduledTaskWord.QUERY] = query_exit_code
+    assert all(file.exists() for file in service.definition_files)
+
+    service.uninstall()
+
+    assert not any(file.exists() for file in service.definition_files)
+
+
+@pytest.mark.parametrize(
+    "query_exit_code", [0, 1, 0x80070005], ids=["found", "failed", "access denied"]
+)
+def test_a_task_whose_deletion_is_refused_keeps_its_files(
+    query_exit_code: int,
+    service: LogonTaskService,
+    refused_deletion: dict[ScheduledTaskWord, int],
+):
+    """
+    Whatever but "not found" the Task Scheduler answers, the task may still be there.
+    """
+    refused_deletion[ScheduledTaskWord.QUERY] = query_exit_code
+    assert all(file.exists() for file in service.definition_files)
+
+    with pytest.raises(UserServiceRemovalError) as refused:
+        service.uninstall()
+
+    assert refused.value.reason == "Zugriff verweigert"
+    assert all(file.exists() for file in service.definition_files)
+
+
+def test_a_refused_deletion_says_how_to_remove_the_task_not_its_files(
+    service: LogonTaskService, refused_deletion: dict[ScheduledTaskWord, int]
+):
+    """
+    Without its files the task would still start at every login.
+    """
+    assert service.definition_path.is_file()
+
+    with pytest.raises(UserServiceRemovalError) as refused:
+        service.uninstall()
+
+    correction = refused.value.suggest_correction()
+    assert (
+        f"{service.controller} {ScheduledTaskWord.DELETE} {ScheduledTaskWord.TASK_NAME} "
+        f"{service.task_name} {ScheduledTaskWord.WITHOUT_ASKING}" in correction
+    )
+    assert service.definition_path.as_posix() not in correction
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="needs the Task Scheduler")
+def test_the_task_scheduler_itself_says_that_a_task_was_never_registered(
+    service: LogonTaskService,
+):
+    """
+    Its exit code, not its message, which Windows translates.
+    """
+    unregistered = replace(service, task_name=f"basstler-test-{uuid.uuid4()}")
+
+    assert unregistered.is_known_unregistered()
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_uninstalling_ends_the_running_server_before_deleting_its_task(
+    service: LogonTaskService, schtasks_log: Path
+):
+    """
+    Deleting a task alone leaves the server it started holding its port.
+    """
+    service.install()
+    TextFile(path=schtasks_log).write(text="")
+    assert all(file.exists() for file in service.definition_files)
+
+    service.uninstall()
+
+    calls = TextFile(path=schtasks_log).read().splitlines()
+    deleting = (
+        f"{ScheduledTaskWord.DELETE} {ScheduledTaskWord.TASK_NAME} "
+        f"{service.task_name} {ScheduledTaskWord.WITHOUT_ASKING}"
+    )
+    assert calls.index(" ".join(service.ending_call().arguments)) < calls.index(
+        deleting
+    )
 
 
 def test_a_computer_without_the_task_scheduler_is_told_so(

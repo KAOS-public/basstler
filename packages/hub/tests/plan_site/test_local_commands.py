@@ -4,9 +4,10 @@ Tests for the ``basstler plan-site`` commands' settings.
 
 from __future__ import annotations
 
-import socket
 from dataclasses import replace
 import subprocess
+import os
+import socket
 import sys
 import webbrowser
 from pathlib import Path
@@ -31,10 +32,12 @@ from basstler.plan_site.local_commands import (
     open_site,
     plan_site_app,
     serve,
+    uninstall_service,
     update_service,
 )
 from basstler.github.release_version import ReleaseVersion
 from basstler.plan_site.logon_task import LogonTaskService, ScheduledTaskWord
+from basstler.plan_site.release_update import ServiceEnvironment
 from basstler.plan_site.user_service import SystemctlWord, SystemdUserService
 from basstler.plan_site.local_server import LocalSiteServer
 from basstler.plan_site.hub import PlanHub
@@ -43,6 +46,7 @@ from basstler.plan_site.locations import (
     SiteProjectLocation,
     UserServiceLocation,
 )
+from basstler.setup.environment import SetupBasstlerVariable
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.text_file import TextFile
 
@@ -336,6 +340,164 @@ def test_reinstalling_while_the_service_itself_holds_the_port_restarts_it(
     )
 
 
+# %% removing the service
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_uninstalling_the_service_removes_what_installing_it_added(
+    systemctl_log: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    Neither the service nor the desktop's launcher is left.
+    """
+    monkeypatch.setenv(
+        UserDirectoryVariable.CONFIGURATION_HOME.variable, str(tmp_path / "config")
+    )
+    monkeypatch.setenv(UserDirectoryVariable.DATA_HOME.variable, str(tmp_path / "data"))
+    monkeypatch.chdir(tmp_path)
+    port = free_port()
+    plan_site_app(
+        [LocalSiteCommand.INSTALL_SERVICE, ServeOption.PORT, str(port)],
+        result_action="return_value",
+    )
+    launcher = DesktopLauncher.from_current_user(
+        url=LocalSiteServer.url_on_port(port=port)
+    )
+    assert SystemdUserService.installed_for_current_user() is not None
+    assert launcher.entry_path.is_file()
+
+    plan_site_app([LocalSiteCommand.UNINSTALL_SERVICE], result_action="return_value")
+
+    assert SystemdUserService.installed_for_current_user() is None
+    assert not launcher.entry_path.exists()
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_uninstalling_with_no_service_installed_stops_nothing(
+    systemctl_log: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    ``systemctl``, which would refuse to stop an unknown service, is not called.
+    """
+    monkeypatch.setenv(
+        UserDirectoryVariable.CONFIGURATION_HOME.variable, str(tmp_path / "config")
+    )
+    monkeypatch.setenv(UserDirectoryVariable.DATA_HOME.variable, str(tmp_path / "data"))
+
+    uninstall_service()
+
+    assert not systemctl_log.exists()
+
+
+@pytest.fixture
+def installed_service(
+    systemctl_log: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> SystemdUserService:
+    """
+    :return: The service, installed with its launcher for a user whose directories are
+        under *tmp_path*.
+    """
+    for directory in (
+        UserDirectoryVariable.CONFIGURATION_HOME,
+        UserDirectoryVariable.DATA_HOME,
+        UserDirectoryVariable.CACHE_HOME,
+    ):
+        monkeypatch.setenv(directory.variable, str(tmp_path / directory.name))
+    monkeypatch.setenv(SetupBasstlerVariable.HOME, str(tmp_path / "home"))
+    monkeypatch.chdir(tmp_path)
+    install_service(settings=ServeSettings(port=free_port()))
+    return SystemdUserService.installed_for_current_user()
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_a_service_deleted_by_hand_leaves_no_launcher(
+    installed_service: SystemdUserService, capsys: pytest.CaptureFixture[str]
+):
+    """
+    The launcher goes, and the user is told that nothing was stopped.
+    """
+    launcher = DesktopLauncher.from_current_user(url="")
+    assert launcher.entry_path.is_file()
+    installed_service.unit_path.unlink()
+
+    uninstall_service()
+
+    assert not launcher.entry_path.exists()
+    printed = capsys.readouterr().out
+    assert launcher.entry_path.as_posix() in printed
+    assert f"`basstler plan-site {LocalSiteCommand.INSTALL_SERVICE}`" in printed
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_a_unit_edited_by_hand_can_be_uninstalled(
+    installed_service: SystemdUserService,
+):
+    """
+    Removing a service needs nothing its unit says.
+    """
+    unit = TextFile(path=installed_service.unit_path)
+    edited = unit.read().replace("Environment=", 'Environment="A=1" ')
+    unit.write(text=edited.replace(f'"{ServeOption.PORT}"', '"--unknown"'))
+    assert installed_service.unit_path.is_file()
+
+    uninstall_service()
+
+    assert not installed_service.unit_path.exists()
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_only_what_is_left_is_named_as_left(
+    installed_service: SystemdUserService, capsys: pytest.CaptureFixture[str]
+):
+    """
+    The environment updates went into is there, and no build ever was.
+    """
+    environment = ServiceEnvironment.from_current_user().directory
+    environment.mkdir(parents=True)
+    assert installed_service.unit_path.is_file()
+
+    uninstall_service()
+
+    printed = capsys.readouterr().out
+    assert environment.as_posix() in printed
+    assert LocalBuildLocation.BUILDS.as_posix() not in printed
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_a_server_still_answering_after_the_removal_is_reported(
+    installed_service: SystemdUserService, capsys: pytest.CaptureFixture[str]
+):
+    """
+    A server nothing stopped, as one whose task was deleted by hand, keeps its port.
+    """
+    port = ServeSettings.from_installed_service().port
+    assert not LocalSiteServer.port_is_taken(port=port)
+    assert installed_service.unit_path.is_file()
+    with socket.create_server((LocalSiteServer.loopback_address, port)):
+        uninstall_service()
+
+    assert f"port {port}" in capsys.readouterr().err
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_the_builds_left_are_named(
+    installed_service: SystemdUserService, capsys: pytest.CaptureFixture[str]
+):
+    """
+    They hold private repositories' plans, so the user is told where they are.
+    """
+    builds = (
+        UserDirectoryVariable.CACHE_HOME.directory(environment=os.environ)
+        / LocalBuildLocation.BUILDS
+    )
+    builds.mkdir(parents=True, exist_ok=True)
+    assert builds.as_posix() not in capsys.readouterr().out
+
+    uninstall_service()
+
+    assert builds.as_posix() in capsys.readouterr().out
+
+
 # %% following the plugin's release
 
 
@@ -488,6 +650,52 @@ def test_installing_on_windows_starts_a_logon_task_and_adds_a_start_menu_shortcu
         url=LocalSiteServer.url_on_port(port=settings.port)
     )
     assert TextFile(path=shortcut.entry_path).read() == f"{shortcut.render()}\n"
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_uninstalling_on_windows_removes_the_logon_task_and_the_start_menu_shortcut(
+    schtasks_log: Path, windows_desktop: Desktop
+):
+    """
+    On Windows the Task Scheduler forgets the task, and nothing installing it wrote is
+    left.
+    """
+    settings = ServeSettings(port=free_port())
+    install_service(settings=settings)
+    installed = LogonTaskService.installed_for_current_user()
+    shortcut = StartMenuShortcut.from_current_user(
+        url=LocalSiteServer.url_on_port(port=settings.port)
+    )
+    assert shortcut.entry_path.is_file()
+    assert all(file.is_file() for file in installed.definition_files)
+
+    uninstall_service()
+
+    assert TextFile(path=schtasks_log).read().splitlines()[-1] == (
+        f"{ScheduledTaskWord.DELETE} {ScheduledTaskWord.TASK_NAME} "
+        f"{installed.task_name} {ScheduledTaskWord.WITHOUT_ASKING}"
+    )
+    assert not shortcut.entry_path.exists()
+    assert not installed.definition_path.exists()
+    assert not installed.record_path.exists()
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_a_logon_task_whose_files_are_gone_is_still_uninstalled(
+    schtasks_log: Path, windows_desktop: Desktop
+):
+    """
+    The Task Scheduler, not the files, knows whether the task still starts.
+    """
+    install_service(settings=ServeSettings(port=free_port()))
+    for file in LogonTaskService.installed_for_current_user().definition_files:
+        assert file.is_file()
+        file.unlink()
+
+    uninstall_service()
+
+    last_call = TextFile(path=schtasks_log).read().splitlines()[-1]
+    assert last_call.startswith(ScheduledTaskWord.DELETE)
 
 
 @NEEDS_SCRIPT_AS_EXECUTABLE

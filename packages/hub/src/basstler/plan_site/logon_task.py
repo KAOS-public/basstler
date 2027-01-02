@@ -41,15 +41,34 @@ class ScheduledTaskWord(StrEnum):
     """
 
     CREATE = "/Create"
+    DELETE = "/Delete"
     RUN = "/Run"
     QUERY = "/Query"
     TASK_NAME = "/TN"
     DEFINITION = "/XML"
     REPLACE_EXISTING = "/F"
+    WITHOUT_ASKING = REPLACE_EXISTING
     FORMAT = "/FO"
     COMMA_SEPARATED = "CSV"
     EVERY_PROPERTY = "/V"
     NO_HEADER = "/NH"
+    DISTINCT_EXIT_CODES = "/HRESULT"
+
+
+class ScheduledTaskExitCode(IntEnum):
+    """
+    What :attr:`LogonTaskService.controller` exits with, asked for an ``HRESULT``.
+    """
+
+    NO_SUCH_TASK = 0x80070002
+    """
+    The Task Scheduler has no task of the name asked for.
+    """
+
+    NO_SUCH_PATH = 0x80070003
+    """
+    The same, as the Task Scheduler of a Windows container answers it.
+    """
 
 
 class PowerShellWord(StrEnum):
@@ -290,6 +309,10 @@ class LogonTaskService(UserService):
             )
         )
 
+    @property
+    def definition_files(self) -> tuple[Path, ...]:
+        return (self.definition_path, self.record_path)
+
     def ending_call(self) -> ProgramCall:
         """
         :return: The call that ends every running instance of the task together with
@@ -322,6 +345,36 @@ class LogonTaskService(UserService):
             ),
             self.controller_call(ScheduledTaskWord.RUN, *named),
         )
+
+    def ending_steps(self) -> tuple[ProgramCall, ...]:
+        return (self.ending_call(), self.deleting_call())
+
+    def deleting_call(self) -> ProgramCall:
+        """
+        :return: The call that makes the Task Scheduler forget the task.
+        """
+        return self.controller_call(
+            ScheduledTaskWord.DELETE,
+            ScheduledTaskWord.TASK_NAME,
+            self.task_name,
+            ScheduledTaskWord.WITHOUT_ASKING,
+        )
+
+    @property
+    def removal_by_hand(self) -> str:
+        return (
+            f"Or run `{' '.join(self.deleting_call().words)}` in a terminal started as "
+            "administrator, then uninstall it again."
+        )
+
+    def is_known_unregistered(self) -> bool:
+        query = self.controller_call(
+            ScheduledTaskWord.QUERY,
+            ScheduledTaskWord.TASK_NAME,
+            self.task_name,
+            ScheduledTaskWord.DISTINCT_EXIT_CODES,
+        )
+        return query.run().returncode in tuple(ScheduledTaskExitCode)
 
     def call_outliving_service(self, *, command: ProgramCall) -> ProgramCall:
         """

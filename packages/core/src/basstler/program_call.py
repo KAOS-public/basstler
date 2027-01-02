@@ -65,9 +65,12 @@ class ProgramCall:
 
     def run(self) -> subprocess.CompletedProcess[str]:
         """
-        :return: How the program answered, its output read as UTF-8.
+        :return: How the program answered, its output read as UTF-8, with bytes that
+            are not UTF-8 replaced.
         """
-        return subprocess.run(self.words, capture_output=True, encoding="utf-8")
+        return subprocess.run(
+            self.words, capture_output=True, encoding="utf-8", errors="replace"
+        )
 
 
 @dataclass(frozen=True, kw_only=True)

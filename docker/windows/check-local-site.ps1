@@ -1,6 +1,6 @@
 # Installs the plan site's service on this Windows computer as a user does, then checks
 # what the installation leaves behind: the Task Scheduler task, the Start Menu shortcut
-# and the site answering on its port.
+# and the site answering on its port. Then uninstalls it and checks that none is left.
 #
 # Run from any directory, by an interpreter that has basstler installed.
 param(
@@ -19,32 +19,70 @@ $shortcut = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Basstl
 # Outside a checkout, so no registry is read from a notes branch.
 Set-Location $env:TEMP
 
+function Test-SiteAnswers {
+    $client = New-Object System.Net.Sockets.TcpClient
+    $connecting = $client.BeginConnect('127.0.0.1', $Port, $null, $null)
+    $answered = $connecting.AsyncWaitHandle.WaitOne(1000) -and $client.Connected
+    $client.Close()
+    return $answered
+}
+
+function Uninstall-AndCheck {
+    python -m basstler.plan_site.local_commands uninstall-service
+    if ($LASTEXITCODE -ne 0) { throw "uninstall-service failed with status $LASTEXITCODE" }
+    schtasks /Query /TN $taskName
+    if ($LASTEXITCODE -eq 0) { throw "the Task Scheduler still knows $taskName" }
+    if (Test-Path -LiteralPath $shortcut) { throw "a shortcut is left at $shortcut" }
+    if (Test-SiteAnswers) { throw "a server still answers on port $Port" }
+    $again = python -m basstler.plan_site.local_commands uninstall-service | Out-String
+    Write-Output $again
+    if ($LASTEXITCODE -ne 0) { throw "a second uninstall-service failed with status $LASTEXITCODE" }
+    if ($again -notmatch 'nothing to remove') { throw "a second uninstall-service found something" }
+    Write-Output "Uninstalled: no task, shortcut or server is left."
+}
+
+# The service uninstalled at the end has to be the one installed here, not the user's own.
+schtasks /Query /TN $taskName
+if ($LASTEXITCODE -eq 0) { throw "$taskName is installed already; uninstall it first" }
+
 python -m basstler.plan_site.local_commands install-service --port $Port
-if ($LASTEXITCODE -ne 0) { throw "install-service failed with status $LASTEXITCODE" }
+if ($LASTEXITCODE -ne 0) {
+    $failure = "install-service failed with status $LASTEXITCODE"
+    # Said first, since the removal may fail too.
+    Write-Output "Failed: $failure"
+    Uninstall-AndCheck
+    throw $failure
+}
 
 schtasks /Query /TN $taskName /V /FO LIST
 if ($LASTEXITCODE -ne 0) { throw "the Task Scheduler does not know $taskName" }
 
-if (-not (Test-Path -LiteralPath $shortcut)) { throw "no shortcut at $shortcut" }
+if (-not (Test-Path -LiteralPath $shortcut)) {
+    Write-Output "Failed: no shortcut at $shortcut"
+    Uninstall-AndCheck
+    throw "no shortcut at $shortcut"
+}
 Get-Content -LiteralPath $shortcut
 
 if ($WithoutLogon) {
     Write-Output "The task is registered and the shortcut written; no logon runs the task here."
+    Uninstall-AndCheck
     exit 0
 }
 
 $deadline = (Get-Date).AddSeconds($WaitSeconds)
 while ((Get-Date) -lt $deadline) {
-    $client = New-Object System.Net.Sockets.TcpClient
-    $connecting = $client.BeginConnect('127.0.0.1', $Port, $null, $null)
-    $answered = $connecting.AsyncWaitHandle.WaitOne(1000) -and $client.Connected
-    $client.Close()
-    if ($answered) {
+    if (Test-SiteAnswers) {
         Write-Output "The plan site answers on port $Port."
         schtasks /Query /TN $taskName /V /FO CSV /NH
+        Uninstall-AndCheck
         exit 0
     }
     Start-Sleep -Seconds 1
 }
 schtasks /Query /TN $taskName /V /FO LIST
-throw "the plan site did not answer on port $Port within $WaitSeconds seconds"
+$timeout = "the plan site did not answer on port $Port within $WaitSeconds seconds"
+# Said first, since the removal may fail too.
+Write-Output "Failed: $timeout"
+Uninstall-AndCheck
+throw $timeout
