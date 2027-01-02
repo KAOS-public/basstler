@@ -94,7 +94,7 @@
 ## Design principles
 <!-- from DesignPrinciplesRules in basstler/code_rules/rules/code_quality.py -->
 - Use strictly object-oriented design and always apply the SOLID principles:
-  - Single Responsibility: each class and method does one thing. If a method has cyclomatic complexity in the hundreds, refactor
+  - Single Responsibility: each class and method does one thing
   - Open/Closed: open for extension, closed for modification
   - Liskov Substitution: subtypes are substitutable for their base types without breaking behaviour
   - Interface Segregation: many small interfaces over one large one. An interface is an explicit superclass or mixin
@@ -169,6 +169,11 @@
 - Never write a regular expression as pattern text: only `basstler.regular_expression` calls the functions of `re` that take one (checked by `basstler code-rules check`)
 - A long literal document - a query, a template, a schema - lives in a file of its own type and is read in, never embedded as a string
 - A path enum subclasses `basstler.locations.PathEnumeration`, so every path derived from a member is a plain `Path`; its members' `name` is the path's last component, so read the member name as `_name_`
+
+### Size limits
+<!-- from SizeLimitsRules in basstler/code_rules/rules/size_limits.py -->
+- A function takes at most 3 inputs, `self`, `cls`, `*args`, `**kwargs` and names starting with `_` aside: more values, the options of a command included, are passed as a dataclass of those that belong together. Exempt are a method marked with `override` from `typing`, whose inputs its base class chose, and the functions of test modules, `conftest.py` included, whose inputs pytest passes; a fixture in any other module is not exempt (checked by `basstler code-rules check`)
+- A function has at most 5 paths: one, and one more for each `if`, `elif`, `for`, `while`, `except` and `case` statement and each `else` of a `try` in it, but none for a last `case` matching everything. A function defined in it, or a method of a class defined in it, adds one, and one more for each such statement of its own (checked by `basstler code-rules check`)
 
 ## Type hints
 <!-- from TypeHintsRules in basstler/code_rules/rules/code_quality.py -->

@@ -14,6 +14,7 @@ from typing import Any
 from basstler.git.commands import GitCommandRunner
 from basstler.github.client import GitHubAttemptReader
 from basstler.github.repository import HasRepository, Repository
+from basstler.github.repository_visibility import RepositoryVisibility
 from basstler.personal_notes.access import NotesRepositoryAccess
 from basstler.git.personal_notes import PersonalNotesBranch, PersonalNotesLocation
 from basstler.personal_notes.branch import (
@@ -27,6 +28,7 @@ from basstler.review_comments.exceptions import (
     CheckoutRepositoryUnknownError,
     CommentsOutsideTheirNotesError,
     PrivateCommentsInPublicNotesError,
+    UnreadableVisibilityError,
 )
 from basstler.review_comments.locations import ReviewCommentLocation
 from basstler.review_comments.records import CollectionMark, PullRequestReviewRecord
@@ -96,11 +98,24 @@ class PrivateCommentGuard(NotesPrivacy):
         :param repository: The repository the comments were written in.
         :raises PrivateCommentsInPublicNotesError: If the notes live in another
             repository that may be public while *repository* may be private.
+        :raises UnreadableVisibilityError: If they are refused and a visibility could
+            not be read.
         """
-        if not self.may_keep(repository=repository):
-            raise PrivateCommentsInPublicNotesError(
-                repository=repository, notes_repository=self.notes_repository
+        if self.may_keep(repository=repository):
+            return
+        for asked in (repository, self.notes_repository):
+            visibility = RepositoryVisibility.read_from(
+                github=self.github, repository=asked
             )
+            if visibility is RepositoryVisibility.UNREADABLE:
+                raise UnreadableVisibilityError(
+                    repository=repository,
+                    notes_repository=self.notes_repository,
+                    unreadable_repository=asked,
+                )
+        raise PrivateCommentsInPublicNotesError(
+            repository=repository, notes_repository=self.notes_repository
+        )
 
 
 # %% the notes

@@ -8,6 +8,8 @@ import ast
 from collections.abc import Iterator
 from dataclasses import dataclass
 
+from basstler.code_rules.function_lines import FunctionLines
+
 # %% the place of a finding
 
 
@@ -94,4 +96,17 @@ class FindingCause:
             and node.orelse
             and node.body[-1].end_lineno < self.line <= node.orelse[0].lineno
             for line in range(node.body[-1].lineno, node.body[-1].end_lineno + 1)
+        )
+
+    def code_of_function(self) -> frozenset[int]:
+        """
+        :return: The lines of the signature and the body of the function defined at the
+            reported line, docstrings left out.
+        """
+        return frozenset(
+            line
+            for node in ast.walk(self.module)
+            if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef)
+            and node.lineno == self.line
+            for line in FunctionLines(node=node).code
         )

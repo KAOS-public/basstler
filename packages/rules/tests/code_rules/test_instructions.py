@@ -26,6 +26,7 @@ from basstler.code_rules.rules.project import (
     PortabilityRules,
     TemplatedPostsRules,
 )
+from basstler.code_rules.rules.size_limits import SizeLimitsRules
 from basstler.text_file import TextFile
 from basstler_testing.constants.paths import (
     PlaybookSnippet,
@@ -133,6 +134,8 @@ def test_the_checkers_are_those_of_the_checked_rules():
         code_quality.ConstantsAndClassLevelValuesRules.NO_CAPITALS_AT_MODULE_LEVEL.checker,
         code_quality.MutabilityRules.NO_MUTABLE_DATACLASS_DEFAULTS.checker,
         code_quality.StructuredDataRules.NO_PATTERN_TEXT.checker,
+        SizeLimitsRules.FEW_INPUTS.checker,
+        SizeLimitsRules.FEW_PATHS.checker,
         DocumentationRules.DOCUMENT_EVERY_CONSTRUCT.checker,
         DocumentationRules.NO_COMMENTED_OUT_CODE.checker,
         DocumentationRules.SHORT_DOCSTRINGS.checker,

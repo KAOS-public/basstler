@@ -10,7 +10,7 @@ import json
 import subprocess
 from collections.abc import Iterator
 from dataclasses import dataclass
-from enum import Enum, StrEnum, auto
+from enum import Enum, IntEnum, StrEnum, auto
 from fnmatch import fnmatchcase
 from pathlib import Path
 from typing import override
@@ -19,8 +19,8 @@ from ruff import find_ruff_bin
 
 from basstler.code_rules.checker import CodeRuleChecker, CodeRuleViolation
 from basstler.code_rules.exceptions import RuffCheckFailed
+from basstler.code_rules.ruff_command_line import RuffCheckArgument, RuffDiagnostic
 from basstler.code_rules.ruff_finding_cause import FindingCause
-from basstler.json_model import ValidatedJSONModel
 from basstler.python_source_file import PythonSourceFile
 from basstler.text_file import UTF_8
 
@@ -233,6 +233,32 @@ class RuffRule(StrEnum):
     An import under ``TYPE_CHECKING`` that the module uses when it runs.
     """
 
+    TOO_MANY_ARGUMENTS = "PLR0913"
+    """
+    A function or method with more parameters than the settings allow.
+    """
+
+    COMPLEX_STRUCTURE = "C901"
+    """
+    A function or method with more paths through it than the settings allow.
+    """
+
+
+class FunctionLimit(IntEnum):
+    """
+    The most a function may hold of what ruff counts.
+    """
+
+    INPUTS = 3
+    """
+    Its parameters, ``self``, ``cls`` and variadic ones aside.
+    """
+
+    PATHS = 5
+    """
+    Its paths, known as its cyclomatic complexity.
+    """
+
 
 class RuffSetting(StrEnum):
     """
@@ -283,113 +309,14 @@ class RuffSetting(StrEnum):
     Lint rules still in preview run.
     """
 
-
-class RuffCheckArgument(StrEnum):
+    INPUTS_LIMITED = f"lint.pylint.max-args = {FunctionLimit.INPUTS}"
     """
-    The command line arguments ruff checks a file with.
-    """
-
-    CHECK = "check"
-    """
-    Run ruff's linter.
+    A function takes at most :attr:`FunctionLimit.INPUTS` inputs.
     """
 
-    ISOLATED = "--isolated"
+    PATHS_LIMITED = f"lint.mccabe.max-complexity = {FunctionLimit.PATHS}"
     """
-    Ignore every configuration file, so each repository is checked alike.
-    """
-
-    NO_CACHE = "--no-cache"
-    """
-    Leave no cache directory in the repository.
-    """
-
-    EXIT_ZERO = "--exit-zero"
-    """
-    Exit successfully when ruff finds code breaking a lint rule, so that only a failure
-    to run exits with an error.
-    """
-
-    OUTPUT_FORMAT = "--output-format"
-    """
-    Choose how ruff prints what it finds; followed by :attr:`JSON`.
-    """
-
-    JSON = "json"
-    """
-    Print what ruff finds as a JSON list.
-    """
-
-    SELECT = "--select"
-    """
-    Run only the lint rules whose comma-separated codes follow.
-    """
-
-    CONFIG = "--config"
-    """
-    Apply the setting that follows.
-    """
-
-    TARGET_VERSION = "--target-version"
-    """
-    Choose the Python version the code must run on; followed by
-    :attr:`OLDEST_SUPPORTED_PYTHON`.
-    """
-
-    OLDEST_SUPPORTED_PYTHON = "py310"
-    """
-    The oldest Python the checked code may support, so that which lint rules apply does
-    not depend on ruff's default.
-    """
-
-    PATHS_FOLLOW = "--"
-    """
-    Read every following argument as a path, never as an option.
-    """
-
-
-# %% what ruff finds
-
-
-class RuffLocation(ValidatedJSONModel):
-    """
-    A place in a file, as ruff's JSON output gives it.
-    """
-
-    row: int
-    """
-    The line, counting from one.
-    """
-
-    column: int
-    """
-    The column, counting from one.
-    """
-
-
-class RuffDiagnostic(ValidatedJSONModel):
-    """
-    One finding of ruff's JSON output.
-    """
-
-    code: str | None
-    """
-    The code of the lint rule the code breaks; none for a syntax error.
-    """
-
-    message: str
-    """
-    What is wrong, in ruff's words.
-    """
-
-    location: RuffLocation
-    """
-    Where the offending code starts.
-    """
-
-    end_location: RuffLocation
-    """
-    Where the offending code ends.
+    A function has at most :attr:`FunctionLimit.PATHS` paths.
     """
 
 
@@ -543,6 +470,8 @@ class RuffRuleChecker(CodeRuleChecker):
                 return cause.runtime_uses_of_import()
             case RuffRule.SUPERFLUOUS_ELSE_RETURN | RuffRule.SUPERFLUOUS_ELSE_RAISE:
                 return cause.end_of_branch_before_else()
+            case RuffRule.TOO_MANY_ARGUMENTS | RuffRule.COMPLEX_STRUCTURE:
+                return cause.code_of_function()
             case _:
                 return frozenset()
 

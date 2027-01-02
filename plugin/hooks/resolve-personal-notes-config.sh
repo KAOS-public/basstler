@@ -533,6 +533,21 @@ notes_not_stored_line() {
   echo "'$(remote_without_credentials "$1")' has the branch '${NOTES_BRANCH}', but this clone could not store it in '${REPOSITORY_COMMON_DIRECTORY}'. Make that directory writable, with space left, then run $2."
 }
 
+# notes_unread_line <remote> <command>: prints why <remote>, which served no notes branch,
+# could not be read and what to do before running <command>. Returns 1, printing nothing,
+# where it answers that it has no such branch, or the clone has no such remote.
+notes_unread_line() {
+  local shown
+  [ -n "$(remote_url "$1")" ] || return 1
+  ! answers_without_notes "$1" || return 1
+  if serves_notes "$1"; then
+    notes_not_stored_line "$1" "$2"
+    return 0
+  fi
+  shown="$(remote_without_credentials "$1")"
+  echo "'${shown}' cannot be reached, so it is not known whether it has the branch '${NOTES_BRANCH}'. Attach it to this session, or give this computer access to it, until 'git ls-remote ${shown}' works; then run $2."
+}
+
 # unsaved_copies_directory: prints where session starts keep copies of the edits they replace.
 unsaved_copies_directory() {
   echo "$(git -C "${PROJECT_ROOT}" rev-parse --absolute-git-dir)/basstler/unsaved-local-instructions"
@@ -593,7 +608,7 @@ follow_pointer_to_save() {
 # repository a setting or a pointer names and no other, else where the notes are read from.
 # Returns 1, having said why, also where a pointer could stand that cannot be read.
 fetch_notes_to_save() {
-  local upstream origin_has_notes=0
+  local upstream unread origin_has_notes=0
   if saves_go_only_to_the_named_repository; then
     fetch_notes_from_the_named_repository
     return
@@ -618,10 +633,16 @@ fetch_notes_to_save() {
       || saves_go_only_to_the_named_repository; }; then
     return 0
   fi
-  if [ -n "${upstream}" ] && [ "${upstream}" != origin ] \
-      && fetch_notes_commit "${upstream}" "${UPSTREAM_NOTES_SOURCES}/${upstream}"; then
-    follow_pointer_to_save
-    return
+  if [ -n "${upstream}" ] && [ "${upstream}" != origin ]; then
+    if fetch_notes_commit "${upstream}" "${UPSTREAM_NOTES_SOURCES}/${upstream}"; then
+      follow_pointer_to_save
+      return
+    fi
+    if unread="$(notes_unread_line "${upstream}" "the save again")"; then
+      say_nothing_was_saved
+      echo "${unread}" >&2
+      return 1
+    fi
   fi
   ATTEMPTED_NOTES_REMOTES="$(remote_without_credentials "${NOTES_REMOTE}")"
   [ -z "${upstream}" ] || [ "${upstream}" = "${NOTES_REMOTE}" ] \
