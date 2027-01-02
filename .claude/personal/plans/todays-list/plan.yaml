@@ -148,4 +148,20 @@ items:
     in the private log of answers. The numbers are in the policy, and the rule is off until the policy
     names it.
 
+- id: unread-review-threads
+  size: S
+  title: Say so when a pull request has more review threads than were read
+  branch: null
+  pull_request_number: null
+  track: output
+  difficulty: routine
+  depends_on:
+  - day-list-output
+  status: not started
+  kind: bug
+  notes: 'A pull request with over 100 review threads, the first 100 resolved, has an unknown count and
+    leaves the list without a word. list_review_states_of adds it to the listing failures, so unread names
+    it; the fixture open-pull-request-threads-beyond-one-page.json exists. In the same change: RepositoryMentions
+    takes no other GitHub page for a repository (features, login, search, collections, stars), and a ranking
+    that does not parse is called older only when it is.'
 tracking_issue: 789
