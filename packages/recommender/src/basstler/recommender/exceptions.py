@@ -1,11 +1,13 @@
 """
-The ways the owner's priority policy can break a rule the ranking relies on.
+The ways the owner's priority policy can break a rule the ranking relies on, and what is
+refused of their answers about the work.
 """
 
 from __future__ import annotations
 
 from abc import ABC
 from dataclasses import dataclass
+from pathlib import Path
 
 from krrood.exceptions import DataclassException
 
@@ -277,4 +279,52 @@ class TaskExceedsPointBudgetOfTheDay(DataclassException):
         return (
             "split it into smaller items, or raise maximum_point_budget_for_the_day "
             "in the priority policy"
+        )
+
+
+# %% answers about work
+
+
+@dataclass(kw_only=True)
+class MalformedWorkName(DataclassException, ValueError):
+    """
+    Raised when a text names no piece of work.
+    """
+
+    text: str
+    """
+    The text.
+    """
+
+    def error_message(self) -> str:
+        return f"{self.text!r} names no piece of work"
+
+    def suggest_correction(self) -> str:
+        return (
+            "write a plan item as owner/repo:plan/item and an issue as owner/repo#12, as "
+            "the day's list names them"
+        )
+
+
+@dataclass(kw_only=True)
+class AnswerLogUnreadable(DataclassException, ValueError):
+    """
+    Raised when a file named as a log of answers holds none this release reads.
+    """
+
+    path: Path
+    """
+    The file, which is left as it is.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"{self.path.as_posix()} holds no log of answers this release of basstler "
+            "reads; the file is left as it is"
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "update basstler, as a newer release may have written it; if it was cut "
+            "short, put a whole copy back"
         )

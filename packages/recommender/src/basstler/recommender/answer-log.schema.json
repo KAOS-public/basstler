@@ -1,0 +1,170 @@
+{
+  "$defs": {
+    "NamedWork": {
+      "type": "string"
+    },
+    "PutOffUntilDay": {
+      "additionalProperties": false,
+      "description": "The work is back on a day.",
+      "properties": {
+        "answer_id": {
+          "format": "uuid",
+          "title": "Answer Id",
+          "type": "string"
+        },
+        "work": {
+          "$ref": "#/$defs/NamedWork"
+        },
+        "answered_at": {
+          "format": "date-time",
+          "title": "Answered At",
+          "type": "string"
+        },
+        "back_at": {
+          "description": "The start of that day in the person's zone.",
+          "format": "date-time",
+          "title": "Back At",
+          "type": "string"
+        },
+        "kind": {
+          "const": "put_off_until_day",
+          "default": "put_off_until_day",
+          "description": "What kind of answer this is.",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "answer_id",
+        "work",
+        "answered_at",
+        "back_at",
+        "kind"
+      ],
+      "title": "PutOffUntilDay",
+      "type": "object"
+    },
+    "PutOffUntilOver": {
+      "additionalProperties": false,
+      "description": "The work is back once other work is finished or gone.",
+      "properties": {
+        "answer_id": {
+          "format": "uuid",
+          "title": "Answer Id",
+          "type": "string"
+        },
+        "work": {
+          "$ref": "#/$defs/NamedWork"
+        },
+        "answered_at": {
+          "format": "date-time",
+          "title": "Answered At",
+          "type": "string"
+        },
+        "awaited_work": {
+          "$ref": "#/$defs/NamedWork",
+          "description": "That other work, named as :attr:`WorkAnswer.work` is."
+        },
+        "kind": {
+          "const": "put_off_until_over",
+          "default": "put_off_until_over",
+          "description": "What kind of answer this is.",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "answer_id",
+        "work",
+        "answered_at",
+        "awaited_work",
+        "kind"
+      ],
+      "title": "PutOffUntilOver",
+      "type": "object"
+    },
+    "TakenBack": {
+      "additionalProperties": false,
+      "description": "An earlier answer no longer holds.",
+      "properties": {
+        "answer_id": {
+          "format": "uuid",
+          "title": "Answer Id",
+          "type": "string"
+        },
+        "work": {
+          "$ref": "#/$defs/NamedWork"
+        },
+        "answered_at": {
+          "format": "date-time",
+          "title": "Answered At",
+          "type": "string"
+        },
+        "taken_back_id": {
+          "description": "The :attr:`WorkAnswer.answer_id` of that answer.",
+          "format": "uuid",
+          "title": "Taken Back Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "taken_back",
+          "default": "taken_back",
+          "description": "What kind of answer this is.",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "answer_id",
+        "work",
+        "answered_at",
+        "taken_back_id",
+        "kind"
+      ],
+      "title": "TakenBack",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Every answer one person gave. A new kind of answer keeps :attr:`schema_version`; a\nfield removed or changed raises it.",
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "description": "Which shape the log has.",
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "answers": {
+      "description": "The answers, in the order they were added.",
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "put_off_until_day": "#/$defs/PutOffUntilDay",
+            "put_off_until_over": "#/$defs/PutOffUntilOver",
+            "taken_back": "#/$defs/TakenBack"
+          },
+          "propertyName": "kind"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/PutOffUntilDay"
+          },
+          {
+            "$ref": "#/$defs/PutOffUntilOver"
+          },
+          {
+            "$ref": "#/$defs/TakenBack"
+          }
+        ]
+      },
+      "title": "Answers",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "answers"
+  ],
+  "title": "AnswerLog",
+  "type": "object"
+}

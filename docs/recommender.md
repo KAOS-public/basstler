@@ -270,6 +270,49 @@ add one without a new `schema_version`: show a value you do not know as plain te
 is the name of one of the policy's own [size buckets](#size-buckets), so it is any text. Read
 this object rather than `recommendations.json`, which belongs to one release of the site.
 
+## The log of answers
+
+What you answer about your work is kept as a log: one JSON file, which
+other programs may write and read too. Nothing is ever deleted from it. An answer
+that no longer holds is taken back by a further answer.
+
+```json
+{
+  "schema_version": 1,
+  "answers": [
+    {
+      "answer_id": "6f1d2c1e-3a44-4f0e-9d61-0c8f6b1d7a01",
+      "work": "acme/widgets:faster-widgets/cache-lookup",
+      "answered_at": "2030-03-04T08:15:00+01:00",
+      "back_at": "2030-03-06T00:00:00+01:00",
+      "kind": "put_off_until_day"
+    }
+  ]
+}
+```
+
+| Part of an answer | What it holds |
+|---|---|
+| `answer_id` | A UUID of its own. |
+| `work` | The work it is about, by the name the day's JSON gives it. |
+| `answered_at` | When you answered, with the time zone. |
+| `kind` | What you answered; see below. |
+
+| `kind` | What it means | What else it holds |
+|---|---|---|
+| `put_off_until_day` | The work is left out until a day. | `back_at`: the start of that day in your time zone. |
+| `put_off_until_over` | The work is left out until other work is over: a plan item that is done or gone, an issue that is closed. While that cannot be read, the work stays left out. | `awaited_work`: the name of the other work. |
+| `taken_back` | An earlier answer no longer holds. | `taken_back_id`: the `answer_id` of that answer. |
+
+When several answers put off the same work, the latest one that was not taken back decides.
+So once you take back the latest, the one before it holds again.
+
+The schema is
+[`answer-log.schema.json`](https://github.com/KAOS-public/basstler/blob/main/packages/recommender/src/basstler/recommender/answer-log.schema.json),
+or `AnswerLog` of `basstler.recommender.work_answer` in Python. A later release may add a
+`kind` without a new `schema_version`. A release refuses a log that holds a `kind` or a key
+it does not know, and leaves the file as it is.
+
 ## Size buckets
 
 Effort is counted in points, never in items. A size bucket is a size class of a change,
