@@ -206,7 +206,7 @@ def test_a_property_of_a_class_whose_hierarchy_cannot_be_read_needs_review(
 
     assert call.unproven_reason(
         evidence=ProofEvidence(
-            base_signatures=reader, head_signatures=reader, renames=RenameMap()
+            signatures=BaseAndHead(base=reader, head=reader), renames=RenameMap()
         )
     ) == UnprovenPropertyCall(
         line=call.line,

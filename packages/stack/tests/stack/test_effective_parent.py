@@ -32,8 +32,7 @@ def a_board(*branches: tuple[str, str]) -> list[PullRequest]:
     return [
         PullRequest(
             number=number,
-            head=head,
-            base=base,
+            branch_names=BaseAndHead(base=base, head=head),
             draft=False,
             head_repository=StackRepository.FORK.value.full_name,
         )

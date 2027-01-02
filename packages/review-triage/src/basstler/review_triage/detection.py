@@ -53,10 +53,10 @@ class RenameDetection(RenameSource):
 
     def decisions(self, *, changes: PullRequestChanges) -> RenameDecisions:
         consistent = self.candidates(changes=changes).consistent()
-        kept_in_head = changes.commits.head_tree.mentioned_words(
+        kept_in_head = changes.commits.trees.head.mentioned_words(
             words=frozenset(consistent)
         )
-        already_in_base = changes.commits.base_tree.mentioned_words(
+        already_in_base = changes.commits.trees.base.mentioned_words(
             words=frozenset(consistent.values())
         )
         return RenameDecisions(
@@ -77,37 +77,41 @@ class RenameDetection(RenameSource):
         for change in changes.files:
             if PythonComparison.applies(change=change):
                 cls.collect(
-                    base=PythonSource.from_text(text=change.base_text),
-                    head=PythonSource.from_text(text=change.head_text),
+                    sources=change.texts.apply_to_each(
+                        function=lambda text: PythonSource.from_text(text=text)
+                    ),
                     candidates=candidates,
                 )
         return candidates
 
     @staticmethod
     def collect(
-        *, base: PythonSource, head: PythonSource, candidates: RenameCandidates
+        *, sources: BaseAndHead[PythonSource], candidates: RenameCandidates
     ) -> None:
         """
         Add each identifier the head version puts in place of another to *candidates*,
         none when either version is not valid Python.
 
-        :param base: The file's base version.
-        :param head: The file's head version.
+        :param sources: The file's versions.
         :param candidates: The substitutions found so far.
         """
-        if not (base.parses and head.parses):
+        if not all(source.parses for source in sources):
             return
         lines = difflib.SequenceMatcher(
-            a=base.text.splitlines(), b=head.text.splitlines(), autojunk=False
+            a=sources.base.text.splitlines(),
+            b=sources.head.text.splitlines(),
+            autojunk=False,
         )
         for tag, base_start, base_end, head_start, head_end in lines.get_opcodes():
             if tag == "replace":
                 RenameDetection.collect_tokens(
-                    base_tokens=base.tokens_on_lines(
-                        first=base_start + 1, end=base_end + 1
-                    ),
-                    head_tokens=head.tokens_on_lines(
-                        first=head_start + 1, end=head_end + 1
+                    tokens=BaseAndHead(
+                        base=sources.base.tokens_on_lines(
+                            first=base_start + 1, end=base_end + 1
+                        ),
+                        head=sources.head.tokens_on_lines(
+                            first=head_start + 1, end=head_end + 1
+                        ),
                     ),
                     candidates=candidates,
                 )
@@ -115,29 +119,28 @@ class RenameDetection(RenameSource):
     @staticmethod
     def collect_tokens(
         *,
-        base_tokens: tuple[tokenize.TokenInfo, ...],
-        head_tokens: tuple[tokenize.TokenInfo, ...],
+        tokens: BaseAndHead[tuple[tokenize.TokenInfo, ...]],
         candidates: RenameCandidates,
     ) -> None:
         """
         Add each identifier of a replaced block of lines that the head version puts in
         place of another to *candidates*.
 
-        :param base_tokens: The block's significant tokens in the base version.
-        :param head_tokens: Those of the lines replacing it in the head version.
+        :param tokens: The block's significant tokens in the base version, and those of
+            the lines replacing it in the head version.
         :param candidates: The substitutions found so far.
         """
         matcher = difflib.SequenceMatcher(
-            a=[token.string for token in base_tokens],
-            b=[token.string for token in head_tokens],
+            a=[token.string for token in tokens.base],
+            b=[token.string for token in tokens.head],
             autojunk=False,
         )
         for tag, base_start, base_end, head_start, head_end in matcher.get_opcodes():
             if tag != "replace" or base_end - base_start != head_end - head_start:
                 continue
             for base_token, head_token in zip(
-                base_tokens[base_start:base_end],
-                head_tokens[head_start:head_end],
+                tokens.base[base_start:base_end],
+                tokens.head[head_start:head_end],
                 strict=True,
             ):
                 if PythonSource.is_identifier(
@@ -147,6 +150,55 @@ class RenameDetection(RenameSource):
 
 
 # %% renamed module and class members
+
+
+@dataclass(frozen=True, kw_only=True)
+class ChangedModule:
+    """
+    A Python file a pull request changes, as a module of both commits.
+    """
+
+    change: FileVersions
+    """
+    The file's versions.
+    """
+
+    modules: BaseAndHead[CommitModules]
+    """
+    Each commit's modules.
+    """
+
+    @cached_property
+    def sources(self) -> BaseAndHead[PythonSource]:
+        """
+        The source of each version.
+        """
+        return self.change.texts.apply_to_each(
+            function=lambda text: PythonSource.from_text(text=text)
+        )
+
+    @cached_property
+    def dotted_paths(self) -> BaseAndHead[str]:
+        """
+        The path each commit imports it by.
+        """
+        return BaseAndHead(
+            base=self.modules.base.module_path(
+                path=self.change.previous_path or self.change.path
+            ),
+            head=self.modules.head.module_path(path=self.change.path),
+        )
+
+    @property
+    def is_identifiable(self) -> bool:
+        """
+        Whether both versions parse and no other file of the base commit is importable
+        by its dotted path.
+        """
+        return (
+            all(source.parses for source in self.sources)
+            and len(self.modules.base.module_files.get(self.dotted_paths.base, ())) == 1
+        )
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -169,41 +221,26 @@ class MemberRenameDetection(RenameSource):
         return "__"
 
     def decisions(self, *, changes: PullRequestChanges) -> RenameDecisions:
+        commit_modules = CommitModules.from_trees(trees=changes.commits.trees)
         modules = [
-            change
+            ChangedModule(change=change, modules=commit_modules)
             for change in changes.files
             if PythonComparison.applies(change=change)
         ]
-        sources = {
-            change.path: (
-                PythonSource.from_text(text=change.base_text),
-                PythonSource.from_text(text=change.head_text),
-            )
-            for change in modules
-        }
         candidates = RenameDetection.candidates(changes=changes)
-        base_modules = CommitModules(tree=changes.commits.base_tree)
-        head_modules = CommitModules(tree=changes.commits.head_tree)
         renames: list[Rename] = []
         attributes: dict[ClassAttribute, AttributeRename] = {}
-        for change in modules:
-            base, head = sources[change.path]
-            for rename in self.member_renames(
-                change=change,
-                base=base,
-                head=head,
-                candidates=candidates,
-                base_modules=base_modules,
-                head_modules=head_modules,
-            ):
+        for module in modules:
+            for rename in self.member_renames(module=module, candidates=candidates):
                 if isinstance(rename, AttributeRename):
                     attributes[rename.definition] = rename
                 else:
                     renames.append(rename)
         renames.extend(
             HierarchyCheck(
-                base_commit_resolver=MemberResolver(modules=base_modules),
-                head_commit_resolver=MemberResolver(modules=head_modules),
+                commit_resolvers=MemberResolver.from_commit_modules(
+                    modules=commit_modules
+                )
             ).consistent(renames=attributes)
         )
         return RenameDecisions(
@@ -211,69 +248,74 @@ class MemberRenameDetection(RenameSource):
         )
 
     def member_renames(
-        self,
-        *,
-        change: FileVersions,
-        base: PythonSource,
-        head: PythonSource,
-        candidates: RenameCandidates,
-        base_modules: CommitModules,
-        head_modules: CommitModules,
+        self, *, module: ChangedModule, candidates: RenameCandidates
     ) -> Iterator[MemberRename | AttributeRename]:
         """
-        :param change: A Python file the pull request changes.
-        :param base: Its base version.
-        :param head: Its head version.
+        :param module: A module the pull request changes.
         :param candidates: Every substitution the pull request's diff makes.
-        :param base_modules: The base commit's modules.
-        :param head_modules: The head commit's modules.
         :return: The renames of its top-level names and of the attributes of its
-            top-level classes, when the file is the only one of the base commit
-            importable by its dotted path; those of attributes not checked against
-            their class hierarchy yet.
+            top-level classes, when it can be told apart; those of attributes not
+            checked against their class hierarchy yet.
         """
-        if not (base.parses and head.parses):
+        if not module.is_identifiable:
             return
-        module = base_modules.module_path(path=change.previous_path or change.path)
-        if len(base_modules.module_files.get(module, ())) != 1:
-            return
-        head_module = head_modules.module_path(path=change.path)
+        sources = module.sources
+        paths = module.dotted_paths
         members = candidates.dominant_pairs(
-            olds=base.defined_names - head.defined_names,
-            news=head.defined_names - base.defined_names,
+            olds=sources.base.defined_names - sources.head.defined_names,
+            news=sources.head.defined_names - sources.base.defined_names,
         )
         for old, new in sorted(members.items()):
             yield MemberRename(
-                old=f"{module}.{old}", new=f"{head_module}.{new}", found_by=self
+                old=f"{paths.base}.{old}", new=f"{paths.head}.{new}", found_by=self
             )
-        head_classes = self.top_level_classes(source=head)
-        for name, definition in sorted(self.top_level_classes(source=base).items()):
+        classes = sources.apply_to_each(
+            function=lambda source: self.top_level_classes(source=source)
+        )
+        for name, definition in sorted(classes.base.items()):
             head_name = members.get(name, name)
-            if head_name not in head_classes:
-                continue
-            base_names = ClassStatement(definition=definition).attribute_names
-            head_names = ClassStatement(
-                definition=head_classes[head_name]
-            ).attribute_names
-            pairs = candidates.dominant_pairs(
-                olds=base_names - head_names, news=head_names - base_names
+            if head_name in classes.head:
+                yield from self.attribute_renames(
+                    owners=BaseAndHead(
+                        base=ModuleMember(module=paths.base, member_name=name),
+                        head=ModuleMember(module=paths.head, member_name=head_name),
+                    ),
+                    definitions=BaseAndHead(
+                        base=definition, head=classes.head[head_name]
+                    ),
+                    candidates=candidates,
+                )
+
+    def attribute_renames(
+        self,
+        *,
+        owners: BaseAndHead[ModuleMember],
+        definitions: BaseAndHead[ast.ClassDef],
+        candidates: RenameCandidates,
+    ) -> Iterator[AttributeRename]:
+        """
+        :param owners: Where each commit defines one class.
+        :param definitions: The class as each commit defines it.
+        :param candidates: Every substitution the pull request's diff makes.
+        :return: The renames of its attributes, reserved names left out.
+        """
+        names = definitions.apply_to_each(
+            function=lambda definition: (
+                ClassStatement(definition=definition).attribute_names
             )
-            for old, new in sorted(pairs.items()):
-                if not (
-                    old.startswith(self.reserved_name_prefix)
-                    or new.startswith(self.reserved_name_prefix)
-                ):
-                    yield AttributeRename.from_attribute(
-                        attribute=ClassAttribute(
-                            owner=ModuleMember(module=module, member_name=name),
-                            attribute_name=old,
-                        ),
-                        new_owner=ModuleMember(
-                            module=head_module, member_name=head_name
-                        ),
-                        new_name=new,
-                        found_by=self,
-                    )
+        )
+        pairs = candidates.dominant_pairs(
+            olds=names.base - names.head, news=names.head - names.base
+        )
+        for old, new in sorted(pairs.items()):
+            if any(name.startswith(self.reserved_name_prefix) for name in (old, new)):
+                continue
+            yield AttributeRename.from_attribute(
+                attribute=ClassAttribute(owner=owners.base, attribute_name=old),
+                new_owner=owners.head,
+                new_name=new,
+                found_by=self,
+            )
 
     @staticmethod
     def top_level_classes(*, source: PythonSource) -> dict[str, ast.ClassDef]:
@@ -342,21 +384,21 @@ class HierarchyCheck(HasCommitResolvers):
         """
         owner = rename.definition.owner
         if owner not in self.subclasses:
-            self.subclasses[owner] = self.base_commit_resolver.possible_subclasses(
+            self.subclasses[owner] = self.commit_resolvers.base.possible_subclasses(
                 member=owner
             )
         subclasses = self.subclasses[owner]
-        ancestors = self.base_commit_resolver.defining_ancestors(
+        ancestors = self.commit_resolvers.base.defining_ancestors(
             member=owner, attribute_name=rename.old_name
         )
         if (
             subclasses is None
             or ancestors is None
-            or self.base_commit_resolver.defining_ancestors(
+            or self.commit_resolvers.base.defining_ancestors(
                 member=owner, attribute_name=rename.new_name
             )
             != ()
-            or self.head_commit_resolver.defining_ancestors(
+            or self.commit_resolvers.head.defining_ancestors(
                 member=rename.new_owner, attribute_name=rename.old_name
             )
             != ()

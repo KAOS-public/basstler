@@ -169,7 +169,10 @@ def build(
         branches it was cut from, mapped to that other branch.
     :return: The stack those entries describe.
     """
-    bases = {pull_request.head: pull_request.base for pull_request in pull_requests}
+    bases = {
+        pull_request.branch_names.head: pull_request.branch_names.base
+        for pull_request in pull_requests
+    }
     merged_into = carried_by or {}
 
     def is_contained_by(candidate: str, container: str) -> bool:
@@ -239,8 +242,7 @@ def a_deep_stack_beside_an_independent_branch(
     pull_requests = [
         PullRequest(
             number=number,
-            head=name,
-            base=parent,
+            branch_names=BaseAndHead(base=parent, head=name),
             draft=name not in approved,
             labels=[StackLabel.NEEDS_RESOLUTION] if name in withheld else [],
             upstream_pull_request=(

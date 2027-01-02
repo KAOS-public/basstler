@@ -367,7 +367,7 @@ class StatementMerge:
             mechanical, each tried whole before its parts, without its final newline.
         """
         earlier = PythonSource.from_text(text=f"{start}\n")
-        later = PythonSource.from_text(text=f"{self.change.head_text}\n")
+        later = PythonSource.from_text(text=f"{self.change.texts.head}\n")
         positions = SourcePositions(text=earlier.text)
         accepted: tuple[TextEdit, ...] = ()
         for candidate in StatementAlignment(earlier=earlier, later=later).candidates():
@@ -407,7 +407,9 @@ class StatementMerge:
         :param text: A version of the file, without its final newline.
         :return: Whether it differs from the file's base only mechanically.
         """
-        if text == self.change.base_text:
+        if text == self.change.texts.base:
             return True
-        verdict = self.triager.triage(change=replace(self.change, head_text=text))
+        verdict = self.triager.triage(
+            change=replace(self.change, texts=replace(self.change.texts, head=text))
+        )
         return isinstance(verdict, MechanicalFile)

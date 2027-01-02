@@ -65,16 +65,12 @@ class FileVersions(FileChange):
     A file's change, with the file's text in both commits.
     """
 
-    base_text: str | None = None
+    texts: BaseAndHead[str | None] = field(
+        default_factory=lambda: BaseAndHead(base=None, head=None)
+    )
     """
-    The file's content in the base commit, ``None`` when it is added, binary or not
-    UTF-8.
-    """
-
-    head_text: str | None = None
-    """
-    The file's content in the head commit, ``None`` when it is deleted, binary or not
-    UTF-8.
+    The file's content in each commit, ``None`` where the commit has no such file or it
+    is binary or not UTF-8.
     """
 
     @staticmethod
@@ -104,29 +100,19 @@ class CommitRange:
     The checkout holding both commits.
     """
 
-    base_commit: GitCommit
+    end_commits: BaseAndHead[GitCommit]
     """
-    The commit the change starts from.
-    """
-
-    head_commit: GitCommit
-    """
-    The commit the change ends at.
+    The commit the change starts from and the one it ends at.
     """
 
     @cached_property
-    def base_tree(self) -> CommitTree:
+    def trees(self) -> BaseAndHead[CommitTree]:
         """
-        The files of :attr:`base_commit`.
+        The files of each of :attr:`end_commits`.
         """
-        return CommitTree(git=self.git, commit=self.base_commit)
-
-    @cached_property
-    def head_tree(self) -> CommitTree:
-        """
-        The files of :attr:`head_commit`.
-        """
-        return CommitTree(git=self.git, commit=self.head_commit)
+        return self.end_commits.apply_to_each(
+            function=lambda commit: CommitTree(git=self.git, commit=commit)
+        )
 
     def file_changes(self) -> tuple[FileChange, ...]:
         """
@@ -138,8 +124,8 @@ class CommitRange:
                 GitOption.NUMSTAT,
                 GitOption.NUL_TERMINATED,
                 GitOption.FIND_RENAMES,
-                str(self.base_commit),
-                str(self.head_commit),
+                str(self.end_commits.base),
+                str(self.end_commits.head),
             ).split(GitOutputMarker.PATH_TERMINATOR)
         )
         changes: list[FileChange] = []
@@ -176,8 +162,8 @@ class CommitRange:
             GitOption.NO_CONTEXT,
             GitOption.NO_COLOR,
             GitOption.NO_EXTERNAL_DIFF,
-            str(self.base_commit),
-            str(self.head_commit),
+            str(self.end_commits.base),
+            str(self.end_commits.head),
             GitOption.END_OF_OPTIONS,
             str(path),
         )
@@ -210,10 +196,15 @@ class CommitRange:
             if change.is_binary
             else FileVersions(
                 **asdict(change),
-                base_text=self.utf_8_text(
-                    commit=self.base_commit, path=change.previous_path or change.path
+                texts=BaseAndHead(
+                    base=self.utf_8_text(
+                        commit=self.end_commits.base,
+                        path=change.previous_path or change.path,
+                    ),
+                    head=self.utf_8_text(
+                        commit=self.end_commits.head, path=change.path
+                    ),
                 ),
-                head_text=self.utf_8_text(commit=self.head_commit, path=change.path),
             )
             for change in self.file_changes()
             if paths is None or change.path in paths

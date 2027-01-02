@@ -177,8 +177,9 @@ class FileSample(StrEnum):
             path=PurePosixPath(
                 f"sample{PurePosixPath(base.name.removesuffix(FileSuffix.TEXT)).suffix}"
             ),
-            base_text=TextFile(path=base).read(),
-            head_text=TextFile(path=head).read(),
+            texts=BaseAndHead(
+                base=TextFile(path=base).read(), head=TextFile(path=head).read()
+            ),
         )
 
     def head_line(self, code: str) -> int:
@@ -186,7 +187,7 @@ class FileSample(StrEnum):
         :param code: A line of the head version, without its indentation.
         :return: The number of the first line of the head version reading so.
         """
-        lines = [line.strip() for line in self.change().head_text.splitlines()]
+        lines = [line.strip() for line in self.change().texts.head.splitlines()]
         return lines.index(code) + 1
 
     def base_definitions(self) -> DefinitionIndex:

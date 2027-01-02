@@ -201,8 +201,10 @@ class PromotionContextReader:
         ).splitlines()
         commits = CommitRange(
             git=self.git,
-            base_commit=self.git.merge_base(first=compared_with, second=tip),
-            head_commit=self.git.commit_at(revision=tip),
+            end_commits=BaseAndHead(
+                base=self.git.merge_base(first=compared_with, second=tip),
+                head=self.git.commit_at(revision=tip),
+            ),
         )
         return PromotionContext(
             pull_request_number=number,

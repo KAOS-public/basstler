@@ -37,14 +37,9 @@ class ClassVersions:
     The dotted path of the module defining it in the base commit.
     """
 
-    base: ast.ClassDef
+    definitions: BaseAndHead[ast.ClassDef]
     """
-    The class in the base commit.
-    """
-
-    head: ast.ClassDef
-    """
-    The class in the head commit.
+    The class in each commit.
     """
 
     @classmethod
@@ -58,8 +53,8 @@ class ClassVersions:
         :return: The class's versions, ``None`` when either commit's module defines
             no top-level class of that name.
         """
-        base, head = (
-            next(
+        definitions = change.texts.apply_to_each(
+            function=lambda text: next(
                 (
                     statement
                     for statement in PythonSource.from_text(text=text or "").tree.body
@@ -67,11 +62,10 @@ class ClassVersions:
                 ),
                 None,
             )
-            for text in (change.base_text, change.head_text)
         )
-        if base is None or head is None:
+        if None in definitions:
             return None
-        return cls(module=module, base=base, head=head)
+        return cls(module=module, definitions=definitions)
 
     def is_substituted_by(self, *, subclass: ast.ClassDef) -> bool:
         """
@@ -80,13 +74,13 @@ class ClassVersions:
             members this class held unchanged in the base commit and no longer holds.
         """
         if ast.dump(ast.Module(subclass.decorator_list, [])) != ast.dump(
-            ast.Module(self.base.decorator_list, [])
+            ast.Module(self.definitions.base.decorator_list, [])
         ):
             return False
-        base_members = {ast.dump(member) for member in self.base.body}
+        base_members = {ast.dump(member) for member in self.definitions.base.body}
         head_names = {
             member.name
-            for member in self.head.body
+            for member in self.definitions.head.body
             if isinstance(member, ast.FunctionDef | ast.AsyncFunctionDef)
         }
         members = [
@@ -147,20 +141,20 @@ class SubclassSubstitutionDetection(RenameSource):
             candidate
             for change in changes.files
             if change.path.suffix == FileSuffix.PYTHON
-            and change.head_text is not None
+            and change.texts.head is not None
             and PythonSource.every_version_parses(change=change)
             for candidate in self.candidates_in(change=change, changes=changes)
         ]
         if not candidates:
             return RenameDecisions()
         kept_modules = {
-            CommitModules(tree=changes.commits.base_tree).module_path(
+            CommitModules(tree=changes.commits.trees.base).module_path(
                 path=change.previous_path or change.path
             ): (change)
             for change in changes.files
             if change.path.suffix == FileSuffix.PYTHON
-            and change.base_text is not None
-            and change.head_text is not None
+            and change.texts.base is not None
+            and change.texts.head is not None
             and PythonSource.every_version_parses(change=change)
         }
         renames = []
@@ -192,14 +186,14 @@ class SubclassSubstitutionDetection(RenameSource):
         :return: Each class the module adds deriving from one imported class alone.
         """
         head = PythonSource.from_text(
-            text=change.head_text or "",
-            package=CommitModules(tree=changes.commits.head_tree).package(
+            text=change.texts.head or "",
+            package=CommitModules(tree=changes.commits.trees.head).package(
                 path=change.path
             ),
         )
         base_names = (
-            PythonSource.from_text(text=change.base_text).defined_names
-            if change.base_text is not None
+            PythonSource.from_text(text=change.texts.base).defined_names
+            if change.texts.base is not None
             else frozenset()
         )
         for subclass in head.tree.body:
@@ -219,6 +213,6 @@ class SubclassSubstitutionDetection(RenameSource):
             yield SubclassCandidate(
                 subclass=subclass,
                 class_path=next(iter(sources)),
-                subclass_path=f"{CommitModules(tree=changes.commits.head_tree).module_path(path=change.path)}"
+                subclass_path=f"{CommitModules(tree=changes.commits.trees.head).module_path(path=change.path)}"
                 f"{DOTTED_NAME_SEPARATOR}{subclass.name}",
             )

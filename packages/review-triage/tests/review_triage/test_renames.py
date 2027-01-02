@@ -181,8 +181,10 @@ def test_a_file_that_does_not_parse_contributes_no_substitutions():
     change = FileSample.CONFLICT_MARKERS.change()
     candidates = RenameCandidates()
     RenameDetection.collect(
-        base=PythonSource.from_text(text=change.base_text),
-        head=PythonSource.from_text(text=change.head_text),
+        sources=BaseAndHead(
+            base=PythonSource.from_text(text=change.texts.base),
+            head=PythonSource.from_text(text=change.texts.head),
+        ),
         candidates=candidates,
     )
     assert candidates.replacements == {}

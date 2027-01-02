@@ -64,8 +64,7 @@ def commit_range(tmp_path: Path) -> CommitRange:
     )
     return CommitRange(
         git=git,
-        base_commit=base,
-        head_commit=head,
+        end_commits=BaseAndHead(base=base, head=head),
     )
 
 
@@ -114,7 +113,7 @@ def test_a_file_that_is_not_utf_8_has_no_text_in_its_versions(
         GitSubcommand.RESET,
         GitOption.QUIET,
         GitOption.HARD,
-        commit_range.head_commit.object_hash,
+        commit_range.end_commits.head.object_hash,
     )
     file = git.working_directory / LATIN_1.name
     commits = []
@@ -126,12 +125,16 @@ def test_a_file_that_is_not_utf_8_has_no_text_in_its_versions(
     before, after = commits
 
     added = CommitRange(
-        git=git, base_commit=commit_range.base_commit, head_commit=before
+        git=git,
+        end_commits=BaseAndHead(base=commit_range.end_commits.base, head=before),
     )
-    edited = CommitRange(git=git, base_commit=before, head_commit=after)
+    edited = CommitRange(
+        git=git,
+        end_commits=BaseAndHead(base=before, head=after),
+    )
 
     assert {
-        file.path: (file.base_text, file.head_text)
+        file.path: (file.texts.base, file.texts.head)
         for file in (*added.file_versions(), *edited.file_versions())
     } == {
         KEPT: ("one\ntwo\nthree\n", "one\nTWO\nthree\n"),
@@ -148,7 +151,7 @@ def test_an_added_submodule_has_no_text_in_its_versions(commit_range: CommitRang
     """
     git = commit_range.git
     submodule = PurePosixPath("submodule")
-    head = commit_range.head_commit
+    head = commit_range.end_commits.head
     commit_elsewhere = "1" * len(head.object_hash)
     git.run(GitSubcommand.RESET, GitOption.QUIET, GitOption.HARD, head.object_hash)
     git.run(
@@ -160,12 +163,13 @@ def test_an_added_submodule_has_no_text_in_its_versions(commit_range: CommitRang
     git.run(GitSubcommand.COMMIT, GitOption.QUIET, GitOption.MESSAGE, "Add a submodule")
     added = CommitRange(
         git=git,
-        base_commit=head,
-        head_commit=git.commit_at(revision=UnresolvedRevision.head),
+        end_commits=BaseAndHead(
+            base=head, head=git.commit_at(revision=UnresolvedRevision.head)
+        ),
     )
 
     assert {
-        file.path: (file.base_text, file.head_text) for file in added.file_versions()
+        file.path: (file.texts.base, file.texts.head) for file in added.file_versions()
     } == {submodule: (None, None)}
 
 
@@ -183,6 +187,6 @@ def test_each_end_of_the_range_holds_its_own_files(
     The base and head trees hold the files of their own commit.
     """
     assert (
-        commit_range.base_tree.holds(path=path),
-        commit_range.head_tree.holds(path=path),
+        commit_range.trees.base.holds(path=path),
+        commit_range.trees.head.holds(path=path),
     ) == (in_base, in_head)

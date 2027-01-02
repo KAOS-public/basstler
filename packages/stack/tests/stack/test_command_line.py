@@ -285,8 +285,7 @@ def test_a_promotion_link_is_built_from_the_resolved_repositories(
         PromotionLink.build(
             configuration=make_configuration(),
             branch=StackBranch.ENGINE,
-            title=StackSampleText.TITLE,
-            body="",
+            text=PullRequestText(title=StackSampleText.TITLE, body=""),
         ).url
     )
 
@@ -312,8 +311,7 @@ def a_ready_branch_whose_checks_failed() -> PullRequest:
     """
     return PullRequest(
         number=1,
-        head=StackBranch.FEATURE,
-        base=StackBranch.BASE,
+        branch_names=BaseAndHead(base=StackBranch.BASE, head=StackBranch.FEATURE),
         draft=False,
         check_state=CombinedCheckState.FAILURE,
         head_repository=StackRepository.FORK.value.full_name,

@@ -37,25 +37,19 @@ class NewPullRequest(GitHubWrite, PullRequestOpening):
 
     @property
     def path(self) -> str:
-        return self.base.repository.pull_requests_path
+        return self.branches.base.repository.pull_requests_path
 
-    @called_positionally
-    @field_serializer("base")
-    def _base_name(self, base: Branch[Repository]) -> str:
+    def to_json(self) -> dict[str, Any]:
         """
-        :param base: :attr:`base`.
-        :return: Its name, as the endpoint takes it.
+        :meth:`GitHubWrite.to_json`, each of :attr:`branches` under a key of its own, as
+        the base's repository names it.
         """
-        return base.name
-
-    @called_positionally
-    @field_serializer("head")
-    def _head_name(self, head: Branch[Repository]) -> str:
-        """
-        :param head: :attr:`head`.
-        :return: Its name as the base's repository names it.
-        """
-        return self.base.repository.head_name(head=head)
+        payload = super().to_json()
+        del payload["branches"]
+        return payload | {
+            "base": self.branches.base.name,
+            "head": self.branches.base.repository.head_name(head=self.branches.head),
+        }
 
 
 # %% editing a pull request

@@ -37,8 +37,10 @@ def change_to(head: MarkdownSample) -> FileVersions:
     """
     return FileVersions(
         path=PurePosixPath("guide.md"),
-        base_text=TextFile(path=MarkdownSample.BASE).read(),
-        head_text=TextFile(path=head).read(),
+        texts=BaseAndHead(
+            base=TextFile(path=MarkdownSample.BASE).read(),
+            head=TextFile(path=head).read(),
+        ),
     )
 
 
@@ -51,8 +53,9 @@ def triaged(head: MarkdownSample) -> FileVerdict:
     definitions = TextFile(path=MarkdownSample.DEFINITIONS).read()
     context = JudgmentContext(
         renames=RenameMap(),
-        base_definitions=DefinitionIndex(
-            search=SourceDefinitions(texts=(definitions,))
+        definitions=BaseAndHead(
+            base=DefinitionIndex(search=SourceDefinitions(texts=(definitions,))),
+            head=DefinitionIndex(),
         ),
     )
     return FileTriager(context=context).triage(change=change_to(head))

@@ -263,7 +263,9 @@ def test_the_compare_page_of_a_branch_on_the_same_repository_names_it_alone():
     The compare page of a branch on the same repository names it alone.
     """
     assert REPOSITORY.compare_url(
-        base=BRANCH, head=Branch(repository=REPOSITORY, name="topic")
+        branches=BaseAndHead(
+            base=BRANCH, head=Branch(repository=REPOSITORY, name="topic")
+        )
     ) == (f"{REPOSITORY.url}/compare/{BRANCH.name}...topic")
 
 
@@ -273,7 +275,7 @@ def test_the_compare_page_of_a_branch_on_a_fork_names_its_owner():
     """
     fork = Repository(owner="a-forker", name=REPOSITORY.name)
     assert REPOSITORY.compare_url(
-        base=BRANCH, head=Branch(repository=fork, name="topic")
+        branches=BaseAndHead(base=BRANCH, head=Branch(repository=fork, name="topic"))
     ) == (f"{REPOSITORY.url}/compare/{BRANCH.name}...a-forker:topic")
 
 
@@ -324,8 +326,12 @@ def test_a_branch_s_label_names_it_under_its_repository_s_owner():
     "address_of_branch",
     [
         lambda branch: REPOSITORY.file_url(branch=branch, file_path="a.md"),
-        lambda branch: REPOSITORY.compare_url(base=branch, head=BRANCH),
-        lambda branch: REPOSITORY.compare_url(base=BRANCH, head=branch),
+        lambda branch: REPOSITORY.compare_url(
+            branches=BaseAndHead(base=branch, head=BRANCH)
+        ),
+        lambda branch: REPOSITORY.compare_url(
+            branches=BaseAndHead(base=BRANCH, head=branch)
+        ),
         lambda branch: REPOSITORY.compare_path(base=branch.name),
         lambda branch: REPOSITORY.branch_reference_path(branch=branch),
         lambda branch: REPOSITORY.matching_branch_references_path(branch=branch),

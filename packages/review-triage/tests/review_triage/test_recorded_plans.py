@@ -60,8 +60,7 @@ def test_a_commit_records_the_plan_it_applied_in_a_trailer(
     head_commit = scratch_repository.git.commit_at(revision=UnresolvedRevision.head)
     commits = CommitRange(
         git=scratch_repository.git,
-        base_commit=base_commit,
-        head_commit=head_commit,
+        end_commits=BaseAndHead(base=base_commit, head=head_commit),
     )
     assert PlanRecord.recorded_in(commits=commits) == (
         PlanRecord(

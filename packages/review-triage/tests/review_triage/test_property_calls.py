@@ -47,8 +47,9 @@ def triaged(sample: FileSample, renames: RenameMap) -> FileVerdict:
     """
     context = JudgmentContext(
         renames=renames,
-        base_definitions=sample.base_definitions(),
-        head_definitions=sample.head_definitions(),
+        definitions=BaseAndHead(
+            base=sample.base_definitions(), head=sample.head_definitions()
+        ),
     )
     return FileTriager(context=context).triage(change=sample.change())
 
@@ -244,7 +245,7 @@ def test_a_property_naming_an_unrelated_class_of_a_renamed_name_needs_review(
     )
     assert verdict.reasons == (
         UnprovenPropertyCall(
-            line=verdict.change.head_text.splitlines().index(
+            line=verdict.change.texts.head.splitlines().index(
                 "    return pose.transform()"
             )
             + 1,

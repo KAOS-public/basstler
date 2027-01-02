@@ -112,11 +112,11 @@ def test_opening_asks_for_a_draft_pull_request_against_the_plans_repository(
     request = opener.requests[0]
     assert request.draft is True
     assert (
-        request.base.repository
+        request.branches.base.repository
         == PlanManifest(content=yaml.safe_load(PLAN_MANIFEST)).default_repository
     )
-    assert request.head.name == NEW_BRANCH
-    assert request.base.name == ScratchBranch.WORK
+    assert request.branches.head.name == NEW_BRANCH
+    assert request.branches.base.name == ScratchBranch.WORK
 
 
 def test_opening_publishes_the_branch_to_the_repositorys_own_remote(
@@ -358,8 +358,10 @@ def a_new_pull_request() -> NewPullRequest:
     """:return: A pull request to create from the new branch."""
     repository = Repository(owner="example-owner", name="example-repo")
     return NewPullRequest(
-        base=Branch(repository=repository, name=ScratchBranch.WORK),
-        head=Branch(repository=repository, name=NEW_BRANCH),
+        branches=BaseAndHead(
+            base=Branch(repository=repository, name=ScratchBranch.WORK),
+            head=Branch(repository=repository, name=NEW_BRANCH),
+        ),
         title="An item that has not been started",
         body="What it does.",
     )
@@ -395,7 +397,7 @@ def test_creating_a_pull_request_waits_no_longer_than_the_network_timeout(
     created = GitHubPullRequestOpener().open_pull_request(pull_request=pull_request)
 
     assert created == PullRequestReference(
-        repository=pull_request.base.repository, number=PULL_REQUEST_NUMBER
+        repository=pull_request.branches.base.repository, number=PULL_REQUEST_NUMBER
     )
     assert github.allowed_waits == [NETWORK_TIMEOUT.total_seconds()]
 

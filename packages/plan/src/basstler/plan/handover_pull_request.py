@@ -226,8 +226,7 @@ class HandoverOffer:
             receiver_login=self.receiver_login,
         )
         opening = NewPullRequest(
-            base=self.base,
-            head=handover_branch,
+            branches=BaseAndHead(base=self.base, head=handover_branch),
             title=description.title,
             body=description.render(),
         )

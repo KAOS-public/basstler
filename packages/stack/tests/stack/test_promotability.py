@@ -142,22 +142,25 @@ def test_the_stack_promotes_exactly_the_branches_its_rule_finds_promotable():
         [
             PullRequest(
                 number=1,
-                head=StackBranch.PARENT,
-                base=StackBranch.BASE,
+                branch_names=BaseAndHead(
+                    base=StackBranch.BASE, head=StackBranch.PARENT
+                ),
                 draft=False,
                 head_repository=fork,
             ),
             PullRequest(
                 number=2,
-                head=StackBranch.CHILD,
-                base=StackBranch.PARENT,
+                branch_names=BaseAndHead(
+                    base=StackBranch.PARENT, head=StackBranch.CHILD
+                ),
                 draft=False,
                 head_repository=fork,
             ),
             PullRequest(
                 number=3,
-                head=StackBranch.FEATURE,
-                base=StackBranch.BASE,
+                branch_names=BaseAndHead(
+                    base=StackBranch.BASE, head=StackBranch.FEATURE
+                ),
                 draft=True,
                 head_repository=fork,
             ),
@@ -199,11 +202,13 @@ def test_a_link_built_for_a_target_is_the_link_built_for_its_configuration():
     assert PromotionLink.from_target(
         target=target,
         branch=StackBranch.FEATURE,
-        title=StackSampleText.TITLE,
-        body=StackSampleText.SHORT_BODY,
+        text=PullRequestText(
+            title=StackSampleText.TITLE, body=StackSampleText.SHORT_BODY
+        ),
     ) == PromotionLink.build(
         configuration=configuration,
         branch=StackBranch.FEATURE,
-        title=StackSampleText.TITLE,
-        body=StackSampleText.SHORT_BODY,
+        text=PullRequestText(
+            title=StackSampleText.TITLE, body=StackSampleText.SHORT_BODY
+        ),
     )

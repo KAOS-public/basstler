@@ -33,14 +33,9 @@ class ProofEvidence:
     The definitions of both commits a pull request compares, and its renames.
     """
 
-    base_signatures: SignatureReader
+    signatures: BaseAndHead[SignatureReader]
     """
-    Reads the base commit's signatures.
-    """
-
-    head_signatures: SignatureReader
-    """
-    Reads the head commit's signatures.
+    Reads each commit's signatures.
     """
 
     renames: RenameMap
@@ -61,7 +56,7 @@ class ProofEvidence:
         :return: What it may reach in the base commit.
         """
         return BaseCommitReach.from_target(
-            target=target, reader=self.base_signatures, renames=self.renames
+            target=target, reader=self.signatures.base, renames=self.renames
         )
 
     def renamed_definition(
@@ -75,7 +70,7 @@ class ProofEvidence:
         if self.member_renamer is None:
             return definition
         return self.member_renamer.renamed_definition(
-            definition=definition, definitions=self.base_signatures.definitions
+            definition=definition, definitions=self.signatures.base.definitions
         )
 
 
@@ -131,10 +126,10 @@ class ValueComparison(SpecificityRule, ABC):
 
     @classmethod
     @abstractmethod
-    def matches(cls, *, base: object, head: object, matcher: TreeMatcher) -> bool:
+    def matches(cls, *, values: BaseAndHead[object], matcher: TreeMatcher) -> bool:
         """
-        :param base: A node of the base tree, a list of them or one of their values.
-        :param head: What is at the same place in the head tree.
+        :param values: A node of the base tree, a list of them or one of their values,
+            and what is at the same place in the head tree.
         :param matcher: The comparison in progress, for the values' parts and to record
             findings.
         :return: Whether the two are equal but for differences the rules allow.
@@ -151,8 +146,8 @@ class EqualValues(ValueComparison):
         return True
 
     @classmethod
-    def matches(cls, *, base: object, head: object, matcher: TreeMatcher) -> bool:
-        return base == head
+    def matches(cls, *, values: BaseAndHead[object], matcher: TreeMatcher) -> bool:
+        return values.base == values.head
 
 
 class ListItems(EqualValues):
@@ -168,20 +163,20 @@ class ListItems(EqualValues):
         return issubclass(value_type, list)
 
     @classmethod
-    def matches(cls, *, base: object, head: object, matcher: TreeMatcher) -> bool:
+    def matches(cls, *, values: BaseAndHead[object], matcher: TreeMatcher) -> bool:
         """
         Item by item, unlike :meth:`EqualValues.matches`.
         """
-        if not isinstance(base, list) or not isinstance(head, list):
+        if not isinstance(values.base, list) or not isinstance(values.head, list):
             return False
         if not all(
-            matcher.matches(base=base_item, head=head_item)
-            for base_item, head_item in zip(base, head, strict=False)
+            matcher.matches(values=BaseAndHead(base=base_item, head=head_item))
+            for base_item, head_item in zip(values.base, values.head, strict=False)
         ):
             return False
-        if len(base) < len(head):
-            matcher.record_mismatch(head=head[len(base)])
-        return len(base) == len(head)
+        if len(values.base) < len(values.head):
+            matcher.record_mismatch(head=values.head[len(values.base)])
+        return len(values.base) == len(values.head)
 
 
 class NodeFields(EqualValues):
@@ -197,52 +192,54 @@ class NodeFields(EqualValues):
         return issubclass(value_type, ast.AST)
 
     @classmethod
-    def matches(cls, *, base: object, head: object, matcher: TreeMatcher) -> bool:
+    def matches(cls, *, values: BaseAndHead[object], matcher: TreeMatcher) -> bool:
         """
         Field by field when both nodes are of one type, unlike
         :meth:`EqualValues.matches`.
         """
-        if not isinstance(base, ast.AST) or type(base) is not type(head):
+        if not isinstance(values.base, ast.AST) or type(values.base) is not type(
+            values.head
+        ):
             return False
-        return cls.matches_node(base=base, head=head, matcher=matcher)
+        return cls.matches_node(nodes=values, matcher=matcher)
 
     @classmethod
-    def matches_node(
-        cls, *, base: ast.AST, head: ast.AST, matcher: TreeMatcher
-    ) -> bool:
+    def matches_node(cls, *, nodes: BaseAndHead[ast.AST], matcher: TreeMatcher) -> bool:
         """
-        :param base: A node of the base tree.
-        :param head: The node of the same type at the same place in the head tree.
+        :param nodes: A node of the base tree, and the node of the same type at the same
+            place in the head tree.
         :param matcher: The comparison in progress, for the nodes' children and to
             record findings.
         :return: Whether the two are equal but for differences the rules allow.
         """
-        return cls.matches_fields(base=base, head=head, matcher=matcher)
+        return cls.matches_fields(nodes=nodes, matcher=matcher)
 
     @staticmethod
     def matches_fields(
         *,
-        base: ast.AST,
-        head: ast.AST,
+        nodes: BaseAndHead[ast.AST],
         matcher: TreeMatcher,
         skipped: frozenset[str] = frozenset(),
     ) -> bool:
         """
-        :param base: A node of the base tree.
-        :param head: A node of the same type at the same place in the head tree.
+        :param nodes: A node of the base tree, and the node of the same type at the same
+            place in the head tree.
         :param matcher: The comparison in progress.
         :param skipped: The fields the caller compares itself.
         :return: Whether every other field matches.
         """
-        scoped = NameScope.code_fields(node=base)
-        for (field_name, base_value), (_, head_value) in zip(
-            ast.iter_fields(base), ast.iter_fields(head), strict=True
-        ):
-            if field_name in skipped:
-                continue
+        scoped = NameScope.code_fields(node=nodes.base)
+        compared = (
+            (field_name, BaseAndHead(base=base_value, head=head_value))
+            for (field_name, base_value), (_, head_value) in zip(
+                ast.iter_fields(nodes.base), ast.iter_fields(nodes.head), strict=True
+            )
+            if field_name not in skipped
+        )
+        for field_name, values in compared:
             if field_name in scoped:
-                matcher.name_scopes.append(NameScope.opened_by(node=base))
-            matched = matcher.matches(base=base_value, head=head_value)
+                matcher.name_scopes.append(NameScope.opened_by(node=nodes.base))
+            matched = matcher.matches(values=values)
             if field_name in scoped:
                 matcher.name_scopes.pop()
             if not matched:
@@ -271,12 +268,10 @@ class DifferenceRule(NodeFields, ABC):
 
     @classmethod
     @abstractmethod
-    def matches_node(
-        cls, *, base: ast.AST, head: ast.AST, matcher: TreeMatcher
-    ) -> bool:
+    def matches_node(cls, *, nodes: BaseAndHead[ast.AST], matcher: TreeMatcher) -> bool:
         """
-        :param base: A node of the base tree of one of :attr:`node_types`.
-        :param head: The node of the same type at the same place in the head tree.
+        :param nodes: A node of the base tree of one of :attr:`node_types`, and the node
+            of the same type at the same place in the head tree.
         :param matcher: The comparison in progress, for the nodes' children and to
             record findings.
         :return: Whether the two are equal but for differences this rule allows.
@@ -358,27 +353,27 @@ class TreeMatcher:
             base_file_context=self.base_file_context,
         )
 
-    def matches(self, *, base: object, head: object) -> bool:
+    def matches(self, *, values: BaseAndHead[object]) -> bool:
         """
-        :param base: A node of the base tree, a list of them or one of their values.
-        :param head: What is at the same place in the head tree.
+        :param values: A node of the base tree, a list of them or one of their values,
+            and what is at the same place in the head tree.
         :return: Whether the two are equal but for differences the rules allow.
         """
-        matched = self.comparison(value_type=type(base)).matches(
-            base=base, head=head, matcher=self
+        matched = self.comparison(value_type=type(values.base)).matches(
+            values=values, matcher=self
         )
         if not matched:
-            self.record_mismatch(head=head)
+            self.record_mismatch(head=values.head)
         return matched
 
-    def attempt(self, *, base: object, head: object) -> bool:
+    def attempt(self, *, values: BaseAndHead[object]) -> bool:
         """
         :meth:`matches`, keeping the findings and mismatches it records only when the
         two match, so that a caller may try another way of matching them.
         """
         recorded = len(self.findings)
         mismatched = len(self.mismatched_lines)
-        if self.matches(base=base, head=head):
+        if self.matches(values=values):
             return True
         del self.findings[recorded:]
         del self.mismatched_lines[mismatched:]

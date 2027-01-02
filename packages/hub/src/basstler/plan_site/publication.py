@@ -863,8 +863,12 @@ class PlanSitePublication:
         if notes_details.is_fork:
             return None
         removal = MergeWorkflowRemovalPullRequest(
-            base=Branch(repository=notes_repository, name=default_branch.name),
-            head=Branch(repository=notes_repository, name=self.merge_workflow_branch),
+            branches=BaseAndHead(
+                base=Branch(repository=notes_repository, name=default_branch.name),
+                head=Branch(
+                    repository=notes_repository, name=self.merge_workflow_branch
+                ),
+            )
         )
         if removal.is_declined(github=self.github):
             return None
@@ -886,7 +890,7 @@ class PlanSitePublication:
         location = SiteWorkflowLocation.PLAN_SITE_MERGE.as_posix()
         head = RemoteBranch(
             repository=GitHubRemote(git=self.git, location=self.notes_remote),
-            name=removal.head.name,
+            name=removal.branches.head.name,
         )
         head_tip = head.fetch()
         removed_on_head = (

@@ -208,7 +208,7 @@ def test_a_keyword_binds_only_where_the_parameter_takes_it(
     assert (
         conversion.unproven_reason(
             evidence=ProofEvidence(
-                base_signatures=reader, head_signatures=reader, renames=RenameMap()
+                signatures=BaseAndHead(base=reader, head=reader), renames=RenameMap()
             )
         )
         is None

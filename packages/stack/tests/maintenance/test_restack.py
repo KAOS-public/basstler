@@ -1018,10 +1018,10 @@ def restack_the_rebased_parent(checkout: ForkCheckout) -> BranchOutcome:
     :return: What became of the parent branch, labelled to be rebased onto the base.
     """
     board = [
-        a_board_entry(
-            StackPullRequestNumber.PARENT,
-            StackBranch.PARENT,
-            UPSTREAM_BASE,
+        replace(
+            a_board_entry(
+                StackPullRequestNumber.PARENT, StackBranch.PARENT, UPSTREAM_BASE
+            ),
             labels=[StackLabel.REBASE],
         )
     ]
@@ -1677,15 +1677,17 @@ def the_deeper_board() -> list[PullRequest]:
     return the_board() + [
         PullRequest(
             number=42,
-            head=StackBranch.GRANDCHILD,
-            base=StackBranch.CHILD,
+            branch_names=BaseAndHead(
+                base=StackBranch.CHILD, head=StackBranch.GRANDCHILD
+            ),
             draft=False,
             head_repository=PullRequestHeadRepository.FORK.value.full_name,
         ),
         PullRequest(
             number=43,
-            head=StackBranch.OFF_THE_CHAIN,
-            base=UPSTREAM_BASE,
+            branch_names=BaseAndHead(
+                base=UPSTREAM_BASE, head=StackBranch.OFF_THE_CHAIN
+            ),
             draft=False,
             head_repository=PullRequestHeadRepository.FORK.value.full_name,
         ),
@@ -1896,11 +1898,13 @@ def the_board_with_an_abandoned_base(
     :return: A board carrying only the child, its base absent as a closed one would be.
     """
     return [
-        a_board_entry(
-            StackPullRequestNumber.CHILD,
-            StackBranch.CHILD,
-            StackBranch.UNLANDED_ELSEWHERE,
-            labels=labels,
+        replace(
+            a_board_entry(
+                StackPullRequestNumber.CHILD,
+                StackBranch.CHILD,
+                StackBranch.UNLANDED_ELSEWHERE,
+            ),
+            labels=labels or [],
             session=session,
         )
     ]

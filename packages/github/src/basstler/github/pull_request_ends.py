@@ -19,33 +19,28 @@ class PullRequestEnds:
     The branch a pull request merges into and the branch it proposes.
     """
 
-    base: Branch[Repository]
+    branches: BaseAndHead[Branch[Repository]]
     """
-    The branch it merges into, on the repository the pull request is opened on.
-    """
-
-    head: Branch[Repository]
-    """
-    The branch it proposes, on that repository or on a fork of it.
+    The branch it merges into, on the repository the pull request is opened on, and the
+    branch it proposes, on that repository or on a fork of it.
     """
 
     @property
     def compare_url(self) -> str:
         """
-        The page comparing :attr:`head` with :attr:`base`, from which the pull request
-        is opened.
+        The page comparing the head of :attr:`branches` with their base, from which the
+        pull request is opened.
         """
-        return self.base.repository.compare_url(base=self.base, head=self.head)
+        return self.branches.base.repository.compare_url(branches=self.branches)
 
 
 # %% what a pull request is opened with
 
 
 @dataclass(frozen=True, kw_only=True)
-class PullRequestOpening(PullRequestEnds):
+class PullRequestText:
     """
-    What a pull request is opened with: the branches it joins, its title and its
-    description.
+    What a pull request says about itself: its title and its description.
     """
 
     title: str
@@ -56,4 +51,12 @@ class PullRequestOpening(PullRequestEnds):
     body: str = ""
     """
     The pull request's description, in Markdown.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class PullRequestOpening(PullRequestText, PullRequestEnds):
+    """
+    What a pull request is opened with: the branches it joins, its title and its
+    description.
     """

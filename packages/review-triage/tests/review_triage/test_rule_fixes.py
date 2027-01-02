@@ -90,8 +90,10 @@ def example_change(example: FixExample) -> FileVersions:
     """
     return FileVersions(
         path=PurePosixPath("sample.py"),
-        base_text=TextFile(path=example.before).read(),
-        head_text=TextFile(path=example.after).read(),
+        texts=BaseAndHead(
+            base=TextFile(path=example.before).read(),
+            head=TextFile(path=example.after).read(),
+        ),
     )
 
 

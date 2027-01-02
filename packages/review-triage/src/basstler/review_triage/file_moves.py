@@ -47,7 +47,7 @@ class FileMoveDetection(RenameSource):
             GitSubcommand.LIST_TREE,
             GitOption.RECURSIVE,
             GitOption.NAME_ONLY,
-            changes.commits.base_commit.object_hash,
+            changes.commits.end_commits.base.object_hash,
         ).splitlines()
         file_names = Counter(PurePosixPath(file).name for file in base_files)
         found: dict[str, set[str]] = {}

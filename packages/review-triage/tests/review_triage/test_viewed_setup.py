@@ -263,8 +263,10 @@ def test_a_fork_s_workflow_is_proposed_to_its_parent_from_a_fork_branch():
     )
     assert sent_of(client, NewPullRequest) == [
         NewPullRequest(
-            base=Branch(repository=UPSTREAM, name=STAND_IN_DEFAULT_BRANCH.name),
-            head=Branch(repository=FORK, name=WORKFLOW_PROPOSAL_BRANCH.name),
+            branches=BaseAndHead(
+                base=Branch(repository=UPSTREAM, name=STAND_IN_DEFAULT_BRANCH.name),
+                head=Branch(repository=FORK, name=WORKFLOW_PROPOSAL_BRANCH.name),
+            ),
             title=proposal.commit.message,
             body=proposal.description,
             draft=False,
@@ -407,8 +409,10 @@ def test_a_repository_that_is_no_fork_gets_a_pull_request_adding_the_workflow():
         ),
         proposal.commit.write_replacing(current=None),
         NewPullRequest(
-            base=Branch(repository=FORK, name=STAND_IN_DEFAULT_BRANCH.name),
-            head=Branch(repository=FORK, name=WORKFLOW_PROPOSAL_BRANCH.name),
+            branches=BaseAndHead(
+                base=Branch(repository=FORK, name=STAND_IN_DEFAULT_BRANCH.name),
+                head=Branch(repository=FORK, name=WORKFLOW_PROPOSAL_BRANCH.name),
+            ),
             title=proposal.commit.message,
             body=proposal.description,
             draft=False,

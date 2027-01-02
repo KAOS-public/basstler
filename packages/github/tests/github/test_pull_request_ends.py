@@ -22,32 +22,40 @@ REPOSITORY = Repository(owner="an-owner", name="a-project")
 The repository the pull requests are opened on.
 """
 
-ENDS = PullRequestEnds(
-    base=Branch(repository=REPOSITORY, name="main"),
-    head=Branch(
-        repository=Repository(owner="a-forker", name=REPOSITORY.name), name="topic"
-    ),
-)
-"""
-A branch of a fork, proposed to the repository's ``main``.
-"""
+
+@pytest.fixture
+def ends() -> PullRequestEnds:
+    """
+    :return: A branch of a fork, proposed to the repository's ``main``.
+    """
+    return PullRequestEnds(
+        branches=BaseAndHead(
+            base=Branch(repository=REPOSITORY, name="main"),
+            head=Branch(
+                repository=Repository(owner="a-forker", name=REPOSITORY.name),
+                name="topic",
+            ),
+        )
+    )
 
 
-def test_the_ends_compare_their_head_with_their_base():
+def test_the_ends_compare_their_head_with_their_base(ends: PullRequestEnds):
     """
     The ends compare their head with their base.
     """
-    assert ENDS.compare_url == REPOSITORY.compare_url(base=ENDS.base, head=ENDS.head)
+    assert ends.compare_url == REPOSITORY.compare_url(
+        branches=ends.branches,
+    )
 
 
 # %% listing the pull requests between them
 
 
-def test_the_listing_between_the_ends_filters_on_both():
+def test_the_listing_between_the_ends_filters_on_both(ends: PullRequestEnds):
     """
     The listing between the ends filters on both.
     """
-    address = urlsplit(PullRequestListState.OPEN.path_between(ends=ENDS))
+    address = urlsplit(PullRequestListState.OPEN.path_between(ends=ends))
     query = parse_qs(address.query)
     assert (
         address.path,
@@ -55,8 +63,8 @@ def test_the_listing_between_the_ends_filters_on_both():
         query[ListingParameter.BASE],
     ) == (
         REPOSITORY.pull_requests_path,
-        [ENDS.head.repository.branch_label(branch=ENDS.head)],
-        [ENDS.base.name],
+        [ends.branches.head.repository.branch_label(branch=ends.branches.head)],
+        [ends.branches.base.name],
     )
 
 
@@ -73,11 +81,11 @@ def test_a_listing_on_a_repository_filters_only_on_the_state():
     )
 
 
-def test_the_listing_from_a_branch_filters_on_its_label_only():
+def test_the_listing_from_a_branch_filters_on_its_label_only(ends: PullRequestEnds):
     """
     A listing from one branch names it by its ``owner:branch`` label and no base.
     """
-    head = ENDS.head
+    head = ends.branches.head
     address = urlsplit(PullRequestListState.CLOSED.path_from(head=head))
     query = parse_qs(address.query)
     assert (
@@ -93,11 +101,11 @@ def test_the_listing_from_a_branch_filters_on_its_label_only():
     )
 
 
-def test_the_listing_onto_a_branch_filters_on_its_name_only():
+def test_the_listing_onto_a_branch_filters_on_its_name_only(ends: PullRequestEnds):
     """
     A listing onto one branch names it by its name and no head.
     """
-    base = ENDS.base
+    base = ends.branches.base
     address = urlsplit(PullRequestListState.OPEN.path_onto(base=base))
     query = parse_qs(address.query)
     assert (

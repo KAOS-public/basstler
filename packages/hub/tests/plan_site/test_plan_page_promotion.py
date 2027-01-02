@@ -160,9 +160,11 @@ def test_a_promotable_item_links_to_the_prefilled_upstream_form():
                 fork=FORK,
             ),
             branch="a",
-            title="A title",
-            body=PromotionSummary().upstream_description(
-                fork_pull_request_url=FORK.pull_request_url(number=1)
+            text=PullRequestText(
+                title="A title",
+                body=PromotionSummary().upstream_description(
+                    fork_pull_request_url=FORK.pull_request_url(number=1)
+                ),
             ),
         ).url
     )

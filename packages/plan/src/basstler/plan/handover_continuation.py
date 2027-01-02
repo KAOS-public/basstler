@@ -158,8 +158,7 @@ class UnderwayWork:
             replace=False,
         )
         opening = NewPullRequest(
-            base=base,
-            head=head,
+            branches=BaseAndHead(base=base, head=head),
             title=original.summary.title,
             body=(
                 f"Continues {original.url}, handed over with basstler; its review "

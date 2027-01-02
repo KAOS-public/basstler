@@ -316,7 +316,7 @@ class AddedDecorator(Finding):
         ``None`` when every definition of the decorator in the base commit returns what
         it decorates.
         """
-        definitions = evidence.base_signatures.definitions
+        definitions = evidence.signatures.base.definitions
         defined_names = [
             name
             for name in evidence.renames.original_identifiers(identifier=self.name)
@@ -394,47 +394,61 @@ class ArgumentsPassedByKeyword(DifferenceRule):
 
     @classmethod
     def matches_node(
-        cls, *, base: ast.Call, head: ast.Call, matcher: TreeMatcher
+        cls, *, nodes: BaseAndHead[ast.Call], matcher: TreeMatcher
     ) -> bool:
-        kept = len(head.args)
-        moved = base.args[kept:]
-        new_keywords = head.keywords[: len(moved)]
+        kept = len(nodes.head.args)
+        moved = nodes.base.args[kept:]
+        new_keywords = nodes.head.keywords[: len(moved)]
         if not (
             len(new_keywords) == len(moved)
-            and matcher.matches(base=base.func, head=head.func)
-            and matcher.matches(base=base.args[:kept], head=head.args)
-            and matcher.matches(base=base.keywords, head=head.keywords[len(moved) :])
+            and matcher.matches(
+                values=BaseAndHead(base=nodes.base.func, head=nodes.head.func)
+            )
+            and matcher.matches(
+                values=BaseAndHead(base=nodes.base.args[:kept], head=nodes.head.args)
+            )
+            and matcher.matches(
+                values=BaseAndHead(
+                    base=nodes.base.keywords, head=nodes.head.keywords[len(moved) :]
+                )
+            )
         ):
             return False
         if not moved:
             return True
-        base_callee, head_callee, first_position = base.func, head.func, kept
+        callees, first_position = (
+            BaseAndHead(base=nodes.base.func, head=nodes.head.func),
+            kept,
+        )
         if PytestCallForwarder.forwards_arguments_of(
-            call=head, imports=matcher.head_imports
+            call=nodes.head, imports=matcher.head_imports
         ):
             callable_position = PytestCallForwarder.callable_position
-            base_callee = base.args[callable_position]
-            head_callee = head.args[callable_position]
+            callees = nodes.apply_to_each(
+                function=lambda call: call.args[callable_position]
+            )
             first_position = kept - callable_position - 1
         if (
-            any(isinstance(argument, ast.Starred) for argument in base.args)
+            any(isinstance(argument, ast.Starred) for argument in nodes.base.args)
             or any(keyword.arg is None for keyword in new_keywords)
             or not matcher.matches(
-                base=moved, head=[keyword.value for keyword in new_keywords]
+                values=BaseAndHead(
+                    base=moved, head=[keyword.value for keyword in new_keywords]
+                )
             )
         ):
             return False
         matcher.record(
             finding=KeywordConversion(
                 target=CalleeResolution.resolved_target(
-                    function=base_callee, scope=matcher.scope
+                    function=callees.base, scope=matcher.scope
                 ),
                 first_position=first_position,
                 keywords=tuple(keyword.arg for keyword in new_keywords),
-                callee=PythonSource.referenced_name(expression=head_callee)
-                or ast.unparse(head_callee),
-                line=head.lineno,
-                calls_method=isinstance(head_callee, ast.Attribute),
+                callee=PythonSource.referenced_name(expression=callees.head)
+                or ast.unparse(callees.head),
+                line=nodes.head.lineno,
+                calls_method=isinstance(callees.head, ast.Attribute),
             )
         )
         return True
@@ -452,27 +466,50 @@ class ParametersMadeKeywordOnly(DifferenceRule):
 
     @classmethod
     def matches_node(
-        cls, *, base: ast.arguments, head: ast.arguments, matcher: TreeMatcher
+        cls, *, nodes: BaseAndHead[ast.arguments], matcher: TreeMatcher
     ) -> bool:
-        kept = len(head.args)
-        moved = base.args[kept:]
-        positional = [*base.posonlyargs, *base.args]
-        defaults = [None] * (len(positional) - len(base.defaults)) + base.defaults
-        split = len(base.posonlyargs) + kept
-        if moved and base.vararg is not None:
+        kept = len(nodes.head.args)
+        moved = nodes.base.args[kept:]
+        positional = [*nodes.base.posonlyargs, *nodes.base.args]
+        defaults = [None] * (
+            len(positional) - len(nodes.base.defaults)
+        ) + nodes.base.defaults
+        split = len(nodes.base.posonlyargs) + kept
+        if moved and nodes.base.vararg is not None:
             return False
         if not (
-            matcher.matches(base=base.posonlyargs, head=head.posonlyargs)
-            and matcher.matches(base=base.args[:kept], head=head.args)
-            and matcher.matches(base=[*moved, *base.kwonlyargs], head=head.kwonlyargs)
-            and matcher.matches(base=base.vararg, head=head.vararg)
-            and matcher.matches(base=base.kwarg, head=head.kwarg)
-            and matcher.matches(
-                base=[default for default in defaults[:split] if default is not None],
-                head=head.defaults,
+            matcher.matches(
+                values=BaseAndHead(
+                    base=nodes.base.posonlyargs, head=nodes.head.posonlyargs
+                )
             )
             and matcher.matches(
-                base=[*defaults[split:], *base.kw_defaults], head=head.kw_defaults
+                values=BaseAndHead(base=nodes.base.args[:kept], head=nodes.head.args)
+            )
+            and matcher.matches(
+                values=BaseAndHead(
+                    base=[*moved, *nodes.base.kwonlyargs], head=nodes.head.kwonlyargs
+                )
+            )
+            and matcher.matches(
+                values=BaseAndHead(base=nodes.base.vararg, head=nodes.head.vararg)
+            )
+            and matcher.matches(
+                values=BaseAndHead(base=nodes.base.kwarg, head=nodes.head.kwarg)
+            )
+            and matcher.matches(
+                values=BaseAndHead(
+                    base=[
+                        default for default in defaults[:split] if default is not None
+                    ],
+                    head=nodes.head.defaults,
+                )
+            )
+            and matcher.matches(
+                values=BaseAndHead(
+                    base=[*defaults[split:], *nodes.base.kw_defaults],
+                    head=nodes.head.kw_defaults,
+                )
             )
         ):
             return False
@@ -495,55 +532,53 @@ class DefinitionDecorators(DifferenceRule):
     def matches_node(
         cls,
         *,
-        base: ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef,
-        head: ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef,
+        nodes: BaseAndHead[ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef],
         matcher: TreeMatcher,
     ) -> bool:
-        if isinstance(base, ast.ClassDef):
-            matcher.enclosing_classes.append(base.name)
+        if isinstance(nodes.base, ast.ClassDef):
+            matcher.enclosing_classes.append(nodes.base.name)
             fields_match = cls.matches_fields(
-                base=base,
-                head=head,
+                nodes=nodes,
                 matcher=matcher,
                 skipped=frozenset({"decorator_list"}),
             )
             matcher.enclosing_classes.pop()
         else:
             matcher.parameter_types.append(
-                PythonSource.annotated_parameters(function=base)
+                PythonSource.annotated_parameters(function=nodes.base)
             )
             fields_match = cls.matches_fields(
-                base=base,
-                head=head,
+                nodes=nodes,
                 matcher=matcher,
                 skipped=frozenset({"decorator_list"}),
             )
             matcher.parameter_types.pop()
         return fields_match and cls.matches_decorators(
-            base=base, head=head, matcher=matcher
+            definitions=nodes, matcher=matcher
         )
 
     @classmethod
     def matches_decorators(
         cls,
         *,
-        base: ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef,
-        head: ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef,
+        definitions: BaseAndHead[ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef],
         matcher: TreeMatcher,
     ) -> bool:
         """
-        :param base: A definition in the base tree.
-        :param head: The same definition in the head tree.
+        :param definitions: The same definition in each tree.
         :param matcher: The comparison in progress.
         :return: Whether the head keeps each of the base's decorators in order, but
             for allowed additions and the dataclass decorator gaining ``kw_only``.
         """
-        remaining = list(base.decorator_list)
-        for decorator in head.decorator_list:
-            if remaining and matcher.attempt(base=remaining[0], head=decorator):
+        remaining = list(definitions.base.decorator_list)
+        for decorator in definitions.head.decorator_list:
+            if remaining and matcher.attempt(
+                values=BaseAndHead(base=remaining[0], head=decorator)
+            ):
                 remaining.pop(0)
             elif remaining and cls.adds_keyword_only(
-                base=remaining[0], head=decorator, matcher=matcher
+                decorators=BaseAndHead(base=remaining[0], head=decorator),
+                matcher=matcher,
             ):
                 remaining.pop(0)
                 matcher.record(finding=KeywordOnlyDefinition())
@@ -560,20 +595,20 @@ class DefinitionDecorators(DifferenceRule):
 
     @staticmethod
     def adds_keyword_only(
-        *, base: ast.expr, head: ast.expr, matcher: TreeMatcher
+        *, decorators: BaseAndHead[ast.expr], matcher: TreeMatcher
     ) -> bool:
         """
-        :param base: A decorator in the base tree.
-        :param head: The decorator in its place in the head tree.
+        :param decorators: A decorator in the base tree, and the one in its place in the
+            head tree.
         :param matcher: The comparison in progress.
         :return: Whether the head is the base's standard dataclass decorator with
             ``kw_only=True`` added to its options.
         """
         if not (
-            isinstance(head, ast.Call)
-            and not head.args
+            isinstance(decorators.head, ast.Call)
+            and not decorators.head.args
             and matcher.head_imports.refers_to(
-                expression=head.func,
+                expression=decorators.head.func,
                 module=DataclassName.MODULE,
                 member=DataclassName.DECORATOR,
             )
@@ -581,20 +616,26 @@ class DefinitionDecorators(DifferenceRule):
             return False
         added = [
             keyword
-            for keyword in head.keywords
+            for keyword in decorators.head.keywords
             if keyword.arg == DataclassName.KEYWORD_ONLY
             and isinstance(keyword.value, ast.Constant)
             and keyword.value.value is True
         ]
-        kept = [keyword for keyword in head.keywords if keyword not in added]
+        kept = [keyword for keyword in decorators.head.keywords if keyword not in added]
         if len(added) != 1:
             return False
-        if not isinstance(base, ast.Call):
-            return not kept and matcher.attempt(base=base, head=head.func)
+        if not isinstance(decorators.base, ast.Call):
+            return not kept and matcher.attempt(
+                values=BaseAndHead(base=decorators.base, head=decorators.head.func)
+            )
         return (
-            not base.args
-            and matcher.attempt(base=base.func, head=head.func)
-            and matcher.attempt(base=base.keywords, head=kept)
+            not decorators.base.args
+            and matcher.attempt(
+                values=BaseAndHead(base=decorators.base.func, head=decorators.head.func)
+            )
+            and matcher.attempt(
+                values=BaseAndHead(base=decorators.base.keywords, head=kept)
+            )
         )
 
 
@@ -615,32 +656,34 @@ class KeywordArgumentComparison(PythonComparison):
     """
 
     def code_changes(
-        self, *, base: PythonSource, head: PythonSource, context: JudgmentContext
+        self, *, sources: BaseAndHead[PythonSource], context: JudgmentContext
     ) -> ChangeKinds | None:
         """
         :meth:`PythonComparison.code_changes`, also allowing the differences each
         :class:`DifferenceRule` finds once every one of them holds; code matching none
         gives the head line where it stops matching as the reason for review.
         """
-        kinds = super().code_changes(base=base, head=head, context=context)
+        kinds = super().code_changes(sources=sources, context=context)
         if kinds is not None:
             return kinds
-        base_tree = base.code_tree(renames=context.renames)
+        base_tree = sources.base.code_tree(renames=context.renames)
         matcher = TreeMatcher(
-            head_imports=head.name_bindings_as_written,
+            head_imports=sources.head.name_bindings_as_written,
             base_file_context=BaseFileContext(
                 imports=NameScope.from_imports(
-                    tree=base.renamed_tree(renames=context.renames)
+                    tree=sources.base.renamed_tree(renames=context.renames)
                 ),
                 file_definitions=DefinitionIndex(
-                    search=SourceDefinitions(texts=(base.text,))
+                    search=SourceDefinitions(texts=(sources.base.text,))
                 ),
-                module=base,
+                module=sources.base,
                 checked_expressions=context.checked_expressions,
             ),
         )
         if not matcher.matches(
-            base=base_tree, head=head.code_tree(renames=RenameMap())
+            values=BaseAndHead(
+                base=base_tree, head=sources.head.code_tree(renames=RenameMap())
+            )
         ):
             context.review_reasons.extend(
                 UnprovenChange(line=line, changed_part=ChangedPart.CODE)
@@ -649,16 +692,18 @@ class KeywordArgumentComparison(PythonComparison):
             return None
         renames = context.renames
         evidence = ProofEvidence(
-            base_signatures=SignatureReader(
-                definitions=context.base_definitions, decorators=self.decorators
-            ),
-            head_signatures=SignatureReader(
-                definitions=context.head_definitions, decorators=self.decorators
+            signatures=BaseAndHead(
+                base=SignatureReader(
+                    definitions=context.definitions.base, decorators=self.decorators
+                ),
+                head=SignatureReader(
+                    definitions=context.definitions.head, decorators=self.decorators
+                ),
             ),
             renames=renames,
             member_renamer=context.member_renamer,
         )
-        context.base_definitions.load(
+        context.definitions.base.load(
             names=frozenset().union(
                 *(
                     finding.looked_up_names(renames=renames)
@@ -675,6 +720,6 @@ class KeywordArgumentComparison(PythonComparison):
             context.review_reasons.extend(reasons)
             return None
         found: set[ChangeKind] = {finding.kind for finding in matcher.findings}
-        if base.code(renames=renames) != base.code(renames=RenameMap()):
+        if sources.base.code(renames=renames) != sources.base.code(renames=RenameMap()):
             found.add(MechanicalChange.RENAME)
         return frozenset(found)

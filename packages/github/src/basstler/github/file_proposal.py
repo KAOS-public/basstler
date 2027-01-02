@@ -286,8 +286,7 @@ class FileProposal:
         opened ready to merge.
         """
         return NewPullRequest(
-            base=self.base,
-            head=self.commit.branch,
+            branches=BaseAndHead(base=self.base, head=self.commit.branch),
             title=self.commit.message,
             body=self.description,
             draft=False,
@@ -300,7 +299,7 @@ class FileProposal:
         """
         opening = self.opening
         return PullRequestForm(
-            base=opening.base, head=opening.head, title=opening.title, body=opening.body
+            branches=opening.branches, title=opening.title, body=opening.body
         )
 
     @property

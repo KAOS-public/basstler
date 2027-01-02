@@ -106,11 +106,35 @@ def test_the_export_reads_each_field_out_of_the_shape_the_api_returns_it_in():
 
     exported = export.pull_requests[0]
     assert exported.number == StackPullRequestNumber.CHILD
-    assert exported.head == StackBranch.CHILD
-    assert exported.base == StackBranch.PARENT
+    assert exported.branch_names == BaseAndHead(
+        base=StackBranch.PARENT, head=StackBranch.CHILD
+    )
     assert exported.draft is True
     assert exported.labels == [StackLabel.REBASE]
     assert exported.session == A_SESSION_LINK
+
+
+def test_a_written_entry_names_each_branch_under_a_key_of_its_own():
+    """
+    ``board.json`` is documented as holding ``head`` and ``base`` beside ``number``.
+    """
+    export = an_export(
+        [
+            an_api_record(
+                number=StackPullRequestNumber.CHILD,
+                head=StackBranch.CHILD,
+                base=StackBranch.PARENT,
+            )
+        ]
+    )
+
+    (entry,) = json.loads(export.to_json_text())[BoardKey.PULL_REQUESTS]
+
+    assert (entry["number"], entry["head"], entry["base"]) == (
+        StackPullRequestNumber.CHILD,
+        StackBranch.CHILD,
+        StackBranch.PARENT,
+    )
 
 
 def test_the_written_board_parses_back_into_the_records_it_was_built_from(

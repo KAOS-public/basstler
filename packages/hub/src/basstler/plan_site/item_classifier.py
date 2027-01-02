@@ -191,11 +191,13 @@ class ItemClassifier(HasPublishedPlanPages):
                 fork=fork,
             ),
             branch=item.branch,
-            title=record.title or item.title,
-            body=PromotionSummary().upstream_description(
-                fork_pull_request_url=fork.pull_request_url(
-                    number=item.pull_request_number
-                )
+            text=PullRequestText(
+                title=record.title or item.title,
+                body=PromotionSummary().upstream_description(
+                    fork_pull_request_url=fork.pull_request_url(
+                        number=item.pull_request_number
+                    )
+                ),
             ),
         )
         return PromotionButton(

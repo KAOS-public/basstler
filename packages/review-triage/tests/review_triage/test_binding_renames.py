@@ -147,7 +147,7 @@ def test_a_renamed_file_needing_review_names_the_change_left_after_the_rename(
         for file in binding_rename_triage.files_needing_review
         if file.change.path == PurePosixPath("app/shifted.py")
     )
-    lines = verdict.change.head_text.splitlines()
+    lines = verdict.change.texts.head.splitlines()
     assert verdict.reasons == (
         UnprovenKeywordCall(
             line=lines.index("    return shift(Pose3Dimensional(), offset=1.0)") + 1,

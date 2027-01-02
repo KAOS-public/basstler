@@ -362,14 +362,14 @@ class Repository(GitRepository):
         """
         return f"{self.url}/blob/{quote(branch.name)}/{quote(file_path)}"
 
-    def compare_url(self, *, base: Branch[Repository], head: Branch[Repository]) -> str:
+    def compare_url(self, *, branches: BaseAndHead[Branch[Repository]]) -> str:
         """
-        :param base: A branch of this repository.
-        :param head: A branch of this repository or of a fork of it.
-        :return: The page comparing *head* with *base*.
+        :param branches: A branch of this repository, and the branch of it or of a fork
+            of it to compare with it.
+        :return: The page comparing them.
         """
-        head_name = quote(self.head_name(head=head), safe=ADDRESS_SEPARATORS)
-        return f"{self.url}/compare/{quote(base.name)}...{head_name}"
+        head_name = quote(self.head_name(head=branches.head), safe=ADDRESS_SEPARATORS)
+        return f"{self.url}/compare/{quote(branches.base.name)}...{head_name}"
 
     def head_name(self, *, head: Branch[Repository]) -> str:
         """

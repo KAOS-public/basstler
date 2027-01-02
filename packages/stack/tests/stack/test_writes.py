@@ -284,8 +284,7 @@ def a_promotion_link(
     return PromotionLink.build(
         configuration=make_configuration(),
         branch=StackBranch.ENGINE,
-        title=title,
-        body=body,
+        text=PullRequestText(title=title, body=body),
     )
 
 

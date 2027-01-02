@@ -240,6 +240,30 @@ def test_a_conflicting_branch_names_every_conflicting_path(
     assert report["conflicting_paths"] == [shared_file]
 
 
+def test_the_report_is_one_flat_object_naming_the_commits_merged(
+    fork_checkout: ForkCheckout,
+):
+    """
+    A caller reads each commit under a key of its own beside the verdict.
+    """
+    shared_file = conflicting_feature(fork_checkout)
+    base_commit, head_commit = (
+        fork_checkout.git.commit_at(revision=UnresolvedRevision(expression=branch))
+        for branch in (StackBranch.BASE, StackBranch.FEATURE)
+    )
+    assert base_commit != head_commit
+
+    result = probe(fork_checkout, StackBranch.BASE, StackBranch.FEATURE)
+
+    assert json.loads(result.stdout) == {
+        "base_location": RemoteName.ORIGIN,
+        "base_commit": base_commit.object_hash,
+        "head_commit": head_commit.object_hash,
+        "verdict": MergeVerdict.CONFLICTS,
+        "conflicting_paths": [shared_file],
+    }
+
+
 @NEEDS_SCRIPT_AS_EXECUTABLE
 @pytest.mark.usefixtures("old_git")
 def test_a_conflicting_branch_names_every_conflicting_path_with_an_old_git(
@@ -533,8 +557,7 @@ def test_the_stack_check_names_each_branch_with_its_verdict(
         [
             PullRequest(
                 number=number,
-                head=branch,
-                base=StackBranch.BASE,
+                branch_names=BaseAndHead(base=StackBranch.BASE, head=branch),
                 draft=True,
                 head_repository=StackRepository.FORK.value.full_name,
             )
@@ -578,8 +601,9 @@ def test_the_stack_check_does_not_judge_from_an_older_common_commit(
         [
             PullRequest(
                 number=1,
-                head=StackBranch.FEATURE,
-                base=StackBranch.BASE,
+                branch_names=BaseAndHead(
+                    base=StackBranch.BASE, head=StackBranch.FEATURE
+                ),
                 draft=True,
                 head_repository=StackRepository.FORK.value.full_name,
             )
@@ -614,8 +638,9 @@ def test_the_stack_check_names_a_parent_that_is_missing(
         [
             PullRequest(
                 number=1,
-                head=StackBranch.CHILD,
-                base=StackBranch.PARENT,
+                branch_names=BaseAndHead(
+                    base=StackBranch.PARENT, head=StackBranch.CHILD
+                ),
                 draft=True,
                 head_repository=StackRepository.FORK.value.full_name,
             )

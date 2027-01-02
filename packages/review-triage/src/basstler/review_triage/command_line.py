@@ -639,21 +639,50 @@ def declare(
     return ReviewTriageExitCode.SUCCESS
 
 
+@Parameter(name="*")
+@dataclass(frozen=True, kw_only=True)
+class SplitSettings:
+    """
+    Which commits a split replaces, and which renames count as mechanical in it.
+    """
+
+    rename: tuple[str, ...] = ()
+    """
+    A rename as old=new, outranking the description's; repeatable.
+    """
+
+    rejected_rename: tuple[str, ...] = ()
+    """
+    An old identifier whose rename is rejected; repeatable.
+    """
+
+    since: Annotated[str | None, Parameter(group=COMPARISON_START_GROUP)] = None
+    """
+    The commit to split from, keeping the commits up to it.
+    """
+
+    last: Annotated[
+        int | None,
+        Parameter(group=COMPARISON_START_GROUP, validator=validators.Number(gte=1)),
+    ] = None
+    """
+    How many of the pull request's last commits to split.
+    """
+
+    from_merge_base: Annotated[
+        bool, Parameter(group=COMPARISON_START_GROUP, negative=())
+    ] = False
+    """
+    Split the whole change, not only what changed since your last review.
+    """
+
+
 @review_triage_app.command(name=ReviewTriageCommand.SPLIT_MECHANICAL)
 def split_mechanical(
     pull_request: int,
     *,
     repository: str | None = None,
-    rename: tuple[str, ...] = (),
-    rejected_rename: tuple[str, ...] = (),
-    since: Annotated[str | None, Parameter(group=COMPARISON_START_GROUP)] = None,
-    last: Annotated[
-        int | None,
-        Parameter(group=COMPARISON_START_GROUP, validator=validators.Number(gte=1)),
-    ] = None,
-    from_merge_base: Annotated[
-        bool, Parameter(group=COMPARISON_START_GROUP, negative=())
-    ] = False,
+    settings: Annotated[SplitSettings | None, Parameter()] = None,
 ) -> ReviewTriageExitCode:
     """
     Replace a pull request's commits since your last review with one making the changes
@@ -664,30 +693,26 @@ def split_mechanical(
     :param pull_request: The pull request's number.
     :param repository: Its repository as ``owner/name``; the checkout's ``origin`` by
         default.
-    :param rename: A rename as ``old=new``, outranking the description's; repeatable.
-    :param rejected_rename: An old identifier whose rename is rejected; repeatable.
-    :param since: The commit to split from, keeping the commits up to it.
-    :param last: How many of the pull request's last commits to split.
-    :param from_merge_base: Split the whole change, not only what changed since your
-        last review.
+    :param settings: The commits split, and the renames given and rejected.
     :return: :attr:`ReviewTriageExitCode.SUCCESS`; a failure raises instead.
     :raises MissingHeadRepositoryError: If the repository holding its branch is deleted.
     """
+    chosen = settings or SplitSettings()
     publication = TriagePublication.from_arguments(
         pull_request=pull_request,
         repository=repository,
         declaration=TriageDeclaration.from_arguments(
-            renames=rename, rejected_renames=rejected_rename
+            renames=chosen.rename, rejected_renames=chosen.rejected_rename
         ),
-        since=since,
-        last=last,
-        from_merge_base=from_merge_base,
+        since=chosen.since,
+        last=chosen.last,
+        from_merge_base=chosen.from_merge_base,
         leaves_samples=False,
         default_start=LastReviewStart(),
     )
     git = GitCommandRunner(working_directory=Path.cwd())
     changes = publication.changes(git=git)
-    head_repository = changes.pull_request.head.named_repository
+    head_repository = changes.pull_request.tips.head.named_repository
     if head_repository is None:
         raise MissingHeadRepositoryError(pull_request=pull_request)
     split = MechanicalSplitter(git=git, triager=publication.triager(git=git)).split(

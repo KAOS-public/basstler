@@ -271,11 +271,13 @@ def test_a_summary_written_for_every_listed_pull_request_is_what_each_opens_with
                 for context in document[PreparationKey.TO_SUMMARIZE]
                 if context[PromotionContextKey.PULL_REQUEST_NUMBER] == number
             ),
-            title=summary.title,
-            body=summary.upstream_description(
-                fork_pull_request_url=configuration.fork_repository.pull_request_url(
-                    number=number
-                )
+            text=PullRequestText(
+                title=summary.title,
+                body=summary.upstream_description(
+                    fork_pull_request_url=configuration.fork_repository.pull_request_url(
+                        number=number
+                    )
+                ),
             ),
         ).url
         for number, summary in summaries.by_pull_request_number.items()

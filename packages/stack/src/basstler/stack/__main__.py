@@ -285,7 +285,9 @@ def promotion_link(
     :param body: The description to prefill.
     """
     PromotionLink.build(
-        configuration=Configuration.load(), branch=branch, title=title, body=body
+        configuration=Configuration.load(),
+        branch=branch,
+        text=PullRequestText(title=title, body=body),
     ).print_url()
     return StackExitCode.SUCCESS
 
@@ -306,10 +308,11 @@ def merge_probe(
     :param head: The branch merged.
     """
     result = MergeProbe(
-        head_location=remote,
-        base_location=Configuration.location_of(branch=base, fork_location=remote),
-        base=base,
-        head=head,
+        locations=BaseAndHead(
+            base=Configuration.location_of(branch=base, fork_location=remote),
+            head=remote,
+        ),
+        branch_names=BaseAndHead(base=base, head=head),
     ).run(working_directory=Path.cwd())
     result.print_report()
     return result.exit_code

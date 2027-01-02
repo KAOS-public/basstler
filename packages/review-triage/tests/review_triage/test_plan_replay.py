@@ -93,7 +93,7 @@ def test_a_commit_records_the_plan_its_trailer_names(
 
     assert PlanRecord.recorded_in(commits=commits) == (
         PlanRecord(
-            revision=commits.head_commit,
+            revision=commits.end_commits.head,
             plan=RecordedPlan.WORKSPACE_PACKAGES,
         ),
     )
@@ -116,7 +116,7 @@ def test_a_trailer_names_the_release_that_applied_the_plan(
 
     assert PlanRecord.recorded_in(commits=commits) == (
         PlanRecord(
-            revision=commits.head_commit,
+            revision=commits.end_commits.head,
             plan=RecordedPlan.WORKSPACE_PACKAGES,
             release=release,
         ),
@@ -220,7 +220,7 @@ def test_a_plan_named_on_the_command_line_is_replayed_too(
     triager = PullRequestTriager(
         plan_records=(
             PlanRecord(
-                revision=unrecorded_split.commits.head_commit,
+                revision=unrecorded_split.commits.end_commits.head,
                 plan=RecordedPlan.WORKSPACE_PACKAGES,
             ),
         )
@@ -252,7 +252,7 @@ def test_a_plan_recorded_before_the_triaged_commits_is_not_replayed(
     triager = PullRequestTriager(
         plan_records=(
             PlanRecord(
-                revision=unrecorded_split.commits.base_commit,
+                revision=unrecorded_split.commits.end_commits.base,
                 plan=RecordedPlan.WORKSPACE_PACKAGES,
             ),
         )
@@ -337,7 +337,10 @@ def moved_file_not_utf_8(scratch_repository: ScratchRepository) -> PullRequestCh
     scratch_repository.commit_everything(message=SplitCommitMessage.RECORDING_PLAN)
     head_commit = git.commit_at(revision=UnresolvedRevision.head)
     return pull_request_between(
-        CommitRange(git=git, base_commit=base_commit, head_commit=head_commit)
+        CommitRange(
+            git=git,
+            end_commits=BaseAndHead(base=base_commit, head=head_commit),
+        )
     )
 
 

@@ -179,6 +179,25 @@ class ViewedMarking(TriageOutput):
             github=self.github, retry_policy=self.retry_policy
         )
 
+    @staticmethod
+    def listed_paths(
+        *, outcome: TriageOutcome, listing: FileListing
+    ) -> tuple[PurePosixPath, ...]:
+        """
+        :param outcome: The triaged pull request.
+        :param listing: The files GitHub lists in it.
+        :return: The files to mark viewed that GitHub lists, warning of each it does not.
+        """
+        to_mark = [file.change.path for file in outcome.files_to_mark_viewed]
+        unlisted = [path for path in to_mark if path not in listing.viewed_states]
+        if unlisted:
+            names = ", ".join(path.as_posix() for path in unlisted)
+            logger.warning(
+                "Not marked viewed, as GitHub does not list them in pull request "
+                f"{outcome.pull_request.number}: {names}"
+            )
+        return tuple(path for path in to_mark if path in listing.viewed_states)
+
     def refusals(self, *, outcome: TriageOutcome) -> tuple[str, ...]:
         """
         Mark the files to mark viewed that GitHub lists, stopping at the first refusal,
@@ -195,14 +214,7 @@ class ViewedMarking(TriageOutput):
         if listed.refusals:
             return listed.refusals
         listing: FileListing = listed.result
-        to_mark = [file.change.path for file in outcome.files_to_mark_viewed]
-        unlisted = [path for path in to_mark if path not in listing.viewed_states]
-        if unlisted:
-            logger.warning(
-                "Not marked viewed, as GitHub does not list them in pull request "
-                f"{pull_request.number}: {', '.join(map(str, unlisted))}"
-            )
-        paths = tuple(path for path in to_mark if path in listing.viewed_states)
+        paths = self.listed_paths(outcome=outcome, listing=listing)
         with ProgressStep.MARKING_VIEWED.bar(
             total=len(paths), unit=ProgressUnit.FILE
         ) as progress:
@@ -217,7 +229,7 @@ class ViewedMarking(TriageOutput):
                 if self.checkpoints is not None:
                     self.checkpoints.record(
                         viewer=listing.viewer,
-                        head_commit=pull_request.head.commit,
+                        head_commit=pull_request.tips.head.commit,
                         paths=frozenset(batch.paths),
                     )
                 progress.update(len(batch.paths))

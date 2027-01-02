@@ -93,24 +93,24 @@ class ClassChangeReader(HasCommitResolvers):
         """
         if (
             change.path.suffix != FileSuffix.PYTHON
-            or change.head_text is None
+            or change.texts.head is None
             or not PythonSource.every_version_parses(change=change)
         ):
             return
-        module_in_base_commit = self.base_commit_resolver.modules.module_path(
+        module_in_base_commit = self.commit_resolvers.base.modules.module_path(
             path=change.previous_path or change.path
         )
-        module_in_head_commit = self.head_commit_resolver.modules.module_path(
+        module_in_head_commit = self.commit_resolvers.head.modules.module_path(
             path=change.path
         )
-        for statement in PythonSource.from_text(text=change.head_text).tree.body:
+        for statement in PythonSource.from_text(text=change.texts.head).tree.body:
             if not isinstance(statement, ast.ClassDef):
                 continue
             class_in_head_commit = ClassVersion.from_member(
                 module_member=ModuleMember(
                     module=module_in_head_commit, member_name=statement.name
                 ),
-                member_resolver=self.head_commit_resolver,
+                member_resolver=self.commit_resolvers.head,
             )
             if class_in_head_commit is None:
                 continue
@@ -119,7 +119,7 @@ class ClassChangeReader(HasCommitResolvers):
                     module_member=ModuleMember(
                         module=module_in_base_commit, member_name=statement.name
                     ),
-                    member_resolver=self.base_commit_resolver,
+                    member_resolver=self.commit_resolvers.base,
                 ),
                 class_in_head_commit=class_in_head_commit,
             )
@@ -139,14 +139,9 @@ class PossibleAttributeMove:
     The name both classes give the attribute.
     """
 
-    old_class_in_base_commit: ClassVersion
+    old_class: BaseAndHead[ClassVersion]
     """
     The class losing the attribute, which the base commit still gives it.
-    """
-
-    old_class_in_head_commit: ClassVersion
-    """
-    The class losing the attribute, once it is gone.
     """
 
     new_class_in_head_commit: ClassVersion
@@ -161,7 +156,7 @@ class PossibleAttributeMove:
         """
         return AttributeMove.from_attribute(
             attribute=ClassAttribute(
-                owner=self.old_class_in_base_commit.module_member,
+                owner=self.old_class.base.module_member,
                 attribute_name=self.attribute_name,
             ),
             new_owner=self.new_class_in_head_commit.module_member,
@@ -196,7 +191,7 @@ class PossibleAttributeMove:
         new_value = new_class_values.pop(self.attribute_name)
         if new_value is None or new_value in new_class_values.values():
             return False
-        return new_value == self.old_class_in_base_commit.proven_value(
+        return new_value == self.old_class.base.proven_value(
             attribute_name=self.attribute_name, path_renames=known_moves
         )
 
@@ -211,7 +206,7 @@ class PossibleAttributeMove:
             read none of either class's own attributes from an unproven place.
         """
         old_behaviour = ClassBehaviour.from_class(
-            class_version=self.old_class_in_base_commit, path_renames=known_moves
+            class_version=self.old_class.base, path_renames=known_moves
         )
         new_behaviour = ClassBehaviour.from_class(
             class_version=self.new_class_in_head_commit, path_renames=RenameMap()
@@ -220,7 +215,7 @@ class PossibleAttributeMove:
             return False
         dropped_names = old_behaviour.names_dropped_by(new_behaviour=new_behaviour)
         assigned_names = (
-            self.old_class_in_base_commit.assigned_values.keys()
+            self.old_class.base.assigned_values.keys()
             | self.new_class_in_head_commit.assigned_values.keys()
         )
         if dropped_names is None or new_behaviour.unproven_names_read & assigned_names:
@@ -229,7 +224,7 @@ class PossibleAttributeMove:
             attribute_read_search.is_read_only_outside(
                 attribute_name=dropped_name,
                 new_class=self.new_class_in_head_commit.module_member,
-                old_class=self.old_class_in_head_commit.module_member,
+                old_class=self.old_class.head.module_member,
             )
             for dropped_name in sorted(dropped_names)
         )
@@ -258,15 +253,10 @@ class AttributeMoveDetection(RenameSource):
         return "attribute move"
 
     def decisions(self, *, changes: PullRequestChanges) -> RenameDecisions:
-        head_commit_resolver = MemberResolver(
-            modules=CommitModules(tree=changes.commits.head_tree)
+        commit_resolvers = MemberResolver.from_commit_modules(
+            modules=CommitModules.from_trees(trees=changes.commits.trees)
         )
-        class_change_reader = ClassChangeReader(
-            base_commit_resolver=MemberResolver(
-                modules=CommitModules(tree=changes.commits.base_tree)
-            ),
-            head_commit_resolver=head_commit_resolver,
-        )
+        class_change_reader = ClassChangeReader(commit_resolvers=commit_resolvers)
         possible_moves = self.find_possible_moves(
             class_changes=[
                 class_change
@@ -281,7 +271,7 @@ class AttributeMoveDetection(RenameSource):
             DefinitionMoveDetection().decisions(changes=changes),
         ]
         attribute_read_search = AttributeReadSearch(
-            member_resolver=head_commit_resolver
+            member_resolver=commit_resolvers.head
         )
         assumed_moves = self.keep_unambiguous(possible_moves=possible_moves)
         proven_moves = self.prove_moves(
@@ -320,8 +310,10 @@ class AttributeMoveDetection(RenameSource):
         return tuple(
             PossibleAttributeMove(
                 attribute_name=attribute_name,
-                old_class_in_base_commit=class_change.class_in_base_commit,
-                old_class_in_head_commit=class_change.class_in_head_commit,
+                old_class=BaseAndHead(
+                    base=class_change.class_in_base_commit,
+                    head=class_change.class_in_head_commit,
+                ),
                 new_class_in_head_commit=gaining_class,
             )
             for class_change in class_changes

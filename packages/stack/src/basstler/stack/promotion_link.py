@@ -92,45 +92,44 @@ class PromotionLink(PrefilledPullRequestLink):
 
     @classmethod
     def build(
-        cls, *, configuration: Configuration, branch: str, title: str, body: str
+        cls, *, configuration: Configuration, branch: str, text: PullRequestText
     ) -> PromotionLink:
         """
         Build the link promoting a fork branch to the upstream base.
 
         :param configuration: The resolved configuration naming both repositories.
         :param branch: The fork branch to promote.
-        :param title: Title to prefill.
-        :param body: Description to prefill, shortened if the URL would not otherwise
-            fit.
+        :param text: The title and description to prefill, the description shortened if
+            the URL would not otherwise fit.
         :return: The link, flagged if the body was shortened.
         :raises MissingUpstreamRepositoryError: If the project names no upstream.
         """
         return cls.from_target(
             target=PromotionTarget.from_configuration(configuration=configuration),
             branch=branch,
-            title=title,
-            body=body,
+            text=text,
         )
 
     @classmethod
     def from_target(
-        cls, *, target: PromotionTarget, branch: str, title: str, body: str
+        cls, *, target: PromotionTarget, branch: str, text: PullRequestText
     ) -> PromotionLink:
         """
         Build the link promoting a fork branch to a target.
 
         :param target: Where the branch is promoted to.
         :param branch: The fork branch to promote.
-        :param title: Title to prefill.
-        :param body: Description to prefill, shortened if the URL would not otherwise
-            fit.
+        :param text: The title and description to prefill, the description shortened if
+            the URL would not otherwise fit.
         :return: The link, flagged if the body was shortened.
         """
         form = PullRequestForm(
-            base=target.upstream_base,
-            head=Branch(repository=target.fork, name=branch),
-            title=title,
-            body=body,
+            branches=BaseAndHead(
+                base=target.upstream_base,
+                head=Branch(repository=target.fork, name=branch),
+            ),
+            title=text.title,
+            body=text.body,
         )
         link = form.link
         if link is None:

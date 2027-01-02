@@ -126,8 +126,8 @@ class FixedConflicts(ConflictSource):
     def probes(self, *, repository: Repository) -> bool:
         return repository == self.probed_repository
 
-    def conflicting_paths(self, *, base: str, head: str) -> tuple[str, ...]:
-        self.probed.append((base, head))
+    def conflicting_paths(self, *, branch_names: BaseAndHead[str]) -> tuple[str, ...]:
+        self.probed.append((branch_names.base, branch_names.head))
         return self.paths
 
 
@@ -593,7 +593,9 @@ def test_a_merge_probe_names_the_paths_both_branches_changed(
 
     paths = MergeProbeConflicts(
         project_root=fork_checkout.project_root, remote=RemoteName.ORIGIN
-    ).conflicting_paths(base=StackBranch.BASE, head=StackBranch.FEATURE)
+    ).conflicting_paths(
+        branch_names=BaseAndHead(base=StackBranch.BASE, head=StackBranch.FEATURE)
+    )
 
     assert paths == (shared_file,)
 

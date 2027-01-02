@@ -266,11 +266,10 @@ class ConflictSource(Interface):
         """
 
     @abstractmethod
-    def conflicting_paths(self, *, base: str, head: str) -> tuple[str, ...]:
+    def conflicting_paths(self, *, branch_names: BaseAndHead[str]) -> tuple[str, ...]:
         """
-        :param base: The branch merged into.
-        :param head: The branch merged.
-        :return: Every path merging *head* into *base* conflicts in, sorted.
+        :param branch_names: The branch merged into and the branch merged.
+        :return: Every path merging the head into the base conflicts in, sorted.
         """
 
 
@@ -299,13 +298,11 @@ class MergeProbeConflicts(ConflictSource):
             == repository
         )
 
-    def conflicting_paths(self, *, base: str, head: str) -> tuple[str, ...]:
+    def conflicting_paths(self, *, branch_names: BaseAndHead[str]) -> tuple[str, ...]:
         return (
             MergeProbe(
-                head_location=self.remote,
-                base_location=self.remote,
-                base=base,
-                head=head,
+                locations=BaseAndHead(base=self.remote, head=self.remote),
+                branch_names=branch_names,
             )
             .run(working_directory=self.project_root)
             .conflicting_paths
@@ -690,7 +687,9 @@ class ConflictsSection(OpenPullRequestSection):
     def findings(self, *, context: ItemLiveContext) -> list[str]:
         return list(
             context.sources.conflicts.conflicting_paths(
-                base=context.pull_request.base, head=context.item.branch
+                branch_names=BaseAndHead(
+                    base=context.pull_request.base, head=context.item.branch
+                )
             )
         )
 

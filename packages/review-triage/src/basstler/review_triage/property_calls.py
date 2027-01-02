@@ -179,11 +179,11 @@ class PropertyCall(Finding):
         such method, each method reproducing one property.
         """
         reach = evidence.base_reach_of(target=self.target)
-        head_definitions = evidence.head_signatures.definitions
+        head_definitions = evidence.signatures.head.definitions
         methods = [
             found
             for found in self.target.reachable_definitions(
-                reader=evidence.head_signatures
+                reader=evidence.signatures.head
             )
             if not isinstance(found.definition, FunctionDefinition)
             or head_definitions.runs_on_instances(method=found.definition)
@@ -197,6 +197,18 @@ class PropertyCall(Finding):
             return self.reason(
                 cause=UnprovenReplacement.UNREADABLE_DEFINITION, unproven=unreadable
             )
+        return (
+            self.property_reason(reach=reach)
+            or self.method_reason(methods=methods)
+            or self.reproduction_reason(reach=reach, methods=methods, evidence=evidence)
+        )
+
+    def property_reason(self, *, reach: BaseCommitReach) -> UnprovenPropertyCall | None:
+        """
+        :param reach: What the read may reach in the base commit.
+        :return: Why it may reach something else than plain properties, ``None`` when it
+            cannot.
+        """
         if not reach.definitions:
             return self.reason(cause=UnprovenReplacement.NO_DEFINITION, unproven=[])
         not_properties = [
@@ -209,6 +221,16 @@ class PropertyCall(Finding):
             return self.reason(
                 cause=UnprovenReplacement.NOT_A_PROPERTY, unproven=not_properties
             )
+        return None
+
+    def method_reason(
+        self, *, methods: list[ReachableDefinition]
+    ) -> UnprovenPropertyCall | None:
+        """
+        :param methods: The methods the head commit's call may reach.
+        :return: Why it may reach something else than undecorated methods, ``None`` when
+            it cannot.
+        """
         if not methods:
             return self.reason(cause=UnprovenReplacement.NO_METHOD, unproven=[])
         decorated = [
@@ -221,6 +243,22 @@ class PropertyCall(Finding):
             return self.reason(
                 cause=UnprovenReplacement.DECORATED_METHOD, unproven=decorated
             )
+        return None
+
+    def reproduction_reason(
+        self,
+        *,
+        reach: BaseCommitReach,
+        methods: list[ReachableDefinition],
+        evidence: ProofEvidence,
+    ) -> UnprovenPropertyCall | None:
+        """
+        :param reach: What the read may reach in the base commit, all plain properties.
+        :param methods: The undecorated methods the head commit's call may reach.
+        :param evidence: What both commits define.
+        :return: Why a method may do something else than the property it replaces,
+            ``None`` when each reproduces one.
+        """
         unreproduced = self.unreproduced(
             properties=reach.definitions, methods=methods, evidence=evidence
         )
@@ -314,30 +352,34 @@ class PropertyReadAsMethodCall(NodeFields):
         return issubclass(value_type, ast.Attribute)
 
     @classmethod
-    def matches(cls, *, base: object, head: object, matcher: TreeMatcher) -> bool:
+    def matches(cls, *, values: BaseAndHead[object], matcher: TreeMatcher) -> bool:
         """
         :meth:`NodeFields.matches`, also when a call of the method takes the place of a
         read.
         """
-        if not isinstance(base, ast.Attribute) or not isinstance(head, ast.Call):
-            return super().matches(base=base, head=head, matcher=matcher)
-        method = head.func
+        if not isinstance(values.base, ast.Attribute) or not isinstance(
+            values.head, ast.Call
+        ):
+            return super().matches(values=values, matcher=matcher)
+        method = values.head.func
         if (
             not isinstance(method, ast.Attribute)
-            or head.args
-            or head.keywords
-            or not isinstance(base.ctx, ast.Load)
-            or base.attr != method.attr
-            or not matcher.matches(base=base.value, head=method.value)
+            or values.head.args
+            or values.head.keywords
+            or not isinstance(values.base.ctx, ast.Load)
+            or values.base.attr != method.attr
+            or not matcher.matches(
+                values=BaseAndHead(base=values.base.value, head=method.value)
+            )
         ):
             return False
         matcher.record(
             finding=PropertyCall(
                 target=CalleeResolution.resolved_target(
-                    function=base, scope=matcher.scope
+                    function=values.base, scope=matcher.scope
                 ),
                 method_name=method.attr,
-                line=head.lineno,
+                line=values.head.lineno,
             )
         )
         return True

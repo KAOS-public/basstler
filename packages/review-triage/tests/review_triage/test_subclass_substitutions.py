@@ -80,7 +80,7 @@ def replace_subclass_module(
     return replace(
         changes,
         files=tuple(
-            replace(change, head_text=head_text)
+            replace(change, texts=replace(change.texts, head=head_text))
             if change.path == SubclassSubstitutionFile.SUBCLASS_MODULE.path
             else change
             for change in changes.files
@@ -118,7 +118,7 @@ def test_a_class_whose_module_does_not_parse_is_not_substituted(
     changes = replace(
         subclass_substitution,
         files=tuple(
-            replace(change, base_text=conflicted.base_text)
+            replace(change, texts=replace(change.texts, base=conflicted.texts.base))
             if change.path == SubclassSubstitutionFile.CLASS_MODULE.path
             else change
             for change in subclass_substitution.files

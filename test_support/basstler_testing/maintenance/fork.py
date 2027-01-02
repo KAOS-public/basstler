@@ -18,7 +18,6 @@ from basstler.github.pull_request_record import (
     CommitChecks,
     PullRequestRecord,
 )
-from basstler.github.states import CombinedCheckState
 from basstler.maintenance.board import BoardExport
 from basstler.upstream_reviews.action.open_pull_requests import UpstreamPullRequests
 from basstler.stack.model import (
@@ -186,41 +185,18 @@ def a_parent_and_child(fork_checkout: ForkCheckout) -> None:
     fork_checkout.branch_from(name=StackBranch.CHILD, start_point=StackBranch.PARENT)
 
 
-def a_board_entry(
-    number: int,
-    head: str,
-    base: str,
-    labels: list[str] | None = None,
-    title: str | None = None,
-    session: str | None = None,
-    description: str | None = None,
-    upstream_pull_request: int | None = None,
-    check_state: CombinedCheckState = CombinedCheckState.NOT_REPORTED,
-) -> PullRequest:
+def a_board_entry(number: int, head: str, base: str) -> PullRequest:
     """
     :param number: The pull request number.
     :param head: The head branch, on the fork.
     :param base: The base branch.
-    :param labels: The labels it carries.
-    :param title: Its title.
-    :param session: The session its description names.
-    :param description: Its description, without the sections a pass writes.
-    :param upstream_pull_request: The open upstream pull request opened from it.
-    :param check_state: The verdict over its head's checks.
     :return: One ready board entry whose head is on the fork.
     """
     return PullRequest(
         number=number,
-        head=head,
-        base=base,
+        branch_names=BaseAndHead(base=base, head=head),
         draft=False,
         head_repository=PullRequestHeadRepository.FORK.value.full_name,
-        labels=labels or [],
-        session=session,
-        title=title,
-        description=description,
-        upstream_pull_request=upstream_pull_request,
-        check_state=check_state,
     )
 
 
@@ -232,15 +208,13 @@ def the_board(labels: list[str] | None = None) -> list[PullRequest]:
     return [
         PullRequest(
             number=StackPullRequestNumber.PARENT,
-            head=StackBranch.PARENT,
-            base=UPSTREAM_BASE,
+            branch_names=BaseAndHead(base=UPSTREAM_BASE, head=StackBranch.PARENT),
             draft=False,
             head_repository=PullRequestHeadRepository.FORK.value.full_name,
         ),
         PullRequest(
             number=StackPullRequestNumber.CHILD,
-            head=StackBranch.CHILD,
-            base=StackBranch.PARENT,
+            branch_names=BaseAndHead(base=StackBranch.PARENT, head=StackBranch.CHILD),
             draft=False,
             labels=labels or [],
             head_repository=PullRequestHeadRepository.FORK.value.full_name,

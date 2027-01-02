@@ -77,12 +77,11 @@ def test_a_future_import_added_is_mechanical():
     A ``__future__`` import the head version has and the base version lacks is a change
     of imports.
     """
-    with_import = FileSample.IMPORT_ADDED_UNUSED.change().base_text
+    with_import = FileSample.IMPORT_ADDED_UNUSED.change().texts.base
     without_import = with_import.split("\n", 2)[2]
     change = replace(
         FileSample.IMPORT_ADDED_UNUSED.change(),
-        base_text=without_import,
-        head_text=with_import,
+        texts=BaseAndHead(base=without_import, head=with_import),
     )
 
     assert FileTriager(context=JudgmentContext()).triage(
@@ -202,11 +201,17 @@ def test_the_first_part_not_proven_mechanical_is_the_reason_for_review(
     ("change", "changed_part"),
     [
         (
-            replace(FileSample.BEHAVIOUR_CHANGED.change(), base_text=None),
+            replace(
+                FileSample.BEHAVIOUR_CHANGED.change(),
+                texts=replace(FileSample.BEHAVIOUR_CHANGED.change().texts, base=None),
+            ),
             ChangedPart.ADDED_FILE,
         ),
         (
-            replace(FileSample.BEHAVIOUR_CHANGED.change(), head_text=None),
+            replace(
+                FileSample.BEHAVIOUR_CHANGED.change(),
+                texts=replace(FileSample.BEHAVIOUR_CHANGED.change().texts, head=None),
+            ),
             ChangedPart.DELETED_FILE,
         ),
         (
@@ -397,7 +402,10 @@ def test_an_unchanged_moved_file_is_mechanical():
     """
     change = replace(
         FileSample.BEHAVIOUR_CHANGED.change(),
-        head_text=FileSample.BEHAVIOUR_CHANGED.change().base_text,
+        texts=replace(
+            FileSample.BEHAVIOUR_CHANGED.change().texts,
+            head=FileSample.BEHAVIOUR_CHANGED.change().texts.base,
+        ),
         previous_path=PurePosixPath("old/sample.py"),
     )
     assert FileTriager(context=JudgmentContext()).triage(
@@ -408,8 +416,14 @@ def test_an_unchanged_moved_file_is_mechanical():
 @pytest.mark.parametrize(
     "change",
     [
-        replace(FileSample.BEHAVIOUR_CHANGED.change(), base_text=None),
-        replace(FileSample.BEHAVIOUR_CHANGED.change(), head_text=None),
+        replace(
+            FileSample.BEHAVIOUR_CHANGED.change(),
+            texts=replace(FileSample.BEHAVIOUR_CHANGED.change().texts, base=None),
+        ),
+        replace(
+            FileSample.BEHAVIOUR_CHANGED.change(),
+            texts=replace(FileSample.BEHAVIOUR_CHANGED.change().texts, head=None),
+        ),
         FileVersions(path=PurePosixPath("logo.png"), is_binary=True),
         replace(
             FileSample.DOCUMENTATION_RENAMED.change(), path=PurePosixPath("sample.yaml")
@@ -469,7 +483,10 @@ def test_an_added_empty_package_initializer_is_mechanical(text: str):
     """
     An added empty package initializer is mechanical.
     """
-    change = FileVersions(path=PurePosixPath("package/__init__.py"), head_text=text)
+    change = FileVersions(
+        path=PurePosixPath("package/__init__.py"),
+        texts=BaseAndHead(base=None, head=text),
+    )
     assert FileTriager(context=JudgmentContext()).triage(
         change=change
     ) == MechanicalFile(
@@ -481,9 +498,13 @@ def test_an_added_empty_package_initializer_is_mechanical(text: str):
     "change",
     [
         FileVersions(
-            path=PurePosixPath("package/__init__.py"), head_text="VALUE = 1\n"
+            path=PurePosixPath("package/__init__.py"),
+            texts=BaseAndHead(base=None, head="VALUE = 1\n"),
         ),
-        FileVersions(path=PurePosixPath("package/empty.py"), head_text=""),
+        FileVersions(
+            path=PurePosixPath("package/empty.py"),
+            texts=BaseAndHead(base=None, head=""),
+        ),
     ],
     ids=["with code", "another module"],
 )
@@ -564,7 +585,10 @@ def test_a_text_file_of_another_type_whose_whitespace_changes_needs_review():
     """
     change = replace(
         FileSample.TEMPLATE_RENAMED.change(),
-        head_text=TextFile(path=ReviewTriageDataset.TEMPLATE_REINDENTED).read(),
+        texts=replace(
+            FileSample.TEMPLATE_RENAMED.change().texts,
+            head=TextFile(path=ReviewTriageDataset.TEMPLATE_REINDENTED).read(),
+        ),
     )
     assert FileTriager(
         context=JudgmentContext(renames=FollowedRenameMap.MODULE_MOVED)
