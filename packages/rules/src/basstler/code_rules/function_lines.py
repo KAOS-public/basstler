@@ -20,22 +20,25 @@ class FunctionLines:
     """
 
     @property
-    def docstring(self) -> range:
+    def docstrings(self) -> frozenset[int]:
         """
-        The lines of its docstring; empty where it has none.
+        The lines of its docstring and of those of the functions and classes in it.
         """
-        if ast.get_docstring(self.node, clean=False) is None:
-            return range(0)
-        statement = self.node.body[0]
-        return range(statement.lineno, statement.end_lineno + 1)
+        return frozenset(
+            line
+            for node in ast.walk(self.node)
+            if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef)
+            and ast.get_docstring(node, clean=False) is not None
+            for line in range(node.body[0].lineno, node.body[0].end_lineno + 1)
+        )
 
     @property
     def code(self) -> frozenset[int]:
         """
-        The lines of its signature and body, without decorators and docstring.
+        The lines of its signature and body, without decorators and docstrings.
         """
         return frozenset(range(self.node.lineno, self.node.end_lineno + 1)).difference(
-            self.docstring
+            self.docstrings
         )
 
     @property
@@ -44,7 +47,8 @@ class FunctionLines:
         How many lines its body takes, blank ones and comments between its statements
         included and its docstring left out.
         """
-        statements = self.node.body[1:] if self.docstring else self.node.body
+        has_docstring = ast.get_docstring(self.node, clean=False) is not None
+        statements = self.node.body[1:] if has_docstring else self.node.body
         if not statements:
             return 0
         first_lines = [

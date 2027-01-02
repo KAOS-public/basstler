@@ -43,3 +43,11 @@ class LabelledShelf(Shelf):
 
 def measure(height: int, width: int, depth: int) -> int:
     return height * width * depth
+
+
+def stack(height: int, width: int, depth: int, *shelves: Shelf, **labels: str) -> int:
+    return height * width * depth * len(shelves) * len(labels)
+
+
+def ignore_colour(height: int, width: int, depth: int, _colour: str) -> int:
+    return height * width * depth

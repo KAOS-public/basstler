@@ -33,3 +33,8 @@ class SizeLimitSnippet(PathEnumeration):
     """
     Functions at and over the limit of paths.
     """
+
+    COUNTED_PATHS = DIRECTORY / "counted-paths.py"
+    """
+    Pairs of functions showing what counts as a path and what does not.
+    """
