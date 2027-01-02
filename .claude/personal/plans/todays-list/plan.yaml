@@ -145,4 +145,19 @@ items:
     it; the fixture open-pull-request-threads-beyond-one-page.json exists. In the same change: RepositoryMentions
     takes no other GitHub page for a repository (features, login, search, collections, stars), and a ranking
     that does not parse is called older only when it is.'
+
+- id: published-day-list
+  size: S
+  title: Publish the day's list as JSON beside the plan site's pages
+  branch: null
+  pull_request_number: null
+  track: output
+  difficulty: routine
+  depends_on: []
+  status: not started
+  kind: feature
+  notes: 'The site build writes what next --json prints as a file beside its pages, for public repositories
+    alone, so another program reads a stable shape at one address without a key. Starts only when a person
+    other than the owner needs it: BasstlerHub reads the owner''s list from a private repository. No
+    program reads recommendations.json.'
 tracking_issue: 789
