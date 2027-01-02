@@ -521,6 +521,26 @@ def install_service(
     )
 
 
+def name_left_over_directories(*, settings: ServeSettings) -> None:
+    """
+    Say which of the directories an installed service used are still there to delete.
+
+    :param settings: The settings the service served with.
+    """
+    for left_over, directory in (
+        (
+            "The site's builds, private repositories' plans included,",
+            settings.builds_directory().parent,
+        ),
+        (
+            "The environment the site's updates were installed into",
+            ServiceEnvironment.from_current_user().directory,
+        ),
+    ):
+        if directory.is_dir():
+            logger.info(f"{left_over} can be deleted: {directory.as_posix()}")
+
+
 @plan_site_app.command(name=LocalSiteCommand.UNINSTALL_SERVICE)
 def uninstall_service() -> None:
     """
@@ -557,18 +577,7 @@ def uninstall_service() -> None:
     else:
         logger.info("The plan site is not installed as a service; nothing to remove.")
     launcher.uninstall()
-    for left_over, directory in (
-        (
-            "The site's builds, private repositories' plans included,",
-            settings.builds_directory().parent,
-        ),
-        (
-            "The environment the site's updates were installed into",
-            ServiceEnvironment.from_current_user().directory,
-        ),
-    ):
-        if directory.is_dir():
-            logger.info(f"{left_over} can be deleted: {directory.as_posix()}")
+    name_left_over_directories(settings=settings)
 
 
 @plan_site_app.command(name=LocalSiteCommand.UPDATE_SERVICE)
