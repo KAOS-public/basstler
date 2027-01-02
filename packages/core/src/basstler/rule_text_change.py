@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import ast
 import subprocess
-import sys
 from collections.abc import Mapping
 from copy import deepcopy
 from dataclasses import dataclass
@@ -20,6 +19,7 @@ from basstler.environment import GitCheckoutVariable
 from basstler.git_reference import SymbolicReference
 from basstler.git_subcommand import GitSubcommand
 from basstler.locations import WorkspaceLocation
+from basstler.python_source_file import PythonSourceText
 
 # %% one version of a module of rules
 
@@ -175,34 +175,10 @@ class RuleSection:
 
 
 @dataclass(frozen=True, kw_only=True)
-class RuleModuleSource:
+class RuleModuleSource(PythonSourceText):
     """
     One version of a module of rules.
     """
-
-    text: str
-    """
-    The module's source.
-    """
-
-    @cached_property
-    def parses(self) -> bool:
-        """
-        Whether the source is valid Python.
-        """
-        return not subprocess.run(
-            (sys.executable, "-m", ast.__name__),
-            input=self.text,
-            capture_output=True,
-            encoding="utf-8",
-        ).returncode
-
-    @cached_property
-    def syntax_tree(self) -> ast.Module:
-        """
-        The source's syntax tree.
-        """
-        return ast.parse(self.text)
 
     @cached_property
     def sections(self) -> Mapping[str, RuleSection]:
