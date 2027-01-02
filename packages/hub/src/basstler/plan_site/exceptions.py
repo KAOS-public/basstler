@@ -647,12 +647,12 @@ class AnswerFolderRefused(DataclassException, PermissionError):
 
     folder: Path
     """
-    The folder they were to be kept in.
+    The folder they would lie in, wherever links lead.
     """
 
     checkout: Path
     """
-    The checkout holding it.
+    The checkout or bare repository holding it.
     """
 
     public_repository: Repository | None
@@ -662,12 +662,10 @@ class AnswerFolderRefused(DataclassException, PermissionError):
     """
 
     def error_message(self) -> str:
-        place = (
-            f"{self.folder.as_posix()} lies in the checkout {self.checkout.as_posix()}"
-        )
+        place = f"{self.folder.as_posix()} lies in the git repository {self.checkout.as_posix()}"
         if self.public_repository is not None:
             return f"{place} of {self.public_repository}, which is public"
         return f"{place}, and it cannot be read whether its repository is public"
 
     def suggest_correction(self) -> str:
-        return "name a folder outside it with --folder; your answers are yours alone"
+        return "name a folder outside it with --answers-folder; your answers are yours alone"

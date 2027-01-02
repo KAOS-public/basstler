@@ -9,10 +9,13 @@ from pathlib import Path
 import pytest
 
 from basstler.git.commands import GitCommandRunner
+from basstler.git_option import GitOption
 from basstler.git_subcommand import GitSubcommand, RemoteAction
 from basstler.github.repository import Repository
 from basstler.plan_site.answer_folder import AnswerFolderCheck
 from basstler.plan_site.exceptions import AnswerFolderRefused
+
+from basstler.recommender.answer_store import AnswerStore
 
 from basstler_testing.github.visibility_client import visibility_client
 
@@ -50,10 +53,10 @@ def checkout_of(*addresses: str, directory: Path) -> Path:
 def check_of(folder: Path) -> AnswerFolderCheck:
     """
     :param folder: A folder.
-    :return: Its check, asking a stand-in for GitHub.
+    :return: The check of the log in it, asking a stand-in for GitHub.
     """
     return AnswerFolderCheck(
-        folder=folder,
+        log_path=AnswerStore(folder=folder).log_path,
         github=visibility_client(
             public=(public_repository(),), private=(private_repository(),)
         ),
@@ -141,3 +144,34 @@ def test_a_link_into_a_public_checkout_is_refused(tmp_path: Path):
 
     with pytest.raises(AnswerFolderRefused):
         check_of(link).refuse_folder_others_may_read()
+
+
+def test_a_log_that_leads_out_of_a_public_checkout_is_taken(tmp_path: Path):
+    """
+    Its answers never lie in the checkout.
+    """
+    checkout = checkout_of(
+        "https://github.com/acme/widgets", directory=tmp_path / "checkout"
+    )
+    check = check_of(checkout)
+    check.log_path.symlink_to(tmp_path / "answers.json")
+
+    check.refuse_folder_others_may_read()
+
+    assert check.checkout is None
+
+
+def test_a_bare_repository_is_refused_as_a_checkout_is(tmp_path: Path):
+    """
+    Whoever may fetch from it may often read its folder too.
+    """
+    bare = tmp_path / "widgets.git"
+    bare.mkdir()
+    GitCommandRunner(working_directory=bare).run(
+        GitSubcommand.INITIALIZE, GitOption.BARE
+    )
+
+    with pytest.raises(AnswerFolderRefused) as refused:
+        check_of(bare / "answers").refuse_folder_others_may_read()
+
+    assert refused.value.checkout == bare.resolve()

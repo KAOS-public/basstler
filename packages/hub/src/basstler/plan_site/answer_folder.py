@@ -1,5 +1,5 @@
 """
-Whether a folder may hold a person's answers, which nobody else is to read.
+Whether a place may hold a person's answers, which nobody else is to read.
 """
 
 from __future__ import annotations
@@ -18,6 +18,7 @@ from basstler.github.repository_visibility import (
 )
 from basstler.locations import WorkspaceLocation
 from basstler.plan_site.exceptions import AnswerFolderRefused
+from basstler.plan_site.locations import GitRepositoryLocation
 from basstler.repository_address import RepositoryAddress
 
 # %% the check
@@ -26,12 +27,12 @@ from basstler.repository_address import RepositoryAddress
 @dataclass(frozen=True, kw_only=True)
 class AnswerFolderCheck:
     """
-    Finds out whether what a folder holds could end up in a public repository.
+    Finds out whether a log of answers could end up in a public repository.
     """
 
-    folder: Path
+    log_path: Path
     """
-    The folder, which need not exist yet.
+    The log, which need not exist yet.
     """
 
     github: GitHubAttemptReader = field(
@@ -42,23 +43,43 @@ class AnswerFolderCheck:
     """
 
     @property
+    def real_folder(self) -> Path:
+        """
+        The folder the log is written in, wherever links lead.
+        """
+        return self.log_path.resolve().parent
+
+    @property
     def checkout(self) -> Path | None:
         """
-        The innermost git checkout the folder lies in, ``None`` outside any.
+        The innermost git checkout or bare repository :attr:`real_folder` lies in,
+        ``None`` outside any.
         """
-        place = self.folder.resolve()
+        place = self.real_folder
         return next(
             (
                 directory
                 for directory in (place, *place.parents)
-                if (directory / WorkspaceLocation.GIT_DIRECTORY).exists()
+                if self.holds_repository(directory=directory)
             ),
             None,
         )
 
+    @staticmethod
+    def holds_repository(*, directory: Path) -> bool:
+        """
+        :param directory: A directory.
+        :return: Whether it is the root of a checkout, or a bare repository itself.
+        """
+        if (directory / WorkspaceLocation.GIT_DIRECTORY).exists():
+            return True
+        return (directory / GitRepositoryLocation.HEAD).is_file() and (
+            directory / GitRepositoryLocation.OBJECTS
+        ).is_dir()
+
     def refuse_folder_others_may_read(self) -> None:
         """
-        :raises AnswerFolderRefused: If the folder lies in a checkout of a public
+        :raises AnswerFolderRefused: If the log lies in a checkout of a public
             repository, or of one nobody can say is private.
         """
         checkout = self.checkout
@@ -70,17 +91,15 @@ class AnswerFolderCheck:
         }
         if set(visibilities.values()) == {RepositoryVisibility.PRIVATE}:
             return
+        public = (
+            repository
+            for repository, visibility in visibilities.items()
+            if visibility is RepositoryVisibility.PUBLIC
+        )
         raise AnswerFolderRefused(
-            folder=self.folder,
+            folder=self.real_folder,
             checkout=checkout,
-            public_repository=next(
-                (
-                    repository
-                    for repository, visibility in visibilities.items()
-                    if visibility is RepositoryVisibility.PUBLIC
-                ),
-                None,
-            ),
+            public_repository=next(public, None),
         )
 
     def visibility_of(self, *, repository: Repository | None) -> RepositoryVisibility:
@@ -95,7 +114,7 @@ class AnswerFolderCheck:
     @staticmethod
     def repositories_of(*, checkout: Path) -> tuple[Repository | None, ...]:
         """
-        :param checkout: A git checkout.
+        :param checkout: A git checkout or a bare repository.
         :return: The repository on GitHub each of its remotes points at, ``None`` for a
             remote elsewhere.
         """

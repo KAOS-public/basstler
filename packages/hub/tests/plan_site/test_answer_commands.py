@@ -5,6 +5,8 @@ Tests for basstler.plan_site.answer_commands: ``basstler recommender put-off`` a
 
 from __future__ import annotations
 
+import json
+from dataclasses import replace
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
 
@@ -17,6 +19,7 @@ from basstler.git_subcommand import GitSubcommand
 from basstler.plan_site.__main__ import SiteFile
 from basstler.plan_site.answer_commands import recommender_app
 from basstler.plan_site.exceptions import AnswerFolderRefused
+from basstler.plan_site.recommendations import Recommendations
 from basstler.recommender.answer_store import AnswerStore
 from basstler.recommender.exceptions import (
     AnswerLogUnreadable,
@@ -25,6 +28,7 @@ from basstler.recommender.exceptions import (
     UnknownWork,
 )
 from basstler.recommender.work_answer import PutOffUntilDay, PutOffUntilOver
+from basstler.recommender.work_name import WorkName
 from basstler.text_file import TextFile
 
 from basstler_testing.recorded_pull_requests import RecordedPullRequestSource
@@ -143,9 +147,11 @@ def test_work_the_list_does_not_know_is_refused(
     "end",
     [
         ("--until", f"{datetime.now().astimezone().date()}"),
+        ("--until", f"{date.min}"),
+        ("--until", f"{date.max}"),
         ("--until-over", work_named("first")),
     ],
-    ids=["today", "itself"],
+    ids=["today", "the first day there is", "the last day there is", "itself"],
 )
 def test_an_end_that_is_not_ahead_is_refused(
     end: tuple[str, str], ranking_option: tuple[str, str], store: AnswerStore
@@ -176,21 +182,51 @@ def test_exactly_one_end_is_given(
     assert not store.log_path.exists()
 
 
+def test_an_item_without_an_id_is_put_off_by_the_name_of_its_branch(
+    ranking_option: tuple[str, str], store: AnswerStore
+):
+    """
+    Which holds the separators of a work's name.
+    """
+    unnamed = work_named("person/cache:reads")
+    path = Path(ranking_option[1])
+    ranking = Recommendations.from_file(path=path)
+    known = (*ranking.refill.unfinished_work, unnamed)
+    renamed = replace(ranking, refill=replace(ranking.refill, unfinished_work=known))
+    TextFile(path=path).write(text=json.dumps(renamed.to_json()))
+
+    run("put-off", unnamed, "--until", f"{next_week()}", *ranking_option)
+    run("undo", unnamed)
+
+    assert [WorkName().write(owned=answer.work) for answer in store.read().answers] == [
+        unnamed,
+        unnamed,
+    ]
+
+
 # %% the folder
 
 
 def test_answers_are_kept_in_the_folder_named(
-    ranking_option: tuple[str, str], store: AnswerStore, tmp_path: Path
+    ranking_option: tuple[str, str],
+    store: AnswerStore,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
 ):
     """
     And in no other.
+
+    Every command names it with the same option.
     """
     folder = tmp_path / "elsewhere"
-    options = ("--until", f"{next_week()}", "--folder", folder.as_posix())
+    options = ("--until", f"{next_week()}", "--answers-folder", folder.as_posix())
 
     run("put-off", work_named("first"), *options, *ranking_option)
-    run("undo", work_named("first"), "--folder", folder.as_posix())
+    run("next", "--answers-folder", folder.as_posix(), *ranking_option)
+    last_line = capsys.readouterr().out.splitlines()[-1]
+    run("undo", work_named("first"), "--answers-folder", folder.as_posix())
 
+    assert last_line == f"Put off until {next_week()}: FIRST (owner/notes)"
     assert len(AnswerStore(folder=folder).read().answers) == 2
     assert not store.log_path.exists()
 
@@ -205,12 +241,33 @@ def test_a_folder_others_may_read_is_refused_before_anything_is_written(
     checkout.mkdir()
     GitCommandRunner(working_directory=checkout).run(GitSubcommand.INITIALIZE)
     folder = checkout / "answers"
-    options = ("--until", f"{next_week()}", "--folder", folder.as_posix())
+    options = ("--until", f"{next_week()}", "--answers-folder", folder.as_posix())
 
     with pytest.raises(AnswerFolderRefused):
         run("put-off", work_named("first"), *options, *ranking_option)
 
     assert not folder.exists()
+
+
+def test_a_log_that_leads_into_a_checkout_is_refused_and_left_as_it_is(
+    ranking_option: tuple[str, str], store: AnswerStore, tmp_path: Path
+):
+    """
+    The folder itself lies outside any.
+    """
+    checkout = tmp_path / "checkout"
+    checkout.mkdir()
+    GitCommandRunner(working_directory=checkout).run(GitSubcommand.INITIALIZE)
+    store.folder.mkdir(parents=True)
+    store.log_path.symlink_to(checkout / "answers.json")
+
+    with pytest.raises(AnswerFolderRefused) as refused:
+        run(
+            "put-off", work_named("first"), "--until", f"{next_week()}", *ranking_option
+        )
+
+    assert refused.value.folder == checkout.resolve()
+    assert not store.log_path.exists()
 
 
 # %% undoing

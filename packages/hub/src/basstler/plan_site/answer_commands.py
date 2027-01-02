@@ -80,9 +80,10 @@ class PutOffEnd:
             return PutOffUntilOver(
                 answer_id=uuid4(), work=work, answered_at=now, awaited_work=awaited_work
             )
-        back_at = datetime.combine(self.until, time()).astimezone()
-        if back_at <= now:
+        # the last day of the calendar has no day after it to compute a zone with
+        if not now.date() < self.until < date.max:
             raise EndNotAhead(end=f"{self.until}")
+        back_at = datetime.combine(self.until, time()).astimezone()
         return PutOffUntilDay(
             answer_id=uuid4(), work=work, answered_at=now, back_at=back_at
         )
@@ -95,12 +96,12 @@ class AnswerFolderOption:
     Where a person's answers are kept.
     """
 
-    folder: Path | None = None
+    answers_folder: Path | None = None
     """
-    The folder, by default one in the user's configuration directory.
+    The folder of the log of answers, by default one in the user's configuration
+    directory.
 
-    Name its
-    ``answers.json`` to ``next --answers`` when it is another one.
+    It is made when missing.
     """
 
     def writable_store(self) -> AnswerStore:
@@ -108,8 +109,8 @@ class AnswerFolderOption:
         :return: The store of the folder.
         :raises AnswerFolderRefused: If others may read what the folder holds.
         """
-        store = AnswerStore.kept_in(folder=self.folder)
-        AnswerFolderCheck(folder=store.folder).refuse_folder_others_may_read()
+        store = AnswerStore.kept_in(folder=self.answers_folder)
+        AnswerFolderCheck(log_path=store.log_path).refuse_folder_others_may_read()
         return store
 
 
