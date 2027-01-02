@@ -4,6 +4,7 @@ A lock several processes take in turn, held in a file.
 
 from __future__ import annotations
 
+import os
 import sys
 from collections.abc import Iterator
 from contextlib import ExitStack, contextmanager
@@ -16,6 +17,12 @@ else:
     import fcntl
 
 # %% the lock
+
+LOCKED_POSITION = 2**30
+"""
+The byte Windows locks. It keeps others from reading a locked byte, so this one lies past
+the end of the lock's file, which backups and other programs can then read.
+"""
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -43,6 +50,7 @@ class FileLock:
         with self.path.open("ab") as lock_file, ExitStack() as release:
             descriptor = lock_file.fileno()
             if sys.platform == "win32":
+                os.lseek(descriptor, LOCKED_POSITION, os.SEEK_SET)
                 msvcrt.locking(descriptor, msvcrt.LK_LOCK, 1)
                 release.callback(msvcrt.locking, descriptor, msvcrt.LK_UNLCK, 1)
             else:
