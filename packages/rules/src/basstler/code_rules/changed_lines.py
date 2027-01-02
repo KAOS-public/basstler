@@ -5,7 +5,7 @@ The lines a change touches, which a check is restricted to.
 from __future__ import annotations
 
 import re
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from dataclasses import dataclass
 from enum import StrEnum
 from functools import cached_property
@@ -13,10 +13,12 @@ from pathlib import Path
 from typing import override
 
 from basstler.class_property import classproperty
+from basstler.code_rules.checker import CheckedFile, CodeChange
+from basstler.code_rules.moved_definition import MovedDefinitions, SourceLines
 from basstler.git_configuration import GitCommandSetting
 from basstler.git_option import GitOption
 from basstler.git.commands import GitCommandRunner
-from basstler.git.revision import Revision
+from basstler.git.revision import Revision, UnresolvedRevision
 from basstler.git_subcommand import GitSubcommand
 from basstler.regular_expression import (
     Anchor,
@@ -32,6 +34,11 @@ from basstler.regular_expression import (
 class DiffHeaderGroup(StrEnum):
     """
     The parts of a diff header read back from its match.
+    """
+
+    EARLIER_FILE = "earlier_file"
+    """
+    The path of a file the change touches, before the change.
     """
 
     CHANGED_FILE = "changed_file"
@@ -51,7 +58,7 @@ class DiffHeaderGroup(StrEnum):
 
 
 @dataclass(frozen=True, kw_only=True)
-class ChangedLines(ABC):
+class ChangedLines(CodeChange):
     """
     The lines a change adds or alters in the files of a repository.
     """
@@ -68,13 +75,59 @@ class ChangedLines(ABC):
         The argument of ``git diff`` naming what the change is compared with.
         """
 
+    @property
+    @abstractmethod
+    def earlier_revision(self) -> Revision:
+        """
+        The commit holding the files as they were before the change.
+        """
+
+    @override
     def find_changed_lines(self, *, path: Path) -> set[int]:
-        """
-        :param path: A file in the repository.
-        :return: The line numbers, in the changed file, that the change adds or alters;
-            none for a file the change only moves.
-        """
         return self.lines_by_file.get(path.resolve(), set())
+
+    @override
+    def find_moved_lines(self, *, path: Path, lines: range) -> frozenset[int]:
+        if not path.match(CheckedFile.PYTHON_SOURCE):
+            return frozenset()
+        return self.moved_definitions.lines_around(path=path, lines=lines)
+
+    @cached_property
+    def moved_definitions(self) -> MovedDefinitions:
+        """
+        The Python source files the change touches, before and after it.
+        """
+        earlier_files = {
+            f"{self.earlier_revision}:./{earlier_file}": Path(
+                self.git.working_directory, earlier_file
+            ).resolve()
+            for earlier_file in self.earlier_files
+            if Path(earlier_file).match(CheckedFile.PYTHON_SOURCE)
+        }
+        earlier_texts = self.git.existing_object_texts(names=tuple(earlier_files))
+        return MovedDefinitions(
+            earlier_sources={
+                earlier_files[name]: SourceLines.from_text(text=text)
+                for name, text in earlier_texts.items()
+            },
+            sources={
+                path: SourceLines.from_file(path=path)
+                for path in self.files
+                if path.match(CheckedFile.PYTHON_SOURCE)
+            },
+        )
+
+    @property
+    def earlier_files(self) -> list[str]:
+        """
+        The paths, before the change, of the files it touches; the new path of a file it
+        adds.
+        """
+        return [
+            match[DiffHeaderGroup.EARLIER_FILE]
+            for match in self.diff_header.finditer(self.diff)
+            if match[DiffHeaderGroup.EARLIER_FILE] is not None
+        ]
 
     @classproperty
     def diff_header(cls) -> re.Pattern[str]:
@@ -90,7 +143,9 @@ class ChangedLines(ABC):
         file_header = RegularExpression.sequence(
             Anchor.LINE_START,
             "diff --git a/",
-            Wildcard.ANY_CHARACTER_EXCEPT_LINE_BREAK.one_or_more(),
+            Wildcard.ANY_CHARACTER_EXCEPT_LINE_BREAK.one_or_more().captured_as(
+                group=DiffHeaderGroup.EARLIER_FILE
+            ),
             " b/",
             Wildcard.ANY_CHARACTER_EXCEPT_LINE_BREAK.one_or_more().captured_as(
                 group=DiffHeaderGroup.CHANGED_FILE
@@ -124,12 +179,11 @@ class ChangedLines(ABC):
         return [path for path in self.lines_by_file if path.is_file()]
 
     @cached_property
-    def lines_by_file(self) -> dict[Path, set[int]]:
+    def diff(self) -> str:
         """
-        :return: The lines the change adds or alters, by the changed file they are in,
-            with moves detected so a moved file keeps its committed lines.
+        What git prints for the change, the same whatever a person's settings.
         """
-        diff = self.git.run(
+        return self.git.run(
             GitOption.CONFIGURATION,
             GitCommandSetting.UNQUOTED_PATHS,
             GitSubcommand.DIFF,
@@ -145,9 +199,16 @@ class ChangedLines(ABC):
             self.compared_version,
             GitOption.END_OF_OPTIONS,
         )
+
+    @cached_property
+    def lines_by_file(self) -> dict[Path, set[int]]:
+        """
+        :return: The lines the change adds or alters, by the changed file they are in,
+            with moves detected so a moved file keeps its committed lines.
+        """
         lines_by_file: dict[Path, set[int]] = {}
         lines: set[int] = set()
-        for match in self.diff_header.finditer(diff):
+        for match in self.diff_header.finditer(self.diff):
             changed_file = match[DiffHeaderGroup.CHANGED_FILE]
             if changed_file is not None:
                 lines = lines_by_file.setdefault(
@@ -172,6 +233,11 @@ class StagedLines(ChangedLines):
     def compared_version(self) -> str:
         return GitOption.STAGED
 
+    @property
+    @override
+    def earlier_revision(self) -> Revision:
+        return UnresolvedRevision.head
+
 
 @dataclass(frozen=True, kw_only=True)
 class LinesChangedSince(ChangedLines):
@@ -188,3 +254,8 @@ class LinesChangedSince(ChangedLines):
     @override
     def compared_version(self) -> str:
         return str(self.revision)
+
+    @property
+    @override
+    def earlier_revision(self) -> Revision:
+        return self.revision

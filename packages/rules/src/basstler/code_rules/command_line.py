@@ -97,7 +97,8 @@ def check(
 ) -> CodeRulesExitCode:
     """
     Report the code in *paths* that breaks a rule a checker enforces and the project
-    holding it chose. Files a project excludes are left out.
+    holding it chose. Files a project excludes are left out. A function or class that the
+    change moves within its project without altering it is not reported.
 
     :param paths: The Python files and ``pyproject.toml`` files to check, the files the
         checked change touches when none are given.

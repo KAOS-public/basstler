@@ -10,10 +10,37 @@ from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 
+from krrood.patterns.interface import Interface
+
 from basstler.class_property import classproperty
-from basstler.code_rules.changed_lines import ChangedLines
 from basstler.locations import WorkspaceLocation
 from basstler.python_source_file import PythonSourceFile
+
+# %% the change a check is restricted to
+
+
+class CodeChange(Interface):
+    """
+    A change whose code alone is checked.
+    """
+
+    @abstractmethod
+    def find_changed_lines(self, *, path: Path) -> set[int]:
+        """
+        :param path: A file.
+        :return: The line numbers, in the changed file, that the change adds or alters;
+            none for a file the change only moves.
+        """
+
+    @abstractmethod
+    def find_moved_lines(self, *, path: Path, lines: range) -> frozenset[int]:
+        """
+        :param path: A file.
+        :param lines: Consecutive lines in it.
+        :return: The lines of each function and class holding all of them that the
+            change moves without altering it.
+        """
+
 
 # %% violations
 
@@ -56,6 +83,20 @@ class CodeRuleViolation:
         """
         return not self.cause_lines.isdisjoint(lines) or any(
             self.first_line <= line <= self.last_line for line in lines
+        )
+
+    def is_caused_by(self, *, change: CodeChange) -> bool:
+        """
+        :param change: A change to the file, among others.
+        :return: Whether the change touches the offending code or what causes it, other
+            than by moving the function or class that holds the offending code.
+        """
+        changed_lines = change.find_changed_lines(path=self.path)
+        return self.touches(lines=changed_lines) and self.touches(
+            lines=changed_lines
+            - change.find_moved_lines(
+                path=self.path, lines=range(self.first_line, self.last_line + 1)
+            )
         )
 
     def render(self) -> str:
@@ -150,7 +191,7 @@ class CheckerSuite:
     The checkers to run.
     """
 
-    changed_lines: ChangedLines | None = None
+    changed_lines: CodeChange | None = None
     """
     The change whose code alone is checked, ``None`` to check all of it.
     """
@@ -185,16 +226,12 @@ class CheckerSuite:
         """
         violations: list[CodeRuleViolation] = []
         for path in paths:
-            changed = (
-                None
-                if self.changed_lines is None
-                else self.changed_lines.find_changed_lines(path=path)
-            )
             found = [
                 violation
                 for checker in self.checkers_reading(path=path)
                 for violation in checker.violations(path=path)
-                if changed is None or violation.touches(lines=changed)
+                if self.changed_lines is None
+                or violation.is_caused_by(change=self.changed_lines)
             ]
             violations.extend(sorted(found, key=lambda violation: violation.first_line))
         return violations
