@@ -25,7 +25,7 @@ from functools import cached_property
 from http import HTTPStatus
 from http.client import BadStatusLine, HTTPResponse, IncompleteRead
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, Self
 
 from krrood.patterns.interface import Interface
 from pydantic import BeforeValidator, Field
@@ -818,6 +818,13 @@ class GitHubRestClient(GitHubHttpClient):
     The credential the requests authenticate with; ``None`` reads it, at the first
     request, from the first token variable set, else from ``gh``'s login.
     """
+
+    @classmethod
+    def asking_once(cls) -> Self:
+        """
+        :return: A client for a read whose answer is not worth a wait.
+        """
+        return cls(retry_policy=RetryPolicy(retries=0))
 
     @cached_property
     def found_credential(self) -> GitHubCredential | None:

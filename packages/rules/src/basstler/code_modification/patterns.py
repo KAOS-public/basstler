@@ -81,9 +81,15 @@ class CodePattern(ABC):
         :return: Every node of *module* with the shape of the pattern, in the order of
             the source.
         """
-        return matchers.findall(
-            module.module, cls.matcher, metadata_resolver=module.metadata
-        )
+        matcher, metadata = cls.matcher, module.metadata
+        # matches() refuses a metadata matcher unless something holds it
+        if not isinstance(matcher, (matchers.OneOf, matchers.AllOf)):
+            matcher = matchers.OneOf(matcher)
+        return [
+            node
+            for node in module.nodes
+            if matchers.matches(node, matcher, metadata_resolver=metadata)
+        ]
 
     @classmethod
     def found_in(cls, *, module: PositionedModule) -> Iterator[Occurrence]:
@@ -99,7 +105,7 @@ class CodePattern(ABC):
         :param source: The source text of a module.
         :return: The source text of every node in it with the shape of the pattern.
         """
-        module = PositionedModule(module=libcst.parse_module(source))
+        module = PositionedModule.from_source(source=source)
         return [
             module.module.code_for_node(occurrence.node)
             for occurrence in cls.found_in(module=module)

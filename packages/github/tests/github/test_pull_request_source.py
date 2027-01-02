@@ -791,6 +791,51 @@ def test_github_source_reads_no_account_when_github_names_none(
     assert "which account" in caplog.text
 
 
+@pytest.mark.parametrize(
+    ("kind", "is_a_person"), [("User", True), ("Organization", False)]
+)
+def test_github_source_reads_the_account_of_a_person_only(kind: str, is_a_person: bool):
+    """
+    An organization is no person.
+    """
+    account = GitHubAccount(login="the-owner")
+    source = GitHubPullRequestSource(
+        client=RecordedGitHubClient(
+            responses={account.api_path: {"login": account.login, "type": kind}}
+        )
+    )
+
+    assert source.personal_account(login=account.login) == (
+        account if is_a_person else None
+    )
+
+
+def test_github_source_reads_a_persons_login_as_github_spells_it():
+    """
+    The login asked for differs in letter case from GitHub's.
+    """
+    asked, spelled = GitHubAccount(login="THE-OWNER"), "The-Owner"
+    source = GitHubPullRequestSource(
+        client=RecordedGitHubClient(
+            responses={asked.api_path: {"login": spelled, "type": "User"}}
+        )
+    )
+
+    assert source.personal_account(login=asked.login) == GitHubAccount(login=spelled)
+
+
+def test_github_source_reads_no_person_from_a_refused_read(
+    caplog: pytest.LogCaptureFixture,
+):
+    """
+    The refusal is reported.
+    """
+    source = GitHubPullRequestSource(client=RecordedGitHubClient())
+
+    assert source.personal_account(login="the-owner") is None
+    assert "the-owner" in caplog.text
+
+
 # %% reading issue urls
 
 

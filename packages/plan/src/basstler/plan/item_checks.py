@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 from basstler.plan.exceptions import (
+    BranchNotText,
     InvalidBlockers,
     InvalidDependsOn,
     InvalidExternalDependencies,
@@ -22,6 +23,7 @@ from basstler.plan.exceptions import (
     UnknownRecommendedModel,
     UnknownStatus,
     UnknownTrack,
+    UnreadablePullRequestNumber,
     ValidationProblem,
     VerdictWithoutExperiment,
 )
@@ -30,6 +32,7 @@ from basstler.plan.model import (
     ExternalDependency,
     ItemStatus,
     ManifestKey,
+    PlanItem,
     ReferenceSource,
 )
 from basstler.plan.model_alias import ModelAlias
@@ -61,6 +64,41 @@ class ItemCheck(ABC):
         :param item_identifier: The item's effective id.
         :return: Every problem the item has under this rule.
         """
+
+
+@dataclass(frozen=True, kw_only=True)
+class BranchCheck(ItemCheck):
+    """
+    An item's ``branch``, when it has one, is text.
+    """
+
+    def problems(
+        self, *, item: dict[str, Any], item_identifier: str
+    ) -> list[ValidationProblem]:
+        branch = item.get(ManifestKey.BRANCH.key)
+        if branch is None or isinstance(branch, str):
+            return []
+        return [BranchNotText(item_identifier=item_identifier, branch=branch)]
+
+
+@dataclass(frozen=True, kw_only=True)
+class PullRequestNumberCheck(ItemCheck):
+    """
+    An item's ``pull_request_number``, when it is written as text, is a whole positive
+    number.
+    """
+
+    def problems(
+        self, *, item: dict[str, Any], item_identifier: str
+    ) -> list[ValidationProblem]:
+        if PlanItem(content=item).has_readable_pull_request_number:
+            return []
+        return [
+            UnreadablePullRequestNumber(
+                item_identifier=item_identifier,
+                number=item[ManifestKey.PULL_REQUEST_NUMBER.key],
+            )
+        ]
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -116,7 +154,7 @@ class DifficultyCheck(ItemCheck):
             ]
         if item.get(ManifestKey.RECOMMENDED_MODEL.key) is not None:
             return []
-        if self.validator.is_new_item(item_identifier=item_identifier):
+        if self.validator.is_new_item(item=item):
             return [MissingDifficulty(item_identifier=item_identifier)]
         return []
 
@@ -208,7 +246,7 @@ class NewItemRequirementCheck(ItemCheck):
     def problems(
         self, *, item: dict[str, Any], item_identifier: str
     ) -> list[ValidationProblem]:
-        if not self.validator.is_new_item(item_identifier=item_identifier):
+        if not self.validator.is_new_item(item=item):
             return []
         return [
             MissingRequiredKey(item_identifier=item_identifier, key=requirement.key)
@@ -356,10 +394,11 @@ class VerdictCheck(ItemCheck):
         if not self.lacks_experiment(item=item):
             return []
         saved = self.validator.of_saved_copy
-        if saved is not None and any(
-            VerdictCheck(validator=saved).lacks_experiment(item=saved_item)
-            for saved_item in saved.items
-            if saved.identifier_of(item=saved_item) == item_identifier
+        saved_item = self.validator.saved_item_of(item=item)
+        if (
+            saved is not None
+            and saved_item is not None
+            and VerdictCheck(validator=saved).lacks_experiment(item=saved_item)
         ):
             return []
         return [VerdictWithoutExperiment(item_identifier=item_identifier)]

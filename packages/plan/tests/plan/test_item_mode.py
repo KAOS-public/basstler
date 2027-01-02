@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 
 import basstler.plan.item_mode
+from basstler.git.personal_notes import PersonalNotesBranch
 from basstler.git_option import GitOption
 from basstler.git_reference import SymbolicReference
 from basstler.git_subcommand import GitSubcommand
@@ -24,14 +25,17 @@ from basstler.plan.item_mode import (
     MalformedModeSettingsError,
     ModeSetting,
     ModeSource,
+    PinnedModesUnreadableError,
     PlanItemModeExitCode,
     PlanItemSkill,
     ReportKey,
     Subcommand,
     UnknownModeError,
     personal_settings,
+    write_mode,
 )
 
+from basstler_testing.lost_git_object import lose_file
 from basstler_testing.scratch_repository import ScratchRepository
 from basstler_testing.script_runner import PythonModuleRunner
 
@@ -251,7 +255,111 @@ def test_no_personal_setting_is_read_from_notes_the_fetch_did_not_bring(
         remote=notes_repository.project_root / "gone.git"
     )
 
-    assert personal_settings(notes_repository.project_root) == {}
+    with pytest.raises(PinnedModesUnreadableError):
+        personal_settings(notes_repository.project_root)
+
+
+@pytest.fixture
+def unreachable_notes(mode_repository: ScratchRepository) -> ScratchRepository:
+    """
+    :param mode_repository: The repository whose notes hold the personal settings.
+    :return: It, pinned to asking before a kickoff, with a notes remote that cannot be
+        reached.
+    """
+    mode_repository.update_notes_branch_file(
+        relative_path=PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES,
+        content=f'{PlanItemSkill.KICKOFF.setting_key} = "{ExecutionMode.ASK}"\n',
+    )
+    report = resolve(mode_repository, PlanItemSkill.KICKOFF)
+    assert report[ReportKey.MODE] == ExecutionMode.ASK
+    mode_repository.resolve_notes_remote_to(
+        remote=mode_repository.project_root / "unreachable"
+    )
+    return mode_repository
+
+
+def test_no_mode_is_resolved_while_a_pinned_one_cannot_be_read(
+    unreachable_notes: ScratchRepository,
+):
+    """
+    Someone who pinned being asked is not worked for unasked because the notes gave no
+    answer: the refusal's own status tells the session to ask.
+    """
+    finished = run_mode(
+        unreachable_notes,
+        Subcommand.RESOLVE,
+        CommandLineOption.SKILL,
+        PlanItemSkill.KICKOFF,
+    )
+
+    assert (finished.returncode, finished.stdout) == (
+        PlanItemModeExitCode.PINNED_MODES_UNREADABLE,
+        "",
+    )
+
+
+def test_the_mode_the_user_answers_with_needs_no_notes(
+    unreachable_notes: ScratchRepository,
+):
+    """
+    The session goes on with the user's answer while the notes stay out of reach.
+    """
+    report = resolve(
+        unreachable_notes,
+        PlanItemSkill.KICKOFF,
+        CommandLineOption.REQUESTED,
+        ExecutionMode.PLAN,
+    )
+
+    assert report[ReportKey.MODE] == ExecutionMode.PLAN
+    assert report[ReportKey.SOURCE] == ModeSource.INVOCATION_ARGUMENT
+
+
+def test_notes_another_remote_serves_do_not_stand_in_for_the_configured_ones(
+    unreachable_notes: ScratchRepository,
+):
+    """
+    The pinned mode is kept on the configured remote, so what it says stays unknown.
+    """
+    unreachable_notes.track_notes_on_fork()
+
+    with pytest.raises(PinnedModesUnreadableError):
+        personal_settings(unreachable_notes.project_root)
+
+
+def test_a_settings_file_git_lists_and_cannot_read_is_refused(
+    mode_repository: ScratchRepository,
+):
+    """
+    A file the clone lost may pin a mode, so it is not read as an absent one.
+    """
+    mode_repository.update_notes_branch_file(
+        relative_path=PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES,
+        content=f'{PlanItemSkill.KICKOFF.setting_key} = "{ExecutionMode.ASK}"\n',
+    )
+    assert personal_settings(mode_repository.project_root) == {
+        PlanItemSkill.KICKOFF.setting_key: ExecutionMode.ASK
+    }
+    lose_file(
+        git=mode_repository.git,
+        revision=PersonalNotesBranch.fetched_revision,
+        path=PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES,
+    )
+
+    with pytest.raises(PinnedModesUnreadableError):
+        personal_settings(mode_repository.project_root)
+
+
+def test_pinning_one_mode_stops_while_the_other_cannot_be_read(
+    unreachable_notes: ScratchRepository,
+):
+    """
+    The settings file is written whole, so a mode that cannot be read would be lost.
+    """
+    with pytest.raises(PinnedModesUnreadableError):
+        write_mode(
+            [PlanItemSkill.RESOLVE], ExecutionMode.PLAN, unreachable_notes.project_root
+        )
 
 
 # %% refusals

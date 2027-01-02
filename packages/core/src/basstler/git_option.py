@@ -800,6 +800,11 @@ class GitOption(StrEnum):
     Prints one short line for each file.
     """
 
+    SHOW_SCOPE = "--show-scope"
+    """
+    Prints before each configuration value which settings it comes from, and a tab.
+    """
+
     SHOW_STAGED = "--stage"
     """
     Prints each file's mode and hash in the index.
