@@ -108,11 +108,7 @@ class AnswerFolderOption:
         :return: The store of the folder.
         :raises AnswerFolderRefused: If others may read what the folder holds.
         """
-        store = (
-            AnswerStore.from_current_user()
-            if self.folder is None
-            else AnswerStore(folder=self.folder)
-        )
+        store = AnswerStore.kept_in(folder=self.folder)
         AnswerFolderCheck(folder=store.folder).refuse_folder_others_may_read()
         return store
 

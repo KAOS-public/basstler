@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import os
+import stat
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Self
@@ -24,7 +25,8 @@ class AnswerStore:
     """
     The log of answers in one folder.
 
-    An answer is only ever added to it.
+    An answer is only ever added to it. Where the system keeps permissions, only its
+    owner can read the log, and a folder the store makes.
     """
 
     folder: Path
@@ -41,6 +43,14 @@ class AnswerStore:
             environment=os.environ
         )
         return cls(folder=configuration / RecommenderUserLocation.FOLDER)
+
+    @classmethod
+    def kept_in(cls, *, folder: Path | None) -> Self:
+        """
+        :param folder: The folder a person named, ``None`` when they named none.
+        :return: The store in it, :meth:`from_current_user` without one.
+        """
+        return cls.from_current_user() if folder is None else cls(folder=folder)
 
     @property
     def log_path(self) -> Path:
@@ -72,7 +82,7 @@ class AnswerStore:
         :raises AnswerLogUnreadable: If the file holds no log this release reads, which
             is then left as it is.
         """
-        self.folder.mkdir(parents=True, exist_ok=True)
+        self.folder.mkdir(mode=stat.S_IRWXU, parents=True, exist_ok=True)
         with self.lock.held():
             kept = (
                 AnswerLog.from_file(path=self.log_path)
@@ -81,5 +91,6 @@ class AnswerStore:
             )
             log = replace(kept, answers=(*kept.answers, *answers))
             TextFile(path=self.log_path).write_whole(
-                text=f"{json.dumps(log.to_json(), indent=2)}\n"
+                text=f"{json.dumps(log.to_json(), indent=2)}\n",
+                permissions=stat.S_IRUSR | stat.S_IWUSR,
             )

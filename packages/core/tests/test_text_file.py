@@ -124,6 +124,28 @@ def test_a_write_cut_short_leaves_the_file_as_it_was(
     assert list(written_file.path.parent.iterdir()) == [written_file.path]
 
 
+def test_a_whole_write_is_on_the_disk_before_it_takes_the_file_s_place(
+    written_file: TextFile, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    So a computer that loses power right after it does not leave an empty file.
+    """
+    flushed = []
+    flush = os.fsync
+
+    def note_and_flush(descriptor: int) -> None:
+        """
+        :param descriptor: The open file to bring to the disk.
+        """
+        flushed.append((os.fstat(descriptor).st_size, written_file.read()))
+        flush(descriptor)
+
+    monkeypatch.setattr(os, "fsync", note_and_flush)
+    written_file.write_whole(text="after it all")
+
+    assert flushed == [(len("after it all"), "before")]
+
+
 def test_two_writers_of_one_file_do_not_disturb_each_other(
     written_file: TextFile, monkeypatch: pytest.MonkeyPatch
 ):
@@ -166,6 +188,25 @@ def test_a_whole_write_keeps_the_file_s_permissions(mode: int, written_file: Tex
 
     assert stat.S_IMODE(written_file.path.stat().st_mode) == mode
     assert written_file.read() == "after"
+
+
+@pytest.mark.parametrize("exists", [True, False])
+@pytest.mark.skipif(
+    sys.platform == "win32", reason="Windows keeps no such permissions of a file"
+)
+def test_a_whole_write_gives_the_file_the_permissions_asked_for(
+    exists: bool, written_file: TextFile
+):
+    """
+    Whether it makes the file or replaces one others may read.
+    """
+    written_file.path.chmod(0o644)
+    if not exists:
+        written_file.path.unlink()
+
+    written_file.write_whole(text="after", permissions=0o600)
+
+    assert stat.S_IMODE(written_file.path.stat().st_mode) == 0o600
 
 
 def test_a_new_file_gets_the_permissions_of_a_plain_write(tmp_path: Path):

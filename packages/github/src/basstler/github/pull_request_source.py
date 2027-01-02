@@ -24,7 +24,11 @@ from basstler.github.client import (
 from basstler.github.comparison import Comparison
 from basstler.github.constants import MergeableState
 from basstler.github.exceptions import GitHubRateLimitReached, GitHubRequestFailed
-from basstler.github.graphql_listing import AttemptedGraphQLRequest, GraphQLListing
+from basstler.github.graphql_listing import (
+    AttemptedGraphQLRequest,
+    GraphQLListing,
+    ListingAttempt,
+)
 from basstler.github.issue import AuthoredIssue, AuthoredIssuePage, IssueListing
 from basstler.github.pull_request_models import (
     OpenPullRequestThreadsResult,
@@ -87,9 +91,19 @@ class RepositoryListing(StrEnum):
     Its open issues.
     """
 
+    PULL_REQUESTS = "pull requests"
+    """
+    Its pull requests.
+    """
+
     REVIEW_THREADS = "review threads"
     """
     The review threads of its open pull requests.
+    """
+
+    UPSTREAM_PULL_REQUESTS = "upstream pull requests"
+    """
+    The pull requests its own wait on in the repositories upstream of it.
     """
 
 
@@ -553,7 +567,69 @@ class GitHubPullRequestSource(PullRequestSource):
         """
         :param repository: A repository that can be read.
         :return: The reviews and review threads of each of its open pull requests; a
-            page GitHub refuses is left out, which is reported.
+            page GitHub refuses is left out. That, and each pull request whose count of
+            unresolved threads stays unknown, is reported and kept as a listing failure.
+        """
+        attempt = self.attempt_review_thread_listing(repository=repository)
+        review_states = {
+            pull_request.reference: pull_request
+            for result in attempt.pages
+            for pull_request in result.page.pull_requests
+        }
+        cut_short = tuple(
+            state
+            for state in review_states.values()
+            if state.thread_page.unresolved_count is None
+        )
+        unread = (
+            *attempt.refusals,
+            *self.notices_of(cut_short=cut_short, repository=repository),
+        )
+        if unread:
+            self.keep_unread_review_threads(repository=repository, reasons=unread)
+        return review_states
+
+    def notices_of(
+        self, *, cut_short: tuple[PullRequestReviewState, ...], repository: Repository
+    ) -> tuple[str, ...]:
+        """
+        :param cut_short: The pull requests with more review threads than were read.
+        :param repository: The repository they are on.
+        :return: What to say of them, without a number or a count unless anybody can
+            read the repository.
+        """
+        if not cut_short:
+            return ()
+        if self.visibility_of(repository=repository) is RepositoryVisibility.PUBLIC:
+            return tuple(state.unread_threads_notice for state in cut_short)
+        return ("a pull request has more than were read",)
+
+    def keep_unread_review_threads(
+        self, *, repository: Repository, reasons: tuple[str, ...]
+    ) -> None:
+        """
+        Report that a repository's review threads were not read whole, and keep it among
+        :attr:`listing_failures`.
+
+        :param repository: The repository.
+        :param reasons: Why each part that was not read was not, at least one.
+        """
+        reason = "; ".join(reasons)
+        logger.warning(
+            f"cannot list every review thread of {repository}'s open pull requests, so "
+            f"those left out stay unknown: {reason}"
+        )
+        self.listing_failures.setdefault(repository, {})[
+            RepositoryListing.REVIEW_THREADS
+        ] = reason
+
+    def attempt_review_thread_listing(
+        self, *, repository: Repository
+    ) -> ListingAttempt[OpenPullRequestThreadsResult]:
+        """
+        :param repository: A repository that can be read.
+        :return: The pages of its open pull requests' review threads, as far as GitHub
+            gave them.
         """
         listing = GraphQLListing(
             query=GraphQLDocument.OPEN_PULL_REQUEST_THREADS.read(),
@@ -568,25 +644,11 @@ class GitHubPullRequestSource(PullRequestSource):
                 QueryVariable.NAME: repository.name,
             },
         )
-        attempt = listing.attempt_pages(
+        return listing.attempt_pages(
             attempt=lambda request: AttemptedGraphQLRequest.send(
                 github=self.client, request=request
             )
         )
-        if attempt.refusals:
-            reason = "; ".join(attempt.refusals)
-            logger.warning(
-                f"cannot list the review threads of {repository}'s open pull "
-                f"requests, so they stay unknown: {reason}"
-            )
-            self.listing_failures.setdefault(repository, {})[
-                RepositoryListing.REVIEW_THREADS
-            ] = reason
-        return {
-            pull_request.reference: pull_request
-            for result in attempt.pages
-            for pull_request in result.page.pull_requests
-        }
 
     def landed_upstream(
         self, *, repository: Repository, record: PullRequestRecord

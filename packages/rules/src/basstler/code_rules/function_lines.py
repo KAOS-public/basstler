@@ -40,3 +40,21 @@ class FunctionLines:
         return frozenset(range(self.node.lineno, self.node.end_lineno + 1)).difference(
             self.docstrings
         )
+
+    @property
+    def body(self) -> frozenset[int]:
+        """
+        The lines of its body, without docstrings.
+        """
+        has_docstring = ast.get_docstring(self.node, clean=False) is not None
+        statements = self.node.body[1:] if has_docstring else self.node.body
+        if not statements:
+            return frozenset()
+        first_lines = [
+            part.lineno
+            for part in ast.walk(statements[0])
+            if isinstance(part, ast.stmt | ast.expr)
+        ]
+        return frozenset(range(min(first_lines), self.node.end_lineno + 1)).difference(
+            self.docstrings
+        )

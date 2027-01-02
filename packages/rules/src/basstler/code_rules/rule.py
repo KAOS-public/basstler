@@ -14,6 +14,8 @@ from typing import Any
 from basstler.class_name import ClassNameWords
 from basstler.class_property import classproperty
 from basstler.code_rules.checker import CodeRuleChecker
+from basstler.code_rules.configurable_checker import ConfigurableChecker
+from basstler.code_rules.settings import CodeRulesSettings
 
 # %% code named by rules
 
@@ -73,6 +75,18 @@ class AgentRule:
     The checker finding the code that breaks the rule; ``None`` for a rule no checker
     enforces.
     """
+
+    def configured_by(self, *, settings: CodeRulesSettings) -> AgentRule:
+        """
+        :param settings: What a project states for the check of its code.
+        :return: The rule as that project follows it, its text and checker alike.
+        """
+        if not isinstance(self.checker, ConfigurableChecker):
+            return self
+        checker = self.checker.configured_by(settings=settings)
+        return AgentRule(
+            statement=checker.statement, details=self.details, checker=checker
+        )
 
 
 # %% sections

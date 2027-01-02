@@ -104,7 +104,9 @@ finding says how to fix it:
 The build writes the result to `recommendations.json` at the site's root. Its `origin` says
 whom the work was ranked for (the GitHub account's number), by which release of basstler,
 from which repositories and plans, whether each repository is public or private, and what
-could not be read: a repository, a plan, or a whole listing of issues or review threads. A
+could not be read: a repository, a plan, a whole listing of issues or review threads, or
+the threads of a pull request after its first 100 when those are all resolved. Of
+a repository that is not public, or may not be, that pull request's number is left out. A
 pull request whose changed lines cannot be read is still ranked, without a size, and one
 whose checks cannot be read stops the build. The account is the one the build reads GitHub
 with, so an organisation's published site built with a person's token names that person by
@@ -114,10 +116,11 @@ number. Each of its `tasks` names its `work`, as `owner/repo:plan/item` or
 Its `refill` holds what a reader needs to fill the diverse day again without some of the
 work: the `rules`, which are the policy's `slots` and `weekly_targets`; each task that is
 stacked on another (`stacked_work`); and the names of all the work that is not finished
-(`unfinished_work`), deferred and waiting work included. So everyone who can read the
-site can read the slots of your policy, also when the repository of your notes is private.
-They can read the weekly shares only when that repository is public: else `weekly_targets`
-is `null`. The site on your own computer always holds both.
+(`unfinished_work`), deferred and waiting work included. On a published site nothing in
+`refill` comes from a repository that is not public. So `rules` is `null` when the
+repository holding your policy is private, or when GitHub did not say who can read it. The
+default policy, which basstler ships, is always shown. The site on your own computer always
+holds the rules.
 
 The hub shows the ranking:
 
@@ -240,13 +243,14 @@ without it they use the registry the checkout's notes name.
 `next --ranking <file>` reads the `recommendations.json` a site build wrote in that file,
 in place of the published one.
 
-`next --answers <file>` leaves out the work a [log of answers](#the-log-of-answers) puts
-off now. The next task takes the free place by the same rules: the slots, the budget and
-the weekly shares. After the tasks, one line for each task put off says until when. Work
-in the log that is no longer ranked is not mentioned. The place stays empty, and `next`
-says why, in two cases: an older release made the ranking, or the site does not show your
-weekly shares, as the repository of your notes is not public. Without `--answers`, `next`
-reads the log `put-off` keeps, if there is one.
+`next` leaves out the work your [log of answers](#the-log-of-answers) puts off now.
+`--answers-folder <folder>` reads the log in another folder, as `put-off` and `undo` do. The
+next task takes the free place by the same rules: the slots, the budget and the weekly
+shares. After the tasks, one line for each task put off says until when. Work in the log
+that is no longer ranked is not mentioned. The place stays empty, and `next` says why, in
+two cases: an older release made the ranking, or the site does not show the rules of your
+policy, as the repository of your notes is not known to be public. Without a log nothing
+changes.
 
 `next` refuses a ranking an older release made, which does not say what was read for it.
 Build the site again: it uses the current release, started from a checkout of the registry
@@ -264,13 +268,14 @@ basstler recommender next --ranking site/recommendations.json --json
 | Part | What it holds |
 |---|---|
 | `day`, `ranked_at` | When the work was ranked, with its zone, and the day of that moment in the same zone: UTC on a published site, so near midnight it can differ from your own day. |
-| `origin` | For whom it was ranked (`account_id`) and by which release, every repository read with its `visibility` and plans, and as `unread` what could not be read: the `repository`, the `plan_id` or `null` when it is no single plan, and the `reason`. While `unread` is not empty, tasks may be missing. |
+| `origin` | For whom it was ranked (`account_id`) and by which release, every repository read with its `visibility` and plans, and as `unread` what could not be read: the `repository`, the `plan_id` or `null` when it is no single plan, the `reason`, and the `listing` that was not read whole, such as `issues` or `review threads`, or `null` when it is all of the repository or a plan. While `unread` is not empty, tasks may be missing. |
 | `tasks`, `next_tasks` | The day's tasks in order, and the ten ranked first after them. A task's `work` is the name it keeps while its title changes, `owner/repo:plan/item` or `owner/repo#12`; `repositories` are its own and each other its texts name by an address or as `owner/repo#12`, a repository of `origin` also as `owner/repo` alone; `offer` holds a `command`, a `url`, or in `held_back_because` why it has to wait; `pull_request_url` is set whenever the task is a pull request or its plan item has an open one, whichever `state` the task is in. |
 | `point_budget`, `listed_points` | The day's budget and what its tasks add up to. |
 | `awaiting_review`, `waiting_count` | The pull requests waiting for review against the policy's limit, and how much work waits at all. |
 | `findings`, `policy_notice` | What to fix, and that the default policy ranked the work. |
 
-With `--answers` the object holds two parts more, and its shape is
+Once a log of answers is read, the object always holds two parts more, also when
+nothing is put off. Its shape is then
 [`answered-day-list.schema.json`](https://github.com/KAOS-public/basstler/blob/main/packages/recommender/src/basstler/recommender/answered-day-list.schema.json):
 
 | Part | What it holds |
@@ -278,7 +283,7 @@ With `--answers` the object holds two parts more, and its shape is
 | `put_off` | Each ranked task left out: its `title`, its `repository`, and the `answer` of the log that put it off. |
 | `unfilled_because` | Why the place of a task put off stays empty, or `null`. |
 
-Without answers the shape is
+Without a log the shape is
 [`day-list.schema.json`](https://github.com/KAOS-public/basstler/blob/main/packages/recommender/src/basstler/recommender/day-list.schema.json),
 or `DayList` of `basstler.recommender.day_list` in Python. A new field keeps
 `schema_version`, so ignore fields you do not know. One removed or changed raises it: when
@@ -300,19 +305,21 @@ Name the work as `next --json` does in its field `work`. A name the list does no
 refused, with the names most like it. Give one of the two ends:
 
 - `--until <day>`: the task is back at the start of that day, in your computer's time zone.
-  The day has to be after today.
+  The day has to be after today, and before the last one a calendar holds, 9999-12-31.
 - `--until-over <work>`: the task is back once the other work is over.
 
 `undo` brings the task back at once, also when you put it off several times.
 
 Your answers are kept in `basstler/recommender/answers.json` in your configuration
 directory, which is `~/.config` unless `XDG_CONFIG_HOME` names another. A site build never
-reads them. To keep them elsewhere, give `put-off` and `undo` a `--folder <folder>`, and
-name its `answers.json` to `next --answers`.
+reads them. To keep them elsewhere, give all three commands the same `--answers-folder
+<folder>`; `put-off` makes the folder when it is missing.
 
-Your answers are yours alone. So a folder inside a git checkout is refused when one of the
-checkout's remotes is a public repository, or when it cannot be read that each is a private
-one on GitHub.
+Your answers are yours alone. On Linux and macOS only you can read the log, and a folder that
+`put-off` made. And `put-off` and `undo` refuse to write the log into a git checkout or a bare
+repository when one of its remotes is a public repository, or when it cannot be read that
+each is a private one on GitHub. What counts is where the log really lies: when
+`answers.json` is a link, that is the place it leads to.
 
 `put-off` reads the published ranking to know what work there is. `--ranking <file>` reads
 the file of a site build instead.
@@ -341,7 +348,7 @@ that no longer holds is taken back by a further answer.
 | Part of an answer | What it holds |
 |---|---|
 | `answer_id` | A UUID of its own. |
-| `work` | The work it is about, by the name the day's JSON gives it. |
+| `work` | The work it is about, by the name the day's JSON gives it: `owner/repo:plan/item` or `owner/repo#12`. An item without an `id` goes by its branch, so its name may hold more `/`. |
 | `answered_at` | When you answered, with the time zone. |
 | `kind` | What you answered; see below. |
 
@@ -353,7 +360,8 @@ that no longer holds is taken back by a further answer.
 
 When several answers put off the same work, the latest one that was not taken back decides.
 So once you take back the latest, the one before it holds again. `undo` takes back all of
-them.
+them. An answer of the kind `taken_back` cannot be taken back: to put the work off again, add
+a new answer.
 
 The schema is
 [`answer-log.schema.json`](https://github.com/KAOS-public/basstler/blob/main/packages/recommender/src/basstler/recommender/answer-log.schema.json),
@@ -365,6 +373,10 @@ it does not know, and leaves the file as it is.
 replace the log as a whole. A program that writes to the same file should do the same, as
 `AnswerStore` of `basstler.recommender.answer_store` does in Python. The lock is `flock`,
 and on Windows one byte at position 2^30 of the lock's file.
+
+When `put-off` or `undo` is killed halfway, the log stays as it was, but an unfinished copy
+may stay beside it, in a folder named `.unfinished-` and some letters that only you can read.
+You may delete it.
 
 ## Size buckets
 

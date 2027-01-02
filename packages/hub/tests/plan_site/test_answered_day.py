@@ -1,6 +1,6 @@
 """
 Tests for basstler.plan_site.answered_day: the day without the work its owner put off,
-and ``basstler recommender next --answers``, which prints it.
+and ``basstler recommender next --answers-folder``, which prints it.
 """
 
 from __future__ import annotations
@@ -24,6 +24,7 @@ from basstler.recommender.answered_day_list import (
 )
 from basstler.recommender.day_refill import StackedWork
 from basstler.recommender.exceptions import AnswerLogUnreadable
+from basstler.recommender.locations import RecommenderUserLocation
 from basstler.recommender.work_answer import (
     AnswerLog,
     PutOffUntilDay,
@@ -195,7 +196,7 @@ def test_an_answer_about_work_that_vanished_changes_nothing(ranking: Recommendat
 
 @pytest.mark.parametrize(
     "reason",
-    [UnfilledDay.RULES_NOT_PUBLISHED, UnfilledDay.SHARES_NOT_PUBLISHED],
+    [UnfilledDay.RULES_NOT_PUBLISHED, UnfilledDay.POLICY_NOT_PUBLISHED],
 )
 def test_a_place_that_cannot_be_filled_stays_empty_and_says_why(
     reason: UnfilledDay, ranking: Recommendations
@@ -203,12 +204,11 @@ def test_a_place_that_cannot_be_filled_stays_empty_and_says_why(
     """
     The rest of the day stays, and the next task is listed after it.
     """
-    kept_back = replace(ranking.refill.rules, weekly_targets=None)
     lacking = replace(
         ranking,
         refill=None
         if reason is UnfilledDay.RULES_NOT_PUBLISHED
-        else replace(ranking.refill, rules=kept_back),
+        else replace(ranking.refill, rules=None),
     )
 
     day_list = answered(lacking, put_off(work_named("first")))
@@ -229,7 +229,7 @@ def test_a_task_on_work_put_off_leaves_a_day_that_cannot_be_filled(
         ranking,
         refill=replace(
             ranking.refill,
-            rules=replace(ranking.refill.rules, weekly_targets=None),
+            rules=None,
             stacked_work=(
                 StackedWork(
                     work=work_named("fifth"), stacked_on=(work_named("third"),)
@@ -242,6 +242,17 @@ def test_a_task_on_work_put_off_leaves_a_day_that_cannot_be_filled(
 
 
 # %% the command
+
+
+def folder_of_answers(directory: Path, log: AnswerLog) -> Path:
+    """
+    :param directory: A directory.
+    :param log: A log of answers.
+    :return: The directory, which holds the log now.
+    """
+    path = directory / RecommenderUserLocation.ANSWER_LOG
+    TextFile(path=path).write(text=json.dumps(log.to_json()))
+    return directory
 
 
 def printed_by_next(
@@ -284,9 +295,7 @@ def test_the_day_says_what_is_put_off_and_until_when(
     """
     back_at = tomorrow().replace(hour=0, minute=0, second=0, microsecond=0)
     log = log_of(put_off(work_named("first"), back_at=back_at + timedelta(days=1)))
-    answers = tmp_path / "answers.json"
-    TextFile(path=answers).write(text=json.dumps(log.to_json()))
-    options = ("--answers", answers.as_posix())
+    options = ("--answers-folder", folder_of_answers(tmp_path, log).as_posix())
 
     text = printed_by_next(ranking_file, capsys, *options)
     written = json.loads(printed_by_next(ranking_file, capsys, *options, "--json"))
@@ -297,20 +306,59 @@ def test_the_day_says_what_is_put_off_and_until_when(
     assert [task["answer"] for task in written["put_off"]] == log.to_json()["answers"]
 
 
-def test_a_file_of_answers_that_is_none_is_refused(ranking_file: Path):
+def test_a_file_of_answers_that_is_none_is_refused(
+    ranking_file: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+):
     """
     Rather than printing a day that forgets what was put off.
     """
-    with pytest.raises(AnswerLogUnreadable) as refused:
-        recommender_app(
-            [
-                "next",
-                "--ranking",
-                ranking_file.as_posix(),
-                "--answers",
-                ranking_file.as_posix(),
-            ],
-            result_action="return_value",
-        )
+    answers = tmp_path / RecommenderUserLocation.ANSWER_LOG
+    TextFile(path=answers).write(text="[]")
 
-    assert refused.value.path == ranking_file
+    with pytest.raises(AnswerLogUnreadable) as refused:
+        printed_by_next(ranking_file, capsys, "--answers-folder", tmp_path.as_posix())
+
+    assert refused.value.path == answers
+
+
+def test_a_folder_without_a_log_leaves_the_day_as_it_is(
+    ranking_file: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+):
+    """
+    Its owner gave no answer yet.
+    """
+    options = ("--answers-folder", tmp_path.as_posix(), "--json")
+
+    assert printed_by_next(ranking_file, capsys, *options) == printed_by_next(
+        ranking_file, capsys, "--json"
+    )
+
+
+def test_a_ranking_of_an_item_without_an_id_is_read_beside_a_log(
+    ranking: Recommendations,
+    ranking_file: Path,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+):
+    """
+    Its branch names it, which holds the separators of a work's name.
+    """
+    unnamed = work_named("person/cache:reads")
+    first, *others = ranking.tasks
+    renamed = replace(
+        ranking,
+        tasks=(replace(first, work=unnamed), *others),
+        refill=replace(
+            ranking.refill, unfinished_work=(*ranking.refill.unfinished_work, unnamed)
+        ),
+    )
+    TextFile(path=ranking_file).write(text=json.dumps(renamed.to_json()))
+    folder = folder_of_answers(tmp_path, log_of(put_off(unnamed)))
+
+    written = json.loads(
+        printed_by_next(
+            ranking_file, capsys, "--answers-folder", folder.as_posix(), "--json"
+        )
+    )
+
+    assert [task["answer"]["work"] for task in written["put_off"]] == [unnamed]

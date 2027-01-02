@@ -13,7 +13,11 @@ from uuid import UUID, uuid4
 
 import pytest
 
+from basstler.github.pull_request_source import RepositoryListing
+from basstler.github.repository import Repository
 from basstler.github.repository_visibility import RepositoryVisibility
+from basstler.plan.dependencies import ItemReference
+from basstler.recommender.day_refill import DayRefill
 from basstler.recommender.exceptions import (
     AnswerLogUnreadable,
     MalformedWorkName,
@@ -123,6 +127,23 @@ def listed_work(*names: str, unread: tuple[UnreadWork, ...] = ()) -> ListedWork:
     )
 
 
+def without_listing(listing: RepositoryListing) -> ListedWork:
+    """
+    :param listing: What of acme/widgets was not read whole.
+    :return: What a ranking of it knows that holds no unfinished work.
+    """
+    return listed_work(
+        unread=(
+            UnreadWork(
+                repository="acme/widgets",
+                plan_id=None,
+                reason="GitHub did not answer",
+                listing=listing,
+            ),
+        )
+    )
+
+
 def names_put_off(
     log: AnswerLog, *, day: int = 3, listed: ListedWork | None = None
 ) -> list[str]:
@@ -188,6 +209,8 @@ def test_the_stored_schema_of_a_log_is_the_model_s():
         b"{}",
         b'{"answers": []}',
         b'{"schema_version": 2, "answers": []}',
+        b'{"schema_version": 1.0, "answers": []}',
+        b'{"schema_version": true, "answers": []}',
         b'{"schema_version": 1, "answers": [], "later": 1}',
         b'{"schema_version": 1, "answers": [{"kind": "of_a_later_release"}]}',
     ],
@@ -199,6 +222,8 @@ def test_the_stored_schema_of_a_log_is_the_model_s():
         "another program's",
         "no version",
         "a newer version",
+        "a version with a fraction",
+        "a version that is no number",
         "a key it does not know",
         "a kind it does not know",
     ],
@@ -247,10 +272,19 @@ def test_an_answer_that_leaves_something_to_guess_is_refused(
 # %% the name of some work
 
 
-@pytest.mark.parametrize("name", ["acme/widgets:faster/cache", "acme/widgets#12"])
+@pytest.mark.parametrize(
+    "name",
+    [
+        "acme/widgets:faster/cache",
+        "acme/widgets#12",
+        "acme/widgets:faster/person/cache-reads",
+        "acme/widgets:faster/person/cache:reads",
+        "acme/widgets:faster/cache#2",
+    ],
+)
 def test_a_work_s_name_is_written_as_it_was_read(name: str):
     """
-    A plan item's and an issue's.
+    A plan item's and an issue's, and an item's without an id, which its branch names.
     """
     assert WorkName().write(owned=WorkName().read(value=name)) == name
 
@@ -264,7 +298,7 @@ def test_a_work_s_name_is_written_as_it_was_read(name: str):
         "acme/widgets",
         "acme/widgets:faster",
         "acme/widgets:faster/*",
-        "acme/widgets:faster/cache/more",
+        "acme/widgets:/cache",
         "acme/widgets#",
         "acme/widgets#twelve",
         "acme/more/widgets#12",
@@ -280,6 +314,24 @@ def test_a_text_that_names_no_single_work_is_refused(name: str):
         WorkName().read(value=name)
 
     assert refused.value.text == name
+
+
+def test_a_ranking_s_item_without_an_id_is_known_by_its_branch():
+    """
+    Its branch's name holds the separators of a work's name.
+    """
+    name = "acme/widgets:faster/person/cache-reads"
+    refill = DayRefill(rules=None, stacked_work=(), unfinished_work=(name,))
+
+    listed = ListedWork.from_ranking(refill=refill, origin=listed_work().origin)
+
+    assert listed.unfinished == {
+        ItemReference(
+            notes_repository=Repository.parse(text="acme/widgets"),
+            plan_id="faster",
+            item_identifier="person/cache-reads",
+        )
+    }
 
 
 # %% names a person types
@@ -422,6 +474,14 @@ def test_taking_back_an_answer_the_log_does_not_hold_changes_nothing():
             ),
             True,
         ),
+        ("acme/widgets#7", without_listing(RepositoryListing.ISSUES), True),
+        ("acme/widgets#7", without_listing(RepositoryListing.PULL_REQUESTS), True),
+        ("acme/widgets#7", without_listing(RepositoryListing.REVIEW_THREADS), False),
+        (
+            "acme/widgets#7",
+            without_listing(RepositoryListing.UPSTREAM_PULL_REQUESTS),
+            False,
+        ),
     ],
     ids=[
         "an unfinished item",
@@ -431,7 +491,11 @@ def test_taking_back_an_answer_the_log_does_not_hold_changes_nothing():
         "a closed issue",
         "a repository not ranked",
         "a plan not read",
+        "nobody knows what of the repository was not read",
         "issues not read",
+        "pull requests not read",
+        "some review threads not read",
+        "an upstream not read",
     ],
 )
 def test_work_waits_until_the_awaited_work_is_known_to_be_over(

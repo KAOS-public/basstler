@@ -12,7 +12,7 @@ from pydantic_core import core_schema
 
 from basstler.github.repository import HasRepository, IssueReference, Repository
 from basstler.github.wire_form import WireForm
-from basstler.plan.dependencies import DependencyReference, ItemReference
+from basstler.plan.dependencies import ItemReference, PlanReference
 from basstler.recommender.exceptions import MalformedWorkName, UnknownWork
 
 # %% the form
@@ -85,17 +85,22 @@ class WorkName(WireForm[WorkReference]):
     def item_named(cls, *, text: str) -> ItemReference | None:
         """
         :param text: The name of some work.
-        :return: The plan item it names, ``None`` when it names none.
+        :return: The plan item it names, ``None`` when it names none. All that stands
+            after the plan is the item's id, which is its branch when it has no other.
         """
-        reference = DependencyReference.from_text(text=text)
-        if (
-            not isinstance(reference, ItemReference)
-            or not reference.names_another_repository
-            or not reference.is_well_formed
-            or not cls.is_repository_name(text=reference.notes_repository.full_name)
-        ):
+        repository_name, _, within_notes = text.partition(
+            ItemReference.repository_separator
+        )
+        plan_id, _, item_identifier = within_notes.partition(ItemReference.separator)
+        if not cls.is_repository_name(text=repository_name) or not plan_id:
             return None
-        return reference
+        if item_identifier in ("", PlanReference.every_item):
+            return None
+        return ItemReference(
+            notes_repository=Repository.parse(text=repository_name),
+            plan_id=plan_id,
+            item_identifier=item_identifier,
+        )
 
 
 type NamedWork = Annotated[WorkReference, WorkName()]

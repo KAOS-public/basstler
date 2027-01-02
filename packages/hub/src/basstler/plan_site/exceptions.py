@@ -415,7 +415,8 @@ class RankingUnreadable(DataclassException, LookupError):
             )
         return (
             "open the address in a browser: it must show the plan site without a login. "
-            "If it does, build the site again with the current release of basstler"
+            "If it does, update basstler in case a newer release built the site, else "
+            "build the site again"
         )
 
 
@@ -433,7 +434,7 @@ class RankingFileUnreadable(DataclassException, ValueError):
     built_at: datetime | None = None
     """
     When an older release of basstler made the ranking it holds, ``None`` when it holds
-    none of any release.
+    none of such a release.
     """
 
     def error_message(self) -> str:
@@ -446,8 +447,9 @@ class RankingFileUnreadable(DataclassException, ValueError):
 
     def suggest_correction(self) -> str:
         return (
-            "name the recommendations.json a site build of the current release wrote, or "
-            "leave the option out to read the published one"
+            "name the recommendations.json a site build of the current release wrote, "
+            "update basstler in case a newer release wrote this one, or leave the option "
+            "out to read the published one"
         )
 
 

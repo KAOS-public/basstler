@@ -11,12 +11,11 @@ from pathlib import Path
 from basstler.plan_site.__main__ import SiteFile
 from basstler.plan_site.hub import SiteAddress
 from basstler.plan_site.local_build import (
+    LocalSiteBuild,
     SubprocessSiteBuild,
-    build_local_site,
 )
 from basstler.plan_site.local_repositories import RepositorySelection
 from basstler.plan_site.local_server import LocalSiteServer
-from basstler.recommender.priority_policy import DefaultPriorityPolicy
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.site import SitePlan, SiteRepository, SiteSampleText
@@ -35,16 +34,14 @@ def test_the_local_build_renders_every_valid_plan_of_the_selected_repositories(
     """
     output = tmp_path / "site"
 
-    build_local_site(
-        RepositorySelection(
+    LocalSiteBuild(
+        selection=RepositorySelection(
             narrowed_to=(SiteRepository.NOTES.value,),
             remote_root=str(dataset_remotes),
         ),
-        SiteAddress(site_url=SiteSampleText.SITE_URL.value),
-        RecordedPullRequestSource(),
-        output,
-        priority_policy=DefaultPriorityPolicy.read_shipped(),
-    )
+        address=SiteAddress(site_url=SiteSampleText.SITE_URL.value),
+        pull_request_source=RecordedPullRequestSource(),
+    ).build(output=output)
 
     plan_page = output / str(SiteRepository.NOTES.value) / SitePlan.FIRST
     assert (plan_page / SiteFile.PAGE).is_file()
@@ -63,16 +60,14 @@ def test_every_page_of_the_local_build_reads_github_through_the_server(
         api_root=LocalSiteServer.api_root_under(site_url=SiteSampleText.SITE_URL.value),
     )
 
-    build_local_site(
-        RepositorySelection(
+    LocalSiteBuild(
+        selection=RepositorySelection(
             narrowed_to=(SiteRepository.NOTES.value,),
             remote_root=str(dataset_remotes),
         ),
-        address,
-        RecordedPullRequestSource(),
-        output,
-        priority_policy=DefaultPriorityPolicy.read_shipped(),
-    )
+        address=address,
+        pull_request_source=RecordedPullRequestSource(),
+    ).build(output=output)
 
     repository = output / str(SiteRepository.NOTES.value)
     pages = [
