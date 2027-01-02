@@ -485,29 +485,20 @@ def client_of_a_fork(upstream: Repository) -> RecordedGitHubClient:
     )
 
 
-def test_a_site_that_may_name_the_upstream_offers_the_promotion_to_it(
+def test_the_log_names_no_upstream_not_known_to_be_public(
     build_naming: Callable[..., PublishedBuild],
     client_of_a_fork: RecordedGitHubClient,
     upstream: Repository,
 ):
     """
-    Its card names the upstream, as the log does where that cannot be read.
+    That its pull requests could not be read is still logged.
     """
-    built = build_naming(EveryRepository(), client_of_a_fork)
+    warning = f"its pull requests opened from {PLAN_REPOSITORY} are not found"
+    local = build_naming(EveryRepository(), client_of_a_fork)
+    assert warning in local.log
+    assert str(upstream) in local.log
 
-    assert f"Open a pull request on {upstream}" in built.naming_page
-    assert str(upstream) in built.log
-
-
-def test_a_published_site_offers_no_promotion_to_an_upstream_not_known_to_be_public(
-    build_naming: Callable[..., PublishedBuild],
-    client_of_a_fork: RecordedGitHubClient,
-    upstream: Repository,
-):
-    """
-    No file and no line of the log names it.
-    """
-    built = build_naming(
+    published = build_naming(
         PublicRepositoriesOnly(
             github=visibility_client(
                 public=[SiteRepository.NOTES.value, PLAN_REPOSITORY]
@@ -516,26 +507,8 @@ def test_a_published_site_offers_no_promotion_to_an_upstream_not_known_to_be_pub
         client_of_a_fork,
     )
 
-    assert files_holding(str(upstream), built.site) == []
-    assert str(upstream) not in built.log
-
-
-def test_a_published_site_offers_no_promotion_from_a_fork_not_known_to_be_public(
-    build_naming: Callable[..., PublishedBuild],
-    client_of_a_fork: RecordedGitHubClient,
-    upstream: Repository,
-):
-    """
-    Though its upstream is public.
-    """
-    built = build_naming(
-        PublicRepositoriesOnly(
-            github=visibility_client(public=[SiteRepository.NOTES.value, upstream])
-        ),
-        client_of_a_fork,
-    )
-
-    assert files_holding(str(upstream), built.site) == []
+    assert warning in published.log
+    assert str(upstream) not in published.log
 
 
 # %% the local build

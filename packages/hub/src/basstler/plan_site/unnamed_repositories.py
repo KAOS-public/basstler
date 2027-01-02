@@ -41,13 +41,6 @@ class UnnamedRepositories:
     of.
     """
 
-    def include_any_of(self, *, repositories: Iterable[Repository]) -> bool:
-        """
-        :param repositories: The repositories something the build would write names.
-        :return: Whether one of them is not to be named.
-        """
-        return not self.repositories.isdisjoint(repositories)
-
     def withhold(self, *, named: Iterable[Repository]) -> bool:
         """
         Note in :attr:`withheld` which of the repositories are not to be named.
