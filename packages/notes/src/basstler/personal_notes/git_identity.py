@@ -1,7 +1,8 @@
 """
 Print where on the personal-notes branch this session's git identity is recorded: the
 owner's at :attr:`ProjectLocation.GIT_IDENTITY`, a collaborator's under
-:attr:`PersonalNotesProjectLocation.CONTRIBUTOR_GIT_IDENTITIES`, named by their login.
+:attr:`PersonalNotesProjectLocation.CONTRIBUTOR_GIT_IDENTITIES`, named by their login,
+and nothing where GitHub does not say which of them the session is.
 
 Usage::
 
@@ -156,7 +157,7 @@ class CommitAuthor:
             client=client,
             remote=remote,
         )
-        if record.notes_repository is not None and record.login is None:
+        if record.is_account_unknown:
             return None
         file = checkout.working_directory / record.path
         recorded = cls.settings_in(GitOption.FILE, file.as_posix(), git=checkout)
@@ -252,6 +253,14 @@ class GitIdentityRecord:
         )
 
     @property
+    def is_account_unknown(self) -> bool:
+        """
+        Whether the notes have an owner, and GitHub has not said whether the session
+        works as them.
+        """
+        return self.notes_repository is not None and self.login is None
+
+    @property
     def is_owner(self) -> bool:
         """
         Whether the session works as the notes repository's owner.
@@ -287,10 +296,10 @@ The command.
 @app.default
 def print_git_identity_path() -> StackExitCode:
     """
-    Print the path of the identity file that belongs to this session's account.
+    Print the path of the identity file that belongs to this session's account, or
+    nothing where GitHub does not say which account that is.
 
-    :return: :attr:`StackExitCode.SUCCESS`, also when GitHub does not say who the
-        session is: the owner's path is the answer then.
+    :return: :attr:`StackExitCode.SUCCESS`.
     """
     project_root = Path(
         os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
@@ -298,7 +307,8 @@ def print_git_identity_path() -> StackExitCode:
     record = GitIdentityRecord.from_session(
         project_root=project_root, environment=os.environ, client=GitHubRestClient()
     )
-    logger.info(str(record.path))
+    if not record.is_account_unknown:
+        logger.info(str(record.path))
     return StackExitCode.SUCCESS
 
 
